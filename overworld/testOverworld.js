@@ -54,6 +54,17 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(JSON.stringify(r1.squares.map(q => [q.role, q.path, q.cells])) === JSON.stringify(r2.squares.map(q => [q.role, q.path, q.cells])), 'route plan is deterministic');
   check(r1.squares.every(q => q.cells.every(a => q.cells.every(b => a === b || Math.max(Math.abs(a.c % 9 - b.c % 9), Math.abs(((a.c/9) | 0) - ((b.c/9) | 0))) >= 2))), 'beats are never next to each other');
 }
+// towns: their own beats, on the outer edge cells, none of the route-only kinds
+{
+  const l0 = region.links[0], tq = [l0.a, l0.b], isT = q => tq.some(t => t.x === q.x && t.y === q.y);
+  const sq = [...new Map(region.links.flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()].filter(q => !isT(q));
+  const inp = { ...region, seed:777, N:36, townSquares:tq, towns:[{ id:0, name:'Testville', squares:tq }], routes:[{ id:0, name:'Test route', squares:sq }] };
+  const rp = OG.planRoutes(inp, OG.planMasses(inp)), t = rp.towns[0], cells = t.squares.flatMap(q => q.cells);
+  check(cells.length >= 3, `town gets its own beats (${cells.length}: ${cells.map(e => e.beat).join(', ')})`);
+  check(cells.every(e => ['hidden item', 'item', 'berry patch', 'field-move gate'].includes(e.beat)), 'town beats are only hidden items, item balls, berry patches and gates');
+  check(cells.every(e => Math.max(Math.abs(e.c % 9 - 4), Math.abs(((e.c/9) | 0) - 4)) === 3), 'town beats sit on the edge cells, not the middle');
+  check(cells.some(e => e.beat === 'field-move gate'), 'a 2-square town gets a field-move gate');
+}
 // composition step 2: region-wide mass plan — deterministic, whole region, coherent masses
 {
   const p1 = OG.planMasses({ ...region, seed:777, N:36 }), p2 = OG.planMasses({ ...region, seed:777, N:36 });

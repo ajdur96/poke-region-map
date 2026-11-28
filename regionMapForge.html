@@ -3704,7 +3704,7 @@ function overworldInput(center){
   const x0 = Math.min(MW - 3, Math.max(0, center.x - 1)), y0 = Math.min(MH - 3, Math.max(0, center.y - 1));
   return { seed:state.seed || 0, N, gridW:MW, gridH:MH, sub:SUB, terrain:state.terrain, cover:drawCover(), lake:state.lake,
            river:state.river, elev:state.elev, ndvi:state.ndvi, climate:state.climate, kmPerSquare:kmPerSquare(), links, active,
-           townSquares:state.towns.flatMap(t => footprint(t)), roads:state.roadLines || [],
+           townSquares:state.towns.flatMap(t => footprint(t)), towns:state.towns.map(t => ({ id:t.id, name:t.name || `town ${t.id}`, squares:footprint(t) })), roads:state.roadLines || [],
            routes:paths.map((p, k) => p && { id:k, name:(state.routes[k] && state.routes[k].name) || `Route ${k + 1}`, squares:p.squares, weather:weatherOver(p.squares) }).filter(Boolean),
            window:{ x0, y0, w:3, h:3 } };
 }
@@ -3789,7 +3789,7 @@ function drawMassPlan(){
     const G = OverworldGen.BEAT_GLYPH, rs = rp.stats;
     $('owKey').innerHTML = `Route plan (composition step 3) over the mass plan: <span style="color:#eb8c28">■</span> main path <span style="color:#faebaa">■</span> trail <span style="color:#c82828">■</span> port <span style="color:#782aa0">■</span> junction <span style="color:#f0f">■</span> path end with no purpose (should be none) · beats: ` + Object.entries(G).map(([b, g]) => `<b>${g}</b> ${b}`).join(' · ') + ` · dark beat = hidden (no trail) · each square shows its role and estimated off-path share · below: the whole region's mass plan`;
     $('owReport').textContent = [
-      `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed${rs.beatsMoved ? ` (${rs.beatsMoved} moved to a neighbouring square)` : ''}${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
+      `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed on routes, ${rs.townBeats} in towns${rs.beatsMoved ? ` (${rs.beatsMoved} moved to a neighbouring square)` : ''}${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
       `Path purpose: ${rs.purposeIssues ? rs.purposeIssues + ' path end(s) with no purpose' : 'every path ends at a port, the junction or a beat'} · off-path share (estimated from cells): median ${Math.round((rs.offPathMedian || 0)*100)}%, ${rs.offPathAtTarget}/${rs.offPathMeasured} land squares at 80%+`,
       ...rp.missions.map(m => `${m.name} (${m.squares} squares${m.weather ? ', ' + m.weather : ''}): ` + Object.entries(m.beats).filter(([, n]) => n).map(([b, n]) => `${n} ${b}`).join(', ')),
       ...rp.issues.slice(0, 20),
