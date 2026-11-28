@@ -52,6 +52,12 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(r1.stats.purposeIssues === 0, `every path and trail ends at a port, the junction or a beat (${r1.stats.squares} squares)`);
   check(r1.stats.beats > 0, `beats placed (${r1.stats.beats}; ${r1.stats.beatsDropped} didn't fit)`);
   check(JSON.stringify(r1.squares.map(q => [q.role, q.path, q.cells])) === JSON.stringify(r2.squares.map(q => [q.role, q.path, q.cells])), 'route plan is deterministic');
+  { const byXY = new Map(r1.squares.map(q => [q.x + ',' + q.y, q])), step = { E:[1, 0], W:[-1, 0], S:[0, 1], N:[0, -1] }; let meets = 0, bad = 0;
+    for (const q of r1.squares){ if (q.wild) continue;
+      for (const [sd, t] of Object.entries(q.ports)){ const o = byXY.get((q.x + step[sd][0]) + ',' + (q.y + step[sd][1])); if (!o || !o.wild) continue; meets++;
+        const pc = sd === 'E' ? t*9 + 8 : sd === 'W' ? t*9 : sd === 'S' ? 72 + t : t;
+        if (q.path.includes(pc) || !q.cells.some(e => e.beat === 'trailhead landmark')) bad++; } }
+    check(!bad, `paths end at a trailhead landmark where they meet a wild square (${meets} such edges)`); }
   check(r1.squares.every(q => q.cells.every(a => q.cells.every(b => a === b || Math.max(Math.abs(a.c % 9 - b.c % 9), Math.abs(((a.c/9) | 0) - ((b.c/9) | 0))) >= 2))), 'beats are never next to each other');
 }
 // composition step 4: templates fitted to the plan — deterministic, whole trees, beats reachable, path laid

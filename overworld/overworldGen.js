@@ -1612,9 +1612,9 @@ function massPlanRGBA(plan, opts = {}){
 // with none. Rule: every path ends at a port, a junction or a beat. Off-path share is estimated from the cells.
 const BEAT = { TRAINER:'trainer', ITEM:'item', HIDDEN_ITEM:'hidden item', BERRY:'berry patch', VIEW:'viewpoint', CROSSING:'crossing',
   LOOP:'detour / loop', CLIMB:'Rock Climb reward', GATE:'field-move gate', HUNT:'tall-grass hunting ground', POCKET:'hidden pocket',
-  BASE:'Secret Base spot', CAVE:'cave entrance' };
+  BASE:'Secret Base spot', CAVE:'cave entrance', LANDMARK:'trailhead landmark' };
 const BEAT_GLYPH = { trainer:'T', item:'I', 'hidden item':'i', 'berry patch':'B', viewpoint:'V', crossing:'X', 'detour / loop':'L',
-  'Rock Climb reward':'R', 'field-move gate':'G', 'tall-grass hunting ground':'H', 'hidden pocket':'P', 'Secret Base spot':'S', 'cave entrance':'C' };
+  'Rock Climb reward':'R', 'field-move gate':'G', 'tall-grass hunting ground':'H', 'hidden pocket':'P', 'Secret Base spot':'S', 'cave entrance':'C', 'trailhead landmark':'M' };
 const ROUTE_PLAN = { pathWidth:[3, 2, 4, 2, 3], walkTiles:[16, 4, 16, 6, 0], maxBeatsPerSquare:7, cost:[1, 2.5, 1.2, 4, 10], meander:0.6,
   // Rock Climb rewards per route: 1 if hilly; 2 if more than half its squares are mountain land; 3 if that and long
   climb:{ hillyShare:0.25, mtnSquareCells:0.5, mtnRouteShare:0.5, longRoute:6 },
@@ -1717,12 +1717,14 @@ function planRoutes(inp, plan){
     }
   }
 
+  const isSea = f => f.mass[4] >= 0.6*per*per, isWild = f => !isSea(f) && !f.road && (f.mass[1] + f.mass[2] + f.mass[3]) >= 0.6*(per*per - f.mass[4]);
+  const sideStep = { E:[1, 0], W:[-1, 0], S:[0, 1], N:[0, -1] };
   for (const q of squares.values()){
     const { x:sx, y:sy } = q, f = q.facts, rs = mulberry32(seeds.square(sx, sy));
     const sides = Object.keys(q.ports), cellOf = (cx, cy) => cellAt(sx, sy, cx, cy);
     const portCell = s => { const t = q.ports[s]; return s === 'E' ? [per - 1, t] : s === 'W' ? [0, t] : s === 'S' ? [t, per - 1] : [t, 0]; };
-    const sea = f.mass[4] >= 0.6*per*per;           // mostly water: crossed by Surf
-    const wild = !sea && !f.road && (f.mass[1] + f.mass[2] + f.mass[3]) >= 0.6*(per*per - f.mass[4]);
+    const sea = isSea(f);                            // mostly water: crossed by Surf
+    const wild = isWild(f);
     const total = per*per - f.mass[4], mtn = f.mode[1] + f.mode[2];
     const pm = sides.map(s => { const [cx, cy] = portCell(s); return plan.mass[cellOf(cx, cy)]; });
     q.role = sea ? 'sea route' : wild ? 'wild' : sides.length >= 3 ? 'junction' : f.river > 0 ? 'river crossing' : mtn > 0.5*total ? 'climb'
@@ -1748,14 +1750,36 @@ function planRoutes(inp, plan){
     if (sides.length >= 3){ let best = Infinity;
       for (let cy = 2; cy <= per - 3; cy++) for (let cx = 2; cx <= per - 3; cx++){ const c = cost(cx, cy) + 0.6*(Math.abs(cx - 4) + Math.abs(cy - 4)); if (c < best){ best = c; junction = [cx, cy]; } } }
     const path = new Set(), trail = new Set();
-    const hub = junction || (sides.length === 2 ? null : null);
-    if (sides.length === 2 && !wild){ for (const c of astar(portCell(sides[0]), portCell(sides[1]))) path.add(c); }
-    else if (sides.length >= 3){ const into = wild ? trail : path; for (const s of sides) for (const c of astar(portCell(s), junction)) into.add(c); }   // wild: trails meet, no spine
-    else if (sides.length === 2 && wild){ for (const c of astar(portCell(sides[0]), portCell(sides[1]))) trail.add(c); }   // a faint trail, no spine
-    else if (sides.length === 1){ const [cx, cy] = portCell(sides[0]); const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
-      for (const c of astar(portCell(sides[0]), end)) (wild ? trail : path).add(c); q.deadEnd = end; }
+    // a path never just stops where a wild square begins: it ends at a trailhead landmark a few cells in from that
+    // edge (a cave mouth on rock or mountain, ruins on sand, a great tree in forest, a big rock with a sign on meadow),
+    // and a trail carries on from the landmark into the wild square
+    q.landmarks = [];
+    const wildSide = sd => { const [dx, dy] = sideStep[sd], o = squares.get(sqId(sx + dx, sy + dy)); return !!(o && isWild(o.facts)); };
+    const ends = [];                                 // where the path runs to: ports, or trailheads standing in for wild ports
+    if (!wild && !sea) for (const sd of sides){
+      if (!wildSide(sd)){ ends.push(portCell(sd)); continue; }
+      const [px, py] = portCell(sd), [dx, dy] = sideStep[sd]; let th = null;
+      for (let k = 2; k <= 3 && !th; k++) for (const off of [0, 1, -1, 2, -2]){ const tx = px - dx*k + (dy ? off : 0), ty = py - dy*k + (dx ? off : 0);
+        if (tx < 1 || ty < 1 || tx > per - 2 || ty > per - 2 || plan.mass[cellOf(tx, ty)] === 4) continue; th = [tx, ty]; break; }
+      if (!th) th = [px - dx*2, py - dy*2];
+      const i = cellOf(th[0], th[1]), m = plan.mass[i], md = plan.mode[i];
+      const kind = m === 3 || md === 2 ? 'cave mouth' : m === 2 ? 'ruins' : m === 1 ? 'great tree' : 'big rock with a sign';
+      q.landmarks.push({ c:th[1]*per + th[0], beat:BEAT.LANDMARK, kind, side:sd });
+      ends.push(th);
+      for (const c of astar(th, [px, py])) trail.add(c);
+    }
+    else for (const sd of sides) ends.push(portCell(sd));
+    if (ends.length >= 3 && !junction){ let best = Infinity;
+      for (let cy = 2; cy <= per - 3; cy++) for (let cx = 2; cx <= per - 3; cx++){ const c = cost(cx, cy) + 0.6*(Math.abs(cx - 4) + Math.abs(cy - 4)); if (c < best){ best = c; junction = [cx, cy]; } } }
+    if (ends.length < 3) junction = null;
+    const spineSet = wild ? trail : path;
+    if (ends.length === 2){ for (const c of astar(ends[0], ends[1])) spineSet.add(c); }
+    else if (ends.length >= 3){ for (const e of ends) for (const c of astar(e, junction)) spineSet.add(c); }   // wild: trails meet, no spine
+    else if (ends.length === 1 && sides.length === 1 && !q.landmarks.length){ const [cx, cy] = ends[0]; const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
+      for (const c of astar(ends[0], end)) spineSet.add(c); q.deadEnd = end; }
+    for (const e of q.landmarks) path.has(e.c) || trail.has(e.c) || (wild ? trail : path).add(e.c);
     q.ctx = { path, trail, junction, sides, portCell, cellOf, rs, astar };
-    q.cells = [];
+    q.cells = [...q.landmarks];
     for (const b of q.beats) if (!placeBeat(q, b)) misfits.push({ q, b });
   }
   // beats with no cell in their square move to the next square along the route with room, else the nearest square
@@ -2123,7 +2147,33 @@ function templateRGBA(fit, opts = {}){
   return { width:W, height:H, data:img, labels };
 }
 
-const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, FIT, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+// the fitted templates drawn with real Gen 3 tiles by the learned tile model. The model knows General + Petalburg,
+// which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
+const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P'];
+function templateRealRGBA(fit, model, atlas, opts = {}){
+  const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
+  for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
+  let approx = 0, total = 0;
+  for (const s of fit.squares){
+    if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
+    const cl = Array.from(s.grid, v => TPL_REAL[v] || 'G'), pl = placeRealTiles(cl, N, N, model, hash32(s.x, s.y, 99));
+    const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS;
+    for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++){
+      const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3 || s.grid[i] === TC.D || s.grid[i] === TC.Q; total++; if (guess) approx++;
+      const tint = opts.showApprox && guess ? [255, 0, 0] : null, ax = (m % model.cols)*TS, ay = Math.floor(m/model.cols)*TS;
+      for (let py = 0; py < TS; py++) for (let px = 0; px < TS; px++){
+        const so = ((ay + py)*atlas.width + ax + px)*4, d = ((oy + ly*TS + py)*W + ox + lx*TS + px)*4;
+        let r = atlas.data[so], g = atlas.data[so + 1], b = atlas.data[so + 2];
+        if (tint){ r = r*0.6 + tint[0]*0.4; g = g*0.6 + tint[1]*0.4; b = b*0.6 + tint[2]*0.4; }
+        img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
+    for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + (cx*4 + 2)*TS, y:oy + (cy*4 + 2)*TS, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }
+    labels.push({ x:ox + 6, y:oy + 14, text:s.town ? `town · ${s.town}` : s.role, role:true });
+  }
+  if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*TS) && y % (N*TS)) continue; const o = (y*W + x)*4; img[o] = img[o]*0.6 + 102; img[o + 1] = img[o + 1]*0.6; img[o + 2] = img[o + 2]*0.6; }
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0 };
+}
+
+const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, templateRealRGBA, FIT, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);

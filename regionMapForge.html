@@ -3738,7 +3738,7 @@ function showOverworld(){
     box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
         <b style="font-family:'Press Start 2P',monospace;font-size:10px">OVERWORLD 3×3 (PROTOTYPE)</b>
         <label>terrace blocks <select id="owBlock"><option value="4" selected>4×4</option><option value="3">3×3</option></select></label>
-        <label>view <select id="owMode"><option value="plan">mass plan (step 2)</option><option value="routeplan">route plan (step 3)</option><option value="templates">templates (step 4)</option><option value="real" selected>real tiles</option><option value="terrain">terrain</option><option value="walk">walkability</option></select></label>
+        <label>view <select id="owMode"><option value="plan">mass plan (step 2)</option><option value="routeplan">route plan (step 3)</option><option value="templates">templates (step 4)</option><option value="tplreal">templates, real tiles (step 4)</option><option value="real" selected>real tiles</option><option value="terrain">terrain</option><option value="walk">walkability</option></select></label>
         <label><input type="checkbox" id="owApprox"> mark guessed tiles</label>
         <label><input type="checkbox" id="owSeams" checked> seams</label>
         <label><input type="checkbox" id="owBand"> seam bands</label>
@@ -3760,25 +3760,27 @@ function drawMassPlan(){
   const key = [inp.seed, inp.gridW, inp.gridH, OverworldGen.VERSION, (state.ndvi || []).length].join(':');
   if (!owPlanCache || owPlanCache.key !== key) owPlanCache = { key, plan:OverworldGen.planMasses(inp) };
   const plan = owPlanCache.plan, ms = Math.round(performance.now() - t0), win = { x0:c.x - 1, y0:c.y - 1, w:3, h:3 };
-  const tplMode = $('owMode').value === 'templates', routeMode = $('owMode').value === 'routeplan' || tplMode;
+  const tplReal = $('owMode').value === 'tplreal', tplMode = $('owMode').value === 'templates' || tplReal, routeMode = $('owMode').value === 'routeplan' || tplMode;
   if (routeMode && (!owPlanCache.routes || owPlanCache.routesKey !== JSON.stringify(inp.routes.map(r => r.squares.length)) + inp.links.length)){
     owPlanCache.routes = OverworldGen.planRoutes(inp, plan); owPlanCache.routesKey = JSON.stringify(inp.routes.map(r => r.squares.length)) + inp.links.length; }
   const rp = routeMode ? owPlanCache.routes : null;
   let fit = null;
   if (tplMode){ if (typeof OW_TEMPLATES === 'undefined'){ setStatus('Template atlas (overworld/templateAtlas.js) did not load.'); return; }
     const t1 = performance.now(); fit = OverworldGen.fitTemplates(inp, plan, rp, OW_TEMPLATES, { window:win }); fit.ms = Math.round(performance.now() - t1); }
-  const img = tplMode ? OverworldGen.templateRGBA(fit, { window:win, tilePx:4, showChunks:$('owApprox').checked, showSource:$('owApprox').checked })
+  if (tplReal && !owAtlas()){ owAtlas(drawMassPlan); setStatus('Loading the real tiles…'); return; }
+  const img = tplReal ? OverworldGen.templateRealRGBA(fit, OW_TILE_MODEL, owAtlas(), { window:win, showApprox:$('owApprox').checked, showSeams:$('owSeams').checked })
+            : tplMode ? OverworldGen.templateRGBA(fit, { window:win, tilePx:4, showChunks:$('owApprox').checked, showSource:$('owApprox').checked })
             : routeMode ? OverworldGen.routePlanRGBA(plan, rp, { window:win, cellPx:16, showBand:$('owBand').checked })
                         : OverworldGen.massPlanRGBA(plan, { window:win, cellPx:16, showBand:$('owBand').checked, raw:$('owApprox').checked });
   const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
-  if (img.labels){ g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  if (img.labels){ g2.textAlign = 'center'; g2.textBaseline = 'middle'; const z = Math.max(1, img.width/600);   // bigger labels on the big real-tile canvas
     for (const l of img.labels){
-      if (l.role){ g2.textAlign = 'left'; g2.font = 'bold 11px sans-serif'; g2.fillStyle = 'rgba(0,0,0,0.55)'; g2.fillRect(l.x - 2, l.y - 9, g2.measureText(l.text).width + 4, 14); g2.fillStyle = '#fff'; g2.fillText(l.text, l.x, l.y - 2); g2.textAlign = 'center'; continue; }
-      g2.font = 'bold 12px sans-serif'; g2.fillStyle = l.hidden ? 'rgba(40,40,40,0.75)' : 'rgba(255,255,255,0.9)'; g2.beginPath(); g2.arc(l.x, l.y, 7, 0, 7); g2.fill();
-      g2.fillStyle = l.hidden ? '#fff' : '#222'; g2.fillText(l.text, l.x, l.y + 1); } }
-  if (tplMode) cv.onmousemove = e => { const b = cv.getBoundingClientRect(), tx = Math.floor((e.clientX - b.left)*cv.width/b.width/4), ty = Math.floor((e.clientY - b.top)*cv.height/b.height/4);
+      if (l.role){ g2.textAlign = 'left'; g2.font = `bold ${Math.round(11*z)}px sans-serif`; g2.fillStyle = 'rgba(0,0,0,0.55)'; g2.fillRect(l.x - 2*z, l.y - 9*z, g2.measureText(l.text).width + 4*z, 14*z); g2.fillStyle = '#fff'; g2.fillText(l.text, l.x, l.y - 2*z); g2.textAlign = 'center'; continue; }
+      g2.font = `bold ${Math.round(12*z)}px sans-serif`; g2.fillStyle = l.hidden ? 'rgba(40,40,40,0.75)' : 'rgba(255,255,255,0.9)'; g2.beginPath(); g2.arc(l.x, l.y, 7*z, 0, 7); g2.fill();
+      g2.fillStyle = l.hidden ? '#fff' : '#222'; g2.fillText(l.text, l.x, l.y + z); } }
+  if (tplMode) cv.onmousemove = e => { const b = cv.getBoundingClientRect(), ts = tplReal ? 16 : 4, tx = Math.floor((e.clientX - b.left)*cv.width/b.width/ts), ty = Math.floor((e.clientY - b.top)*cv.height/b.height/ts);
     const sq = fit.squares.find(s => s.x === win.x0 + Math.floor(tx/fit.N) && s.y === win.y0 + Math.floor(ty/fit.N));
     if (!sq){ $('owHover').textContent = 'No route or town here.'; return; }
     const i = (ty % fit.N)*fit.N + tx % fit.N, k = sq.from[i], u = k >= 0 ? sq.used[k] : null;
@@ -3798,7 +3800,8 @@ function drawMassPlan(){
   const st = plan.stats;
   if (tplMode){
     const fs = fit.stats, T = OverworldGen.TCLS_COLORS, sw = k => `<span style="color:rgb(${T[k].join(',')})">■</span>`, tot = Object.values(fs.tilesBySize).reduce((a, v) => a + v, 0) || 1;
-    $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
+    if (tplReal) $('owKey').innerHTML = `Templates (composition step 4) drawn with real tiles from the learned tile model (General + Petalburg tilesets). Sand borrows path tiles and shallow water borrows water tiles; <i>mark guessed tiles</i> tints those and any tile the model had to guess in red (${Math.round(img.approxShare*100)}% here). Tilesets per biome, the seam band and calibration come in step 7; cliffs and stairs in step 6.`;
+    else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
       `Fitted ${fs.squares} squares in ${fit.ms} ms · tiles from templates: ` + Object.entries(fs.tilesBySize).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v/tot*100)}%`).join(', ') + (fs.authoredCells ? ` · ${fs.authoredCells} cells filled by hand` : ' · no cells filled by hand'),
       `Whole trees: ${fs.partialTrees ? fs.partialTrees + ' partial' : 'all'} · beats reachable: ${fs.beatsUnreachable ? fs.beatsUnreachable + ' not reached' : 'all'}${fs.accessCuts ? ` (${fs.accessCuts} reached by a gap cut through trees)` : ''} · walkable ground sealed off: ${Math.round(fs.sealedShare*100)}% · off-path share (measured on tiles): median ${fs.offPathMedian === null ? '–' : Math.round(fs.offPathMedian*100) + '%'} · most uses of one template in a square: ${fs.maxReuse}`,
@@ -3825,7 +3828,7 @@ function drawMassPlan(){
 }
 function drawOverworld(){
   const rcv = document.getElementById('owRegionCanvas');
-  if ($('owMode').value === 'plan' || $('owMode').value === 'routeplan' || $('owMode').value === 'templates') return drawMassPlan();
+  if ($('owMode').value === 'plan' || $('owMode').value === 'routeplan' || $('owMode').value === 'templates' || $('owMode').value === 'tplreal') return drawMassPlan();
   if (rcv) rcv.style.display = 'none';
   const t0 = performance.now();
   let res;
