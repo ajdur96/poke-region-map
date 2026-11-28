@@ -1750,10 +1750,10 @@ function planRoutes(inp, plan){
     const path = new Set(), trail = new Set();
     const hub = junction || (sides.length === 2 ? null : null);
     if (sides.length === 2 && !wild){ for (const c of astar(portCell(sides[0]), portCell(sides[1]))) path.add(c); }
-    else if (sides.length >= 3){ for (const s of sides) for (const c of astar(portCell(s), junction)) path.add(c); }
+    else if (sides.length >= 3){ const into = wild ? trail : path; for (const s of sides) for (const c of astar(portCell(s), junction)) into.add(c); }   // wild: trails meet, no spine
     else if (sides.length === 2 && wild){ for (const c of astar(portCell(sides[0]), portCell(sides[1]))) trail.add(c); }   // a faint trail, no spine
     else if (sides.length === 1){ const [cx, cy] = portCell(sides[0]); const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
-      for (const c of astar(portCell(sides[0]), end)) path.add(c); q.deadEnd = end; }
+      for (const c of astar(portCell(sides[0]), end)) (wild ? trail : path).add(c); q.deadEnd = end; }
     q.ctx = { path, trail, junction, sides, portCell, cellOf, rs, astar };
     q.cells = [];
     for (const b of q.beats) if (!placeBeat(q, b)) misfits.push({ q, b });
@@ -1939,7 +1939,191 @@ function describeAt(res, px, py, scale){
   return `square ${sx},${sy}${sq.wild ? ' (wild)' : ''} · border ${sq.border} · tile ${lx},${ly} · ${TILE_NAMES[sq.tiles[i]]}${st}${sq.trail[i] ? ' · main route' : ''} · level ${sq.level[i]}${sq.protectedMask[i] ? ' · seam band' : ''}`;
 }
 
-const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+// ---------------------------------------------------------------------------------------------------------------
+// Composition step 4 — fit Gen 3 templates (Emerald + FRLG) to the plan. Per square, on the 9×9 grid of 4×4-tile
+// cells: the route skeleton is laid first as an anchor (path 2-4 tiles wide, trails, beat spaces), then large chunks
+// (12×12, 12×8, 8×12, 8×8) are fitted where their 4×4 blocks match the planned masses, then 4×4 fillers, each picked
+// to agree with what is already placed along shared edges. Trees stay whole: clearing a tree clears its 2×2 block.
+// Output is a class grid per square (G grass, H tall grass, D sand/bare, Q shallow water, T tree, W water, C rock,
+// P path) plus where every tile came from. Relief (cliffs, stairs, ledges) joins in step 6.
+const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, '12x8':0, '8x12':0, '8x8':0 },
+              socketW:4, countW:0.4, reuseW:2.5, noise:0.3, trailWidth:2, minPatch:4 };
+const TCLS = 'GHDQTWCP', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7 };
+const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50]];
+const blockMass = (g, w, x0, y0) => { const n = [0, 0, 0, 0, 0];
+  for (let y = y0; y < y0 + 4; y++) for (let x = x0; x < x0 + 4; x++){ const c = g[y*w + x];
+    n[c === 'T' ? MASS.FOREST : c === 'D' ? MASS.SAND : c === 'C' ? MASS.ROCK : c === 'W' || c === 'Q' ? MASS.WATER : MASS.MEADOW]++; }
+  let b = 0; for (let k = 1; k < 5; k++) if (n[k] > n[b]) b = k;
+  return n[b] >= 8 ? b : MASS.MEADOW; };
+let fitLib = null;
+function prepTemplates(atlas){
+  if (fitLib && fitLib.atlas === atlas) return fitLib;
+  const lib = { atlas, sizes:{} };
+  for (const [key, list] of Object.entries(atlas.sizes)){ const [w, h] = key.split('x').map(Number);
+    lib.sizes[key] = list.map(([g, count, src], id) => { const sig = [];
+      for (let by = 0; by < h/4; by++) for (let bx = 0; bx < w/4; bx++) sig.push(blockMass(g, w, bx*4, by*4));
+      return { id:key + ':' + id, key, w, h, g:Uint8Array.from(g, ch => TC[ch]), sig, count, src }; });
+    if (key === '4x4'){ lib.byMass = [[], [], [], [], []]; for (const t of lib.sizes[key]) lib.byMass[t.sig[0]].push(t); } }
+  return (fitLib = lib);
+}
+function fitTemplates(inp, plan, rp, atlas, opts = {}){
+  const N = plan.N, per = plan.per, CW = plan.CW, seeds = makeSeeds(inp.seed || 0, inp.version || VERSION), lib = prepTemplates(atlas);
+  const win = opts.window, inWin = q => !win || (q.x >= win.x0 && q.y >= win.y0 && q.x < win.x0 + win.w && q.y < win.y0 + win.h);
+  const cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
+  const todo = [...rp.squares.map(q => ({ q, town:null })), ...(rp.towns || []).flatMap(t => t.squares.map(q => ({ q, town:t })))].filter(e => inWin(e.q));
+  const out = [];
+  for (const { q, town } of todo){
+    const sx = q.x, sy = q.y, rnd = mulberry32(hash32(seeds.square(sx, sy), strHash('templates')));
+    const G = new Int8Array(N*N).fill(-1), from = new Int16Array(N*N).fill(-1), used = [], useCount = new Map(), cellFree = new Uint8Array(per*per).fill(1);
+    const target = []; for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++) target.push(plan.mass[cellAt(sx, sy, cx, cy)]);
+    // socket agreement: how many tiles along the template's edges match what is already placed next to them
+    const socket = (t, ox, oy) => { let same = 0, seen = 0;
+      const cmp = (tx, ty, nx, ny) => { if (nx < 0 || ny < 0 || nx >= N || ny >= N) return; const v = G[ny*N + nx]; if (v < 0) return; seen++; if (v === t.g[ty*t.w + tx]) same++; };
+      for (let x = 0; x < t.w; x++){ cmp(x, 0, ox + x, oy - 1); cmp(x, t.h - 1, ox + x, oy + t.h); }
+      for (let y = 0; y < t.h; y++){ cmp(0, y, ox - 1, oy + y); cmp(t.w - 1, y, ox + t.w, oy + y); }
+      return seen ? same/seen : 0.5; };
+    const put = (t, ox, oy) => { const k = used.length; used.push({ id:t.id, src:t.src, x:ox, y:oy, w:t.w, h:t.h });
+      useCount.set(t.id, (useCount.get(t.id) || 0) + 1);
+      for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++){ G[(oy + y)*N + ox + x] = t.g[y*t.w + x]; from[(oy + y)*N + ox + x] = k; }
+      for (let y = 0; y < t.h/4; y++) for (let x = 0; x < t.w/4; x++) cellFree[(oy/4 + y)*per + ox/4 + x] = 0; };
+    // 1. large chunks where the planned masses agree (water never swaps with land)
+    for (const [w, h] of FIT.sizes){
+      const key = `${w}x${h}`, cw = w/4, ch = h/4, allow = FIT.mismatch[key], list = lib.sizes[key] || [];
+      const pos = []; for (let cy = 0; cy + ch <= per; cy++) for (let cx = 0; cx + cw <= per; cx++) pos.push([cx, cy, rnd()]);
+      pos.sort((a, b) => a[2] - b[2]);
+      for (const [cx, cy] of pos){
+        let free = true; for (let y = 0; y < ch && free; y++) for (let x = 0; x < cw; x++) if (!cellFree[(cy + y)*per + cx + x]){ free = false; break; }
+        if (!free) continue;
+        const want = []; for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) want.push(target[(cy + y)*per + cx + x]);
+        let best = null, bs = -Infinity;
+        for (const t of list){ let mis = 0, bad = false;
+          for (let k = 0; k < want.length; k++) if (t.sig[k] !== want[k]){ if (t.sig[k] === MASS.WATER || want[k] === MASS.WATER){ bad = true; break; } if (++mis > allow){ bad = true; break; } }
+          if (bad) continue;
+          const sc = -3*mis + FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd();
+          if (sc > bs){ bs = sc; best = t; } }
+        if (best) put(best, cx*4, cy*4);
+      } }
+    // 2. 4×4 fillers for the remaining cells, in reading order so most have placed neighbours to agree with
+    let authored = 0;
+    for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++){ if (!cellFree[cy*per + cx]) continue;
+      const list = lib.byMass[target[cy*per + cx]]; let best = null, bs = -Infinity;
+      for (const t of list){ const sc = FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*0.5*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd(); if (sc > bs){ bs = sc; best = t; } }
+      if (best) put(best, cx*4, cy*4);
+      else { authored++; const c = [TC.G, TC.T, TC.D, TC.C, TC.W][target[cy*per + cx]]; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) G[(cy*4 + y)*N + cx*4 + x] = c; cellFree[cy*per + cx] = 0; } }
+    // trees onto the square's 2×2 lattice: Gen 3 trees are whole 2×2 objects, but template tree shapes come from maps
+    // whose lattice may sit one tile over, so each aligned 2×2 block becomes one whole tree if at least half of it was tree
+    let snapped = 0;
+    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ const ks = [y*N + x, y*N + x + 1, (y + 1)*N + x, (y + 1)*N + x + 1];
+      const t = ks.filter(k => G[k] === TC.T).length; if (!t || t === 4) continue; snapped++;
+      if (t >= 2) for (const k of ks) G[k] = TC.T;
+      else for (const k of ks) if (G[k] === TC.T){ const o = ks.find(j => G[j] !== TC.T); G[k] = o !== undefined ? G[o] : TC.G; } }
+    // every other ground class onto the same lattice too, then tiny scraps (under FIT.minPatch blocks) of grass, tall
+    // grass, sand, shallow water, rock or water join what surrounds them: neighbouring templates disagree on exactly
+    // where an edge runs, which reads as speckle. Trees are already whole; rivers are left alone.
+    const L2 = N >> 1, blk = (bx, by) => [by*2*N + bx*2, by*2*N + bx*2 + 1, (by*2 + 1)*N + bx*2, (by*2 + 1)*N + bx*2 + 1];
+    const kind = new Int8Array(L2*L2).fill(-1);
+    for (let by = 0; by < L2; by++) for (let bx = 0; bx < L2; bx++){ const ks = blk(bx, by); if (G[ks[0]] === TC.T) continue;
+      const n = new Array(8).fill(0); for (const k of ks) n[G[k]]++; let b = 0; for (let c = 1; c < 8; c++) if (n[c] > n[b]) b = c;
+      kind[by*L2 + bx] = b; for (const k of ks) G[k] = b; }
+    let scraps = 0;
+    const riverBlock = b => plan.river[cellAt(sx, sy, ((b % L2)*2/4) | 0, (((b/L2) | 0)*2/4) | 0)];
+    for (let pass = 0; pass < 2; pass++){ const comp = new Int32Array(L2*L2).fill(-1), sizes = [];
+      for (let b = 0; b < L2*L2; b++){ if (kind[b] < 0 || comp[b] >= 0) continue; const id = sizes.length, st = [b]; comp[b] = id; let n = 0;
+        while (st.length){ const c = st.pop(); n++; const x = c % L2, y = (c/L2) | 0;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*L2 + nx; if (nx < 0 || ny < 0 || nx >= L2 || ny >= L2 || comp[j] >= 0 || kind[j] !== kind[b]) continue; comp[j] = id; st.push(j); } }
+        sizes.push(n); }
+      for (let b = 0; b < L2*L2; b++){ if (kind[b] < 0 || sizes[comp[b]] >= FIT.minPatch || (kind[b] === TC.W && riverBlock(b))) continue;
+        const x = b % L2, y = (b/L2) | 0, nb = new Array(8).fill(0);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= L2 || ny >= L2) continue; const v = kind[ny*L2 + nx]; if (v >= 0 && v !== kind[b]) nb[v]++; }
+        let o = -1; for (let c = 0; c < 8; c++) if (nb[c] && (o < 0 || nb[c] > nb[o])) o = c; if (o < 0) continue;
+        kind[b] = o; scraps++; for (const k of blk(x, y)) G[k] = o; } }
+    // 3. the route skeleton on top: path (P), trails and beat spaces (cleared ground); trees go whole
+    const lockP = new Uint8Array(N*N), clear = new Uint8Array(N*N);
+    const isRoute = !town, path = new Set(isRoute ? q.path : []), trail = new Set(isRoute ? q.trail : []), widthOf = c => ROUTE_PLAN.pathWidth[target[c]] || 3;
+    const span = w => w === 2 ? [1, 2] : w === 3 ? [1, 3] : [0, 3];      // tiles across a cell for a path w wide, centred
+    const stampLine = (set, mask, wFn) => { for (const c of set){ const cx = c % per, cy = (c/per) | 0, w = wFn(c), [a, b] = span(w);
+        const box = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < N && y < N) mask[y*N + x] = 1; };
+        box(cx*4 + a, cy*4 + a, cx*4 + b, cy*4 + b);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = cx + dx, ny = cy + dy, nIn = nx >= 0 && ny >= 0 && nx < per && ny < per;
+          const goes = nIn ? set.has(ny*per + nx) : (q.portCells || []).includes(c);       // toward a neighbour, or out through a port
+          if (!goes) continue;
+          if (dx) box(dx > 0 ? cx*4 + b : cx*4, cy*4 + a, dx > 0 ? cx*4 + 3 : cx*4 + a, cy*4 + b);
+          else box(cx*4 + a, dy > 0 ? cy*4 + b : cy*4, cx*4 + b, dy > 0 ? cy*4 + 3 : cy*4 + a); } } };
+    stampLine(path, lockP, widthOf);
+    stampLine(trail, clear, () => FIT.trailWidth);
+    for (const e of q.cells || []){ const cx = e.c % per, cy = (e.c/per) | 0; for (let y = 1; y <= 2; y++) for (let x = 1; x <= 2; x++) clear[(cy*4 + y)*N + cx*4 + x] = 1; }
+    let bridges = 0, treesCleared = 0;
+    const clearTree = i => { const x = (i % N) & ~1, y = ((i/N) | 0) & ~1;
+      for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++){ const j = yy*N + xx; if (G[j] === TC.T){ G[j] = TC.G; from[j] = -2; } } treesCleared++; };
+    for (let i = 0; i < N*N; i++) if ((lockP[i] || clear[i]) && G[i] === TC.T) clearTree(i);
+    for (let i = 0; i < N*N; i++){
+      if (lockP[i]){ if (G[i] === TC.W){ if (q.role === 'sea route') continue; bridges++; } G[i] = TC.P; from[i] = -2; }   // at sea the route is surfed
+      else if (clear[i] && (G[i] === TC.C || G[i] === TC.W && !plan.river[cellAt(sx, sy, ((i % N)/4) | 0, ((i/N/4)) | 0)])){ G[i] = TC.G; from[i] = -2; } }
+    // a beat space the trails don't reach (hidden items, pockets) gets a 2-wide gap cut through the trees to it;
+    // water is not crossed here (Surf), and the cut is counted
+    const isWalk = v => v === TC.G || v === TC.H || v === TC.D || v === TC.Q || v === TC.P;
+    const reachFrom = () => { const seen = new Uint8Array(N*N), st = [];
+      for (let i = 0; i < N*N; i++) if ((G[i] === TC.P || (clear[i] && !path.size)) && isWalk(G[i])){ seen[i] = 1; st.push(i); }
+      if (!st.length){ const i = (N >> 1)*N + (N >> 1); if (isWalk(G[i])){ seen[i] = 1; st.push(i); } }
+      while (st.length){ const i = st.pop(), x = i % N, y = (i/N) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seen[j] || !isWalk(G[j])) continue; seen[j] = 1; st.push(j); } }
+      return seen; };
+    let cuts = 0;
+    for (const e of q.cells || []){ const seen = reachFrom(), bx = (e.c % per)*4 + 1, by = ((e.c/per) | 0)*4 + 1; if (seen[by*N + bx]) continue;
+      // Dijkstra on the 2×2 lattice from the beat out to reached ground: trees cost more, water and rock can't be cut
+      const L = N >> 1, D = new Float64Array(L*L).fill(Infinity), P = new Int32Array(L*L).fill(-1), open = [[0, (by >> 1)*L + (bx >> 1)]]; D[open[0][1]] = 0; let goal = -1;
+      while (open.length){ open.sort((a, b) => a[0] - b[0]); const [d, c] = open.shift(); if (d > D[c]) continue; const lx = c % L, ly = (c/L) | 0;
+        if (d > 0 && [0, 1, N, N + 1].some(o => seen[ly*2*N + lx*2 + o])){ goal = c; break; }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = lx + dx, ny = ly + dy; if (nx < 0 || ny < 0 || nx >= L || ny >= L) continue;
+          const ks = [0, 1, N, N + 1].map(o => ny*2*N + nx*2 + o); if (ks.some(k => G[k] === TC.W || G[k] === TC.C)) continue;
+          const nd = d + (ks.some(k => G[k] === TC.T) ? 3 : 1), n = ny*L + nx; if (nd < D[n]){ D[n] = nd; P[n] = c; open.push([nd, n]); } } }
+      if (goal < 0) continue;
+      cuts++; for (let c = goal; c >= 0; c = P[c]){ const lx = c % L, ly = (c/L) | 0; for (const o of [0, 1, N, N + 1]){ const k = ly*2*N + lx*2 + o; if (G[k] === TC.T){ G[k] = TC.G; from[k] = -2; } clear[k] = 1; } } }
+    // 4. measure: whole trees, reachable ground, off-path share, beats reachable
+    let partial = 0;
+    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ let t = 0; for (let k = 0; k < 4; k++) if (G[(y + (k >> 1))*N + x + (k & 1)] === TC.T) t++; if (t && t < 4) partial++; }
+    const walk = v => v === TC.G || v === TC.H || v === TC.D || v === TC.Q || v === TC.P, seen = new Uint8Array(N*N), stack = [];
+    for (let i = 0; i < N*N; i++) if ((G[i] === TC.P || (clear[i] && !path.size)) && walk(G[i])){ seen[i] = 1; stack.push(i); }
+    if (!stack.length){ const i = (N >> 1)*N + (N >> 1); if (walk(G[i])){ seen[i] = 1; stack.push(i); } }
+    while (stack.length){ const i = stack.pop(), x = i % N, y = (i/N) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seen[j] || !walk(G[j])) continue; seen[j] = 1; stack.push(j); } }
+    let reach = 0, onPath = 0, walkable = 0; for (let i = 0; i < N*N; i++){ if (walk(G[i])) walkable++; if (seen[i]){ reach++; if (G[i] === TC.P) onPath++; } }
+    const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
+    const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
+    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', grid:G, from, used, cells:q.cells || [],
+      stats:{ tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+              partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
+              offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
+  }
+  const sum = k => out.reduce((a, o) => a + (o.stats[k] || 0), 0), offs = out.map(o => o.stats.offPath).filter(v => v !== null).sort((a, b) => a - b);
+  const tiles = {}; for (const o of out) for (const [k, v] of Object.entries(o.stats.tilesBySize)) tiles[k] = (tiles[k] || 0) + v;
+  return { N, per, squares:out, stats:{ squares:out.length, tilesBySize:tiles, authoredCells:sum('authoredCells'), partialTrees:sum('partialTrees'),
+    beatsUnreachable:sum('beatsUnreachable'), accessCuts:sum('accessCuts'), sealedShare:sum('sealed')/Math.max(1, sum('walkable')), offPathMedian:offs.length ? offs[offs.length >> 1] : null,
+    maxReuse:Math.max(0, ...out.map(o => o.stats.maxReuse)) } };
+}
+// draws the fitted templates for a window: one pixel block per tile, trees as whole 2×2 blobs, beats as letters
+function templateRGBA(fit, opts = {}){
+  const win = opts.window, N = fit.N, px = opts.tilePx || 4, W = win.w*N*px, H = win.h*N*px, img = new Uint8ClampedArray(W*H*4), labels = [];
+  for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 40; img[i*4 + 2] = 52; img[i*4 + 3] = 255; }
+  for (const s of fit.squares){
+    if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
+    const ox = (s.x - win.x0)*N*px, oy = (s.y - win.y0)*N*px;
+    for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++){ const v = s.grid[ty*N + tx]; if (v < 0) continue;
+      let col = TCLS_COLORS[v];
+      if (v === TC.T){ const lx = tx & 1, ly = ty & 1; if (!lx && !ly) col = [40, 125, 60]; }       // a highlight on each whole tree
+      if (opts.showSource && s.from[ty*N + tx] === -2 && v !== TC.P) col = col.map(c => c*0.6 + 100);
+      for (let y = 0; y < px; y++) for (let x = 0; x < px; x++){ const o = ((oy + ty*px + y)*W + ox + tx*px + x)*4; img[o] = col[0]; img[o + 1] = col[1]; img[o + 2] = col[2]; } }
+    if (opts.showChunks) for (const u of s.used){ if (u.w === 4) continue;
+      for (let k = 0; k < u.w*px; k++) for (const yy of [u.y*px, (u.y + u.h)*px - 1]){ const o = ((oy + yy)*W + ox + u.x*px + k)*4; img[o] = 255; img[o + 1] = 230; img[o + 2] = 0; }
+      for (let k = 0; k < u.h*px; k++) for (const xx of [u.x*px, (u.x + u.w)*px - 1]){ const o = ((oy + u.y*px + k)*W + ox + xx)*4; img[o] = 255; img[o + 1] = 230; img[o + 2] = 0; } }
+    for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + (cx*4 + 2)*px, y:oy + (cy*4 + 2)*px, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }
+    labels.push({ x:ox + 4, y:oy + 12, text:s.town ? `town · ${s.town}` : s.role, role:true });
+  }
+  if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*px) && y % (N*px)) continue; const o = (y*W + x)*4; img[o] = 200; img[o + 1] = 40; img[o + 2] = 40; }
+  return { width:W, height:H, data:img, labels };
+}
+
+const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, FIT, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);

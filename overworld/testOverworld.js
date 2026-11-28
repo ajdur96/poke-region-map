@@ -54,6 +54,21 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(JSON.stringify(r1.squares.map(q => [q.role, q.path, q.cells])) === JSON.stringify(r2.squares.map(q => [q.role, q.path, q.cells])), 'route plan is deterministic');
   check(r1.squares.every(q => q.cells.every(a => q.cells.every(b => a === b || Math.max(Math.abs(a.c % 9 - b.c % 9), Math.abs(((a.c/9) | 0) - ((b.c/9) | 0))) >= 2))), 'beats are never next to each other');
 }
+// composition step 4: templates fitted to the plan — deterministic, whole trees, beats reachable, path laid
+{
+  const A = require('./templateAtlas.js');
+  const inp = { ...region, seed:777, N:36, routes:[{ id:0, name:'Test route', squares:[...new Map((region.links || []).flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()] }] };
+  const pm = OG.planMasses(inp), rp = OG.planRoutes(inp, pm), f1 = OG.fitTemplates(inp, pm, rp, A), f2 = OG.fitTemplates(inp, pm, rp, A);
+  check(f1.squares.length === rp.squares.length, `every route square fitted (${f1.squares.length})`);
+  check(f1.squares.every((s, k) => s.grid.every((v, i) => v === f2.squares[k].grid[i])), 'template fitting is deterministic');
+  check(f1.squares.every(s => s.grid.every(v => v >= 0)), 'every tile filled');
+  check(f1.stats.partialTrees === 0, 'trees are whole 2×2 objects');
+  check(f1.stats.beatsUnreachable === 0, 'every beat space can be walked to');
+  const big = (f1.stats.tilesBySize['12x12'] || 0) + (f1.stats.tilesBySize['12x8'] || 0) + (f1.stats.tilesBySize['8x12'] || 0) + (f1.stats.tilesBySize['8x8'] || 0);
+  check(big > (f1.stats.tilesBySize['4x4'] || 0), `large templates cover more ground than 4×4 fillers (${big} vs ${f1.stats.tilesBySize['4x4'] || 0} tiles)`);
+  check(f1.squares.filter(s => s.role === 'wild').every(s => !s.grid.some(v => v === 7)), 'wild squares have no laid path (trails only)');
+  check(f1.squares.filter(s => s.role !== 'wild' && s.role !== 'sea route').every(s => s.grid.some(v => v === 7)), 'non-wild squares have their path laid');
+}
 // towns: their own beats, on the outer edge cells, none of the route-only kinds
 {
   const l0 = region.links[0], tq = [l0.a, l0.b], isT = q => tq.some(t => t.x === q.x && t.y === q.y);
