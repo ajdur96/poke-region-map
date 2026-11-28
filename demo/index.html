@@ -1845,7 +1845,9 @@ const BEAT = { TRAINER:'trainer', ITEM:'item', HIDDEN_ITEM:'hidden item', BERRY:
   BASE:'Secret Base spot', CAVE:'cave entrance' };
 const BEAT_GLYPH = { trainer:'T', item:'I', 'hidden item':'i', 'berry patch':'B', viewpoint:'V', crossing:'X', 'detour / loop':'L',
   'Rock Climb reward':'R', 'field-move gate':'G', 'tall-grass hunting ground':'H', 'hidden pocket':'P', 'Secret Base spot':'S', 'cave entrance':'C' };
-const ROUTE_PLAN = { pathWidth:[3, 2, 4, 2, 3], walkTiles:[16, 4, 16, 6, 0], maxBeatsPerSquare:7, cost:[1, 2.5, 1.2, 4, 10], meander:0.6 };
+const ROUTE_PLAN = { pathWidth:[3, 2, 4, 2, 3], walkTiles:[16, 4, 16, 6, 0], maxBeatsPerSquare:7, cost:[1, 2.5, 1.2, 4, 10], meander:0.6,
+  // Rock Climb rewards per route: 1 if hilly; 2 if more than half its squares are mountain land; 3 if that and long
+  climb:{ hillyCells:40, mtnSquareCells:0.5, mtnRouteShare:0.5, longRoute:6 } };
 function planRoutes(inp, plan){
   const N = inp.N || 36, per = plan.per, CW = plan.CW, seeds = makeSeeds(inp.seed || 0, inp.version || VERSION);
   const sqId = (x, y) => y*inp.gridW + x, cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
@@ -1879,14 +1881,21 @@ function planRoutes(inp, plan){
   const squares = new Map();                       // sqId → square plan
   for (const [k, pt] of ports){ const sx = k % inp.gridW, sy = Math.floor(k/inp.gridW); if (townSet.has(k)) continue;
     squares.set(k, { x:sx, y:sy, ports:pt, facts:facts(sx, sy), beats:[], route:routeOf.get(k) || null }); }
-  const missions = [], dropped = [];
+  const missions = [], dropped = [], moved = [];
+  const climbCount = sqs => { const C = ROUTE_PLAN.climb, L = sqs.length;
+    const mtnSq = sqs.filter(q => q.facts.mode[2] > C.mtnSquareCells*per*per).length;
+    if (mtnSq > C.mtnRouteShare*L) return L >= C.longRoute ? 3 : 2;
+    return sqs.reduce((a, q) => a + q.facts.mode[1] + q.facts.mode[2], 0) > C.hillyCells ? 1 : 0; };
+  // a beat that doesn't fit its route goes to the nearest square (any route) with room, rather than being dropped
+  const sqDist = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const roomy = q => q.beats.length < ROUTE_PLAN.maxBeatsPerSquare;
   for (const r of inp.routes || []){
     const sqs = r.squares.map(q => squares.get(sqId(q.x, q.y))).filter(Boolean); if (!sqs.length) continue;
     const L = sqs.length, rnd = mulberry32(hash32(seeds.layer('mission'), r.id));
     const sum = k => sqs.reduce((a, q) => a + q.facts.mass[k], 0), modeSum = k => sqs.reduce((a, q) => a + q.facts.mode[k], 0);
     const want = [[BEAT.TRAINER, Math.max(1, Math.round(L*1.2))], [BEAT.ITEM, Math.ceil(L*0.5)], [BEAT.HIDDEN_ITEM, Math.ceil(L*0.5)],
       [BEAT.BERRY, sum(0) > 20 ? Math.max(1, Math.floor(L/4)) : 0], [BEAT.VIEW, 1], [BEAT.LOOP, Math.max(1, Math.floor(L/3))],
-      [BEAT.CLIMB, modeSum(1) + modeSum(2) > 40 ? 1 : 0], [BEAT.GATE, Math.ceil(L/3)], [BEAT.HUNT, sum(0) > 30 ? 1 : 0],
+      [BEAT.CLIMB, climbCount(sqs)], [BEAT.GATE, Math.ceil(L/3)], [BEAT.HUNT, sum(0) > 30 ? 1 : 0],
       [BEAT.POCKET, Math.ceil(L/2)], [BEAT.BASE, sum(1) + sum(3) > 20 ? Math.max(1, Math.floor(L/3)) : 0], [BEAT.CAVE, modeSum(2) > 30 ? 1 : 0]];
     const crossings = sqs.filter(q => q.facts.river > 0).length; if (crossings) want.push([BEAT.CROSSING, crossings]);
     const fit = (q, b) => { const m = q.facts.mass, md = q.facts.mode;
@@ -1899,6 +1908,9 @@ function planRoutes(inp, plan){
         for (const q of sqs){ const load = q.beats.length; if (load >= ROUTE_PLAN.maxBeatsPerSquare) continue;
           if (b === BEAT.CROSSING && (!q.facts.river || q.beats.includes(b))) continue;
           const sc = fit(q, b) - 6*load - 8*q.beats.filter(x => x === b).length + 4*rnd(); if (sc > bs){ bs = sc; best = q; } }
+        if (!best && b !== BEAT.CROSSING){ let bd = Infinity;
+          for (const q of squares.values()){ if (!roomy(q)) continue; const d = Math.min(...sqs.map(o => sqDist(o, q))); if (d < bd){ bd = d; best = q; } }
+          if (best) moved.push(`${r.name || 'route ' + (r.id + 1)}: ${b} → square ${best.x},${best.y}`); }
         if (best) best.beats.push(b); else dropped.push(`${r.name || 'route ' + (r.id + 1)}: ${b}`);
       } }
     const weather = r.weather && !['sunny', 'clouds', 'shade'].includes(r.weather) ? r.weather : null;
@@ -1906,7 +1918,33 @@ function planRoutes(inp, plan){
     missions.push({ route:r.id, name:r.name || `route ${r.id + 1}`, squares:L, beats:counts, weather });
   }
   // --- per square: role, junction, main path, beats in cells, trails ---
-  const issues = [];
+  const issues = [], misfits = [];
+  function placeBeat(q, b){
+    const { path, trail, cellOf, rs } = q.ctx, onPath = c => path.has(c) || trail.has(c), spine = path.size ? path : trail;
+    const near = (c, set) => { const cx = c % per, cy = (c/per) | 0; let d = Infinity; for (const p of set){ d = Math.min(d, Math.abs(p % per - cx) + Math.abs(((p/per) | 0) - cy)); } return d; };
+    {
+      let best = null, bs = -Infinity;
+      for (let cy = 1; cy < per - 1; cy++) for (let cx = 1; cx < per - 1; cx++){
+        const c = cy*per + cx, i = cellOf(cx, cy), m = plan.mass[i], md = plan.mode[i], d = spine.size ? near(c, spine) : 3;
+        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING && b !== BEAT.VIEW) continue;
+        // spread beats out: never next to another beat, and trainers at least 3 cells apart (their sightlines)
+        if (q.cells.some(e => Math.max(Math.abs(e.c % per - cx), Math.abs(((e.c/per) | 0) - cy)) <= (b === BEAT.TRAINER && e.beat === BEAT.TRAINER ? 2 : 1))) continue;
+        let sc = rs()*0.5;
+        if (b === BEAT.TRAINER) sc += onPath(c) ? 3 : d === 1 ? 2 : -5;                        // beside or on the path, in its line of sight
+        else if (b === BEAT.BERRY) sc += d === 1 && m === 0 ? 4 : -3;
+        else if (b === BEAT.CROSSING) sc += plan.river[i] && onPath(c) ? 6 : plan.river[i] ? 2 : -9;
+        else if (b === BEAT.HUNT) sc += (m === 0 ? 3 : -3) + (d >= 1 && d <= 3 ? 1 : 0);
+        else if (b === BEAT.CLIMB) sc += md*2 + (m === 3 ? 2 : 0) + (d >= 2 ? 1 : -2);
+        else if (b === BEAT.CAVE) sc += (md === 2 ? 3 : 0) + (m === 3 ? 3 : -2) + (d >= 2 ? 1 : 0);
+        else if (b === BEAT.BASE) sc += (m === 1 || m === 3 ? 3 : -2) + (d >= 2 ? 1 : 0);
+        else if (b === BEAT.VIEW) sc += md*1.5 + (m === 3 ? 1 : 0) + (d >= 2 ? 1.5 : 0);
+        else sc += (d >= 2 && d <= 4 ? 3 : d > 4 ? 1 : -4) + (m === 1 || m === 3 ? 0.5 : 0);   // items, pockets, gates, loops: off the path
+        if (sc > bs){ bs = sc; best = c; } }
+      if (best === null) return false;
+      q.cells.push({ c:best, beat:b }); return true;
+    }
+  }
+
   for (const q of squares.values()){
     const { x:sx, y:sy } = q, f = q.facts, rs = mulberry32(seeds.square(sx, sy));
     const sides = Object.keys(q.ports), cellOf = (cx, cy) => cellAt(sx, sy, cx, cy);
@@ -1944,32 +1982,23 @@ function planRoutes(inp, plan){
     else if (sides.length === 2 && wild){ for (const c of astar(portCell(sides[0]), portCell(sides[1]))) trail.add(c); }   // a faint trail, no spine
     else if (sides.length === 1){ const [cx, cy] = portCell(sides[0]); const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
       for (const c of astar(portCell(sides[0]), end)) path.add(c); q.deadEnd = end; }
-    // beats in cells
-    const onPath = c => path.has(c) || trail.has(c);
-    const near = (c, set) => { const cx = c % per, cy = (c/per) | 0; let d = Infinity; for (const p of set){ d = Math.min(d, Math.abs(p % per - cx) + Math.abs(((p/per) | 0) - cy)); } return d; };
-    const spine = path.size ? path : trail;
+    q.ctx = { path, trail, junction, sides, portCell, cellOf, rs, astar };
     q.cells = [];
-    for (const b of q.beats){
-      let best = null, bs = -Infinity;
-      for (let cy = 1; cy < per - 1; cy++) for (let cx = 1; cx < per - 1; cx++){
-        const c = cy*per + cx, i = cellOf(cx, cy), m = plan.mass[i], md = plan.mode[i], d = spine.size ? near(c, spine) : 3;
-        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING && b !== BEAT.VIEW) continue;
-        // spread beats out: never next to another beat, and trainers at least 3 cells apart (their sightlines)
-        if (q.cells.some(e => Math.max(Math.abs(e.c % per - cx), Math.abs(((e.c/per) | 0) - cy)) <= (b === BEAT.TRAINER && e.beat === BEAT.TRAINER ? 2 : 1))) continue;
-        let sc = rs()*0.5;
-        if (b === BEAT.TRAINER) sc += onPath(c) ? 3 : d === 1 ? 2 : -5;                        // beside or on the path, in its line of sight
-        else if (b === BEAT.BERRY) sc += d === 1 && m === 0 ? 4 : -3;
-        else if (b === BEAT.CROSSING) sc += plan.river[i] && onPath(c) ? 6 : plan.river[i] ? 2 : -9;
-        else if (b === BEAT.HUNT) sc += (m === 0 ? 3 : -3) + (d >= 1 && d <= 3 ? 1 : 0);
-        else if (b === BEAT.CLIMB) sc += md*2 + (m === 3 ? 2 : 0) + (d >= 2 ? 1 : -2);
-        else if (b === BEAT.CAVE) sc += (md === 2 ? 3 : 0) + (m === 3 ? 3 : -2) + (d >= 2 ? 1 : 0);
-        else if (b === BEAT.BASE) sc += (m === 1 || m === 3 ? 3 : -2) + (d >= 2 ? 1 : 0);
-        else if (b === BEAT.VIEW) sc += md*1.5 + (m === 3 ? 1 : 0) + (d >= 2 ? 1.5 : 0);
-        else sc += (d >= 2 && d <= 4 ? 3 : d > 4 ? 1 : -4) + (m === 1 || m === 3 ? 0.5 : 0);   // items, pockets, gates, loops: off the path
-        if (sc > bs){ bs = sc; best = c; } }
-      if (best === null){ issues.push(`${sx},${sy}: no cell for ${b}`); continue; }
-      q.cells.push({ c:best, beat:b });
-    }
+    for (const b of q.beats) if (!placeBeat(q, b)) misfits.push({ q, b });
+  }
+  // beats with no cell in their square move to the next square along the route with room, else the nearest square
+  for (const { q, b } of misfits){
+    const rq = q.route ? q.route.squares.map(o => squares.get(sqId(o.x, o.y))).filter(Boolean) : [];
+    const at = rq.indexOf(q), order = [];
+    for (let k = 1; k < rq.length; k++){ if (at + k < rq.length) order.push(rq[at + k]); if (at - k >= 0) order.push(rq[at - k]); }
+    order.push(...[...squares.values()].filter(o => o !== q && !rq.includes(o)).sort((a, c) => sqDist(a, q) - sqDist(c, q)));
+    const to = b === BEAT.CROSSING ? null : order.find(o => o.cells.length < ROUTE_PLAN.maxBeatsPerSquare && placeBeat(o, b));
+    if (to){ to.beats.push(b); q.beats.splice(q.beats.indexOf(b), 1); moved.push(`${q.x},${q.y}: ${b} → square ${to.x},${to.y}`); }
+    else { issues.push(`${q.x},${q.y}: no cell for ${b}`); dropped.push(`${q.x},${q.y}: ${b}`); }
+  }
+  for (const q of squares.values()){
+    const { x:sx, y:sy } = q, { path, trail, junction, sides, portCell, astar, cellOf } = q.ctx;
+    const onPath = c => path.has(c) || trail.has(c), spine = path.size ? path : trail;
     // a square with one exit: its path is a deliberate dead end, so the end gets a reward (an item) if no beat is there
     if (q.deadEnd){ const ec = q.deadEnd[1]*per + q.deadEnd[0];
       if (!q.cells.some(e => e.c === ec)){ for (let k = q.cells.length - 1; k >= 0; k--){ const e = q.cells[k];
@@ -2004,10 +2033,11 @@ function planRoutes(inp, plan){
     q.offPath = walk >= 32 ? Math.max(0, 1 - pathT/walk) : null; q.ends = ends;
   }
   const list = [...squares.values()], offs = list.map(q => q.offPath).filter(v => v !== null).sort((a, b) => a - b);
-  return { per, squares:list, missions, issues, dropped,
+  for (const q of list) delete q.ctx;
+  return { per, squares:list, missions, issues, dropped, moved,
     stats:{ squares:list.length, roles:list.reduce((a, q) => (a[q.role] = (a[q.role] || 0) + 1, a), {}), beats:list.reduce((a, q) => a + q.cells.length, 0),
             purposeIssues:issues.filter(s => s.includes('no purpose')).length, offPathMedian:offs.length ? offs[offs.length >> 1] : null,
-            offPathAtTarget:offs.filter(v => v >= 0.8).length, offPathMeasured:offs.length, beatsDropped:dropped.length } };
+            offPathAtTarget:offs.filter(v => v >= 0.8).length, offPathMeasured:offs.length, beatsDropped:dropped.length, beatsMoved:moved.length } };
 }
 // draws the route plan over the mass plan for a window: path cells (orange), trails (pale), ports, junction, beats
 function routePlanRGBA(plan, rp, opts = {}){
@@ -5688,7 +5718,7 @@ function drawMassPlan(){
     const G = OverworldGen.BEAT_GLYPH, rs = rp.stats;
     $('owKey').innerHTML = `Route plan (composition step 3) over the mass plan: <span style="color:#eb8c28">■</span> main path <span style="color:#faebaa">■</span> trail <span style="color:#c82828">■</span> port <span style="color:#782aa0">■</span> junction <span style="color:#f0f">■</span> path end with no purpose (should be none) · beats: ` + Object.entries(G).map(([b, g]) => `<b>${g}</b> ${b}`).join(' · ') + ` · dark beat = hidden (no trail) · each square shows its role and estimated off-path share · below: the whole region's mass plan`;
     $('owReport').textContent = [
-      `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
+      `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed${rs.beatsMoved ? ` (${rs.beatsMoved} moved to a neighbouring square)` : ''}${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
       `Path purpose: ${rs.purposeIssues ? rs.purposeIssues + ' path end(s) with no purpose' : 'every path ends at a port, the junction or a beat'} · off-path share (estimated from cells): median ${Math.round((rs.offPathMedian || 0)*100)}%, ${rs.offPathAtTarget}/${rs.offPathMeasured} land squares at 80%+`,
       ...rp.missions.map(m => `${m.name} (${m.squares} squares${m.weather ? ', ' + m.weather : ''}): ` + Object.entries(m.beats).filter(([, n]) => n).map(([b, n]) => `${n} ${b}`).join(', ')),
       ...rp.issues.slice(0, 20),
