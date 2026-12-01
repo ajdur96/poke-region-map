@@ -379,6 +379,7 @@ def main():
             excluded=dict(legendary=bool(e and e["legendary"]) or sp["is_legendary"] == "1",
                           mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1"),
             family=int(sp["evolution_chain_id"]), baseForm=b, isBaby=sp["is_baby"] == "1",
+            evolvesFrom=int(sp["evolves_from_species_id"]) if sp["evolves_from_species_id"] else None,
             game=dict(growthRate=e and e["growthRate"], eggCycles=e and e["eggCycles"],
                       heightM=e and e["heightDm"] / 10, weightKg=e and e["weightHg"] / 10),
             habitat=dict(weights={k: round(v, 4) for k, v in sorted(hab.items(), key=lambda kv: -kv[1])},

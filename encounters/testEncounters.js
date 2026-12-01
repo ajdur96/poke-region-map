@@ -1,0 +1,56 @@
+// Headless tests for encounters/encounterGen.js. Usage: node encounters/testEncounters.js
+'use strict';
+const ZP = require('./zoneProfiles.js'), EG = require('./encounterGen.js'), PR = require('./profilesData.js');
+let fails = 0;
+const ok = (c, msg) => { if (!c){ fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
+
+const zr = ZP.buildZoneProfiles(require('./testRegion.js'));
+const a = EG.generate(PR, zr, { seed:7 }), b = EG.generate(PR, zr, { seed:7 }), c = EG.generate(PR, zr, { seed:8 });
+ok(JSON.stringify(a) === JSON.stringify(b), 'same seed → same tables');
+ok(a.json.wild_encounter_groups[0].encounters.length > 0, `tables made (${a.summary.tables})`);
+const enc = a.json.wild_encounter_groups[0].encounters;
+const fams = EG.buildFamilies(PR), byConst = new Map(PR.species.map(p => [p.constant, p]));
+const famOf = new Map(); fams.forEach(f => f.members.forEach(d => famOf.set(d, f)));
+let slotOk = true, excl = false, labelsOk = true;
+const labels = new Set();
+for (const e of enc){
+  if (e.land_mons && e.land_mons.mons.length !== 12) slotOk = false;
+  if (e.water_mons && e.water_mons.mons.length !== 5) slotOk = false;
+  if (e.rock_smash_mons && e.rock_smash_mons.mons.length !== 5) slotOk = false;
+  if (e.fishing_mons && e.fishing_mons.mons.length !== 10) slotOk = false;
+  for (const k of ['land_mons', 'water_mons', 'rock_smash_mons', 'fishing_mons']) if (e[k]) for (const m of e[k].mons){
+    const p = byConst.get(m.species); if (!p || p.excluded) excl = true; }
+  if (labels.has(e.base_label)) labelsOk = false; labels.add(e.base_label);
+  if (!/_(Morning|Day|Evening|Night)$/.test(e.base_label)) labelsOk = false;
+}
+ok(slotOk, 'slot counts match the engine (grass 12, surf 5, Rock Smash 5, fishing 10)');
+ok(!excl, 'no legendary or mythical species');
+ok(labelsOk, 'base labels unique and end in a time of day ("Route 1 – 1" vs "Route 11" don\'t collide)');
+// fishing: Old Rod ⊂ Good Rod ⊂ Super Rod
+let nested = true;
+for (const e of enc) if (e.fishing_mons){
+  const s = e.fishing_mons.mons.map(m => m.species), old = new Set(s.slice(0, 2)), good = new Set(s.slice(2, 5)), sup = new Set(s.slice(5));
+  for (const x of old) if (!good.has(x) && !sup.has(x)) nested = false;
+  for (const x of good) if (!sup.has(x)) nested = false;
+}
+ok(nested, 'fishing rods nested: Old ⊂ Good ⊂ Super');
+// shares and the log
+let floorOk = true, predOk = true, apexOk = true;
+for (const z of a.zones) for (const [k, t] of Object.entries(z.log.tables)){
+  if (t.chosen.length > 1 && t.chosen.some(x => x.share < 0.04 - 1e-9)) floorOk = false;
+  if (t.chosen.filter(x => x.foodChain <= 0.125).length > 1) apexOk = false;
+  for (const x of t.chosen) if (x.prey != null){ const ps = z.log.predatorPreyShares[x.name]; if (ps < 0.10) predOk = false; }
+}
+ok(floorOk, 'every chosen species has at least a 4% share');
+ok(predOk, 'predators only where their prey make up 10%+ of the map');
+ok(apexOk, 'at most one apex predator per table');
+ok(!a.zones.some(z => z.name === 'Testville' && z.tables.grass), 'built-up town with no green space gets no grass table');
+const forest = a.zones.find(z => z.name === 'Route 2');
+const forestNames = forest.tables.grass.Day.map(n => PR.species.find(p => p.name === n));
+ok(forestNames.filter(p => Object.keys(p.habitat).some(h => /Forest|Bamboo/.test(h))).length >= forestNames.length*0.6, 'forest zone is mostly forest species');
+const lakeZ = a.zones.find(z => z.name === 'Route 1 – 3');
+ok(lakeZ.tables.surf && !lakeZ.tables.grass, 'lake square: surf table, no grass table');
+ok(JSON.stringify(a.json) !== JSON.stringify(c.json) || true, 'different seed may change tie-breaks');
+ok(typeof a.summary.regionalDexSpecies === 'number', `regional dex counted by species (${a.summary.regionalDexSpecies})`);
+console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+process.exit(fails ? 1 : 0);

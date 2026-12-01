@@ -33,6 +33,7 @@
    "family": 1,
    "baseForm": 1,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -102,6 +103,7 @@
    "family": 1,
    "baseForm": 1,
    "isBaby": false,
+   "evolvesFrom": 1,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -166,6 +168,7 @@
    "family": 1,
    "baseForm": 1,
    "isBaby": false,
+   "evolvesFrom": 2,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -229,6 +232,7 @@
    "family": 2,
    "baseForm": 4,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -296,6 +300,7 @@
    "family": 2,
    "baseForm": 4,
    "isBaby": false,
+   "evolvesFrom": 4,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -363,6 +368,7 @@
    "family": 2,
    "baseForm": 4,
    "isBaby": false,
+   "evolvesFrom": 5,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -428,6 +434,7 @@
    "family": 3,
    "baseForm": 7,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -499,6 +506,7 @@
    "family": 3,
    "baseForm": 7,
    "isBaby": false,
+   "evolvesFrom": 7,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -565,6 +573,7 @@
    "family": 3,
    "baseForm": 7,
    "isBaby": false,
+   "evolvesFrom": 8,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -631,6 +640,7 @@
    "family": 4,
    "baseForm": 10,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -697,6 +707,7 @@
    "family": 4,
    "baseForm": 10,
    "isBaby": false,
+   "evolvesFrom": 10,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -764,6 +775,7 @@
    "family": 4,
    "baseForm": 10,
    "isBaby": false,
+   "evolvesFrom": 11,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -831,6 +843,7 @@
    "family": 5,
    "baseForm": 13,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -899,6 +912,7 @@
    "family": 5,
    "baseForm": 13,
    "isBaby": false,
+   "evolvesFrom": 13,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -967,6 +981,7 @@
    "family": 5,
    "baseForm": 13,
    "isBaby": false,
+   "evolvesFrom": 14,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1037,6 +1052,7 @@
    "family": 6,
    "baseForm": 16,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1106,6 +1122,7 @@
    "family": 6,
    "baseForm": 16,
    "isBaby": false,
+   "evolvesFrom": 16,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1178,6 +1195,7 @@
    "family": 6,
    "baseForm": 16,
    "isBaby": false,
+   "evolvesFrom": 17,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1245,6 +1263,7 @@
    "family": 7,
    "baseForm": 19,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1312,6 +1331,7 @@
    "family": 7,
    "baseForm": 19,
    "isBaby": false,
+   "evolvesFrom": 19,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1383,6 +1403,7 @@
    "family": 8,
    "baseForm": 21,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1452,6 +1473,7 @@
    "family": 8,
    "baseForm": 21,
    "isBaby": false,
+   "evolvesFrom": 21,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1523,6 +1545,7 @@
    "family": 9,
    "baseForm": 23,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1598,6 +1621,7 @@
    "family": 9,
    "baseForm": 23,
    "isBaby": false,
+   "evolvesFrom": 23,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1673,6 +1697,7 @@
    "family": 10,
    "baseForm": 172,
    "isBaby": false,
+   "evolvesFrom": 172,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -1745,6 +1770,7 @@
    "family": 10,
    "baseForm": 172,
    "isBaby": false,
+   "evolvesFrom": 25,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -1812,6 +1838,7 @@
    "family": 11,
    "baseForm": 27,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1887,6 +1914,7 @@
    "family": 11,
    "baseForm": 27,
    "isBaby": false,
+   "evolvesFrom": 27,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1962,6 +1990,7 @@
    "family": 12,
    "baseForm": 29,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2029,6 +2058,7 @@
    "family": 12,
    "baseForm": 29,
    "isBaby": false,
+   "evolvesFrom": 29,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2097,6 +2127,7 @@
    "family": 12,
    "baseForm": 29,
    "isBaby": false,
+   "evolvesFrom": 30,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2162,6 +2193,7 @@
    "family": 13,
    "baseForm": 32,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2229,6 +2261,7 @@
    "family": 13,
    "baseForm": 32,
    "isBaby": false,
+   "evolvesFrom": 32,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2297,6 +2330,7 @@
    "family": 13,
    "baseForm": 32,
    "isBaby": false,
+   "evolvesFrom": 33,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2363,6 +2397,7 @@
    "family": 14,
    "baseForm": 173,
    "isBaby": false,
+   "evolvesFrom": 173,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2433,6 +2468,7 @@
    "family": 14,
    "baseForm": 173,
    "isBaby": false,
+   "evolvesFrom": 35,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2496,6 +2532,7 @@
    "family": 15,
    "baseForm": 37,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -2571,6 +2608,7 @@
    "family": 15,
    "baseForm": 37,
    "isBaby": false,
+   "evolvesFrom": 37,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -2638,6 +2676,7 @@
    "family": 16,
    "baseForm": 174,
    "isBaby": false,
+   "evolvesFrom": 174,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2710,6 +2749,7 @@
    "family": 16,
    "baseForm": 174,
    "isBaby": false,
+   "evolvesFrom": 39,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2778,6 +2818,7 @@
    "family": 17,
    "baseForm": 41,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -2849,6 +2890,7 @@
    "family": 17,
    "baseForm": 41,
    "isBaby": false,
+   "evolvesFrom": 41,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -2920,6 +2962,7 @@
    "family": 18,
    "baseForm": 43,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2990,6 +3033,7 @@
    "family": 18,
    "baseForm": 43,
    "isBaby": false,
+   "evolvesFrom": 43,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -3063,6 +3107,7 @@
    "family": 18,
    "baseForm": 43,
    "isBaby": false,
+   "evolvesFrom": 44,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -3133,6 +3178,7 @@
    "family": 19,
    "baseForm": 46,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3201,6 +3247,7 @@
    "family": 19,
    "baseForm": 46,
    "isBaby": false,
+   "evolvesFrom": 46,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3269,6 +3316,7 @@
    "family": 20,
    "baseForm": 48,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3342,6 +3390,7 @@
    "family": 20,
    "baseForm": 48,
    "isBaby": false,
+   "evolvesFrom": 48,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3413,6 +3462,7 @@
    "family": 21,
    "baseForm": 50,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3485,6 +3535,7 @@
    "family": 21,
    "baseForm": 50,
    "isBaby": false,
+   "evolvesFrom": 50,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3556,6 +3607,7 @@
    "family": 22,
    "baseForm": 52,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3629,6 +3681,7 @@
    "family": 22,
    "baseForm": 52,
    "isBaby": false,
+   "evolvesFrom": 52,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3704,6 +3757,7 @@
    "family": 23,
    "baseForm": 54,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3780,6 +3834,7 @@
    "family": 23,
    "baseForm": 54,
    "isBaby": false,
+   "evolvesFrom": 54,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3854,6 +3909,7 @@
    "family": 24,
    "baseForm": 56,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3928,6 +3984,7 @@
    "family": 24,
    "baseForm": 56,
    "isBaby": false,
+   "evolvesFrom": 56,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -4000,6 +4057,7 @@
    "family": 25,
    "baseForm": 58,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -4075,6 +4133,7 @@
    "family": 25,
    "baseForm": 58,
    "isBaby": false,
+   "evolvesFrom": 58,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -4146,6 +4205,7 @@
    "family": 26,
    "baseForm": 60,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4218,6 +4278,7 @@
    "family": 26,
    "baseForm": 60,
    "isBaby": false,
+   "evolvesFrom": 60,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4293,6 +4354,7 @@
    "family": 26,
    "baseForm": 60,
    "isBaby": false,
+   "evolvesFrom": 61,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4359,6 +4421,7 @@
    "family": 27,
    "baseForm": 63,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4426,6 +4489,7 @@
    "family": 27,
    "baseForm": 63,
    "isBaby": false,
+   "evolvesFrom": 63,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4493,6 +4557,7 @@
    "family": 27,
    "baseForm": 63,
    "isBaby": false,
+   "evolvesFrom": 64,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4556,6 +4621,7 @@
    "family": 28,
    "baseForm": 66,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4622,6 +4688,7 @@
    "family": 28,
    "baseForm": 66,
    "isBaby": false,
+   "evolvesFrom": 66,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4689,6 +4756,7 @@
    "family": 28,
    "baseForm": 66,
    "isBaby": false,
+   "evolvesFrom": 67,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4753,6 +4821,7 @@
    "family": 29,
    "baseForm": 69,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4827,6 +4896,7 @@
    "family": 29,
    "baseForm": 69,
    "isBaby": false,
+   "evolvesFrom": 69,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4902,6 +4972,7 @@
    "family": 29,
    "baseForm": 69,
    "isBaby": false,
+   "evolvesFrom": 70,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4970,6 +5041,7 @@
    "family": 30,
    "baseForm": 72,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -5041,6 +5113,7 @@
    "family": 30,
    "baseForm": 72,
    "isBaby": false,
+   "evolvesFrom": 72,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -5112,6 +5185,7 @@
    "family": 31,
    "baseForm": 74,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5186,6 +5260,7 @@
    "family": 31,
    "baseForm": 74,
    "isBaby": false,
+   "evolvesFrom": 74,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5258,6 +5333,7 @@
    "family": 31,
    "baseForm": 74,
    "isBaby": false,
+   "evolvesFrom": 75,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5324,6 +5400,7 @@
    "family": 32,
    "baseForm": 77,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5391,6 +5468,7 @@
    "family": 32,
    "baseForm": 77,
    "isBaby": false,
+   "evolvesFrom": 77,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5459,6 +5537,7 @@
    "family": 33,
    "baseForm": 79,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5535,6 +5614,7 @@
    "family": 33,
    "baseForm": 79,
    "isBaby": false,
+   "evolvesFrom": 79,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5611,6 +5691,7 @@
    "family": 34,
    "baseForm": 81,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5687,6 +5768,7 @@
    "family": 34,
    "baseForm": 81,
    "isBaby": false,
+   "evolvesFrom": 81,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5763,6 +5845,7 @@
    "family": 35,
    "baseForm": 83,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5830,6 +5913,7 @@
    "family": 36,
    "baseForm": 84,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5904,6 +5988,7 @@
    "family": 36,
    "baseForm": 84,
    "isBaby": false,
+   "evolvesFrom": 84,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5978,6 +6063,7 @@
    "family": 37,
    "baseForm": 86,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6055,6 +6141,7 @@
    "family": 37,
    "baseForm": 86,
    "isBaby": false,
+   "evolvesFrom": 86,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6127,6 +6214,7 @@
    "family": 38,
    "baseForm": 88,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6198,6 +6286,7 @@
    "family": 38,
    "baseForm": 88,
    "isBaby": false,
+   "evolvesFrom": 88,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6265,6 +6354,7 @@
    "family": 39,
    "baseForm": 90,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -6334,6 +6424,7 @@
    "family": 39,
    "baseForm": 90,
    "isBaby": false,
+   "evolvesFrom": 90,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -6405,6 +6496,7 @@
    "family": 40,
    "baseForm": 92,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6481,6 +6573,7 @@
    "family": 40,
    "baseForm": 92,
    "isBaby": false,
+   "evolvesFrom": 92,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6556,6 +6649,7 @@
    "family": 40,
    "baseForm": 92,
    "isBaby": false,
+   "evolvesFrom": 93,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6629,6 +6723,7 @@
    "family": 41,
    "baseForm": 95,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -6696,6 +6791,7 @@
    "family": 42,
    "baseForm": 96,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6767,6 +6863,7 @@
    "family": 42,
    "baseForm": 96,
    "isBaby": false,
+   "evolvesFrom": 96,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6836,6 +6933,7 @@
    "family": 43,
    "baseForm": 98,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6903,6 +7001,7 @@
    "family": 43,
    "baseForm": 98,
    "isBaby": false,
+   "evolvesFrom": 98,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6973,6 +7072,7 @@
    "family": 44,
    "baseForm": 100,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7045,6 +7145,7 @@
    "family": 44,
    "baseForm": 100,
    "isBaby": false,
+   "evolvesFrom": 100,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7113,6 +7214,7 @@
    "family": 45,
    "baseForm": 102,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7181,6 +7283,7 @@
    "family": 45,
    "baseForm": 102,
    "isBaby": false,
+   "evolvesFrom": 102,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7249,6 +7352,7 @@
    "family": 46,
    "baseForm": 104,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7315,6 +7419,7 @@
    "family": 46,
    "baseForm": 104,
    "isBaby": false,
+   "evolvesFrom": 104,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7381,6 +7486,7 @@
    "family": 47,
    "baseForm": 236,
    "isBaby": false,
+   "evolvesFrom": 236,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -7446,6 +7552,7 @@
    "family": 47,
    "baseForm": 236,
    "isBaby": false,
+   "evolvesFrom": 236,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -7511,6 +7618,7 @@
    "family": 48,
    "baseForm": 108,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7579,6 +7687,7 @@
    "family": 49,
    "baseForm": 109,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7650,6 +7759,7 @@
    "family": 49,
    "baseForm": 109,
    "isBaby": false,
+   "evolvesFrom": 109,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7717,6 +7827,7 @@
    "family": 50,
    "baseForm": 111,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7789,6 +7900,7 @@
    "family": 50,
    "baseForm": 111,
    "isBaby": false,
+   "evolvesFrom": 111,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7860,6 +7972,7 @@
    "family": 51,
    "baseForm": 113,
    "isBaby": false,
+   "evolvesFrom": 440,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 40,
@@ -7934,6 +8047,7 @@
    "family": 52,
    "baseForm": 114,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8001,6 +8115,7 @@
    "family": 53,
    "baseForm": 115,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8067,6 +8182,7 @@
    "family": 54,
    "baseForm": 116,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8139,6 +8255,7 @@
    "family": 54,
    "baseForm": 116,
    "isBaby": false,
+   "evolvesFrom": 116,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8211,6 +8328,7 @@
    "family": 55,
    "baseForm": 118,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8280,6 +8398,7 @@
    "family": 55,
    "baseForm": 118,
    "isBaby": false,
+   "evolvesFrom": 118,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8349,6 +8468,7 @@
    "family": 56,
    "baseForm": 120,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -8415,6 +8535,7 @@
    "family": 56,
    "baseForm": 120,
    "isBaby": false,
+   "evolvesFrom": 120,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -8479,6 +8600,7 @@
    "family": 57,
    "baseForm": 122,
    "isBaby": false,
+   "evolvesFrom": 439,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8547,6 +8669,7 @@
    "family": 58,
    "baseForm": 123,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8624,6 +8747,7 @@
    "family": 59,
    "baseForm": 238,
    "isBaby": false,
+   "evolvesFrom": 238,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8691,6 +8815,7 @@
    "family": 60,
    "baseForm": 239,
    "isBaby": false,
+   "evolvesFrom": 239,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8764,6 +8889,7 @@
    "family": 61,
    "baseForm": 240,
    "isBaby": false,
+   "evolvesFrom": 240,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8836,6 +8962,7 @@
    "family": 62,
    "baseForm": 127,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -8901,6 +9028,7 @@
    "family": 63,
    "baseForm": 128,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -8973,6 +9101,7 @@
    "family": 64,
    "baseForm": 129,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 5,
@@ -9048,6 +9177,7 @@
    "family": 64,
    "baseForm": 129,
    "isBaby": false,
+   "evolvesFrom": 129,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 5,
@@ -9125,6 +9255,7 @@
    "family": 65,
    "baseForm": 131,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -9199,6 +9330,7 @@
    "family": 66,
    "baseForm": 132,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -9270,6 +9402,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9338,6 +9471,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": 133,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9408,6 +9542,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": 133,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9475,6 +9610,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": 133,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9542,6 +9678,7 @@
    "family": 68,
    "baseForm": 137,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -9611,6 +9748,7 @@
    "family": 69,
    "baseForm": 138,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9675,6 +9813,7 @@
    "family": 69,
    "baseForm": 138,
    "isBaby": false,
+   "evolvesFrom": 138,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9741,6 +9880,7 @@
    "family": 70,
    "baseForm": 140,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9805,6 +9945,7 @@
    "family": 70,
    "baseForm": 140,
    "isBaby": false,
+   "evolvesFrom": 140,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9872,6 +10013,7 @@
    "family": 71,
    "baseForm": 142,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -9937,6 +10079,7 @@
    "family": 72,
    "baseForm": 143,
    "isBaby": false,
+   "evolvesFrom": 446,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10001,6 +10144,7 @@
    "family": 73,
    "baseForm": 144,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10063,6 +10207,7 @@
    "family": 74,
    "baseForm": 145,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10125,6 +10270,7 @@
    "family": 75,
    "baseForm": 146,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10186,6 +10332,7 @@
    "family": 76,
    "baseForm": 147,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10257,6 +10404,7 @@
    "family": 76,
    "baseForm": 147,
    "isBaby": false,
+   "evolvesFrom": 147,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10327,6 +10475,7 @@
    "family": 76,
    "baseForm": 147,
    "isBaby": false,
+   "evolvesFrom": 148,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10393,6 +10542,7 @@
    "family": 77,
    "baseForm": 150,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -10454,6 +10604,7 @@
    "family": 78,
    "baseForm": 151,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 120,
@@ -10515,6 +10666,7 @@
    "family": 79,
    "baseForm": 152,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10583,6 +10735,7 @@
    "family": 79,
    "baseForm": 152,
    "isBaby": false,
+   "evolvesFrom": 152,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10646,6 +10799,7 @@
    "family": 79,
    "baseForm": 152,
    "isBaby": false,
+   "evolvesFrom": 153,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10709,6 +10863,7 @@
    "family": 80,
    "baseForm": 155,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10774,6 +10929,7 @@
    "family": 80,
    "baseForm": 155,
    "isBaby": false,
+   "evolvesFrom": 155,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10840,6 +10996,7 @@
    "family": 80,
    "baseForm": 155,
    "isBaby": false,
+   "evolvesFrom": 156,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10906,6 +11063,7 @@
    "family": 81,
    "baseForm": 158,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10972,6 +11130,7 @@
    "family": 81,
    "baseForm": 158,
    "isBaby": false,
+   "evolvesFrom": 158,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11038,6 +11197,7 @@
    "family": 81,
    "baseForm": 158,
    "isBaby": false,
+   "evolvesFrom": 159,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11105,6 +11265,7 @@
    "family": 82,
    "baseForm": 161,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11178,6 +11339,7 @@
    "family": 82,
    "baseForm": 161,
    "isBaby": false,
+   "evolvesFrom": 161,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11254,6 +11416,7 @@
    "family": 83,
    "baseForm": 163,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11332,6 +11495,7 @@
    "family": 83,
    "baseForm": 163,
    "isBaby": false,
+   "evolvesFrom": 163,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11409,6 +11573,7 @@
    "family": 84,
    "baseForm": 165,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11476,6 +11641,7 @@
    "family": 84,
    "baseForm": 165,
    "isBaby": false,
+   "evolvesFrom": 165,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11542,6 +11708,7 @@
    "family": 85,
    "baseForm": 167,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11615,6 +11782,7 @@
    "family": 85,
    "baseForm": 167,
    "isBaby": false,
+   "evolvesFrom": 167,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11689,6 +11857,7 @@
    "family": 17,
    "baseForm": 41,
    "isBaby": false,
+   "evolvesFrom": 42,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11756,6 +11925,7 @@
    "family": 86,
    "baseForm": 170,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -11828,6 +11998,7 @@
    "family": 86,
    "baseForm": 170,
    "isBaby": false,
+   "evolvesFrom": 170,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -11899,6 +12070,7 @@
    "family": 10,
    "baseForm": 172,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -11968,6 +12140,7 @@
    "family": 14,
    "baseForm": 173,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12039,6 +12212,7 @@
    "family": 16,
    "baseForm": 174,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12106,6 +12280,7 @@
    "family": 87,
    "baseForm": 175,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12170,6 +12345,7 @@
    "family": 87,
    "baseForm": 175,
    "isBaby": false,
+   "evolvesFrom": 175,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12234,6 +12410,7 @@
    "family": 88,
    "baseForm": 177,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -12302,6 +12479,7 @@
    "family": 88,
    "baseForm": 177,
    "isBaby": false,
+   "evolvesFrom": 177,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -12365,6 +12543,7 @@
    "family": 89,
    "baseForm": 179,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12436,6 +12615,7 @@
    "family": 89,
    "baseForm": 179,
    "isBaby": false,
+   "evolvesFrom": 179,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12508,6 +12688,7 @@
    "family": 89,
    "baseForm": 179,
    "isBaby": false,
+   "evolvesFrom": 180,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12575,6 +12756,7 @@
    "family": 18,
    "baseForm": 43,
    "isBaby": false,
+   "evolvesFrom": 44,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12644,6 +12826,7 @@
    "family": 90,
    "baseForm": 298,
    "isBaby": false,
+   "evolvesFrom": 298,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12716,6 +12899,7 @@
    "family": 90,
    "baseForm": 298,
    "isBaby": false,
+   "evolvesFrom": 183,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12784,6 +12968,7 @@
    "family": 91,
    "baseForm": 185,
    "isBaby": false,
+   "evolvesFrom": 438,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -12852,6 +13037,7 @@
    "family": 26,
    "baseForm": 60,
    "isBaby": false,
+   "evolvesFrom": 61,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12918,6 +13104,7 @@
    "family": 92,
    "baseForm": 187,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12989,6 +13176,7 @@
    "family": 92,
    "baseForm": 187,
    "isBaby": false,
+   "evolvesFrom": 187,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13061,6 +13249,7 @@
    "family": 92,
    "baseForm": 187,
    "isBaby": false,
+   "evolvesFrom": 188,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13129,6 +13318,7 @@
    "family": 93,
    "baseForm": 190,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -13197,6 +13387,7 @@
    "family": 94,
    "baseForm": 191,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13268,6 +13459,7 @@
    "family": 94,
    "baseForm": 191,
    "isBaby": false,
+   "evolvesFrom": 191,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13340,6 +13532,7 @@
    "family": 95,
    "baseForm": 193,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13416,6 +13609,7 @@
    "family": 96,
    "baseForm": 194,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13494,6 +13688,7 @@
    "family": 96,
    "baseForm": 194,
    "isBaby": false,
+   "evolvesFrom": 194,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13571,6 +13766,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": 133,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -13642,6 +13838,7 @@
    "family": 67,
    "baseForm": 133,
    "isBaby": false,
+   "evolvesFrom": 133,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -13713,6 +13910,7 @@
    "family": 97,
    "baseForm": 198,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13785,6 +13983,7 @@
    "family": 33,
    "baseForm": 79,
    "isBaby": false,
+   "evolvesFrom": 79,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13850,6 +14049,7 @@
    "family": 98,
    "baseForm": 200,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -13920,6 +14120,7 @@
    "family": 99,
    "baseForm": 201,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 40,
@@ -13985,6 +14186,7 @@
    "family": 100,
    "baseForm": 360,
    "isBaby": false,
+   "evolvesFrom": 360,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14051,6 +14253,7 @@
    "family": 101,
    "baseForm": 203,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14125,6 +14328,7 @@
    "family": 102,
    "baseForm": 204,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14194,6 +14398,7 @@
    "family": 102,
    "baseForm": 204,
    "isBaby": false,
+   "evolvesFrom": 204,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14262,6 +14467,7 @@
    "family": 103,
    "baseForm": 206,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14335,6 +14541,7 @@
    "family": 104,
    "baseForm": 207,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -14412,6 +14619,7 @@
    "family": 41,
    "baseForm": 95,
    "isBaby": false,
+   "evolvesFrom": 95,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -14475,6 +14683,7 @@
    "family": 105,
    "baseForm": 209,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -14547,6 +14756,7 @@
    "family": 105,
    "baseForm": 209,
    "isBaby": false,
+   "evolvesFrom": 209,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -14619,6 +14829,7 @@
    "family": 106,
    "baseForm": 211,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14690,6 +14901,7 @@
    "family": 58,
    "baseForm": 123,
    "isBaby": false,
+   "evolvesFrom": 123,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -14761,6 +14973,7 @@
    "family": 107,
    "baseForm": 213,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -14825,6 +15038,7 @@
    "family": 108,
    "baseForm": 214,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -14893,6 +15107,7 @@
    "family": 109,
    "baseForm": 215,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -14969,6 +15184,7 @@
    "family": 110,
    "baseForm": 216,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15038,6 +15254,7 @@
    "family": 110,
    "baseForm": 216,
    "isBaby": false,
+   "evolvesFrom": 216,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15113,6 +15330,7 @@
    "family": 111,
    "baseForm": 218,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15185,6 +15403,7 @@
    "family": 111,
    "baseForm": 218,
    "isBaby": false,
+   "evolvesFrom": 218,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15249,6 +15468,7 @@
    "family": 112,
    "baseForm": 220,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15322,6 +15542,7 @@
    "family": 112,
    "baseForm": 220,
    "isBaby": false,
+   "evolvesFrom": 220,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15389,6 +15610,7 @@
    "family": 113,
    "baseForm": 222,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -15455,6 +15677,7 @@
    "family": 114,
    "baseForm": 223,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15521,6 +15744,7 @@
    "family": 114,
    "baseForm": 223,
    "isBaby": false,
+   "evolvesFrom": 223,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15588,6 +15812,7 @@
    "family": 115,
    "baseForm": 225,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -15661,6 +15886,7 @@
    "family": 116,
    "baseForm": 226,
    "isBaby": false,
+   "evolvesFrom": 458,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -15725,6 +15951,7 @@
    "family": 117,
    "baseForm": 227,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -15799,6 +16026,7 @@
    "family": 118,
    "baseForm": 228,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15874,6 +16102,7 @@
    "family": 118,
    "baseForm": 228,
    "isBaby": false,
+   "evolvesFrom": 228,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15950,6 +16179,7 @@
    "family": 54,
    "baseForm": 116,
    "isBaby": false,
+   "evolvesFrom": 117,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16016,6 +16246,7 @@
    "family": 119,
    "baseForm": 231,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16087,6 +16318,7 @@
    "family": 119,
    "baseForm": 231,
    "isBaby": false,
+   "evolvesFrom": 231,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16160,6 +16392,7 @@
    "family": 68,
    "baseForm": 137,
    "isBaby": false,
+   "evolvesFrom": 137,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16223,6 +16456,7 @@
    "family": 120,
    "baseForm": 234,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -16296,6 +16530,7 @@
    "family": 121,
    "baseForm": 235,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -16368,6 +16603,7 @@
    "family": 47,
    "baseForm": 236,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16437,6 +16673,7 @@
    "family": 47,
    "baseForm": 236,
    "isBaby": false,
+   "evolvesFrom": 236,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16503,6 +16740,7 @@
    "family": 59,
    "baseForm": 238,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16566,6 +16804,7 @@
    "family": 60,
    "baseForm": 239,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16635,6 +16874,7 @@
    "family": 61,
    "baseForm": 240,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16703,6 +16943,7 @@
    "family": 122,
    "baseForm": 241,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -16770,6 +17011,7 @@
    "family": 51,
    "baseForm": 113,
    "isBaby": false,
+   "evolvesFrom": 113,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 40,
@@ -16839,6 +17081,7 @@
    "family": 123,
    "baseForm": 243,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -16902,6 +17145,7 @@
    "family": 124,
    "baseForm": 244,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -16965,6 +17209,7 @@
    "family": 125,
    "baseForm": 245,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -17029,6 +17274,7 @@
    "family": 126,
    "baseForm": 246,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17102,6 +17348,7 @@
    "family": 126,
    "baseForm": 246,
    "isBaby": false,
+   "evolvesFrom": 246,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17171,6 +17418,7 @@
    "family": 126,
    "baseForm": 246,
    "isBaby": false,
+   "evolvesFrom": 247,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17237,6 +17485,7 @@
    "family": 127,
    "baseForm": 249,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -17299,6 +17548,7 @@
    "family": 128,
    "baseForm": 250,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -17361,6 +17611,7 @@
    "family": 129,
    "baseForm": 251,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 120,
@@ -17424,6 +17675,7 @@
    "family": 130,
    "baseForm": 252,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17493,6 +17745,7 @@
    "family": 130,
    "baseForm": 252,
    "isBaby": false,
+   "evolvesFrom": 252,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17559,6 +17812,7 @@
    "family": 130,
    "baseForm": 252,
    "isBaby": false,
+   "evolvesFrom": 253,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17626,6 +17880,7 @@
    "family": 131,
    "baseForm": 255,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17692,6 +17947,7 @@
    "family": 131,
    "baseForm": 255,
    "isBaby": false,
+   "evolvesFrom": 255,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17756,6 +18012,7 @@
    "family": 131,
    "baseForm": 255,
    "isBaby": false,
+   "evolvesFrom": 256,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17822,6 +18079,7 @@
    "family": 132,
    "baseForm": 258,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17888,6 +18146,7 @@
    "family": 132,
    "baseForm": 258,
    "isBaby": false,
+   "evolvesFrom": 258,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17954,6 +18213,7 @@
    "family": 132,
    "baseForm": 258,
    "isBaby": false,
+   "evolvesFrom": 259,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18020,6 +18280,7 @@
    "family": 133,
    "baseForm": 261,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18087,6 +18348,7 @@
    "family": 133,
    "baseForm": 261,
    "isBaby": false,
+   "evolvesFrom": 261,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18157,6 +18419,7 @@
    "family": 134,
    "baseForm": 263,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18220,6 +18483,7 @@
    "family": 134,
    "baseForm": 263,
    "isBaby": false,
+   "evolvesFrom": 263,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18286,6 +18550,7 @@
    "family": 135,
    "baseForm": 265,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18352,6 +18617,7 @@
    "family": 135,
    "baseForm": 265,
    "isBaby": false,
+   "evolvesFrom": 265,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18416,6 +18682,7 @@
    "family": 135,
    "baseForm": 265,
    "isBaby": false,
+   "evolvesFrom": 266,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18479,6 +18746,7 @@
    "family": 135,
    "baseForm": 265,
    "isBaby": false,
+   "evolvesFrom": 265,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18543,6 +18811,7 @@
    "family": 135,
    "baseForm": 265,
    "isBaby": false,
+   "evolvesFrom": 268,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18607,6 +18876,7 @@
    "family": 136,
    "baseForm": 270,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18676,6 +18946,7 @@
    "family": 136,
    "baseForm": 270,
    "isBaby": false,
+   "evolvesFrom": 270,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18744,6 +19015,7 @@
    "family": 136,
    "baseForm": 270,
    "isBaby": false,
+   "evolvesFrom": 271,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18807,6 +19079,7 @@
    "family": 137,
    "baseForm": 273,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18875,6 +19148,7 @@
    "family": 137,
    "baseForm": 273,
    "isBaby": false,
+   "evolvesFrom": 273,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18947,6 +19221,7 @@
    "family": 137,
    "baseForm": 273,
    "isBaby": false,
+   "evolvesFrom": 274,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19011,6 +19286,7 @@
    "family": 138,
    "baseForm": 276,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19077,6 +19353,7 @@
    "family": 138,
    "baseForm": 276,
    "isBaby": false,
+   "evolvesFrom": 276,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19144,6 +19421,7 @@
    "family": 139,
    "baseForm": 278,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -19219,6 +19497,7 @@
    "family": 139,
    "baseForm": 278,
    "isBaby": false,
+   "evolvesFrom": 278,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -19290,6 +19569,7 @@
    "family": 140,
    "baseForm": 280,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19363,6 +19643,7 @@
    "family": 140,
    "baseForm": 280,
    "isBaby": false,
+   "evolvesFrom": 280,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19436,6 +19717,7 @@
    "family": 140,
    "baseForm": 280,
    "isBaby": false,
+   "evolvesFrom": 281,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19508,6 +19790,7 @@
    "family": 141,
    "baseForm": 283,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -19577,6 +19860,7 @@
    "family": 141,
    "baseForm": 283,
    "isBaby": false,
+   "evolvesFrom": 283,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -19647,6 +19931,7 @@
    "family": 142,
    "baseForm": 285,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -19715,6 +20000,7 @@
    "family": 142,
    "baseForm": 285,
    "isBaby": false,
+   "evolvesFrom": 285,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -19781,6 +20067,7 @@
    "family": 143,
    "baseForm": 287,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -19849,6 +20136,7 @@
    "family": 143,
    "baseForm": 287,
    "isBaby": false,
+   "evolvesFrom": 287,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -19918,6 +20206,7 @@
    "family": 143,
    "baseForm": 287,
    "isBaby": false,
+   "evolvesFrom": 288,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -19987,6 +20276,7 @@
    "family": 144,
    "baseForm": 290,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20051,6 +20341,7 @@
    "family": 144,
    "baseForm": 290,
    "isBaby": false,
+   "evolvesFrom": 290,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20115,6 +20406,7 @@
    "family": 144,
    "baseForm": 290,
    "isBaby": false,
+   "evolvesFrom": 290,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20178,6 +20470,7 @@
    "family": 145,
    "baseForm": 293,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20241,6 +20534,7 @@
    "family": 145,
    "baseForm": 293,
    "isBaby": false,
+   "evolvesFrom": 293,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20304,6 +20598,7 @@
    "family": 145,
    "baseForm": 293,
    "isBaby": false,
+   "evolvesFrom": 294,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20367,6 +20662,7 @@
    "family": 146,
    "baseForm": 296,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -20436,6 +20732,7 @@
    "family": 146,
    "baseForm": 296,
    "isBaby": false,
+   "evolvesFrom": 296,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -20506,6 +20803,7 @@
    "family": 90,
    "baseForm": 298,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -20574,6 +20872,7 @@
    "family": 147,
    "baseForm": 299,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -20644,6 +20943,7 @@
    "family": 148,
    "baseForm": 300,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -20707,6 +21007,7 @@
    "family": 148,
    "baseForm": 300,
    "isBaby": false,
+   "evolvesFrom": 300,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -20771,6 +21072,7 @@
    "family": 149,
    "baseForm": 302,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 25,
@@ -20838,6 +21140,7 @@
    "family": 150,
    "baseForm": 303,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -20904,6 +21207,7 @@
    "family": 151,
    "baseForm": 304,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -20972,6 +21276,7 @@
    "family": 151,
    "baseForm": 304,
    "isBaby": false,
+   "evolvesFrom": 304,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -21036,6 +21341,7 @@
    "family": 151,
    "baseForm": 304,
    "isBaby": false,
+   "evolvesFrom": 305,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -21100,6 +21406,7 @@
    "family": 152,
    "baseForm": 307,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21172,6 +21479,7 @@
    "family": 152,
    "baseForm": 307,
    "isBaby": false,
+   "evolvesFrom": 307,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21242,6 +21550,7 @@
    "family": 153,
    "baseForm": 309,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21308,6 +21617,7 @@
    "family": 153,
    "baseForm": 309,
    "isBaby": false,
+   "evolvesFrom": 309,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21374,6 +21684,7 @@
    "family": 154,
    "baseForm": 311,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21442,6 +21753,7 @@
    "family": 155,
    "baseForm": 312,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21510,6 +21822,7 @@
    "family": 156,
    "baseForm": 313,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -21582,6 +21895,7 @@
    "family": 157,
    "baseForm": 314,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -21655,6 +21969,7 @@
    "family": 158,
    "baseForm": 315,
    "isBaby": false,
+   "evolvesFrom": 406,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -21721,6 +22036,7 @@
    "family": 159,
    "baseForm": 316,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -21789,6 +22105,7 @@
    "family": 159,
    "baseForm": 316,
    "isBaby": false,
+   "evolvesFrom": 316,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -21859,6 +22176,7 @@
    "family": 160,
    "baseForm": 318,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21925,6 +22243,7 @@
    "family": 160,
    "baseForm": 318,
    "isBaby": false,
+   "evolvesFrom": 318,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21991,6 +22310,7 @@
    "family": 161,
    "baseForm": 320,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 40,
@@ -22054,6 +22374,7 @@
    "family": 161,
    "baseForm": 320,
    "isBaby": false,
+   "evolvesFrom": 320,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 40,
@@ -22121,6 +22442,7 @@
    "family": 162,
    "baseForm": 322,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22190,6 +22512,7 @@
    "family": 162,
    "baseForm": 322,
    "isBaby": false,
+   "evolvesFrom": 322,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22258,6 +22581,7 @@
    "family": 163,
    "baseForm": 324,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22330,6 +22654,7 @@
    "family": 164,
    "baseForm": 325,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -22398,6 +22723,7 @@
    "family": 164,
    "baseForm": 325,
    "isBaby": false,
+   "evolvesFrom": 325,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -22465,6 +22791,7 @@
    "family": 165,
    "baseForm": 327,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -22528,6 +22855,7 @@
    "family": 166,
    "baseForm": 328,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22603,6 +22931,7 @@
    "family": 166,
    "baseForm": 328,
    "isBaby": false,
+   "evolvesFrom": 328,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22678,6 +23007,7 @@
    "family": 166,
    "baseForm": 328,
    "isBaby": false,
+   "evolvesFrom": 329,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22748,6 +23078,7 @@
    "family": 167,
    "baseForm": 331,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22818,6 +23149,7 @@
    "family": 167,
    "baseForm": 331,
    "isBaby": false,
+   "evolvesFrom": 331,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22887,6 +23219,7 @@
    "family": 168,
    "baseForm": 333,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -22958,6 +23291,7 @@
    "family": 168,
    "baseForm": 333,
    "isBaby": false,
+   "evolvesFrom": 333,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -23028,6 +23362,7 @@
    "family": 169,
    "baseForm": 335,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -23105,6 +23440,7 @@
    "family": 170,
    "baseForm": 336,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -23183,6 +23519,7 @@
    "family": 171,
    "baseForm": 337,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -23247,6 +23584,7 @@
    "family": 172,
    "baseForm": 338,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -23315,6 +23653,7 @@
    "family": 173,
    "baseForm": 339,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23388,6 +23727,7 @@
    "family": 173,
    "baseForm": 339,
    "isBaby": false,
+   "evolvesFrom": 339,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23460,6 +23800,7 @@
    "family": 174,
    "baseForm": 341,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -23530,6 +23871,7 @@
    "family": 174,
    "baseForm": 341,
    "isBaby": false,
+   "evolvesFrom": 341,
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -23602,6 +23944,7 @@
    "family": 175,
    "baseForm": 343,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23666,6 +24009,7 @@
    "family": 175,
    "baseForm": 343,
    "isBaby": false,
+   "evolvesFrom": 343,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23730,6 +24074,7 @@
    "family": 176,
    "baseForm": 345,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -23797,6 +24142,7 @@
    "family": 176,
    "baseForm": 345,
    "isBaby": false,
+   "evolvesFrom": 345,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -23864,6 +24210,7 @@
    "family": 177,
    "baseForm": 347,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -23931,6 +24278,7 @@
    "family": 177,
    "baseForm": 347,
    "isBaby": false,
+   "evolvesFrom": 347,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -23997,6 +24345,7 @@
    "family": 178,
    "baseForm": 349,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -24064,6 +24413,7 @@
    "family": 178,
    "baseForm": 349,
    "isBaby": false,
+   "evolvesFrom": 349,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -24127,6 +24477,7 @@
    "family": 179,
    "baseForm": 351,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -24190,6 +24541,7 @@
    "family": 180,
    "baseForm": 352,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -24256,6 +24608,7 @@
    "family": 181,
    "baseForm": 353,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24325,6 +24678,7 @@
    "family": 181,
    "baseForm": 353,
    "isBaby": false,
+   "evolvesFrom": 353,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24394,6 +24748,7 @@
    "family": 182,
    "baseForm": 355,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24464,6 +24819,7 @@
    "family": 182,
    "baseForm": 355,
    "isBaby": false,
+   "evolvesFrom": 355,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24532,6 +24888,7 @@
    "family": 183,
    "baseForm": 357,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -24603,6 +24960,7 @@
    "family": 184,
    "baseForm": 358,
    "isBaby": false,
+   "evolvesFrom": 433,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24674,6 +25032,7 @@
    "family": 185,
    "baseForm": 359,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 25,
@@ -24737,6 +25096,7 @@
    "family": 100,
    "baseForm": 360,
    "isBaby": true,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -24800,6 +25160,7 @@
    "family": 186,
    "baseForm": 361,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -24870,6 +25231,7 @@
    "family": 186,
    "baseForm": 361,
    "isBaby": false,
+   "evolvesFrom": 361,
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -24940,6 +25302,7 @@
    "family": 187,
    "baseForm": 363,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25011,6 +25374,7 @@
    "family": 187,
    "baseForm": 363,
    "isBaby": false,
+   "evolvesFrom": 363,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25080,6 +25444,7 @@
    "family": 187,
    "baseForm": 363,
    "isBaby": false,
+   "evolvesFrom": 364,
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25146,6 +25511,7 @@
    "family": 188,
    "baseForm": 366,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25212,6 +25578,7 @@
    "family": 188,
    "baseForm": 366,
    "isBaby": false,
+   "evolvesFrom": 366,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25277,6 +25644,7 @@
    "family": 188,
    "baseForm": 366,
    "isBaby": false,
+   "evolvesFrom": 366,
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25343,6 +25711,7 @@
    "family": 189,
    "baseForm": 369,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25406,6 +25775,7 @@
    "family": 190,
    "baseForm": 370,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -25473,6 +25843,7 @@
    "family": 191,
    "baseForm": 371,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25546,6 +25917,7 @@
    "family": 191,
    "baseForm": 371,
    "isBaby": false,
+   "evolvesFrom": 371,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25614,6 +25986,7 @@
    "family": 191,
    "baseForm": 371,
    "isBaby": false,
+   "evolvesFrom": 372,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25680,6 +26053,7 @@
    "family": 192,
    "baseForm": 374,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25750,6 +26124,7 @@
    "family": 192,
    "baseForm": 374,
    "isBaby": false,
+   "evolvesFrom": 374,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25823,6 +26198,7 @@
    "family": 192,
    "baseForm": 374,
    "isBaby": false,
+   "evolvesFrom": 375,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25889,6 +26265,7 @@
    "family": 193,
    "baseForm": 377,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -25952,6 +26329,7 @@
    "family": 194,
    "baseForm": 378,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -26015,6 +26393,7 @@
    "family": 195,
    "baseForm": 379,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -26079,6 +26458,7 @@
    "family": 196,
    "baseForm": 380,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26143,6 +26523,7 @@
    "family": 197,
    "baseForm": 381,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26206,6 +26587,7 @@
    "family": 198,
    "baseForm": 382,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26269,6 +26651,7 @@
    "family": 199,
    "baseForm": 383,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26333,6 +26716,7 @@
    "family": 200,
    "baseForm": 384,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26395,6 +26779,7 @@
    "family": 201,
    "baseForm": 385,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26458,6 +26843,7 @@
    "family": 202,
    "baseForm": 386,
    "isBaby": false,
+   "evolvesFrom": null,
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,

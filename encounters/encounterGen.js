@@ -1,0 +1,346 @@
+/*
+ * Wild encounter generator (wild encounters, build step 4 — first pass).
+ *
+ * Turns zone profiles (encounters/zoneProfiles.js) and Pokémon profiles (encounters/profilesData.js) into
+ * pokeemerald-expansion wild encounter tables: per zone × method × time of day (Morning, Day, Evening, Night).
+ * Follows the wild encounters decisions log (claude/wild-encounters-decisions.md), four questions per table:
+ *   Q1 richness  — how many species (pressures: isolation, climate harshness, lack of variety; power mean)
+ *   Q2 selection — which species (habitat fit with soft-multiplied location labels, day/night, repeat penalty,
+ *                  niche redundancy, bottom-up food chain with prey-gated predators)
+ *   Q3 abundance — shares (geometric rank-abundance, food-chain energy factor T^k, prey ramp, 4% floor, caps),
+ *                  then fitted to the engine's fixed slots (every species gets one slot first)
+ *   Q4 encounter rate — engine defaults for now (the Sparse ↔ Frequent slider comes later)
+ *
+ * First-pass simplifications (labelled in the debug log):
+ *   - Families, not species: each evolution family is represented by its first non-baby stage (decided 2026-12-01).
+ *   - Levels are a placeholder (5) — levels scale with badges later (custom C).
+ *   - Richness pressures are stand-ins: isolation = sea share of the 3×3 squares around the zone; climate harshness
+ *     from the Köppen class; lack of variety = 1 − land cover diversity. (Real versions need connectivity and WorldClim.)
+ *   - No GBIF climate curves yet (profiles v1).
+ *
+ * Pure functions, no DOM: window.EncounterGen in the browser, module.exports in Node.
+ */
+(function (root) {
+'use strict';
+
+const VERSION = 'encounters-v0';
+const TIMES = ['Morning', 'Day', 'Evening', 'Night'];
+// Slot rates verified in pokeemerald-expansion 1.17.2 (src/data/wild_encounters.json)
+const SLOTS = { grass:[20,20,10,10,10,10,5,5,4,4,1,1], surf:[60,30,5,4,1], rockSmash:[60,30,5,4,1],
+                oldRod:[70,30], goodRod:[60,20,20], superRod:[40,40,15,4,1] };
+const S_CAP = { grass:12, surf:5, rockSmash:5, oldRod:2, goodRod:3, superRod:5 };          // decided
+const S_MIN = { grass:2, surf:1, rockSmash:1, oldRod:1, goodRod:1, superRod:1 };           // placeholder
+const RATE = { land_mons:20, water_mons:4, rock_smash_mons:20, fishing_mons:30 };          // vanilla defaults
+const PLACEHOLDER_LEVEL = 5;
+
+// Settings with their status: decided values are from the log; the rest are Claude's starting values.
+const SET = {
+  T:0.5,                        // decided: energy factor per food-chain level
+  preyAdmit:0.10, preyFull:0.25, preyFloor:0.5,   // decided for now: predator prey ramp
+  floorShare:0.04,              // decided: species below 4% are dropped
+  grassAlphaBase:0.31, alphaK:0.2, grassAlphaMin:0.20, grassAlphaMax:0.45,   // base decided (vanilla); k, clamps placeholders
+  grassTopCap:0.45,             // placeholder (~0.40–0.45 proposed)
+  otherAlpha:0.5,               // placeholder: surf/Rock Smash/rods — their shares are set mostly by the fixed slots
+  minFit:0.05, minScore:0.03,   // placeholders: minimum habitat fit / suitability
+  redundancyRho:0.5, redundancyTheta:0.7,     // placeholders: niche redundancy penalty
+  repeatR:0.75,                 // decided default of the Familiar ↔ Diverse slider (×0.5–×1.0)
+  powerP:2,                     // placeholder: power-mean exponent for the pressures
+};
+const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
+const DIEL = { diurnal:{ Morning:.8, Day:1, Evening:.5, Night:.1 }, nocturnal:{ Morning:.3, Day:.1, Evening:.6, Night:1 },
+               crepuscular:{ Morning:1, Day:.4, Evening:1, Night:.4 }, cathemeral:{ Morning:1, Day:1, Evening:1, Night:1 } };
+
+// ---------- helpers ----------
+function hashStr(s){ let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r3 = v => Math.round(v*1000)/1000;
+
+/* Families: representative = first non-baby stage (decided: families, not species). */
+function buildFamilies(profiles){
+  const byFam = new Map();
+  for (const p of profiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
+  const fams = [];
+  for (const [id, members] of byFam){
+    const dex = new Map(members.map(m => [m.dex, m]));
+    let rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom));
+    if (rep && rep.baby){ const child = members.find(m => m.evolvesFrom === rep.dex); if (child) rep = child; }
+    if (!rep) rep = members[0];
+    fams.push({ id, rep, members:members.map(m => m.dex), excluded:members.some(m => m.excluded) });
+  }
+  return fams;
+}
+
+/* Habitat fit of a profile in a zone: cover/water labels averaged by weight; location labels (Mountain, Town,
+   Riverside, Beach) soft-multiplied (decided); species with only location labels use their match alone (decided).
+   water = true: surf/fishing tables use the species' water-related labels only. */
+const WATER_LABELS = new Set(['Lake', 'Ocean', 'Swamp', 'Riverside', 'Beach', "Water's-edge", 'Sea', 'Cave Water']);
+function habitatFit(p, z, water = false){
+  const m = z.habitatMatch; let wb = 0, cb = 0, qf = 1, qOnly = 0, wq = 0;
+  for (const [label, w] of Object.entries(p.habitat || {})){
+    if (label === 'Rare') continue;
+    if (water && !WATER_LABELS.has(label)) continue;
+    if (QUALIFIERS.has(label)){ const mq = m.qualifier[label] || 0; qf *= (1 - w + w*mq); qOnly += w*mq; wq += w; continue; }
+    const v = label in m.cover ? m.cover[label] : label in m.water ? m.water[label] : label in m.frlg ? m.frlg[label] : 0;
+    wb += w; cb += w*v;
+  }
+  if (wb > 0) return (cb/wb)*qf;
+  return wq > 0 ? qOnly/wq : 0;
+}
+
+function dielFactor(p, t){
+  const sh = p.dielShares;
+  if (sh && Object.keys(sh).length){
+    const g = k => k === 'evening' && sh.evening == null ? ((sh.day || 0) + (sh.night || 0))/2 : (sh[k] || 0);
+    const mx = Math.max(...['morning', 'day', 'evening', 'night'].map(g)) || 1;
+    return 0.1 + 0.9*g(t.toLowerCase())/mx;
+  }
+  return (DIEL[p.diel] || DIEL.cathemeral)[t];
+}
+
+/* Q1 pressures (stand-ins, labelled) and richness */
+function pressures(z){
+  const k = z.climate.koppen || '';
+  const C = /^EF/.test(k) ? 1 : /^E/.test(k) ? .85 : /^BW/.test(k) ? .8 : /^BS/.test(k) ? .5 : /^D.[cd]/.test(k) ? .6 : /^D/.test(k) ? .35
+          : /^C/.test(k) ? .15 : /^A/.test(k) ? .05 : .3;
+  const I = clamp((z.seaAround - 0.4)/0.6, 0, 1);
+  const parts = [...Object.entries(z.landcover).filter(([n]) => n !== 'water').map(([, v]) => v), z.water.sea, z.water.lake + z.water.fresh].filter(v => v > 0);
+  const tot = parts.reduce((a, b) => a + b, 0) || 1;
+  const H = -parts.reduce((a, v) => a + (v/tot)*Math.log(v/tot), 0);
+  const U = clamp(1 - H/Math.log(6), 0, 1);
+  const P = Math.pow((C**SET.powerP + I**SET.powerP + U**SET.powerP)/3, 1/SET.powerP);
+  return { C:r3(C), I:r3(I), U:r3(U), P:r3(P) };
+}
+const sTarget = (m, P) => Math.round(S_MIN[m] + (S_CAP[m] - S_MIN[m])*(1 - P));
+
+/* Q3 shares from a ranked list: geometric series, modifiers, renormalize, 4% floor, top cap. */
+function shares(list, alpha, cap){
+  let L = list.slice();
+  for (;;){
+    let w = L.map((c, r) => alpha*Math.pow(1 - alpha, r)*c.mod);
+    let tot = w.reduce((a, b) => a + b, 0); w = w.map(v => v/tot);
+    if (cap && L.length > 1){                       // cap the top share; spread the excess over the rest proportionally
+      for (let it = 0; it < 5; it++){ let ex = 0, rest = 0;
+        w.forEach(v => { if (v > cap) ex += v - cap; else rest += v; });
+        if (ex <= 1e-9 || rest <= 0) break;
+        w = w.map(v => v > cap ? cap : v + ex*v/rest); }
+    }
+    let low = 0; w.forEach((v, i) => { if (v < w[low]) low = i; });
+    if (w[low] < SET.floorShare && L.length > 1){ L = L.filter((_, i) => i !== low); continue; }   // drop the smallest and redo (decided floor)
+    return L.map((c, i) => ({ ...c, share:w[i] }));
+  }
+}
+
+/* Fit shares to the engine's fixed slots: every species one slot (smallest slots to the smallest shares),
+   then the remaining slots, largest first, to whoever is furthest below its target. Apex: ≤5% slots, at most 2. */
+function fitSlots(sel, rates, rnd){
+  const n = rates.length, order = rates.map((r, i) => i).sort((a, b) => rates[a] - rates[b] || a - b);
+  const slots = new Array(n).fill(null), got = new Map(sel.map(c => [c.key, 0]));
+  const asc = sel.slice().sort((a, b) => a.share - b.share || (rnd() - .5));
+  asc.forEach((c, j) => { const si = order[j]; slots[si] = c; got.set(c.key, rates[si]); });
+  const free = order.slice(sel.length).sort((a, b) => rates[b] - rates[a] || a - b);
+  for (const si of free){
+    let best = null, bestD = -Infinity;
+    for (const c of sel){
+      if (c.apex && (rates[si] > 5 || slots.filter(s => s && s.key === c.key).length >= 2)) continue;
+      const d = c.share*100 - got.get(c.key) + rnd()*1e-6;
+      if (d > bestD){ bestD = d; best = c; }
+    }
+    if (!best) best = sel.filter(c => !c.apex).sort((a, b) => b.share - a.share)[0] || sel[0];
+    slots[si] = best; got.set(best.key, got.get(best.key) + rates[si]);
+  }
+  return { slots, realized:Object.fromEntries([...got].map(([k, v]) => [k, v])) };
+}
+
+function cosine(a, b){
+  let d = 0, na = 0, nb = 0;
+  for (const k in a){ na += a[k]*a[k]; if (k in b) d += a[k]*b[k]; }
+  for (const k in b) nb += b[k]*b[k];
+  return na && nb ? d/Math.sqrt(na*nb) : 0;
+}
+
+/* Greedy pick with the niche-redundancy penalty. */
+function greedy(cands, n){
+  const pool = cands.slice(), out = [];
+  while (out.length < n && pool.length){
+    let bi = -1, bv = -Infinity;
+    pool.forEach((c, i) => {
+      let adj = c.s;
+      for (const o of out){ const sim = cosine(c.fam.rep.habitat, o.fam.rep.habitat)*(c.fam.rep.diel === o.fam.rep.diel ? 1 : .8);
+        if (sim > SET.redundancyTheta) adj *= 1 - SET.redundancyRho*sim; }
+      c.adj = adj; if (adj > bv){ bv = adj; bi = i; } });
+    out.push(pool.splice(bi, 1)[0]);
+  }
+  return out;
+}
+
+const needsPrey = p => (p.prey || []).length > 0;
+function preyShareFor(p, base){
+  const any = p.prey.includes('any');
+  return base.reduce((a, c) => a + ((any ? c.fam.rep.preyClass && c.fam.rep.preyClass !== 'none' : p.prey.includes(c.fam.rep.preyClass)) ? c.prelim : 0), 0);
+}
+
+/* ---------- main ---------- */
+function generate(profiles, zoneRes, opt = {}){
+  const seed = String(opt.seed ?? 1), repeatR = opt.repeatR ?? SET.repeatR;
+  const excludeFamilies = new Set(opt.excludeFamilies || []);
+  const fams = buildFamilies(profiles).filter(f => !f.excluded && !excludeFamilies.has(f.id) && f.rep.constant);
+  const zones = zoneRes.zones;
+  // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
+  const fit = zones.map(z => fams.map(f => habitatFit(f.rep, z)));
+  const fitW = zones.map(z => fams.map(f => habitatFit(f.rep, z, true)));
+  const suitZ = fams.map((f, j) => zones.filter((z, i) => fit[i][j] >= SET.minFit).length);
+  const prs = zones.map(pressures);
+  const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
+  const q = (zones.reduce((a, z, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, grassN.reduce((a, b) => a + b, 0));
+  const appear = new Map();
+  const repeatFactor = j => { const exp = Math.max(1, suitZ[j]*q), a = appear.get(fams[j].id) || 0; return Math.pow(repeatR, a/exp); };
+  // most constrained zones first (fewest grass candidates)
+  const order = zones.map((z, i) => i).sort((a, b) => grassN[a] - grassN[b] || a - b);
+  const out = new Array(zones.length);
+  for (const zi of order){
+    const z = zones[zi], P = prs[zi], rnd = mulberry32(hashStr(seed + '|' + z.id));
+    const alphaGrass = clamp(SET.grassAlphaBase + SET.alphaK*((P.C + P.I)/2 - 0.5), SET.grassAlphaMin, SET.grassAlphaMax);
+    const methodsHere = [['grass', 'grass'], ['surf', 'surf'], ['rockSmash', 'rockSmash'], ['fish', 'fish']].filter(([m]) => z.methods[m]);
+    const zoneLog = { zone:z.name, pressures:P, alphaGrass:r3(alphaGrass), tables:{} };
+    const tables = {};
+    const candidates = (method, t) => fams.map((f, j) => {
+      const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
+      if (!ok) return null;
+      const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
+      const D = dielFactor(p, t), R = repeatFactor(j), s = H*D*R;
+      return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, s } : null;
+    }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
+    // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
+    const prelimByTable = [];
+    for (const [m] of methodsHere) for (const t of TIMES){
+      const base = candidates(m, t).filter(c => !needsPrey(c.fam.rep));
+      const S = Math.min(sTarget(m === 'fish' ? 'superRod' : m, P.P), base.length);
+      const pick = greedy(base, S), a = m === 'grass' ? alphaGrass : SET.otherAlpha;
+      shares(pick.map(c => ({ ...c, mod:1 })), a).forEach(c => prelimByTable.push({ ...c, prelim:c.share/(methodsHere.length*TIMES.length) }));
+    }
+    const preyPool = [];   // per family, summed preliminary share over the map's tables
+    for (const c of prelimByTable){ const e = preyPool.find(x => x.key === c.key); if (e) e.prelim += c.prelim; else preyPool.push({ ...c }); }
+    const predInfo = new Map();
+    const zoneFams = new Set();   // one appearance per map, whatever the method or time (decided)
+    // pass 2: full tables
+    for (const [m] of methodsHere){
+      for (const t of TIMES){
+        const cand = candidates(m, t), rejected = [];
+        const ok = cand.filter(c => {
+          const p = c.fam.rep; if (!needsPrey(p)) return true;
+          const ps = preyShareFor(p, preyPool); c.preyShare = ps;
+          c.mPrey = Math.max(SET.preyFloor, clamp((ps - SET.preyAdmit)/(SET.preyFull - SET.preyAdmit), 0, 1));
+          predInfo.set(p.name, r3(ps));
+          if (ps < SET.preyAdmit){ rejected.push(`${p.name}: prey share ${Math.round(ps*100)}% < ${SET.preyAdmit*100}%`); return false; }
+          return true;
+        });
+        const methodKey = m === 'fish' ? 'superRod' : m;
+        const St = sTarget(methodKey, P.P);
+        let pool = ok;
+        // apex: only on large tables (S ≥ 8), at most one per table (decided)
+        if (St < 8) pool = pool.filter(c => { if (c.fam.rep.role === 'apex'){ rejected.push(`${c.fam.rep.name}: apex needs a table of 8+ species`); return false; } return true; });
+        let picked = greedy(pool, Math.min(St, pool.length));
+        let apexSeen = false;
+        picked = picked.filter(c => { if (c.fam.rep.role !== 'apex') return true; if (apexSeen) return false; apexSeen = true; return true; });
+        picked.sort((a, b) => b.adj - a.adj);
+        const withMod = picked.map(c => ({ ...c, apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1) }));
+        // re-rank after the food-chain modifiers so shares follow rank
+        const fin = (list, alpha, cap) => {
+          const sh = shares(list, alpha, cap);
+          return sh.sort((a, b) => b.share - a.share);
+        };
+        if (m !== 'fish'){
+          const sel = fin(withMod, m === 'grass' ? alphaGrass : SET.otherAlpha, m === 'grass' ? SET.grassTopCap : null);
+          if (!sel.length) continue;
+          const fitted = fitSlots(sel, SLOTS[m], rnd);
+          (tables[m] = tables[m] || {})[t] = fitted.slots.map(c => c.fam);
+          zoneLog.tables[`${m} ${t}`] = logTable(sel, fitted, St, cand, rejected, SLOTS[m]);
+          sel.forEach(c => zoneFams.add(c.key));
+        } else {
+          // nested rods (decided): fish pool ordered by pioneer–mature; Old ⊂ Good ⊂ Super
+          if (!withMod.length) continue;
+          const byPm = withMod.slice().sort((a, b) => a.fam.rep.pm - b.fam.rep.pm || a.key - b.key);
+          const rods = {};
+          for (const rod of ['oldRod', 'goodRod', 'superRod']){
+            const n = Math.max(1, Math.min(sTarget(rod, P.P), byPm.length));
+            const members = byPm.slice(0, rod === 'superRod' ? byPm.length : n).sort((a, b) => b.adj - a.adj).slice(0, S_CAP[rod]);
+            const sel = fin(members, SET.otherAlpha, null);
+            const fitted = fitSlots(sel, SLOTS[rod], rnd);
+            rods[rod] = fitted.slots.map(c => c.fam);
+            zoneLog.tables[`${rod} ${t}`] = logTable(sel, fitted, n, cand, rejected, SLOTS[rod]);
+          }
+          (tables.fish = tables.fish || {})[t] = [...rods.oldRod, ...rods.goodRod, ...rods.superRod];
+          withMod.forEach(c => zoneFams.add(c.key));
+        }
+      }
+    }
+    zoneLog.predatorPreyShares = Object.fromEntries(predInfo);
+    zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
+    out[zi] = { zone:z, tables, log:zoneLog };
+  }
+  return finish(out, fams, opt);
+}
+
+function logTable(sel, fitted, St, cand, rejected, rates){
+  return {
+    targetSpecies:St, chosen:sel.map(c => ({ name:c.fam.rep.name, share:r3(c.share), slotsPct:fitted.realized[c.key],
+      habitat:r3(c.H), timeOfDay:r3(c.D), repeat:r3(c.R), foodChain:r3(Math.pow(SET.T, c.fam.rep.level || 0)), prey:c.mPrey != null ? r3(c.mPrey) : undefined })),
+    nextCandidates:cand.filter(c => !sel.some(s => s.key === c.key)).slice(0, 5).map(c => `${c.fam.rep.name} (${r3(c.s)})`),
+    rejected:rejected.slice(0, 8),
+  };
+}
+
+const mapConst = name => 'MAP_' + name.normalize('NFKD').replace(/[^\w\s-–]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toUpperCase();
+const labelOf = name => 'g' + name.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').map(w => /^\d/.test(w) ? '_' + w : w[0].toUpperCase() + w.slice(1)).join('');
+
+function finish(out, fams, opt){
+  const encounters = [], used = new Map(), empty = [];
+  for (const o of out){
+    if (!o) continue;
+    const z = o.zone, label = labelOf(z.name);
+    for (const t of TIMES){
+      const e = { map:mapConst(z.name), base_label:`${label}_${t}` };
+      const mons = list => list.map(f => ({ min_level:PLACEHOLDER_LEVEL, max_level:PLACEHOLDER_LEVEL, species:f.rep.constant }));
+      if (o.tables.grass && o.tables.grass[t]) e.land_mons = { encounter_rate:RATE.land_mons, mons:mons(o.tables.grass[t]) };
+      if (o.tables.surf && o.tables.surf[t]) e.water_mons = { encounter_rate:RATE.water_mons, mons:mons(o.tables.surf[t]) };
+      if (o.tables.rockSmash && o.tables.rockSmash[t]) e.rock_smash_mons = { encounter_rate:RATE.rock_smash_mons, mons:mons(o.tables.rockSmash[t]) };
+      if (o.tables.fish && o.tables.fish[t]) e.fishing_mons = { encounter_rate:RATE.fishing_mons, mons:mons(o.tables.fish[t]) };
+      if (Object.keys(e).length > 2) encounters.push(e); else if (t === 'Day') empty.push(z.name);
+      for (const k of ['land_mons', 'water_mons', 'rock_smash_mons', 'fishing_mons']) if (e[k]) e[k].mons.forEach(m => used.set(m.species, (used.get(m.species) || 0) + 1));
+    }
+  }
+  const json = { wild_encounter_groups:[{ label:'gWildMonHeaders', for_maps:true, fields:[
+    { type:'land_mons', encounter_rates:SLOTS.grass },
+    { type:'water_mons', encounter_rates:SLOTS.surf },
+    { type:'rock_smash_mons', encounter_rates:SLOTS.rockSmash },
+    { type:'fishing_mons', encounter_rates:[...SLOTS.oldRod, ...SLOTS.goodRod, ...SLOTS.superRod], groups:{ old_rod:[0,1], good_rod:[2,3,4], super_rod:[5,6,7,8,9] } }],
+    encounters }] };
+  // regional dex = every species of the families placed (later stages arrive through evolution)
+  const famOfConst = new Map(fams.map(f => [f.rep.constant, f]));
+  const dexSet = new Set(); for (const c of used.keys()){ const f = famOfConst.get(c); if (f) f.members.forEach(d => dexSet.add(d)); }
+  const dex = dexSet.size;
+  const summary = { version:VERSION, zones:out.filter(Boolean).length, tables:encounters.length, familiesUsed:used.size, regionalDexSpecies:dex,
+    regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
+    zonesWithoutTables:empty, settings:SET, notes:[
+      'Families, not species: each family is listed by its first non-baby stage; later stages come with the evolution ramp.',
+      `Levels are a placeholder (${PLACEHOLDER_LEVEL}); badge scaling comes later.`,
+      'Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).',
+      'No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults.'] };
+  return { json, summary, zones:out.filter(Boolean).map(o => ({ id:o.zone.id, name:o.zone.name, map:mapConst(o.zone.name),
+    tables:Object.fromEntries(Object.entries(o.tables).map(([m, byT]) => [m, Object.fromEntries(Object.entries(byT).map(([t, l]) => [t, l.map(f => f.rep.name)]))])),
+    log:o.log })) };
+}
+
+/* Shares by species name in a slot list (for previews). */
+function tableShares(names, method){
+  const rates = method === 'fish' ? [...SLOTS.oldRod, ...SLOTS.goodRod, ...SLOTS.superRod].map((r, i) => i < 2 ? r/3 : i < 5 ? r/3 : r/3) : SLOTS[method];
+  const m = new Map(); names.forEach((n, i) => m.set(n, (m.get(n) || 0) + rates[i]));
+  const tot = [...m.values()].reduce((a, b) => a + b, 0);
+  return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
+}
+
+const api = { VERSION, TIMES, SLOTS, SET, buildFamilies, habitatFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.EncounterGen = api;
+})(typeof self !== 'undefined' ? self : this);

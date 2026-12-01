@@ -145,6 +145,11 @@ function buildZoneProfiles(inp){
       if (inp.ndvi && inp.ndvi[i]){ nSum += (inp.ndvi[i] - 1)/254; nN++; }
     }
     const land = sub*sub - tc[T.SEA];
+    // sea share of the 3×3 squares around this one (isolation stand-in for the richness pressures)
+    let seaN = 0, allN = 0;
+    for (let yy = Math.max(0, y - 1); yy <= Math.min(inp.gridH - 1, y + 1); yy++)
+      for (let xx = Math.max(0, x - 1); xx <= Math.min(gridW - 1, x + 1); xx++)
+        for (let sy = 0; sy < sub; sy++) for (let sx = 0; sx < sub; sx++){ allN++; if (inp.terrain[(yy*sub + sy)*SW + xx*sub + sx] === T.SEA) seaN++; }
     const t = { sea:tc[T.SEA]/(sub*sub), land:land ? tc[T.LAND]/land : 0, hill:land ? tc[T.HILL]/land : 0,
                 mountain:land ? tc[T.MTN]/land : 0, peak:land ? tc[T.PEAK]/land : 0 };
     const kgMix = [...kgc.entries()].sort((a, b) => b[1] - a[1]);
@@ -163,7 +168,7 @@ function buildZoneProfiles(inp){
       landcover:Object.fromEntries(WC_CODES.map(c => [WC_NAMES[c], r3(s[WC_NAMES[c]])])),
       water:{ sea:r3(s.seaWater), lake:r3(s.lakeWater), fresh:r3(s.freshWater), total:r3(waterShare) },
       shores:{ riverside:r3(s.riverside), beach:r3(s.beach), waterEdge:r3(s.waterEdge) },
-      terrain:Object.fromEntries(Object.entries(t).map(([k, v]) => [k, r3(v)])),
+      terrain:Object.fromEntries(Object.entries(t).map(([k, v]) => [k, r3(v)])), seaAround:r3(seaN/allN),
       elevationM:eN ? { mean:Math.round(eSum/eN), min:Math.round(eMin), max:Math.round(eMax) } : null,
       climate:{ koppen:kg, mix:kgMix.map(([k, n]) => [k, r3(n/Math.max(1, land))]) },
       ndvi:nN ? r3(nSum/nN) : null,

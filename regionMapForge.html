@@ -189,6 +189,7 @@
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
       <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
+      <button id="encBtn" title="Wild encounters, step 4 (first pass): wild_encounters.json in pokeemerald-expansion format (Morning/Day/Evening/Night) plus a debug log of how each table was built">ENCOUNTER TABLES</button>
       <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
     </div>
     <div class="hint" id="toolHint"></div>
@@ -207,6 +208,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="overworld/overworldGen.js"></script>
 <script src="encounters/zoneProfiles.js"></script>
+<script src="encounters/profilesData.js"></script>
+<script src="encounters/encounterGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
 <script>
@@ -3706,13 +3709,30 @@ function zoneProfiles(){
   return zoneCache.res;
 }
 function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x && z.square.y === y) || null; }
+let encCache = null;
+function encounterTables(){
+  if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
+  const zr = zoneProfiles(), key = zoneCache.key + '|' + state.seed;
+  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed }) };
+  return encCache.res;
+}
+const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
+function encounterLines(z){
+  const er = encounterTables(); if (!er) return '';
+  const e = er.zones.find(q => q.id === z.id); if (!e) return '';
+  const fmt = (m, label) => { const t = e.tables[m] && e.tables[m].Day; if (!t) return '';
+    const sh = m === 'fish' ? [...new Set(t)].map(n => [n, null]) : EncounterGen.tableShares(t, m);
+    return `<br>${label}: ${sh.map(([n, v]) => pokeName(n) + (v != null ? ' ' + Math.round(v*100) + '%' : '')).join(', ')}`; };
+  const out = fmt('grass', 'Grass (day)') + fmt('surf', 'Surf (day)') + fmt('fish', 'Fishing (day)') + fmt('rockSmash', 'Rock Smash (day)');
+  return out || '<br>Wild Pokémon: none here (no eligible species or no green space)';
+}
 function zoneLine(x, y){
   if (typeof ZoneProfiles === 'undefined' || !state.terrain) return '';
   const z = zoneAt(x, y); if (!z) return '';
   if (!state.zoneLc) return `<br>Encounter zone: ${esc(z.name)} (forge again to measure its land cover)`;
   const lc = Object.entries(z.landcover).filter(([k, v]) => k !== 'water' && v >= 0.05).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v*100)}%`).join(', ');
   const top = ZoneProfiles.topHabitats(z).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ');
-  return `<br>Encounter zone: ${esc(z.name)}<br>Land cover: ${lc || '—'}${z.water.total >= 0.02 ? ` · water ${Math.round(z.water.total*100)}%` : ''}<br>Habitats: ${top || '—'}`;
+  return `<br>Encounter zone: ${esc(z.name)}<br>Land cover: ${lc || '—'}${z.water.total >= 0.02 ? ` · water ${Math.round(z.water.total*100)}%` : ''}<br>Habitats: ${top || '—'}${encounterLines(z)}`;
 }
 $('zonesBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
@@ -3722,6 +3742,15 @@ $('zonesBtn').onclick = () => {
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${res.notes.length ? ' · ' + res.notes[0] : ''}`);
+};
+$('encBtn').onclick = () => {
+  if (!state.terrain){ setStatus('Forge a region first.'); return; }
+  const er = encounterTables(); if (!er){ setStatus('Encounter generator not loaded.'); return; }
+  const base = (state.regionName || 'region').replace(/[^\w-]+/g, '_');
+  download('wild_encounters.json', new Blob([JSON.stringify(er.json, null, 2)], { type:'application/json' }));
+  setTimeout(() => download(`${base}_encounters_log.json`, new Blob([JSON.stringify({ regionName:state.regionName || 'Region', seed:state.seed,
+    exportedAt:new Date().toISOString(), summary:er.summary, zones:er.zones }, null, 1)], { type:'application/json' })), 400);
+  setStatus(`${er.summary.zones} zones · ${er.summary.tables} tables · ${er.summary.familiesUsed} species families used`);
 };
 $('jsonBtn').onclick = () => {
   if (!state.terrain) return;
