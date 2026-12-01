@@ -4108,16 +4108,16 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
      "bird"
     ],
     "generalist": false,
-    "confidence": "low",
-    "reason": "runs great distances; diet inferred",
+    "confidence": "high",
+    "reason": "owner decision 2026-12-01: grassland apex (fills the grassland gap); runs great distances",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -15067,13 +15067,17 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "omnivore",
-    "level": 0.5,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
-    "prey": [],
-    "generalist": false,
+    "prey": [
+     "smallMammal",
+     "fish",
+     "insect"
+    ],
+    "generalist": true,
     "confidence": "high",
-    "reason": "eats berries and finds buried food",
+    "reason": "owner decision 2026-12-01: forest apex (bears are real forest apex omnivores); eats berries, digs up food",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },

@@ -547,15 +547,15 @@
   "reason": "territorial dog; diet inferred"
  },
  "59": {
-  "role": "predator",
+  "role": "apex",
   "preyClass": "none",
   "prey": [
    "smallMammal",
    "bird"
   ],
   "diel": "diurnal",
-  "confidence": "low",
-  "reason": "runs great distances; diet inferred"
+  "confidence": "high",
+  "reason": "owner decision 2026-12-01: grassland apex (fills the grassland gap); runs great distances"
  },
  "60": {
   "role": "omnivore",
@@ -1925,12 +1925,16 @@
   "reason": "licks honey; hoards food; canon morning"
  },
  "217": {
-  "role": "omnivore",
+  "role": "apex",
   "preyClass": "none",
-  "prey": [],
+  "prey": [
+   "smallMammal",
+   "fish",
+   "insect"
+  ],
   "diel": "diurnal",
   "confidence": "high",
-  "reason": "eats berries and finds buried food"
+  "reason": "owner decision 2026-12-01: forest apex (bears are real forest apex omnivores); eats berries, digs up food"
  },
  "218": {
   "role": "detritivore",
