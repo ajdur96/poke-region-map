@@ -1,0 +1,3306 @@
+{
+ "1": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "basks in sunlight; seed grows on solar energy"
+ },
+ "2": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "sunlight feeds its bud"
+ },
+ "3": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "converts sunlight to energy; seeks sunlight"
+ },
+ "4": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet or activity stated; fire lizard"
+ },
+ "5": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "tail shines at night in rocky mountains; no diet stated"
+ },
+ "6": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "flies the sky seeking strong opponents; top fire predator"
+ },
+ "7": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "shoots water at prey in water"
+ },
+ "8": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "hides in water to stalk prey"
+ },
+ "9": {
+  "role": "predator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "brutal water jets; diet inferred from line"
+ },
+ "10": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "devours leaves; canon morning/day"
+ },
+ "11": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "pupa; canon morning/day"
+ },
+ "12": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on flower nectar; canon morning/day"
+ },
+ "13": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats leaves; canon morning/day"
+ },
+ "14": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "pupa hiding from predators"
+ },
+ "15": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "stings prey and carries it to its nest"
+ },
+ "16": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "forages for small bugs; flushes insect prey"
+ },
+ "17": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "insect",
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "hunts prey over a large territory with claws"
+ },
+ "18": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "fish",
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "skims water to pick off prey such as Magikarp"
+ },
+ "19": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats anything; scavenges all day"
+ },
+ "20": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "swims rivers to hunt prey; wide-ranging forager"
+ },
+ "21": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats bugs flushed from grass"
+ },
+ "22": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "insect",
+   "aquaticInvert",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "plucks insects from soil or water; dives on prey"
+ },
+ "23": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "bird",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats bird eggs; swallows prey whole; rests at night"
+ },
+ "24": {
+  "role": "predator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "binds and poisons prey; relentless chaser"
+ },
+ "25": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "roasts berries to eat; sleeps at night"
+ },
+ "26": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated; glows in darkness"
+ },
+ "27": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "emerges from burrow to hunt; arid-land digger"
+ },
+ "28": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "drops on prey from trees; curls up against daytime heat"
+ },
+ "29": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "crushes and eats berries"
+ },
+ "30": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "chews food for its young; diet unspecified"
+ },
+ "31": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "32": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "33": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "34": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "reptileAmphibian"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "constricts and breaks prey's bones"
+ },
+ "35": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "comes out on full-moon nights, sleeps at dawn; canon night only"
+ },
+ "36": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "strolls on moonlit nights"
+ },
+ "37": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "uses fire to catch prey"
+ },
+ "38": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "burns prey to a crisp"
+ },
+ "39": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated; singer"
+ },
+ "40": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "41": {
+  "role": "parasite",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "avoids sunlight; active in dark; bat"
+ },
+ "42": {
+  "role": "parasite",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "drinks blood; active at night"
+ },
+ "43": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "buried by day, roams at night; grows in moonlight; canon night"
+ },
+ "44": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "nectar drool attracts prey; canon mostly night"
+ },
+ "45": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "traps and devours prey with spores"
+ },
+ "46": {
+  "role": "parasite",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "sucks tree roots; mushroom host-parasite"
+ },
+ "47": {
+  "role": "parasite",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "drains tree roots en masse"
+ },
+ "48": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "eats small bugs that appear only at night"
+ },
+ "49": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; hunts insects at streetlights"
+ },
+ "50": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on plant roots underground"
+ },
+ "51": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "Diglett triplets"
+ },
+ "52": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "sleeps by day, patrols at night"
+ },
+ "53": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "tears prey apart; Meowth line is nocturnal"
+ },
+ "54": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "crepuscular",
+  "confidence": "low",
+  "reason": "no diet stated; canon mostly night"
+ },
+ "55": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "fish"
+  ],
+  "diel": "crepuscular",
+  "confidence": "high",
+  "reason": "appears by waterways at dusk; catches fish Pokémon"
+ },
+ "56": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "57": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "chases quarry; diet unclear"
+ },
+ "58": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "territorial dog; diet inferred"
+ },
+ "59": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "runs great distances; diet inferred"
+ },
+ "60": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "tadpole; canon mostly night"
+ },
+ "61": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "marches over land to catch bug Pokémon"
+ },
+ "62": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "strong swimmer; diet from line"
+ },
+ "63": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "sleeps 18 hours a day; no diet stated"
+ },
+ "64": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "65": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "66": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "likes nutritious food; canon morning/day"
+ },
+ "67": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "helps with construction; canon day"
+ },
+ "68": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "69": {
+  "role": "mesopredator",
+  "preyClass": "plant",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "carnivorous plant that traps bugs"
+ },
+ "70": {
+  "role": "mesopredator",
+  "preyClass": "plant",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "swallows anything that moves; sleeps hooked at night"
+ },
+ "71": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "insect",
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "lures prey with honey and melts it"
+ },
+ "72": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "drifts searching for prey"
+ },
+ "73": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "ensnares prey with 80 tentacles"
+ },
+ "74": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "rolls downhill in the morning for food (rocks)"
+ },
+ "75": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on rocks (lithovore)"
+ },
+ "76": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "rock line (lithovore); canon morning/day"
+ },
+ "77": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "herd grazer of grasslands"
+ },
+ "78": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "swift herd horse; grassland"
+ },
+ "79": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "fishes with its tail at the river's edge"
+ },
+ "80": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "swims to catch prey"
+ },
+ "81": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on electricity"
+ },
+ "82": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "appears with sunspots; electric feeder"
+ },
+ "83": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "lives among reeds; eats its plant stick"
+ },
+ "84": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "runs grassy plains; heads take turns sleeping; canon all four periods"
+ },
+ "85": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "medium",
+  "reason": "canon leans evening/night; plains runner"
+ },
+ "86": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "sleeps by day on the seabed; hunts prey under ice"
+ },
+ "87": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "sleeps in the day, looks for food at night"
+ },
+ "88": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "sucks up sludge and filth; canon mostly night"
+ },
+ "89": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "eats filth in dirty towns; canon mostly night"
+ },
+ "90": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "digs the seabed for food; sleeps in sand at night"
+ },
+ "91": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "smallMammal",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "favourite food is Slowpoke tails"
+ },
+ "92": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "envelops prey in gas; canon night only"
+ },
+ "93": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "stalks victims in total darkness"
+ },
+ "94": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "hides in shadows at night to steal life"
+ },
+ "95": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "burrows eating hard objects (lithovore)"
+ },
+ "96": {
+  "role": "energy",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "eats dreams; canon mostly night"
+ },
+ "97": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "feasts on dreams; canon night only"
+ },
+ "98": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "swallows sand for nutrients; beach scavenger crab"
+ },
+ "99": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "aquaticInvert",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "crushing pincer; diet inferred"
+ },
+ "100": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "found in power plants"
+ },
+ "101": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats electricity in the atmosphere"
+ },
+ "102": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "plant-seed life form; hunted by Crabrawler"
+ },
+ "103": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "heads grow from strong sunlight"
+ },
+ "104": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "weeps at night; prey of Mandibuzz; canon morning/day"
+ },
+ "105": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "bone fighter; canon morning/day"
+ },
+ "106": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "107": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "108": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "grabs food with its chameleon tongue"
+ },
+ "109": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "toxic gas; garbage dweller"
+ },
+ "110": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "feeds on garbage gases; goes through trash at night"
+ },
+ "111": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "charging rhino; canon morning/day"
+ },
+ "112": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "bores rock; canon morning/day"
+ },
+ "113": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "lays nutritious eggs; rare"
+ },
+ "114": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "vine mass"
+ },
+ "115": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "sleeps standing; protective mother"
+ },
+ "116": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "insect",
+   "aquaticInvert"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats small insects and moss; shoots down flying bugs"
+ },
+ "117": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "whirlpools weaken prey then swallows it whole"
+ },
+ "118": {
+  "role": "omnivore",
+  "preyClass": "fish",
+  "prey": [
+   "insect",
+   "aquaticInvert"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "schooling river fish; canon morning/day"
+ },
+ "119": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "insect",
+   "fish"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "swims upriver to spawn; canon morning/day"
+ },
+ "120": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "floats up from the sea floor at night"
+ },
+ "121": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "absorbs plankton; core signals at night"
+ },
+ "122": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "mime; canon mostly day"
+ },
+ "123": {
+  "role": "predator",
+  "preyClass": "insect",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "leaps from tall grass to slice prey; canon morning"
+ },
+ "124": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "dancer; canon mostly day"
+ },
+ "125": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on strong electricity at power plants"
+ },
+ "126": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "volcano-dwelling fire-breather"
+ },
+ "127": {
+  "role": "predator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "crushes prey in pincers; sleeps underground at night"
+ },
+ "128": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "charging bull; canon morning/day"
+ },
+ "129": {
+  "role": "herbivore",
+  "preyClass": "fish",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "weak fish eaten by Pidgeotto"
+ },
+ "130": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "huge and vicious; destroys cities"
+ },
+ "131": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "crepuscular",
+  "confidence": "medium",
+  "reason": "sings in the evenings; gentle ferry"
+ },
+ "132": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "transforms; no diet stated"
+ },
+ "133": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "134": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "waits in water for fish Pokémon prey"
+ },
+ "135": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "136": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "137": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "artificial; doesn't eat"
+ },
+ "138": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "ate plankton on the sea floor; prey of Archeops"
+ },
+ "139": {
+  "role": "predator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "cracks Shellder shells and eats them"
+ },
+ "140": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "ancient sea-floor arthropod"
+ },
+ "141": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "slices prey and drinks body fluids"
+ },
+ "142": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "shreds prey with saw fangs; ferocious"
+ },
+ "143": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats anything, sleeps a lot"
+ },
+ "147": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "lives underwater; diet inferred"
+ },
+ "148": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "diet inferred"
+ },
+ "149": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "marine; diet inferred"
+ },
+ "152": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "loves to soak up the sun"
+ },
+ "153": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "tree shoots on its neck"
+ },
+ "154": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "revives plants; sunny forest"
+ },
+ "155": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "timid; no diet stated"
+ },
+ "156": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "insect"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "fire weasel; diet inferred"
+ },
+ "157": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "diet inferred"
+ },
+ "158": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "bites anything that moves"
+ },
+ "159": {
+  "role": "predator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "fangs hold prey; crocodilian"
+ },
+ "160": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "savagely tears victims"
+ },
+ "161": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "medium",
+  "reason": "sentry; canon evening/night"
+ },
+ "162": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal"
+  ],
+  "diel": "crepuscular",
+  "confidence": "high",
+  "reason": "hunts Rattata; canon evening/night"
+ },
+ "163": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "owl; canon evening/night"
+ },
+ "164": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "smallMammal",
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "catches prey in darkness silently"
+ },
+ "165": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "ladybug; canon morning"
+ },
+ "166": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "flutters at night using starlight; sleeps in daytime warmth"
+ },
+ "167": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "waits in web until dark; canon night"
+ },
+ "168": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "wanders for prey after dark"
+ },
+ "169": {
+  "role": "parasite",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "active when night comes; blood-feeding bat line"
+ },
+ "170": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "deep-sea; stuns prey with electricity"
+ },
+ "171": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "blinds prey with light and swallows it"
+ },
+ "172": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "baby; canon morning"
+ },
+ "173": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "dances on starry nights; drinks dew"
+ },
+ "174": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "175": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "176": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "177": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "forages on the ground; eats tree sprouts"
+ },
+ "178": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "stares at the sun all day"
+ },
+ "179": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "wool sheep; grassland grazer"
+ },
+ "180": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "wool sheep"
+ },
+ "181": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "tail beacon at night; no diet stated"
+ },
+ "182": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "sun dance; closes petals at night"
+ },
+ "183": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "dives to feed on aquatic plants"
+ },
+ "184": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "sunbathes on sunny days; river dweller"
+ },
+ "185": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "tree mimic; rock-like"
+ },
+ "186": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "chorus on moonlit nights; frog"
+ },
+ "187": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "drifts on the wind; canon morning/day"
+ },
+ "188": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "photosynthesises; floats toward the sun"
+ },
+ "189": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "drifts on winds spreading spores"
+ },
+ "190": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "treetop monkey; pounces on Bounsweet"
+ },
+ "191": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "lives only on dewdrops"
+ },
+ "192": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "active by day, stops at sunset"
+ },
+ "193": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "hunts insect prey; canon morning/day"
+ },
+ "194": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "leaves water to search for food; canon night"
+ },
+ "195": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "waits with open mouth for prey; canon mostly night"
+ },
+ "196": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated; canon morning/day/evening"
+ },
+ "197": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "hides in darkness and leaps to attack; canon night"
+ },
+ "198": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "high",
+  "reason": "wakes at dusk, flies in twilight"
+ },
+ "199": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "200": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "feeds on fear; scares people at night"
+ },
+ "201": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no evidence; ruin-dwelling glyph Pokémon"
+ },
+ "202": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "lives in dark caves and moves only at night"
+ },
+ "203": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats grass and tree shoots"
+ },
+ "204": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "hangs waiting for flying insect prey"
+ },
+ "205": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "insect"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "catches prey from its steel shell"
+ },
+ "206": {
+  "role": "detritivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "digs mazes underground; no diet stated"
+ },
+ "207": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird",
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "glides down from cliffs to sting prey"
+ },
+ "208": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats soil and boulders (lithovore)"
+ },
+ "209": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "sleeps half the day; canon day"
+ },
+ "210": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "canon morning/day"
+ },
+ "211": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "toxic quills; diet inferred"
+ },
+ "212": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "steel pincers; diet inferred"
+ },
+ "213": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "stores and eats berries"
+ },
+ "214": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "sips honey and tree sap"
+ },
+ "215": {
+  "role": "predator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "bird",
+   "smallMammal"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "steals eggs; attacks under cover of darkness"
+ },
+ "216": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "licks honey; hoards food; canon morning"
+ },
+ "217": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats berries and finds buried food"
+ },
+ "218": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "magma body; no diet stated"
+ },
+ "219": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "220": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "high",
+  "reason": "digs up mushrooms; canon evening/night"
+ },
+ "221": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "medium",
+  "reason": "digs food from under ice"
+ },
+ "222": {
+  "role": "detritivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "absorbs nutrients from clean water (coral)"
+ },
+ "223": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "insect",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "shoots down flying prey"
+ },
+ "224": {
+  "role": "predator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "grips prey in rocky holes; octopus"
+ },
+ "225": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "carries food all day to chicks"
+ },
+ "226": {
+  "role": "detritivore",
+  "preyClass": "fish",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "eats what swims into its mouth (filter feeder); leaps on sunny days"
+ },
+ "227": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "steel bird; canon morning/day"
+ },
+ "228": {
+  "role": "predator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "pack hunter; howls before dawn; canon night"
+ },
+ "229": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "pack predator sharing prey"
+ },
+ "230": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "deep-sea dragon; diet inferred"
+ },
+ "231": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "showers in deserted morning hours; canon morning"
+ },
+ "232": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "herd elephant"
+ },
+ "233": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "artificial"
+ },
+ "234": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "deer; canon mostly night"
+ },
+ "235": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "painter; canon morning/day"
+ },
+ "236": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "baby fighter"
+ },
+ "237": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "238": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "239": {
+  "role": "energy",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "sucks electricity from outlets"
+ },
+ "240": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "volcanic crater dweller"
+ },
+ "241": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "dairy cow grazer"
+ },
+ "242": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "246": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on soil (lithovore)"
+ },
+ "247": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "pupa; canon morning/day"
+ },
+ "248": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "crumbles mountains; challenges any enemy"
+ },
+ "252": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "gecko; diet inferred"
+ },
+ "253": {
+  "role": "mesopredator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "leaps branch to branch closing in on prey"
+ },
+ "254": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "insect",
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "jungle combat; basks in sunlight"
+ },
+ "255": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "dislikes darkness"
+ },
+ "256": {
+  "role": "omnivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "runs fields and mountains"
+ },
+ "257": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "diet inferred"
+ },
+ "258": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "sleeps buried at water's edge"
+ },
+ "259": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "plays in mud at low tide"
+ },
+ "260": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "sees in murky water"
+ },
+ "261": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "omnivore that will eat anything"
+ },
+ "262": {
+  "role": "predator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "pack hunter that never lets prey escape"
+ },
+ "263": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "forages in grass and ground"
+ },
+ "264": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "charges prey; catches pond prey"
+ },
+ "265": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on tree sap and leaves; Swellow's prey"
+ },
+ "266": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "cocoon drinking rainwater"
+ },
+ "267": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "collects pollen and nectar"
+ },
+ "268": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "cocoon"
+ },
+ "269": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; strips leaves under streetlights"
+ },
+ "270": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "floating lily pad; clean ponds"
+ },
+ "271": {
+  "role": "herbivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; feeds on aquatic moss"
+ },
+ "272": {
+  "role": "herbivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "dances to music"
+ },
+ "273": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "acorn that sucks moisture from trees"
+ },
+ "274": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "forest trickster"
+ },
+ "275": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "forest-dwelling; diet unstated"
+ },
+ "276": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on Wurmple; cries at night"
+ },
+ "277": {
+  "role": "predator",
+  "preyClass": "bird",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "dives on prey from above"
+ },
+ "278": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "catches prey with its beak; canon morning/day"
+ },
+ "279": {
+  "role": "mesopredator",
+  "preyClass": "bird",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "scoops prey from the sea"
+ },
+ "280": {
+  "role": "energy",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "senses emotions; canon morning/day/evening"
+ },
+ "281": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "dances on sunny mornings"
+ },
+ "282": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "psychic protector"
+ },
+ "283": {
+  "role": "detritivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "crepuscular",
+  "confidence": "high",
+  "reason": "feeds on microscopic organisms; appears after evening showers"
+ },
+ "284": {
+  "role": "mesopredator",
+  "preyClass": "insect",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "dries off facing the sun"
+ },
+ "285": {
+  "role": "detritivore",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on compost"
+ },
+ "286": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "feeds on trees and plants"
+ },
+ "287": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats three leaves a day; sleeps 20 hours"
+ },
+ "288": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "always hungry; rampages all day"
+ },
+ "289": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats grass within reach; waits for fruit"
+ },
+ "290": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "underground root feeder; avoids sunlight"
+ },
+ "291": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "feeds on tree sap"
+ },
+ "292": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "hollow shell; doesn't breathe"
+ },
+ "293": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "294": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "295": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "296": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "trains in the morning, eats and naps in the afternoon"
+ },
+ "297": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "298": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "splashes at the water's edge on sunny days"
+ },
+ "299": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "pulls in prey with magnetism"
+ },
+ "300": {
+  "role": "omnivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "chases moving objects"
+ },
+ "301": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; active at dusk"
+ },
+ "302": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "eats gemstones in dark caves"
+ },
+ "303": {
+  "role": "mesopredator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "swallows prey whole with huge jaws"
+ },
+ "304": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats iron ore (lithovore)"
+ },
+ "305": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on iron in rocks"
+ },
+ "306": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "seeks iron for food; patrols territory"
+ },
+ "307": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats one berry a day; canon morning/day"
+ },
+ "308": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "meditates without eating"
+ },
+ "309": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "smallMammal",
+   "insect"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "electric dog; diet inferred"
+ },
+ "310": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "nests where lightning falls; diet inferred"
+ },
+ "311": {
+  "role": "energy",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "drains electricity from telephone poles"
+ },
+ "312": {
+  "role": "energy",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "electric cheerleader"
+ },
+ "313": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "firefly; lights up at night; canon evening/night"
+ },
+ "314": {
+  "role": "herbivore",
+  "preyClass": "insect",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; active at nightfall"
+ },
+ "315": {
+  "role": "producer",
+  "preyClass": "plant",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "flowering rose; canon morning/day"
+ },
+ "316": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "digests anything, even scrap iron"
+ },
+ "317": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "sprays prey and swallows it whole"
+ },
+ "318": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "swarms prey in jungle rivers"
+ },
+ "319": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "bully of the sea; pursues prey at 75 mph"
+ },
+ "320": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "eats a ton of food daily; lands on beaches on sunny days"
+ },
+ "321": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "herds prey and swallows it in one gulp"
+ },
+ "322": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "can't stand hunger; diet unstated"
+ },
+ "323": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "volcano camel"
+ },
+ "324": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "digs for coal and burns it"
+ },
+ "325": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "loves underground mushrooms"
+ },
+ "326": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "psychic pig"
+ },
+ "327": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "328": {
+  "role": "predator",
+  "preyClass": "insect",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "pit trap for prey in sand"
+ },
+ "329": {
+  "role": "predator",
+  "preyClass": "insect",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "melts prey with acid"
+ },
+ "330": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "lures prey into sandstorms"
+ },
+ "331": {
+  "role": "mesopredator",
+  "preyClass": "plant",
+  "prey": [
+   "insect"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "attracts prey with aroma, shoots thorns"
+ },
+ "332": {
+  "role": "predator",
+  "preyClass": "plant",
+  "prey": [
+   "smallMammal",
+   "insect"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal hunter in deserts"
+ },
+ "333": {
+  "role": "herbivore",
+  "preyClass": "bird",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "medium",
+  "reason": "flocks move closer to towns; canon day"
+ },
+ "334": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "flies on sunny days"
+ },
+ "335": {
+  "role": "predator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "reptileAmphibian",
+   "smallMammal"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "archrival of Seviper; canon all periods"
+ },
+ "336": {
+  "role": "predator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "strikes prey from tall grass with venomous fangs"
+ },
+ "337": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "active on full-moon nights"
+ },
+ "338": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "absorbs solar energy during the day"
+ },
+ "339": {
+  "role": "mesopredator",
+  "preyClass": "fish",
+  "prey": [
+   "insect",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "waits in mud for prey"
+ },
+ "340": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish",
+   "aquaticInvert",
+   "smallMammal"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "sleeps by day; eats anything alive through the night"
+ },
+ "341": {
+  "role": "omnivore",
+  "preyClass": "aquaticInvert",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats anything; thrives in filthy water (introduced species)"
+ },
+ "342": {
+  "role": "predator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "violent; drives life from ponds"
+ },
+ "343": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "clay doll from ruins"
+ },
+ "344": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "clay doll"
+ },
+ "345": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "aquaticInvert",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "catches approaching prey with petal tentacles"
+ },
+ "346": {
+  "role": "predator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "aquaticInvert",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "ensnares and melts prey"
+ },
+ "347": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "aquaticInvert",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "hunts prey among seafloor rocks with claws"
+ },
+ "348": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "aquaticInvert",
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "dives into the sea to hunt prey"
+ },
+ "349": {
+  "role": "detritivore",
+  "preyClass": "fish",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "eats anything; ignored by predators"
+ },
+ "350": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "no diet stated"
+ },
+ "351": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "weather form; no diet stated"
+ },
+ "352": {
+  "role": "predator",
+  "preyClass": "reptileAmphibian",
+  "prey": [
+   "insect",
+   "smallMammal"
+  ],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "sneaks up on prey and lashes out with its tongue"
+ },
+ "353": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "feeds on grudges deep at night"
+ },
+ "354": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "cursed doll in dark alleys"
+ },
+ "355": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "nocturnal; roams under cloak of darkness"
+ },
+ "356": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "hollow absorber; canon mostly night"
+ },
+ "357": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "high",
+  "reason": "eats fruit continuously"
+ },
+ "358": {
+  "role": "herbivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "plucks berries and nuts"
+ },
+ "359": {
+  "role": "omnivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "disaster Pokémon; rugged mountains"
+ },
+ "360": {
+  "role": "herbivore",
+  "preyClass": "smallMammal",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "loves sweet fruit; plays on moonlit nights"
+ },
+ "361": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "eats only snow and ice; seen late at night"
+ },
+ "362": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "freezes prey and eats it at leisure"
+ },
+ "363": {
+  "role": "mesopredator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "medium",
+  "reason": "probes the sea for prey"
+ },
+ "364": {
+  "role": "predator",
+  "preyClass": "smallMammal",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "nocturnal",
+  "confidence": "medium",
+  "reason": "hunts prey five times a day; canon night"
+ },
+ "365": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "herd leader; diet inferred"
+ },
+ "366": {
+  "role": "mesopredator",
+  "preyClass": "aquaticInvert",
+  "prey": [
+   "fish",
+   "aquaticInvert"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "carnivorous clam clamps prey"
+ },
+ "367": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish"
+  ],
+  "diel": "nocturnal",
+  "confidence": "high",
+  "reason": "lures prey in lightless depths"
+ },
+ "368": {
+  "role": "predator",
+  "preyClass": "fish",
+  "prey": [
+   "fish"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "drains prey's body fluids"
+ },
+ "369": {
+  "role": "detritivore",
+  "preyClass": "fish",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "feeds on microscopic organisms"
+ },
+ "370": {
+  "role": "herbivore",
+  "preyClass": "fish",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "coral reef fish"
+ },
+ "371": {
+  "role": "omnivore",
+  "preyClass": "reptileAmphibian",
+  "prey": [],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "dreams of flying; no diet stated"
+ },
+ "372": {
+  "role": "detritivore",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "never eats while awaiting evolution"
+ },
+ "373": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "any"
+  ],
+  "diel": "diurnal",
+  "confidence": "low",
+  "reason": "flies until exhausted"
+ },
+ "374": {
+  "role": "energy",
+  "preyClass": "none",
+  "prey": [],
+  "diel": "cathemeral",
+  "confidence": "low",
+  "reason": "magnetic; no diet stated"
+ },
+ "375": {
+  "role": "predator",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "grips prey with claws"
+ },
+ "376": {
+  "role": "apex",
+  "preyClass": "none",
+  "prey": [
+   "smallMammal",
+   "bird"
+  ],
+  "diel": "cathemeral",
+  "confidence": "high",
+  "reason": "pins prey and eats it"
+ }
+}

@@ -1,0 +1,24 @@
+biome,support,dataWeight,prior,blendedTop,Grassland,Forest,Water's-edge,Sea,Cave,Mountain,Rough-terrain,Urban,Rare
+Prairie,40.33,0.91,Grassland,Grassland,0.383,0.318,0.026,0,0.01,0.046,0.116,0.102,0
+Flower,3.81,0.488,Grassland,Grassland,0.918,0,0,0,0,0,0,0.082,0
+Forest,9.57,0.705,Forest,Forest,0.0,0.812,0,0,0.002,0.111,0,0.074,0
+Bamboo,8.78,0.687,Forest,Forest,0.307,0.548,0,0,0,0.069,0.076,0,0
+Lake,17.68,0.816,Water's-edge,Water's-edge,0.085,0.069,0.661,0.129,0.034,0,0.005,0.017,0
+Riverside,10.97,0.733,Water's-edge,Water's-edge,0,0.029,0.811,0.118,0,0,0,0.042,0
+Swamp,2.99,0.428,Water's-edge,Water's-edge,0,0.235,0.765,0,0,0,0,0,0
+Beach,2.29,0.364,Sea,Sea,0,0,0.199,0.801,0,0,0,0,0
+Cave water,2.28,0.363,Cave,Cave,0,0,0.363,0,0.637,0,0,0,0
+Ocean,9.28,0.699,Sea,Sea,0,0,0.033,0.967,0,0,0,0,0
+Cave,30.83,0.885,Cave,Cave,0.17,0.064,0.03,0,0.27,0.222,0.09,0.153,0
+Underground,1.23,0.235,Cave,Cave,0.119,0,0,0,0.881,0,0,0,0
+Chargestone,0,0.0,Cave,Cave,0,0,0,0,1.0,0,0,0,0
+Mine,4.0,0.5,Cave,Cave,0.053,0,0,0,0.602,0.184,0.023,0.138,0
+Snowfield,5.38,0.573,Mountain,Mountain,0,0.024,0,0.061,0.144,0.466,0.029,0.277,0
+Mountain,8.07,0.669,Mountain,Mountain,0.207,0.077,0,0,0.044,0.512,0.072,0.088,0
+Rocky,19.24,0.828,Mountain,Mountain,0.204,0.14,0,0,0.042,0.471,0.076,0.067,0
+Volcano,1.3,0.246,Mountain,Mountain,0,0.057,0.189,0,0,0.754,0,0,0
+Desert,8.56,0.681,Rough-terrain,Rough-terrain,0.066,0.071,0,0,0.094,0.099,0.64,0.031,0
+Wasteland,6.25,0.61,Rough-terrain,Rough-terrain,0.307,0,0,0,0,0,0.622,0.071,0
+Olive,2.39,0.374,Forest,Forest,0.129,0.626,0,0,0.09,0,0,0.155,0
+Town,11.01,0.733,Urban,Urban,0.18,0.03,0,0,0,0.042,0.007,0.74,0
+Ruins,1.76,0.306,Urban,Urban,0.239,0,0,0,0.067,0,0,0.694,0

@@ -1,0 +1,11 @@
+SV rows: 3407 ({'entries missing biome, dex or weight': 2})
+Prairie baseline (average share across 208 SV species): 0.194
+Species: 386
+Habitat confidence: {'medium': 281, 'high': 95, 'none': 9, 'low': 1}
+Habitat sources: {'SV (Bulbapedia) + FRLG (PokeAPI)': 199, 'FRLG (PokeAPI)': 177, 'none — needs Pokédex reading': 9, 'Pokédex reading': 1}
+SV Cave shares dropped (no second source): 51
+Methods: grass 345, surf 74, oldRod 12, goodRod 27, superRod 50, rockSmash 11
+Day/night from canon: 174
+Tags read: 365
+Excluded (legendary/mythical): 21
+Issues: {'methods extrapolated': 35, 'no habitat': 9, 'no expansion record': 1}

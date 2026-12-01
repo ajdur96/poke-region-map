@@ -1,0 +1,392 @@
+"""Pokémon profile builder, version 0 (offline). Builds data/profiles/profiles_v0.json.
+
+Decisions this follows are in the project's wild encounters log (claude/wild-encounters-decisions.md)
+and the habitat crosswalk (claude/habitat-landcover-crosswalk.md).
+
+Usage:
+  python build_profiles_v0.py --sv-wikitext DIR --pokeapi-csv DIR --expansion DIR
+                              [--tags data/profiles/tags_v0.json] [--out data/profiles]
+
+Inputs:
+  --sv-wikitext  raw Bulbapedia wikitext of the Scarlet/Violet area pages (owner's pokeBiomeScraper.py)
+  --pokeapi-csv  PokeAPI's CSV dump (github.com/PokeAPI/pokeapi, data/v2/csv)
+  --expansion    a pokeemerald-expansion checkout (pinned: expansion/1.17.2)
+  --tags         trophic and day/night tags read from Pokédex text (written separately; optional)
+
+What each species gets (all Gen 1–3, #1–386, base forms; regional forms come later):
+  game data       types, growth rate, egg cycles, height, weight, legendary/mythical flags (expansion = ground truth)
+  habitat         weights over habitat labels (SV biomes and FRLG habitats, the crosswalk's vocabulary)
+  methods         which encounter methods it fits (grass, surf, oldRod, goodRod, superRod, rockSmash)
+  pioneerMature   0 = most pioneer-like, 1 = most mature-like (per evolution family, from the base form)
+  diel            day/night activity, if known (canon time-of-day spawns, then Pokédex tags)
+  trophic         diet role and prey (from Pokédex tags)
+Each field records its source and a confidence.
+
+Licence: habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5) — credit Bulbapedia; the output file
+carries the same licence. PokeAPI data is BSD-3. Game data comes from the decomp.
+"""
+import argparse, csv, json, math, re, sys
+from collections import Counter, defaultdict
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sv_spawns
+
+MAX_DEX = 386
+
+# ---------- habitat settings (decided 2026-12-01 unless marked) ----------
+# Labels the crosswalk ignores (decided 2026-11-24): Volcano, Underground. Chargestone merges into Cave.
+SV_IGNORE = {"Volcano", "Underground"}
+SV_RENAME = {"Chargestone": "Cave"}
+# SV's precision at predicting the FRLG habitat (owner's calibration on 208 Gen 1–3 species).
+# Used as the weight given to SV when it and FRLG are blended (decided 2026-12-01: blend by trust).
+SV_TRUST = {"Sea": .85, "Water's-edge": .64, "Urban": .56, "Forest": .50, "Rough-terrain": .44,
+            "Grassland": .39, "Mountain": .32, "Cave": .20}
+FRLG_NAMES = {"grassland": "Grassland", "forest": "Forest", "waters-edge": "Water's-edge", "sea": "Sea",
+              "cave": "Cave", "mountain": "Mountain", "rough-terrain": "Rough-terrain", "urban": "Urban", "rare": "Rare"}
+CAVE_WORDS = re.compile(r"\b(caves?|cavern|caverns|underground|tunnels?|mines?)\b", re.I)
+
+# ---------- encounter methods ----------
+POKEAPI_METHODS = {  # PokeAPI encounter_methods identifier -> our method
+    "walk": "grass", "dark-grass": "grass", "grass-spots": "grass", "cave-spots": "grass", "bridge-spots": "grass",
+    "yellow-flowers": "grass", "purple-flowers": "grass", "red-flowers": "grass", "rough-terrain": "grass",
+    "roaming-grass": "grass", "overworld": "grass",
+    "old-rod": "oldRod", "good-rod": "goodRod", "super-rod": "superRod", "super-rod-spots": "superRod",
+    "feebas-tile-fishing": "superRod",
+    "surf": "surf", "surf-spots": "surf", "roaming-water": "surf", "overworld-water": "surf",
+    "rock-smash": "rockSmash",
+}
+METHODS = ["grass", "surf", "oldRod", "goodRod", "superRod", "rockSmash"]
+
+# Trophic level k for the energy factor T^k (decided T = 0.5). Base level 0: producers, herbivores,
+# detritivores (incl. rock/garbage eaters) and "energy" feeders (electricity, dreams, emotions, sunlight).
+TROPHIC_LEVEL = {"producer": 0, "herbivore": 0, "detritivore": 0, "energy": 0, "parasite": 0.5,
+                 "omnivore": 0.5, "mesopredator": 1, "predator": 2, "apex": 3}
+# Species with no habitat from SV or FRLG, read from Pokédex text (dex -> (weights, note)).
+HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)")}
+
+# Total EXP to reach level 100 per growth group (Gen 3 tables) — pioneer species level faster.
+GROWTH_EXP = {"GROWTH_ERRATIC": 600000, "GROWTH_FAST": 800000, "GROWTH_MEDIUM_FAST": 1000000,
+              "GROWTH_MEDIUM_SLOW": 1059860, "GROWTH_SLOW": 1250000, "GROWTH_FLUCTUATING": 1640000}
+
+
+def read_csv(d, name):
+    with open(Path(d) / name, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+# ---------- expansion species data ----------
+def load_expansion(root):
+    """Base-form species blocks: natDex -> fields. Takes the first (modern) value of P_UPDATED_* ternaries."""
+    out = {}
+    info = Path(root) / "src/data/pokemon/species_info"
+    for fn in ["gen_1_families.h", "gen_2_families.h", "gen_3_families.h"]:
+        text = (info / fn).read_text(encoding="utf-8")
+        for m in re.finditer(r"\[SPECIES_(\w+)\]\s*=\s*\{(.*?)\n    \},", text, re.S):
+            name, body = m.group(1), m.group(2)
+            nd = re.search(r"\.natDexNum\s*=\s*NATIONAL_DEX_(\w+)", body)
+            if not nd:
+                continue
+            def field(key):
+                f = re.search(rf"\.{key}\s*=\s*([^,\n]+)", body)
+                if not f:
+                    return None
+                v = f.group(1).strip()
+                if "?" in v and ":" in v:  # P_UPDATED_X >= GEN_N ? new : old
+                    v = v.split("?", 1)[1].split(":", 1)[0].strip()
+                return v
+            flags = {k: bool(re.search(rf"\.{k}\s*=\s*TRUE", body)) for k in
+                     ["isLegendary", "isSubLegendary", "isRestrictedLegendary", "isMythical", "isUltraBeast", "isParadox",
+                      "isAlolanForm", "isGalarianForm", "isHisuianForm", "isPaldeanForm", "isMegaEvolution",
+                      "isGigantamax", "isPrimalReversion", "isTotem"]}
+            if any(flags[k] for k in ["isAlolanForm", "isGalarianForm", "isHisuianForm", "isPaldeanForm",
+                                      "isMegaEvolution", "isGigantamax", "isPrimalReversion", "isTotem"]):
+                continue  # base forms only in v0
+            types = re.search(r"\.types\s*=\s*MON_TYPES\(([^)]*)\)", body)
+            rec = dict(constant="SPECIES_" + name, natDexName=nd.group(1),
+                       types=[t.strip().replace("TYPE_", "").title() for t in types.group(1).split(",")] if types else [],
+                       growthRate=field("growthRate"), eggCycles=int(field("eggCycles") or 0),
+                       heightDm=int(field("height") or 0), weightHg=int(field("weight") or 0),
+                       legendary=flags["isLegendary"] or flags["isSubLegendary"] or flags["isRestrictedLegendary"],
+                       mythical=flags["isMythical"], ultraBeast=flags["isUltraBeast"], paradox=flags["isParadox"])
+            out.setdefault(nd.group(1), rec)  # first block for a dex number = its base form
+    return out
+
+
+# ---------- SV habitat profiles ----------
+def sv_profiles(rows):
+    """Owner's method: share of each area's biome pool, averaged over that region's pages with the biome,
+    each region weighted equally. Returns dex -> Counter(biome -> share) for base (non-regional) forms."""
+    pages = defaultdict(set)
+    for r in rows:
+        pages[(r["region"], r["biome"])].add(r["area"])
+    scores = defaultdict(lambda: defaultdict(Counter))
+    for r in rows:
+        if r["regional"] or r["dex"] > MAX_DEX:
+            continue
+        scores[r["dex"]][r["region"]][r["biome"]] += r["shareOfBiomePool"] / len(pages[(r["region"], r["biome"])])
+    prof = {}
+    for dex, by_region in scores.items():
+        c = Counter()
+        for bs in by_region.values():
+            tot = sum(bs.values())
+            for b, v in bs.items():
+                c[b] += v / tot / len(by_region)
+        prof[dex] = c
+    return prof
+
+
+def renorm(c):
+    tot = sum(v for v in c.values() if v > 0)
+    return Counter({k: v / tot for k, v in c.items() if v > 0}) if tot > 0 else Counter()
+
+
+def load_sv_crosswalk(path):
+    cw = {}
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        cw[r["biome"].replace("Cave water", "Cave Water")] = {h: float(r[h]) for h in SV_TRUST}
+    return cw
+
+
+def predicted_frlg(profile_raw, cw):
+    sc = Counter()
+    for b, s in profile_raw.items():
+        for h, p in cw.get(b, {}).items():
+            sc[h] += s * p
+    return sc.most_common(1)[0][0] if sc else None
+
+
+# ---------- main ----------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sv-wikitext", required=True)
+    ap.add_argument("--pokeapi-csv", required=True)
+    ap.add_argument("--expansion", required=True)
+    ap.add_argument("--sv-crosswalk", default=str(Path(__file__).with_name("sv_frlg_crosswalk.csv")))
+    ap.add_argument("--tags", default=str(Path(__file__).resolve().parents[2] / "data/profiles/tags_v0.json"))
+    ap.add_argument("--out", default="data/profiles")
+    a = ap.parse_args()
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    report = []
+
+    # PokeAPI
+    species = {int(r["id"]): r for r in read_csv(a.pokeapi_csv, "pokemon_species.csv") if int(r["id"]) <= MAX_DEX}
+    habitat_names = {r["id"]: FRLG_NAMES[r["identifier"]] for r in read_csv(a.pokeapi_csv, "pokemon_habitats.csv")}
+    eng = next(r["id"] for r in read_csv(a.pokeapi_csv, "languages.csv") if r["iso639"] == "en")
+    dex_text = defaultdict(set)
+    for r in read_csv(a.pokeapi_csv, "pokemon_species_flavor_text.csv"):
+        if r["language_id"] == eng and int(r["species_id"]) <= MAX_DEX:
+            dex_text[int(r["species_id"])].add(" ".join(r["flavor_text"].split()))
+    chain_members = defaultdict(list)
+    for dex, r in species.items():
+        chain_members[r["evolution_chain_id"]].append(dex)
+
+    # canon methods and time-of-day (all games in PokeAPI)
+    method_id = {r["id"]: POKEAPI_METHODS.get(r["identifier"]) for r in read_csv(a.pokeapi_csv, "encounter_methods.csv")}
+    slot = {r["id"]: r for r in read_csv(a.pokeapi_csv, "encounter_slots.csv")}
+    pokemon_species = {r["id"]: int(r["species_id"]) for r in read_csv(a.pokeapi_csv, "pokemon.csv")}
+    cond_name = {r["id"]: r["identifier"] for r in read_csv(a.pokeapi_csv, "encounter_condition_values.csv")}
+    enc_conds = defaultdict(set)
+    for r in read_csv(a.pokeapi_csv, "encounter_condition_value_map.csv"):
+        enc_conds[r["encounter_id"]].add(cond_name[r["encounter_condition_value_id"]])
+    canon_methods = defaultdict(Counter)
+    canon_time = defaultdict(Counter)   # species -> period -> rarity mass (only time-conditioned encounters)
+    # Symbol/overworld encounters (Let's Go, Sword/Shield and its DLC) don't map cleanly to grass vs water
+    # (e.g. Magikarp "overworld" on land), so method evidence comes from the other games only.
+    skip_versions = {r["id"] for r in read_csv(a.pokeapi_csv, "versions.csv")
+                     if re.match(r"(lets-go|sword|shield|the-isle-of-armor|the-crown-tundra)", r["identifier"])}
+    for r in read_csv(a.pokeapi_csv, "encounters.csv"):
+        sp = pokemon_species.get(r["pokemon_id"])
+        if not sp or sp > MAX_DEX or r["version_id"] in skip_versions:
+            continue
+        s = slot[r["encounter_slot_id"]]
+        m = method_id.get(s["encounter_method_id"])
+        if m:
+            canon_methods[sp][m] += 1
+        for c in enc_conds.get(r["id"], ()):
+            if c in ("time-morning", "time-day", "time-night"):
+                canon_time[sp][c[5:]] += int(s["rarity"] or 0) or 1
+
+    # expansion
+    exp = load_expansion(a.expansion)
+    by_name = {re.sub(r"[^a-z0-9]", "", k.lower()): v for k, v in exp.items()}
+
+    # SV
+    rows, skipped = sv_spawns.parse_folder(a.sv_wikitext)
+    report.append(f"SV rows: {len(rows)} ({dict(skipped)})")
+    svp = sv_profiles(rows)
+    cw = load_sv_crosswalk(a.sv_crosswalk)
+    sv_terrain = defaultdict(Counter)
+    sv_time = defaultdict(Counter)
+    for r in rows:
+        if r["regional"] or r["dex"] > MAX_DEX:
+            continue
+        for f in sv_spawns.TERRAIN_FLAGS:
+            if r[f"t_{f}"]:
+                sv_terrain[r["dex"]][f] += 1
+        if r["timeRestricted"]:
+            for t in sv_spawns.TIMES:
+                sv_time[r["dex"]][t] += r[f"w_{t}"] * r["shareOfBiomePool"] / max(r["weight"], 1)
+
+    # Prairie down-weight (decided 2026-12-01): keep only the Prairie share above the average across species.
+    prairie_base = sum(p.get("Prairie", 0) for p in svp.values()) / max(len(svp), 1)
+    report.append(f"Prairie baseline (average share across {len(svp)} SV species): {prairie_base:.3f}")
+
+    tags = json.load(open(a.tags, encoding="utf-8")) if a.tags and Path(a.tags).exists() else {}
+
+    # pioneer–mature inputs per family (from the base form)
+    def base_of(dex):
+        r = species[dex]
+        while r["evolves_from_species_id"] and int(r["evolves_from_species_id"]) <= MAX_DEX:
+            r = species[int(r["evolves_from_species_id"])]
+        return int(r["id"])
+
+    def exp_rec(dex):
+        return by_name.get(re.sub(r"[^a-z0-9]", "", species[dex]["identifier"].replace("-", "")))
+
+    bases = sorted({base_of(d) for d in species})
+    feats = {}
+    for b in bases:
+        e = exp_rec(b)
+        if e and e["heightDm"] and e["weightHg"]:
+            feats[b] = [math.log(GROWTH_EXP.get(e["growthRate"], 1e6)), e["eggCycles"],
+                        math.log(e["heightDm"]), math.log(e["weightHg"])]
+    cols = list(zip(*feats.values()))
+    mu = [sum(c) / len(c) for c in cols]
+    sd = [max(1e-9, (sum((x - m) ** 2 for x in c) / len(c)) ** .5) for c, m in zip(cols, mu)]
+    raw_pm = {b: sum((f[i] - mu[i]) / sd[i] for i in range(4)) / 4 for b, f in feats.items()}
+    order = sorted(raw_pm, key=raw_pm.get)
+    pm_rank = {b: i / max(len(order) - 1, 1) for i, b in enumerate(order)}
+
+    profiles, issues = {}, Counter()
+    for dex in sorted(species):
+        sp = species[dex]
+        e = exp_rec(dex)
+        if not e:
+            issues["no expansion record"] += 1
+        frlg = habitat_names.get(sp["habitat_id"])
+        texts = sorted(dex_text[dex])
+        cave_second = (frlg == "Cave") or any(CAVE_WORDS.search(t) for t in texts)
+
+        # ---- habitat ----
+        hab, sources, conf, notes = Counter(), [], "medium", []
+        if dex in svp:
+            raw = svp[dex]
+            pred = predicted_frlg(raw, cw)
+            p = Counter()
+            for b, s in raw.items():
+                b = SV_RENAME.get(b, b)
+                if b in SV_IGNORE:
+                    continue
+                if b == "Prairie":
+                    s = max(0.0, s - prairie_base)
+                p[b] += s
+            if p.get("Cave") and not cave_second:   # decided 2026-12-01: SV Cave needs a second source
+                notes.append(f"SV Cave share {p['Cave']:.2f} dropped (no FRLG Cave or Pokédex cave mention)")
+                del p["Cave"]
+            if p.get("Prairie", 0) == 0 and raw.get("Prairie") and not any(v for k, v in p.items() if k != "Prairie"):
+                p["Prairie"] = raw["Prairie"]   # a pure-Prairie species keeps Prairie
+            p = renorm(p)
+            if p and frlg and frlg != "Rare":
+                w = SV_TRUST.get(pred, .5)
+                for b, s in p.items():
+                    hab[b] += w * s
+                hab[frlg] += 1 - w
+                sources = ["SV (Bulbapedia)", "FRLG (PokeAPI)"]
+                conf = "high" if pred == frlg else "medium"
+                notes.append(f"blend: SV weight {w:.2f} (SV points to {pred}; FRLG says {frlg})")
+            elif p:
+                hab, sources, conf = p, ["SV (Bulbapedia)"], "medium"
+            elif frlg and frlg != "Rare":
+                hab[frlg] = 1.0; sources = ["FRLG (PokeAPI)"]
+        elif frlg and frlg != "Rare":
+            hab[frlg] = 1.0; sources = ["FRLG (PokeAPI)"]
+        if not hab and dex in HABITAT_FROM_DEX:   # read from Pokédex text (inference chain step 2)
+            hab = Counter(HABITAT_FROM_DEX[dex][0]); sources = ["Pokédex reading"]; conf = "low"
+            notes.append(HABITAT_FROM_DEX[dex][1])
+        if not hab:   # inference chain step 1: inherit within the evolution family
+            fam = [d for d in chain_members[sp["evolution_chain_id"]] if d != dex]
+            for d in fam:
+                fh = habitat_names.get(species[d]["habitat_id"])
+                if fh and fh != "Rare":
+                    hab[fh] += 1
+            hab = renorm(hab)
+            if hab:
+                sources, conf = ["family (FRLG)"], "low"
+            else:
+                sources, conf = ["none — needs Pokédex reading"], "none"
+                issues["no habitat"] += 1
+
+        # ---- methods ----
+        meth = {m: bool(canon_methods[dex][m]) for m in METHODS}
+        msrc = "canon (PokeAPI)" if any(meth.values()) else None
+        # canon only lists where a species was placed; SV terrain flags are used only when nothing canon exists
+        if not any(meth.values()):   # 1) inherit from the family (e.g. evolved forms, gift Pokémon)
+            for d in chain_members[sp["evolution_chain_id"]]:
+                for m in METHODS:
+                    meth[m] = meth[m] or bool(canon_methods[d][m])
+            msrc = "family (canon)" if any(meth.values()) else None
+        ter = sv_terrain.get(dex, {})
+        if not any(meth.values()) and ter:   # 2) SV terrain flags, only when nothing canon exists
+            meth["grass"] = bool(ter.get("land") or ter.get("overland") or ter.get("sky"))
+            meth["surf"] = bool(ter.get("watersurface"))
+            meth["superRod"] = bool(ter.get("underwater"))
+            msrc = "SV terrain" if any(meth.values()) else None
+        if not any(meth.values()):   # 3) last resort from habitat and type (low confidence)
+            aquatic = set(hab) <= {"Sea", "Ocean", "Water's-edge", "Lake", "Riverside", "Beach", "Swamp"} and "Water" in (e["types"] if e else [])
+            meth["surf" if aquatic else "grass"] = True
+            msrc = "extrapolated from habitat/type (low)"
+            issues["methods extrapolated"] += 1
+        # ---- day/night ----
+        diel, dsrc = None, None
+        if dex in sv_time and sum(sv_time[dex].values()):
+            st = renorm(sv_time[dex]); diel = {k: round(v, 3) for k, v in st.items()}; dsrc = "SV time weights"
+        elif canon_time.get(dex):
+            ct = renorm(canon_time[dex]); diel = {k: round(v, 3) for k, v in ct.items()}; dsrc = "canon time-of-day (PokeAPI)"
+        t = tags.get(str(dex), {})
+        diel_class, dsrc2 = (t["diel"], "Pokédex reading (+ canon times where given)") if t.get("diel") else (None, None)
+
+        b = base_of(dex)
+        profiles[dex] = dict(
+            dex=dex, name=sp["identifier"], generation=int(sp["generation_id"]),
+            constant=e["constant"] if e else None, types=e["types"] if e else [],
+            excluded=dict(legendary=bool(e and e["legendary"]) or sp["is_legendary"] == "1",
+                          mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1"),
+            family=int(sp["evolution_chain_id"]), baseForm=b, isBaby=sp["is_baby"] == "1",
+            game=dict(growthRate=e and e["growthRate"], eggCycles=e and e["eggCycles"],
+                      heightM=e and e["heightDm"] / 10, weightKg=e and e["weightHg"] / 10),
+            habitat=dict(weights={k: round(v, 4) for k, v in sorted(hab.items(), key=lambda kv: -kv[1])},
+                         frlg=frlg, sources=sources, confidence=conf, notes=notes),
+            methods=dict(**meth, source=msrc),
+            pioneerMature=dict(score=round(pm_rank.get(b, .5), 3), from_base=b,
+                               source="growth rate, egg cycles, log height, log weight (expansion)"),
+            diel=dict(cls=diel_class, canonShares=diel, canonSource=dsrc, clsSource=dsrc2),
+            trophic=dict(role=t.get("role"), level=TROPHIC_LEVEL.get(t.get("role")), preyClass=t.get("preyClass"),
+                         prey=t.get("prey", []), generalist=("any" in t.get("prey", []) or len(t.get("prey", [])) >= 3),
+                         confidence=t.get("confidence"), reason=t.get("reason"),
+                         source="Pokédex reading (Claude, 2026-12-01)" if t.get("role") else None),
+        )
+
+    meta = dict(version="profiles-v0", roster="Gen 1–3 base forms (#1–386)",
+                licence="Habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5; credit Bulbapedia). "
+                        "This file is shared under CC BY-NC-SA 2.5. PokeAPI data BSD-3; game data from pokeemerald-expansion.",
+                engine="pokeemerald-expansion expansion/1.17.2", prairieBaseline=round(prairie_base, 4),
+                svTrust=SV_TRUST)
+    (out / "profiles_v0.json").write_text(json.dumps(dict(meta=meta, species=profiles), indent=1, ensure_ascii=False),
+                                          encoding="utf-8")
+    # report
+    n = len(profiles)
+    conf = Counter(p["habitat"]["confidence"] for p in profiles.values())
+    srcs = Counter(" + ".join(p["habitat"]["sources"]) for p in profiles.values())
+    report += [f"Species: {n}", f"Habitat confidence: {dict(conf)}", f"Habitat sources: {dict(srcs)}",
+               f"SV Cave shares dropped (no second source): {sum(any('Cave share' in x for x in p['habitat']['notes']) for p in profiles.values())}",
+               f"Methods: " + ", ".join(f"{m} {sum(p['methods'][m] for p in profiles.values())}" for m in METHODS),
+               f"Day/night from canon: {sum(1 for p in profiles.values() if p['diel']['canonShares'])}",
+               f"Tags read: {sum(1 for p in profiles.values() if p['trophic']['role'])}",
+               f"Excluded (legendary/mythical): {sum(1 for p in profiles.values() if any(p['excluded'].values()))}",
+               f"Issues: {dict(issues)}"]
+    (out / "profiles_v0_report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+    print("\n".join(report))
+
+
+if __name__ == "__main__":
+    main()
