@@ -189,6 +189,7 @@
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
       <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
+      <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
     </div>
     <div class="hint" id="toolHint"></div>
     <div class="actions">
@@ -205,6 +206,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="overworld/overworldGen.js"></script>
+<script src="encounters/zoneProfiles.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
 <script>
@@ -688,7 +690,31 @@ async function buildCover(lc, b){
     if (n >= 6 && +v !== copy[i]) cover[i] = +v;
   }
   state.cover = cover; state.coverPaint = null;
+  state.zoneLc = buildZoneLc(lc, source, bundle);
   return source;
+}
+// Per-square ESA WorldCover shares (all 11 classes) and shore shares for encounter zones (wild encounters, step 3).
+// Live land cover: an S×S sample grid per square at about the picture's own resolution, so the riverside (100 m)
+// and beach (50 m) buffers are measured inside each square. Bundle: one sample per sub-cell (coarse).
+function buildZoneLc(lc, source, bundle){
+  if (source === 'none' || typeof ZoneProfiles === 'undefined') return null;
+  const live = source === 'live', g = state.gen, S = live ? Math.max(4, Math.min(48, Math.floor(lc.pw/MW))) : SUB;
+  // merged cover classes → nearest WorldCover code (fallback for regions forged before step 3, and the demo)
+  const fromCover = [30, 10, 90, 60, 70, 30, 95, 100, 40, 50];
+  const GW = MW*S, GH = MH*S, n = GW*GH, code = new Uint8Array(n), sea = new Uint8Array(n), lake = new Uint8Array(n);
+  const f = live ? 2 ** (lc.z - g.z) : 1;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
+    const i = y*GW + x, sub = Math.floor((y + .5)/S*SUB)*SW + Math.floor((x + .5)/S*SUB);
+    sea[i] = state.terrain[sub] === T.SEA ? 1 : 0; lake[i] = state.lake[sub] ? 1 : 0;
+    if (live){
+      const p = gridToPx(g, (x + .5)/S, (y + .5)/S), px = Math.floor(p.x*f - lc.p1.x), py = Math.floor(p.y*f - lc.p1.y);
+      if (px < 0 || py < 0 || px >= lc.pw || py >= lc.ph) continue;
+      const k = (py*lc.pw + px)*4; code[i] = wcCode(lc.data[k], lc.data[k+1], lc.data[k+2], lc.data[k+3]);
+    } else if (source === 'bundle'){ const v = bundleAt(bundle, Math.floor((x + .5)/S*SUB), Math.floor((y + .5)/S*SUB)); code[i] = v ? (v === 11 ? 95 : v*10) : 0; }
+    else if (!sea[i]) code[i] = state.lake[sub] ? 80 : fromCover[state.cover ? state.cover[sub] : 0] || 30;
+  }
+  const spacingM = kmPerSquare()*1000/S;
+  return { v:ZoneProfiles.VERSION, S, spacingM, coarse:!live, source, data:ZoneProfiles.zoneLcFromSamples({ W:MW, H:MH, S, spacingM, code, sea, lake }) };
 }
 // Hand-painted cover (cover brushes) sits in its own layer: 0 = untouched, 1–7 = a C.* class, 255 = erased to plain ground.
 // It changes only the drawing (and export art); names and weather still read the real data in state.cover.
@@ -2416,7 +2442,7 @@ function showInfo(){
       : { land:'Wilderness', hill:'Hills', mountain:'Mountains' }[k];
     const road = state.roadSq[sel.y*MW + sel.x] > 0 ? ' · Real road here' : '';
     const rv = state.riverNames.get(sel.y*MW + sel.x);
-    box.innerHTML = `${label}<small>Square (${sel.x}, ${sel.y})${elevText(sel.x, sel.y)}${road}${rv ? ' · ' + esc(rv) : ''}<br>${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${k !== 'water' && state.climate ? '<br>' + climateLine(sqClimate(sel.x, sel.y)) + ' · ' + WEATHER[weatherAt(sel.x, sel.y)].label : ''}</small>`;
+    box.innerHTML = `${label}<small>Square (${sel.x}, ${sel.y})${elevText(sel.x, sel.y)}${road}${rv ? ' · ' + esc(rv) : ''}<br>${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${k !== 'water' && state.climate ? '<br>' + climateLine(sqClimate(sel.x, sel.y)) + ' · ' + WEATHER[weatherAt(sel.x, sel.y)].label : ''}${zoneLine(sel.x, sel.y)}</small>`;
     return;
   }
   const nT = state.towns.filter(t => t.kind !== 'landmark').length;
@@ -2613,7 +2639,7 @@ function endProgress(){ $('progress').style.display = 'none'; $('progressFill').
 
 // Wipe the previous region so old towns never mix with the new one
 function clearRegion(){
-  Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, ndvi:null, sq:null, sqElev:null, towns:[], routes:[],
+  Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, ndvi:null, zoneLc:null, sq:null, sqElev:null, towns:[], routes:[],
     startId:null, sel:null, linkFrom:null, river:null, riverNames:new Map(),
     roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0,
     regionName:'', regionNameCustom:false });
@@ -3085,7 +3111,7 @@ function takeSnap(over = {}){
     startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant, grid:state.grid || 'emerald',
     regionName:state.regionName, regionNameCustom:state.regionNameCustom,
     flavor:over.flavor ?? $('flavorNames').checked, bendy:over.bendy ?? +$('bendy').value,
-    shared:{ elev:state.elev, ndvi:state.ndvi, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
+    shared:{ elev:state.elev, ndvi:state.ndvi, zoneLc:state.zoneLc, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
              roadEdgeName:state.roadEdgeName, names:state.names, gen:state.gen, notes:state.notes, timings:state.timings, source:state.source }
   };
 }
@@ -3163,6 +3189,7 @@ function serialize(){
   return {
     format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald',
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
+    zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
     riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
@@ -3183,7 +3210,7 @@ function deserialize(o){
     terrain:fromB64(o.terrain), cover:o.cover ? fromB64(o.cover) : null, coverPaint:o.coverPaint ? fromB64(o.coverPaint) : null, climate:o.climate ? fromB64(o.climate) : null, coast:o.coast ? unpackCoast(o.coast, G.w*TILE*G.h*TILE) : null, towns:o.towns, routes:o.routes, startId:o.startId, nextId:o.nextId, seed:o.seed ?? 0, variant:o.variant || 0,
     regionName:o.regionName || '', regionNameCustom:!!o.regionNameCustom,
     flavor:!!o.ui?.flavor, bendy:o.ui?.bendy ?? 50,
-    shared:{ elev:o.elev ? b64ToF32(o.elev) : null, ndvi:o.ndvi ? fromB64(o.ndvi) : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
+    shared:{ elev:o.elev ? b64ToF32(o.elev) : null, ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
       roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadLines:[],
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
       gen:o.gen, notes:o.notes || [], timings:{},
@@ -3213,7 +3240,7 @@ function fromLegacyExport(o){
   return {
     terrain, towns, routes:(o.routes || []).map(r => ({ a:r.from, b:r.to, name:r.name, custom:!!r.customName })),
     startId:start ? start.id : null, nextId:Math.max(0, ...towns.map(t => t.id)) + 1, seed:0, flavor:false, bendy:50, regionName:o.regionName || '',
-    shared:{ elev:null, ndvi:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[],
+    shared:{ elev:null, ndvi:null, zoneLc:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[],
              names:null, gen, notes:['Imported from an older export: elevation, roads and feature names weren\'t saved in it.'], timings:{}, source:null }
   };
 }
@@ -3662,6 +3689,40 @@ async function exportPokeemerald(){
 $('emeraldBtn').onclick = exportPokeemerald;
 
 const mapsecId = name => 'MAPSEC_' + String(name).normalize('NFD').replace(/[^\w\s]/g, '').trim().toUpperCase().replace(/\s+/g, '_');
+// ===== Wild encounters: zone profiles (encounters/zoneProfiles.js) =====
+function zoneInput(){
+  const paths = routePaths();
+  // regions forged before step 3 (and the demo) have no saved shares: estimate them from the merged cover classes
+  if (!state.zoneLc && state.terrain && state.gen) state.zoneLc = buildZoneLc(null, 'cover', null);
+  return { gridW:MW, gridH:MH, sub:SUB, kmPerSquare:kmPerSquare(), terrain:state.terrain, elev:state.elev, climate:state.climate,
+           kgCodes:KG, ndvi:state.ndvi, zoneLc:state.zoneLc || null,
+           towns:state.towns.filter(t => t.kind !== 'landmark').map(t => ({ id:t.id, name:t.name || `Town ${t.id}`, squares:footprint(t) })),
+           routes:paths.map((p, k) => p && { id:k, name:(state.routes[k] && state.routes[k].name) || `Route ${k + 1}`, squares:p.squares }).filter(Boolean) };
+}
+let zoneCache = null;
+function zoneProfiles(){
+  const key = [state.ver, idOf(state.terrain), !!state.zoneLc, state.towns.map(t => `${t.id}:${t.x},${t.y}:${t.name}`).join(';'), state.routes.map(r => `${r.a}-${r.b}:${r.name}`).join(';')].join('|');
+  if (!zoneCache || zoneCache.key !== key) zoneCache = { key, res:ZoneProfiles.buildZoneProfiles(zoneInput()) };
+  return zoneCache.res;
+}
+function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x && z.square.y === y) || null; }
+function zoneLine(x, y){
+  if (typeof ZoneProfiles === 'undefined' || !state.terrain) return '';
+  const z = zoneAt(x, y); if (!z) return '';
+  if (!state.zoneLc) return `<br>Encounter zone: ${esc(z.name)} (forge again to measure its land cover)`;
+  const lc = Object.entries(z.landcover).filter(([k, v]) => k !== 'water' && v >= 0.05).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v*100)}%`).join(', ');
+  const top = ZoneProfiles.topHabitats(z).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ');
+  return `<br>Encounter zone: ${esc(z.name)}<br>Land cover: ${lc || '—'}${z.water.total >= 0.02 ? ` · water ${Math.round(z.water.total*100)}%` : ''}<br>Habitats: ${top || '—'}`;
+}
+$('zonesBtn').onclick = () => {
+  if (!state.terrain){ setStatus('Forge a region first.'); return; }
+  const res = zoneProfiles();
+  if (state.zoneLc && state.zoneLc.source === 'cover') setStatus('This region was forged before land cover shares were saved, so they are estimated from the map\'s cover classes. Forge again for full WorldCover shares.');
+  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
+    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; habitatMatch 0–1 per crosswalk label' };
+  download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
+  setStatus(`${res.zones.length} encounter zones exported${res.notes.length ? ' · ' + res.notes[0] : ''}`);
+};
 $('jsonBtn').onclick = () => {
   if (!state.terrain) return;
   // Emerald-style section layout: one MAPSEC per square (like region_map_section_layout)

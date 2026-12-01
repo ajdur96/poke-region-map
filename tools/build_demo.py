@@ -41,7 +41,7 @@ rep('    <div class="row">\n      <label><input type="checkbox" id="overlayOn">'
 rep('<button class="primary" id="forgeBtn">FORGE REGION ▶</button>', '<button class="primary" id="forgeBtn">NEW REGION ▶</button>')
 rep('  .hint{font-size:12px;opacity:.7;margin-top:8px}',
     '  .hint{font-size:12px;opacity:.7;margin-top:8px}\n'
-    '  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn{display:none!important}\n'
+    '  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn,#zonesBtn{display:none!important}\n'
     '  .dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}\n'
     '  .dlgBox{width:100%;max-width:360px}')
 credit_start = s.index('  <p class="hint" style="text-align:center">Data:')
@@ -56,6 +56,8 @@ rep('</main>', '''</main>
 # the overworld generator is a separate file in the full version; the hosted demo can't load files, so inline it
 _ow = open(os.path.join(ROOT, 'overworld', 'overworldGen.js'), encoding='utf-8').read()
 rep('<script src="overworld/overworldGen.js"></script>', '<script>\n' + _ow + '\n</script>')
+_zp = open(os.path.join(ROOT, 'encounters', 'zoneProfiles.js'), encoding='utf-8').read()
+rep('<script src="encounters/zoneProfiles.js"></script>', '<script>\n' + _zp + '\n</script>')
 _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').read()
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
 _ta = open(os.path.join(ROOT, 'overworld', 'templateAtlas.js'), encoding='utf-8').read()
