@@ -1479,7 +1479,7 @@ function planMasses(inp){
   const N = inp.N || 36, C = PLAN.cell, per = N/C, CW = inp.gridW*per, CH = inp.gridH*per;
   const sampler = makeSampler(inp), seeds = makeSeeds(inp.seed || 0, inp.version || VERSION);
   const sNoise = seeds.layer('massPlan'), mpt = (inp.kmPerSquare || 1)*1000/N;
-  const raw = new Uint8Array(CW*CH), river = new Uint8Array(CW*CH), mode = new Uint8Array(CW*CH), biome = new Uint8Array(CW*CH);
+  const raw = new Uint8Array(CW*CH), river = new Uint8Array(CW*CH), mode = new Uint8Array(CW*CH), biome = new Uint8Array(CW*CH), grass = new Float32Array(CW*CH);
   const ruggedAt = (gx, gy) => {
     const s = sampler.shares(gx, gy), cls3 = s[CLS.ROCKY] + s[CLS.SNOW] + s[CLS.TUNDRA] + sampler.hill(gx, gy);
     const ex = sampler.elevLand(gx + 4, gy) - sampler.elevLand(gx - 4, gy), ey = sampler.elevLand(gx, gy + 4) - sampler.elevLand(gx, gy - 4);
@@ -1498,6 +1498,8 @@ function planMasses(inp){
     raw[i] = best;
     let bc = CLS.GRASS, bv = -1; for (let c = 0; c < NCLS; c++) if (c !== CLS.WATER && s[c] > bv){ bv = s[c]; bc = c; }
     biome[i] = bc;
+    { const nd = sampler.ndvi(gx, gy), v = nd === null ? PROFILE[bc].ndviGuess : nd;    // how much of the cell wants tall grass (step 5)
+      grass[i] = Math.min(1, Math.max(0, (v - 0.2)/0.5))*PROFILE[bc].grassMax; }
     const R = ruggedAt(gx, gy); mode[i] = R >= PLAN.mountain ? 2 : R >= PLAN.foothills ? 1 : 0;
   }
   // rivers: cell-scale lines between the centres of neighbouring river sub-cells (as the tile generator does), kept
@@ -1576,7 +1578,7 @@ function planMasses(inp){
     if ((cx + 1) % per === 0 && cx + 1 < CW){ edgePairs++; if (mass[cy*CW + cx] === mass[cy*CW + cx + 1]) edgeSame++; }
     if ((cy + 1) % per === 0 && cy + 1 < CH){ edgePairs++; if (mass[cy*CW + cx] === mass[(cy + 1)*CW + cx]) edgeSame++; } }
   const med = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : 0;
-  return { CW, CH, per, cell:C, N, mass, raw, river, mode:modeS, biome:biomeS,
+  return { CW, CH, per, cell:C, N, mass, raw, river, mode:modeS, biome:biomeS, grass, ndviSource:inp.ndvi ? 'NDVI' : 'land cover estimate',
     stats:{ cells:CW*CH, keptFromData:land ? kept/land : 1, fragmentsMerged:merged, edgeContinuity:edgePairs ? edgeSame/edgePairs : 1,
             patches:Object.fromEntries(MASS_NAMES.map((n, k) => [n, patches[k]])), medianPatchCells:Object.fromEntries(MASS_NAMES.map((n, k) => [n, med(sizes[k])])) } };
 }
@@ -1972,6 +1974,10 @@ function describeAt(res, px, py, scale){
 // P path) plus where every tile came from. Relief (cliffs, stairs, ledges) joins in step 6.
 const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, '12x8':0, '8x12':0, '8x8':0 },
               socketW:4, countW:0.4, reuseW:2.5, noise:0.3, trailWidth:2, minPatch:4 };
+// step 5 — tall grass as a few deliberate fields, and details only where something anchors them
+const FIELDS = { blocksPerField:14, maxFields:3, minField:6, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
+const DETAILS = { flowers:8, signs:3, rocks:3, flowersPerAnchor:3 };
+const DETAIL_GLYPH = { flower:[240, 120, 170], sign:[150, 100, 50], rock:[150, 150, 160], cave:[20, 20, 25], ruins:[180, 160, 130], bigRock:[120, 120, 130] };
 const TCLS = 'GHDQTWCP', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7 };
 const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50]];
 const blockMass = (g, w, x0, y0) => { const n = [0, 0, 0, 0, 0];
@@ -1995,7 +2001,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const win = opts.window, inWin = q => !win || (q.x >= win.x0 && q.y >= win.y0 && q.x < win.x0 + win.w && q.y < win.y0 + win.h);
   const cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
   const todo = [...rp.squares.map(q => ({ q, town:null })), ...(rp.towns || []).flatMap(t => t.squares.map(q => ({ q, town:t })))].filter(e => inWin(e.q));
-  const out = [];
+  const out = [], townSet = new Set((inp.townSquares || []).map(t => t.y*inp.gridW + t.x));
   for (const { q, town } of todo){
     const sx = q.x, sy = q.y, rnd = mulberry32(hash32(seeds.square(sx, sy), strHash('templates')));
     const G = new Int8Array(N*N).fill(-1), from = new Int16Array(N*N).fill(-1), used = [], useCount = new Map(), cellFree = new Uint8Array(per*per).fill(1);
@@ -2103,6 +2109,88 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
           const nd = d + (ks.some(k => G[k] === TC.T) ? 3 : 1), n = ny*L + nx; if (nd < D[n]){ D[n] = nd; P[n] = c; open.push([nd, n]); } } }
       if (goal < 0) continue;
       cuts++; for (let c = goal; c >= 0; c = P[c]){ const lx = c % L, ly = (c/L) | 0; for (const o of [0, 1, N, N + 1]){ const k = ly*2*N + lx*2 + o; if (G[k] === TC.T){ G[k] = TC.G; from[k] = -2; } clear[k] = 1; } } }
+    // 5. tall grass as deliberate fields (composition step 5). Template tall grass only hints where fields go; how much
+    // grass the square gets comes from the plan (NDVI and land cover), and it grows as a few compact fields on the 2×2
+    // lattice, preferring the path's sides (Gen 3 grass makes you walk through it) and the hunting ground.
+    const L5 = N >> 1, hint = new Uint8Array(L5*L5), inField = new Int8Array(L5*L5).fill(-1), b4 = b => blk(b % L5, (b/L5) | 0);
+    for (let b = 0; b < L5*L5; b++){ const ks = b4(b); if (ks.some(k => G[k] === TC.H)) hint[b] = 1; for (const k of ks) if (G[k] === TC.H) G[k] = TC.G; }
+    const cellOfBlock = b => (((b/L5) | 0) >> 1)*per + ((b % L5) >> 1);
+    const hunt = (q.cells || []).find(e => e.beat === BEAT.HUNT);
+    const beatBlocks = new Set((q.cells || []).filter(e => e !== hunt).map(e => (((e.c/per) | 0)*2)*L5 + (e.c % per)*2 + L5 + 1));   // the cleared middle of each beat cell
+    const okBlock = b => !beatBlocks.has(b) && b4(b).every(k => G[k] === TC.G) && target[cellOfBlock(b)] === MASS.MEADOW;
+    let want = 0; for (let c = 0; c < per*per; c++) if (target[c] === MASS.MEADOW) want += plan.grass[cellAt(sx, sy, c % per, (c/per) | 0)]*4;   // blocks
+    want = Math.round(want); if (hunt) want = Math.max(want, FIELDS.huntingField);
+    const nearPath = b => { const x = b % L5, y = (b/L5) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < L5 && ny < L5 && b4(ny*L5 + nx).some(k => G[k] === TC.P)) return 1; } return 0; };
+    const fields = []; let grassBlocks = 0;
+    const nFields = want < FIELDS.minField ? 0 : Math.min(FIELDS.maxFields, Math.max(1, Math.round(want/FIELDS.blocksPerField)));
+    for (let f = 0; f < nFields + (hunt ? 1 : 0) && f < FIELDS.maxFields + 1; f++){
+      const size = f === 0 && hunt ? FIELDS.huntingField : Math.max(FIELDS.minField, Math.round((want - (hunt ? FIELDS.huntingField : 0))/Math.max(1, nFields)));
+      if (grassBlocks >= want) break;
+      let seed = -1, ss = -Infinity;
+      if (f === 0 && hunt){ const hb = (((hunt.c/per) | 0)*2)*L5 + (hunt.c % per)*2; for (const b of [hb, hb + 1, hb + L5, hb + L5 + 1]) if (okBlock(b)){ seed = b; break; } }
+      if (seed < 0) for (let b = 0; b < L5*L5; b++){ if (!okBlock(b) || inField[b] >= 0) continue;
+        const x = b % L5, y = (b/L5) | 0; if (fields.some(fl => fl.some(o => Math.max(Math.abs(o % L5 - x), Math.abs(((o/L5) | 0) - y)) <= FIELDS.gap))) continue;
+        const sc = FIELDS.templateBonus*hint[b] + 1.2*nearPath(b) + rnd(); if (sc > ss){ ss = sc; seed = b; } }
+      if (seed < 0) break;
+      const fl = [seed]; inField[seed] = f;
+      while (fl.length < size){ let best = -1, bs = -Infinity;
+        for (const o of fl){ const x = o % L5, y = (o/L5) | 0;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, b = ny*L5 + nx; if (nx < 0 || ny < 0 || nx >= L5 || ny >= L5 || inField[b] >= 0 || !okBlock(b)) continue;
+            if (fields.some(fo => fo.some(o2 => Math.max(Math.abs(o2 % L5 - nx), Math.abs(((o2/L5) | 0) - ny)) < FIELDS.gap))) continue;
+            let nn = 0; for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const mx = nx + ex, my = ny + ey; if (mx >= 0 && my >= 0 && mx < L5 && my < L5 && inField[my*L5 + mx] === f) nn++; }
+            const sc = FIELDS.compact*nn + FIELDS.templateBonus*hint[b] + 0.6*nearPath(b) + FIELDS.noise*rnd(); if (sc > bs){ bs = sc; best = b; } } }
+        if (best < 0) break; fl.push(best); inField[best] = f; }
+      fields.push(fl); grassBlocks += fl.length;
+      for (const b of fl) for (const k of b4(b)) G[k] = TC.H; }
+    // 6. details only where something anchors them, each family within a budget: flowers at path bends and in clearings,
+    // a sign at the junction, at each trailhead and where the route enters a town, small rocks at the foot of rock;
+    // the trailhead landmarks get their objects (cave mouth, ruins, great tree, big rock with a sign)
+    const details = [], taken = new Set(), dcount = { flower:0, sign:0, rock:0 }, junction = q.junction;
+    const freeG = i => i >= 0 && i < N*N && G[i] === TC.G && !taken.has(i) && !lockP[i];
+    const addD = (i, kind) => { details.push({ i, kind }); taken.add(i); };
+    const besideP = i => { const x = i % N, y = (i/N) | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.P; }); };
+    const ring = (cx, cy, r) => { const out = []; for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if (x >= 0 && y >= 0 && x < N && y < N) out.push(y*N + x); return out; };
+    for (const e of q.landmarks || []){ const cx = e.c % per, cy = (e.c/per) | 0;
+      // the landmark takes the nearest 2×2 block beside its cell's path end that keeps clear of path, trail and water
+      // (it stands beside the way on, never on it); a whole tree there makes way for it
+      let spot = null, sd = Infinity; const mx = cx*4 + 1.5, my = cy*4 + 1.5;
+      for (let by = Math.max(0, cy*2 - 2); by <= Math.min(L5 - 1, cy*2 + 3); by++) for (let bx = Math.max(0, cx*2 - 2); bx <= Math.min(L5 - 1, cx*2 + 3); bx++){
+        const ks = blk(bx, by); if (!ks.every(k => G[k] !== TC.P && G[k] !== TC.W && !clear[k] && !lockP[k] && !taken.has(k))) continue;
+        if (!ks.some(k => { const x = k % N, y = (k/N) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++){ const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < N && ny < N && (G[ny*N + nx] === TC.P || clear[ny*N + nx])) return true; } return false; })) continue;   // within 2 tiles of the way on
+        const d = Math.hypot(bx*2 + 0.5 - mx, by*2 + 0.5 - my); if (d < sd){ sd = d; spot = ks; } }
+      if (!spot) continue;
+      if (e.kind === 'great tree'){ for (const k of spot) G[k] = TC.T; }
+      else { const kind = e.kind === 'cave mouth' ? 'cave' : e.kind === 'ruins' ? 'ruins' : 'bigRock'; for (const k of spot){ G[k] = TC.C; addD(k, kind); } }
+      e.objectAt = spot[0];
+      if (e.kind !== 'cave mouth' && dcount.sign < DETAILS.signs){ const s1 = ring(spot[0] % N, (spot[0]/N) | 0, 2).find(i => freeG(i) && besideP(i)) ?? ring(spot[0] % N, (spot[0]/N) | 0, 2).find(freeG); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } } }
+    if (junction && dcount.sign < DETAILS.signs){ const s1 = ring(junction[0]*4 + 1, junction[1]*4 + 1, 3).find(i => freeG(i) && besideP(i)); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } }
+    for (const [sd, t] of Object.entries(q.ports || {})){ if (dcount.sign >= DETAILS.signs) break;
+      const [dx, dy] = { E:[1, 0], W:[-1, 0], S:[0, 1], N:[0, -1] }[sd]; if (!townSet.has((sy + dy)*inp.gridW + sx + dx)) continue;
+      const px = sd === 'E' ? N - 9 : sd === 'W' ? 8 : t*4 + 1, py = sd === 'S' ? N - 9 : sd === 'N' ? 8 : t*4 + 1;
+      const s1 = ring(px, py, 3).find(i => freeG(i) && besideP(i)); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } }
+    // flowers: path bends first, then clearings (open ground with trees on three or more sides of its block)
+    const anchors = [];
+    for (const c of path){ const cx = c % per, cy = (c/per) | 0, h = path.has(c - 1) || path.has(c + 1), v = path.has(c - per) || path.has(c + per); if (h && v) anchors.push([cx*4 + 1, cy*4 + 1, rnd()]); }
+    for (let b = 0; b < L5*L5; b++){ const x = b % L5, y = (b/L5) | 0; if (!b4(b).every(k => G[k] === TC.G)) continue;
+      let t = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < L5 && ny < L5 && G[ny*2*N + nx*2] === TC.T) t++; }
+      if (t >= 3) anchors.push([x*2, y*2, 1 + rnd()]); }
+    anchors.sort((a, b) => a[2] - b[2]);
+    for (const [ax, ay] of anchors){ if (dcount.flower >= DETAILS.flowers) break; let n = 0;
+      const spots = ring(ax, ay, 2).filter(i => freeG(i) && !besideP(i)).map(i => [i, rnd()]).sort((a, b) => a[1] - b[1]);
+      for (const [i] of spots){ if (n >= DETAILS.flowersPerAnchor || dcount.flower >= DETAILS.flowers) break; addD(i, 'flower'); n++; dcount.flower++; } }
+    // small rocks where open ground meets rock
+    for (let i = 0; i < N*N && dcount.rock < DETAILS.rocks; i++){ if (!freeG(i) || rnd() > 0.15) continue; const x = i % N, y = (i/N) | 0;
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.C && !taken.has(ny*N + nx); })) continue;
+      if (details.some(d => d.kind === 'rock' && Math.abs(d.i % N - x) + Math.abs(((d.i/N) | 0) - y) < 6)) continue;
+      // never in a gap: the walkable tiles around it must stay joined around it (so no way through is closed)
+      const rg = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] !== TC.T && G[ny*N + nx] !== TC.C && G[ny*N + nx] !== TC.W; });
+      let runs = 0; for (let k = 0; k < 8; k++){ if (!rg[k] || rg[(k + 7) % 8]) continue;      // each run of open ring tiles…
+        let e = false; for (let j = k; rg[j % 8] && j < k + 8; j++) if (j % 2) e = true; if (e) runs++; }   // …that holds a side neighbour
+      if (runs > 1 || rg.every(Boolean) === false && runs === 0) continue;
+      addD(i, 'rock'); G[i] = TC.C; dcount.rock++; }
+    let tallTiles = 0, meadowTiles = 0; for (let i = 0; i < N*N; i++){ if (G[i] === TC.H) tallTiles++; }
+    for (let c = 0; c < per*per; c++) if (target[c] === MASS.MEADOW) meadowTiles += 16;
     // 4. measure: whole trees, reachable ground, off-path share, beats reachable
     let partial = 0;
     for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ let t = 0; for (let k = 0; k < 4; k++) if (G[(y + (k >> 1))*N + x + (k & 1)] === TC.T) t++; if (t && t < 4) partial++; }
@@ -2114,8 +2202,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     let reach = 0, onPath = 0, walkable = 0; for (let i = 0; i < N*N; i++){ if (walk(G[i])) walkable++; if (seen[i]){ reach++; if (G[i] === TC.P) onPath++; } }
     const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
     const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
-    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', grid:G, from, used, cells:q.cells || [],
-      stats:{ tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', grid:G, from, used, cells:q.cells || [], details,
+      stats:{ tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
@@ -2137,6 +2225,8 @@ function templateRGBA(fit, opts = {}){
       if (v === TC.T){ const lx = tx & 1, ly = ty & 1; if (!lx && !ly) col = [40, 125, 60]; }       // a highlight on each whole tree
       if (opts.showSource && s.from[ty*N + tx] === -2 && v !== TC.P) col = col.map(c => c*0.6 + 100);
       for (let y = 0; y < px; y++) for (let x = 0; x < px; x++){ const o = ((oy + ty*px + y)*W + ox + tx*px + x)*4; img[o] = col[0]; img[o + 1] = col[1]; img[o + 2] = col[2]; } }
+    for (const d of s.details || []){ const col = DETAIL_GLYPH[d.kind]; if (!col) continue; const tx = d.i % N, ty = (d.i/N) | 0;
+      for (let y = 0; y < px; y++) for (let x = 0; x < px; x++){ const o = ((oy + ty*px + y)*W + ox + tx*px + x)*4; img[o] = col[0]; img[o + 1] = col[1]; img[o + 2] = col[2]; } }
     if (opts.showChunks) for (const u of s.used){ if (u.w === 4) continue;
       for (let k = 0; k < u.w*px; k++) for (const yy of [u.y*px, (u.y + u.h)*px - 1]){ const o = ((oy + yy)*W + ox + u.x*px + k)*4; img[o] = 255; img[o + 1] = 230; img[o + 2] = 0; }
       for (let k = 0; k < u.h*px; k++) for (const xx of [u.x*px, (u.x + u.w)*px - 1]){ const o = ((oy + u.y*px + k)*W + ox + xx)*4; img[o] = 255; img[o + 1] = 230; img[o + 2] = 0; } }
@@ -2150,6 +2240,11 @@ function templateRGBA(fit, opts = {}){
 // the fitted templates drawn with real Gen 3 tiles by the learned tile model. The model knows General + Petalburg,
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
 const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P'];
+// details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
+// tiles top-left, top-right, bottom-left, bottom-right. Cave mouths and ruins are placeholders until relief (step 6)
+// and authored art; the model's own random flowers are replaced by plain grass so flowers only appear where anchored.
+const DETAIL_TILES = { flower:4, sign:27, rock:197, cave:[124, 417, 124, 433], ruins:[173, 173, 173, 173], bigRock:[197, 197, 197, 197] };
+const MODEL_FLOWER = 4, MODEL_GRASS = 1;
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
@@ -2157,6 +2252,14 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const cl = Array.from(s.grid, v => TPL_REAL[v] || 'G'), pl = placeRealTiles(cl, N, N, model, hash32(s.x, s.y, 99));
+    // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become plain grass
+    for (let i = 0; i < N*N; i++){ if (s.grid[i] !== TC.G) continue; const x = i % N, y = (i/N) | 0;
+      if (pl.ids[i] === MODEL_FLOWER){ pl.ids[i] = MODEL_GRASS; continue; }
+      if (pl.ids[i] === MODEL_GRASS || pl.ids[i] === 2) continue;
+      let inner = true; for (let dy = -1; dy <= 1 && inner; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < N && ny < N && s.grid[ny*N + nx] !== TC.G){ inner = false; break; } }
+      if (inner) pl.ids[i] = MODEL_GRASS; }
+    for (const d of s.details || []){ const t = DETAIL_TILES[d.kind]; if (t === undefined) continue;
+      pl.ids[d.i] = Array.isArray(t) ? t[((d.i/N) & 1)*2 + (d.i % N & 1)] : t; pl.level[d.i] = 0; }
     const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS;
     for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++){
       const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3 || s.grid[i] === TC.D || s.grid[i] === TC.Q; total++; if (guess) approx++;
@@ -2173,7 +2276,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
   return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0 };
 }
 
-const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, templateRealRGBA, FIT, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, templateRealRGBA, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);

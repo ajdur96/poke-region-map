@@ -75,6 +75,21 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(f1.squares.filter(s => s.role === 'wild').every(s => !s.grid.some(v => v === 7)), 'wild squares have no laid path (trails only)');
   check(f1.squares.filter(s => s.role !== 'wild' && s.role !== 'sea route').every(s => s.grid.some(v => v === 7)), 'non-wild squares have their path laid');
 }
+// composition step 5: tall grass in a few compact fields, details within budget and anchored
+{
+  const A = require('./templateAtlas.js');
+  const inp = { ...region, seed:777, N:36, routes:[{ id:0, name:'Test route', squares:[...new Map((region.links || []).flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()] }] };
+  const pm = OG.planMasses(inp), rp = OG.planRoutes(inp, pm), f = OG.fitTemplates(inp, pm, rp, A);
+  let small = 0, fields = 0;
+  for (const s of f.squares){ const seen = new Uint8Array(36*36);
+    for (let i = 0; i < 36*36; i++){ if (s.grid[i] !== 1 || seen[i]) continue; fields++; let n = 0; const st = [i]; seen[i] = 1;
+      while (st.length){ const c = st.pop(); n++; for (const d of [1, -1, 36, -36]){ const j = c + d; if (j < 0 || j >= 36*36 || (Math.abs(d) === 1 && ((j/36) | 0) !== ((c/36) | 0)) || seen[j] || s.grid[j] !== 1) continue; seen[j] = 1; st.push(j); } }
+      if (n < 4*OG.FIELDS.minField) small++; } }
+  check(fields > 0 && small <= Math.ceil(fields*0.25), `tall grass comes in fields, few small patches (${fields} fields, ${small} under ${OG.FIELDS.minField} blocks — trimmed by the path)`);
+  check(f.squares.every(s => s.stats.details.flower <= OG.DETAILS.flowers && s.stats.details.sign <= OG.DETAILS.signs && s.stats.details.rock <= OG.DETAILS.rocks), 'details stay within their budgets');
+  check(f.squares.every(s => s.stats.fields <= OG.FIELDS.maxFields + 1), 'at most a few fields per square');
+  check(f.stats.partialTrees === 0 && f.stats.beatsUnreachable === 0, 'trees whole and beats reachable after step 5');
+}
 // towns: their own beats, on the outer edge cells, none of the route-only kinds
 {
   const l0 = region.links[0], tq = [l0.a, l0.b], isT = q => tq.some(t => t.x === q.x && t.y === q.y);
