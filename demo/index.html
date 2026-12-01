@@ -2782,7 +2782,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = data; else
  *   Q4 encounter rate — engine defaults for now (the Sparse ↔ Frequent slider comes later)
  *
  * First-pass simplifications (labelled in the debug log):
- *   - Families, not species: each evolution family is represented by its first non-baby stage (decided 2026-12-01).
+ *   - Families, not species: each evolution family is represented by its basic stage, babies included (decided 2026-12-01).
  *   - Levels are a placeholder (5) — levels scale with badges later (custom C).
  *   - Richness pressures are stand-ins: isolation = sea share of the 3×3 squares around the zone; climate harshness
  *     from the Köppen class; lack of variety = 1 − land cover diversity. (Real versions need connectivity and WorldClim.)
@@ -2826,16 +2826,15 @@ function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r3 = v => Math.round(v*1000)/1000;
 
-/* Families: representative = first non-baby stage (decided: families, not species). */
+/* Families: representative = the basic stage, babies included (decided: families, not species; uniform basic stage). */
 function buildFamilies(profiles){
   const byFam = new Map();
   for (const p of profiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
   const fams = [];
   for (const [id, members] of byFam){
     const dex = new Map(members.map(m => [m.dex, m]));
-    let rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom));
-    if (rep && rep.baby){ const child = members.find(m => m.evolvesFrom === rep.dex); if (child) rep = child; }
-    if (!rep) rep = members[0];
+    // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
+    const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
     fams.push({ id, rep, members:members.map(m => m.dex), excluded:members.some(m => m.excluded) });
   }
   return fams;
@@ -2845,11 +2844,12 @@ function buildFamilies(profiles){
    Riverside, Beach) soft-multiplied (decided); species with only location labels use their match alone (decided).
    water = true: surf/fishing tables use the species' water-related labels only. */
 const WATER_LABELS = new Set(['Lake', 'Ocean', 'Swamp', 'Riverside', 'Beach', "Water's-edge", 'Sea', 'Cave Water']);
+const OPEN_WATER = new Set(['Lake', 'Ocean', 'Sea', 'Cave Water']);   // land tables ignore these (no Lapras on land)
 function habitatFit(p, z, water = false){
   const m = z.habitatMatch; let wb = 0, cb = 0, qf = 1, qOnly = 0, wq = 0;
   for (const [label, w] of Object.entries(p.habitat || {})){
     if (label === 'Rare') continue;
-    if (water && !WATER_LABELS.has(label)) continue;
+    if (water ? !WATER_LABELS.has(label) : OPEN_WATER.has(label)) continue;
     if (QUALIFIERS.has(label)){ const mq = m.qualifier[label] || 0; qf *= (1 - w + w*mq); qOnly += w*mq; wq += w; continue; }
     const v = label in m.cover ? m.cover[label] : label in m.water ? m.water[label] : label in m.frlg ? m.frlg[label] : 0;
     wb += w; cb += w*v;
@@ -3093,7 +3093,7 @@ function finish(out, fams, opt){
   const summary = { version:VERSION, zones:out.filter(Boolean).length, tables:encounters.length, familiesUsed:used.size, regionalDexSpecies:dex,
     regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
     zonesWithoutTables:empty, settings:SET, notes:[
-      'Families, not species: each family is listed by its first non-baby stage; later stages come with the evolution ramp.',
+      'Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.',
       `Levels are a placeholder (${PLACEHOLDER_LEVEL}); badge scaling comes later.`,
       'Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).',
       'No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults.'] };
