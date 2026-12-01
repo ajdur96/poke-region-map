@@ -8,4 +8,4 @@ Methods: grass 345, surf 74, oldRod 12, goodRod 27, superRod 50, rockSmash 11
 Day/night from canon: 174
 Tags read: 365
 Excluded (legendary/mythical): 21
-Issues: {'methods extrapolated': 35, 'no habitat': 9, 'no expansion record': 1}
+Issues: {'methods extrapolated': 35, 'no habitat': 9}

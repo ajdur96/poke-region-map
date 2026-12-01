@@ -75,14 +75,40 @@ def read_csv(d, name):
 
 
 # ---------- expansion species data ----------
+def resolve_types(expr, defines, depth=0):
+    """TYPE_* names from a .types expression, following #defines and taking the modern branch of
+    `P_UPDATED_TYPES >= GEN_N ? new : old` ternaries."""
+    out = []
+    for tok in re.findall(r"\w+|\?|:", expr):
+        if tok.startswith("TYPE_"):
+            out.append(tok[5:].title())
+        elif tok in defines and depth < 5:
+            val = defines[tok]
+            if "?" in val:
+                val = val.split("?", 1)[1].split(":", 1)[0]
+            out += resolve_types(val, defines, depth + 1)
+    seen = []
+    for t in out:
+        if t not in seen:
+            seen.append(t)
+    return seen
+
+
 def load_expansion(root):
     """Base-form species blocks: natDex -> fields. Takes the first (modern) value of P_UPDATED_* ternaries."""
-    out = {}
+    out, defines = {}, {}
     info = Path(root) / "src/data/pokemon/species_info"
     for fn in ["gen_1_families.h", "gen_2_families.h", "gen_3_families.h"]:
         text = (info / fn).read_text(encoding="utf-8")
-        for m in re.finditer(r"\[SPECIES_(\w+)\]\s*=\s*\{(.*?)\n    \},", text, re.S):
-            name, body = m.group(1), m.group(2)
+        # simple #defines (the first one wins: expansion lists the modern branch of an #if first)
+        for d in re.finditer(r"#define\s+(\w+)\s+([^\n\\]+)\n", text):
+            defines.setdefault(d.group(1), d.group(2).strip())
+        # multi-line macro bodies used as whole species blocks (e.g. UNOWN_MISC_INFO)
+        macros = {mm.group(1): mm.group(2).replace("\\\n", "\n")
+                  for mm in re.finditer(r"#define\s+(\w+)\([^)]*\)\s*\\\n(.*?)\n(?=\S)", text, re.S)}
+        blocks = [(m.group(1), m.group(2)) for m in re.finditer(r"\[SPECIES_(\w+)\]\s*=\s*\{(.*?)\n    \},", text, re.S)]
+        blocks += [(m.group(1), macros[m.group(2)]) for m in re.finditer(r"\[SPECIES_(\w+)\]\s*=\s*(\w+)\(", text) if m.group(2) in macros]
+        for name, body in blocks:
             nd = re.search(r"\.natDexNum\s*=\s*NATIONAL_DEX_(\w+)", body)
             if not nd:
                 continue
@@ -101,9 +127,10 @@ def load_expansion(root):
             if any(flags[k] for k in ["isAlolanForm", "isGalarianForm", "isHisuianForm", "isPaldeanForm",
                                       "isMegaEvolution", "isGigantamax", "isPrimalReversion", "isTotem"]):
                 continue  # base forms only in v0
-            types = re.search(r"\.types\s*=\s*MON_TYPES\(([^)]*)\)", body)
+            types = re.search(r"\.types\s*=\s*([^\n]+)", body)
+            types_list = resolve_types(types.group(1), defines) if types else []
             rec = dict(constant="SPECIES_" + name, natDexName=nd.group(1),
-                       types=[t.strip().replace("TYPE_", "").title() for t in types.group(1).split(",")] if types else [],
+                       types=types_list,
                        growthRate=field("growthRate"), eggCycles=int(field("eggCycles") or 0),
                        heightDm=int(field("height") or 0), weightHg=int(field("weight") or 0),
                        legendary=flags["isLegendary"] or flags["isSubLegendary"] or flags["isRestrictedLegendary"],
