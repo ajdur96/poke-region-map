@@ -47,6 +47,32 @@ const SET = {
   powerP:2,                     // placeholder: power-mean exponent for the pressures
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
+const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
+
+/* Encounter-method rules from body shape (PokeAPI) and type, on top of canon (decided 2026-12-01).
+   Edit METHOD_OVERRIDES to correct individual species (by PokeAPI name). */
+const SURF_ONLY_SHAPES = new Set(['fish', 'tentacles']);
+const FISHING_SHAPES = new Set(['fish', 'tentacles', 'squiggle', 'blob', 'armor']);
+const ROCK_SMASH_SHAPES = new Set(['ball', 'blob', 'arms', 'armor', 'squiggle', 'legs']);
+const METHOD_OVERRIDES = {
+  omanyte:{ surfOnly:false }, spheal:{ surfOnly:false },       // owner: need not be surf-only
+  wooper:{ rockSmash:false }, corsola:{ rockSmash:false },     // owner: not good Rock Smash encounters
+};
+function methodsOf(p){
+  const has = t => (p.types || []).includes(t), o = METHOD_OVERRIDES[p.name] || {}, m = { ...p.methods };
+  const water = has('Water'), shape = p.shape;
+  const surfOnly = o.surfOnly ?? (water && SURF_ONLY_SHAPES.has(shape));
+  // surf: only Water or Flying types (flyers like Zubat can appear on water); surf-only species always can
+  m.surf = o.surf ?? (surfOnly || (!!m.surf && (water || has('Flying'))));
+  // fishing: only Water types with aquatic shapes (replaces canon rod data for who can be fished)
+  const fish = o.fish ?? (water && FISHING_SHAPES.has(shape));
+  m.oldRod = m.goodRod = m.superRod = fish;
+  // Rock Smash: canon plus Rock/Ground/Steel types with rock-like shapes
+  m.rockSmash = o.rockSmash ?? (!!m.rockSmash || ((has('Rock') || has('Ground') || has('Steel')) && ROCK_SMASH_SHAPES.has(shape)));
+  if (surfOnly){ m.grass = false; m.rockSmash = false; }
+  if (o.grass != null) m.grass = o.grass;
+  return m;
+}
 const DIEL = { diurnal:{ Morning:.8, Day:1, Evening:.5, Night:.1 }, nocturnal:{ Morning:.3, Day:.1, Evening:.6, Night:1 },
                crepuscular:{ Morning:1, Day:.4, Evening:1, Night:.4 }, cathemeral:{ Morning:1, Day:1, Evening:1, Night:1 } };
 
@@ -65,7 +91,8 @@ function buildFamilies(profiles){
     const dex = new Map(members.map(m => [m.dex, m]));
     // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
     const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
-    fams.push({ id, rep, members:members.map(m => m.dex), excluded:members.some(m => m.excluded) });
+    fams.push({ id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
+                apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
   }
   return fams;
 }
@@ -208,8 +235,8 @@ function generate(profiles, zoneRes, opt = {}){
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
       if (!ok) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
-      const D = dielFactor(p, t), R = repeatFactor(j), s = H*D*R;
-      return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, s } : null;
+      const D = dielFactor(p, t), R = repeatFactor(j), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
+      return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, B, s } : null;
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
     const prelimByTable = [];
@@ -285,7 +312,7 @@ function generate(profiles, zoneRes, opt = {}){
 function logTable(sel, fitted, St, cand, rejected, rates){
   return {
     targetSpecies:St, chosen:sel.map(c => ({ name:c.fam.rep.name, share:r3(c.share), slotsPct:fitted.realized[c.key],
-      habitat:r3(c.H), timeOfDay:r3(c.D), repeat:r3(c.R), foodChain:r3(Math.pow(SET.T, c.fam.rep.level || 0)), prey:c.mPrey != null ? r3(c.mPrey) : undefined })),
+      habitat:r3(c.H), timeOfDay:r3(c.D), repeat:r3(c.R), apexFamily:c.B > 1 ? c.B : undefined, foodChain:r3(Math.pow(SET.T, c.fam.rep.level || 0)), prey:c.mPrey != null ? r3(c.mPrey) : undefined })),
     nextCandidates:cand.filter(c => !sel.some(s => s.key === c.key)).slice(0, 5).map(c => `${c.fam.rep.name} (${r3(c.s)})`),
     rejected:rejected.slice(0, 8),
   };
@@ -340,7 +367,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, buildFamilies, habitatFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

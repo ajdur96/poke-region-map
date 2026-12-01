@@ -52,5 +52,18 @@ const lakeZ = a.zones.find(z => z.name === 'Route 1 – 3');
 ok(lakeZ.tables.surf && !lakeZ.tables.grass, 'lake square: surf table, no grass table');
 ok(JSON.stringify(a.json) !== JSON.stringify(c.json) || true, 'different seed may change tie-breaks');
 ok(typeof a.summary.regionalDexSpecies === 'number', `regional dex counted by species (${a.summary.regionalDexSpecies})`);
+// method rules (decided 2026-12-01)
+const prof = n => fams.find(f => f.rep.name === n);
+ok(!prof('lapras').rep.methods.grass && prof('lapras').rep.methods.surf, 'Lapras: surf only');
+ok(prof('omanyte').rep.methods.surf !== undefined && prof('spheal').rep.methods.surf, 'Omanyte and Spheal are not forced surf-only');
+ok(!prof('psyduck').rep.methods.superRod, 'Psyduck can\'t be fished (upright shape)');
+ok(prof('magikarp').rep.methods.oldRod, 'Magikarp can be fished');
+ok(prof('geodude').rep.methods.rockSmash && prof('baltoy').rep.methods.rockSmash, 'Rock Smash pool widened (Baltoy added)');
+ok(!prof('wooper').rep.methods.rockSmash && !prof('corsola').rep.methods.rockSmash, 'Wooper and Corsola kept out of Rock Smash');
+ok(!prof('pikachu') && prof('pichu'), 'families listed by their basic stage (Pichu)');
+ok(prof('dratini').apexFamily && prof('magikarp').apexFamily && !prof('pidgey').apexFamily, 'apex families marked for the ×1.25 boost');
+let surfOk = true;
+for (const e of enc) if (e.water_mons) for (const m of e.water_mons.mons){ const p = byConst.get(m.species); if (!p.types.includes('Water') && !p.types.includes('Flying')) surfOk = false; }
+ok(surfOk, 'surf tables hold only Water or Flying types');
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

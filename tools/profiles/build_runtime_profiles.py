@@ -14,7 +14,7 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
     t, d = p["trophic"], p["diel"]
     out.append(dict(
         dex=p["dex"], name=p["name"], constant=p["constant"], types=p["types"],
-        family=p["family"], evolvesFrom=p["evolvesFrom"], baby=p["isBaby"],
+        family=p["family"], evolvesFrom=p["evolvesFrom"], baby=p["isBaby"], shape=p.get("bodyShape"),
         excluded=any(p["excluded"].values()),
         habitat=p["habitat"]["weights"], habitatConfidence=p["habitat"]["confidence"],
         methods={m: v for m, v in p["methods"].items() if m != "source" and v},

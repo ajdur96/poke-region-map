@@ -198,6 +198,7 @@ def main():
     # PokeAPI
     species = {int(r["id"]): r for r in read_csv(a.pokeapi_csv, "pokemon_species.csv") if int(r["id"]) <= MAX_DEX}
     habitat_names = {r["id"]: FRLG_NAMES[r["identifier"]] for r in read_csv(a.pokeapi_csv, "pokemon_habitats.csv")}
+    shape_names = {r["id"]: r["identifier"] for r in read_csv(a.pokeapi_csv, "pokemon_shapes.csv")}
     eng = next(r["id"] for r in read_csv(a.pokeapi_csv, "languages.csv") if r["iso639"] == "en")
     dex_text = defaultdict(set)
     for r in read_csv(a.pokeapi_csv, "pokemon_species_flavor_text.csv"):
@@ -380,6 +381,7 @@ def main():
                           mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1"),
             family=int(sp["evolution_chain_id"]), baseForm=b, isBaby=sp["is_baby"] == "1",
             evolvesFrom=int(sp["evolves_from_species_id"]) if sp["evolves_from_species_id"] else None,
+            bodyShape=shape_names.get(sp["shape_id"]),   # PokeAPI body shape (used for encounter-method rules)
             game=dict(growthRate=e and e["growthRate"], eggCycles=e and e["eggCycles"],
                       heightM=e and e["heightDm"] / 10, weightKg=e and e["weightHg"] / 10),
             habitat=dict(weights={k: round(v, 4) for k, v in sorted(hab.items(), key=lambda kv: -kv[1])},

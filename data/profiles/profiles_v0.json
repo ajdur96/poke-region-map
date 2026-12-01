@@ -34,6 +34,7 @@
    "baseForm": 1,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -104,6 +105,7 @@
    "baseForm": 1,
    "isBaby": false,
    "evolvesFrom": 1,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -169,6 +171,7 @@
    "baseForm": 1,
    "isBaby": false,
    "evolvesFrom": 2,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -233,6 +236,7 @@
    "baseForm": 4,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -301,6 +305,7 @@
    "baseForm": 4,
    "isBaby": false,
    "evolvesFrom": 4,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -369,6 +374,7 @@
    "baseForm": 4,
    "isBaby": false,
    "evolvesFrom": 5,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -435,6 +441,7 @@
    "baseForm": 7,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -507,6 +514,7 @@
    "baseForm": 7,
    "isBaby": false,
    "evolvesFrom": 7,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -574,6 +582,7 @@
    "baseForm": 7,
    "isBaby": false,
    "evolvesFrom": 8,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -641,6 +650,7 @@
    "baseForm": 10,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -708,6 +718,7 @@
    "baseForm": 10,
    "isBaby": false,
    "evolvesFrom": 10,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -776,6 +787,7 @@
    "baseForm": 10,
    "isBaby": false,
    "evolvesFrom": 11,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -844,6 +856,7 @@
    "baseForm": 13,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -913,6 +926,7 @@
    "baseForm": 13,
    "isBaby": false,
    "evolvesFrom": 13,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -982,6 +996,7 @@
    "baseForm": 13,
    "isBaby": false,
    "evolvesFrom": 14,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1053,6 +1068,7 @@
    "baseForm": 16,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1123,6 +1139,7 @@
    "baseForm": 16,
    "isBaby": false,
    "evolvesFrom": 16,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1196,6 +1213,7 @@
    "baseForm": 16,
    "isBaby": false,
    "evolvesFrom": 17,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -1264,6 +1282,7 @@
    "baseForm": 19,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1332,6 +1351,7 @@
    "baseForm": 19,
    "isBaby": false,
    "evolvesFrom": 19,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1404,6 +1424,7 @@
    "baseForm": 21,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1474,6 +1495,7 @@
    "baseForm": 21,
    "isBaby": false,
    "evolvesFrom": 21,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -1546,6 +1568,7 @@
    "baseForm": 23,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1622,6 +1645,7 @@
    "baseForm": 23,
    "isBaby": false,
    "evolvesFrom": 23,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1698,6 +1722,7 @@
    "baseForm": 172,
    "isBaby": false,
    "evolvesFrom": 172,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -1771,6 +1796,7 @@
    "baseForm": 172,
    "isBaby": false,
    "evolvesFrom": 25,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -1839,6 +1865,7 @@
    "baseForm": 27,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1915,6 +1942,7 @@
    "baseForm": 27,
    "isBaby": false,
    "evolvesFrom": 27,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -1991,6 +2019,7 @@
    "baseForm": 29,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2059,6 +2088,7 @@
    "baseForm": 29,
    "isBaby": false,
    "evolvesFrom": 29,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2128,6 +2158,7 @@
    "baseForm": 29,
    "isBaby": false,
    "evolvesFrom": 30,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2194,6 +2225,7 @@
    "baseForm": 32,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2262,6 +2294,7 @@
    "baseForm": 32,
    "isBaby": false,
    "evolvesFrom": 32,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2331,6 +2364,7 @@
    "baseForm": 32,
    "isBaby": false,
    "evolvesFrom": 33,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -2398,6 +2432,7 @@
    "baseForm": 173,
    "isBaby": false,
    "evolvesFrom": 173,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2469,6 +2504,7 @@
    "baseForm": 173,
    "isBaby": false,
    "evolvesFrom": 35,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2533,6 +2569,7 @@
    "baseForm": 37,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -2609,6 +2646,7 @@
    "baseForm": 37,
    "isBaby": false,
    "evolvesFrom": 37,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -2677,6 +2715,7 @@
    "baseForm": 174,
    "isBaby": false,
    "evolvesFrom": 174,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2750,6 +2789,7 @@
    "baseForm": 174,
    "isBaby": false,
    "evolvesFrom": 39,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -2819,6 +2859,7 @@
    "baseForm": 41,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -2891,6 +2932,7 @@
    "baseForm": 41,
    "isBaby": false,
    "evolvesFrom": 41,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -2963,6 +3005,7 @@
    "baseForm": 43,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -3034,6 +3077,7 @@
    "baseForm": 43,
    "isBaby": false,
    "evolvesFrom": 43,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -3108,6 +3152,7 @@
    "baseForm": 43,
    "isBaby": false,
    "evolvesFrom": 44,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -3179,6 +3224,7 @@
    "baseForm": 46,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3248,6 +3294,7 @@
    "baseForm": 46,
    "isBaby": false,
    "evolvesFrom": 46,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3317,6 +3364,7 @@
    "baseForm": 48,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3391,6 +3439,7 @@
    "baseForm": 48,
    "isBaby": false,
    "evolvesFrom": 48,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3463,6 +3512,7 @@
    "baseForm": 50,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3536,6 +3586,7 @@
    "baseForm": 50,
    "isBaby": false,
    "evolvesFrom": 50,
+   "bodyShape": "heads",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3608,6 +3659,7 @@
    "baseForm": 52,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3682,6 +3734,7 @@
    "baseForm": 52,
    "isBaby": false,
    "evolvesFrom": 52,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3758,6 +3811,7 @@
    "baseForm": 54,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3835,6 +3889,7 @@
    "baseForm": 54,
    "isBaby": false,
    "evolvesFrom": 54,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3910,6 +3965,7 @@
    "baseForm": 56,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -3985,6 +4041,7 @@
    "baseForm": 56,
    "isBaby": false,
    "evolvesFrom": 56,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -4058,6 +4115,7 @@
    "baseForm": 58,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -4134,6 +4192,7 @@
    "baseForm": 58,
    "isBaby": false,
    "evolvesFrom": 58,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -4206,6 +4265,7 @@
    "baseForm": 60,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4279,6 +4339,7 @@
    "baseForm": 60,
    "isBaby": false,
    "evolvesFrom": 60,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4355,6 +4416,7 @@
    "baseForm": 60,
    "isBaby": false,
    "evolvesFrom": 61,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4422,6 +4484,7 @@
    "baseForm": 63,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4490,6 +4553,7 @@
    "baseForm": 63,
    "isBaby": false,
    "evolvesFrom": 63,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4558,6 +4622,7 @@
    "baseForm": 63,
    "isBaby": false,
    "evolvesFrom": 64,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4622,6 +4687,7 @@
    "baseForm": 66,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4689,6 +4755,7 @@
    "baseForm": 66,
    "isBaby": false,
    "evolvesFrom": 66,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4757,6 +4824,7 @@
    "baseForm": 66,
    "isBaby": false,
    "evolvesFrom": 67,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4822,6 +4890,7 @@
    "baseForm": 69,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4897,6 +4966,7 @@
    "baseForm": 69,
    "isBaby": false,
    "evolvesFrom": 69,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -4973,6 +5043,7 @@
    "baseForm": 69,
    "isBaby": false,
    "evolvesFrom": 70,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -5042,6 +5113,7 @@
    "baseForm": 72,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "tentacles",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -5114,6 +5186,7 @@
    "baseForm": 72,
    "isBaby": false,
    "evolvesFrom": 72,
+   "bodyShape": "tentacles",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -5186,6 +5259,7 @@
    "baseForm": 74,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5261,6 +5335,7 @@
    "baseForm": 74,
    "isBaby": false,
    "evolvesFrom": 74,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5334,6 +5409,7 @@
    "baseForm": 74,
    "isBaby": false,
    "evolvesFrom": 75,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -5401,6 +5477,7 @@
    "baseForm": 77,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5469,6 +5546,7 @@
    "baseForm": 77,
    "isBaby": false,
    "evolvesFrom": 77,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5538,6 +5616,7 @@
    "baseForm": 79,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5615,6 +5694,7 @@
    "baseForm": 79,
    "isBaby": false,
    "evolvesFrom": 79,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5692,6 +5772,7 @@
    "baseForm": 81,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5769,6 +5850,7 @@
    "baseForm": 81,
    "isBaby": false,
    "evolvesFrom": 81,
+   "bodyShape": "heads",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5846,6 +5928,7 @@
    "baseForm": 83,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5914,6 +5997,7 @@
    "baseForm": 84,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -5989,6 +6073,7 @@
    "baseForm": 84,
    "isBaby": false,
    "evolvesFrom": 84,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6064,6 +6149,7 @@
    "baseForm": 86,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6142,6 +6228,7 @@
    "baseForm": 86,
    "isBaby": false,
    "evolvesFrom": 86,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6215,6 +6302,7 @@
    "baseForm": 88,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6287,6 +6375,7 @@
    "baseForm": 88,
    "isBaby": false,
    "evolvesFrom": 88,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6355,6 +6444,7 @@
    "baseForm": 90,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -6425,6 +6515,7 @@
    "baseForm": 90,
    "isBaby": false,
    "evolvesFrom": 90,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -6497,6 +6588,7 @@
    "baseForm": 92,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6574,6 +6666,7 @@
    "baseForm": 92,
    "isBaby": false,
    "evolvesFrom": 92,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6650,6 +6743,7 @@
    "baseForm": 92,
    "isBaby": false,
    "evolvesFrom": 93,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -6724,6 +6818,7 @@
    "baseForm": 95,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -6792,6 +6887,7 @@
    "baseForm": 96,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6864,6 +6960,7 @@
    "baseForm": 96,
    "isBaby": false,
    "evolvesFrom": 96,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -6934,6 +7031,7 @@
    "baseForm": 98,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7002,6 +7100,7 @@
    "baseForm": 98,
    "isBaby": false,
    "evolvesFrom": 98,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7073,6 +7172,7 @@
    "baseForm": 100,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7146,6 +7246,7 @@
    "baseForm": 100,
    "isBaby": false,
    "evolvesFrom": 100,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7215,6 +7316,7 @@
    "baseForm": 102,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "heads",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7284,6 +7386,7 @@
    "baseForm": 102,
    "isBaby": false,
    "evolvesFrom": 102,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7353,6 +7456,7 @@
    "baseForm": 104,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7420,6 +7524,7 @@
    "baseForm": 104,
    "isBaby": false,
    "evolvesFrom": 104,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7487,6 +7592,7 @@
    "baseForm": 236,
    "isBaby": false,
    "evolvesFrom": 236,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -7553,6 +7659,7 @@
    "baseForm": 236,
    "isBaby": false,
    "evolvesFrom": 236,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -7619,6 +7726,7 @@
    "baseForm": 108,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7688,6 +7796,7 @@
    "baseForm": 109,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7760,6 +7869,7 @@
    "baseForm": 109,
    "isBaby": false,
    "evolvesFrom": 109,
+   "bodyShape": "heads",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -7828,6 +7938,7 @@
    "baseForm": 111,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7901,6 +8012,7 @@
    "baseForm": 111,
    "isBaby": false,
    "evolvesFrom": 111,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -7973,6 +8085,7 @@
    "baseForm": 113,
    "isBaby": false,
    "evolvesFrom": 440,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 40,
@@ -8048,6 +8161,7 @@
    "baseForm": 114,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8116,6 +8230,7 @@
    "baseForm": 115,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8183,6 +8298,7 @@
    "baseForm": 116,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8256,6 +8372,7 @@
    "baseForm": 116,
    "isBaby": false,
    "evolvesFrom": 116,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8329,6 +8446,7 @@
    "baseForm": 118,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8399,6 +8517,7 @@
    "baseForm": 118,
    "isBaby": false,
    "evolvesFrom": 118,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -8469,6 +8588,7 @@
    "baseForm": 120,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -8536,6 +8656,7 @@
    "baseForm": 120,
    "isBaby": false,
    "evolvesFrom": 120,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -8601,6 +8722,7 @@
    "baseForm": 122,
    "isBaby": false,
    "evolvesFrom": 439,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8670,6 +8792,7 @@
    "baseForm": 123,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8748,6 +8871,7 @@
    "baseForm": 238,
    "isBaby": false,
    "evolvesFrom": 238,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8816,6 +8940,7 @@
    "baseForm": 239,
    "isBaby": false,
    "evolvesFrom": 239,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8890,6 +9015,7 @@
    "baseForm": 240,
    "isBaby": false,
    "evolvesFrom": 240,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -8963,6 +9089,7 @@
    "baseForm": 127,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -9029,6 +9156,7 @@
    "baseForm": 128,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -9102,6 +9230,7 @@
    "baseForm": 129,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 5,
@@ -9178,6 +9307,7 @@
    "baseForm": 129,
    "isBaby": false,
    "evolvesFrom": 129,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 5,
@@ -9256,6 +9386,7 @@
    "baseForm": 131,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -9331,6 +9462,7 @@
    "baseForm": 132,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -9403,6 +9535,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9472,6 +9605,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": 133,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9543,6 +9677,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": 133,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9611,6 +9746,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": 133,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -9679,6 +9815,7 @@
    "baseForm": 137,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -9749,6 +9886,7 @@
    "baseForm": 138,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "tentacles",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9814,6 +9952,7 @@
    "baseForm": 138,
    "isBaby": false,
    "evolvesFrom": 138,
+   "bodyShape": "tentacles",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9881,6 +10020,7 @@
    "baseForm": 140,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -9946,6 +10086,7 @@
    "baseForm": 140,
    "isBaby": false,
    "evolvesFrom": 140,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 30,
@@ -10014,6 +10155,7 @@
    "baseForm": 142,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -10080,6 +10222,7 @@
    "baseForm": 143,
    "isBaby": false,
    "evolvesFrom": 446,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10145,6 +10288,7 @@
    "baseForm": 144,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10208,6 +10352,7 @@
    "baseForm": 145,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10271,6 +10416,7 @@
    "baseForm": 146,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -10333,6 +10479,7 @@
    "baseForm": 147,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10405,6 +10552,7 @@
    "baseForm": 147,
    "isBaby": false,
    "evolvesFrom": 147,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10476,6 +10624,7 @@
    "baseForm": 147,
    "isBaby": false,
    "evolvesFrom": 148,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -10543,6 +10692,7 @@
    "baseForm": 150,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -10605,6 +10755,7 @@
    "baseForm": 151,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 120,
@@ -10667,6 +10818,7 @@
    "baseForm": 152,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10736,6 +10888,7 @@
    "baseForm": 152,
    "isBaby": false,
    "evolvesFrom": 152,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10800,6 +10953,7 @@
    "baseForm": 152,
    "isBaby": false,
    "evolvesFrom": 153,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10864,6 +11018,7 @@
    "baseForm": 155,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10930,6 +11085,7 @@
    "baseForm": 155,
    "isBaby": false,
    "evolvesFrom": 155,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -10997,6 +11153,7 @@
    "baseForm": 155,
    "isBaby": false,
    "evolvesFrom": 156,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11064,6 +11221,7 @@
    "baseForm": 158,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11131,6 +11289,7 @@
    "baseForm": 158,
    "isBaby": false,
    "evolvesFrom": 158,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11198,6 +11357,7 @@
    "baseForm": 158,
    "isBaby": false,
    "evolvesFrom": 159,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -11266,6 +11426,7 @@
    "baseForm": 161,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11340,6 +11501,7 @@
    "baseForm": 161,
    "isBaby": false,
    "evolvesFrom": 161,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11417,6 +11579,7 @@
    "baseForm": 163,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11496,6 +11659,7 @@
    "baseForm": 163,
    "isBaby": false,
    "evolvesFrom": 163,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11574,6 +11738,7 @@
    "baseForm": 165,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11642,6 +11807,7 @@
    "baseForm": 165,
    "isBaby": false,
    "evolvesFrom": 165,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11709,6 +11875,7 @@
    "baseForm": 167,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11783,6 +11950,7 @@
    "baseForm": 167,
    "isBaby": false,
    "evolvesFrom": 167,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -11858,6 +12026,7 @@
    "baseForm": 41,
    "isBaby": false,
    "evolvesFrom": 42,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -11926,6 +12095,7 @@
    "baseForm": 170,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -11999,6 +12169,7 @@
    "baseForm": 170,
    "isBaby": false,
    "evolvesFrom": 170,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -12071,6 +12242,7 @@
    "baseForm": 172,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 10,
@@ -12141,6 +12313,7 @@
    "baseForm": 173,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12213,6 +12386,7 @@
    "baseForm": 174,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12281,6 +12455,7 @@
    "baseForm": 175,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12346,6 +12521,7 @@
    "baseForm": 175,
    "isBaby": false,
    "evolvesFrom": 175,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12411,6 +12587,7 @@
    "baseForm": 177,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -12480,6 +12657,7 @@
    "baseForm": 177,
    "isBaby": false,
    "evolvesFrom": 177,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -12544,6 +12722,7 @@
    "baseForm": 179,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12616,6 +12795,7 @@
    "baseForm": 179,
    "isBaby": false,
    "evolvesFrom": 179,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12689,6 +12869,7 @@
    "baseForm": 179,
    "isBaby": false,
    "evolvesFrom": 180,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12757,6 +12938,7 @@
    "baseForm": 43,
    "isBaby": false,
    "evolvesFrom": 44,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -12827,6 +13009,7 @@
    "baseForm": 298,
    "isBaby": false,
    "evolvesFrom": 298,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12900,6 +13083,7 @@
    "baseForm": 298,
    "isBaby": false,
    "evolvesFrom": 183,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -12969,6 +13153,7 @@
    "baseForm": 185,
    "isBaby": false,
    "evolvesFrom": 438,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13038,6 +13223,7 @@
    "baseForm": 60,
    "isBaby": false,
    "evolvesFrom": 61,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13105,6 +13291,7 @@
    "baseForm": 187,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13177,6 +13364,7 @@
    "baseForm": 187,
    "isBaby": false,
    "evolvesFrom": 187,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13250,6 +13438,7 @@
    "baseForm": 187,
    "isBaby": false,
    "evolvesFrom": 188,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13319,6 +13508,7 @@
    "baseForm": 190,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -13388,6 +13578,7 @@
    "baseForm": 191,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13460,6 +13651,7 @@
    "baseForm": 191,
    "isBaby": false,
    "evolvesFrom": 191,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13533,6 +13725,7 @@
    "baseForm": 193,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13610,6 +13803,7 @@
    "baseForm": 194,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13689,6 +13883,7 @@
    "baseForm": 194,
    "isBaby": false,
    "evolvesFrom": 194,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -13767,6 +13962,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": 133,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -13839,6 +14035,7 @@
    "baseForm": 133,
    "isBaby": false,
    "evolvesFrom": 133,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 35,
@@ -13911,6 +14108,7 @@
    "baseForm": 198,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -13984,6 +14182,7 @@
    "baseForm": 79,
    "isBaby": false,
    "evolvesFrom": 79,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14050,6 +14249,7 @@
    "baseForm": 200,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -14121,6 +14321,7 @@
    "baseForm": 201,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 40,
@@ -14187,6 +14388,7 @@
    "baseForm": 360,
    "isBaby": false,
    "evolvesFrom": 360,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14254,6 +14456,7 @@
    "baseForm": 203,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14329,6 +14532,7 @@
    "baseForm": 204,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14399,6 +14603,7 @@
    "baseForm": 204,
    "isBaby": false,
    "evolvesFrom": 204,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14468,6 +14673,7 @@
    "baseForm": 206,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14542,6 +14748,7 @@
    "baseForm": 207,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -14620,6 +14827,7 @@
    "baseForm": 95,
    "isBaby": false,
    "evolvesFrom": 95,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -14684,6 +14892,7 @@
    "baseForm": 209,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -14757,6 +14966,7 @@
    "baseForm": 209,
    "isBaby": false,
    "evolvesFrom": 209,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -14830,6 +15040,7 @@
    "baseForm": 211,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -14902,6 +15113,7 @@
    "baseForm": 123,
    "isBaby": false,
    "evolvesFrom": 123,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -14974,6 +15186,7 @@
    "baseForm": 213,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -15039,6 +15252,7 @@
    "baseForm": 214,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -15108,6 +15322,7 @@
    "baseForm": 215,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -15185,6 +15400,7 @@
    "baseForm": 216,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15255,6 +15471,7 @@
    "baseForm": 216,
    "isBaby": false,
    "evolvesFrom": 216,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15331,6 +15548,7 @@
    "baseForm": 218,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15404,6 +15622,7 @@
    "baseForm": 218,
    "isBaby": false,
    "evolvesFrom": 218,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15469,6 +15688,7 @@
    "baseForm": 220,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15543,6 +15763,7 @@
    "baseForm": 220,
    "isBaby": false,
    "evolvesFrom": 220,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -15611,6 +15832,7 @@
    "baseForm": 222,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -15678,6 +15900,7 @@
    "baseForm": 223,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15745,6 +15968,7 @@
    "baseForm": 223,
    "isBaby": false,
    "evolvesFrom": 223,
+   "bodyShape": "tentacles",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -15813,6 +16037,7 @@
    "baseForm": 225,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -15887,6 +16112,7 @@
    "baseForm": 226,
    "isBaby": false,
    "evolvesFrom": 458,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -15952,6 +16178,7 @@
    "baseForm": 227,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -16027,6 +16254,7 @@
    "baseForm": 228,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -16103,6 +16331,7 @@
    "baseForm": 228,
    "isBaby": false,
    "evolvesFrom": 228,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -16180,6 +16409,7 @@
    "baseForm": 116,
    "isBaby": false,
    "evolvesFrom": 117,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16247,6 +16477,7 @@
    "baseForm": 231,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16319,6 +16550,7 @@
    "baseForm": 231,
    "isBaby": false,
    "evolvesFrom": 231,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16393,6 +16625,7 @@
    "baseForm": 137,
    "isBaby": false,
    "evolvesFrom": 137,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -16457,6 +16690,7 @@
    "baseForm": 234,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -16531,6 +16765,7 @@
    "baseForm": 235,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -16604,6 +16839,7 @@
    "baseForm": 236,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16674,6 +16910,7 @@
    "baseForm": 236,
    "isBaby": false,
    "evolvesFrom": 236,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16741,6 +16978,7 @@
    "baseForm": 238,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16805,6 +17043,7 @@
    "baseForm": 239,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16875,6 +17114,7 @@
    "baseForm": 240,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -16944,6 +17184,7 @@
    "baseForm": 241,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -17012,6 +17253,7 @@
    "baseForm": 113,
    "isBaby": false,
    "evolvesFrom": 113,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 40,
@@ -17082,6 +17324,7 @@
    "baseForm": 243,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -17146,6 +17389,7 @@
    "baseForm": 244,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -17210,6 +17454,7 @@
    "baseForm": 245,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -17275,6 +17520,7 @@
    "baseForm": 246,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17349,6 +17595,7 @@
    "baseForm": 246,
    "isBaby": false,
    "evolvesFrom": 246,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17419,6 +17666,7 @@
    "baseForm": 246,
    "isBaby": false,
    "evolvesFrom": 247,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -17486,6 +17734,7 @@
    "baseForm": 249,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -17549,6 +17798,7 @@
    "baseForm": 250,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -17612,6 +17862,7 @@
    "baseForm": 251,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 120,
@@ -17676,6 +17927,7 @@
    "baseForm": 252,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17746,6 +17998,7 @@
    "baseForm": 252,
    "isBaby": false,
    "evolvesFrom": 252,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17813,6 +18066,7 @@
    "baseForm": 252,
    "isBaby": false,
    "evolvesFrom": 253,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17881,6 +18135,7 @@
    "baseForm": 255,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -17948,6 +18203,7 @@
    "baseForm": 255,
    "isBaby": false,
    "evolvesFrom": 255,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18013,6 +18269,7 @@
    "baseForm": 255,
    "isBaby": false,
    "evolvesFrom": 256,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18080,6 +18337,7 @@
    "baseForm": 258,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18147,6 +18405,7 @@
    "baseForm": 258,
    "isBaby": false,
    "evolvesFrom": 258,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18214,6 +18473,7 @@
    "baseForm": 258,
    "isBaby": false,
    "evolvesFrom": 259,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -18281,6 +18541,7 @@
    "baseForm": 261,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18349,6 +18610,7 @@
    "baseForm": 261,
    "isBaby": false,
    "evolvesFrom": 261,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18420,6 +18682,7 @@
    "baseForm": 263,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18484,6 +18747,7 @@
    "baseForm": 263,
    "isBaby": false,
    "evolvesFrom": 263,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18551,6 +18815,7 @@
    "baseForm": 265,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18618,6 +18883,7 @@
    "baseForm": 265,
    "isBaby": false,
    "evolvesFrom": 265,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18683,6 +18949,7 @@
    "baseForm": 265,
    "isBaby": false,
    "evolvesFrom": 266,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18747,6 +19014,7 @@
    "baseForm": 265,
    "isBaby": false,
    "evolvesFrom": 265,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18812,6 +19080,7 @@
    "baseForm": 265,
    "isBaby": false,
    "evolvesFrom": 268,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -18877,6 +19146,7 @@
    "baseForm": 270,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -18947,6 +19217,7 @@
    "baseForm": 270,
    "isBaby": false,
    "evolvesFrom": 270,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19016,6 +19287,7 @@
    "baseForm": 270,
    "isBaby": false,
    "evolvesFrom": 271,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19080,6 +19352,7 @@
    "baseForm": 273,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19149,6 +19422,7 @@
    "baseForm": 273,
    "isBaby": false,
    "evolvesFrom": 273,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19222,6 +19496,7 @@
    "baseForm": 273,
    "isBaby": false,
    "evolvesFrom": 274,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19287,6 +19562,7 @@
    "baseForm": 276,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19354,6 +19630,7 @@
    "baseForm": 276,
    "isBaby": false,
    "evolvesFrom": 276,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 15,
@@ -19422,6 +19699,7 @@
    "baseForm": 278,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -19498,6 +19776,7 @@
    "baseForm": 278,
    "isBaby": false,
    "evolvesFrom": 278,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -19570,6 +19849,7 @@
    "baseForm": 280,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19644,6 +19924,7 @@
    "baseForm": 280,
    "isBaby": false,
    "evolvesFrom": 280,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19718,6 +19999,7 @@
    "baseForm": 280,
    "isBaby": false,
    "evolvesFrom": 281,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -19791,6 +20073,7 @@
    "baseForm": 283,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -19861,6 +20144,7 @@
    "baseForm": 283,
    "isBaby": false,
    "evolvesFrom": 283,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 15,
@@ -19932,6 +20216,7 @@
    "baseForm": 285,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -20001,6 +20286,7 @@
    "baseForm": 285,
    "isBaby": false,
    "evolvesFrom": 285,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -20068,6 +20354,7 @@
    "baseForm": 287,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -20137,6 +20424,7 @@
    "baseForm": 287,
    "isBaby": false,
    "evolvesFrom": 287,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -20207,6 +20495,7 @@
    "baseForm": 287,
    "isBaby": false,
    "evolvesFrom": 288,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 15,
@@ -20277,6 +20566,7 @@
    "baseForm": 290,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20342,6 +20632,7 @@
    "baseForm": 290,
    "isBaby": false,
    "evolvesFrom": 290,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20407,6 +20698,7 @@
    "baseForm": 290,
    "isBaby": false,
    "evolvesFrom": 290,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -20471,6 +20763,7 @@
    "baseForm": 293,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20535,6 +20828,7 @@
    "baseForm": 293,
    "isBaby": false,
    "evolvesFrom": 293,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20599,6 +20893,7 @@
    "baseForm": 293,
    "isBaby": false,
    "evolvesFrom": 294,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -20663,6 +20958,7 @@
    "baseForm": 296,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -20733,6 +21029,7 @@
    "baseForm": 296,
    "isBaby": false,
    "evolvesFrom": 296,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -20804,6 +21101,7 @@
    "baseForm": 298,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "legs",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 10,
@@ -20873,6 +21171,7 @@
    "baseForm": 299,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -20944,6 +21243,7 @@
    "baseForm": 300,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -21008,6 +21308,7 @@
    "baseForm": 300,
    "isBaby": false,
    "evolvesFrom": 300,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -21073,6 +21374,7 @@
    "baseForm": 302,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 25,
@@ -21141,6 +21443,7 @@
    "baseForm": 303,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -21208,6 +21511,7 @@
    "baseForm": 304,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -21277,6 +21581,7 @@
    "baseForm": 304,
    "isBaby": false,
    "evolvesFrom": 304,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -21342,6 +21647,7 @@
    "baseForm": 304,
    "isBaby": false,
    "evolvesFrom": 305,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 35,
@@ -21407,6 +21713,7 @@
    "baseForm": 307,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21480,6 +21787,7 @@
    "baseForm": 307,
    "isBaby": false,
    "evolvesFrom": 307,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21551,6 +21859,7 @@
    "baseForm": 309,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21618,6 +21927,7 @@
    "baseForm": 309,
    "isBaby": false,
    "evolvesFrom": 309,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -21685,6 +21995,7 @@
    "baseForm": 311,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21754,6 +22065,7 @@
    "baseForm": 312,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -21823,6 +22135,7 @@
    "baseForm": 313,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 15,
@@ -21896,6 +22209,7 @@
    "baseForm": 314,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -21970,6 +22284,7 @@
    "baseForm": 315,
    "isBaby": false,
    "evolvesFrom": 406,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22037,6 +22352,7 @@
    "baseForm": 316,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -22106,6 +22422,7 @@
    "baseForm": 316,
    "isBaby": false,
    "evolvesFrom": 316,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -22177,6 +22494,7 @@
    "baseForm": 318,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -22244,6 +22562,7 @@
    "baseForm": 318,
    "isBaby": false,
    "evolvesFrom": 318,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 20,
@@ -22311,6 +22630,7 @@
    "baseForm": 320,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 40,
@@ -22375,6 +22695,7 @@
    "baseForm": 320,
    "isBaby": false,
    "evolvesFrom": 320,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 40,
@@ -22443,6 +22764,7 @@
    "baseForm": 322,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22513,6 +22835,7 @@
    "baseForm": 322,
    "isBaby": false,
    "evolvesFrom": 322,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22582,6 +22905,7 @@
    "baseForm": 324,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -22655,6 +22979,7 @@
    "baseForm": 325,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -22724,6 +23049,7 @@
    "baseForm": 325,
    "isBaby": false,
    "evolvesFrom": 325,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -22792,6 +23118,7 @@
    "baseForm": 327,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 15,
@@ -22856,6 +23183,7 @@
    "baseForm": 328,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -22932,6 +23260,7 @@
    "baseForm": 328,
    "isBaby": false,
    "evolvesFrom": 328,
+   "bodyShape": "bug-wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -23008,6 +23337,7 @@
    "baseForm": 328,
    "isBaby": false,
    "evolvesFrom": 329,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -23079,6 +23409,7 @@
    "baseForm": 331,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -23150,6 +23481,7 @@
    "baseForm": 331,
    "isBaby": false,
    "evolvesFrom": 331,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -23220,6 +23552,7 @@
    "baseForm": 333,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -23292,6 +23625,7 @@
    "baseForm": 333,
    "isBaby": false,
    "evolvesFrom": 333,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -23363,6 +23697,7 @@
    "baseForm": 335,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -23441,6 +23776,7 @@
    "baseForm": 336,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 20,
@@ -23520,6 +23856,7 @@
    "baseForm": 337,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -23585,6 +23922,7 @@
    "baseForm": 338,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -23654,6 +23992,7 @@
    "baseForm": 339,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23728,6 +24067,7 @@
    "baseForm": 339,
    "isBaby": false,
    "evolvesFrom": 339,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -23801,6 +24141,7 @@
    "baseForm": 341,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -23872,6 +24213,7 @@
    "baseForm": 341,
    "isBaby": false,
    "evolvesFrom": 341,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_FLUCTUATING",
     "eggCycles": 15,
@@ -23945,6 +24287,7 @@
    "baseForm": 343,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -24010,6 +24353,7 @@
    "baseForm": 343,
    "isBaby": false,
    "evolvesFrom": 343,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -24075,6 +24419,7 @@
    "baseForm": 345,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -24143,6 +24488,7 @@
    "baseForm": 345,
    "isBaby": false,
    "evolvesFrom": 345,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -24211,6 +24557,7 @@
    "baseForm": 347,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "armor",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -24279,6 +24626,7 @@
    "baseForm": 347,
    "isBaby": false,
    "evolvesFrom": 347,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 30,
@@ -24346,6 +24694,7 @@
    "baseForm": 349,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -24414,6 +24763,7 @@
    "baseForm": 349,
    "isBaby": false,
    "evolvesFrom": 349,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -24478,6 +24828,7 @@
    "baseForm": 351,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 25,
@@ -24542,6 +24893,7 @@
    "baseForm": 352,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -24609,6 +24961,7 @@
    "baseForm": 353,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24679,6 +25032,7 @@
    "baseForm": 353,
    "isBaby": false,
    "evolvesFrom": 353,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24749,6 +25103,7 @@
    "baseForm": 355,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24820,6 +25175,7 @@
    "baseForm": 355,
    "isBaby": false,
    "evolvesFrom": 355,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -24889,6 +25245,7 @@
    "baseForm": 357,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 25,
@@ -24961,6 +25318,7 @@
    "baseForm": 358,
    "isBaby": false,
    "evolvesFrom": 433,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 25,
@@ -25033,6 +25391,7 @@
    "baseForm": 359,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 25,
@@ -25097,6 +25456,7 @@
    "baseForm": 360,
    "isBaby": true,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -25161,6 +25521,7 @@
    "baseForm": 361,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -25232,6 +25593,7 @@
    "baseForm": 361,
    "isBaby": false,
    "evolvesFrom": 361,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_MEDIUM_FAST",
     "eggCycles": 20,
@@ -25303,6 +25665,7 @@
    "baseForm": 363,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25375,6 +25738,7 @@
    "baseForm": 363,
    "isBaby": false,
    "evolvesFrom": 363,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25445,6 +25809,7 @@
    "baseForm": 363,
    "isBaby": false,
    "evolvesFrom": 364,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_MEDIUM_SLOW",
     "eggCycles": 20,
@@ -25512,6 +25877,7 @@
    "baseForm": 366,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "ball",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25579,6 +25945,7 @@
    "baseForm": 366,
    "isBaby": false,
    "evolvesFrom": 366,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25645,6 +26012,7 @@
    "baseForm": 366,
    "isBaby": false,
    "evolvesFrom": 366,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_ERRATIC",
     "eggCycles": 20,
@@ -25712,6 +26080,7 @@
    "baseForm": 369,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25776,6 +26145,7 @@
    "baseForm": 370,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_FAST",
     "eggCycles": 20,
@@ -25844,6 +26214,7 @@
    "baseForm": 371,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25918,6 +26289,7 @@
    "baseForm": 371,
    "isBaby": false,
    "evolvesFrom": 371,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -25987,6 +26359,7 @@
    "baseForm": 371,
    "isBaby": false,
    "evolvesFrom": 372,
+   "bodyShape": "quadruped",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -26054,6 +26427,7 @@
    "baseForm": 374,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "blob",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -26125,6 +26499,7 @@
    "baseForm": 374,
    "isBaby": false,
    "evolvesFrom": 374,
+   "bodyShape": "arms",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -26199,6 +26574,7 @@
    "baseForm": 374,
    "isBaby": false,
    "evolvesFrom": 375,
+   "bodyShape": "heads",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 40,
@@ -26266,6 +26642,7 @@
    "baseForm": 377,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -26330,6 +26707,7 @@
    "baseForm": 378,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -26394,6 +26772,7 @@
    "baseForm": 379,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 80,
@@ -26459,6 +26838,7 @@
    "baseForm": 380,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26524,6 +26904,7 @@
    "baseForm": 381,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "wings",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26588,6 +26969,7 @@
    "baseForm": 382,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "fish",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26652,6 +27034,7 @@
    "baseForm": 383,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "upright",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26717,6 +27100,7 @@
    "baseForm": 384,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "squiggle",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26780,6 +27164,7 @@
    "baseForm": 385,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
@@ -26844,6 +27229,7 @@
    "baseForm": 386,
    "isBaby": false,
    "evolvesFrom": null,
+   "bodyShape": "humanoid",
    "game": {
     "growthRate": "GROWTH_SLOW",
     "eggCycles": 120,
