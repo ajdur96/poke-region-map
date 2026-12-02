@@ -9,7 +9,7 @@
 </style>
 </head>
 <body><main>
-<header><h1>Pokémon Starter Generator</h1><p class="muted">Build a regional exclusion pool, then compare compatible three-family starter trios. Region generation and starter selection are deliberately separate.</p></header>
+<header><h1>Pokémon Starter Generator</h1><p class="muted">Build a regional exclusion pool, then select one compatible three-family starter trio for the least-represented eligible type. Region generation and starter selection are deliberately separate.</p></header>
 <div id="status" class="notice">Loading PokéAPI data…</div>
 <section class="panel"><h2>1. Region configuration</h2>
 <div class="row">
@@ -83,7 +83,7 @@ function trioScore(a,b,c,w){let first=spread([a.firstBST,b.firstBST,c.firstBST])
 function spread(v){let mean=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length)}
 function makeTrios(pool,type,method,seed,w){let groups=pool.filter(x=>x.type===type).reduce((m,x)=>{if(!m.has(x.lineLength))m.set(x.lineLength,[]);m.get(x.lineLength).push(x);return m},new Map()),out=[];
 for(let [len,items] of groups){let byFam=new Map();items.forEach(x=>{if(!byFam.has(x.familyId))byFam.set(x.familyId,[]);byFam.get(x.familyId).push(x)});let fams=[...byFam.values()];if(fams.length<3)continue;let r=rng(seed+'|'+type+'|'+len),tries=Math.min(50000,fams.length*(fams.length-1)*(fams.length-2)/6*8),seen=new Set(),best=null;
-for(let i=0;i<tries;i++){let picked=shuffle(fams,r).slice(0,3),candidates=picked.map(arr=>arr[Math.floor(r()*arr.length)]);let key=candidates.map(x=>x.familyId+':'+x.display).sort().join('|');if(seen.has(key))continue;seen.add(key);let s=trioScore(...candidates,w);let item={type,lineLength:len,candidates,metrics:s};if(!best||s.score<best.metrics.score)best=item;if(method==='random'&&i===0)best=item}
+for(let i=0;i<tries;i++){let picked=shuffle(fams,r).slice(0,3),candidates=picked.map(arr=>arr[Math.floor(r()*arr.length)]);let key=candidates.map(x=>x.familyId+':'+x.display).sort().join('|');if(seen.has(key))continue;seen.add(key);let s=trioScore(...candidates,w);let item={type,lineLength:len,candidates,metrics:s};if(method==='random'){if(!best||r()<1/seen.size)best=item}else if(!best||s.score<best.metrics.score)best=item}
 if(best)out.push(best)}
 return out}
 function findStarters(){if(!region){alert('Generate the region pool first.');return}let excluded=new Set(region.excluded),allowed=new Set(region.generations),pool=[];for(let f of db.families){if(excluded.has(f.id)||f.legendary||!allowed.has(f.generation))continue;pool.push(...makeCandidates(f,allowed))}
