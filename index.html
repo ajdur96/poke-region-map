@@ -49,7 +49,7 @@ function rng(seed){let h=2166136261;for(let c of String(seed))h=Math.imul(h^c.ch
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function title(s){return (s||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
 function regional(p){return /-(alola|galar|hisui|paldea)$/.test(p.identifier||'')||['alola','galar','hisui','paldea'].includes((p.form||'').toLowerCase())}
-function formLabel(p){return p.form?title(p.form):title(p.identifier)}
+function formLabel(p){let n=db.speciesMap.get(p.species_id)?.name||p.identifier;return title(n)+(regional(p)?' ('+title(p.form||p.identifier.split('-').at(-1))+')':'')}
 async function loadData(){try{const data=await Promise.all(files.map(async f=>{let r=await fetch(BASE+f);if(!r.ok)throw Error('Could not load '+f);return parseCSV(await r.text())}));db=buildDB(...data);$('status').textContent='PokéAPI data loaded: '+db.species.length+' species and '+db.pokemon.length+' Pokémon form records.'; $('generateRegion').disabled=false;}catch(e){$('status').innerHTML='<span class="error">Data loading failed: '+e.message+'. Check your internet connection and reload.</span>';}}
 function buildDB(pokemon,species,pTypes,pStats,forms){
 const sp=new Map(species.map(x=>[num(x.id),{...x,id:num(x.id),parent:num(x.evolves_from_species_id),gen:({ 'generation-i':1,'generation-ii':2,'generation-iii':3,'generation-iv':4,'generation-v':5,'generation-vi':6,'generation-vii':7,'generation-viii':8,'generation-ix':9 }[x.generation]||0)}]));
