@@ -17,7 +17,7 @@
 <div class="field"><label for="regionSeed">Region random seed</label><input id="regionSeed" value="region-001"></div>
 <div class="field" style="flex-basis:100%"><label>Generations included (base species generation)</label><div id="generationChecks" class="checks"><label><input type="checkbox" value="1" checked> Generation I</label><label><input type="checkbox" value="2" checked> Generation II</label><label><input type="checkbox" value="3" checked> Generation III</label><label><input type="checkbox" value="4" checked> Generation IV</label><label><input type="checkbox" value="5" checked> Generation V</label><label><input type="checkbox" value="6" checked> Generation VI</label><label><input type="checkbox" value="7" checked> Generation VII</label><label><input type="checkbox" value="8" checked> Generation VIII</label><label><input type="checkbox" value="9" checked> Generation IX</label></div></div>
 </div>
-<p class="small muted">Use Ctrl/Command-click to select multiple generations. Families are assigned to the generation of their earliest/base species; later evolutions stay with that family.</p>
+<p class="small muted">Families are assigned to the generation of their earliest/base species; later evolutions stay with that family.</p>
 <div class="actions"><button id="generateRegion">Generate region pool</button><button id="saveConfig" class="secondary">Export configuration</button><label class="pill">Load configuration <input id="loadConfig" type="file" accept=".json,application/json" style="max-width:190px;padding:2px"></label></div>
 <div id="regionSummary" class="grid"></div>
 </section>
@@ -52,7 +52,7 @@ function regional(p){return /-(alola|galar|hisui|paldea)$/.test(p.identifier||''
 function formLabel(p){let n=db.speciesMap.get(p.species_id)?.name||p.identifier;return title(n)+(regional(p)?' ('+title(p.form||p.identifier.split('-').at(-1))+')':'')}
 async function loadData(){try{const data=await Promise.all(files.map(async f=>{let r=await fetch(BASE+f);if(!r.ok)throw Error('Could not load '+f);return parseCSV(await r.text())}));db=buildDB(...data);$('status').textContent='PokéAPI data loaded: '+db.species.length+' species and '+db.pokemon.length+' Pokémon form records.'; $('generateRegion').disabled=false;}catch(e){$('status').innerHTML='<span class="error">Data loading failed: '+e.message+'. Check your internet connection and reload.</span>';}}
 function buildDB(pokemon,species,pTypes,pStats,forms){
-const sp=new Map(species.map(x=>[num(x.id),{...x,id:num(x.id),parent:num(x.evolves_from_species_id),gen:({ 'generation-i':1,'generation-ii':2,'generation-iii':3,'generation-iv':4,'generation-v':5,'generation-vi':6,'generation-vii':7,'generation-viii':8,'generation-ix':9 }[x.generation]||0)}]));
+const sp=new Map(species.map(x=>[num(x.id),{...x,id:num(x.id),parent:num(x.evolves_from_species_id),gen:num(x.generation_id)}]));
 const typesBy=new Map(),statsBy=new Map();for(let x of pTypes){let id=num(x.pokemon_id);if(!typesBy.has(id))typesBy.set(id,[]);typesBy.get(id)[num(x.slot)-1]=types[num(x.type_id)-1]||x.type_id}
 for(let x of pStats){let id=num(x.pokemon_id);if(!statsBy.has(id))statsBy.set(id,0);statsBy.set(id,statsBy.get(id)+num(x.base_stat))}
 const formByPokemon=new Map(forms.map(f=>[num(f.pokemon_id),f]));
