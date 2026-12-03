@@ -17,3 +17,9 @@ Built offline by `tools/profiles/build_profiles_v0.py` for the wild encounter ge
 
 ## Licence and credit
 Habitat weights are derived from **Bulbapedia** (CC BY-NC-SA 2.5): Scarlet/Violet spawn tables, parsed with the owner's scraper and parser. This folder is shared under **CC BY-NC-SA 2.5**. FRLG habitats, encounter data and Pokédex text from **PokeAPI** (BSD-3). Game data from **pokeemerald-expansion 1.17.2**. Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.
+
+## origins_v1.json (real-organism crosswalk)
+Built by `tools/profiles/build_origins.py` from the hand-written TSVs in `origins_src/`.
+Each species lists 0+ real organisms (common name, GBIF-searchable taxon, rank, kingdom, confidence).
+Read from Bulbapedia "Origin" sections (CC BY-NC-SA 2.5); summaries only, no source text stored.
+Extinct taxa and myths go in `archetype`. Legendaries/mythicals excluded.

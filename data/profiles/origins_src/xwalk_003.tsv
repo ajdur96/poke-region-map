@@ -1,0 +1,85 @@
+161	sentret	meerkat|Suricata suricatta|species|0.6;raccoon dog|Nyctereutes procyonoides|species|0.4;Japanese giant flying squirrel|Petaurista leucogenys|species|0.2	bake-danuki
+162	furret	ferret|Mustela furo|species|0.7;polecat|Mustela putorius|species|0.4;ringtail|Bassariscus astutus|species|0.3
+163	hoothoot	Eurasian eagle-owl|Bubo bubo|species|0.6;horned owl|Bubo|genus|0.6	clock
+164	noctowl	Eurasian eagle-owl|Bubo bubo|species|0.7
+165	ledyba	Asian lady beetle|Harmonia axyridis|species|0.6;seven-spot ladybird|Coccinella septempunctata|species|0.6
+166	ledian	Asian lady beetle|Harmonia axyridis|species|0.5;seven-spot ladybird|Coccinella septempunctata|species|0.5;firefly|Lampyridae|family|0.3	alien; Pulseman
+167	spinarak	Joro spider|Trichonephila clavata|species|0.6;happy face spider|Theridion grallator|species|0.3;Asian kidney garden spider|Araneus mitificus|species|0.3
+168	ariados	ant-mimic spider|Myrmarachne formicaria|species|0.5;spitting spider|Scytodidae|family|0.3;orb-weaver|Araneidae|family|0.3
+169	crobat	vampire bat|Desmodontinae|subfamily|0.6;Mexican free-tailed bat|Tadarida brasiliensis|species|0.3	vampire
+170	chinchou	footballfish|Himantolophidae|family|0.8
+171	lanturn	footballfish|Himantolophidae|family|0.8;dolphin|Delphinidae|family|0.2
+172	pichu	squirrel|Sciuridae|family|0.4;rodent|Rodentia|order|0.3
+173	cleffa	none	fairy/pixie; moon rabbit; alien
+174	igglybuff	none	balloon; plush toy
+175	togepi	none	egg/hatchling; dokkaebi
+176	togetic	bird|Aves|class|0.2	fairy; angel; egg
+177	natu	quetzal|Trogonidae|family|0.5;kakapo|Strigops habroptila|species|0.3;quail|Phasianidae|family|0.2
+178	xatu	resplendent quetzal|Pharomachrus mocinno|species|0.6	totem; sun gazing
+179	mareep	sheep|Ovis aries|species|0.8	Golden Fleece; electric sheep
+180	flaaffy	sheep|Ovis aries|species|0.6;kangaroo|Macropus|genus|0.3	electric sheep
+181	ampharos	sheep|Ovis aries|species|0.5;kangaroo|Macropus|genus|0.3	lighthouse
+182	bellossom	plumeria (plant)|Plumeria|genus|0.2;Rafflesia (plant)|Rafflesia keithii|species|0.2	hula dancer; bell
+183	marill	water vole|Arvicola amphibius|species|0.3;water rat|Hydromys chrysogaster|species|0.3;mouse|Muridae|family|0.4	beach ball; lifebuoy
+184	azumarill	swamp rabbit|Sylvilagus aquaticus|species|0.4;rabbit|Leporidae|family|0.4	beach ball; lifebuoy
+185	sudowoodo	stick insect|Phasmatodea|order|0.3	small tree; petrified wood; mimicry
+186	politoed	frog|Anura|order|0.7;glass frog|Centrolenidae|family|0.2	Frog Prince
+187	hoppip	dandelion (plant)|Taraxacum|genus|0.4;cat's ear (plant)|Hypochaeris radicata|species|0.3	bulb/root
+188	skiploom	dandelion (plant)|Taraxacum|genus|0.6
+189	jumpluff	dandelion (plant)|Taraxacum|genus|0.7	cheerleader
+190	aipom	capuchin monkey|Cebinae|subfamily|0.5;New World monkey|Platyrrhini|parvorder|0.5	monkey toy; ahuizotl
+191	sunkern	sunflower (plant)|Helianthus annuus|species|0.7
+192	sunflora	sunflower (plant)|Helianthus annuus|species|0.8
+193	yanma	banded darter|Sympetrum pedemontanum|species|0.5;dragonfly|Anisoptera|suborder|0.7	griffinfly (extinct)
+194	wooper	axolotl|Ambystoma mexicanum|species|0.6;larval salamander|Caudata|order|0.6
+195	quagsire	giant salamander|Cryptobranchidae|family|0.7
+196	espeon	cat|Felis catus|species|0.3;lynx|Lynx|genus|0.2	bakeneko/nekomata; carbuncle
+197	umbreon	dog/cat/fox|Mammalia|class|0.1	night personified (designer: no motif)
+198	murkrow	carrion crow|Corvus corone|species|0.7;raven|Corvus corax|species|0.3	witch; familiar
+199	slowking	hippopotamus|Hippopotamus amphibius|species|0.3;giant otter|Pteronura brasiliensis|species|0.3;giant salamander|Cryptobranchidae|family|0.3	king; sazae-oni
+200	misdreavus	none	nukekubi; banshee; teru teru bozu
+201	unown	none	letters/glyphs
+202	wobbuffet	none	punching bag; roly-poly doll
+203	girafarig	giraffe|Giraffa camelopardalis|species|0.7;okapi|Okapia johnstoni|species|0.4	qilin/kirin; chimera
+204	pineco	bagworm|Psychidae|family|0.6	pine cone; grenade
+205	forretress	bagworm|Psychidae|family|0.5;giant clam|Tridacna|genus|0.2	gun turret
+206	dunsparce	digger bee|Anthophora|genus|0.3;blind snake|Scolecophidia|infraorder|0.3	tsuchinoko
+207	gligar	scorpion|Scorpiones|order|0.5;bat|Chiroptera|order|0.4;Japanese flying squirrel|Pteromys momonga|species|0.3	gargoyle; nobusuma
+208	steelix	snake|Serpentes|suborder|0.3;earthworm|Lumbricidae|family|0.3	stollwurm
+209	snubbull	bulldog|Canis familiaris|species|0.7	cu-sith
+210	granbull	bulldog|Canis familiaris|species|0.7	cu-sith
+211	qwilfish	pufferfish|Tetraodontidae|family|0.7;porcupinefish|Diodontidae|family|0.6;lionfish|Pterois|genus|0.3	naval mine
+212	scizor	mantis|Mantodea|order|0.4;wasp mantidfly|Climaciella brunnea|species|0.4;crab|Brachyura|infraorder|0.2
+213	shuckle	scale insect|Coccoidea|superfamily|0.3;cedar-apple rust (fungus)|Gymnosporangium juniperi-virginianae|species|0.3	endolith; mold
+214	heracross	Japanese rhinoceros beetle|Trypoxylus dichotomus|species|0.8
+215	sneasel	weasel|Mustelidae|family|0.3;cat|Felis catus|species|0.3	kamaitachi; cat-sith
+216	teddiursa	Asian black bear|Ursus thibetanus|species|0.7;sun bear|Helarctos malayanus|species|0.3;sloth bear|Melursus ursinus|species|0.3	teddy bear
+217	ursaring	brown bear|Ursus arctos|species|0.7;Asian black bear|Ursus thibetanus|species|0.7	Ursa Major
+218	slugma	slug|Gastropoda|class|0.6	lava; cherufe
+219	magcargo	snail|Victaphanta atramentaria|species|0.5;snail|Platymma tweediei|species|0.4	lava; cherufe
+220	swinub	wild boar|Sus scrofa|species|0.6;guinea pig|Cavia porcellus|species|0.3;groundhog|Marmota monax|species|0.3;marsupial mole|Notoryctes|genus|0.2
+221	piloswine	wild boar|Sus scrofa|species|0.6;muskox|Ovibos moschatus|species|0.3;yak|Bos grunniens|species|0.3	woolly mammoth (extinct)
+222	corsola	stony coral|Scleractinia|order|0.7;precious coral|Corallium|genus|0.4
+223	remoraid	remora|Echeneidae|family|0.7;archerfish|Toxotes|genus|0.4	revolver
+224	octillery	octopus|Octopoda|order|0.8	tank/cannon
+225	delibird	rockhopper penguin|Eudyptes chrysocome|species|0.6;white stork|Ciconia ciconia|species|0.2	Santa Claus
+226	mantine	manta ray|Mobula|genus|0.8	kite; fighter plane
+227	skarmory	Andean condor|Vultur gryphus|species|0.5;crane|Gruidae|family|0.4	Stymphalian bird; wyvern
+228	houndour	Dobermann|Canis familiaris|species|0.4	hellhound; black dog
+229	houndoom	Dobermann|Canis familiaris|species|0.3	hellhound; devil
+230	kingdra	crowned seahorse|Hippocampus coronatus|species|0.5;seadragon|Phyllopteryx|genus|0.4
+231	phanpy	elephant|Elephantidae|family|0.7
+232	donphan	Bornean elephant|Elephas maximus borneensis|subspecies|0.5	war elephant; tire
+233	porygon2	none	digital bird
+234	stantler	sika deer|Cervus nippon|species|0.6;reindeer|Rangifer tarandus|species|0.5	shishi-odoshi
+235	smeargle	beagle|Canis familiaris|species|0.6	painter
+236	tyrogue	none	wrestler
+237	hitmontop	none	spinning top; capoeirista
+238	smoochum	none	gyaru child
+239	elekid	none	oni; power plug
+240	magby	iguana|Iguanidae|family|0.3;booby|Sulidae|family|0.2;duck|Anatidae|family|0.2	fire salamander; karura
+241	miltank	dairy cattle|Bos taurus|species|0.8
+242	blissey	none	nurse; happiness
+246	larvitar	none	dinosaur (extinct); kaiju; tarasque
+247	pupitar	none	pupa
+248	tyranitar	armadillo girdled lizard|Ouroborus cataphractus|species|0.3	kaiju; theropod (extinct)

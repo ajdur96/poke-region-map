@@ -1,0 +1,125 @@
+252	treecko	leaf-tailed gecko|Uroplatus|genus|0.7;green anole|Anolis carolinensis|species|0.4
+253	grovyle	leaf-tailed gecko|Uroplatus|genus|0.6	Dromaeosaurus (extinct)
+254	sceptile	leaf-tailed gecko|Uroplatus|genus|0.6	Dilophosaurus (extinct)
+255	torchic	chicken|Gallus gallus domesticus|subspecies|0.8	painted chick; basan
+256	combusken	chicken|Gallus gallus domesticus|subspecies|0.6	gamecock; basan
+257	blaziken	chicken|Gallus gallus domesticus|subspecies|0.6	Horus/Ra; basan; phoenix
+258	mudkip	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Oxudercinae|subfamily|0.5;axolotl|Ambystoma mexicanum|species|0.4;East African lungfish|Protopterus amphibius|species|0.3
+259	marshtomp	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Oxudercinae|subfamily|0.5;axolotl|Ambystoma mexicanum|species|0.3	murmillo helmet
+260	swampert	mudpuppy|Necturus maculosus|species|0.4;mudskipper|Oxudercinae|subfamily|0.4;axolotl|Ambystoma mexicanum|species|0.4	swamp monster; sumo
+261	poochyena	hyena|Hyaenidae|family|0.5;wolf|Canis lupus|species|0.5;Tasmanian devil|Sarcophilus harrisii|species|0.3
+262	mightyena	brown hyena|Parahyaena brunnea|species|0.5;striped hyena|Hyaena hyaena|species|0.4;German Shepherd|Canis familiaris|species|0.3
+263	zigzagoon	raccoon|Procyon lotor|species|0.6;Japanese badger|Meles anakuma|species|0.6;raccoon dog|Nyctereutes procyonoides|species|0.4	tanuki
+264	linoone	badger|Meles|genus|0.5;ferret-badger|Melogale|genus|0.4;striped polecat|Ictonyx striatus|species|0.4	tanuki
+265	wurmple	puss moth caterpillar|Cerura vinula|species|0.5;pipevine swallowtail caterpillar|Battus philenor|species|0.5
+266	silcoon	silkworm cocoon|Bombyx mori|species|0.5
+267	beautifly	common yellow swallowtail|Papilio machaon|species|0.6;monarch|Danaus plexippus|species|0.3;vampire moth|Calyptra|genus|0.2
+268	cascoon	moth cocoon|Lepidoptera|order|0.5
+269	dustox	Japanese luna moth|Actias aliena|species|0.6;Japanese silk moth|Antheraea yamamai|species|0.3
+270	lotad	lily pad (plant)|Nymphaeaceae|family|0.5	kappa
+271	lombre	lily pad (plant)|Nymphaeaceae|family|0.4	kappa; shibaten; mariachi
+272	ludicolo	lily pad (plant)|Nymphaeaceae|family|0.3;duck|Anatidae|family|0.2	kappa; enko
+273	seedot	acorn (plant)|Quercus|genus|0.7
+274	nuzleaf	acorn (plant)|Quercus|genus|0.4	tengu; Pan
+275	shiftry	oak (plant)|Quercus|genus|0.5	tengu
+276	taillow	barn swallow|Hirundo rustica|species|0.8;welcome swallow|Hirundo neoxena|species|0.6
+277	swellow	barn swallow|Hirundo rustica|species|0.7;welcome swallow|Hirundo neoxena|species|0.5;swallow-tailed kite|Elanoides forficatus|species|0.3
+278	wingull	gull|Laridae|family|0.7;black-tailed gull|Larus crassirostris|species|0.4;albatross|Diomedeidae|family|0.3
+279	pelipper	pelican|Pelecanus|genus|0.8	fishing boat
+280	ralts	none	child; empathy
+281	kirlia	none	ballet dancer; empathy
+282	gardevoir	none	ballerina; knight
+283	surskit	water strider|Gerridae|family|0.8
+284	masquerain	water strider|Gerridae|family|0.4;phantom crane fly|Bittacomorpha|genus|0.4;China-mark moth|Acentropinae|subfamily|0.4;dragonfly|Anisoptera|suborder|0.2
+285	shroomish	puffball (fungus)|Lycoperdaceae|family|0.5;earthstar (fungus)|Geastrum|genus|0.4	dinosaur egg
+286	breloom	agaric mushroom (fungus)|Agaricales|order|0.5;kangaroo|Macropus|genus|0.3	kasa hat
+287	slakoth	two-toed sloth|Choloepus|genus|0.7;three-toed sloth|Bradypus|genus|0.4	infant
+288	vigoroth	two-toed sloth|Choloepus|genus|0.5;baboon|Papio|genus|0.3	ground sloth (extinct)
+289	slaking	gorilla|Gorilla|genus|0.4	ground sloth Megatherium (extinct); King Kong; Bigfoot
+290	nincada	cicada nymph|Cicadidae|family|0.8	ninja
+291	ninjask	bush cicada|Cicadidae|family|0.7	ninja
+292	shedinja	cicada exuvia|Cicadidae|family|0.5	utsusemi; guardian angel
+293	whismur	rabbit|Leporidae|family|0.3	stuffed animal; amplifier
+294	loudred	hippopotamus|Hippopotamus amphibius|species|0.1	boombox; megaphone
+295	exploud	hippopotamus|Hippopotamus amphibius|species|0.1	pipe organ; Styracosaurus (extinct)
+296	makuhita	none	sumo wrestler
+297	hariyama	none	sumo wrestler
+298	azurill	mouse|Muridae|family|0.4;fat-tailed dunnart|Sminthopsis crassicaudata|species|0.3	beach ball; lifebuoy
+299	nosepass	none	moai; compass
+300	skitty	kitten|Felis catus|species|0.7	cat toy
+301	delcatty	domestic cat|Felis catus|species|0.7;lynx|Lynx|genus|0.3
+302	sableye	none	Hopkinsville goblin
+303	mawile	none	futakuchi-onna
+304	aron	none	Bulgasari; nodosaur (extinct); plate armor
+305	lairon	none	Bulgasari; Placerias (extinct); plate armor
+306	aggron	none	Bulgasari; kaiju; Triceratops (extinct)
+307	meditite	none	yoga practitioner
+308	medicham	none	yoga; belly dancer; Shaolin monk
+309	electrike	wolf|Canis lupus|species|0.3	raiju
+310	manectric	maned wolf|Chrysocyon brachyurus|species|0.3;wolf|Canis lupus|species|0.3	raiju
+311	plusle	mouse|Muridae|family|0.3;chipmunk|Tamias|genus|0.3;rabbit|Leporidae|family|0.3	cheerleader; positive charge
+312	minun	mouse|Muridae|family|0.3;chipmunk|Tamias|genus|0.3;rabbit|Leporidae|family|0.3	cheerleader; negative charge
+313	volbeat	firefly|Lampyridae|family|0.8	greaser
+314	illumise	firefly|Lampyridae|family|0.8	flapper
+315	roselia	rose (plant)|Rosa|genus|0.6;hydrangea (plant)|Hydrangea|genus|0.2	fairy
+316	gulpin	slug|Gastropoda|class|0.2;sculpin|Cottoidei|suborder|0.2	stomach; trash bag
+317	swalot	slug|Gastropoda|class|0.2;slime mold|Physarum polycephalum|species|0.2	stomach; nuppeppo
+318	carvanha	red-bellied piranha|Pygocentrus nattereri|species|0.8	cannonball
+319	sharpedo	great white shark|Carcharodon carcharias|species|0.6;blue shark|Prionace glauca|species|0.3;ocean sunfish|Mola mola|species|0.2	torpedo
+320	wailmer	baleen whale|Mysticeti|parvorder|0.7	beach ball
+321	wailord	blue whale|Balaenoptera musculus|species|0.8	submarine; blimp
+322	numel	dromedary|Camelus dromedarius|species|0.6	volcano; piñata
+323	camerupt	Bactrian camel|Camelus bactrianus|species|0.6;muskox|Ovibos moschatus|species|0.2	volcano
+324	torkoal	red-footed tortoise|Chelonoidis carbonarius|species|0.6;tortoise|Testudinidae|family|0.7	kiln; stove
+325	spoink	pig|Sus scrofa domesticus|subspecies|0.6	pearls before swine
+326	grumpig	pig|Sus scrofa domesticus|subspecies|0.6	pearls before swine
+327	spinda	Qinling panda|Ailuropoda melanoleuca qinlingensis|subspecies|0.6;rabbit|Leporidae|family|0.3	drunken boxing
+328	trapinch	antlion larva|Myrmeleontidae|family|0.8	foothold trap
+329	vibrava	antlion|Myrmeleontidae|family|0.6;mayfly|Ephemeroptera|order|0.4	sanddragon
+330	flygon	antlion|Myrmeleontidae|family|0.6;dragonfly|Anisoptera|suborder|0.4;green lacewing|Chrysopidae|family|0.3	dragon
+331	cacnea	barrel cactus (plant)|Ferocactus|genus|0.6	jack-o'-lantern
+332	cacturne	saguaro (plant)|Carnegiea gigantea|species|0.5;cactus (plant)|Cactaceae|family|0.6	scarecrow
+333	swablu	bluebird|Sialia|genus|0.5;ultramarine lorikeet|Vini ultramarina|species|0.4;Canada jay|Perisoreus canadensis|species|0.3;oriental magpie|Pica serica|species|0.2	cloud/cotton
+334	altaria	bluebird|Sialia|genus|0.5	Chinese dragon; peng
+335	zangoose	mongoose|Herpestidae|family|0.7;cat|Felis catus|species|0.2;lynx|Lynx|genus|0.2
+336	seviper	habu|Protobothrops flavoviridis|species|0.7;elegant pitviper|Protobothrops elegans|species|0.4
+337	lunatone	none	crescent moon; meteorite
+338	solrock	none	sun; meteorite
+339	barboach	pond loach|Misgurnus anguillicaudatus|species|0.7;loach catfish|Amphiliidae|family|0.3
+340	whiscash	catfish|Siluriformes|order|0.7	namazu
+341	corphish	red swamp crayfish|Procambarus clarkii|species|0.8
+342	crawdaunt	red swamp crayfish|Procambarus clarkii|species|0.6;lobster|Nephropidae|family|0.4
+343	baltoy	none	dogu figurine; balancing toy
+344	claydol	none	dogu figurine
+345	lileep	crinoid|Crinoidea|class|0.8;sea anemone|Actiniaria|order|0.3	fossil
+346	cradily	crinoid|Crinoidea|class|0.8;sea anemone|Actiniaria|order|0.3;predatory tunicate|Megalodicopia hians|species|0.2	fossil
+347	anorith	brine shrimp|Artemia|genus|0.3	Anomalocaris; trilobite (extinct)
+348	armaldo	none	Anomalocaris; theropod (extinct)
+349	feebas	largemouth bass|Micropterus salmoides|species|0.6;marine hatchetfish|Sternoptychidae|family|0.3	ugly duckling
+350	milotic	oarfish|Regalecus glesne|species|0.4;lamprey|Petromyzontiformes|order|0.2	sea serpent; mermaid
+351	castform	none	weather/cloud; teru teru bozu
+352	kecleon	panther chameleon|Furcifer pardalis|species|0.7;Cape dwarf chameleon|Bradypodion pumilum|species|0.6
+353	shuppet	none	puppet; ghost
+354	banette	none	haunted doll; voodoo doll
+355	duskull	none	hitodama; grim reaper; namahage
+356	dusclops	none	chochin-obake; mummy
+357	tropius	banana (plant)|Musa|genus|0.5	sauropod (extinct); mokele-mbembe
+358	chimecho	none	furin wind chime
+359	absol	none	Bai Ze
+360	wynaut	none	okiagari-koboshi doll
+361	snorunt	none	yukinko snow spirit
+362	glalie	none	oni; ice hockey mask
+363	spheal	eared seal|Otariidae|family|0.5	ball
+364	sealeo	earless seal|Phocidae|family|0.6;walrus|Odobenus rosmarus|species|0.4
+365	walrein	walrus|Odobenus rosmarus|species|0.8;ribbon seal|Histriophoca fasciata|species|0.2	breaking wave
+366	clamperl	oyster|Ostreidae|family|0.5;giant clam|Tridacna|genus|0.5;Florida blenny|Chasmodes saburrae|species|0.2	roe
+367	huntail	gulper eel|Eurypharynx pelecanoides|species|0.4;viperfish|Chauliodus|genus|0.4;moray eel|Muraenidae|family|0.4;oarfish|Regalecus glesne|species|0.3
+368	gorebyss	snipe eel|Nemichthyidae|family|0.6;pipefish|Syngnathinae|subfamily|0.3;oarfish|Regalecus glesne|species|0.2	mermaid
+369	relicanth	coelacanth|Latimeria|genus|0.9
+370	luvdisc	discus|Symphysodon|genus|0.6;kissing gourami|Helostoma temminckii|species|0.5	heart symbol
+371	bagon	none	dragon; Pachycephalosaurus (extinct)
+372	shelgon	giant tortoise|Testudinidae|family|0.2	dragon; pupa
+373	salamence	Hida salamander|Hynobius kimurae|species|0.3;Anderson's salamander|Ambystoma andersoni|species|0.3	European dragon
+374	beldum	none	robot; dumbbell
+375	metang	crab|Brachyura|infraorder|0.2	flying saucer
+376	metagross	spider|Araneae|order|0.2	robot; supercomputer; UFO

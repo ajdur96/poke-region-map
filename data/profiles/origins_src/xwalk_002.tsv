@@ -1,0 +1,80 @@
+76	golem	tortoise|Testudinidae|family|0.2	golem; tsuchikorobi
+77	ponyta	horse|Equus caballus|species|0.5	mythic fire steed; qilin
+78	rapidash	horse|Equus caballus|species|0.6	unicorn; fire steed
+79	slowpoke	hippopotamus|Hippopotamus amphibius|species|0.4;giant salamander|Cryptobranchidae|family|0.4;sea otter|Enhydra lutris|species|0.3
+80	slowbro	hermit crab|Paguroidea|superfamily|0.6;hippopotamus|Hippopotamus amphibius|species|0.3;giant otter|Pteronura brasiliensis|species|0.3	sazae-oni
+81	magnemite	none	magnet; screw
+82	magneton	none	magnet cluster
+83	farfetchd	duck|Anatidae|family|0.7	kamo-negi saying
+84	doduo	ostrich|Struthio camelus|species|0.6;emu|Dromaius novaehollandiae|species|0.3;kiwi|Apteryx|genus|0.3
+85	dodrio	ostrich|Struthio camelus|species|0.6;cassowary|Casuarius|genus|0.4;emu|Dromaius novaehollandiae|species|0.3	asura
+86	seel	harp seal|Pagophilus groenlandicus|species|0.7;beluga|Delphinapterus leucas|species|0.3;narwhal|Monodon monoceros|species|0.2;walrus|Odobenus rosmarus|species|0.2
+87	dewgong	harp seal|Pagophilus groenlandicus|species|0.7;beluga|Delphinapterus leucas|species|0.3	mermaid
+88	grimer	none	living sludge; pollution; Dorotabo
+89	muk	none	living sludge; pollution
+90	shellder	clam|Bivalvia|class|0.7;scallop|Pectinidae|family|0.4
+91	cloyster	thorny oyster|Spondylus|genus|0.8
+92	gastly	none	poison gas; hitodama/onibi
+93	haunter	none	ghost; akaguchi
+94	gengar	none	ghost; shadow person
+95	onix	rock python|Python sebae|species|0.3;earthworm|Lumbricidae|family|0.3	Mongolian death worm; lindworm
+96	drowzee	Malayan tapir|Tapirus indicus|species|0.6	baku
+97	hypno	tapir|Tapirus|genus|0.5;proboscis monkey|Nasalis larvatus|species|0.3	baku; hypnotist
+98	krabby	samurai crab|Heikeopsis japonica|species|0.5;sand bubbler crab|Scopimera|genus|0.5
+99	kingler	fiddler crab|Ocypodidae|family|0.5;land crab|Cardisoma|genus|0.4;king crab|Lithodidae|family|0.3
+100	voltorb	none	living Poké Ball; mimic
+101	electrode	none	living Poké Ball; mimic
+102	exeggcute	coconut palm (plant)|Cocos nucifera|species|0.3	seeds; egg clutch
+103	exeggutor	coconut palm (plant)|Cocos nucifera|species|0.6;yucca (plant)|Yucca|genus|0.3	jinmenju; asura
+104	cubone	none	bipedal dinosaur (extinct); bone-wearing culture
+105	marowak	none	bipedal dinosaur (extinct); bone-wearing culture
+106	hitmonlee	none	kickboxer
+107	hitmonchan	none	boxer
+108	lickitung	lungless salamander|Plethodontidae|family|0.5;chameleon|Chamaeleonidae|family|0.4	akaname
+109	koffing	none	naval mine; smog/pollution
+110	weezing	none	naval mine; smog/pollution
+111	rhyhorn	Indian rhinoceros|Rhinoceros unicornis|species|0.7	Uintatherium/ceratopsid (extinct)
+112	rhydon	rhinoceros|Rhinocerotidae|family|0.6	kaiju; ceratopsid (extinct)
+113	chansey	none	luck; RPG medic
+114	tangela	resurrection plant (plant)|Selaginella lepidophylla|species|0.3	swamp monster; Medusa
+115	kangaskhan	kangaroo|Macropus|genus|0.8;tree-kangaroo|Dendrolagus|genus|0.3	kaiju; Mongolian armor
+116	horsea	seahorse|Hippocampus|genus|0.8
+117	seadra	spiny seahorse|Hippocampus histrix|species|0.6;seahorse|Hippocampus|genus|0.8;lionfish|Pterois|genus|0.3
+118	goldeen	goldfish|Carassius auratus|species|0.7;koi|Cyprinus rubrofuscus|species|0.4
+119	seaking	goldfish|Carassius auratus|species|0.7;sockeye salmon|Oncorhynchus nerka|species|0.4;koi|Cyprinus rubrofuscus|species|0.3
+120	staryu	common starfish|Asterias rubens|species|0.6;necklace starfish|Fromia monilis|species|0.5
+121	starmie	purple sea star|Pisaster ochraceus|species|0.5;sunflower sea star|Pycnopodia helianthoides|species|0.4
+122	mr-mime	none	mime; clown/jester
+123	scyther	European mantis|Mantis religiosa|species|0.7;Chinese mantis|Tenodera sinensis|species|0.7	ninja; dromaeosaur (extinct)
+124	jynx	none	gyaru fashion
+125	electabuzz	tiger|Panthera tigris|species|0.2	oni; Raijin
+126	magmar	iguana|Iguanidae|family|0.3;booby|Sulidae|family|0.2;duck|Anatidae|family|0.2	fire salamander myth; karura
+127	pinsir	stag beetle|Prosopocoilus inclinatus|species|0.6;stag beetle|Lucanus maculifemoratus|species|0.5
+128	tauros	bull|Bos taurus|species|0.6;bison|Bison|genus|0.5	Taurus
+129	magikarp	Asian carp|Cyprinidae|family|0.8	koinobori
+130	gyarados	carp|Cyprinidae|family|0.3	Chinese dragon; carp-to-dragon legend
+131	lapras	humpback whale|Megaptera novaeangliae|species|0.3;blue whale|Balaenoptera musculus|species|0.2	plesiosaur (extinct); Loch Ness
+132	ditto	amoeba|Amoebozoa|phylum|0.5	smiley face
+133	eevee	fox|Vulpes|genus|0.3;dog|Canis familiaris|species|0.3;cat|Felis catus|species|0.3	blank slate (designer: no specific animal)
+134	vaporeon	cat|Felis catus|species|0.3;catfish|Siluriformes|order|0.2	mermaid
+135	jolteon	cheetah|Acinonyx jubatus|species|0.3;dog/cat/fox|Mammalia|class|0.2	raiju
+136	flareon	red fox|Vulpes vulpes|species|0.4;lion|Panthera leo|species|0.3
+137	porygon	none	digital bird/paper crane
+138	omanyte	nautilus|Nautilus|genus|0.4	ammonite (extinct)
+139	omastar	nautilus|Nautilus|genus|0.3	ammonite; Anomalocaris (extinct)
+140	kabuto	horseshoe crab|Limulidae|family|0.7	trilobite (extinct)
+141	kabutops	horseshoe crab|Limulidae|family|0.6	eurypterid; trilobite (extinct)
+142	aerodactyl	none	pterosaur (extinct); wyvern
+143	snorlax	bear|Ursidae|family|0.4	food coma; teddy bear
+147	dratini	snake|Serpentes|suborder|0.3	sea serpent; ryu; imoogi
+148	dragonair	snake|Serpentes|suborder|0.3	sea serpent; ryu; imugi
+149	dragonite	none	Chinese/Japanese dragon
+152	chikorita	none	sauropod (extinct); chicory/endive
+153	bayleef	bay laurel (plant)|Laurus nobilis|species|0.3	Apatosaurus (extinct)
+154	meganium	daylily (plant)|Hemerocallis|genus|0.4	Apatosaurus (extinct)
+155	cyndaquil	echidna|Tachyglossidae|family|0.5;tenrec|Tenrecidae|family|0.4;porcupine|Hystricomorpha|infraorder|0.3	fire mouse myth
+156	quilava	stoat|Mustela erminea|species|0.5;crested porcupine|Hystrix cristata|species|0.4;lowland streaked tenrec|Hemicentetes semispinosus|species|0.3	volcano
+157	typhlosion	badger|Melinae|subfamily|0.4;wolverine|Gulo gulo|species|0.4;porcupine|Hystricomorpha|infraorder|0.3	volcano; mujina
+158	totodile	American alligator|Alligator mississippiensis|species|0.6;crocodilian|Crocodylia|order|0.7
+159	croconaw	crocodilian|Crocodylia|order|0.7	caveman; theropod (extinct)
+160	feraligatr	American alligator|Alligator mississippiensis|species|0.7;crocodilian|Crocodylia|order|0.7

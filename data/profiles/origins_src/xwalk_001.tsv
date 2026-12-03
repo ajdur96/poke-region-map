@@ -1,0 +1,76 @@
+# dex	name	origins (common|taxon|rank|conf ; ...)	archetype
+1	bulbasaur	horned frog|Ceratophrys|genus|0.7
+2	ivysaur	horned frog|Ceratophrys|genus|0.7
+3	venusaur	horned frog|Ceratophrys|genus|0.7
+4	charmander	lizard|Squamata|order|0.6;salamander|Caudata|order|0.4	fire salamander myth
+5	charmeleon	lizard|Squamata|order|0.5	fire salamander myth
+6	charizard	lizard|Squamata|order|0.3	European dragon
+7	squirtle	big-headed turtle|Platysternon megacephalum|species|0.6;terrapin|Emydidae|family|0.5	minogame
+8	wartortle	turtle|Testudines|order|0.6	minogame
+9	blastoise	turtle|Testudines|order|0.6	tank
+10	caterpie	eastern tiger swallowtail|Papilio glaucus|species|0.5;spicebush swallowtail|Papilio troilus|species|0.5;Asian swallowtail|Papilio xuthus|species|0.5
+11	metapod	cabbage white|Pieris rapae|species|0.5
+12	butterfree	black-veined white|Aporia crataegi|species|0.7
+13	weedle	bee/wasp larva|Hymenoptera|order|0.5;stinging caterpillar|Lepidoptera|order|0.3
+14	kakuna	bee/wasp pupa|Hymenoptera|order|0.6
+15	beedrill	Japanese honey bee|Apis cerana japonica|subspecies|0.4;Asian giant hornet|Vespa mandarinia|species|0.4;yellowjacket|Vespula|genus|0.4
+16	pidgey	house sparrow|Passer domesticus|species|0.6;pigeon|Columbidae|family|0.3
+17	pidgeotto	osprey|Pandion haliaetus|species|0.4;eagle|Accipitridae|family|0.4
+18	pidgeot	golden eagle|Aquila chrysaetos|species|0.6;osprey|Pandion haliaetus|species|0.3
+19	rattata	rat|Rattus|genus|0.7;bushy-tailed woodrat|Neotoma cinerea|species|0.3
+20	raticate	rat|Rattus|genus|0.7;muskrat|Ondatra zibethicus|species|0.2;coypu|Myocastor coypus|species|0.2
+21	spearow	sparrow|Passeridae|family|0.6;shrike|Laniidae|family|0.5
+22	fearow	vulture|Cathartidae|family|0.5;condor|Gymnogyps californianus|species|0.4;heron|Ardeidae|family|0.2
+23	ekans	rattlesnake|Crotalus|genus|0.5;egg-eating snake|Dasypeltis|genus|0.4;ring-necked snake|Diadophis punctatus|species|0.3
+24	arbok	Indian cobra|Naja naja|species|0.7;king cobra|Ophiophagus hannah|species|0.4
+25	pikachu	mouse|Muridae|family|0.5	daifuku
+26	raichu	kangaroo rat|Dipodomys|genus|0.4;jerboa|Dipodidae|family|0.4
+27	sandshrew	armadillo|Cingulata|order|0.6;pangolin|Pholidota|order|0.6
+28	sandslash	pangolin|Pholidota|order|0.6;echidna|Tachyglossidae|family|0.5;porcupine|Erethizontidae|family|0.2	yamaoroshi
+29	nidoran-f	rabbit|Leporidae|family|0.5;rodent|Rodentia|order|0.3	Al-Mi'raj; moon rabbit
+30	nidorina	rabbit|Leporidae|family|0.5;porcupine|Erethizontidae|family|0.4;rhinoceros|Rhinocerotidae|family|0.3	moon rabbit
+31	nidoqueen	rhinoceros|Rhinocerotidae|family|0.4;gorilla|Gorilla|genus|0.3	kaiju
+32	nidoran-m	rabbit|Leporidae|family|0.5;rodent|Rodentia|order|0.3	Al-Mi'raj; moon rabbit
+33	nidorino	rabbit|Leporidae|family|0.5;rhinoceros|Rhinocerotidae|family|0.4;porcupine|Erethizontidae|family|0.4	moon rabbit
+34	nidoking	rhinoceros|Rhinocerotidae|family|0.4;gorilla|Gorilla|genus|0.3	kaiju
+35	clefairy	none	fairy/pixie; moon rabbit; alien
+36	clefable	none	fairy/pixie; moon rabbit; alien
+37	vulpix	red fox|Vulpes vulpes|species|0.8	kitsune
+38	ninetales	red fox|Vulpes vulpes|species|0.8	kitsune
+39	jigglypuff	none	balloon; plush toy
+40	wigglytuff	none	balloon; plush toy
+41	zubat	vampire bat|Desmodontinae|subfamily|0.7
+42	golbat	vampire bat|Desmodontinae|subfamily|0.7	vampire
+43	oddish	mandrake (plant)|Mandragora|genus|0.6
+44	gloom	mandrake (plant)|Mandragora|genus|0.5;Rafflesia (plant)|Rafflesia|genus|0.5
+45	vileplume	Rafflesia (plant)|Rafflesia arnoldii|species|0.7;mandrake (plant)|Mandragora|genus|0.4
+46	paras	cicada nymph|Cicadidae|family|0.6;caterpillar fungus|Ophiocordyceps sinensis|species|0.7
+47	parasect	cicada nymph|Cicadidae|family|0.5;caterpillar fungus|Ophiocordyceps sinensis|species|0.7
+48	venonat	flea|Siphonaptera|order|0.3;owlfly|Ascalaphidae|family|0.3;moth|Lepidoptera|order|0.3
+49	venomoth	moth|Lepidoptera|order|0.6;moth lacewing|Ithonidae|family|0.4
+50	diglett	mole|Talpidae|family|0.4	Whac-A-Mole
+51	dugtrio	mole|Talpidae|family|0.4;naked mole-rat|Heterocephalus glaber|species|0.4	Whac-A-Mole
+52	meowth	domestic cat|Felis catus|species|0.6	maneki-neko
+53	persian	leopard|Panthera pardus|species|0.5;cougar|Puma concolor|species|0.5;Siamese cat|Felis catus|species|0.4	carbuncle
+54	psyduck	duck|Anatidae|family|0.7;platypus|Ornithorhynchus anatinus|species|0.3	kappa
+55	golduck	duck|Anatidae|family|0.6;platypus|Ornithorhynchus anatinus|species|0.4	kappa
+56	mankey	southern pig-tailed macaque|Macaca nemestrina|species|0.6;baboon|Papio|genus|0.3;snub-nosed monkey|Rhinopithecus|genus|0.3
+57	primeape	southern pig-tailed macaque|Macaca nemestrina|species|0.6;baboon|Papio|genus|0.3;snub-nosed monkey|Rhinopithecus|genus|0.3
+58	growlithe	dog|Canis familiaris|species|0.4;lion|Panthera leo|species|0.3	shisa/komainu
+59	arcanine	dog|Canis familiaris|species|0.4;tiger|Panthera tigris|species|0.3;lion|Panthera leo|species|0.3	shisa/komainu/guardian lion
+60	poliwag	tadpole|Anura|order|0.8;glass frog|Centrolenidae|family|0.4
+61	poliwhirl	frog|Anura|order|0.7;glass frog|Centrolenidae|family|0.3
+62	poliwrath	frog|Anura|order|0.6
+63	abra	fox|Vulpes|genus|0.3;common brushtail possum|Trichosurus vulpecula|species|0.4	psychic/mystic
+64	kadabra	fox|Vulpes|genus|0.3	magician; spoon bender
+65	alakazam	fox|Vulpes|genus|0.3	magician; Abe no Seimei
+66	machop	none	bodybuilder (reptilian traits)
+67	machoke	none	bodybuilder/wrestler
+68	machamp	none	bodybuilder/wrestler; Hindu god
+69	bellsprout	pitcher plant (plant)|Nepenthes|genus|0.7;bellflower (plant)|Campanulaceae|family|0.3
+70	weepinbell	pitcher plant (plant)|Nepenthes|genus|0.7
+71	victreebel	pitcher plant (plant)|Nepenthes|genus|0.7
+72	tentacool	box jellyfish|Cubozoa|class|0.7;comb jelly|Tentaculata|class|0.3;squid|Teuthida|order|0.2
+73	tentacruel	Portuguese man o' war|Physalia physalis|species|0.7;jellyfish|Scyphozoa|class|0.6
+74	geodude	none	golem / living rock
+75	graveler	none	living boulder; tsuchikorobi

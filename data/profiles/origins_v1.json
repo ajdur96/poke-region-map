@@ -1,0 +1,6217 @@
+{
+ "version": "origins_v1",
+ "credit": "Origins summarised from Bulbapedia species \"Origin\" sections, CC BY-NC-SA 2.5 (https://bulbapedia.bulbagarden.net). No source text stored.",
+ "confidenceScale": {
+  "0.8-0.9": "stated directly (\"is based on\", designer quote)",
+  "0.6-0.7": "\"appears/seems to be based on\"",
+  "0.4-0.5": "\"may be based on\" / one of several named candidates",
+  "0.1-0.3": "single trait borrowed (crest, tail, colour)"
+ },
+ "notes": "Several organisms per species are allowed, each with its own confidence. \"none\" = no real organism (object, myth, human archetype). Extinct taxa are kept in archetype, not origins, since GBIF has no live occurrences. Legendaries/mythicals are not included (one-time encounters).",
+ "species": [
+  {
+   "dex": 1,
+   "name": "bulbasaur",
+   "origins": [
+    {
+     "common": "horned frog",
+     "taxon": "Ceratophrys",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 2,
+   "name": "ivysaur",
+   "origins": [
+    {
+     "common": "horned frog",
+     "taxon": "Ceratophrys",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 3,
+   "name": "venusaur",
+   "origins": [
+    {
+     "common": "horned frog",
+     "taxon": "Ceratophrys",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 4,
+   "name": "charmander",
+   "origins": [
+    {
+     "common": "lizard",
+     "taxon": "Squamata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "salamander",
+     "taxon": "Caudata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "fire salamander myth"
+  },
+  {
+   "dex": 5,
+   "name": "charmeleon",
+   "origins": [
+    {
+     "common": "lizard",
+     "taxon": "Squamata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "fire salamander myth"
+  },
+  {
+   "dex": 6,
+   "name": "charizard",
+   "origins": [
+    {
+     "common": "lizard",
+     "taxon": "Squamata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "European dragon"
+  },
+  {
+   "dex": 7,
+   "name": "squirtle",
+   "origins": [
+    {
+     "common": "big-headed turtle",
+     "taxon": "Platysternon megacephalum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "terrapin",
+     "taxon": "Emydidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "minogame"
+  },
+  {
+   "dex": 8,
+   "name": "wartortle",
+   "origins": [
+    {
+     "common": "turtle",
+     "taxon": "Testudines",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "minogame"
+  },
+  {
+   "dex": 9,
+   "name": "blastoise",
+   "origins": [
+    {
+     "common": "turtle",
+     "taxon": "Testudines",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "tank"
+  },
+  {
+   "dex": 10,
+   "name": "caterpie",
+   "origins": [
+    {
+     "common": "eastern tiger swallowtail",
+     "taxon": "Papilio glaucus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "spicebush swallowtail",
+     "taxon": "Papilio troilus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "Asian swallowtail",
+     "taxon": "Papilio xuthus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 11,
+   "name": "metapod",
+   "origins": [
+    {
+     "common": "cabbage white",
+     "taxon": "Pieris rapae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 12,
+   "name": "butterfree",
+   "origins": [
+    {
+     "common": "black-veined white",
+     "taxon": "Aporia crataegi",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 13,
+   "name": "weedle",
+   "origins": [
+    {
+     "common": "bee/wasp larva",
+     "taxon": "Hymenoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "stinging caterpillar",
+     "taxon": "Lepidoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 14,
+   "name": "kakuna",
+   "origins": [
+    {
+     "common": "bee/wasp pupa",
+     "taxon": "Hymenoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 15,
+   "name": "beedrill",
+   "origins": [
+    {
+     "common": "Japanese honey bee",
+     "taxon": "Apis cerana japonica",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "Asian giant hornet",
+     "taxon": "Vespa mandarinia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "yellowjacket",
+     "taxon": "Vespula",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 16,
+   "name": "pidgey",
+   "origins": [
+    {
+     "common": "house sparrow",
+     "taxon": "Passer domesticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "pigeon",
+     "taxon": "Columbidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 17,
+   "name": "pidgeotto",
+   "origins": [
+    {
+     "common": "osprey",
+     "taxon": "Pandion haliaetus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "eagle",
+     "taxon": "Accipitridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 18,
+   "name": "pidgeot",
+   "origins": [
+    {
+     "common": "golden eagle",
+     "taxon": "Aquila chrysaetos",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "osprey",
+     "taxon": "Pandion haliaetus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 19,
+   "name": "rattata",
+   "origins": [
+    {
+     "common": "rat",
+     "taxon": "Rattus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "bushy-tailed woodrat",
+     "taxon": "Neotoma cinerea",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 20,
+   "name": "raticate",
+   "origins": [
+    {
+     "common": "rat",
+     "taxon": "Rattus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "muskrat",
+     "taxon": "Ondatra zibethicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "coypu",
+     "taxon": "Myocastor coypus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 21,
+   "name": "spearow",
+   "origins": [
+    {
+     "common": "sparrow",
+     "taxon": "Passeridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "shrike",
+     "taxon": "Laniidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 22,
+   "name": "fearow",
+   "origins": [
+    {
+     "common": "vulture",
+     "taxon": "Cathartidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "condor",
+     "taxon": "Gymnogyps californianus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "heron",
+     "taxon": "Ardeidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 23,
+   "name": "ekans",
+   "origins": [
+    {
+     "common": "rattlesnake",
+     "taxon": "Crotalus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "egg-eating snake",
+     "taxon": "Dasypeltis",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "ring-necked snake",
+     "taxon": "Diadophis punctatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 24,
+   "name": "arbok",
+   "origins": [
+    {
+     "common": "Indian cobra",
+     "taxon": "Naja naja",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "king cobra",
+     "taxon": "Ophiophagus hannah",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 25,
+   "name": "pikachu",
+   "origins": [
+    {
+     "common": "mouse",
+     "taxon": "Muridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "daifuku"
+  },
+  {
+   "dex": 26,
+   "name": "raichu",
+   "origins": [
+    {
+     "common": "kangaroo rat",
+     "taxon": "Dipodomys",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "jerboa",
+     "taxon": "Dipodidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 27,
+   "name": "sandshrew",
+   "origins": [
+    {
+     "common": "armadillo",
+     "taxon": "Cingulata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "pangolin",
+     "taxon": "Pholidota",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 28,
+   "name": "sandslash",
+   "origins": [
+    {
+     "common": "pangolin",
+     "taxon": "Pholidota",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "echidna",
+     "taxon": "Tachyglossidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "porcupine",
+     "taxon": "Erethizontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "yamaoroshi"
+  },
+  {
+   "dex": 29,
+   "name": "nidoran-f",
+   "origins": [
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "rodent",
+     "taxon": "Rodentia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Al-Mi'raj; moon rabbit"
+  },
+  {
+   "dex": 30,
+   "name": "nidorina",
+   "origins": [
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "porcupine",
+     "taxon": "Erethizontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "rhinoceros",
+     "taxon": "Rhinocerotidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "moon rabbit"
+  },
+  {
+   "dex": 31,
+   "name": "nidoqueen",
+   "origins": [
+    {
+     "common": "rhinoceros",
+     "taxon": "Rhinocerotidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "gorilla",
+     "taxon": "Gorilla",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kaiju"
+  },
+  {
+   "dex": 32,
+   "name": "nidoran-m",
+   "origins": [
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "rodent",
+     "taxon": "Rodentia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Al-Mi'raj; moon rabbit"
+  },
+  {
+   "dex": 33,
+   "name": "nidorino",
+   "origins": [
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "rhinoceros",
+     "taxon": "Rhinocerotidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "porcupine",
+     "taxon": "Erethizontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "moon rabbit"
+  },
+  {
+   "dex": 34,
+   "name": "nidoking",
+   "origins": [
+    {
+     "common": "rhinoceros",
+     "taxon": "Rhinocerotidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "gorilla",
+     "taxon": "Gorilla",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kaiju"
+  },
+  {
+   "dex": 35,
+   "name": "clefairy",
+   "origins": [],
+   "archetype": "fairy/pixie; moon rabbit; alien"
+  },
+  {
+   "dex": 36,
+   "name": "clefable",
+   "origins": [],
+   "archetype": "fairy/pixie; moon rabbit; alien"
+  },
+  {
+   "dex": 37,
+   "name": "vulpix",
+   "origins": [
+    {
+     "common": "red fox",
+     "taxon": "Vulpes vulpes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "kitsune"
+  },
+  {
+   "dex": 38,
+   "name": "ninetales",
+   "origins": [
+    {
+     "common": "red fox",
+     "taxon": "Vulpes vulpes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "kitsune"
+  },
+  {
+   "dex": 39,
+   "name": "jigglypuff",
+   "origins": [],
+   "archetype": "balloon; plush toy"
+  },
+  {
+   "dex": 40,
+   "name": "wigglytuff",
+   "origins": [],
+   "archetype": "balloon; plush toy"
+  },
+  {
+   "dex": 41,
+   "name": "zubat",
+   "origins": [
+    {
+     "common": "vampire bat",
+     "taxon": "Desmodontinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 42,
+   "name": "golbat",
+   "origins": [
+    {
+     "common": "vampire bat",
+     "taxon": "Desmodontinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "vampire"
+  },
+  {
+   "dex": 43,
+   "name": "oddish",
+   "origins": [
+    {
+     "common": "mandrake",
+     "taxon": "Mandragora",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 44,
+   "name": "gloom",
+   "origins": [
+    {
+     "common": "mandrake",
+     "taxon": "Mandragora",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    },
+    {
+     "common": "Rafflesia",
+     "taxon": "Rafflesia",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 45,
+   "name": "vileplume",
+   "origins": [
+    {
+     "common": "Rafflesia",
+     "taxon": "Rafflesia arnoldii",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    },
+    {
+     "common": "mandrake",
+     "taxon": "Mandragora",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 46,
+   "name": "paras",
+   "origins": [
+    {
+     "common": "caterpillar fungus",
+     "taxon": "Ophiocordyceps sinensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "cicada nymph",
+     "taxon": "Cicadidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 47,
+   "name": "parasect",
+   "origins": [
+    {
+     "common": "caterpillar fungus",
+     "taxon": "Ophiocordyceps sinensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "cicada nymph",
+     "taxon": "Cicadidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 48,
+   "name": "venonat",
+   "origins": [
+    {
+     "common": "flea",
+     "taxon": "Siphonaptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "owlfly",
+     "taxon": "Ascalaphidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "moth",
+     "taxon": "Lepidoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 49,
+   "name": "venomoth",
+   "origins": [
+    {
+     "common": "moth",
+     "taxon": "Lepidoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "moth lacewing",
+     "taxon": "Ithonidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 50,
+   "name": "diglett",
+   "origins": [
+    {
+     "common": "mole",
+     "taxon": "Talpidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "Whac-A-Mole"
+  },
+  {
+   "dex": 51,
+   "name": "dugtrio",
+   "origins": [
+    {
+     "common": "mole",
+     "taxon": "Talpidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "naked mole-rat",
+     "taxon": "Heterocephalus glaber",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "Whac-A-Mole"
+  },
+  {
+   "dex": 52,
+   "name": "meowth",
+   "origins": [
+    {
+     "common": "domestic cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "maneki-neko"
+  },
+  {
+   "dex": 53,
+   "name": "persian",
+   "origins": [
+    {
+     "common": "leopard",
+     "taxon": "Panthera pardus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "cougar",
+     "taxon": "Puma concolor",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "Siamese cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "carbuncle"
+  },
+  {
+   "dex": 54,
+   "name": "psyduck",
+   "origins": [
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "platypus",
+     "taxon": "Ornithorhynchus anatinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kappa"
+  },
+  {
+   "dex": 55,
+   "name": "golduck",
+   "origins": [
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "platypus",
+     "taxon": "Ornithorhynchus anatinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "kappa"
+  },
+  {
+   "dex": 56,
+   "name": "mankey",
+   "origins": [
+    {
+     "common": "southern pig-tailed macaque",
+     "taxon": "Macaca nemestrina",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "baboon",
+     "taxon": "Papio",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "snub-nosed monkey",
+     "taxon": "Rhinopithecus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 57,
+   "name": "primeape",
+   "origins": [
+    {
+     "common": "southern pig-tailed macaque",
+     "taxon": "Macaca nemestrina",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "baboon",
+     "taxon": "Papio",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "snub-nosed monkey",
+     "taxon": "Rhinopithecus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 58,
+   "name": "growlithe",
+   "origins": [
+    {
+     "common": "dog",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "lion",
+     "taxon": "Panthera leo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "shisa/komainu"
+  },
+  {
+   "dex": 59,
+   "name": "arcanine",
+   "origins": [
+    {
+     "common": "dog",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "tiger",
+     "taxon": "Panthera tigris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "lion",
+     "taxon": "Panthera leo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "shisa/komainu/guardian lion"
+  },
+  {
+   "dex": 60,
+   "name": "poliwag",
+   "origins": [
+    {
+     "common": "tadpole",
+     "taxon": "Anura",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "glass frog",
+     "taxon": "Centrolenidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 61,
+   "name": "poliwhirl",
+   "origins": [
+    {
+     "common": "frog",
+     "taxon": "Anura",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "glass frog",
+     "taxon": "Centrolenidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 62,
+   "name": "poliwrath",
+   "origins": [
+    {
+     "common": "frog",
+     "taxon": "Anura",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 63,
+   "name": "abra",
+   "origins": [
+    {
+     "common": "common brushtail possum",
+     "taxon": "Trichosurus vulpecula",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "fox",
+     "taxon": "Vulpes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "psychic/mystic"
+  },
+  {
+   "dex": 64,
+   "name": "kadabra",
+   "origins": [
+    {
+     "common": "fox",
+     "taxon": "Vulpes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "magician; spoon bender"
+  },
+  {
+   "dex": 65,
+   "name": "alakazam",
+   "origins": [
+    {
+     "common": "fox",
+     "taxon": "Vulpes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "magician; Abe no Seimei"
+  },
+  {
+   "dex": 66,
+   "name": "machop",
+   "origins": [],
+   "archetype": "bodybuilder (reptilian traits)"
+  },
+  {
+   "dex": 67,
+   "name": "machoke",
+   "origins": [],
+   "archetype": "bodybuilder/wrestler"
+  },
+  {
+   "dex": 68,
+   "name": "machamp",
+   "origins": [],
+   "archetype": "bodybuilder/wrestler; Hindu god"
+  },
+  {
+   "dex": 69,
+   "name": "bellsprout",
+   "origins": [
+    {
+     "common": "pitcher plant",
+     "taxon": "Nepenthes",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    },
+    {
+     "common": "bellflower",
+     "taxon": "Campanulaceae",
+     "rank": "family",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 70,
+   "name": "weepinbell",
+   "origins": [
+    {
+     "common": "pitcher plant",
+     "taxon": "Nepenthes",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 71,
+   "name": "victreebel",
+   "origins": [
+    {
+     "common": "pitcher plant",
+     "taxon": "Nepenthes",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 72,
+   "name": "tentacool",
+   "origins": [
+    {
+     "common": "box jellyfish",
+     "taxon": "Cubozoa",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "comb jelly",
+     "taxon": "Tentaculata",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "squid",
+     "taxon": "Teuthida",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 73,
+   "name": "tentacruel",
+   "origins": [
+    {
+     "common": "Portuguese man o' war",
+     "taxon": "Physalia physalis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "jellyfish",
+     "taxon": "Scyphozoa",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 74,
+   "name": "geodude",
+   "origins": [],
+   "archetype": "golem / living rock"
+  },
+  {
+   "dex": 75,
+   "name": "graveler",
+   "origins": [],
+   "archetype": "living boulder; tsuchikorobi"
+  },
+  {
+   "dex": 76,
+   "name": "golem",
+   "origins": [
+    {
+     "common": "tortoise",
+     "taxon": "Testudinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "golem; tsuchikorobi"
+  },
+  {
+   "dex": 77,
+   "name": "ponyta",
+   "origins": [
+    {
+     "common": "horse",
+     "taxon": "Equus caballus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "mythic fire steed; qilin"
+  },
+  {
+   "dex": 78,
+   "name": "rapidash",
+   "origins": [
+    {
+     "common": "horse",
+     "taxon": "Equus caballus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "unicorn; fire steed"
+  },
+  {
+   "dex": 79,
+   "name": "slowpoke",
+   "origins": [
+    {
+     "common": "hippopotamus",
+     "taxon": "Hippopotamus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "giant salamander",
+     "taxon": "Cryptobranchidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "sea otter",
+     "taxon": "Enhydra lutris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 80,
+   "name": "slowbro",
+   "origins": [
+    {
+     "common": "hermit crab",
+     "taxon": "Paguroidea",
+     "rank": "superfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "hippopotamus",
+     "taxon": "Hippopotamus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "giant otter",
+     "taxon": "Pteronura brasiliensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "sazae-oni"
+  },
+  {
+   "dex": 81,
+   "name": "magnemite",
+   "origins": [],
+   "archetype": "magnet; screw"
+  },
+  {
+   "dex": 82,
+   "name": "magneton",
+   "origins": [],
+   "archetype": "magnet cluster"
+  },
+  {
+   "dex": 83,
+   "name": "farfetchd",
+   "origins": [
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "kamo-negi saying"
+  },
+  {
+   "dex": 84,
+   "name": "doduo",
+   "origins": [
+    {
+     "common": "ostrich",
+     "taxon": "Struthio camelus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "emu",
+     "taxon": "Dromaius novaehollandiae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "kiwi",
+     "taxon": "Apteryx",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 85,
+   "name": "dodrio",
+   "origins": [
+    {
+     "common": "ostrich",
+     "taxon": "Struthio camelus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "cassowary",
+     "taxon": "Casuarius",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "emu",
+     "taxon": "Dromaius novaehollandiae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "asura"
+  },
+  {
+   "dex": 86,
+   "name": "seel",
+   "origins": [
+    {
+     "common": "harp seal",
+     "taxon": "Pagophilus groenlandicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "beluga",
+     "taxon": "Delphinapterus leucas",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "narwhal",
+     "taxon": "Monodon monoceros",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "walrus",
+     "taxon": "Odobenus rosmarus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 87,
+   "name": "dewgong",
+   "origins": [
+    {
+     "common": "harp seal",
+     "taxon": "Pagophilus groenlandicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "beluga",
+     "taxon": "Delphinapterus leucas",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "mermaid"
+  },
+  {
+   "dex": 88,
+   "name": "grimer",
+   "origins": [],
+   "archetype": "living sludge; pollution; Dorotabo"
+  },
+  {
+   "dex": 89,
+   "name": "muk",
+   "origins": [],
+   "archetype": "living sludge; pollution"
+  },
+  {
+   "dex": 90,
+   "name": "shellder",
+   "origins": [
+    {
+     "common": "clam",
+     "taxon": "Bivalvia",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "scallop",
+     "taxon": "Pectinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 91,
+   "name": "cloyster",
+   "origins": [
+    {
+     "common": "thorny oyster",
+     "taxon": "Spondylus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 92,
+   "name": "gastly",
+   "origins": [],
+   "archetype": "poison gas; hitodama/onibi"
+  },
+  {
+   "dex": 93,
+   "name": "haunter",
+   "origins": [],
+   "archetype": "ghost; akaguchi"
+  },
+  {
+   "dex": 94,
+   "name": "gengar",
+   "origins": [],
+   "archetype": "ghost; shadow person"
+  },
+  {
+   "dex": 95,
+   "name": "onix",
+   "origins": [
+    {
+     "common": "rock python",
+     "taxon": "Python sebae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "earthworm",
+     "taxon": "Lumbricidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Mongolian death worm; lindworm"
+  },
+  {
+   "dex": 96,
+   "name": "drowzee",
+   "origins": [
+    {
+     "common": "Malayan tapir",
+     "taxon": "Tapirus indicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "baku"
+  },
+  {
+   "dex": 97,
+   "name": "hypno",
+   "origins": [
+    {
+     "common": "tapir",
+     "taxon": "Tapirus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "proboscis monkey",
+     "taxon": "Nasalis larvatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "baku; hypnotist"
+  },
+  {
+   "dex": 98,
+   "name": "krabby",
+   "origins": [
+    {
+     "common": "samurai crab",
+     "taxon": "Heikeopsis japonica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "sand bubbler crab",
+     "taxon": "Scopimera",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 99,
+   "name": "kingler",
+   "origins": [
+    {
+     "common": "fiddler crab",
+     "taxon": "Ocypodidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "land crab",
+     "taxon": "Cardisoma",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "king crab",
+     "taxon": "Lithodidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 100,
+   "name": "voltorb",
+   "origins": [],
+   "archetype": "living Poké Ball; mimic"
+  },
+  {
+   "dex": 101,
+   "name": "electrode",
+   "origins": [],
+   "archetype": "living Poké Ball; mimic"
+  },
+  {
+   "dex": 102,
+   "name": "exeggcute",
+   "origins": [
+    {
+     "common": "coconut palm",
+     "taxon": "Cocos nucifera",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "seeds; egg clutch"
+  },
+  {
+   "dex": 103,
+   "name": "exeggutor",
+   "origins": [
+    {
+     "common": "coconut palm",
+     "taxon": "Cocos nucifera",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    },
+    {
+     "common": "yucca",
+     "taxon": "Yucca",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "jinmenju; asura"
+  },
+  {
+   "dex": 104,
+   "name": "cubone",
+   "origins": [],
+   "archetype": "bipedal dinosaur (extinct); bone-wearing culture"
+  },
+  {
+   "dex": 105,
+   "name": "marowak",
+   "origins": [],
+   "archetype": "bipedal dinosaur (extinct); bone-wearing culture"
+  },
+  {
+   "dex": 106,
+   "name": "hitmonlee",
+   "origins": [],
+   "archetype": "kickboxer"
+  },
+  {
+   "dex": 107,
+   "name": "hitmonchan",
+   "origins": [],
+   "archetype": "boxer"
+  },
+  {
+   "dex": 108,
+   "name": "lickitung",
+   "origins": [
+    {
+     "common": "lungless salamander",
+     "taxon": "Plethodontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "chameleon",
+     "taxon": "Chamaeleonidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "akaname"
+  },
+  {
+   "dex": 109,
+   "name": "koffing",
+   "origins": [],
+   "archetype": "naval mine; smog/pollution"
+  },
+  {
+   "dex": 110,
+   "name": "weezing",
+   "origins": [],
+   "archetype": "naval mine; smog/pollution"
+  },
+  {
+   "dex": 111,
+   "name": "rhyhorn",
+   "origins": [
+    {
+     "common": "Indian rhinoceros",
+     "taxon": "Rhinoceros unicornis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "Uintatherium/ceratopsid (extinct)"
+  },
+  {
+   "dex": 112,
+   "name": "rhydon",
+   "origins": [
+    {
+     "common": "rhinoceros",
+     "taxon": "Rhinocerotidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "kaiju; ceratopsid (extinct)"
+  },
+  {
+   "dex": 113,
+   "name": "chansey",
+   "origins": [],
+   "archetype": "luck; RPG medic"
+  },
+  {
+   "dex": 114,
+   "name": "tangela",
+   "origins": [
+    {
+     "common": "resurrection plant",
+     "taxon": "Selaginella lepidophylla",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "swamp monster; Medusa"
+  },
+  {
+   "dex": 115,
+   "name": "kangaskhan",
+   "origins": [
+    {
+     "common": "kangaroo",
+     "taxon": "Macropus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "tree-kangaroo",
+     "taxon": "Dendrolagus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kaiju; Mongolian armor"
+  },
+  {
+   "dex": 116,
+   "name": "horsea",
+   "origins": [
+    {
+     "common": "seahorse",
+     "taxon": "Hippocampus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 117,
+   "name": "seadra",
+   "origins": [
+    {
+     "common": "seahorse",
+     "taxon": "Hippocampus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "spiny seahorse",
+     "taxon": "Hippocampus histrix",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "lionfish",
+     "taxon": "Pterois",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 118,
+   "name": "goldeen",
+   "origins": [
+    {
+     "common": "goldfish",
+     "taxon": "Carassius auratus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "koi",
+     "taxon": "Cyprinus rubrofuscus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 119,
+   "name": "seaking",
+   "origins": [
+    {
+     "common": "goldfish",
+     "taxon": "Carassius auratus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "sockeye salmon",
+     "taxon": "Oncorhynchus nerka",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "koi",
+     "taxon": "Cyprinus rubrofuscus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 120,
+   "name": "staryu",
+   "origins": [
+    {
+     "common": "common starfish",
+     "taxon": "Asterias rubens",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "necklace starfish",
+     "taxon": "Fromia monilis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 121,
+   "name": "starmie",
+   "origins": [
+    {
+     "common": "purple sea star",
+     "taxon": "Pisaster ochraceus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "sunflower sea star",
+     "taxon": "Pycnopodia helianthoides",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 122,
+   "name": "mr-mime",
+   "origins": [],
+   "archetype": "mime; clown/jester"
+  },
+  {
+   "dex": 123,
+   "name": "scyther",
+   "origins": [
+    {
+     "common": "European mantis",
+     "taxon": "Mantis religiosa",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "Chinese mantis",
+     "taxon": "Tenodera sinensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "ninja; dromaeosaur (extinct)"
+  },
+  {
+   "dex": 124,
+   "name": "jynx",
+   "origins": [],
+   "archetype": "gyaru fashion"
+  },
+  {
+   "dex": 125,
+   "name": "electabuzz",
+   "origins": [
+    {
+     "common": "tiger",
+     "taxon": "Panthera tigris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "oni; Raijin"
+  },
+  {
+   "dex": 126,
+   "name": "magmar",
+   "origins": [
+    {
+     "common": "iguana",
+     "taxon": "Iguanidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "booby",
+     "taxon": "Sulidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "fire salamander myth; karura"
+  },
+  {
+   "dex": 127,
+   "name": "pinsir",
+   "origins": [
+    {
+     "common": "stag beetle",
+     "taxon": "Prosopocoilus inclinatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "stag beetle",
+     "taxon": "Lucanus maculifemoratus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 128,
+   "name": "tauros",
+   "origins": [
+    {
+     "common": "bull",
+     "taxon": "Bos taurus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "bison",
+     "taxon": "Bison",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "Taurus"
+  },
+  {
+   "dex": 129,
+   "name": "magikarp",
+   "origins": [
+    {
+     "common": "Asian carp",
+     "taxon": "Cyprinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "koinobori"
+  },
+  {
+   "dex": 130,
+   "name": "gyarados",
+   "origins": [
+    {
+     "common": "carp",
+     "taxon": "Cyprinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Chinese dragon; carp-to-dragon legend"
+  },
+  {
+   "dex": 131,
+   "name": "lapras",
+   "origins": [
+    {
+     "common": "humpback whale",
+     "taxon": "Megaptera novaeangliae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "blue whale",
+     "taxon": "Balaenoptera musculus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "plesiosaur (extinct); Loch Ness"
+  },
+  {
+   "dex": 132,
+   "name": "ditto",
+   "origins": [
+    {
+     "common": "amoeba",
+     "taxon": "Amoebozoa",
+     "rank": "phylum",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "smiley face"
+  },
+  {
+   "dex": 133,
+   "name": "eevee",
+   "origins": [
+    {
+     "common": "fox",
+     "taxon": "Vulpes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "dog",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "blank slate (designer: no specific animal)"
+  },
+  {
+   "dex": 134,
+   "name": "vaporeon",
+   "origins": [
+    {
+     "common": "cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "catfish",
+     "taxon": "Siluriformes",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "mermaid"
+  },
+  {
+   "dex": 135,
+   "name": "jolteon",
+   "origins": [
+    {
+     "common": "cheetah",
+     "taxon": "Acinonyx jubatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "dog/cat/fox",
+     "taxon": "Mammalia",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "raiju"
+  },
+  {
+   "dex": 136,
+   "name": "flareon",
+   "origins": [
+    {
+     "common": "red fox",
+     "taxon": "Vulpes vulpes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "lion",
+     "taxon": "Panthera leo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 137,
+   "name": "porygon",
+   "origins": [],
+   "archetype": "digital bird/paper crane"
+  },
+  {
+   "dex": 138,
+   "name": "omanyte",
+   "origins": [
+    {
+     "common": "nautilus",
+     "taxon": "Nautilus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "ammonite (extinct)"
+  },
+  {
+   "dex": 139,
+   "name": "omastar",
+   "origins": [
+    {
+     "common": "nautilus",
+     "taxon": "Nautilus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "ammonite; Anomalocaris (extinct)"
+  },
+  {
+   "dex": 140,
+   "name": "kabuto",
+   "origins": [
+    {
+     "common": "horseshoe crab",
+     "taxon": "Limulidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "trilobite (extinct)"
+  },
+  {
+   "dex": 141,
+   "name": "kabutops",
+   "origins": [
+    {
+     "common": "horseshoe crab",
+     "taxon": "Limulidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "eurypterid; trilobite (extinct)"
+  },
+  {
+   "dex": 142,
+   "name": "aerodactyl",
+   "origins": [],
+   "archetype": "pterosaur (extinct); wyvern"
+  },
+  {
+   "dex": 143,
+   "name": "snorlax",
+   "origins": [
+    {
+     "common": "bear",
+     "taxon": "Ursidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "food coma; teddy bear"
+  },
+  {
+   "dex": 147,
+   "name": "dratini",
+   "origins": [
+    {
+     "common": "snake",
+     "taxon": "Serpentes",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "sea serpent; ryu; imoogi"
+  },
+  {
+   "dex": 148,
+   "name": "dragonair",
+   "origins": [
+    {
+     "common": "snake",
+     "taxon": "Serpentes",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "sea serpent; ryu; imugi"
+  },
+  {
+   "dex": 149,
+   "name": "dragonite",
+   "origins": [],
+   "archetype": "Chinese/Japanese dragon"
+  },
+  {
+   "dex": 152,
+   "name": "chikorita",
+   "origins": [],
+   "archetype": "sauropod (extinct); chicory/endive"
+  },
+  {
+   "dex": 153,
+   "name": "bayleef",
+   "origins": [
+    {
+     "common": "bay laurel",
+     "taxon": "Laurus nobilis",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Apatosaurus (extinct)"
+  },
+  {
+   "dex": 154,
+   "name": "meganium",
+   "origins": [
+    {
+     "common": "daylily",
+     "taxon": "Hemerocallis",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "Apatosaurus (extinct)"
+  },
+  {
+   "dex": 155,
+   "name": "cyndaquil",
+   "origins": [
+    {
+     "common": "echidna",
+     "taxon": "Tachyglossidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "tenrec",
+     "taxon": "Tenrecidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "porcupine",
+     "taxon": "Hystricomorpha",
+     "rank": "infraorder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "fire mouse myth"
+  },
+  {
+   "dex": 156,
+   "name": "quilava",
+   "origins": [
+    {
+     "common": "stoat",
+     "taxon": "Mustela erminea",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "crested porcupine",
+     "taxon": "Hystrix cristata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "lowland streaked tenrec",
+     "taxon": "Hemicentetes semispinosus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "volcano"
+  },
+  {
+   "dex": 157,
+   "name": "typhlosion",
+   "origins": [
+    {
+     "common": "badger",
+     "taxon": "Melinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "wolverine",
+     "taxon": "Gulo gulo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "porcupine",
+     "taxon": "Hystricomorpha",
+     "rank": "infraorder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "volcano; mujina"
+  },
+  {
+   "dex": 158,
+   "name": "totodile",
+   "origins": [
+    {
+     "common": "crocodilian",
+     "taxon": "Crocodylia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "American alligator",
+     "taxon": "Alligator mississippiensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 159,
+   "name": "croconaw",
+   "origins": [
+    {
+     "common": "crocodilian",
+     "taxon": "Crocodylia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "caveman; theropod (extinct)"
+  },
+  {
+   "dex": 160,
+   "name": "feraligatr",
+   "origins": [
+    {
+     "common": "American alligator",
+     "taxon": "Alligator mississippiensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "crocodilian",
+     "taxon": "Crocodylia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 161,
+   "name": "sentret",
+   "origins": [
+    {
+     "common": "meerkat",
+     "taxon": "Suricata suricatta",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "raccoon dog",
+     "taxon": "Nyctereutes procyonoides",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "Japanese giant flying squirrel",
+     "taxon": "Petaurista leucogenys",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "bake-danuki"
+  },
+  {
+   "dex": 162,
+   "name": "furret",
+   "origins": [
+    {
+     "common": "ferret",
+     "taxon": "Mustela furo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "polecat",
+     "taxon": "Mustela putorius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "ringtail",
+     "taxon": "Bassariscus astutus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 163,
+   "name": "hoothoot",
+   "origins": [
+    {
+     "common": "Eurasian eagle-owl",
+     "taxon": "Bubo bubo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "horned owl",
+     "taxon": "Bubo",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "clock"
+  },
+  {
+   "dex": 164,
+   "name": "noctowl",
+   "origins": [
+    {
+     "common": "Eurasian eagle-owl",
+     "taxon": "Bubo bubo",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 165,
+   "name": "ledyba",
+   "origins": [
+    {
+     "common": "Asian lady beetle",
+     "taxon": "Harmonia axyridis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "seven-spot ladybird",
+     "taxon": "Coccinella septempunctata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 166,
+   "name": "ledian",
+   "origins": [
+    {
+     "common": "Asian lady beetle",
+     "taxon": "Harmonia axyridis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "seven-spot ladybird",
+     "taxon": "Coccinella septempunctata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "firefly",
+     "taxon": "Lampyridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "alien; Pulseman"
+  },
+  {
+   "dex": 167,
+   "name": "spinarak",
+   "origins": [
+    {
+     "common": "Joro spider",
+     "taxon": "Trichonephila clavata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "happy face spider",
+     "taxon": "Theridion grallator",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "Asian kidney garden spider",
+     "taxon": "Araneus mitificus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 168,
+   "name": "ariados",
+   "origins": [
+    {
+     "common": "ant-mimic spider",
+     "taxon": "Myrmarachne formicaria",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "spitting spider",
+     "taxon": "Scytodidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "orb-weaver",
+     "taxon": "Araneidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 169,
+   "name": "crobat",
+   "origins": [
+    {
+     "common": "vampire bat",
+     "taxon": "Desmodontinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "Mexican free-tailed bat",
+     "taxon": "Tadarida brasiliensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "vampire"
+  },
+  {
+   "dex": 170,
+   "name": "chinchou",
+   "origins": [
+    {
+     "common": "footballfish",
+     "taxon": "Himantolophidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 171,
+   "name": "lanturn",
+   "origins": [
+    {
+     "common": "footballfish",
+     "taxon": "Himantolophidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "dolphin",
+     "taxon": "Delphinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 172,
+   "name": "pichu",
+   "origins": [
+    {
+     "common": "squirrel",
+     "taxon": "Sciuridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "rodent",
+     "taxon": "Rodentia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 173,
+   "name": "cleffa",
+   "origins": [],
+   "archetype": "fairy/pixie; moon rabbit; alien"
+  },
+  {
+   "dex": 174,
+   "name": "igglybuff",
+   "origins": [],
+   "archetype": "balloon; plush toy"
+  },
+  {
+   "dex": 175,
+   "name": "togepi",
+   "origins": [],
+   "archetype": "egg/hatchling; dokkaebi"
+  },
+  {
+   "dex": 176,
+   "name": "togetic",
+   "origins": [
+    {
+     "common": "bird",
+     "taxon": "Aves",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "fairy; angel; egg"
+  },
+  {
+   "dex": 177,
+   "name": "natu",
+   "origins": [
+    {
+     "common": "quetzal",
+     "taxon": "Trogonidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "kakapo",
+     "taxon": "Strigops habroptila",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "quail",
+     "taxon": "Phasianidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 178,
+   "name": "xatu",
+   "origins": [
+    {
+     "common": "resplendent quetzal",
+     "taxon": "Pharomachrus mocinno",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "totem; sun gazing"
+  },
+  {
+   "dex": 179,
+   "name": "mareep",
+   "origins": [
+    {
+     "common": "sheep",
+     "taxon": "Ovis aries",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "Golden Fleece; electric sheep"
+  },
+  {
+   "dex": 180,
+   "name": "flaaffy",
+   "origins": [
+    {
+     "common": "sheep",
+     "taxon": "Ovis aries",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "kangaroo",
+     "taxon": "Macropus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "electric sheep"
+  },
+  {
+   "dex": 181,
+   "name": "ampharos",
+   "origins": [
+    {
+     "common": "sheep",
+     "taxon": "Ovis aries",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "kangaroo",
+     "taxon": "Macropus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "lighthouse"
+  },
+  {
+   "dex": 182,
+   "name": "bellossom",
+   "origins": [
+    {
+     "common": "plumeria",
+     "taxon": "Plumeria",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.2
+    },
+    {
+     "common": "Rafflesia",
+     "taxon": "Rafflesia keithii",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "hula dancer; bell"
+  },
+  {
+   "dex": 183,
+   "name": "marill",
+   "origins": [
+    {
+     "common": "mouse",
+     "taxon": "Muridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "water vole",
+     "taxon": "Arvicola amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "water rat",
+     "taxon": "Hydromys chrysogaster",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "beach ball; lifebuoy"
+  },
+  {
+   "dex": 184,
+   "name": "azumarill",
+   "origins": [
+    {
+     "common": "swamp rabbit",
+     "taxon": "Sylvilagus aquaticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "beach ball; lifebuoy"
+  },
+  {
+   "dex": 185,
+   "name": "sudowoodo",
+   "origins": [
+    {
+     "common": "stick insect",
+     "taxon": "Phasmatodea",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "small tree; petrified wood; mimicry"
+  },
+  {
+   "dex": 186,
+   "name": "politoed",
+   "origins": [
+    {
+     "common": "frog",
+     "taxon": "Anura",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "glass frog",
+     "taxon": "Centrolenidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "Frog Prince"
+  },
+  {
+   "dex": 187,
+   "name": "hoppip",
+   "origins": [
+    {
+     "common": "dandelion",
+     "taxon": "Taraxacum",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.4
+    },
+    {
+     "common": "cat's ear",
+     "taxon": "Hypochaeris radicata",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "bulb/root"
+  },
+  {
+   "dex": 188,
+   "name": "skiploom",
+   "origins": [
+    {
+     "common": "dandelion",
+     "taxon": "Taraxacum",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 189,
+   "name": "jumpluff",
+   "origins": [
+    {
+     "common": "dandelion",
+     "taxon": "Taraxacum",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "cheerleader"
+  },
+  {
+   "dex": 190,
+   "name": "aipom",
+   "origins": [
+    {
+     "common": "capuchin monkey",
+     "taxon": "Cebinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "New World monkey",
+     "taxon": "Platyrrhini",
+     "rank": "parvorder",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "monkey toy; ahuizotl"
+  },
+  {
+   "dex": 191,
+   "name": "sunkern",
+   "origins": [
+    {
+     "common": "sunflower",
+     "taxon": "Helianthus annuus",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 192,
+   "name": "sunflora",
+   "origins": [
+    {
+     "common": "sunflower",
+     "taxon": "Helianthus annuus",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 193,
+   "name": "yanma",
+   "origins": [
+    {
+     "common": "dragonfly",
+     "taxon": "Anisoptera",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "banded darter",
+     "taxon": "Sympetrum pedemontanum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "griffinfly (extinct)"
+  },
+  {
+   "dex": 194,
+   "name": "wooper",
+   "origins": [
+    {
+     "common": "axolotl",
+     "taxon": "Ambystoma mexicanum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "larval salamander",
+     "taxon": "Caudata",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 195,
+   "name": "quagsire",
+   "origins": [
+    {
+     "common": "giant salamander",
+     "taxon": "Cryptobranchidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 196,
+   "name": "espeon",
+   "origins": [
+    {
+     "common": "cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "lynx",
+     "taxon": "Lynx",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "bakeneko/nekomata; carbuncle"
+  },
+  {
+   "dex": 197,
+   "name": "umbreon",
+   "origins": [
+    {
+     "common": "dog/cat/fox",
+     "taxon": "Mammalia",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.1
+    }
+   ],
+   "archetype": "night personified (designer: no motif)"
+  },
+  {
+   "dex": 198,
+   "name": "murkrow",
+   "origins": [
+    {
+     "common": "carrion crow",
+     "taxon": "Corvus corone",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "raven",
+     "taxon": "Corvus corax",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "witch; familiar"
+  },
+  {
+   "dex": 199,
+   "name": "slowking",
+   "origins": [
+    {
+     "common": "hippopotamus",
+     "taxon": "Hippopotamus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "giant otter",
+     "taxon": "Pteronura brasiliensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "giant salamander",
+     "taxon": "Cryptobranchidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "king; sazae-oni"
+  },
+  {
+   "dex": 200,
+   "name": "misdreavus",
+   "origins": [],
+   "archetype": "nukekubi; banshee; teru teru bozu"
+  },
+  {
+   "dex": 201,
+   "name": "unown",
+   "origins": [],
+   "archetype": "letters/glyphs"
+  },
+  {
+   "dex": 202,
+   "name": "wobbuffet",
+   "origins": [],
+   "archetype": "punching bag; roly-poly doll"
+  },
+  {
+   "dex": 203,
+   "name": "girafarig",
+   "origins": [
+    {
+     "common": "giraffe",
+     "taxon": "Giraffa camelopardalis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "okapi",
+     "taxon": "Okapia johnstoni",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "qilin/kirin; chimera"
+  },
+  {
+   "dex": 204,
+   "name": "pineco",
+   "origins": [
+    {
+     "common": "bagworm",
+     "taxon": "Psychidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "pine cone; grenade"
+  },
+  {
+   "dex": 205,
+   "name": "forretress",
+   "origins": [
+    {
+     "common": "bagworm",
+     "taxon": "Psychidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "giant clam",
+     "taxon": "Tridacna",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "gun turret"
+  },
+  {
+   "dex": 206,
+   "name": "dunsparce",
+   "origins": [
+    {
+     "common": "digger bee",
+     "taxon": "Anthophora",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "blind snake",
+     "taxon": "Scolecophidia",
+     "rank": "infraorder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "tsuchinoko"
+  },
+  {
+   "dex": 207,
+   "name": "gligar",
+   "origins": [
+    {
+     "common": "scorpion",
+     "taxon": "Scorpiones",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "bat",
+     "taxon": "Chiroptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "Japanese flying squirrel",
+     "taxon": "Pteromys momonga",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "gargoyle; nobusuma"
+  },
+  {
+   "dex": 208,
+   "name": "steelix",
+   "origins": [
+    {
+     "common": "snake",
+     "taxon": "Serpentes",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "earthworm",
+     "taxon": "Lumbricidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "stollwurm"
+  },
+  {
+   "dex": 209,
+   "name": "snubbull",
+   "origins": [
+    {
+     "common": "bulldog",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "cu-sith"
+  },
+  {
+   "dex": 210,
+   "name": "granbull",
+   "origins": [
+    {
+     "common": "bulldog",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "cu-sith"
+  },
+  {
+   "dex": 211,
+   "name": "qwilfish",
+   "origins": [
+    {
+     "common": "pufferfish",
+     "taxon": "Tetraodontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "porcupinefish",
+     "taxon": "Diodontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "lionfish",
+     "taxon": "Pterois",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "naval mine"
+  },
+  {
+   "dex": 212,
+   "name": "scizor",
+   "origins": [
+    {
+     "common": "mantis",
+     "taxon": "Mantodea",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "wasp mantidfly",
+     "taxon": "Climaciella brunnea",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "crab",
+     "taxon": "Brachyura",
+     "rank": "infraorder",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 213,
+   "name": "shuckle",
+   "origins": [
+    {
+     "common": "scale insect",
+     "taxon": "Coccoidea",
+     "rank": "superfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "cedar-apple rust",
+     "taxon": "Gymnosporangium juniperi-virginianae",
+     "rank": "species",
+     "kingdom": "Fungi",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "endolith; mold"
+  },
+  {
+   "dex": 214,
+   "name": "heracross",
+   "origins": [
+    {
+     "common": "Japanese rhinoceros beetle",
+     "taxon": "Trypoxylus dichotomus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 215,
+   "name": "sneasel",
+   "origins": [
+    {
+     "common": "weasel",
+     "taxon": "Mustelidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kamaitachi; cat-sith"
+  },
+  {
+   "dex": 216,
+   "name": "teddiursa",
+   "origins": [
+    {
+     "common": "Asian black bear",
+     "taxon": "Ursus thibetanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "sun bear",
+     "taxon": "Helarctos malayanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "sloth bear",
+     "taxon": "Melursus ursinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "teddy bear"
+  },
+  {
+   "dex": 217,
+   "name": "ursaring",
+   "origins": [
+    {
+     "common": "brown bear",
+     "taxon": "Ursus arctos",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "Asian black bear",
+     "taxon": "Ursus thibetanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "Ursa Major"
+  },
+  {
+   "dex": 218,
+   "name": "slugma",
+   "origins": [
+    {
+     "common": "slug",
+     "taxon": "Gastropoda",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "lava; cherufe"
+  },
+  {
+   "dex": 219,
+   "name": "magcargo",
+   "origins": [
+    {
+     "common": "snail",
+     "taxon": "Victaphanta atramentaria",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "snail",
+     "taxon": "Platymma tweediei",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "lava; cherufe"
+  },
+  {
+   "dex": 220,
+   "name": "swinub",
+   "origins": [
+    {
+     "common": "wild boar",
+     "taxon": "Sus scrofa",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "guinea pig",
+     "taxon": "Cavia porcellus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "groundhog",
+     "taxon": "Marmota monax",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "marsupial mole",
+     "taxon": "Notoryctes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 221,
+   "name": "piloswine",
+   "origins": [
+    {
+     "common": "wild boar",
+     "taxon": "Sus scrofa",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "muskox",
+     "taxon": "Ovibos moschatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "yak",
+     "taxon": "Bos grunniens",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "woolly mammoth (extinct)"
+  },
+  {
+   "dex": 222,
+   "name": "corsola",
+   "origins": [
+    {
+     "common": "stony coral",
+     "taxon": "Scleractinia",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "precious coral",
+     "taxon": "Corallium",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 223,
+   "name": "remoraid",
+   "origins": [
+    {
+     "common": "remora",
+     "taxon": "Echeneidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "archerfish",
+     "taxon": "Toxotes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "revolver"
+  },
+  {
+   "dex": 224,
+   "name": "octillery",
+   "origins": [
+    {
+     "common": "octopus",
+     "taxon": "Octopoda",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "tank/cannon"
+  },
+  {
+   "dex": 225,
+   "name": "delibird",
+   "origins": [
+    {
+     "common": "rockhopper penguin",
+     "taxon": "Eudyptes chrysocome",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "white stork",
+     "taxon": "Ciconia ciconia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "Santa Claus"
+  },
+  {
+   "dex": 226,
+   "name": "mantine",
+   "origins": [
+    {
+     "common": "manta ray",
+     "taxon": "Mobula",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "kite; fighter plane"
+  },
+  {
+   "dex": 227,
+   "name": "skarmory",
+   "origins": [
+    {
+     "common": "Andean condor",
+     "taxon": "Vultur gryphus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "crane",
+     "taxon": "Gruidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "Stymphalian bird; wyvern"
+  },
+  {
+   "dex": 228,
+   "name": "houndour",
+   "origins": [
+    {
+     "common": "Dobermann",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "hellhound; black dog"
+  },
+  {
+   "dex": 229,
+   "name": "houndoom",
+   "origins": [
+    {
+     "common": "Dobermann",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "hellhound; devil"
+  },
+  {
+   "dex": 230,
+   "name": "kingdra",
+   "origins": [
+    {
+     "common": "crowned seahorse",
+     "taxon": "Hippocampus coronatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "seadragon",
+     "taxon": "Phyllopteryx",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 231,
+   "name": "phanpy",
+   "origins": [
+    {
+     "common": "elephant",
+     "taxon": "Elephantidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 232,
+   "name": "donphan",
+   "origins": [
+    {
+     "common": "Bornean elephant",
+     "taxon": "Elephas maximus borneensis",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "war elephant; tire"
+  },
+  {
+   "dex": 233,
+   "name": "porygon2",
+   "origins": [],
+   "archetype": "digital bird"
+  },
+  {
+   "dex": 234,
+   "name": "stantler",
+   "origins": [
+    {
+     "common": "sika deer",
+     "taxon": "Cervus nippon",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "reindeer",
+     "taxon": "Rangifer tarandus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "shishi-odoshi"
+  },
+  {
+   "dex": 235,
+   "name": "smeargle",
+   "origins": [
+    {
+     "common": "beagle",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "painter"
+  },
+  {
+   "dex": 236,
+   "name": "tyrogue",
+   "origins": [],
+   "archetype": "wrestler"
+  },
+  {
+   "dex": 237,
+   "name": "hitmontop",
+   "origins": [],
+   "archetype": "spinning top; capoeirista"
+  },
+  {
+   "dex": 238,
+   "name": "smoochum",
+   "origins": [],
+   "archetype": "gyaru child"
+  },
+  {
+   "dex": 239,
+   "name": "elekid",
+   "origins": [],
+   "archetype": "oni; power plug"
+  },
+  {
+   "dex": 240,
+   "name": "magby",
+   "origins": [
+    {
+     "common": "iguana",
+     "taxon": "Iguanidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "booby",
+     "taxon": "Sulidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "fire salamander; karura"
+  },
+  {
+   "dex": 241,
+   "name": "miltank",
+   "origins": [
+    {
+     "common": "dairy cattle",
+     "taxon": "Bos taurus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 242,
+   "name": "blissey",
+   "origins": [],
+   "archetype": "nurse; happiness"
+  },
+  {
+   "dex": 246,
+   "name": "larvitar",
+   "origins": [],
+   "archetype": "dinosaur (extinct); kaiju; tarasque"
+  },
+  {
+   "dex": 247,
+   "name": "pupitar",
+   "origins": [],
+   "archetype": "pupa"
+  },
+  {
+   "dex": 248,
+   "name": "tyranitar",
+   "origins": [
+    {
+     "common": "armadillo girdled lizard",
+     "taxon": "Ouroborus cataphractus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kaiju; theropod (extinct)"
+  },
+  {
+   "dex": 252,
+   "name": "treecko",
+   "origins": [
+    {
+     "common": "leaf-tailed gecko",
+     "taxon": "Uroplatus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "green anole",
+     "taxon": "Anolis carolinensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 253,
+   "name": "grovyle",
+   "origins": [
+    {
+     "common": "leaf-tailed gecko",
+     "taxon": "Uroplatus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "Dromaeosaurus (extinct)"
+  },
+  {
+   "dex": 254,
+   "name": "sceptile",
+   "origins": [
+    {
+     "common": "leaf-tailed gecko",
+     "taxon": "Uroplatus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "Dilophosaurus (extinct)"
+  },
+  {
+   "dex": 255,
+   "name": "torchic",
+   "origins": [
+    {
+     "common": "chicken",
+     "taxon": "Gallus gallus domesticus",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "painted chick; basan"
+  },
+  {
+   "dex": 256,
+   "name": "combusken",
+   "origins": [
+    {
+     "common": "chicken",
+     "taxon": "Gallus gallus domesticus",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "gamecock; basan"
+  },
+  {
+   "dex": 257,
+   "name": "blaziken",
+   "origins": [
+    {
+     "common": "chicken",
+     "taxon": "Gallus gallus domesticus",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "Horus/Ra; basan; phoenix"
+  },
+  {
+   "dex": 258,
+   "name": "mudkip",
+   "origins": [
+    {
+     "common": "mudpuppy",
+     "taxon": "Necturus maculosus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "mudskipper",
+     "taxon": "Oxudercinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "axolotl",
+     "taxon": "Ambystoma mexicanum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "East African lungfish",
+     "taxon": "Protopterus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 259,
+   "name": "marshtomp",
+   "origins": [
+    {
+     "common": "mudpuppy",
+     "taxon": "Necturus maculosus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "mudskipper",
+     "taxon": "Oxudercinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "axolotl",
+     "taxon": "Ambystoma mexicanum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "murmillo helmet"
+  },
+  {
+   "dex": 260,
+   "name": "swampert",
+   "origins": [
+    {
+     "common": "mudpuppy",
+     "taxon": "Necturus maculosus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "mudskipper",
+     "taxon": "Oxudercinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "axolotl",
+     "taxon": "Ambystoma mexicanum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "swamp monster; sumo"
+  },
+  {
+   "dex": 261,
+   "name": "poochyena",
+   "origins": [
+    {
+     "common": "hyena",
+     "taxon": "Hyaenidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "wolf",
+     "taxon": "Canis lupus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "Tasmanian devil",
+     "taxon": "Sarcophilus harrisii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 262,
+   "name": "mightyena",
+   "origins": [
+    {
+     "common": "brown hyena",
+     "taxon": "Parahyaena brunnea",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "striped hyena",
+     "taxon": "Hyaena hyaena",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "German Shepherd",
+     "taxon": "Canis familiaris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 263,
+   "name": "zigzagoon",
+   "origins": [
+    {
+     "common": "raccoon",
+     "taxon": "Procyon lotor",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "Japanese badger",
+     "taxon": "Meles anakuma",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "raccoon dog",
+     "taxon": "Nyctereutes procyonoides",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "tanuki"
+  },
+  {
+   "dex": 264,
+   "name": "linoone",
+   "origins": [
+    {
+     "common": "badger",
+     "taxon": "Meles",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "ferret-badger",
+     "taxon": "Melogale",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "striped polecat",
+     "taxon": "Ictonyx striatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "tanuki"
+  },
+  {
+   "dex": 265,
+   "name": "wurmple",
+   "origins": [
+    {
+     "common": "puss moth caterpillar",
+     "taxon": "Cerura vinula",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "pipevine swallowtail caterpillar",
+     "taxon": "Battus philenor",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 266,
+   "name": "silcoon",
+   "origins": [
+    {
+     "common": "silkworm cocoon",
+     "taxon": "Bombyx mori",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 267,
+   "name": "beautifly",
+   "origins": [
+    {
+     "common": "common yellow swallowtail",
+     "taxon": "Papilio machaon",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "monarch",
+     "taxon": "Danaus plexippus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "vampire moth",
+     "taxon": "Calyptra",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 268,
+   "name": "cascoon",
+   "origins": [
+    {
+     "common": "moth cocoon",
+     "taxon": "Lepidoptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 269,
+   "name": "dustox",
+   "origins": [
+    {
+     "common": "Japanese luna moth",
+     "taxon": "Actias aliena",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "Japanese silk moth",
+     "taxon": "Antheraea yamamai",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 270,
+   "name": "lotad",
+   "origins": [
+    {
+     "common": "lily pad",
+     "taxon": "Nymphaeaceae",
+     "rank": "family",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "kappa"
+  },
+  {
+   "dex": 271,
+   "name": "lombre",
+   "origins": [
+    {
+     "common": "lily pad",
+     "taxon": "Nymphaeaceae",
+     "rank": "family",
+     "kingdom": "Plantae",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "kappa; shibaten; mariachi"
+  },
+  {
+   "dex": 272,
+   "name": "ludicolo",
+   "origins": [
+    {
+     "common": "lily pad",
+     "taxon": "Nymphaeaceae",
+     "rank": "family",
+     "kingdom": "Plantae",
+     "confidence": 0.3
+    },
+    {
+     "common": "duck",
+     "taxon": "Anatidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "kappa; enko"
+  },
+  {
+   "dex": 273,
+   "name": "seedot",
+   "origins": [
+    {
+     "common": "acorn",
+     "taxon": "Quercus",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 274,
+   "name": "nuzleaf",
+   "origins": [
+    {
+     "common": "acorn",
+     "taxon": "Quercus",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "tengu; Pan"
+  },
+  {
+   "dex": 275,
+   "name": "shiftry",
+   "origins": [
+    {
+     "common": "oak",
+     "taxon": "Quercus",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "tengu"
+  },
+  {
+   "dex": 276,
+   "name": "taillow",
+   "origins": [
+    {
+     "common": "barn swallow",
+     "taxon": "Hirundo rustica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "welcome swallow",
+     "taxon": "Hirundo neoxena",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 277,
+   "name": "swellow",
+   "origins": [
+    {
+     "common": "barn swallow",
+     "taxon": "Hirundo rustica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "welcome swallow",
+     "taxon": "Hirundo neoxena",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "swallow-tailed kite",
+     "taxon": "Elanoides forficatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 278,
+   "name": "wingull",
+   "origins": [
+    {
+     "common": "gull",
+     "taxon": "Laridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "black-tailed gull",
+     "taxon": "Larus crassirostris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "albatross",
+     "taxon": "Diomedeidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 279,
+   "name": "pelipper",
+   "origins": [
+    {
+     "common": "pelican",
+     "taxon": "Pelecanus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "fishing boat"
+  },
+  {
+   "dex": 280,
+   "name": "ralts",
+   "origins": [],
+   "archetype": "child; empathy"
+  },
+  {
+   "dex": 281,
+   "name": "kirlia",
+   "origins": [],
+   "archetype": "ballet dancer; empathy"
+  },
+  {
+   "dex": 282,
+   "name": "gardevoir",
+   "origins": [],
+   "archetype": "ballerina; knight"
+  },
+  {
+   "dex": 283,
+   "name": "surskit",
+   "origins": [
+    {
+     "common": "water strider",
+     "taxon": "Gerridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 284,
+   "name": "masquerain",
+   "origins": [
+    {
+     "common": "water strider",
+     "taxon": "Gerridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "phantom crane fly",
+     "taxon": "Bittacomorpha",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "China-mark moth",
+     "taxon": "Acentropinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "dragonfly",
+     "taxon": "Anisoptera",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 285,
+   "name": "shroomish",
+   "origins": [
+    {
+     "common": "puffball",
+     "taxon": "Lycoperdaceae",
+     "rank": "family",
+     "kingdom": "Fungi",
+     "confidence": 0.5
+    },
+    {
+     "common": "earthstar",
+     "taxon": "Geastrum",
+     "rank": "genus",
+     "kingdom": "Fungi",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "dinosaur egg"
+  },
+  {
+   "dex": 286,
+   "name": "breloom",
+   "origins": [
+    {
+     "common": "agaric mushroom",
+     "taxon": "Agaricales",
+     "rank": "order",
+     "kingdom": "Fungi",
+     "confidence": 0.5
+    },
+    {
+     "common": "kangaroo",
+     "taxon": "Macropus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "kasa hat"
+  },
+  {
+   "dex": 287,
+   "name": "slakoth",
+   "origins": [
+    {
+     "common": "two-toed sloth",
+     "taxon": "Choloepus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "three-toed sloth",
+     "taxon": "Bradypus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "infant"
+  },
+  {
+   "dex": 288,
+   "name": "vigoroth",
+   "origins": [
+    {
+     "common": "two-toed sloth",
+     "taxon": "Choloepus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "baboon",
+     "taxon": "Papio",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "ground sloth (extinct)"
+  },
+  {
+   "dex": 289,
+   "name": "slaking",
+   "origins": [
+    {
+     "common": "gorilla",
+     "taxon": "Gorilla",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "ground sloth Megatherium (extinct); King Kong; Bigfoot"
+  },
+  {
+   "dex": 290,
+   "name": "nincada",
+   "origins": [
+    {
+     "common": "cicada nymph",
+     "taxon": "Cicadidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "ninja"
+  },
+  {
+   "dex": 291,
+   "name": "ninjask",
+   "origins": [
+    {
+     "common": "bush cicada",
+     "taxon": "Cicadidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "ninja"
+  },
+  {
+   "dex": 292,
+   "name": "shedinja",
+   "origins": [
+    {
+     "common": "cicada exuvia",
+     "taxon": "Cicadidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "utsusemi; guardian angel"
+  },
+  {
+   "dex": 293,
+   "name": "whismur",
+   "origins": [
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "stuffed animal; amplifier"
+  },
+  {
+   "dex": 294,
+   "name": "loudred",
+   "origins": [
+    {
+     "common": "hippopotamus",
+     "taxon": "Hippopotamus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.1
+    }
+   ],
+   "archetype": "boombox; megaphone"
+  },
+  {
+   "dex": 295,
+   "name": "exploud",
+   "origins": [
+    {
+     "common": "hippopotamus",
+     "taxon": "Hippopotamus amphibius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.1
+    }
+   ],
+   "archetype": "pipe organ; Styracosaurus (extinct)"
+  },
+  {
+   "dex": 296,
+   "name": "makuhita",
+   "origins": [],
+   "archetype": "sumo wrestler"
+  },
+  {
+   "dex": 297,
+   "name": "hariyama",
+   "origins": [],
+   "archetype": "sumo wrestler"
+  },
+  {
+   "dex": 298,
+   "name": "azurill",
+   "origins": [
+    {
+     "common": "mouse",
+     "taxon": "Muridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "fat-tailed dunnart",
+     "taxon": "Sminthopsis crassicaudata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "beach ball; lifebuoy"
+  },
+  {
+   "dex": 299,
+   "name": "nosepass",
+   "origins": [],
+   "archetype": "moai; compass"
+  },
+  {
+   "dex": 300,
+   "name": "skitty",
+   "origins": [
+    {
+     "common": "kitten",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "cat toy"
+  },
+  {
+   "dex": 301,
+   "name": "delcatty",
+   "origins": [
+    {
+     "common": "domestic cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "lynx",
+     "taxon": "Lynx",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 302,
+   "name": "sableye",
+   "origins": [],
+   "archetype": "Hopkinsville goblin"
+  },
+  {
+   "dex": 303,
+   "name": "mawile",
+   "origins": [],
+   "archetype": "futakuchi-onna"
+  },
+  {
+   "dex": 304,
+   "name": "aron",
+   "origins": [],
+   "archetype": "Bulgasari; nodosaur (extinct); plate armor"
+  },
+  {
+   "dex": 305,
+   "name": "lairon",
+   "origins": [],
+   "archetype": "Bulgasari; Placerias (extinct); plate armor"
+  },
+  {
+   "dex": 306,
+   "name": "aggron",
+   "origins": [],
+   "archetype": "Bulgasari; kaiju; Triceratops (extinct)"
+  },
+  {
+   "dex": 307,
+   "name": "meditite",
+   "origins": [],
+   "archetype": "yoga practitioner"
+  },
+  {
+   "dex": 308,
+   "name": "medicham",
+   "origins": [],
+   "archetype": "yoga; belly dancer; Shaolin monk"
+  },
+  {
+   "dex": 309,
+   "name": "electrike",
+   "origins": [
+    {
+     "common": "wolf",
+     "taxon": "Canis lupus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "raiju"
+  },
+  {
+   "dex": 310,
+   "name": "manectric",
+   "origins": [
+    {
+     "common": "maned wolf",
+     "taxon": "Chrysocyon brachyurus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "wolf",
+     "taxon": "Canis lupus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "raiju"
+  },
+  {
+   "dex": 311,
+   "name": "plusle",
+   "origins": [
+    {
+     "common": "mouse",
+     "taxon": "Muridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "chipmunk",
+     "taxon": "Tamias",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "cheerleader; positive charge"
+  },
+  {
+   "dex": 312,
+   "name": "minun",
+   "origins": [
+    {
+     "common": "mouse",
+     "taxon": "Muridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "chipmunk",
+     "taxon": "Tamias",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "cheerleader; negative charge"
+  },
+  {
+   "dex": 313,
+   "name": "volbeat",
+   "origins": [
+    {
+     "common": "firefly",
+     "taxon": "Lampyridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "greaser"
+  },
+  {
+   "dex": 314,
+   "name": "illumise",
+   "origins": [
+    {
+     "common": "firefly",
+     "taxon": "Lampyridae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "flapper"
+  },
+  {
+   "dex": 315,
+   "name": "roselia",
+   "origins": [
+    {
+     "common": "rose",
+     "taxon": "Rosa",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    },
+    {
+     "common": "hydrangea",
+     "taxon": "Hydrangea",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "fairy"
+  },
+  {
+   "dex": 316,
+   "name": "gulpin",
+   "origins": [
+    {
+     "common": "slug",
+     "taxon": "Gastropoda",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "sculpin",
+     "taxon": "Cottoidei",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "stomach; trash bag"
+  },
+  {
+   "dex": 317,
+   "name": "swalot",
+   "origins": [
+    {
+     "common": "slug",
+     "taxon": "Gastropoda",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "slime mold",
+     "taxon": "Physarum polycephalum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "stomach; nuppeppo"
+  },
+  {
+   "dex": 318,
+   "name": "carvanha",
+   "origins": [
+    {
+     "common": "red-bellied piranha",
+     "taxon": "Pygocentrus nattereri",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "cannonball"
+  },
+  {
+   "dex": 319,
+   "name": "sharpedo",
+   "origins": [
+    {
+     "common": "great white shark",
+     "taxon": "Carcharodon carcharias",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "blue shark",
+     "taxon": "Prionace glauca",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "ocean sunfish",
+     "taxon": "Mola mola",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "torpedo"
+  },
+  {
+   "dex": 320,
+   "name": "wailmer",
+   "origins": [
+    {
+     "common": "baleen whale",
+     "taxon": "Mysticeti",
+     "rank": "parvorder",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "beach ball"
+  },
+  {
+   "dex": 321,
+   "name": "wailord",
+   "origins": [
+    {
+     "common": "blue whale",
+     "taxon": "Balaenoptera musculus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "submarine; blimp"
+  },
+  {
+   "dex": 322,
+   "name": "numel",
+   "origins": [
+    {
+     "common": "dromedary",
+     "taxon": "Camelus dromedarius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "volcano; piñata"
+  },
+  {
+   "dex": 323,
+   "name": "camerupt",
+   "origins": [
+    {
+     "common": "Bactrian camel",
+     "taxon": "Camelus bactrianus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "muskox",
+     "taxon": "Ovibos moschatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "volcano"
+  },
+  {
+   "dex": 324,
+   "name": "torkoal",
+   "origins": [
+    {
+     "common": "tortoise",
+     "taxon": "Testudinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "red-footed tortoise",
+     "taxon": "Chelonoidis carbonarius",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "kiln; stove"
+  },
+  {
+   "dex": 325,
+   "name": "spoink",
+   "origins": [
+    {
+     "common": "pig",
+     "taxon": "Sus scrofa domesticus",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "pearls before swine"
+  },
+  {
+   "dex": 326,
+   "name": "grumpig",
+   "origins": [
+    {
+     "common": "pig",
+     "taxon": "Sus scrofa domesticus",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "pearls before swine"
+  },
+  {
+   "dex": 327,
+   "name": "spinda",
+   "origins": [
+    {
+     "common": "Qinling panda",
+     "taxon": "Ailuropoda melanoleuca qinlingensis",
+     "rank": "subspecies",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "rabbit",
+     "taxon": "Leporidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "drunken boxing"
+  },
+  {
+   "dex": 328,
+   "name": "trapinch",
+   "origins": [
+    {
+     "common": "antlion larva",
+     "taxon": "Myrmeleontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": "foothold trap"
+  },
+  {
+   "dex": 329,
+   "name": "vibrava",
+   "origins": [
+    {
+     "common": "antlion",
+     "taxon": "Myrmeleontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "mayfly",
+     "taxon": "Ephemeroptera",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": "sanddragon"
+  },
+  {
+   "dex": 330,
+   "name": "flygon",
+   "origins": [
+    {
+     "common": "antlion",
+     "taxon": "Myrmeleontidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "dragonfly",
+     "taxon": "Anisoptera",
+     "rank": "suborder",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "green lacewing",
+     "taxon": "Chrysopidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "dragon"
+  },
+  {
+   "dex": 331,
+   "name": "cacnea",
+   "origins": [
+    {
+     "common": "barrel cactus",
+     "taxon": "Ferocactus",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": "jack-o'-lantern"
+  },
+  {
+   "dex": 332,
+   "name": "cacturne",
+   "origins": [
+    {
+     "common": "cactus",
+     "taxon": "Cactaceae",
+     "rank": "family",
+     "kingdom": "Plantae",
+     "confidence": 0.6
+    },
+    {
+     "common": "saguaro",
+     "taxon": "Carnegiea gigantea",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "scarecrow"
+  },
+  {
+   "dex": 333,
+   "name": "swablu",
+   "origins": [
+    {
+     "common": "bluebird",
+     "taxon": "Sialia",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "ultramarine lorikeet",
+     "taxon": "Vini ultramarina",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "Canada jay",
+     "taxon": "Perisoreus canadensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "oriental magpie",
+     "taxon": "Pica serica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "cloud/cotton"
+  },
+  {
+   "dex": 334,
+   "name": "altaria",
+   "origins": [
+    {
+     "common": "bluebird",
+     "taxon": "Sialia",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "Chinese dragon; peng"
+  },
+  {
+   "dex": 335,
+   "name": "zangoose",
+   "origins": [
+    {
+     "common": "mongoose",
+     "taxon": "Herpestidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "cat",
+     "taxon": "Felis catus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    },
+    {
+     "common": "lynx",
+     "taxon": "Lynx",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 336,
+   "name": "seviper",
+   "origins": [
+    {
+     "common": "habu",
+     "taxon": "Protobothrops flavoviridis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "elegant pitviper",
+     "taxon": "Protobothrops elegans",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 337,
+   "name": "lunatone",
+   "origins": [],
+   "archetype": "crescent moon; meteorite"
+  },
+  {
+   "dex": 338,
+   "name": "solrock",
+   "origins": [],
+   "archetype": "sun; meteorite"
+  },
+  {
+   "dex": 339,
+   "name": "barboach",
+   "origins": [
+    {
+     "common": "pond loach",
+     "taxon": "Misgurnus anguillicaudatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "loach catfish",
+     "taxon": "Amphiliidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 340,
+   "name": "whiscash",
+   "origins": [
+    {
+     "common": "catfish",
+     "taxon": "Siluriformes",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    }
+   ],
+   "archetype": "namazu"
+  },
+  {
+   "dex": 341,
+   "name": "corphish",
+   "origins": [
+    {
+     "common": "red swamp crayfish",
+     "taxon": "Procambarus clarkii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 342,
+   "name": "crawdaunt",
+   "origins": [
+    {
+     "common": "red swamp crayfish",
+     "taxon": "Procambarus clarkii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "lobster",
+     "taxon": "Nephropidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 343,
+   "name": "baltoy",
+   "origins": [],
+   "archetype": "dogu figurine; balancing toy"
+  },
+  {
+   "dex": 344,
+   "name": "claydol",
+   "origins": [],
+   "archetype": "dogu figurine"
+  },
+  {
+   "dex": 345,
+   "name": "lileep",
+   "origins": [
+    {
+     "common": "crinoid",
+     "taxon": "Crinoidea",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "sea anemone",
+     "taxon": "Actiniaria",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "fossil"
+  },
+  {
+   "dex": 346,
+   "name": "cradily",
+   "origins": [
+    {
+     "common": "crinoid",
+     "taxon": "Crinoidea",
+     "rank": "class",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "sea anemone",
+     "taxon": "Actiniaria",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "predatory tunicate",
+     "taxon": "Megalodicopia hians",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "fossil"
+  },
+  {
+   "dex": 347,
+   "name": "anorith",
+   "origins": [
+    {
+     "common": "brine shrimp",
+     "taxon": "Artemia",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "Anomalocaris; trilobite (extinct)"
+  },
+  {
+   "dex": 348,
+   "name": "armaldo",
+   "origins": [],
+   "archetype": "Anomalocaris; theropod (extinct)"
+  },
+  {
+   "dex": 349,
+   "name": "feebas",
+   "origins": [
+    {
+     "common": "largemouth bass",
+     "taxon": "Micropterus salmoides",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "marine hatchetfish",
+     "taxon": "Sternoptychidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "ugly duckling"
+  },
+  {
+   "dex": 350,
+   "name": "milotic",
+   "origins": [
+    {
+     "common": "oarfish",
+     "taxon": "Regalecus glesne",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "lamprey",
+     "taxon": "Petromyzontiformes",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "sea serpent; mermaid"
+  },
+  {
+   "dex": 351,
+   "name": "castform",
+   "origins": [],
+   "archetype": "weather/cloud; teru teru bozu"
+  },
+  {
+   "dex": 352,
+   "name": "kecleon",
+   "origins": [
+    {
+     "common": "panther chameleon",
+     "taxon": "Furcifer pardalis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.7
+    },
+    {
+     "common": "Cape dwarf chameleon",
+     "taxon": "Bradypodion pumilum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 353,
+   "name": "shuppet",
+   "origins": [],
+   "archetype": "puppet; ghost"
+  },
+  {
+   "dex": 354,
+   "name": "banette",
+   "origins": [],
+   "archetype": "haunted doll; voodoo doll"
+  },
+  {
+   "dex": 355,
+   "name": "duskull",
+   "origins": [],
+   "archetype": "hitodama; grim reaper; namahage"
+  },
+  {
+   "dex": 356,
+   "name": "dusclops",
+   "origins": [],
+   "archetype": "chochin-obake; mummy"
+  },
+  {
+   "dex": 357,
+   "name": "tropius",
+   "origins": [
+    {
+     "common": "banana",
+     "taxon": "Musa",
+     "rank": "genus",
+     "kingdom": "Plantae",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "sauropod (extinct); mokele-mbembe"
+  },
+  {
+   "dex": 358,
+   "name": "chimecho",
+   "origins": [],
+   "archetype": "furin wind chime"
+  },
+  {
+   "dex": 359,
+   "name": "absol",
+   "origins": [],
+   "archetype": "Bai Ze"
+  },
+  {
+   "dex": 360,
+   "name": "wynaut",
+   "origins": [],
+   "archetype": "okiagari-koboshi doll"
+  },
+  {
+   "dex": 361,
+   "name": "snorunt",
+   "origins": [],
+   "archetype": "yukinko snow spirit"
+  },
+  {
+   "dex": 362,
+   "name": "glalie",
+   "origins": [],
+   "archetype": "oni; ice hockey mask"
+  },
+  {
+   "dex": 363,
+   "name": "spheal",
+   "origins": [
+    {
+     "common": "eared seal",
+     "taxon": "Otariidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "ball"
+  },
+  {
+   "dex": 364,
+   "name": "sealeo",
+   "origins": [
+    {
+     "common": "earless seal",
+     "taxon": "Phocidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "walrus",
+     "taxon": "Odobenus rosmarus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 365,
+   "name": "walrein",
+   "origins": [
+    {
+     "common": "walrus",
+     "taxon": "Odobenus rosmarus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.8
+    },
+    {
+     "common": "ribbon seal",
+     "taxon": "Histriophoca fasciata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "breaking wave"
+  },
+  {
+   "dex": 366,
+   "name": "clamperl",
+   "origins": [
+    {
+     "common": "oyster",
+     "taxon": "Ostreidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "giant clam",
+     "taxon": "Tridacna",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    },
+    {
+     "common": "Florida blenny",
+     "taxon": "Chasmodes saburrae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "roe"
+  },
+  {
+   "dex": 367,
+   "name": "huntail",
+   "origins": [
+    {
+     "common": "gulper eel",
+     "taxon": "Eurypharynx pelecanoides",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "viperfish",
+     "taxon": "Chauliodus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "moray eel",
+     "taxon": "Muraenidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.4
+    },
+    {
+     "common": "oarfish",
+     "taxon": "Regalecus glesne",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 368,
+   "name": "gorebyss",
+   "origins": [
+    {
+     "common": "snipe eel",
+     "taxon": "Nemichthyidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "pipefish",
+     "taxon": "Syngnathinae",
+     "rank": "subfamily",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "oarfish",
+     "taxon": "Regalecus glesne",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "mermaid"
+  },
+  {
+   "dex": 369,
+   "name": "relicanth",
+   "origins": [
+    {
+     "common": "coelacanth",
+     "taxon": "Latimeria",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.9
+    }
+   ],
+   "archetype": null
+  },
+  {
+   "dex": 370,
+   "name": "luvdisc",
+   "origins": [
+    {
+     "common": "discus",
+     "taxon": "Symphysodon",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.6
+    },
+    {
+     "common": "kissing gourami",
+     "taxon": "Helostoma temminckii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5
+    }
+   ],
+   "archetype": "heart symbol"
+  },
+  {
+   "dex": 371,
+   "name": "bagon",
+   "origins": [],
+   "archetype": "dragon; Pachycephalosaurus (extinct)"
+  },
+  {
+   "dex": 372,
+   "name": "shelgon",
+   "origins": [
+    {
+     "common": "giant tortoise",
+     "taxon": "Testudinidae",
+     "rank": "family",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "dragon; pupa"
+  },
+  {
+   "dex": 373,
+   "name": "salamence",
+   "origins": [
+    {
+     "common": "Hida salamander",
+     "taxon": "Hynobius kimurae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    },
+    {
+     "common": "Anderson's salamander",
+     "taxon": "Ambystoma andersoni",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3
+    }
+   ],
+   "archetype": "European dragon"
+  },
+  {
+   "dex": 374,
+   "name": "beldum",
+   "origins": [],
+   "archetype": "robot; dumbbell"
+  },
+  {
+   "dex": 375,
+   "name": "metang",
+   "origins": [
+    {
+     "common": "crab",
+     "taxon": "Brachyura",
+     "rank": "infraorder",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "flying saucer"
+  },
+  {
+   "dex": 376,
+   "name": "metagross",
+   "origins": [
+    {
+     "common": "spider",
+     "taxon": "Araneae",
+     "rank": "order",
+     "kingdom": "Animalia",
+     "confidence": 0.2
+    }
+   ],
+   "archetype": "robot; supercomputer; UFO"
+  }
+ ]
+}
