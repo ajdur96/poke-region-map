@@ -2815,6 +2815,7 @@ const SET = {
   redundancyRho:0.5, redundancyTheta:0.7,     // placeholders: niche redundancy penalty
   repeatR:0.75,                 // decided default of the Familiar ↔ Diverse slider (×0.5–×1.0)
   powerP:2,                     // placeholder: power-mean exponent for the pressures
+  offTime:0.25,                 // placeholder: a species is left out of a time table when its day/night factor is below this
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
 const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
@@ -3001,20 +3002,24 @@ function generate(profiles, zoneRes, opt = {}){
     const methodsHere = [['grass', 'grass'], ['surf', 'surf'], ['rockSmash', 'rockSmash'], ['fish', 'fish']].filter(([m]) => z.methods[m]);
     const zoneLog = { zone:z.name, pressures:P, alphaGrass:r3(alphaGrass), tables:{} };
     const tables = {};
-    const candidates = (method, t) => fams.map((f, j) => {
+    // Selection is made once per zone and method, on the time-averaged suitability, so the same community is
+    // present all day; time of day then shifts abundance, and species far off their active time drop out
+    // (decided: non-diel species stay stable across the time tables; diel in abundance, 2026-12-03 fix).
+    const dielMean = p => TIMES.reduce((a, t) => a + dielFactor(p, t), 0)/TIMES.length;
+    const candidates = (method) => fams.map((f, j) => {
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
       if (!ok) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
-      const D = dielFactor(p, t), R = repeatFactor(j), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
+      const D = dielMean(p), R = repeatFactor(j), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
       return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, B, s } : null;
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
     const prelimByTable = [];
-    for (const [m] of methodsHere) for (const t of TIMES){
-      const base = candidates(m, t).filter(c => !needsPrey(c.fam.rep));
+    for (const [m] of methodsHere){
+      const base = candidates(m).filter(c => !needsPrey(c.fam.rep));
       const S = Math.min(sTarget(m === 'fish' ? 'superRod' : m, P.P), base.length);
       const pick = greedy(base, S), a = m === 'grass' ? alphaGrass : SET.otherAlpha;
-      shares(pick.map(c => ({ ...c, mod:1 })), a).forEach(c => prelimByTable.push({ ...c, prelim:c.share/(methodsHere.length*TIMES.length) }));
+      shares(pick.map(c => ({ ...c, mod:1 })), a).forEach(c => prelimByTable.push({ ...c, prelim:c.share/methodsHere.length }));
     }
     const preyPool = [];   // per family, summed preliminary share over the map's tables
     for (const c of prelimByTable){ const e = preyPool.find(x => x.key === c.key); if (e) e.prelim += c.prelim; else preyPool.push({ ...c }); }
@@ -3022,8 +3027,8 @@ function generate(profiles, zoneRes, opt = {}){
     const zoneFams = new Set();   // one appearance per map, whatever the method or time (decided)
     // pass 2: full tables
     for (const [m] of methodsHere){
-      for (const t of TIMES){
-        const cand = candidates(m, t), rejected = [];
+      {
+        const cand = candidates(m), rejected = [];
         const ok = cand.filter(c => {
           const p = c.fam.rep; if (!needsPrey(p)) return true;
           const ps = preyShareFor(p, preyPool); c.preyShare = ps;
@@ -3041,7 +3046,10 @@ function generate(profiles, zoneRes, opt = {}){
         let apexSeen = false;
         picked = picked.filter(c => { if (c.fam.rep.role !== 'apex') return true; if (apexSeen) return false; apexSeen = true; return true; });
         picked.sort((a, b) => b.adj - a.adj);
-        const withMod = picked.map(c => ({ ...c, apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1) }));
+        for (const t of TIMES){
+        // this time of day: same community; abundance × day/night factor; species far off their active time drop out
+        const withMod = picked.filter(c => dielFactor(c.fam.rep, t) >= SET.offTime)
+          .map(c => ({ ...c, D:dielFactor(c.fam.rep, t), apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1)*dielFactor(c.fam.rep, t) }));
         // re-rank after the food-chain modifiers so shares follow rank
         const fin = (list, alpha, cap) => {
           const sh = shares(list, alpha, cap);
@@ -3059,9 +3067,13 @@ function generate(profiles, zoneRes, opt = {}){
           if (!withMod.length) continue;
           const byPm = withMod.slice().sort((a, b) => a.fam.rep.pm - b.fam.rep.pm || a.key - b.key);
           const rods = {};
+          let prev = [];
           for (const rod of ['oldRod', 'goodRod', 'superRod']){
             const n = Math.max(1, Math.min(sTarget(rod, P.P), byPm.length));
-            const members = byPm.slice(0, rod === 'superRod' ? byPm.length : n).sort((a, b) => b.adj - a.adj).slice(0, S_CAP[rod]);
+            // nested: keep every species of the weaker rod, then add the next by pioneer–mature order (Super: by score)
+            const pool = rod === 'superRod' ? byPm.slice().sort((a, b) => b.adj - a.adj) : byPm.slice(0, n);
+            const members = [...prev, ...pool.filter(c => !prev.includes(c))].slice(0, Math.max(prev.length, rod === 'superRod' ? S_CAP[rod] : n));
+            prev = members;
             const sel = fin(members, SET.otherAlpha, null);
             const fitted = fitSlots(sel, SLOTS[rod], rnd);
             rods[rod] = fitted.slots.map(c => c.fam);
@@ -3069,6 +3081,7 @@ function generate(profiles, zoneRes, opt = {}){
           }
           (tables.fish = tables.fish || {})[t] = [...rods.oldRod, ...rods.goodRod, ...rods.superRod];
           withMod.forEach(c => zoneFams.add(c.key));
+        }
         }
       }
     }
