@@ -91,6 +91,27 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(f.squares.every(s => s.cells.filter(e => e.beat === 'berry patch').every(e => s.details.some(d => d.kind === 'soil' && Math.abs(d.i % 36 - (e.c % 9)*4 - 1.5) <= 1.5 && Math.abs(((d.i/36) | 0) - ((e.c/9) | 0)*4 - 1) <= 1))), 'every berry patch has soft soil');
   check(f.stats.partialTrees === 0 && f.stats.beatsUnreachable === 0, 'trees whole and beats reachable after step 5');
 }
+// composition step 6: relief — the path stays one connected network (stairs where it crosses a cliff), trees whole,
+// ledges never seal anything, and cliffs agree across square edges
+{
+  const A = require('./templateAtlas.js');
+  const inp = { ...region, seed:777, N:36, routes:[{ id:0, name:'Test route', squares:[...new Map((region.links || []).flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()] }] };
+  const pm = OG.planMasses(inp), rp = OG.planRoutes(inp, pm), f = OG.fitTemplates(inp, pm, rp, A);
+  check(f.stats.relief.cliffTiles > 0, `the plan's shelves become cliffs (${f.stats.relief.cliffTiles} cliff tiles, ${f.stats.relief.flights} flights of stairs, ${f.stats.relief.ledges} ledges)`);
+  let broken = 0;
+  for (const s of f.squares){ const g = s.grid, seen = new Uint8Array(36*36), st = []; let first = -1, total = 0;
+    for (let i = 0; i < 36*36; i++) if (g[i] === 7){ total++; if (first < 0) first = i; }      // every path tile, reached over path and stairs
+    if (first < 0) continue; seen[first] = 1; st.push(first); let n = 0;
+    while (st.length){ const c = st.pop(); n++; for (const d of [1, -1, 36, -36]){ const j = c + d; if (j < 0 || j >= 36*36 || (Math.abs(d) === 1 && ((j/36) | 0) !== ((c/36) | 0)) || seen[j] || (g[j] !== 7 && g[j] !== 8)) continue; seen[j] = 1; st.push(j); } }
+    let reachedP = 0; for (let i = 0; i < 36*36; i++) if (seen[i] && g[i] === 7) reachedP++;
+    if (reachedP < total) broken++; }
+  check(broken === 0, `the path and its stairs form one connected network in each square (${broken} squares broken)`);
+  check(f.stats.partialTrees === 0 && f.stats.beatsUnreachable === 0, 'trees whole and beats reachable after relief');
+  let mismatch = 0, pairs = 0; const byXY = new Map(f.squares.map(s => [s.x + ',' + s.y, s]));
+  for (const s of f.squares){ const e = byXY.get((s.x + 1) + ',' + s.y); if (!e) continue;
+    for (let y = 0; y < 36; y++){ pairs++; if ((s.level[y*36 + 35] < 0) !== (e.level[y*36] < 0) || Math.abs(s.level[y*36 + 35] - e.level[y*36]) > 1) mismatch++; } }
+  check(mismatch === 0, `levels agree across square edges (${pairs} edge rows checked)`);
+}
 // towns: their own beats, on the outer edge cells, none of the route-only kinds
 {
   const l0 = region.links[0], tq = [l0.a, l0.b], isT = q => tq.some(t => t.x === q.x && t.y === q.y);
