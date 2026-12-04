@@ -86,7 +86,7 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
       while (st.length){ const c = st.pop(); n++; for (const d of [1, -1, 36, -36]){ const j = c + d; if (j < 0 || j >= 36*36 || (Math.abs(d) === 1 && ((j/36) | 0) !== ((c/36) | 0)) || seen[j] || s.grid[j] !== 1) continue; seen[j] = 1; st.push(j); } }
       if (n < 4*OG.FIELDS.minField) small++; } }
   check(fields > 0 && small <= Math.ceil(fields*0.25), `tall grass comes in fields, few small patches (${fields} fields, ${small} under ${OG.FIELDS.minField} blocks — trimmed by the path)`);
-  check(f.squares.every(s => s.stats.details.flower <= OG.DETAILS.flowers && s.stats.details.sign <= OG.DETAILS.signs && s.stats.details.rock <= OG.DETAILS.rocks), 'details stay within their budgets');
+    check(f.squares.every(s => s.stats.details.flower <= OG.DETAILS.flowers.hi && s.stats.details.sign <= OG.DETAILS.signs.hi && s.stats.details.rock <= OG.DETAILS.rocks.hi), 'details stay within their budgets');
   check(f.squares.every(s => s.stats.fields <= OG.FIELDS.maxFields + 1), 'at most a few fields per square');
   check(f.stats.partialTrees === 0 && f.stats.beatsUnreachable === 0, 'trees whole and beats reachable after step 5');
 }

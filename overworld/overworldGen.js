@@ -1975,8 +1975,8 @@ function describeAt(res, px, py, scale){
 const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, '12x8':0, '8x12':0, '8x8':0 },
               socketW:4, countW:0.4, reuseW:2.5, noise:0.3, trailWidth:2, minPatch:4 };
 // step 5 — tall grass as a few deliberate fields, and details only where something anchors them
-const FIELDS = { blocksPerField:14, maxFields:3, minField:6, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
-const DETAILS = { flowers:8, signs:3, rocks:3, flowersPerAnchor:3 };
+const FIELDS = { blocksPerField:5.5, perMeadowTile:7/1000, maxFields:8, minField:3, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
+const DETAILS = { flowers:{ chance:0.19, lo:6, hi:15 }, signs:{ chance:0.81, lo:2, hi:5 }, rocks:{ chance:1, lo:0, hi:3 }, flowersPerAnchor:3 };
 const DETAIL_GLYPH = { flower:[240, 120, 170], sign:[150, 100, 50], rock:[150, 150, 160], cave:[20, 20, 25], ruins:[180, 160, 130], bigRock:[120, 120, 130] };
 const TCLS = 'GHDQTWCP', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7 };
 const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50]];
@@ -2123,7 +2123,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     const nearPath = b => { const x = b % L5, y = (b/L5) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy;
       if (nx >= 0 && ny >= 0 && nx < L5 && ny < L5 && b4(ny*L5 + nx).some(k => G[k] === TC.P)) return 1; } return 0; };
     const fields = []; let grassBlocks = 0;
-    const nFields = want < FIELDS.minField ? 0 : Math.min(FIELDS.maxFields, Math.max(1, Math.round(want/FIELDS.blocksPerField)));
+    let meadowHere = 0; for (let c = 0; c < per*per; c++) if (target[c] === MASS.MEADOW) meadowHere += 16;
+    const nFields = want < FIELDS.minField ? 0 : Math.min(FIELDS.maxFields, Math.max(1, Math.round(meadowHere*FIELDS.perMeadowTile)));
     for (let f = 0; f < nFields + (hunt ? 1 : 0) && f < FIELDS.maxFields + 1; f++){
       const size = f === 0 && hunt ? FIELDS.huntingField : Math.max(FIELDS.minField, Math.round((want - (hunt ? FIELDS.huntingField : 0))/Math.max(1, nFields)));
       if (grassBlocks >= want) break;
@@ -2147,6 +2148,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     // a sign at the junction, at each trailhead and where the route enters a town, small rocks at the foot of rock;
     // the trailhead landmarks get their objects (cave mouth, ruins, great tree, big rock with a sign)
     const details = [], taken = new Set(), dcount = { flower:0, sign:0, rock:0 }, junction = q.junction;
+    const draw = d => rnd() < d.chance ? d.lo + Math.floor(rnd()*(d.hi - d.lo + 1)) : 0;
+    const cap = { flower:draw(DETAILS.flowers), sign:draw(DETAILS.signs), rock:draw(DETAILS.rocks) };
     const freeG = i => i >= 0 && i < N*N && G[i] === TC.G && !taken.has(i) && !lockP[i];
     const addD = (i, kind) => { details.push({ i, kind }); taken.add(i); };
     const besideP = i => { const x = i % N, y = (i/N) | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.P; }); };
