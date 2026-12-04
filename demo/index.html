@@ -7023,17 +7023,19 @@ function overworldCenter(){
   return state.cursor || { x:0, y:0 };
 }
 // decoded atlas of the real-tile model (loaded once from overworld/tileModel.js)
-let owAtlasImg = null, owAtlasLoading = false;
+let owAtlasImg = null, owAtlasLoading = false, owAtlasWaiting = [];
 function owAtlas(onReady){
   if (owAtlasImg) return owAtlasImg;
-  if (typeof OW_TILE_MODEL === 'undefined' || owAtlasLoading) return null;
+  if (typeof OW_TILE_MODEL === 'undefined') return null;
+  if (onReady) owAtlasWaiting.push(onReady);           // everyone who asked while it loads gets redrawn when it's ready
+  if (owAtlasLoading) return null;
   owAtlasLoading = true;
   // the main atlas (General + Petalburg) and each other tileset's own tiles (step 7); ready once all are decoded
   const jobs = [['', OW_TILE_MODEL.atlas], ...Object.entries(OW_TILE_MODEL.sets || {}).map(([k, v]) => [k, v.atlas])], done = {};
   for (const [k, url] of jobs){ const im = new Image();
     im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
       done[k] = g.getImageData(0, 0, im.width, im.height);
-      if (Object.keys(done).length === jobs.length){ owAtlasImg = done['']; owAtlasImg.sets = {}; for (const [n] of jobs) if (n) owAtlasImg.sets[n] = done[n]; if (onReady) onReady(); } };
+      if (Object.keys(done).length === jobs.length){ owAtlasImg = done['']; owAtlasImg.sets = {}; for (const [n] of jobs) if (n) owAtlasImg.sets[n] = done[n]; const w = owAtlasWaiting.splice(0); for (const f of w) f(); } };
     im.src = url; }
   return null;
 }
