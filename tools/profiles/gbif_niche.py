@@ -37,17 +37,20 @@ def get(url, cache_path, sleep):
     if cache_path and os.path.exists(cache_path):
         with open(cache_path, encoding='utf-8') as f:
             return json.load(f)
-    for attempt in range(4):
+    waits = [5, 15, 30, 60, 120]
+    data = None
+    for attempt in range(len(waits) + 1):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'poke-region-map profiles (github.com/ajdur96/poke-region-map)'})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 data = json.load(r)
             break
-        except Exception as e:
-            if attempt == 3:
-                raise
-            print(f'  retry ({e})', file=sys.stderr)
-            time.sleep(2 * (attempt + 1))
+        except Exception as e:                    # GBIF 503s and slow reads are usually brief
+            if attempt == len(waits):
+                print(f'  gave up on this request ({e}); skipping it, rerun later to fill it in', file=sys.stderr)
+                return None                       # not cached, so a later run retries it
+            print(f'  retry in {waits[attempt]} s ({e})', file=sys.stderr)
+            time.sleep(waits[attempt])
     time.sleep(sleep)
     if cache_path:
         os.makedirs(os.path.dirname(cache_path), exist_ok=True)
@@ -88,7 +91,7 @@ def match(taxon, rank, kingdom, a):
     if rank in ('species', 'subspecies', 'genus', 'family', 'order', 'class'):
         q['rank'] = rank.upper()
     url = API + 'species/match?' + urllib.parse.urlencode(q)
-    return get(url, os.path.join(a.cache, 'match', safe(taxon) + '.json'), a.sleep)
+    return get(url, os.path.join(a.cache, 'match', safe(taxon) + '.json'), a.sleep) or {'matchType': 'FAILED'}
 
 
 def occurrences(key, a):
@@ -96,6 +99,8 @@ def occurrences(key, a):
             'occurrenceStatus': 'PRESENT', 'limit': 300}
     first = get(API + 'occurrence/search?' + urllib.parse.urlencode({**base, 'offset': 0}),
                 os.path.join(a.cache, 'occ', f'{key}_0.json'), a.sleep)
+    if first is None:
+        return None, [], 1
     count = first.get('count', 0)
     pages = [first]
     reach = min(count, 100000 - 300)          # GBIF search paging limit
@@ -105,6 +110,8 @@ def occurrences(key, a):
             off = p * step
             pages.append(get(API + 'occurrence/search?' + urllib.parse.urlencode({**base, 'offset': off}),
                              os.path.join(a.cache, 'occ', f'{key}_{off}.json'), a.sleep))
+    missing = sum(1 for pg in pages if pg is None)
+    pages = [pg for pg in pages if pg is not None]
     recs = []
     for pg in pages:
         for r in pg.get('results', []):
@@ -117,7 +124,7 @@ def occurrences(key, a):
             if lat is None or lon is None:
                 continue
             recs.append((lat, lon, r.get('license', '')))
-    return count, recs
+    return count, recs, missing
 
 
 def pct(xs, p):
@@ -180,13 +187,19 @@ def main():
         key = m.get('usageKey')
         entry = {'gbifKey': key, 'matchType': m.get('matchType'), 'matchedName': m.get('scientificName'),
                  'matchedRank': m.get('rank'), 'matchConfidence': m.get('confidence')}
-        if not key or m.get('matchType') in (None, 'NONE', 'HIGHERRANK'):
+        if m.get('matchType') == 'FAILED':
+            entry['problem'] = 'GBIF did not answer; rerun'
+            report.append(f'FAILED    {name}: GBIF did not answer; rerun')
+        elif not key or m.get('matchType') in (None, 'NONE', 'HIGHERRANK'):
             entry['problem'] = 'no exact GBIF match'
             report.append(f'NO MATCH  {name} → {m.get("matchType")} {m.get("scientificName", "")}')
         else:
-            count, recs = occurrences(key, a)
+            count, recs, missing = occurrences(key, a)
             entry['gbifCount'] = count
             entry.update(summarise(recs, kg))
+            if missing:
+                entry['pagesMissing'] = missing
+                report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
             if entry['cells'] < a.min_cells:
                 entry['problem'] = f'only {entry["cells"]} cells'
                 report.append(f'SPARSE    {name}: {entry["cells"]} cells')
