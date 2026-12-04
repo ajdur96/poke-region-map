@@ -3812,10 +3812,13 @@ function owAtlas(onReady){
   if (owAtlasImg) return owAtlasImg;
   if (typeof OW_TILE_MODEL === 'undefined' || owAtlasLoading) return null;
   owAtlasLoading = true;
-  const im = new Image();
-  im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    owAtlasImg = g.getImageData(0, 0, im.width, im.height); if (onReady) onReady(); };
-  im.src = OW_TILE_MODEL.atlas;
+  // the main atlas (General + Petalburg) and each other tileset's own tiles (step 7); ready once all are decoded
+  const jobs = [['', OW_TILE_MODEL.atlas], ...Object.entries(OW_TILE_MODEL.sets || {}).map(([k, v]) => [k, v.atlas])], done = {};
+  for (const [k, url] of jobs){ const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      done[k] = g.getImageData(0, 0, im.width, im.height);
+      if (Object.keys(done).length === jobs.length){ owAtlasImg = done['']; owAtlasImg.sets = {}; for (const [n] of jobs) if (n) owAtlasImg.sets[n] = done[n]; if (onReady) onReady(); } };
+    im.src = url; }
   return null;
 }
 function showOverworld(){
@@ -3890,7 +3893,9 @@ function drawMassPlan(){
   const st = plan.stats;
   if (tplMode){
     const fs = fit.stats, T = OverworldGen.TCLS_COLORS, sw = k => `<span style="color:rgb(${T[k].join(',')})">■</span>`, tot = Object.values(fs.tilesBySize).reduce((a, v) => a + v, 0) || 1;
-    if (tplReal) $('owKey').innerHTML = `Templates (composition step 4) drawn with real tiles from the learned tile model (General + Petalburg tilesets). Sand borrows path tiles and shallow water borrows water tiles; <i>mark guessed tiles</i> tints those and any tile the model had to guess in red (${Math.round(img.approxShare*100)}% here). Tilesets per biome, the seam band and calibration come in step 7; cliffs and stairs in step 6.`;
+    if (tplReal) $('owKey').innerHTML = `Drawn with real tiles: each square with the Emerald tileset that fits its land cover (` +
+      img.guess.map(g => `<b>${g.tileset}</b> ×${g.squares}: ${Math.round(g.median*100)}% guessed vs vanilla ${g.vanillaMedian === undefined ? '–' : Math.round(g.vanillaMedian*100) + '–' + Math.round(g.vanillaMax*100) + '%'}`).join('; ') +
+      `). <i>Mark guessed tiles</i> tints tiles the model could only place from a coarse context in red. The 7-tile seam band uses General tiles only${img.bandSecondary ? ` (${img.bandSecondary} exceptions)` : ''}.`;
     else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ${sw(11)} ${sw(12)} ledges (jump south, east, west) · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
       `Fitted ${fs.squares} squares in ${fit.ms} ms · tiles from templates: ` + Object.entries(fs.tilesBySize).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v/tot*100)}%`).join(', ') + (fs.authoredCells ? ` · ${fs.authoredCells} cells filled by hand` : ' · no cells filled by hand'),

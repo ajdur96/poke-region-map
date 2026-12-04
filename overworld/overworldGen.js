@@ -1474,7 +1474,7 @@ const MASS = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 };
 const MASS_NAMES = ['meadow', 'forest', 'sand / bare ground', 'rock / high ground', 'water'];
 const MASS_COLORS = [[150, 205, 110], [40, 110, 60], [235, 215, 150], [150, 125, 110], [70, 140, 220]];
 const RELIEF_MODE_NAMES = ['lowland', 'foothills', 'mountain'];
-const PLAN = { cell:4, smoothPasses:3, minCells:[8, 8, 5, 8, 1], foothills:0.3, mountain:0.6, rawNoise:0.08 };
+const PLAN = { cell:4, smoothPasses:3, minCells:[8, 8, 5, 8, 1], foothills:0.3, mountain:0.6, rawNoise:0.08, seaCells:600 };
 // step 6 relief on the cell grid: local relief (elevation minus the mean within `radius` cells) in units of the
 // region's terrace step × stepScale; a hill needs `lowHill` (lowland) or `footHill` (foothills) of it; mountains get
 // up to `mtnShelves` shelves above their base. Shelves smaller than minCells[mode] merge away.
@@ -1621,7 +1621,15 @@ function planMasses(inp){
     if ((cx + 1) % per === 0 && cx + 1 < CW){ edgePairs++; if (mass[cy*CW + cx] === mass[cy*CW + cx + 1]) edgeSame++; }
     if ((cy + 1) % per === 0 && cy + 1 < CH){ edgePairs++; if (mass[cy*CW + cx] === mass[(cy + 1)*CW + cx]) edgeSame++; } }
   const med = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : 0;
-  return { CW, CH, per, cell:C, N, mass, raw, river, mode:modeS, biome:biomeS, grass, level, ndviSource:inp.ndvi ? 'NDVI' : 'land cover estimate',
+  // sea or pond (step 7): river cells and enclosed lakes draw as pond water, water reaching the region's edge or
+  // larger than PLAN.seaCells as sea
+  const waterKind = new Uint8Array(CW*CH);
+  { const seen = new Uint8Array(CW*CH);
+    for (let i0 = 0; i0 < CW*CH; i0++){ if (seen[i0] || mass[i0] !== MASS.WATER) continue; const comp = [i0]; seen[i0] = 1; let edge = false;
+      for (let k = 0; k < comp.length; k++){ const c = comp[k], x = c % CW, y = (c/CW) | 0; if (x === 0 || y === 0 || x === CW - 1 || y === CH - 1) edge = true;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*CW + nx; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || seen[j] || mass[j] !== MASS.WATER) continue; seen[j] = 1; comp.push(j); } }
+      const sea = edge || comp.length > PLAN.seaCells; for (const c of comp) waterKind[c] = river[c] ? 2 : sea ? 1 : 2; } }
+  return { CW, CH, per, cell:C, N, mass, raw, river, mode:modeS, biome:biomeS, grass, level, waterKind, ndviSource:inp.ndvi ? 'NDVI' : 'land cover estimate',
     stats:{ cells:CW*CH, keptFromData:land ? kept/land : 1, fragmentsMerged:merged, edgeContinuity:edgePairs ? edgeSame/edgePairs : 1,
             patches:Object.fromEntries(MASS_NAMES.map((n, k) => [n, patches[k]])), medianPatchCells:Object.fromEntries(MASS_NAMES.map((n, k) => [n, med(sizes[k])])) } };
 }
@@ -1965,8 +1973,11 @@ function routePlanRGBA(plan, rp, opts = {}){
 const REAL_CLASS = { [TILE.OPEN]:'G', [TILE.VERGE]:'G', [TILE.PATH]:'P', [TILE.TREE]:'T', [TILE.ROCK]:'C', [TILE.WATER]:'W',
   [TILE.BRIDGE]:'P', [TILE.CLIFF]:'C', [TILE.LEDGE_S]:'s', [TILE.LEDGE_E]:'e', [TILE.LEDGE_W]:'w', [TILE.STAIRS]:'S',
   [TILE.SIDE_STAIRS]:'S', [TILE.TALL_GRASS]:'H', [TILE.LONG_GRASS]:'H', [TILE.LEDGE_CORNER]:'C', [TILE.ROCK_CLIMB]:'C' };
-function placeRealTiles(cl, W, H, model, salt){
-  const out = new Int16Array(W*H), lv = new Uint8Array(W*H);
+// opts.allow(i, m): may metatile m go at tile i (e.g. General only in the seam band); opts.consistent: when only a
+// coarse context is known (level 3+), prefer a metatile this map already uses for that class, so one map doesn't mix
+// two kinds of tree, water or rock (step 7)
+function placeRealTiles(cl, W, H, model, salt, opts = {}){
+  const out = new Int16Array(W*H), lv = new Uint8Array(W*H), allow = opts.allow, usedBy = {};
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
     const i = y*W + x, c = cl[i]; let mask = 0, bit = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
@@ -1976,11 +1987,14 @@ function placeRealTiles(cl, W, H, model, salt){
     const wid = x > 0 ? out[i - 1] : -1, nid = y > 0 ? out[i - W] : -1;
     const keys = [`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c];
     out[i] = 1; lv[i] = 5;
-    for (let k = 0; k < 5; k++){ const e = model.levels[k][keys[k]]; if (!e) continue;
+    for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]]; if (!e) continue;
+      if (allow){ e = e.filter(([m]) => allow(i, m)); if (!e.length) continue; }
+      if (opts.consistent && k >= 3 && usedBy[c]){ const seen = e.filter(([m]) => usedBy[c].has(m)); if (seen.length && hash32(salt, x, y, 5) % 100 < 85) e = seen; }
       let tot = 0; for (const [, n] of e) tot += n;
       let r = hash32(salt, x, y) % tot;
       for (const [m, n] of e){ if (r < n){ out[i] = m; break; } r -= n; }
       lv[i] = k; break; }
+    if (opts.consistent){ (usedBy[c] || (usedBy[c] = new Set())).add(out[i]); }
   }
   return { ids:out, level:lv };
 }
@@ -2161,6 +2175,9 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= L2 || ny >= L2) continue; const v = kind[ny*L2 + nx]; if (v >= 0 && v !== kind[b]) nb[v]++; }
         let o = -1; for (let c = 0; c < 8; c++) if (nb[c] && (o < 0 || nb[c] > nb[o])) o = c; if (o < 0) continue;
         kind[b] = o; scraps++; for (const k of blk(x, y)) G[k] = o; } }
+    // template rock (step 7): Gen 3 rock-mass templates are cliff mazes drawn for their own maps' heights; here the
+    // plan's shelves make the cliffs, so template rock becomes bare rocky ground (small rocks come with the details)
+    for (let i = 0; i < N*N; i++) if (G[i] === TC.C){ G[i] = TC.D; }
     // relief (composition step 6): the plan's shelf levels per tile (cell levels, their borders jittered on the 2×2
     // lattice so hills aren't square), then cliff faces on the upper side of every drop: 2 tiles deep facing south, east
     // and west (3 at mountain levels), a 1-tile rim facing north. Read in global tile coordinates, so both squares at
@@ -2415,7 +2432,13 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     let reach = 0, onPath = 0, walkable = 0; for (let i = 0; i < N*N; i++){ if (walk(G[i])) walkable++; if (seen[i]){ reach++; if (G[i] === TC.P) onPath++; } }
     const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
     const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
-    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', grid:G, from, used, cells:q.cells || [], details, level,
+    // which Emerald tileset draws this square (step 7): by its main land cover, the sea routes' own set for sea squares
+    const cov = new Array(NCLS).fill(0); let landC = 0;
+    for (let c = 0; c < per*per; c++){ const k = cellAt(sx, sy, c % per, (c/per) | 0); if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; landC++; }
+    let topCov = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[topCov]) topCov = k;
+    const tileset = q.role === 'sea route' ? 'mossdeep' : TILESET_OF[topCov] || 'petalburg';
+    const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
+    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, grid:G, from, used, cells:q.cells || [], details, level,
       stats:{ relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
@@ -2454,19 +2477,30 @@ function templateRGBA(fit, opts = {}){
 
 // the fitted templates drawn with real Gen 3 tiles by the learned tile model. The model knows General + Petalburg,
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
-const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w'];
+const TPL_REAL = ['G', 'H', 'P', 'O', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w'];     // shallow water → pond; water → sea or pond per tile
+// land cover → the Emerald tileset whose routes look most like it (step 7)
+const TILESET_OF = { [CLS.GRASS]:'petalburg', [CLS.CROP]:'petalburg', [CLS.URBAN]:'petalburg', [CLS.FOREST]:'rustboro', [CLS.WETLAND]:'fortree',
+  [CLS.MANGROVE]:'fortree', [CLS.DESERT]:'mauville', [CLS.DRY]:'fallarbor', [CLS.ROCKY]:'lavaridge', [CLS.SNOW]:'lavaridge', [CLS.TUNDRA]:'fallarbor', [CLS.WATER]:'mossdeep' };
 // details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
 // tiles top-left, top-right, bottom-left, bottom-right. Cave mouths and ruins are placeholders until relief (step 6)
 // and authored art; the model's own random flowers are replaced by plain grass so flowers only appear where anchored.
 const DETAIL_TILES = { flower:4, sign:27, rock:197, cave:[124, 417, 124, 433], ruins:[173, 173, 173, 173], bigRock:[197, 197, 197, 197], soil:268 };
 const MODEL_FLOWER = 4, MODEL_GRASS = 1;
+// atlas: { width, data } RGBA of the main atlas (General + Petalburg), with .sets[name] = { width, data } for the
+// other tilesets' own tiles (decoded by the caller). Each square is drawn with its own tileset's model; the seam band
+// takes General tiles only; guessed share is compared with that tileset's vanilla guess rate.
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0;
+  let approx = 0, total = 0, bandSecondary = 0; const byTs = {};
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
-    const cl = Array.from(s.grid, v => TPL_REAL[v] || 'G'), pl = placeRealTiles(cl, N, N, model, hash32(s.x, s.y, 99));
+    const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
+    const satlas = set && atlas.sets && atlas.sets[tsName];
+    const cl = Array.from(s.grid, (v, i) => v === TC.W ? (s.waterK && s.waterK[i] === 1 ? 'W' : 'O') : TPL_REAL[v] || 'G');
+    const inBand = i => (i % N) < BAND || ((i/N) | 0) < BAND || (i % N) >= N - BAND || ((i/N) | 0) >= N - BAND;
+    const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
+    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true });
     // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become plain grass
     for (let i = 0; i < N*N; i++){ if (s.grid[i] !== TC.G) continue; const x = i % N, y = (i/N) | 0;
       if (pl.ids[i] === MODEL_FLOWER){ pl.ids[i] = MODEL_GRASS; continue; }
@@ -2475,20 +2509,27 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
       if (inner) pl.ids[i] = MODEL_GRASS; }
     for (const d of s.details || []){ const t = DETAIL_TILES[d.kind]; if (t === undefined) continue;
       pl.ids[d.i] = Array.isArray(t) ? t[((d.i/N) & 1)*2 + (d.i % N & 1)] : t; pl.level[d.i] = 0; }
-    const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS;
+    const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS; let sqGuess = 0;
     for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++){
-      const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3 || s.grid[i] === TC.D || s.grid[i] === TC.Q; total++; if (guess) approx++;
-      const tint = opts.showApprox && guess ? [255, 0, 0] : null, ax = (m % model.cols)*TS, ay = Math.floor(m/model.cols)*TS;
+      const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3; total++; if (guess){ approx++; sqGuess++; }
+      if (m >= 512 && inBand(i)) bandSecondary++;
+      let A = atlas, slot = m, cols = model.cols;
+      if (m >= 512 && set){ A = satlas; slot = set.slots[m]; }
+      if (!A || slot === undefined){ A = atlas; slot = MODEL_GRASS; }
+      const tint = opts.showApprox && guess ? [255, 0, 0] : null, ax = (slot % cols)*TS, ay = Math.floor(slot/cols)*TS;
       for (let py = 0; py < TS; py++) for (let px = 0; px < TS; px++){
-        const so = ((ay + py)*atlas.width + ax + px)*4, d = ((oy + ly*TS + py)*W + ox + lx*TS + px)*4;
-        let r = atlas.data[so], g = atlas.data[so + 1], b = atlas.data[so + 2];
+        const so = ((ay + py)*A.width + ax + px)*4, d = ((oy + ly*TS + py)*W + ox + lx*TS + px)*4;
+        let r = A.data[so], g = A.data[so + 1], b = A.data[so + 2];
         if (tint){ r = r*0.6 + tint[0]*0.4; g = g*0.6 + tint[1]*0.4; b = b*0.6 + tint[2]*0.4; }
         img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
+    (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N));
     for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + cx*4*TS + 10, y:oy + cy*4*TS + 10, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }   // in the cell's corner, so what's drawn there stays visible
     labels.push({ x:ox + 6, y:oy + 14, text:s.town ? `town · ${s.town}` : s.role, role:true });
   }
   if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*TS) && y % (N*TS)) continue; const o = (y*W + x)*4; img[o] = img[o]*0.6 + 102; img[o + 1] = img[o + 1]*0.6; img[o + 2] = img[o + 2]*0.6; }
-  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0 };
+  const guess = Object.entries(byTs).map(([k, v]) => { v.sort((a, b) => a - b); const vm = (k === 'petalburg' ? model.guess : model.sets && model.sets[k] && model.sets[k].guess) || {};
+    return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max }; });
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary };
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings

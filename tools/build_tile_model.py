@@ -7,7 +7,11 @@ and (b) the metatiles already placed to the west and north. The preview replays 
 to coarser keys when an exact context was never seen (and reports how often it had to).
 
 Usage: python3 tools/build_tile_model.py /path/to/pokeemerald-expansion   (writes overworld/tileModel.js)
-Only General (primary) + Petalburg (secondary) metatiles are placed for now; other tilesets only provide context.
+One model per secondary tileset in SETS (composition step 7): each learns General tiles from every route and its own
+secondary tiles from the routes that use it. Petalburg stays the top-level model (its atlas holds General + Petalburg);
+the others ship only the secondary tiles they use. Water is split: W sea (ocean, deep, currents) · O pond, river,
+waterfall. Each set also gets its vanilla guess rate: the share of tiles on its own routes that the model can only
+place from a coarse context (level 3+), replayed here in Python — the yardstick for our own maps.
 """
 import json, re, struct, sys, base64, io, collections
 from PIL import Image
@@ -71,6 +75,8 @@ src = open(f'{PE}/include/constants/metatile_behaviors.h').read()
 MB = re.findall(r'^\s*(MB_[A-Z0-9_]+)', src[src.index('enum'):], re.M)
 MBI = {n: i for i, n in enumerate(MB)}
 WATER_MB = {i for n, i in MBI.items() if 'WATER' in n and 'SHALLOW' not in n and 'PUDDLE' not in n} | {MBI.get('MB_WATERFALL', -1)}
+WATER_MB |= {i for n, i in MBI.items() if n.endswith('_CURRENT')}
+SEA_MB = {i for n, i in MBI.items() if n in ('MB_OCEAN_WATER', 'MB_DEEP_WATER', 'MB_INTERIOR_DEEP_WATER', 'MB_SOOTOPOLIS_DEEP_WATER', 'MB_NO_SURFACING', 'MB_SEMI_DEEP_WATER') or n.endswith('_CURRENT')}
 TALL = {MBI['MB_TALL_GRASS'], MBI['MB_LONG_GRASS']}
 LEDGE = {MBI['MB_JUMP_SOUTH']:'s', MBI['MB_JUMP_EAST']:'e', MBI['MB_JUMP_WEST']:'w'}
 
@@ -81,7 +87,7 @@ def classify(prim, sec, m, coll):
     b = behaviour(prim, sec, m)
     if (m & 0x3ff) in STAIR_IDS: c = 'S'
     elif b in LEDGE: c = LEDGE[b]
-    elif b in WATER_MB: c = 'W'
+    elif b in WATER_MB: c = 'W' if b in SEA_MB else 'O'        # sea vs pond / river / waterfall
     elif b in TALL: c = 'H'
     else:
         im = render(prim, sec, m); px = list(im.getdata()); n = len(px)
@@ -112,57 +118,107 @@ def fits_class(prim, sec, m, c):
 
 layouts = [l for l in json.load(open(f'{PE}/data/layouts/layouts.json'))['layouts'] if 'width' in l]
 routes = [l for l in layouts if re.fullmatch(r'Route1\d\d_Layout', l['name']) and l['primary_tileset'] == 'gTileset_General']
-OURS = lambda m: m < 512 or 512 <= m < 512 + 144          # General + Petalburg (the atlas)
-counts = [collections.defaultdict(collections.Counter) for _ in range(5)]
-used = set()
-for l in routes:
-    W, H = l['width'], l['height']; b = struct.unpack(f'<{W*H}H', open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
-    prim = l['primary_tileset'].replace('gTileset_', '').lower(); sec = l['secondary_tileset'].replace('gTileset_', '').lower()
-    petal = sec == SECONDARY
-    ids = [v & 0x3ff for v in b]
-    cl = [classify(prim, sec, v & 0x3ff, (v >> 10) & 3 != 0) for v in b]
-    for y in range(H):
-        for x in range(W):
-            i = y*W + x; m = ids[i]
-            if not (m < 512 or (petal and OURS(m))): continue    # learn only General (+ Petalburg on Petalburg routes)
-            c = cl[i]
-            if not fits_class(prim, sec, m, c): continue          # keep man-made or off-colour pieces out of the pool
-            mask = 0; bit = 0
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    if dx == 0 and dy == 0: continue
-                    nx, ny = x + dx, y + dy
-                    same = True if not (0 <= nx < W and 0 <= ny < H) else cl[ny*W + nx] == c
-                    mask |= (1 if same else 0) << bit; bit += 1
-            wid = ids[i - 1] if x > 0 else -1; nid = ids[i - W] if y > 0 else -1
-            ok = lambda q: q >= 0 and (q < 512 or (petal and OURS(q)))
-            if ok(wid) and ok(nid): counts[0][f'{c}{mask}|{wid}|{nid}'][m] += 1
-            if ok(wid): counts[1][f'{c}{mask}|{wid}|'][m] += 1
-            if ok(nid): counts[2][f'{c}{mask}||{nid}'][m] += 1
-            counts[3][f'{c}{mask}'][m] += 1
-            counts[4][c][m] += 1
-            used.add(m)
+SETS = ['petalburg', 'rustboro', 'fortree', 'mauville', 'lavaridge', 'fallarbor', 'mossdeep']
+def learn(S):
+    counts = [collections.defaultdict(collections.Counter) for _ in range(5)]; used = set(); grids = []
+    for l in routes:
+        W, H = l['width'], l['height']; b = struct.unpack(f'<{W*H}H', open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
+        prim = l['primary_tileset'].replace('gTileset_', '').lower(); sec = l['secondary_tileset'].replace('gTileset_', '').lower()
+        own = sec == S
+        ids = [v & 0x3ff for v in b]
+        cl = [classify(prim, sec, v & 0x3ff, (v >> 10) & 3 != 0) for v in b]
+        if own: grids.append((l['name'], W, H, cl))
+        ok = lambda q: q >= 0 and (q < 512 or own)
+        for y in range(H):
+            for x in range(W):
+                i = y*W + x; m = ids[i]
+                if not ok(m): continue                                 # General everywhere, secondary only on its own routes
+                c = cl[i]
+                if not fits_class(prim, sec, m, c): continue          # keep man-made or off-colour pieces out of the pool
+                mask = 0; bit = 0
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if dx == 0 and dy == 0: continue
+                        nx, ny = x + dx, y + dy
+                        same = True if not (0 <= nx < W and 0 <= ny < H) else cl[ny*W + nx] == c
+                        mask |= (1 if same else 0) << bit; bit += 1
+                wid = ids[i - 1] if x > 0 else -1; nid = ids[i - W] if y > 0 else -1
+                if ok(wid) and ok(nid): counts[0][f'{c}{mask}|{wid}|{nid}'][m] += 1
+                if ok(wid): counts[1][f'{c}{mask}|{wid}|'][m] += 1
+                if ok(nid): counts[2][f'{c}{mask}||{nid}'][m] += 1
+                counts[3][f'{c}{mask}'][m] += 1
+                counts[4][c][m] += 1
+                used.add(m)
+    model = []
+    for lv, tab in enumerate(counts):
+        keep = {}
+        for k, ctr in tab.items():
+            tot = sum(ctr.values())
+            if lv < 3 and tot < (2 if S == 'petalburg' else 3): continue      # rare exact contexts: the coarser levels cover them
+            keep[k] = [[m, n] for m, n in ctr.most_common(4 if S == 'petalburg' else 3)]
+        model.append(keep)
+    return model, used, grids
 
-model = []
-for lv, tab in enumerate(counts):
-    keep = {}
-    for k, ctr in tab.items():
-        tot = sum(ctr.values())
-        if lv < 3 and tot < 2: continue
-        keep[k] = [[m, n] for m, n in ctr.most_common(4)]
-    model.append(keep)
+def guess_rate(model, grids):
+    """Replay the placement (same keys as placeRealTiles) on the set's own routes: share of tiles placed from level 3+."""
+    rates = {}
+    for name, W, H, cl in grids:
+        out = [0]*(W*H); coarse = 0
+        for y in range(H):
+            for x in range(W):
+                i = y*W + x; c = cl[i]; mask = 0; bit = 0
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if dx == 0 and dy == 0: continue
+                        nx, ny = x + dx, y + dy
+                        same = True if not (0 <= nx < W and 0 <= ny < H) else cl[ny*W + nx] == c
+                        mask |= (1 if same else 0) << bit; bit += 1
+                wid = out[i - 1] if x > 0 else -1; nid = out[i - W] if y > 0 else -1
+                keys = [f'{c}{mask}|{wid}|{nid}', f'{c}{mask}|{wid}|', f'{c}{mask}||{nid}', f'{c}{mask}', c]
+                lvl = 5; out[i] = 1
+                for k in range(5):
+                    e = model[k].get(keys[k])
+                    if e: out[i] = e[0][0]; lvl = k; break
+                if lvl >= 3: coarse += 1
+        rates[name.replace('_Layout', '')] = round(coarse/(W*H), 3)
+    v = sorted(rates.values())
+    return {'routes': rates, 'median': v[len(v)//2] if v else None, 'max': v[-1] if v else None}
 
-# atlas: General 0–511, then Petalburg (512+), 16×16 each, 32 per row
-ids = sorted(used | set(range(512)))
-cols = 32; nAt = 512 + 144; rows = (nAt + cols - 1)//cols
-atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))
-for m in range(nAt):
-    atlas.paste(render(PRIMARY, SECONDARY, m), ((m % cols)*16, (m//cols)*16))
-buf = io.BytesIO(); atlas.save(buf, 'PNG', optimize=True)
-data = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
-js = ('// Generated by tools/build_tile_model.py from pokeemerald-expansion (General + Petalburg tilesets; graphics © Nintendo / Game Freak).\n'
-      '// Real-tile model for the overworld preview: atlas + learned metatile choices. Do not edit by hand.\n'
-      '(function (root){ root.OW_TILE_MODEL = ' + json.dumps({'cols':cols, 'atlas':data, 'levels':model}, separators=(',', ':')) + '; })(typeof self !== "undefined" ? self : this);\n')
+def atlas_url(img):
+    buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True); return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), len(buf.getvalue())
+
+cols = 32; sets = {}; main = None
+for S in SETS:
+    model, used, grids = learn(S); gr = guess_rate(model, grids)
+    if S == 'petalburg':
+        nAt = 512 + 144; rows = (nAt + cols - 1)//cols
+        atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))
+        for m in range(nAt): atlas.paste(render(PRIMARY, S, m), ((m % cols)*16, (m//cols)*16))
+        url, nb = atlas_url(atlas); main = {'cols': cols, 'atlas': url, 'levels': model, 'guess': gr}
+        print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'atlas bytes', nb)
+        continue
+    secIds = sorted(m for m in used if m >= 512)                # only the secondary tiles this model can place
+    rows = max(1, (len(secIds) + cols - 1)//cols); atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))
+    for k, m in enumerate(secIds): atlas.paste(render(PRIMARY, S, m), ((k % cols)*16, (k//cols)*16))
+    url, nb = atlas_url(atlas)
+    sets[S] = {'levels': model, 'slots': {str(m): k for k, m in enumerate(secIds)}, 'atlas': url, 'guess': gr}
+    print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'secondary tiles', len(secIds), 'atlas bytes', nb)
+main['sets'] = sets
+# guess-rate report: the vanilla yardstick per tileset (step 7)
+import os
+os.makedirs('docs/tile-report', exist_ok=True)
+R = ['# Guess rate of the real-tile models on the vanilla routes', '',
+     'Generated by `tools/build_tile_model.py`. For each tileset, the model replays its own vanilla routes and counts the share of tiles it '
+     'could only place from a coarse context (level 3+: just the class and its 8 neighbours, or the class alone). These are in-sample numbers — '
+     'the models learned from these same maps — so they are a floor, not a target. **Provisional pass rule:** a generated square passes '
+     'when its guessed share is at or below the highest vanilla route of its tileset; the Forge reports both per window.', '',
+     '| Tileset | Vanilla routes | Median | Highest | Per route |', '|---|---|---|---|---|']
+for name, g in [('petalburg', main['guess'])] + [(k, v['guess']) for k, v in sets.items()]:
+    R.append(f"| {name} | {len(g['routes'])} | {round(g['median']*100, 1)}% | {round(g['max']*100, 1)}% | " + ', '.join(f"{r} {round(v*100, 1)}%" for r, v in g['routes'].items()) + ' |')
+open('docs/tile-report/guess_rate.md', 'w').write('\n'.join(R) + '\n')
+js = ('// Generated by tools/build_tile_model.py from pokeemerald-expansion (General + secondary tilesets; graphics © Nintendo / Game Freak).\n'
+      '// Real-tile models for the overworld preview: atlases + learned metatile choices, one per tileset. Do not edit by hand.\n'
+      '(function (root){ root.OW_TILE_MODEL = ' + json.dumps(main, separators=(',', ':')) + '; })(typeof self !== "undefined" ? self : this);\n')
 open(OUT, 'w').write(js)
-print('routes', len(routes), 'keys per level', [len(t) for t in model], 'atlas bytes', len(buf.getvalue()), 'js bytes', len(js))
+print('js bytes', len(js))
 print('class counts', collections.Counter(c for (p, s, m, co), c in _cls.items()))

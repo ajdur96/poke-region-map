@@ -122,6 +122,20 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
       if (w(12) + 8 <= w(28)) pyramids++; }
     check(pyramids >= 3 && pyramids <= 9, `about half the hills are pyramids, wide at the south (${pyramids} of 12 seeds)`); }
 }
+// composition step 7: tile rendering — a tileset per square, sea vs pond water, General tiles only in the seam band
+{
+  const A = require('./templateAtlas.js'); global.self = global; require('./tileModel.js'); const M = global.OW_TILE_MODEL;
+  const inp = { ...region, seed:777, N:36, routes:[{ id:0, name:'Test route', squares:[...new Map((region.links || []).flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()] }] };
+  const pm = OG.planMasses(inp), rp = OG.planRoutes(inp, pm), f = OG.fitTemplates(inp, pm, rp, A);
+  check(f.squares.every(s => typeof s.tileset === 'string' && (s.tileset === 'petalburg' || M.sets[s.tileset])), `every square has a tileset with a model (${[...new Set(f.squares.map(s => s.tileset))].join(', ')})`);
+  check(pm.waterKind.some(v => v === 1) || pm.waterKind.some(v => v === 2), 'water is split into sea and pond');
+  const fake = n => ({ width:512, data:new Uint8ClampedArray(512*16*Math.ceil(n/32)*4) });
+  const atlas = fake(700); atlas.sets = {}; for (const [k, v] of Object.entries(M.sets)) atlas.sets[k] = fake(Object.keys(v.slots).length + 32);
+  const xs = f.squares.map(s => s.x), ys = f.squares.map(s => s.y), win = { x0:Math.min(...xs), y0:Math.min(...ys), w:Math.max(...xs) - Math.min(...xs) + 1, h:Math.max(...ys) - Math.min(...ys) + 1 };
+  const img = OG.templateRealRGBA(f, M, atlas, { window:win });
+  check(img.bandSecondary === 0, 'the 7-tile seam band is drawn with General tiles only');
+  check(img.guess.every(g => g.vanillaMax === undefined || g.median <= g.vanillaMax + 0.02), 'guessed share within the vanilla range of each tileset (+2 points)');
+}
 // towns: their own beats, on the outer edge cells, none of the route-only kinds
 {
   const l0 = region.links[0], tq = [l0.a, l0.b], isT = q => tq.some(t => t.x === q.x && t.y === q.y);
