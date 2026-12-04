@@ -1705,7 +1705,8 @@ function planRoutes(inp, plan){
         if (q.cells.some(e => Math.max(Math.abs(e.c % per - cx), Math.abs(((e.c/per) | 0) - cy)) <= (b === BEAT.TRAINER && e.beat === BEAT.TRAINER ? 2 : 1))) continue;
         let sc = rs()*0.5;
         if (b === BEAT.TRAINER) sc += onPath(c) ? 3 : d === 1 ? 2 : -5;                        // beside or on the path, in its line of sight
-        else if (b === BEAT.BERRY) sc += d === 1 && m === 0 ? 4 : -3;
+        else if (b === BEAT.BERRY){ const nextTo = mm => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => plan.mass[cellOf(cx + dx, cy + dy)] === mm);
+          sc += (m === 0 ? 2 : -3) + (nextTo(1) || nextTo(3) ? 3 : 0) + (d >= 2 && d <= 3 ? 1 : d === 1 ? 0 : -2); }   // by forest or rock, off the path
         else if (b === BEAT.CROSSING) sc += plan.river[i] && onPath(c) ? 6 : plan.river[i] ? 2 : -9;
         else if (b === BEAT.HUNT) sc += (m === 0 ? 3 : -3) + (d >= 1 && d <= 3 ? 1 : 0);
         else if (b === BEAT.CLIMB) sc += md*2 + (m === 3 ? 2 : 0) + (d >= 2 ? 1 : -2);
@@ -1977,7 +1978,7 @@ const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, 
 // step 5 — tall grass as a few deliberate fields, and details only where something anchors them
 const FIELDS = { blocksPerField:5.5, perMeadowTile:7/1000, maxFields:8, minField:3, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
 const DETAILS = { flowers:{ chance:0.19, lo:6, hi:15 }, signs:{ chance:0.81, lo:2, hi:5 }, rocks:{ chance:1, lo:0, hi:3 }, flowersPerAnchor:3 };
-const DETAIL_GLYPH = { flower:[240, 120, 170], sign:[150, 100, 50], rock:[150, 150, 160], cave:[20, 20, 25], ruins:[180, 160, 130], bigRock:[120, 120, 130] };
+const DETAIL_GLYPH = { flower:[240, 120, 170], sign:[150, 100, 50], rock:[150, 150, 160], cave:[20, 20, 25], ruins:[180, 160, 130], bigRock:[120, 120, 130], soil:[120, 80, 60] };
 const TCLS = 'GHDQTWCP', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7 };
 const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50]];
 const blockMass = (g, w, x0, y0) => { const n = [0, 0, 0, 0, 0];
@@ -2166,24 +2167,27 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       if (e.kind === 'great tree'){ for (const k of spot) G[k] = TC.T; }
       else { const kind = e.kind === 'cave mouth' ? 'cave' : e.kind === 'ruins' ? 'ruins' : 'bigRock'; for (const k of spot){ G[k] = TC.C; addD(k, kind); } }
       e.objectAt = spot[0];
-      if (e.kind !== 'cave mouth' && dcount.sign < DETAILS.signs){ const s1 = ring(spot[0] % N, (spot[0]/N) | 0, 2).find(i => freeG(i) && besideP(i)) ?? ring(spot[0] % N, (spot[0]/N) | 0, 2).find(freeG); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } } }
-    if (junction && dcount.sign < DETAILS.signs){ const s1 = ring(junction[0]*4 + 1, junction[1]*4 + 1, 3).find(i => freeG(i) && besideP(i)); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } }
-    for (const [sd, t] of Object.entries(q.ports || {})){ if (dcount.sign >= DETAILS.signs) break;
+      if (e.kind !== 'cave mouth' && dcount.sign < cap.sign){ const s1 = ring(spot[0] % N, (spot[0]/N) | 0, 2).find(i => freeG(i) && besideP(i)) ?? ring(spot[0] % N, (spot[0]/N) | 0, 2).find(freeG); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } } }
+    if (junction && dcount.sign < cap.sign){ const s1 = ring(junction[0]*4 + 1, junction[1]*4 + 1, 3).find(i => freeG(i) && besideP(i)); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } }
+    for (const [sd, t] of Object.entries(q.ports || {})){ if (dcount.sign >= cap.sign) break;
       const [dx, dy] = { E:[1, 0], W:[-1, 0], S:[0, 1], N:[0, -1] }[sd]; if (!townSet.has((sy + dy)*inp.gridW + sx + dx)) continue;
       const px = sd === 'E' ? N - 9 : sd === 'W' ? 8 : t*4 + 1, py = sd === 'S' ? N - 9 : sd === 'N' ? 8 : t*4 + 1;
       const s1 = ring(px, py, 3).find(i => freeG(i) && besideP(i)); if (s1 !== undefined){ addD(s1, 'sign'); dcount.sign++; } }
-    // flowers: path bends first, then clearings (open ground with trees on three or more sides of its block)
+    // berry soil: a row of 2 soft-soil tiles in the middle of each berry-patch beat
+    for (const e of q.cells || []) if (e.beat === BEAT.BERRY){ const cx = e.c % per, cy = (e.c/per) | 0, i0 = (cy*4 + 1)*N + cx*4 + 1;
+      for (const i of [i0, i0 + 1]) if (G[i] === TC.G && !taken.has(i)) addD(i, 'soil'); }
+    // flowers: beside tree edges, near the square's edge first (measured anchors on the vanilla routes)
     const anchors = [];
-    for (const c of path){ const cx = c % per, cy = (c/per) | 0, h = path.has(c - 1) || path.has(c + 1), v = path.has(c - per) || path.has(c + per); if (h && v) anchors.push([cx*4 + 1, cy*4 + 1, rnd()]); }
     for (let b = 0; b < L5*L5; b++){ const x = b % L5, y = (b/L5) | 0; if (!b4(b).every(k => G[k] === TC.G)) continue;
       let t = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < L5 && ny < L5 && G[ny*2*N + nx*2] === TC.T) t++; }
-      if (t >= 3) anchors.push([x*2, y*2, 1 + rnd()]); }
+      const edge = x < 2 || y < 2 || x >= L5 - 2 || y >= L5 - 2;          // within 4 tiles of the square's edge
+      if (t >= 1) anchors.push([x*2, y*2, rnd() - (edge ? 0.5 : 0) - 0.2*t]); }
     anchors.sort((a, b) => a[2] - b[2]);
-    for (const [ax, ay] of anchors){ if (dcount.flower >= DETAILS.flowers) break; let n = 0;
+    for (const [ax, ay] of anchors){ if (dcount.flower >= cap.flower) break; let n = 0;
       const spots = ring(ax, ay, 2).filter(i => freeG(i) && !besideP(i)).map(i => [i, rnd()]).sort((a, b) => a[1] - b[1]);
-      for (const [i] of spots){ if (n >= DETAILS.flowersPerAnchor || dcount.flower >= DETAILS.flowers) break; addD(i, 'flower'); n++; dcount.flower++; } }
+      for (const [i] of spots){ if (n >= cap.flowerPerAnchor || dcount.flower >= cap.flower) break; addD(i, 'flower'); n++; dcount.flower++; } }
     // small rocks where open ground meets rock
-    for (let i = 0; i < N*N && dcount.rock < DETAILS.rocks; i++){ if (!freeG(i) || rnd() > 0.15) continue; const x = i % N, y = (i/N) | 0;
+    for (let i = 0; i < N*N && dcount.rock < cap.rock; i++){ if (!freeG(i) || rnd() > 0.15) continue; const x = i % N, y = (i/N) | 0;
       if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.C && !taken.has(ny*N + nx); })) continue;
       if (details.some(d => d.kind === 'rock' && Math.abs(d.i % N - x) + Math.abs(((d.i/N) | 0) - y) < 6)) continue;
       // never in a gap: the walkable tiles around it must stay joined around it (so no way through is closed)
@@ -2246,7 +2250,7 @@ const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P'];
 // details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
 // tiles top-left, top-right, bottom-left, bottom-right. Cave mouths and ruins are placeholders until relief (step 6)
 // and authored art; the model's own random flowers are replaced by plain grass so flowers only appear where anchored.
-const DETAIL_TILES = { flower:4, sign:27, rock:197, cave:[124, 417, 124, 433], ruins:[173, 173, 173, 173], bigRock:[197, 197, 197, 197] };
+const DETAIL_TILES = { flower:4, sign:27, rock:197, cave:[124, 417, 124, 433], ruins:[173, 173, 173, 173], bigRock:[197, 197, 197, 197], soil:268 };
 const MODEL_FLOWER = 4, MODEL_GRASS = 1;
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
@@ -2272,7 +2276,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
         let r = atlas.data[so], g = atlas.data[so + 1], b = atlas.data[so + 2];
         if (tint){ r = r*0.6 + tint[0]*0.4; g = g*0.6 + tint[1]*0.4; b = b*0.6 + tint[2]*0.4; }
         img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
-    for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + (cx*4 + 2)*TS, y:oy + (cy*4 + 2)*TS, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }
+    for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + cx*4*TS + 10, y:oy + cy*4*TS + 10, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }   // in the cell's corner, so what's drawn there stays visible
     labels.push({ x:ox + 6, y:oy + 14, text:s.town ? `town · ${s.town}` : s.role, role:true });
   }
   if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*TS) && y % (N*TS)) continue; const o = (y*W + x)*4; img[o] = img[o]*0.6 + 102; img[o + 1] = img[o + 1]*0.6; img[o + 2] = img[o + 2]*0.6; }
