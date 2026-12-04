@@ -1711,7 +1711,7 @@ const PLAN = { cell:4, smoothPasses:3, minCells:[8, 8, 5, 8, 1], foothills:0.3, 
 // region's terrace step × stepScale; a hill needs `lowHill` (lowland) or `footHill` (foothills) of it; mountains get
 // up to `mtnShelves` shelves above their base. Shelves smaller than minCells[mode] merge away.
 const RELIEF6 = { radius:6, stepScale:1, noise:0.25, lowHill:1.5, footHill:0.5, mtnShelves:2, minCells:[10, 8, 4],
-                  faceLow:2, faceMtn:3, mtnLevel:3, jitter:0.3, levelCost:4,
+                  faceLow:2, faceMtn:3, mtnLevel:3, jitter:0.3, levelCost:4, straightShare:0.5, pyramidSlope:2, minShelfTiles:60, pruneStairs:true,
                   ledges:{ maxPerSquare:2, minLen:3, maxLen:6, nearPath:3 } };
 function planMasses(inp){
   const N = inp.N || 36, C = PLAN.cell, per = N/C, CW = inp.gridW*per, CH = inp.gridH*per;
@@ -1830,11 +1830,12 @@ function planMasses(inp){
       for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++){ const i = y*CW + x; if (level[i] < 0) continue;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const v = level[ny*CW + nx];
           if (v >= 0 && level[i] > v + 1){ level[i] = v + 1; changed = true; } } } }
-    // towns are built on one level: every town square takes its most common level (buildings come later)
-    for (const t of inp.townSquares || []){ const n = new Map();
-      for (let y = 0; y < per; y++) for (let x = 0; x < per; x++){ const v = level[(t.y*per + y)*CW + t.x*per + x]; if (v >= 0) n.set(v, (n.get(v) || 0) + 1); }
+    // towns are built on one level: all of a town's squares take the town's most common level (buildings come later)
+    const townGroups = (inp.towns && inp.towns.length) ? inp.towns.map(t => t.squares) : (inp.townSquares || []).map(t => [t]);
+    for (const sqs of townGroups){ const n = new Map();
+      for (const t of sqs) for (let y = 0; y < per; y++) for (let x = 0; x < per; x++){ const v = level[(t.y*per + y)*CW + t.x*per + x]; if (v >= 0) n.set(v, (n.get(v) || 0) + 1); }
       let best = -1, bn = 0; for (const [v, c] of n) if (c > bn){ bn = c; best = v; }
-      if (best >= 0) for (let y = 0; y < per; y++) for (let x = 0; x < per; x++){ const i = (t.y*per + y)*CW + t.x*per + x; if (level[i] >= 0) level[i] = best; } }
+      if (best >= 0) for (const t of sqs) for (let y = 0; y < per; y++) for (let x = 0; x < per; x++){ const i = (t.y*per + y)*CW + t.x*per + x; if (level[i] >= 0) level[i] = best; } }
     // rivers run in the valley: a river cell takes the lowest land level beside it
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < CW*CH; i++){ if (!river[i]) continue; const x = i % CW, y = (i/CW) | 0; let lo = 99;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const v = level[ny*CW + nx]; if (v >= 0) lo = Math.min(lo, v); }
@@ -1900,6 +1901,7 @@ function planRoutes(inp, plan){
   const N = inp.N || 36, per = plan.per, CW = plan.CW, seeds = makeSeeds(inp.seed || 0, inp.version || VERSION);
   const sqId = (x, y) => y*inp.gridW + x, cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
   const links = new Map(), ports = new Map();       // sqId → {side: cell index along that edge}
+  const townSetP = new Set((inp.townSquares || []).map(q => q.y*inp.gridW + q.x));
   const addPort = (sq, side, t) => { const k = sqId(sq.x, sq.y); if (!ports.has(k)) ports.set(k, {}); ports.get(k)[side] = t; };
   const roadCross = (a, b, horiz) => {              // where a real road crosses the shared edge, in cells along it
     for (const road of inp.roads || []) for (let k = 0; k + 1 < road.pts.length; k++){
@@ -1922,9 +1924,12 @@ function planRoutes(inp, plan){
     if (plan.level){ const lv = (x, y) => plan.level[y*CW + x];
       const ex = horiz ? b.x*per : a.x*per + t, ey = horiz ? a.y*per + t : b.y*per;      // first cell on b's side (global)
       const ax = horiz ? ex - 1 : ex, ay = horiz ? ey : ey - 1, L = [lv(ax, ay), lv(ex, ey)].filter(v => v >= 0);
-      if (L.length){ const lo = Math.min(...L);
+      // a town keeps its level: then only the route's side is brought to it
+      const tA = townSetP.has(sqId(a.x, a.y)), tB = townSetP.has(sqId(b.x, b.y));
+      if (L.length){ const lo = tA && lv(ax, ay) >= 0 ? lv(ax, ay) : tB && lv(ex, ey) >= 0 ? lv(ex, ey) : Math.min(...L);
         for (let d = -2; d < 2; d++) for (let w = -1; w <= 1; w++){ const x = horiz ? ex + d : ex + w, y = horiz ? ey + w : ey + d;
-          if (x >= 0 && y >= 0 && x < CW && y < plan.CH && plan.level[y*CW + x] > lo) plan.level[y*CW + x] = lo; } } }
+          if ((d < 0 ? tA : tB) || x < 0 || y < 0 || x >= CW || y >= plan.CH || plan.level[y*CW + x] < 0) continue;
+          if (tA || tB ? plan.level[y*CW + x] !== lo : plan.level[y*CW + x] > lo) plan.level[y*CW + x] = lo; } } }
   }
   const townSet = new Set((inp.townSquares || []).map(q => sqId(q.x, q.y)));
   const routeOf = new Map(); for (const r of inp.routes || []) for (const q of r.squares) if (!routeOf.has(sqId(q.x, q.y))) routeOf.set(sqId(q.x, q.y), r);
@@ -2262,8 +2267,8 @@ const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, 
 const FIELDS = { blocksPerField:5.5, perMeadowTile:7/1000, maxFields:8, minField:3, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
 const DETAILS = { flowers:{ chance:0.19, lo:6, hi:15 }, signs:{ chance:0.81, lo:2, hi:5 }, rocks:{ chance:1, lo:0, hi:3 }, flowersPerAnchor:3 };
 const DETAIL_GLYPH = { flower:[240, 120, 170], sign:[150, 100, 50], rock:[150, 150, 160], cave:[20, 20, 25], ruins:[180, 160, 130], bigRock:[120, 120, 130], soil:[120, 80, 60] };
-const TCLS = 'GHDQTWCPSRL', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7, S:8, R:9, L:10 };   // S stairs, R Rock Climb wall, L ledge (jump south)
-const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50], [250, 220, 120], [200, 90, 200], [240, 150, 40]];
+const TCLS = 'GHDQTWCPSRLKY', TC = { G:0, H:1, D:2, Q:3, T:4, W:5, C:6, P:7, S:8, R:9, L:10, K:11, Y:12 };   // S stairs, R Rock Climb wall, ledges: L jump south, K jump east, Y jump west
+const TCLS_COLORS = [[120, 200, 110], [50, 140, 70], [240, 225, 160], [140, 200, 240], [30, 100, 50], [70, 150, 230], [110, 90, 80], [235, 150, 50], [250, 220, 120], [200, 90, 200], [240, 150, 40], [240, 120, 40], [240, 180, 40]];
 const blockMass = (g, w, x0, y0) => { const n = [0, 0, 0, 0, 0];
   for (let y = y0; y < y0 + 4; y++) for (let x = x0; x < x0 + 4; x++){ const c = g[y*w + x];
     n[c === 'T' ? MASS.FOREST : c === 'D' ? MASS.SAND : c === 'C' ? MASS.ROCK : c === 'W' || c === 'Q' ? MASS.WATER : MASS.MEADOW]++; }
@@ -2279,6 +2284,43 @@ function prepTemplates(atlas){
       return { id:key + ':' + id, key, w, h, g:Uint8Array.from(g, ch => TC[ch]), sig, count, src }; });
     if (key === '4x4'){ lib.byMass = [[], [], [], [], []]; for (const t of lib.sizes[key]) lib.byMass[t.sig[0]].push(t); } }
   return (fitLib = lib);
+}
+// shelf level of every tile in the region, built once per plan and cached on it: the cell levels, their borders
+// eroded on the 2×2 lattice (bays, never one-block bumps), then half the hills (chosen per shelf) trimmed into
+// pyramids — wide at the south, narrowing to the north by one tile on each side for every `pyramidSlope` rows.
+function tileLevels(plan, seeds){
+  if (plan._tileLv) return plan._tileLv;
+  const CW = plan.CW, CH = plan.CH, TW = CW*4, TH = CH*4, base = new Int8Array(TW*TH), sEdge = seeds.layer('shelfEdge');
+  for (let gy = 0; gy < TH; gy++) for (let gx = 0; gx < TW; gx++){ const cx = gx >> 2, cy = gy >> 2; let v = plan.level[cy*CW + cx];
+    if (v >= 0){ const bx = gx >> 1, by = gy >> 1;
+      if (hash32(sEdge, bx, by) % 1000 < RELIEF6.jitter*1000){ const nx = cx + ((gx & 3) >= 2 ? 1 : -1), ny = cy + ((gy & 3) >= 2 ? 1 : -1);
+        const alt = [[nx, cy], [cx, ny]][hash32(bx, by, 7) & 1];
+        if (alt[0] >= 0 && alt[1] >= 0 && alt[0] < CW && alt[1] < CH){ const a = plan.level[alt[1]*CW + alt[0]]; if (a >= 0 && a < v) v = a; } } }
+    base[gy*TW + gx] = v; }
+  // which shelves are pyramids: label same-level cell components, pick by a hash of each one's first cell
+  const comp = new Int32Array(CW*CH).fill(-1), pyr = []; let nc = 0;
+  for (let i0 = 0; i0 < CW*CH; i0++){ if (comp[i0] >= 0 || plan.level[i0] < 1) continue; const st = [i0], L = plan.level[i0]; comp[i0] = nc;
+    while (st.length){ const c = st.pop(), x = c % CW, y = (c/CW) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*CW + nx; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH || comp[j] >= 0 || plan.level[j] !== L) continue; comp[j] = nc; st.push(j); } }
+    pyr.push(hash32(seeds.layer('pyramid'), i0) % 1000 >= RELIEF6.straightShare*1000); nc++; }
+  const lv = Int8Array.from(base), S = RELIEF6.pyramidSlope, CAP = 40;
+  for (let gy = 0; gy < TH; gy++) for (let gx = 0; gx < TW; gx++){ const i = gy*TW + gx, L = base[i]; if (L < 1) continue;
+    const c = comp[(gy >> 2)*CW + (gx >> 2)]; if (c < 0 || !pyr[c]) continue;
+    let sd = 0; while (sd < CAP && gy + sd < TH && base[(gy + sd)*TW + gx] >= L) sd++;            // rows down to the south face
+    let e = 0; while (e < CAP && gx + e < TW && base[gy*TW + gx + e] >= L) e++;
+    let w = 0; while (w < CAP && gx - w >= 0 && base[gy*TW + gx - w] >= L) w++;
+    if (Math.min(e, w) <= Math.floor((sd - 1)/S)) lv[i] = L - 1; }                                // trimmed: one step down
+  // tidy the trimmed edges: a tile with fewer than 2 of its 4 neighbours at its level or above steps down (no specks)
+  for (let pass = 0; pass < 3; pass++) for (let gy = 1; gy < TH - 1; gy++) for (let gx = 1; gx < TW - 1; gx++){ const i = gy*TW + gx, L = lv[i]; if (L < 1) continue;
+    const n = (lv[i - 1] >= L) + (lv[i + 1] >= L) + (lv[i - TW] >= L) + (lv[i + TW] >= L); if (n < 2) lv[i] = L - 1; }
+  { // and lone scraps of a shelf (under 12 tiles, nothing higher on them) join the ground around them
+    const seen = new Uint8Array(TW*TH);
+    for (let i0 = 0; i0 < TW*TH; i0++){ if (seen[i0] || lv[i0] < 1) continue; const L = lv[i0], st = [i0], cmp = [i0]; seen[i0] = 1; let higher = false, lower = -1;
+      while (st.length){ const c = st.pop(), x = c % TW, y = (c/TW) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= TW || ny >= TH) continue; const j = ny*TW + nx, v = lv[j];
+          if (v === L){ if (!seen[j]){ seen[j] = 1; st.push(j); cmp.push(j); } } else if (v > L) higher = true; else if (v >= 0) lower = Math.max(lower, v); } }
+      if (cmp.length < 12 && !higher && lower >= 0) for (const c of cmp) lv[c] = lower; } }
+  return (plan._tileLv = { TW, TH, lv });
 }
 function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const N = plan.N, per = plan.per, CW = plan.CW, seeds = makeSeeds(inp.seed || 0, inp.version || VERSION), lib = prepTemplates(atlas);
@@ -2355,15 +2397,9 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     // lattice so hills aren't square), then cliff faces on the upper side of every drop: 2 tiles deep facing south, east
     // and west (3 at mountain levels), a 1-tile rim facing north. Read in global tile coordinates, so both squares at
     // an edge draw the same cliff.
-    const lvAt = (gx, gy) => { const cx = gx >> 2, cy = gy >> 2; if (gx < 0 || gy < 0 || cx >= plan.CW || cy >= plan.CH) return -1;
-      let v = plan.level[cy*plan.CW + cx]; if (v < 0) return -1;
-      const bx = gx >> 1, by = gy >> 1;                     // jitter: a 2×2 block on a border may take its neighbour's level
-      if (hash32(seeds.layer('shelfEdge'), bx, by) % 1000 < RELIEF6.jitter*1000){
-        const nx = cx + ((gx & 3) >= 2 ? 1 : -1), ny = cy + ((gy & 3) >= 2 ? 1 : -1);
-        const alt = [[nx, cy], [cx, ny]][hash32(bx, by, 7) & 1]; if (alt[0] >= 0 && alt[1] >= 0 && alt[0] < plan.CW && alt[1] < plan.CH){ const a = plan.level[alt[1]*plan.CW + alt[0]]; if (a >= 0 && a < v) v = a; } }   // erode only: bays, never 1-block bumps
-      return v; };
-    const M6 = 4, LW = N + 2*M6, LV = new Int8Array(LW*LW);
-    for (let y = 0; y < LW; y++) for (let x = 0; x < LW; x++) LV[y*LW + x] = lvAt(sx*N + x - M6, sy*N + y - M6);
+    const TL = tileLevels(plan, seeds), M6 = 4, LW = N + 2*M6, LV = new Int8Array(LW*LW);
+    for (let y = 0; y < LW; y++) for (let x = 0; x < LW; x++){ const gx = sx*N + x - M6, gy = sy*N + y - M6;
+      LV[y*LW + x] = gx < 0 || gy < 0 || gx >= TL.TW || gy >= TL.TH ? -1 : TL.lv[gy*TL.TW + gx]; }
     const lvT = (x, y) => LV[(y + M6)*LW + x + M6];
     const cliff = new Uint8Array(N*N), level = new Int8Array(N*N);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const i = y*N + x, L = lvT(x, y); level[i] = L; if (L < 0 || G[i] === TC.W) continue;
@@ -2422,6 +2458,56 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       cuts++; const up = e.beat === BEAT.CLIMB ? TC.R : TC.S, bandT = k => (k % N) < BAND || ((k/N) | 0) < BAND || (k % N) >= N - BAND || ((k/N) | 0) >= N - BAND;           // a Rock Climb reward is reached by Rock Climb, anything else by stairs
       for (let c = goal; c >= 0; c = P[c]){ const lx = c % L, ly = (c/L) | 0; for (const o of [0, 1, N, N + 1]){ const k = ly*2*N + lx*2 + o;
         if (G[k] === TC.T){ G[k] = TC.G; from[k] = -2; } if (cliff[k] && G[k] === TC.C){ G[k] = up === TC.S && bandT(k) ? TC.G : up; from[k] = -2; } clear[k] = 1; } } }
+    // stairs (step 6), shaped and checked:
+    //  (a) every flight a clean rectangle straight across its cliff face, with open landings above and below it;
+    //  (b) only where it opens something: a flight off the path whose removal leaves every reached tile and every beat
+    //      still reached goes back to cliff;
+    //  (c) extra flights up onto unreached shelves of at least RELIEF6.minShelfTiles open tiles, within the ceiling of 1
+    //      flight per 100 walkable tiles, 2 tiles wide, never in the seam band, south faces first (Emerald's habit).
+    const inBandT = k => (k % N) < BAND || ((k/N) | 0) < BAND || (k % N) >= N - BAND || ((k/N) | 0) >= N - BAND;
+    const flightsNow = () => { const seenS = new Uint8Array(N*N), out = [];
+      for (let i = 0; i < N*N; i++){ if (seenS[i] || G[i] !== TC.S) continue; const f = [i], st = [i]; seenS[i] = 1;
+        while (st.length){ const c = st.pop(), x = c % N, y = (c/N) | 0;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seenS[j] || G[j] !== TC.S) continue; seenS[j] = 1; st.push(j); f.push(j); } }
+        out.push(f); }
+      return out; };
+    for (const f of flightsNow()){                                                         // (a)
+      let x0 = N, y0 = N, x1 = -1, y1 = -1; for (const k of f){ const x = k % N, y = (k/N) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ const k = y*N + x; if (cliff[k] && G[k] === TC.C && !inBandT(k)){ G[k] = TC.S; from[k] = -2; } }
+      for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++){ if (x < 0 || y < 0 || x >= N || y >= N) continue; const k = y*N + x;
+        if (G[k] === TC.T) clearTree(k); else if (G[k] === TC.C && !cliff[k]){ G[k] = TC.G; from[k] = -2; } } }
+    const reachCount = () => { const r = reachFrom(); let n = 0; for (let i = 0; i < N*N; i++) if (r[i]) n++; return [n, r]; };
+    const beatsIn = r => (q.cells || []).filter(e => e.beat !== BEAT.CROSSING && r[(((e.c/per) | 0)*4 + 1)*N + (e.c % per)*4 + 1]).length;
+    let stairsRemoved = 0, stairsAdded = 0;
+    { let [n0, r0] = reachCount(), b0 = beatsIn(r0);                                       // (b)
+      for (const f of flightsNow()){
+        const onPath = f.some(k => { const x = k % N, y = (k/N) | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.P; }); });
+        if (onPath || !RELIEF6.pruneStairs) continue;
+        for (const k of f) G[k] = TC.C;
+        const [n1, r1] = reachCount();
+        if (n1 >= n0 - f.length && beatsIn(r1) >= b0){ stairsRemoved++; n0 = n1; } else for (const k of f) G[k] = TC.S; } }
+    { let walkN = 0; for (let i = 0; i < N*N; i++) if (isWalk(G[i])) walkN++;              // (c)
+      let budget = Math.floor(walkN/100) - flightsNow().length;
+      for (let tries = 0; tries < 4 && budget > 0; tries++){
+        const r = reachFrom(), seenU = new Uint8Array(N*N); let bestComp = null;
+        for (let i0 = 0; i0 < N*N; i0++){ if (r[i0] || seenU[i0] || !isWalk(G[i0]) || G[i0] === TC.S) continue; const comp = [i0], st = [i0]; seenU[i0] = 1;
+          while (st.length){ const c = st.pop(), x = c % N, y = (c/N) | 0;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy, j = ny*N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seenU[j] || r[j] || !isWalk(G[j])) continue; seenU[j] = 1; st.push(j); comp.push(j); } }
+          if (comp.length >= RELIEF6.minShelfTiles && (!bestComp || comp.length > bestComp.length)) bestComp = comp; }
+        if (!bestComp) break;
+        // a straight 2-wide crossing out of the shelf through a cliff face onto reached ground
+        let best = null;
+        for (const t of bestComp){ const tx = t % N, ty = (t/N) | 0;
+          for (const [dx, dy, pref] of [[0, 1, 0], [1, 0, 2], [-1, 0, 2], [0, -1, 3]]){
+            const px = dy ? 1 : 0, py = dx ? 1 : 0, cells = []; let ok = false;
+            for (let k = 1; k <= RELIEF6.faceMtn + 1; k++){ const ax = tx + dx*k, ay = ty + dy*k, bx = ax + px, by = ay + py;
+              if (bx < 0 || by < 0 || ax < 0 || ay < 0 || bx >= N || by >= N || ax >= N || ay >= N) break;
+              const a = ay*N + ax, b = by*N + bx;
+              if (cliff[a] && cliff[b] && G[a] === TC.C && G[b] === TC.C && !inBandT(a) && !inBandT(b)){ cells.push(a, b); continue; }
+              ok = cells.length > 0 && r[a] && r[b] && isWalk(G[a]) && isWalk(G[b]); break; }
+            if (ok && isWalk(G[(ty + py)*N + tx + px]) && (!best || pref + cells.length/2 < best.score)) best = { cells, score:pref + cells.length/2 }; } }
+        if (!best){ for (const t of bestComp) r[t] = 1; break; }
+        for (const k of best.cells){ G[k] = TC.S; from[k] = -2; } stairsAdded++; budget--; } }
     // 5. tall grass as deliberate fields (composition step 5). Template tall grass only hints where fields go; how much
     // grass the square gets comes from the plan (NDVI and land cover), and it grows as a few compact fields on the 2×2
     // lattice, preferring the path's sides (Gen 3 grass makes you walk through it) and the hunting ground.
@@ -2508,28 +2594,40 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
         let e = false; for (let j = k; rg[j % 8] && j < k + 8; j++) if (j % 2) e = true; if (e) runs++; }   // …that holds a side neighbour
       if (runs > 1 || rg.every(Boolean) === false && runs === 0) continue;
       addD(i, 'rock'); G[i] = TC.C; dcount.rock++; }
-    // ledges (step 6): one-way drops on flat open ground within a few tiles of the path, never beside a cliff or stairs,
-    // open at both ends so there is always a way back round; kept only if nothing becomes unreachable
-    let ledges = 0; const LG = RELIEF6.ledges;
+    // ledges (step 6): one-way drops on flat open ground within a few tiles of the path, never beside a cliff, stairs
+    // or another ledge, open at both ends so there is always a way back round; kept only if nothing becomes unreachable.
+    // A ledge jumps *toward* the path: path to the south → a row you jump down (south); to the east or west → a
+    // column you jump sideways. (Emerald has no north ledges.)
+    let ledges = 0; const LG = RELIEF6.ledges, ledgeDirs = { s:0, e:0, w:0 };
+    const isLedge = v => v === TC.L || v === TC.K || v === TC.Y;
     if (!town && path.size){ const isOpenW = v => v === TC.G || v === TC.H || v === TC.P || v === TC.D;
-      const nearRelief = i => ring(i % N, (i/N) | 0, 2).some(j => cliff[j] || G[j] === TC.S || G[j] === TC.R || G[j] === TC.L);
-      const nearPathT = i => ring(i % N, (i/N) | 0, LG.nearPath).some(j => G[j] === TC.P);
+      const nearRelief = i => ring(i % N, (i/N) | 0, 2).some(j => cliff[j] || G[j] === TC.S || G[j] === TC.R || isLedge(G[j]));
+      const pathSide = (ks) => { let bx = 0, by = 0; for (const k of ks){ bx += k % N; by += (k/N) | 0; } bx /= ks.length; by /= ks.length;
+        let best = null, bd = Infinity; for (const j of ring(Math.round(bx), Math.round(by), LG.nearPath + 1)) if (G[j] === TC.P){ const d = Math.hypot(j % N - bx, ((j/N) | 0) - by); if (d < bd){ bd = d; best = j; } }
+        if (!best) return null; const dx = best % N - bx, dy = ((best/N) | 0) - by;
+        return Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 's' : null) : (dx > 0 ? 'e' : 'w'); };
+      const okTile = (i, across) => G[i] === TC.G && !taken.has(i) && !clear[i] && !lockP[i] && isOpenW(G[i - across]) && isOpenW(G[i + across]) &&
+        level[i] === level[i - across] && level[i] === level[i + across] && !nearRelief(i);
       const runs = [];
-      for (let y = BAND; y < N - BAND; y++){ let x0 = -1;
-        for (let x = BAND; x <= N - BAND; x++){ const i = y*N + x;
-          const ok = x < N - BAND && G[i] === TC.G && !taken.has(i) && !clear[i] && !lockP[i] && isOpenW(G[i - N]) && isOpenW(G[i + N]) && level[i] === level[i + N] && level[i] === level[i - N] && !nearRelief(i);
-          if (ok && x0 < 0) x0 = x; if (!ok && x0 >= 0){ if (x - x0 >= LG.minLen) runs.push([y, x0, Math.min(LG.maxLen, x - x0), rnd()]); x0 = -1; } } }
-      runs.sort((a, b) => a[3] - b[3]);
+      for (let y = BAND; y < N - BAND; y++){ let x0 = -1;                  // rows (south ledges)
+        for (let x = BAND; x <= N - BAND; x++){ const ok = x < N - BAND && okTile(y*N + x, N);
+          if (ok && x0 < 0) x0 = x; if (!ok && x0 >= 0){ if (x - x0 >= LG.minLen) runs.push({ ks:Array.from({ length:Math.min(LG.maxLen, x - x0) }, (_, k) => y*N + x0 + k), dir:'s', r:rnd() }); x0 = -1; } } }
+      for (let x = BAND; x < N - BAND; x++){ let y0 = -1;                  // columns (east / west ledges)
+        for (let y = BAND; y <= N - BAND; y++){ const ok = y < N - BAND && okTile(y*N + x, 1);
+          if (ok && y0 < 0) y0 = y; if (!ok && y0 >= 0){ if (y - y0 >= LG.minLen) runs.push({ ks:Array.from({ length:Math.min(LG.maxLen, y - y0) }, (_, k) => (y0 + k)*N + x), dir:'ew', r:rnd() }); y0 = -1; } } }
+      runs.sort((a, b) => a.r - b.r);
       const countReach = () => { const r = reachFrom(); let n = 0; for (let i = 0; i < N*N; i++) if (r[i]) n++; return n; };
       let base = countReach();
-      for (const [y, x0, len] of runs){ if (ledges >= LG.maxPerSquare) break;
-        const ks = []; for (let x = x0; x < x0 + len; x++) ks.push(y*N + x);
-        if (!ks.some(nearPathT) || !isOpenW(G[y*N + x0 - 1]) || !isOpenW(G[y*N + x0 + len])) continue;
+      for (const run of runs){ if (ledges >= LG.maxPerSquare) break; const ks = run.ks;
+        const side = pathSide(ks); if (!side || (run.dir === 's') !== (side === 's')) continue;
+        const first = ks[0], last = ks[ks.length - 1], step = run.dir === 's' ? 1 : N;           // open at both ends
+        if (!isOpenW(G[first - step]) || !isOpenW(G[last + step])) continue;
         if (ks.some(k => G[k] !== TC.G || nearRelief(k))) continue;          // an earlier ledge may now be close
-        for (const k of ks) G[k] = TC.L;
+        const cls = side === 's' ? TC.L : side === 'e' ? TC.K : TC.Y;
+        for (const k of ks) G[k] = cls;
         const after = countReach();
-        if (after < base - len){ for (const k of ks) G[k] = TC.G; continue; }   // it sealed something off: undo
-        base = after; ledges++; for (const k of ks){ taken.add(k); from[k] = -2; } } }
+        if (after < base - ks.length){ for (const k of ks) G[k] = TC.G; continue; }   // it sealed something off: undo
+        base = after; ledges++; ledgeDirs[side]++; for (const k of ks){ taken.add(k); from[k] = -2; } } }
     let stairTiles = 0, climbTiles = 0, stairsInBand = 0, flights = 0; { const seenS = new Uint8Array(N*N);
       for (let i = 0; i < N*N; i++){ if (G[i] === TC.R) climbTiles++; if (G[i] !== TC.S) continue; stairTiles++;
         const x = i % N, y = (i/N) | 0; if (x < BAND || y < BAND || x >= N - BAND || y >= N - BAND) stairsInBand++;
@@ -2550,14 +2648,14 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
     const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
     out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', grid:G, from, used, cells:q.cells || [], details, level,
-      stats:{ relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, stairsInBand, gaps, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+      stats:{ relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
   const sum = k => out.reduce((a, o) => a + (o.stats[k] || 0), 0), offs = out.map(o => o.stats.offPath).filter(v => v !== null).sort((a, b) => a - b);
   const tiles = {}; for (const o of out) for (const [k, v] of Object.entries(o.stats.tilesBySize)) tiles[k] = (tiles[k] || 0) + v;
   return { N, per, squares:out, stats:{ squares:out.length, tilesBySize:tiles, authoredCells:sum('authoredCells'), partialTrees:sum('partialTrees'),
-    relief:['cliffTiles', 'stairTiles', 'flights', 'climbTiles', 'ledges', 'stairsInBand', 'gaps'].reduce((o, k) => (o[k] = out.reduce((a, q) => a + q.stats.relief[k], 0), o), {}),
+    relief:['cliffTiles', 'stairTiles', 'flights', 'climbTiles', 'ledges', 'stairsInBand', 'gaps', 'stairsAdded', 'stairsRemoved'].reduce((o, k) => (o[k] = out.reduce((a, q) => a + q.stats.relief[k], 0), o), {}),
     beatsUnreachable:sum('beatsUnreachable'), accessCuts:sum('accessCuts'), sealedShare:sum('sealed')/Math.max(1, sum('walkable')), offPathMedian:offs.length ? offs[offs.length >> 1] : null,
     maxReuse:Math.max(0, ...out.map(o => o.stats.maxReuse)) } };
 }
@@ -2588,7 +2686,7 @@ function templateRGBA(fit, opts = {}){
 
 // the fitted templates drawn with real Gen 3 tiles by the learned tile model. The model knows General + Petalburg,
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
-const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P', 'S', 'C', 's'];
+const TPL_REAL = ['G', 'H', 'P', 'W', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w'];
 // details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
 // tiles top-left, top-right, bottom-left, bottom-right. Cave mouths and ruins are placeholders until relief (step 6)
 // and authored art; the model's own random flowers are replaced by plain grass so flowers only appear where anchored.
@@ -2625,7 +2723,8 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
   return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0 };
 }
 
-const api = { VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, templateRGBA, templateRealRGBA, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
+const api = { __setRelief, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -6950,7 +7049,7 @@ function drawMassPlan(){
     const sq = fit.squares.find(s => s.x === win.x0 + Math.floor(tx/fit.N) && s.y === win.y0 + Math.floor(ty/fit.N));
     if (!sq){ $('owHover').textContent = 'No route or town here.'; return; }
     const i = (ty % fit.N)*fit.N + tx % fit.N, k = sq.from[i], u = k >= 0 ? sq.used[k] : null;
-    $('owHover').textContent = `Square ${sq.x},${sq.y} tile ${tx % fit.N},${ty % fit.N}: ${'grass,tall grass,sand / bare ground,shallow water,tree,water,rock,path'.split(',')[sq.grid[i]]} · ` +
+    $('owHover').textContent = `Square ${sq.x},${sq.y} tile ${tx % fit.N},${ty % fit.N}: ${'grass,tall grass,sand / bare ground,shallow water,tree,water,rock or cliff,path,stairs,Rock Climb wall,ledge (jump south),ledge (jump east),ledge (jump west)'.split(',')[sq.grid[i]]} · ` +
       (u ? `from a ${u.w}×${u.h} template: ${u.src}` : k === -2 ? 'laid or cleared by the route skeleton' : 'filled by hand (no template matched)'); };
   else cv.onmousemove = e => { const b = cv.getBoundingClientRect(), cx = Math.floor((e.clientX - b.left)*cv.width/b.width/16), cy = Math.floor((e.clientY - b.top)*cv.height/b.height/16);
     const gx = win.x0*plan.per + cx, gy = win.y0*plan.per + cy, i = gy*plan.CW + gx; if (i < 0 || i >= plan.mass.length) return;
@@ -6967,14 +7066,14 @@ function drawMassPlan(){
   if (tplMode){
     const fs = fit.stats, T = OverworldGen.TCLS_COLORS, sw = k => `<span style="color:rgb(${T[k].join(',')})">■</span>`, tot = Object.values(fs.tilesBySize).reduce((a, v) => a + v, 0) || 1;
     if (tplReal) $('owKey').innerHTML = `Templates (composition step 4) drawn with real tiles from the learned tile model (General + Petalburg tilesets). Sand borrows path tiles and shallow water borrows water tiles; <i>mark guessed tiles</i> tints those and any tile the model had to guess in red (${Math.round(img.approxShare*100)}% here). Tilesets per biome, the seam band and calibration come in step 7; cliffs and stairs in step 6.`;
-    else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ledge · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
+    else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ${sw(11)} ${sw(12)} ledges (jump south, east, west) · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
       `Fitted ${fs.squares} squares in ${fit.ms} ms · tiles from templates: ` + Object.entries(fs.tilesBySize).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v/tot*100)}%`).join(', ') + (fs.authoredCells ? ` · ${fs.authoredCells} cells filled by hand` : ' · no cells filled by hand'),
       (() => { const q = fit.squares, sum = f => q.reduce((a, s) => a + f(s.stats), 0), mt = sum(t => t.meadowTiles) || 1;
         return `Step 5 · tall grass (from ${plan.ndviSource}): ${sum(t => t.fields)} fields, ${Math.round(sum(t => t.tallGrass)/mt*100)}% of meadow ground (plan asked for ${Math.round(sum(t => t.tallGrassWanted)/mt*100)}%) · details: ${sum(t => t.details.flower)} flowers, ${sum(t => t.details.sign)} signs, ${sum(t => t.details.rock)} small rocks, ${sum(t => t.details.landmarks)} trailhead landmarks drawn`; })(),
       (() => { const r = fs.relief, walk = fit.squares.reduce((a, s) => a + s.stats.walkable, 0);
         return `Step 6 · relief: ${r.cliffTiles} cliff tiles, ${r.flights} flights of stairs (${(r.flights*100/Math.max(1, walk)).toFixed(2)} per 100 walkable tiles; ceiling 1)` +
-          `, ${r.climbTiles} Rock Climb tiles, ${r.ledges} ledges` + (r.stairsInBand ? ` · ${r.stairsInBand} stair tiles inside the 7-tile seam band` : ' · no stairs in the seam band') + (r.gaps ? ` (${r.gaps} cliff tiles left as gaps there)` : ''); })(),
+          `, ${r.climbTiles} Rock Climb tiles, ${r.ledges} ledges (` + fit.squares.reduce((a, s) => { const d = s.stats.relief.ledgeDirs; a[0] += d.s; a[1] += d.e; a[2] += d.w; return a; }, [0, 0, 0]).map((n, k) => `${n} ${['south', 'east', 'west'][k]}`).join(', ') + `) · stairs: ${r.stairsAdded} added up onto shelves, ${r.stairsRemoved} removed as opening nothing` + (r.stairsInBand ? ` · ${r.stairsInBand} stair tiles inside the 7-tile seam band` : ' · no stairs in the seam band') + (r.gaps ? ` (${r.gaps} cliff tiles left as gaps there)` : ''); })(),
       `Whole trees: ${fs.partialTrees ? fs.partialTrees + ' partial' : 'all'} · beats reachable: ${fs.beatsUnreachable ? fs.beatsUnreachable + ' not reached' : 'all'}${fs.accessCuts ? ` (${fs.accessCuts} reached by a gap cut through trees)` : ''} · walkable ground sealed off: ${Math.round(fs.sealedShare*100)}% · off-path share (measured on tiles): median ${fs.offPathMedian === null ? '–' : Math.round(fs.offPathMedian*100) + '%'} · most uses of one template in a square: ${fs.maxReuse}`,
       ...fit.squares.map(s => `${s.x},${s.y} ${s.town ? 'town ' + s.town : s.role}: ${s.stats.templates} templates (${s.stats.distinct} different) · off-path ${s.stats.offPath === null ? '–' : Math.round(s.stats.offPath*100) + '%'}${s.stats.bridges ? ` · ${s.stats.bridges} path tiles over water (bridge later)` : ''}`),
     ].join('\n');

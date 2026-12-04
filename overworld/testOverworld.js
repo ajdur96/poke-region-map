@@ -111,6 +111,16 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   for (const s of f.squares){ const e = byXY.get((s.x + 1) + ',' + s.y); if (!e) continue;
     for (let y = 0; y < 36; y++){ pairs++; if ((s.level[y*36 + 35] < 0) !== (e.level[y*36] < 0) || Math.abs(s.level[y*36 + 35] - e.level[y*36]) > 1) mismatch++; } }
   check(mismatch === 0, `levels agree across square edges (${pairs} edge rows checked)`);
+  check(f.squares.every(s => s.stats.relief.stairsInBand === 0), 'no stairs inside the 7-tile seam band');
+  let ragged = 0; for (const s of f.squares){ const g = s.grid, seen = new Uint8Array(36*36);
+    for (let i = 0; i < 36*36; i++){ if (g[i] !== 8 || seen[i]) continue; const st = [i], fl = [i]; seen[i] = 1;
+      while (st.length){ const c = st.pop(); for (const d of [1, -1, 36, -36]){ const j = c + d; if (j < 0 || j >= 36*36 || (Math.abs(d) === 1 && ((j/36) | 0) !== ((c/36) | 0)) || seen[j] || g[j] !== 8) continue; seen[j] = 1; st.push(j); fl.push(j); } }
+      const xs = fl.map(k => k % 36), ys = fl.map(k => (k/36) | 0); if ((Math.max(...xs) - Math.min(...xs) + 1)*(Math.max(...ys) - Math.min(...ys) + 1) !== fl.length) ragged++; } }
+  check(ragged === 0, 'every flight of stairs is a clean rectangle');
+  { const CW = 16, CH = 10, level = new Int8Array(CW*CH).fill(0); for (let y = 2; y < 8; y++) for (let x = 3; x < 13; x++) level[y*CW + x] = 1;
+    let pyramids = 0; for (let sd = 1; sd <= 12; sd++){ const t = OG.tileLevels({ CW, CH, level }, OG.makeSeeds(sd, 'pyr')), w = y => { let n = 0; for (let x = 0; x < t.TW; x++) if (t.lv[y*t.TW + x] === 1) n++; return n; };
+      if (w(12) + 8 <= w(28)) pyramids++; }
+    check(pyramids >= 3 && pyramids <= 9, `about half the hills are pyramids, wide at the south (${pyramids} of 12 seeds)`); }
 }
 // towns: their own beats, on the outer edge cells, none of the route-only kinds
 {
