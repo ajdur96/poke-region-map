@@ -23,3 +23,9 @@ Built by `tools/profiles/build_origins.py` from the hand-written TSVs in `origin
 Each species lists 0+ real organisms (common name, GBIF-searchable taxon, rank, kingdom, confidence).
 Read from Bulbapedia "Origin" sections (CC BY-NC-SA 2.5); summaries only, no source text stored.
 Extinct taxa and myths go in `archetype`. Legendaries/mythicals excluded.
+
+## gbif_niche_v1.json (climate niche from GBIF; built on the owner's machine)
+`python3 tools/profiles/gbif_niche.py` (needs internet and Pillow). Matches each origin taxon (confidence ≥ 0.3)
+to GBIF, samples up to 1,500 occurrences spread across the result set (no zoo/garden or fossil records,
+≤ 10 km uncertainty), thins to one per 0.1° cell, and reads each cell's Köppen class from `data/climate`.
+Stores only summaries (Köppen shares, |latitude| percentiles, licence counts). Raw responses stay in `gbif_cache/` (git-ignored).

@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Profiles v1, step 2: climate niche of each Pokémon's real organisms from GBIF occurrences.
+
+Run locally (GBIF is not reachable from Claude's workspace):
+    pip install pillow
+    python3 tools/profiles/gbif_niche.py
+Options: --min-conf 0.3 (skip weaker origin links)  --pages 5 (×300 records per taxon)
+         --cache gbif_cache (raw responses, kept on your machine, never committed)  --sleep 0.2
+
+What it does, per organism in data/profiles/origins_v1.json:
+  1. Matches the taxon name to a GBIF backbone key (species/match).
+  2. Samples occurrences (occurrence/search): coordinates present, no geospatial issue, status PRESENT;
+     drops zoo/garden (LIVING_SPECIMEN) and fossil records and records with > 10 km uncertainty.
+     Pages are spread across the whole result set, not just the first records.
+  3. Thins to one record per 0.1° cell (reduces sampling bias toward heavily surveyed places).
+  4. Looks up each cell's Köppen class in data/climate (Rubel et al. 2017, the same map the zones use).
+  5. Summarises robustly: Köppen class shares, |latitude| 10th/50th/90th percentiles.
+Per Pokémon, the organisms' Köppen shares are combined, weighted by origin confidence.
+
+Output (derived summaries only; no GBIF records are stored in the repo):
+  data/profiles/gbif_niche_v1.json and gbif_niche_v1_report.txt
+Resumable: responses are cached; rerunning only fetches what is missing.
+"""
+import argparse, json, math, os, sys, time, urllib.parse, urllib.request
+from collections import Counter
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+KG = ['', 'Af','Am','As','Aw','BSh','BSk','BWh','BWk','Cfa','Cfb','Cfc','Csa','Csb','Csc','Cwa','Cwb','Cwc',
+      'Dfa','Dfb','Dfc','Dfd','Dsa','Dsb','Dsc','Dsd','Dwa','Dwb','Dwc','Dwd','EF','ET']
+API = 'https://api.gbif.org/v1/'
+BAD_BASIS = {'LIVING_SPECIMEN', 'FOSSIL_SPECIMEN'}
+MAX_UNC_M = 10000
+CELL = 0.1
+
+
+def get(url, cache_path, sleep):
+    if cache_path and os.path.exists(cache_path):
+        with open(cache_path, encoding='utf-8') as f:
+            return json.load(f)
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'poke-region-map profiles (github.com/ajdur96/poke-region-map)'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.load(r)
+            break
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f'  retry ({e})', file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+    time.sleep(sleep)
+    if cache_path:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        with open(cache_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f)
+    return data
+
+
+class Koppen:
+    """Köppen class at a point from the repo's 10° tiles (36 px per degree, row 0 = north edge)."""
+    def __init__(self, folder):
+        from PIL import Image
+        self.Image, self.folder, self.tiles = Image, folder, {}
+        with open(os.path.join(folder, 'index.json'), encoding='utf-8') as f:
+            idx = json.load(f)
+        self.have = set(idx if isinstance(idx, list) else idx.get('tiles', idx))
+
+    def at(self, lat, lon):
+        tx, ty = math.floor(lon / 10), math.floor(lat / 10)
+        key = f'{tx}_{ty}'
+        if key not in self.have:
+            return 'ocean'
+        if key not in self.tiles:
+            self.tiles[key] = self.Image.open(os.path.join(self.folder, key + '.png')).load()
+        px = self.tiles[key]
+        col = min(359, int((lon - tx * 10) * 36))
+        row = min(359, int((ty * 10 + 10 - lat) * 36))
+        v = px[col, row]
+        return KG[v] if 0 < v < len(KG) else 'ocean'
+
+
+def safe(name):
+    return ''.join(c if c.isalnum() else '_' for c in name)
+
+
+def match(taxon, rank, kingdom, a):
+    q = {'name': taxon, 'kingdom': kingdom, 'strict': 'false'}
+    if rank in ('species', 'subspecies', 'genus', 'family', 'order', 'class'):
+        q['rank'] = rank.upper()
+    url = API + 'species/match?' + urllib.parse.urlencode(q)
+    return get(url, os.path.join(a.cache, 'match', safe(taxon) + '.json'), a.sleep)
+
+
+def occurrences(key, a):
+    base = {'taxonKey': key, 'hasCoordinate': 'true', 'hasGeospatialIssue': 'false',
+            'occurrenceStatus': 'PRESENT', 'limit': 300}
+    first = get(API + 'occurrence/search?' + urllib.parse.urlencode({**base, 'offset': 0}),
+                os.path.join(a.cache, 'occ', f'{key}_0.json'), a.sleep)
+    count = first.get('count', 0)
+    pages = [first]
+    reach = min(count, 100000 - 300)          # GBIF search paging limit
+    if a.pages > 1 and reach > 300:
+        step = reach // a.pages
+        for p in range(1, a.pages):
+            off = p * step
+            pages.append(get(API + 'occurrence/search?' + urllib.parse.urlencode({**base, 'offset': off}),
+                             os.path.join(a.cache, 'occ', f'{key}_{off}.json'), a.sleep))
+    recs = []
+    for pg in pages:
+        for r in pg.get('results', []):
+            if r.get('basisOfRecord') in BAD_BASIS:
+                continue
+            unc = r.get('coordinateUncertaintyInMeters')
+            if unc is not None and unc > MAX_UNC_M:
+                continue
+            lat, lon = r.get('decimalLatitude'), r.get('decimalLongitude')
+            if lat is None or lon is None:
+                continue
+            recs.append((lat, lon, r.get('license', '')))
+    return count, recs
+
+
+def pct(xs, p):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    k = (len(xs) - 1) * p
+    lo, hi = math.floor(k), math.ceil(k)
+    return round(xs[lo] + (xs[hi] - xs[lo]) * (k - lo), 2)
+
+
+def licence(l):
+    l = (l or '').lower()
+    if 'by-nc' in l or 'by_nc' in l: return 'CC BY-NC'
+    if 'zero' in l or 'cc0' in l or 'publicdomain' in l: return 'CC0'
+    if '/by/' in l or 'cc_by_' in l: return 'CC BY'
+    return 'other/unknown'
+
+
+def summarise(recs, kg):
+    cells = {}
+    for lat, lon, lic in recs:
+        cells.setdefault((math.floor(lat / CELL), math.floor(lon / CELL)), (lat, lon, lic))
+    classes, alat, lic = Counter(), [], Counter()
+    for lat, lon, l in cells.values():
+        classes[kg.at(lat, lon)] += 1
+        alat.append(abs(lat))
+        lic[licence(l)] += 1
+    n = len(cells)
+    return {'records': len(recs), 'cells': n,
+            'koppen': {k: round(v / n, 3) for k, v in classes.most_common()} if n else {},
+            'absLat': {'p10': pct(alat, .1), 'p50': pct(alat, .5), 'p90': pct(alat, .9)},
+            'licences': dict(lic)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--origins', default=os.path.join(ROOT, 'data', 'profiles', 'origins_v1.json'))
+    ap.add_argument('--climate', default=os.path.join(ROOT, 'data', 'climate'))
+    ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'profiles'))
+    ap.add_argument('--cache', default=os.path.join(ROOT, 'gbif_cache'))
+    ap.add_argument('--min-conf', type=float, default=0.3)
+    ap.add_argument('--pages', type=int, default=5)
+    ap.add_argument('--sleep', type=float, default=0.2)
+    ap.add_argument('--min-cells', type=int, default=20, help='fewer thinned cells than this = low confidence')
+    a = ap.parse_args()
+
+    origins = json.load(open(a.origins, encoding='utf-8'))
+    kg = Koppen(a.climate)
+    taxa = {}
+    for sp in origins['species']:
+        for o in sp['origins']:
+            if o['confidence'] >= a.min_conf:
+                taxa.setdefault(o['taxon'], o)
+    print(f'{len(taxa)} taxa to look up (origin confidence ≥ {a.min_conf})')
+
+    per_taxon, report = {}, []
+    for i, (name, o) in enumerate(sorted(taxa.items()), 1):
+        m = match(name, o['rank'], o['kingdom'], a)
+        key = m.get('usageKey')
+        entry = {'gbifKey': key, 'matchType': m.get('matchType'), 'matchedName': m.get('scientificName'),
+                 'matchedRank': m.get('rank'), 'matchConfidence': m.get('confidence')}
+        if not key or m.get('matchType') in (None, 'NONE', 'HIGHERRANK'):
+            entry['problem'] = 'no exact GBIF match'
+            report.append(f'NO MATCH  {name} → {m.get("matchType")} {m.get("scientificName", "")}')
+        else:
+            count, recs = occurrences(key, a)
+            entry['gbifCount'] = count
+            entry.update(summarise(recs, kg))
+            if entry['cells'] < a.min_cells:
+                entry['problem'] = f'only {entry["cells"]} cells'
+                report.append(f'SPARSE    {name}: {entry["cells"]} cells')
+        per_taxon[name] = entry
+        print(f'[{i}/{len(taxa)}] {name}: {entry.get("cells", "-")} cells {entry.get("problem", "")}')
+
+    species = []
+    for sp in origins['species']:
+        mix, wsum, used = Counter(), 0.0, []
+        for o in sp['origins']:
+            t = per_taxon.get(o['taxon'])
+            if o['confidence'] < a.min_conf or not t or 'koppen' not in t or not t['koppen']:
+                continue
+            w = o['confidence'] * (1.0 if 'problem' not in t else 0.5)
+            for k, v in t['koppen'].items():
+                mix[k] += w * v
+            wsum += w
+            used.append({'taxon': o['taxon'], 'confidence': o['confidence'], 'weight': round(w, 2)})
+        species.append({'dex': sp['dex'], 'name': sp['name'], 'organisms': used,
+                        'koppen': {k: round(v / wsum, 3) for k, v in mix.most_common()} if wsum else None,
+                        'evidence': round(wsum, 2)})
+
+    out = {'version': 'gbif_niche_v1', 'queried': time.strftime('%Y-%m-%d'),
+           'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
+                     'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '
+                     'Köppen: Rubel et al. 2017 via kgcpy (same map as the zone profiles).',
+           'method': {'minOriginConfidence': a.min_conf, 'pagesPerTaxon': a.pages, 'recordsPerPage': 300,
+                      'excludedBasis': sorted(BAD_BASIS), 'maxUncertaintyM': MAX_UNC_M, 'thinningCellDeg': CELL,
+                      'speciesMix': 'organism Köppen shares weighted by origin confidence; halved for sparse/problem taxa'},
+           'taxa': per_taxon, 'species': species}
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, 'gbif_niche_v1.json'), 'w', encoding='utf-8') as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    none = [s['name'] for s in species if not s['koppen']]
+    with open(os.path.join(a.out, 'gbif_niche_v1_report.txt'), 'w', encoding='utf-8') as f:
+        f.write(f'{len(per_taxon)} taxa, {sum(1 for t in per_taxon.values() if "problem" not in t)} usable\n')
+        f.write(f'{len(none)} species without a climate niche: {", ".join(none)}\n\n')
+        f.write('\n'.join(report) + '\n')
+    print(f'done: {len(species) - len(none)} species with a niche, {len(none)} without; see gbif_niche_v1_report.txt')
+
+
+if __name__ == '__main__':
+    main()
