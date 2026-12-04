@@ -2524,7 +2524,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
         img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
     (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N));
     for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + cx*4*TS + 10, y:oy + cy*4*TS + 10, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }   // in the cell's corner, so what's drawn there stays visible
-    labels.push({ x:ox + 6, y:oy + 14, text:s.town ? `town · ${s.town}` : s.role, role:true });
+    labels.push({ x:ox + 6, y:oy + 14, text:(s.town ? `town · ${s.town}` : s.role) + ` · ${tsName} tiles`, role:true });
   }
   if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*TS) && y % (N*TS)) continue; const o = (y*W + x)*4; img[o] = img[o]*0.6 + 102; img[o + 1] = img[o + 1]*0.6; img[o + 2] = img[o + 2]*0.6; }
   const guess = Object.entries(byTs).map(([k, v]) => { v.sort((a, b) => a - b); const vm = (k === 'petalburg' ? model.guess : model.sets && model.sets[k] && model.sets[k].guess) || {};
