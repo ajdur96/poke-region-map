@@ -111,6 +111,90 @@ function overlay(img, W, audits, win, N, TS = 16){
     paint(s, s.flags.map(f => f & (FLAG.pair | FLAG.foreign) ? 1 : 0), [255, 0, 60]); }
 }
 
-const api = { FLAG, LIMITS, fnv, auditMetatiles, auditLayout, overlay };
+// ---- the plan check (replan step 2, "validate regional intent", 2026-12-05): read-only, on the region plan (4×4-tile
+// cells) and the route plan, before any tiles. Hard rules make a plan unfit to build; warnings are worth a look.
+//   town-footprint  each town square's central 5×5 cells (20×20 tiles, the size of Emerald's smallest towns: Littleroot,
+//                   Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf) are buildable: meadow or sand, no water or river,
+//                   one level
+//   sea-in-desert   (warning) sea water inside a desert (Mauville-tileset) square: a coastal desert — check how it looks
+//   surf-crossing   (warning) a route enters a land square over water: the player needs Surf there
+//   river-ends      every river touches water or the region's edge (else it's a fragment or has a gap)
+//   route-connected in each route square the path and trails join every port and the junction; across every link both
+//                   squares have a port at the same place on the same level
+//   clearing        beats and junctions aren't on water, and
+//                   nothing required sits on a river cell except a crossing
+//   town-level      a town's squares are one level
+//   purpose / dropped  the route planner's own issues (a path end with no purpose; beats it couldn't place)
+// ctx: { tilesetOf(plan, sx, sy, role) }   (OverworldGen.squareTileset)
+const PLAN_RULES = { 'town-footprint':'hard', 'sea-in-desert':'warn', 'surf-crossing':'warn', 'river-ends':'hard', 'route-connected':'hard', 'clearing':'hard',
+  'town-level':'hard', purpose:'hard', dropped:'warn' };
+const M = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 }, FOOT = { lo:2, hi:6 };   // FOOT = OverworldGen.TOWN_CORE
+function auditPlan(inp, plan, rp, ctx = {}){
+  const per = plan.per, CW = plan.CW, CH = plan.CH, issues = [], cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
+  const add = (rule, sq, cells, msg) => issues.push({ rule, level:PLAN_RULES[rule], sq, cells:cells || [], msg });
+  const towns = rp.towns || [];
+  // towns
+  for (const t of towns){
+    const lv = new Set();
+    for (const q of t.squares){ const bad = [];
+      for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++){ const i = cellAt(q.x, q.y, cx, cy); if (plan.mass[i] !== M.WATER && plan.level) lv.add(plan.level[i]);
+        if (cx < FOOT.lo || cx > FOOT.hi || cy < FOOT.lo || cy > FOOT.hi) continue;
+        if (plan.river[i] || (plan.mass[i] !== M.MEADOW && plan.mass[i] !== M.SAND)) bad.push(i); }
+      if (bad.length){ const k = {}; for (const i of bad){ const n = plan.river[i] ? 'river' : ['meadow', 'forest', 'sand', 'rock', 'water'][plan.mass[i]]; k[n] = (k[n] || 0) + 1; }
+        add('town-footprint', { x:q.x, y:q.y }, bad, `${t.name}: ${bad.length} of 25 core cells not buildable (${Object.entries(k).map(([a, b]) => b + ' ' + a).join(', ')})`); } }
+    if (lv.size > 1) add('town-level', t.squares[0], [], `${t.name}: ${lv.size} levels (${[...lv].sort().join(', ')})`); }
+  // sea in desert squares
+  const sqs = [...rp.squares.map(q => ({ x:q.x, y:q.y, role:q.role })), ...towns.flatMap(t => t.squares.map(q => ({ x:q.x, y:q.y, role:'town' })))];
+  if (ctx.tilesetOf) for (const q of sqs){ if (ctx.tilesetOf(plan, q.x, q.y, q.role) !== 'mauville') continue; const sea = [];
+    for (let c = 0; c < per*per; c++){ const i = cellAt(q.x, q.y, c % per, (c/per) | 0); if (plan.mass[i] === M.WATER && plan.waterKind && plan.waterKind[i] === 1) sea.push(i); }
+    if (sea.length) add('sea-in-desert', q, sea, `${sea.length} sea cells in a desert square`); }
+  // rivers: each piece must reach water or the region's edge
+  { const seen = new Uint8Array(CW*CH), dist = new Int16Array(CW*CH).fill(-1), q0 = [];   // distance (cells) to water or the edge
+    for (let i = 0; i < CW*CH; i++){ const x = i % CW, y = (i/CW) | 0;   // beyond the edge counts as water one cell out
+      if (plan.mass[i] === M.WATER && !plan.river[i]){ dist[i] = 0; q0.push(i); } }
+    for (let i = 0; i < CW*CH; i++){ const x = i % CW, y = (i/CW) | 0; if (dist[i] < 0 && (x === 0 || y === 0 || x === CW - 1 || y === CH - 1)){ dist[i] = 1; q0.push(i); } }
+    q0.sort((a, b) => dist[a] - dist[b]);
+    for (let h = 0; h < q0.length; h++){ const k = q0[h], x = k % CW, y = (k/CW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const j = ny*CW + nx; if (dist[j] < 0){ dist[j] = dist[k] + 1; q0.push(j); } } }
+    for (let i = 0; i < CW*CH; i++){ if (!plan.river[i] || seen[i]) continue; const comp = [], st = [i]; seen[i] = 1; let ok = false;
+      while (st.length){ const k = st.pop(); comp.push(k); const x = k % CW, y = (k/CW) | 0; if (x === 0 || y === 0 || x === CW - 1 || y === CH - 1) ok = true;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const j = ny*CW + nx;
+          if (plan.river[j]){ if (!seen[j]){ seen[j] = 1; st.push(j); } } else if (plan.mass[j] === M.WATER) ok = true; } }
+      if (!ok){ const k = comp[0], sx = ((k % CW)/per) | 0, sy = (((k/CW) | 0)/per) | 0; const gap = Math.min(...comp.map(c => dist[c])) - 1;
+        add('river-ends', { x:sx, y:sy }, comp, `a river piece of ${comp.length} cells stops ${gap} cell${gap === 1 ? '' : 's'} short of water or the edge`); } } }
+  // routes
+  const at = new Map(rp.squares.map(q => [q.x + ',' + q.y, q]));
+  for (const q of rp.squares){ const J = Array.isArray(q.junction) ? q.junction[1]*per + q.junction[0] : null;   // junction: [cx, cy]
+    const net = new Set([...(q.path || []), ...(q.trail || [])]); if (J !== null) net.add(J);
+    const need = [...(q.portCells || []), ...(J !== null ? [J] : [])];
+    if (need.length > 1){ const reach = new Set([need[0]]), st = [need[0]];
+      while (st.length){ const c = st.pop(), x = c % per, y = (c/per) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= per || ny >= per) continue; const d = ny*per + nx;
+          if (net.has(d) && !reach.has(d)){ reach.add(d); st.push(d); } } }
+      const miss = need.filter(c => !reach.has(c)); if (miss.length) add('route-connected', q, miss.map(c => cellAt(q.x, q.y, c % per, (c/per) | 0)), `${miss.length} of ${need.length} ports/junction not joined by the path`); }
+    const sea = q.role === 'sea route';
+    for (const e of q.cells || []){ const i = cellAt(q.x, q.y, e.c % per, (e.c/per) | 0);
+      if (plan.mass[i] === M.WATER && !sea && e.beat !== 'crossing') add('clearing', q, [i], `${e.beat} on water`);
+      else if (plan.river[i] && e.beat !== 'crossing') add('clearing', q, [i], `${e.beat} on a river`); }
+    if (J !== null){ const i = cellAt(q.x, q.y, J % per, (J/per) | 0); if (plan.mass[i] === M.WATER || plan.river[i]) add('clearing', q, [i], 'junction on water'); }
+    if (!sea) for (const c of q.portCells || []){ const i = cellAt(q.x, q.y, c % per, (c/per) | 0); if (plan.mass[i] === M.WATER) add('surf-crossing', q, [i], 'the route enters this land square over water (Surf needed)'); } }
+  for (const l of inp.links || []){ let a = l.a, b = l.b; if (a.x > b.x || a.y > b.y) [a, b] = [b, a]; const qa = at.get(a.x + ',' + a.y), qb = at.get(b.x + ',' + b.y);
+    if (!qa || !qb) continue; const horiz = a.y === b.y, ta = qa.ports && qa.ports[horiz ? 'E' : 'S'], tb = qb.ports && qb.ports[horiz ? 'W' : 'N'];
+    if (ta === undefined || ta !== tb) add('route-connected', qa, [], `ports don't match across the edge with ${b.x},${b.y} (${ta} vs ${tb})`);
+    else if (plan.level){ const ia = horiz ? cellAt(a.x, a.y, per - 1, ta) : cellAt(a.x, a.y, ta, per - 1), ib = horiz ? cellAt(b.x, b.y, 0, tb) : cellAt(b.x, b.y, tb, 0);
+      if (plan.level[ia] >= 0 && plan.level[ib] >= 0 && plan.level[ia] !== plan.level[ib]) add('route-connected', qa, [ia, ib], `the port to ${b.x},${b.y} changes level across the edge`); } }
+  for (const m of rp.issues || []) add('purpose', null, [], m);
+  for (const m of rp.dropped || []) add('dropped', null, [], m);
+  const totals = {}; for (const e of issues) totals[e.rule] = (totals[e.rule] || 0) + 1;
+  return { issues, totals, hard:issues.filter(e => e.level === 'hard').length, ok:!issues.some(e => e.level === 'hard') }; }
+
+// mark the cells of plan issues on a plan/route-plan window image (cellPx per cell)
+function overlayPlan(img, W, audit, win, per, CW, cellPx){
+  for (const e of audit.issues){ if (e.level !== 'hard') continue;
+    for (const i of e.cells){ const cx = i % CW - win.x0*per, cy = ((i/CW) | 0) - win.y0*per; if (cx < 0 || cy < 0 || cx >= win.w*per || cy >= win.h*per) continue;
+      for (let py = 0; py < cellPx; py++) for (let px = 0; px < cellPx; px++){ if (px > 1 && py > 1 && px < cellPx - 2 && py < cellPx - 2 && !(px + py & 1)) continue;
+        const d = ((cy*cellPx + py)*W + cx*cellPx + px)*4; img[d] = img[d]*0.3 + 255*0.7; img[d + 1] = img[d + 1]*0.3; img[d + 2] = img[d + 2]*0.3 + 60*0.7; } } } }
+
+const api = { FLAG, LIMITS, PLAN_RULES, fnv, auditMetatiles, auditLayout, auditPlan, overlay, overlayPlan };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OWValidate = api;
 })(typeof self !== 'undefined' ? self : this);

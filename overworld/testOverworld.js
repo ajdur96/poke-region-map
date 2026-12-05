@@ -228,5 +228,24 @@ for (const [N, block] of [[36, 4], [36, 3]]){
   const lay2 = V.auditLayout([{ x:0, y:0, N, grid:G, tileset:'petalburg', role:'traverse' }]).totals;
   check(lay2['cliff stub'] === 1 && lay2['stairs to nowhere'] === 1, `audit: layout finds a cliff stub and stairs to nowhere (${JSON.stringify(lay2)})`);
 }
+// replan step 2: the plan check — the test region's plan passes; broken plans are caught
+{
+  const V = require('./validate.js');
+  const inp = { ...region, seed:777, N:36, routes:[{ id:0, name:'Test route', squares:[...new Map((region.links || []).flatMap(l => [l.a, l.b]).map(q => [q.x + ',' + q.y, q])).values()] }] };
+  const pm = OG.planMasses(inp), rp = OG.planRoutes(inp, pm), ctx = { tilesetOf:OG.squareTileset }, a = V.auditPlan(inp, pm, rp, ctx);
+  check(a.ok, `plan check: the test region's plan passes (${JSON.stringify(a.totals)})`);
+  const q = rp.squares.find(s => (s.portCells || []).length >= 2 && (s.path || []).length > 4), per = pm.per, cellAt = (cx, cy) => (q.y*per + cy)*pm.CW + q.x*per + cx;
+  const bad = { ...pm, mass:Uint8Array.from(pm.mass), river:Uint8Array.from(pm.river) };
+  for (let c = 2; c <= 6; c++) bad.mass[cellAt(c, 4)] = 1;                       // a row of forest through a town's core
+  const t = V.auditPlan(inp, bad, { ...rp, towns:[{ name:'Testtown', squares:[{ x:q.x, y:q.y, cells:[] }] }] }, ctx);
+  check(t.totals['town-footprint'] === 1, 'plan check: forest in a town core is caught');
+  let far = -1; for (let i = 0; i < pm.CW*pm.CH && far < 0; i++){ const x = i % pm.CW, y = (i/pm.CW) | 0; if (x < 3 || y < 3 || x > pm.CW - 4 || y > pm.CH - 4) continue;
+    let near = false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++){ const j = (y + dy)*pm.CW + x + dx; if (pm.mass[j] === 4 || pm.river[j]) near = true; } if (!near) far = i; }
+  bad.river[far] = 1; bad.mass[far] = 4;                                          // a lone river cell, far from water
+  const r = V.auditPlan(inp, bad, rp, ctx); check(r.totals['river-ends'] >= 1, 'plan check: a river piece that reaches nothing is caught');
+  const pc = q.path.filter(c => !(q.portCells || []).includes(c));                // cut the path in the middle
+  const cut = V.auditPlan(inp, pm, { ...rp, squares:rp.squares.map(s => s === q ? { ...s, path:s.path.filter(c => c !== pc[pc.length >> 1]), trail:[] } : s) }, ctx);
+  check(cut.totals['route-connected'] >= 1, 'plan check: a path that no longer joins its ports is caught');
+}
 console.log(failures.length ? `\n${failures.length} FAILED` : '\nALL PASSED');
 process.exitCode = failures.length ? 1 : 0;

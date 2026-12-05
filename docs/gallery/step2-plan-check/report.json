@@ -1,0 +1,746 @@
+{
+ "label": "step2-plan-check",
+ "scenarios": [
+  {
+   "scenario": "cliffs",
+   "x": 15,
+   "y": 5,
+   "tileset": "petalburg",
+   "role": "junction",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 75,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 396,
+    "win2": 5110,
+    "bad2": 842,
+    "win3": 5032,
+    "bad3": 2104,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 2037
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 3,
+     "pairs": 7740,
+     "badPairs": 384,
+     "win2": 3850,
+     "bad2": 810,
+     "win3": 3808,
+     "bad3": 2000,
+     "tiles": 3888,
+     "badTiles": 1944
+    },
+    "fallarbor": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 12,
+     "win2": 1260,
+     "bad2": 32,
+     "win3": 1224,
+     "bad3": 104,
+     "tiles": 1296,
+     "badTiles": 93
+    }
+   },
+   "layout": {
+    "cliff stub": 22,
+    "tall-grass scrap": 1,
+    "grass scrap": 23,
+    "stairs to nowhere": 2,
+    "water speck": 1,
+    "sand scrap": 1,
+    "bare-ground scrap": 1,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "coast",
+   "x": 12,
+   "y": 13,
+   "tileset": "rustboro",
+   "role": "wild",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 24,
+   "tiles": {
+    "pairs": 7704,
+    "badPairs": 251,
+    "win2": 3815,
+    "bad2": 393,
+    "win3": 3740,
+    "bad3": 1270,
+    "foreign": 0,
+    "tiles": 3888,
+    "badTiles": 1216
+   },
+   "byTileset": {
+    "fortree": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 68,
+     "win2": 1260,
+     "bad2": 92,
+     "win3": 1224,
+     "bad3": 376,
+     "tiles": 1296,
+     "badTiles": 369
+    },
+    "rustboro": {
+     "maps": 2,
+     "pairs": 5148,
+     "badPairs": 183,
+     "win2": 2555,
+     "bad2": 301,
+     "win3": 2516,
+     "bad3": 894,
+     "tiles": 2592,
+     "badTiles": 847
+    }
+   },
+   "layout": {
+    "cliff stub": 3,
+    "bare-ground scrap": 2,
+    "grass scrap": 4,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "desert",
+   "x": 7,
+   "y": 13,
+   "tileset": "mauville",
+   "role": "wild",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 21,
+   "tiles": {
+    "pairs": 7704,
+    "badPairs": 304,
+    "win2": 3815,
+    "bad2": 415,
+    "win3": 3740,
+    "bad3": 857,
+    "foreign": 0,
+    "tiles": 3888,
+    "badTiles": 797
+   },
+   "byTileset": {
+    "fallarbor": {
+     "maps": 2,
+     "pairs": 5112,
+     "badPairs": 233,
+     "win2": 2520,
+     "bad2": 331,
+     "win3": 2448,
+     "bad3": 700,
+     "tiles": 2592,
+     "badTiles": 682
+    },
+    "mauville": {
+     "maps": 1,
+     "pairs": 2592,
+     "badPairs": 71,
+     "win2": 1295,
+     "bad2": 84,
+     "win3": 1292,
+     "bad3": 157,
+     "tiles": 1296,
+     "badTiles": 115
+    }
+   },
+   "layout": {
+    "cliff stub": 8,
+    "grass scrap": 6,
+    "bare-ground scrap": 4,
+    "stairs to nowhere": 2,
+    "water speck": 2,
+    "sea in a desert square": 1
+   }
+  },
+  {
+   "scenario": "grassland",
+   "x": 2,
+   "y": 11,
+   "tileset": "petalburg",
+   "role": "traverse",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 62,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 243,
+    "win2": 5110,
+    "bad2": 425,
+    "win3": 5032,
+    "bad3": 1289,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 1201
+   },
+   "byTileset": {
+    "fallarbor": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 107,
+     "win2": 1260,
+     "bad2": 163,
+     "win3": 1224,
+     "bad3": 349,
+     "tiles": 1296,
+     "badTiles": 362
+    },
+    "petalburg": {
+     "maps": 2,
+     "pairs": 5184,
+     "badPairs": 78,
+     "win2": 2590,
+     "bad2": 134,
+     "win3": 2584,
+     "bad3": 502,
+     "tiles": 2592,
+     "badTiles": 416
+    },
+    "rustboro": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 58,
+     "win2": 1260,
+     "bad2": 128,
+     "win3": 1224,
+     "bad3": 438,
+     "tiles": 1296,
+     "badTiles": 423
+    }
+   },
+   "layout": {
+    "cliff stub": 8,
+    "bare-ground scrap": 2,
+    "grass scrap": 1,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "junction",
+   "x": 14,
+   "y": 13,
+   "tileset": "fortree",
+   "role": "junction",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 54,
+   "tiles": {
+    "pairs": 12960,
+    "badPairs": 358,
+    "win2": 6479,
+    "bad2": 669,
+    "win3": 6476,
+    "bad3": 2539,
+    "foreign": 0,
+    "tiles": 6480,
+    "badTiles": 2336
+   },
+   "byTileset": {
+    "rustboro": {
+     "maps": 3,
+     "pairs": 7776,
+     "badPairs": 203,
+     "win2": 3888,
+     "bad2": 452,
+     "win3": 3888,
+     "bad3": 1612,
+     "tiles": 3888,
+     "badTiles": 1506
+    },
+    "fortree": {
+     "maps": 2,
+     "pairs": 5184,
+     "badPairs": 155,
+     "win2": 2591,
+     "bad2": 217,
+     "win3": 2588,
+     "bad3": 927,
+     "tiles": 2592,
+     "badTiles": 830
+    }
+   },
+   "layout": {
+    "cliff stub": 2,
+    "grass scrap": 8,
+    "stairs to nowhere": 1,
+    "bare-ground scrap": 2
+   }
+  },
+  {
+   "scenario": "mixed",
+   "x": 15,
+   "y": 6,
+   "tileset": "petalburg",
+   "role": "climb",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 78,
+   "tiles": {
+    "pairs": 12888,
+    "badPairs": 445,
+    "win2": 6405,
+    "bad2": 1014,
+    "win3": 6324,
+    "bad3": 2769,
+    "foreign": 0,
+    "tiles": 6480,
+    "badTiles": 2673
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 3,
+     "pairs": 7776,
+     "badPairs": 395,
+     "win2": 3885,
+     "bad2": 825,
+     "win3": 3876,
+     "bad3": 2044,
+     "tiles": 3888,
+     "badTiles": 1961
+    },
+    "rustboro": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 38,
+     "win2": 1260,
+     "bad2": 157,
+     "win3": 1224,
+     "bad3": 621,
+     "tiles": 1296,
+     "badTiles": 619
+    },
+    "fallarbor": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 12,
+     "win2": 1260,
+     "bad2": 32,
+     "win3": 1224,
+     "bad3": 104,
+     "tiles": 1296,
+     "badTiles": 93
+    }
+   },
+   "layout": {
+    "cliff stub": 22,
+    "tall-grass scrap": 1,
+    "grass scrap": 27,
+    "stairs to nowhere": 2,
+    "water speck": 1,
+    "sand scrap": 1,
+    "bare-ground scrap": 1,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "mountain",
+   "x": 6,
+   "y": 6,
+   "tileset": "lavaridge",
+   "role": "wild",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 71,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 245,
+    "win2": 5110,
+    "bad2": 334,
+    "win3": 5032,
+    "bad3": 1010,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 966
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 3,
+     "pairs": 7704,
+     "badPairs": 102,
+     "win2": 3815,
+     "bad2": 142,
+     "win3": 3740,
+     "bad3": 526,
+     "tiles": 3888,
+     "badTiles": 501
+    },
+    "lavaridge": {
+     "maps": 1,
+     "pairs": 2592,
+     "badPairs": 143,
+     "win2": 1295,
+     "bad2": 192,
+     "win3": 1292,
+     "bad3": 484,
+     "tiles": 1296,
+     "badTiles": 465
+    }
+   },
+   "layout": {
+    "cliff stub": 2,
+    "grass scrap": 4,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "river",
+   "x": 13,
+   "y": 13,
+   "tileset": "fortree",
+   "role": "river crossing",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 62,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 264,
+    "win2": 5110,
+    "bad2": 429,
+    "win3": 5032,
+    "bad3": 1797,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 1709
+   },
+   "byTileset": {
+    "rustboro": {
+     "maps": 2,
+     "pairs": 5112,
+     "badPairs": 113,
+     "win2": 2520,
+     "bad2": 218,
+     "win3": 2448,
+     "bad3": 896,
+     "tiles": 2592,
+     "badTiles": 889
+    },
+    "fortree": {
+     "maps": 2,
+     "pairs": 5184,
+     "badPairs": 151,
+     "win2": 2590,
+     "bad2": 211,
+     "win3": 2584,
+     "bad3": 901,
+     "tiles": 2592,
+     "badTiles": 820
+    }
+   },
+   "layout": {
+    "grass scrap": 4,
+    "cliff stub": 1,
+    "bare-ground scrap": 2
+   }
+  },
+  {
+   "scenario": "sparse",
+   "x": 8,
+   "y": 13,
+   "tileset": "fallarbor",
+   "role": "climb",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 57,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 489,
+    "win2": 5110,
+    "bad2": 784,
+    "win3": 5032,
+    "bad3": 1536,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 1447
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 170,
+     "win2": 1260,
+     "bad2": 348,
+     "win3": 1224,
+     "bad3": 630,
+     "tiles": 1296,
+     "badTiles": 631
+    },
+    "fallarbor": {
+     "maps": 2,
+     "pairs": 5148,
+     "badPairs": 248,
+     "win2": 2555,
+     "bad2": 352,
+     "win3": 2516,
+     "bad3": 749,
+     "tiles": 2592,
+     "badTiles": 701
+    },
+    "mauville": {
+     "maps": 1,
+     "pairs": 2592,
+     "badPairs": 71,
+     "win2": 1295,
+     "bad2": 84,
+     "win3": 1292,
+     "bad3": 157,
+     "tiles": 1296,
+     "badTiles": 115
+    }
+   },
+   "layout": {
+    "cliff stub": 16,
+    "grass scrap": 12,
+    "bare-ground scrap": 5,
+    "stairs to nowhere": 5,
+    "water speck": 2,
+    "sea in a desert square": 1
+   }
+  },
+  {
+   "scenario": "town",
+   "x": 16,
+   "y": 5,
+   "tileset": "fallarbor",
+   "role": "town",
+   "town": "Rook City",
+   "seed": "demo_1.json",
+   "fitMs": 85,
+   "tiles": {
+    "pairs": 12888,
+    "badPairs": 595,
+    "win2": 6405,
+    "bad2": 932,
+    "win3": 6324,
+    "bad3": 2089,
+    "foreign": 4,
+    "tiles": 6480,
+    "badTiles": 2038
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 2,
+     "pairs": 5148,
+     "badPairs": 240,
+     "win2": 2555,
+     "bad2": 558,
+     "win3": 2516,
+     "bad3": 1342,
+     "tiles": 2592,
+     "badTiles": 1326
+    },
+    "mauville": {
+     "maps": 2,
+     "pairs": 5148,
+     "badPairs": 338,
+     "win2": 2555,
+     "bad2": 337,
+     "win3": 2516,
+     "bad3": 633,
+     "tiles": 2592,
+     "badTiles": 612
+    },
+    "fallarbor": {
+     "maps": 1,
+     "pairs": 2592,
+     "badPairs": 17,
+     "win2": 1295,
+     "bad2": 37,
+     "win3": 1292,
+     "bad3": 114,
+     "tiles": 1296,
+     "badTiles": 100
+    }
+   },
+   "layout": {
+    "cliff stub": 18,
+    "tall-grass scrap": 1,
+    "grass scrap": 21,
+    "stairs to nowhere": 2,
+    "water speck": 1,
+    "bare-ground scrap": 1,
+    "town without a town layout": 2
+   }
+  },
+  {
+   "scenario": "wild",
+   "x": 15,
+   "y": 7,
+   "tileset": "rustboro",
+   "role": "wild",
+   "town": null,
+   "seed": "demo_1.json",
+   "fitMs": 86,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 312,
+    "win2": 5110,
+    "bad2": 810,
+    "win3": 5032,
+    "bad3": 2559,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 2497
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 1,
+     "pairs": 2556,
+     "badPairs": 114,
+     "win2": 1260,
+     "bad2": 310,
+     "win3": 1224,
+     "bad3": 725,
+     "tiles": 1296,
+     "badTiles": 734
+    },
+    "rustboro": {
+     "maps": 3,
+     "pairs": 7740,
+     "badPairs": 198,
+     "win2": 3850,
+     "bad2": 500,
+     "win3": 3808,
+     "bad3": 1834,
+     "tiles": 3888,
+     "badTiles": 1763
+    }
+   },
+   "layout": {
+    "cliff stub": 4,
+    "grass scrap": 19,
+    "stairs to nowhere": 1,
+    "town without a town layout": 1
+   }
+  },
+  {
+   "scenario": "forest",
+   "x": 7,
+   "y": 5,
+   "tileset": "rustboro",
+   "role": "climb",
+   "town": null,
+   "seed": "demo_2.json",
+   "fitMs": 77,
+   "tiles": {
+    "pairs": 10296,
+    "badPairs": 123,
+    "win2": 5110,
+    "bad2": 226,
+    "win3": 5032,
+    "bad3": 1040,
+    "foreign": 0,
+    "tiles": 5184,
+    "badTiles": 986
+   },
+   "byTileset": {
+    "petalburg": {
+     "maps": 3,
+     "pairs": 7704,
+     "badPairs": 80,
+     "win2": 3815,
+     "bad2": 150,
+     "win3": 3740,
+     "bad3": 647,
+     "tiles": 3888,
+     "badTiles": 618
+    },
+    "rustboro": {
+     "maps": 1,
+     "pairs": 2592,
+     "badPairs": 43,
+     "win2": 1295,
+     "bad2": 76,
+     "win3": 1292,
+     "bad3": 393,
+     "tiles": 1296,
+     "badTiles": 368
+    }
+   },
+   "layout": {
+    "bare-ground scrap": 1,
+    "cliff stub": 1
+   }
+  }
+ ],
+ "plans": [
+  {
+   "fixture": "demo_1.json",
+   "ok": false,
+   "hard": 2,
+   "totals": {
+    "town-footprint": 2,
+    "sea-in-desert": 1,
+    "surf-crossing": 6,
+    "dropped": 8
+   },
+   "examples": [
+    "town-footprint @ 10,2: Sagefield City: 1 of 25 core cells not buildable (1 water)",
+    "town-footprint @ 14,8: Mossbrook City: 5 of 25 core cells not buildable (5 river)"
+   ]
+  },
+  {
+   "fixture": "demo_2.json",
+   "ok": false,
+   "hard": 1,
+   "totals": {
+    "town-footprint": 1,
+    "sea-in-desert": 1,
+    "dropped": 1
+   },
+   "examples": [
+    "town-footprint @ 9,1: Marrowford City: 1 of 25 core cells not buildable (1 water)"
+   ]
+  },
+  {
+   "fixture": "demo_3.json",
+   "ok": false,
+   "hard": 2,
+   "totals": {
+    "town-footprint": 2,
+    "sea-in-desert": 1,
+    "surf-crossing": 2,
+    "dropped": 3
+   },
+   "examples": [
+    "town-footprint @ 16,4: Umberbury City: 9 of 25 core cells not buildable (5 river, 4 water)",
+    "town-footprint @ 26,8: Cinderwick Town: 8 of 25 core cells not buildable (8 water)"
+   ]
+  },
+  {
+   "fixture": "demo_4.json",
+   "ok": false,
+   "hard": 2,
+   "totals": {
+    "town-footprint": 2,
+    "sea-in-desert": 2,
+    "surf-crossing": 3,
+    "dropped": 4
+   },
+   "examples": [
+    "town-footprint @ 11,7: Kestrelhaven City: 10 of 25 core cells not buildable (10 river)",
+    "town-footprint @ 2,4: Quillwick City: 1 of 25 core cells not buildable (1 water)"
+   ]
+  },
+  {
+   "fixture": "demo_5.json",
+   "ok": false,
+   "hard": 1,
+   "totals": {
+    "town-footprint": 1,
+    "sea-in-desert": 2,
+    "surf-crossing": 1
+   },
+   "examples": [
+    "town-footprint @ 16,12: Quillford City: 9 of 25 core cells not buildable (9 water)"
+   ]
+  }
+ ],
+ "errors": []
+}

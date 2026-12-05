@@ -1470,6 +1470,7 @@ function toRGBA(res, opts = {}){
 // so a forest crossing a square edge is one forest. Masses are grown from the data, not traced: a raw pick per cell,
 // then majority smoothing, then fragments below a minimum size merge into their neighbours. Water from the coast,
 // lakes and rivers is kept as is. Computed for the whole region every time, so it never depends on the window.
+const TOWN_CORE = { lo:2, hi:6 };                  // cells of a square kept open for a town (20×20 tiles)
 const MASS = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 };
 const MASS_NAMES = ['meadow', 'forest', 'sand / bare ground', 'rock / high ground', 'water'];
 const MASS_COLORS = [[150, 205, 110], [40, 110, 60], [235, 215, 150], [150, 125, 110], [70, 140, 220]];
@@ -1525,6 +1526,14 @@ function planMasses(inp){
         else for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) mark(x, ay);
       }
       mark(ctr(sx), ctr(sy));
+      // rivers stay whole (replan step 2, 2026-12-05; the plan check found pieces): a diagonal step between river
+      // sub-cells is joined with an L, and a river at the region's edge runs out to it
+      for (const dx of [-1, 1]){ const nx = sx + dx, ny = sy + 1; if (!isRiv(nx, ny) || isRiv(nx, sy) || isRiv(sx, ny)) continue;
+        const ax = ctr(sx), ay = ctr(sy), bx = ctr(nx), by = ctr(ny);
+        for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) mark(x, ay); for (let y = ay; y <= by; y++) mark(bx, y); }
+      const ax = ctr(sx), ay = ctr(sy);
+      if (sx === 0) for (let x = 0; x <= ax; x++) mark(x, ay); if (sx === SW - 1) for (let x = ax; x < CW; x++) mark(x, ay);
+      if (sy === 0) for (let y = 0; y <= ay; y++) mark(ax, y); if (sy === SH - 1) for (let y = ay; y < CH; y++) mark(ax, y);
     }
   }
   // grow masses: majority smoothing (land only; water and rivers are fixed)
@@ -1608,6 +1617,11 @@ function planMasses(inp){
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < CW*CH; i++){ if (!river[i]) continue; const x = i % CW, y = (i/CW) | 0; let lo = 99;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const v = level[ny*CW + nx]; if (v >= 0) lo = Math.min(lo, v); }
       if (lo < 99) level[i] = lo; } }
+  // a town's ground is cleared (replan step 2, 2026-12-05): each town square's central 5×5 cells (20×20 tiles, the size of
+  // Emerald's smallest towns) are open ground in the plan — forest and rock there become meadow. Water and rivers stay
+  // (the plan check reports them: the town needs moving in the Forge, or a bridge)
+  for (const t of (inp.townSquares || [])) for (let cy = TOWN_CORE.lo; cy <= TOWN_CORE.hi; cy++) for (let cx = TOWN_CORE.lo; cx <= TOWN_CORE.hi; cx++){
+    const i = (t.y*per + cy)*CW + t.x*per + cx; if (!river[i] && (mass[i] === MASS.FOREST || mass[i] === MASS.ROCK)) mass[i] = MASS.MEADOW; }
   // metrics
   let kept = 0, land = 0; for (let i = 0; i < CW*CH; i++) if (raw[i] !== MASS.WATER){ land++; if (raw[i] === mass[i]) kept++; }
   const patches = [0, 0, 0, 0, 0], sizes = [[], [], [], [], []]; { const seen = new Uint8Array(CW*CH);
@@ -1763,7 +1777,7 @@ function planRoutes(inp, plan){
       let best = null, bs = -Infinity;
       for (let cy = 1; cy < per - 1; cy++) for (let cx = 1; cx < per - 1; cx++){
         const c = cy*per + cx, i = cellOf(cx, cy), m = plan.mass[i], md = plan.mode[i], d = spine.size ? near(c, spine) : 3;
-        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING && b !== BEAT.VIEW) continue;
+        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING) continue;   // viewpoints too stand on land (replan step 2)
         // spread beats out: never next to another beat, and trainers at least 3 cells apart (their sightlines)
         if (q.cells.some(e => Math.max(Math.abs(e.c % per - cx), Math.abs(((e.c/per) | 0) - cy)) <= (b === BEAT.TRAINER && e.beat === BEAT.TRAINER ? 2 : 1))) continue;
         let sc = rs()*0.5;
@@ -1842,7 +1856,11 @@ function planRoutes(inp, plan){
     const spineSet = wild ? trail : path;
     if (ends.length === 2){ for (const c of astar(ends[0], ends[1])) spineSet.add(c); }
     else if (ends.length >= 3){ for (const e of ends) for (const c of astar(e, junction)) spineSet.add(c); }   // wild: trails meet, no spine
-    else if (ends.length === 1 && sides.length === 1 && !q.landmarks.length){ const [cx, cy] = ends[0]; const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
+    else if (ends.length === 1 && sides.length === 1 && !q.landmarks.length){ const [cx, cy] = ends[0]; let end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
+      { let bd = Infinity, pick = null;             // the reward stands on land: the nearest dry cell (replan step 2, 2026-12-05)
+        for (let y = 2; y <= per - 3; y++) for (let x = 2; x <= per - 3; x++){ const i = cellAt(q.x, q.y, x, y); if (plan.mass[i] === MASS.WATER || plan.river[i]) continue;
+          const d = Math.abs(x - end[0]) + Math.abs(y - end[1]); if (d < bd){ bd = d; pick = [x, y]; } }
+        if (pick) end = pick; }
       for (const c of astar(ends[0], end)) spineSet.add(c); q.deadEnd = end; }
     for (const e of q.landmarks) path.has(e.c) || trail.has(e.c) || (wild ? trail : path).add(e.c);
     q.ctx = { path, trail, junction, sides, portCell, cellOf, rs, astar };
@@ -2263,10 +2281,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const out = [], townSet = new Set((inp.townSquares || []).map(t => t.y*inp.gridW + t.x));
   // which Emerald tileset draws a square (step 7): by its main land cover; sea routes use the sea routes' own set.
   // Worked out for every route and town square (not just the window) so an edge can compare with its neighbour.
-  const tsOf = (sx, sy, role) => { const cov = new Array(NCLS).fill(0);
-    for (let c = 0; c < per*per; c++){ const k = cellAt(sx, sy, c % per, (c/per) | 0); if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; }
-    let top = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[top]) top = k;
-    return role === 'sea route' ? 'mossdeep' : TILESET_OF[top] || 'petalburg'; };
+  const tsOf = (sx, sy, role) => squareTileset(plan, sx, sy, role);
   const tilesets = new Map();
   for (const q of rp.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, q.role));
   for (const t of rp.towns || []) for (const q of t.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, 'town'));
@@ -2777,6 +2792,12 @@ function templateRGBA(fit, opts = {}){
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
 const TPL_REAL = ['G', 'H', 'D', 'Q', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w', 'P'];     // sand and shallow water have their own tiles now; water → sea or pond per tile
 // land cover → the Emerald tileset whose routes look most like it (step 7)
+// a square's Emerald tileset, by the main land cover of its land cells (sea routes: Mossdeep). Shared by the fitter and
+// the plan check (validate.js)
+function squareTileset(plan, sx, sy, role){ const per = plan.per, cov = new Array(NCLS).fill(0);
+  for (let c = 0; c < per*per; c++){ const k = (sy*per + ((c/per) | 0))*plan.CW + sx*per + c % per; if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; }
+  let top = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[top]) top = k;
+  return role === 'sea route' ? 'mossdeep' : TILESET_OF[top] || 'petalburg'; }
 const TILESET_OF = { [CLS.GRASS]:'petalburg', [CLS.CROP]:'petalburg', [CLS.URBAN]:'petalburg', [CLS.FOREST]:'rustboro', [CLS.WETLAND]:'fortree',
   [CLS.MANGROVE]:'fortree', [CLS.DESERT]:'mauville', [CLS.DRY]:'fallarbor', [CLS.ROCKY]:'lavaridge', [CLS.SNOW]:'lavaridge', [CLS.TUNDRA]:'fallarbor', [CLS.WATER]:'mossdeep' };
 // details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
@@ -2883,7 +2904,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
-const api = { __setRelief, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, adjRules, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+const api = { __setRelief, squareTileset, TOWN_CORE, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, adjRules, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);

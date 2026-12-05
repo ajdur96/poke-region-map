@@ -1702,6 +1702,7 @@ function toRGBA(res, opts = {}){
 // so a forest crossing a square edge is one forest. Masses are grown from the data, not traced: a raw pick per cell,
 // then majority smoothing, then fragments below a minimum size merge into their neighbours. Water from the coast,
 // lakes and rivers is kept as is. Computed for the whole region every time, so it never depends on the window.
+const TOWN_CORE = { lo:2, hi:6 };                  // cells of a square kept open for a town (20×20 tiles)
 const MASS = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 };
 const MASS_NAMES = ['meadow', 'forest', 'sand / bare ground', 'rock / high ground', 'water'];
 const MASS_COLORS = [[150, 205, 110], [40, 110, 60], [235, 215, 150], [150, 125, 110], [70, 140, 220]];
@@ -1757,6 +1758,14 @@ function planMasses(inp){
         else for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) mark(x, ay);
       }
       mark(ctr(sx), ctr(sy));
+      // rivers stay whole (replan step 2, 2026-12-05; the plan check found pieces): a diagonal step between river
+      // sub-cells is joined with an L, and a river at the region's edge runs out to it
+      for (const dx of [-1, 1]){ const nx = sx + dx, ny = sy + 1; if (!isRiv(nx, ny) || isRiv(nx, sy) || isRiv(sx, ny)) continue;
+        const ax = ctr(sx), ay = ctr(sy), bx = ctr(nx), by = ctr(ny);
+        for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) mark(x, ay); for (let y = ay; y <= by; y++) mark(bx, y); }
+      const ax = ctr(sx), ay = ctr(sy);
+      if (sx === 0) for (let x = 0; x <= ax; x++) mark(x, ay); if (sx === SW - 1) for (let x = ax; x < CW; x++) mark(x, ay);
+      if (sy === 0) for (let y = 0; y <= ay; y++) mark(ax, y); if (sy === SH - 1) for (let y = ay; y < CH; y++) mark(ax, y);
     }
   }
   // grow masses: majority smoothing (land only; water and rivers are fixed)
@@ -1840,6 +1849,11 @@ function planMasses(inp){
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < CW*CH; i++){ if (!river[i]) continue; const x = i % CW, y = (i/CW) | 0; let lo = 99;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const v = level[ny*CW + nx]; if (v >= 0) lo = Math.min(lo, v); }
       if (lo < 99) level[i] = lo; } }
+  // a town's ground is cleared (replan step 2, 2026-12-05): each town square's central 5×5 cells (20×20 tiles, the size of
+  // Emerald's smallest towns) are open ground in the plan — forest and rock there become meadow. Water and rivers stay
+  // (the plan check reports them: the town needs moving in the Forge, or a bridge)
+  for (const t of (inp.townSquares || [])) for (let cy = TOWN_CORE.lo; cy <= TOWN_CORE.hi; cy++) for (let cx = TOWN_CORE.lo; cx <= TOWN_CORE.hi; cx++){
+    const i = (t.y*per + cy)*CW + t.x*per + cx; if (!river[i] && (mass[i] === MASS.FOREST || mass[i] === MASS.ROCK)) mass[i] = MASS.MEADOW; }
   // metrics
   let kept = 0, land = 0; for (let i = 0; i < CW*CH; i++) if (raw[i] !== MASS.WATER){ land++; if (raw[i] === mass[i]) kept++; }
   const patches = [0, 0, 0, 0, 0], sizes = [[], [], [], [], []]; { const seen = new Uint8Array(CW*CH);
@@ -1995,7 +2009,7 @@ function planRoutes(inp, plan){
       let best = null, bs = -Infinity;
       for (let cy = 1; cy < per - 1; cy++) for (let cx = 1; cx < per - 1; cx++){
         const c = cy*per + cx, i = cellOf(cx, cy), m = plan.mass[i], md = plan.mode[i], d = spine.size ? near(c, spine) : 3;
-        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING && b !== BEAT.VIEW) continue;
+        if (q.cells.some(e => e.c === c) || m === 4 && b !== BEAT.CROSSING) continue;   // viewpoints too stand on land (replan step 2)
         // spread beats out: never next to another beat, and trainers at least 3 cells apart (their sightlines)
         if (q.cells.some(e => Math.max(Math.abs(e.c % per - cx), Math.abs(((e.c/per) | 0) - cy)) <= (b === BEAT.TRAINER && e.beat === BEAT.TRAINER ? 2 : 1))) continue;
         let sc = rs()*0.5;
@@ -2074,7 +2088,11 @@ function planRoutes(inp, plan){
     const spineSet = wild ? trail : path;
     if (ends.length === 2){ for (const c of astar(ends[0], ends[1])) spineSet.add(c); }
     else if (ends.length >= 3){ for (const e of ends) for (const c of astar(e, junction)) spineSet.add(c); }   // wild: trails meet, no spine
-    else if (ends.length === 1 && sides.length === 1 && !q.landmarks.length){ const [cx, cy] = ends[0]; const end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
+    else if (ends.length === 1 && sides.length === 1 && !q.landmarks.length){ const [cx, cy] = ends[0]; let end = [Math.min(per - 3, Math.max(2, cx)), Math.min(per - 3, Math.max(2, cy))];
+      { let bd = Infinity, pick = null;             // the reward stands on land: the nearest dry cell (replan step 2, 2026-12-05)
+        for (let y = 2; y <= per - 3; y++) for (let x = 2; x <= per - 3; x++){ const i = cellAt(q.x, q.y, x, y); if (plan.mass[i] === MASS.WATER || plan.river[i]) continue;
+          const d = Math.abs(x - end[0]) + Math.abs(y - end[1]); if (d < bd){ bd = d; pick = [x, y]; } }
+        if (pick) end = pick; }
       for (const c of astar(ends[0], end)) spineSet.add(c); q.deadEnd = end; }
     for (const e of q.landmarks) path.has(e.c) || trail.has(e.c) || (wild ? trail : path).add(e.c);
     q.ctx = { path, trail, junction, sides, portCell, cellOf, rs, astar };
@@ -2495,10 +2513,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const out = [], townSet = new Set((inp.townSquares || []).map(t => t.y*inp.gridW + t.x));
   // which Emerald tileset draws a square (step 7): by its main land cover; sea routes use the sea routes' own set.
   // Worked out for every route and town square (not just the window) so an edge can compare with its neighbour.
-  const tsOf = (sx, sy, role) => { const cov = new Array(NCLS).fill(0);
-    for (let c = 0; c < per*per; c++){ const k = cellAt(sx, sy, c % per, (c/per) | 0); if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; }
-    let top = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[top]) top = k;
-    return role === 'sea route' ? 'mossdeep' : TILESET_OF[top] || 'petalburg'; };
+  const tsOf = (sx, sy, role) => squareTileset(plan, sx, sy, role);
   const tilesets = new Map();
   for (const q of rp.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, q.role));
   for (const t of rp.towns || []) for (const q of t.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, 'town'));
@@ -3009,6 +3024,12 @@ function templateRGBA(fit, opts = {}){
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
 const TPL_REAL = ['G', 'H', 'D', 'Q', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w', 'P'];     // sand and shallow water have their own tiles now; water → sea or pond per tile
 // land cover → the Emerald tileset whose routes look most like it (step 7)
+// a square's Emerald tileset, by the main land cover of its land cells (sea routes: Mossdeep). Shared by the fitter and
+// the plan check (validate.js)
+function squareTileset(plan, sx, sy, role){ const per = plan.per, cov = new Array(NCLS).fill(0);
+  for (let c = 0; c < per*per; c++){ const k = (sy*per + ((c/per) | 0))*plan.CW + sx*per + c % per; if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; }
+  let top = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[top]) top = k;
+  return role === 'sea route' ? 'mossdeep' : TILESET_OF[top] || 'petalburg'; }
 const TILESET_OF = { [CLS.GRASS]:'petalburg', [CLS.CROP]:'petalburg', [CLS.URBAN]:'petalburg', [CLS.FOREST]:'rustboro', [CLS.WETLAND]:'fortree',
   [CLS.MANGROVE]:'fortree', [CLS.DESERT]:'mauville', [CLS.DRY]:'fallarbor', [CLS.ROCKY]:'lavaridge', [CLS.SNOW]:'lavaridge', [CLS.TUNDRA]:'fallarbor', [CLS.WATER]:'mossdeep' };
 // details drawn with fixed tiles from the General tileset (atlas indices in tileModel.js); a 2×2 object lists its
@@ -3115,7 +3136,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
-const api = { __setRelief, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, adjRules, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+const api = { __setRelief, squareTileset, TOWN_CORE, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, adjRules, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -3892,7 +3913,91 @@ function overlay(img, W, audits, win, N, TS = 16){
     paint(s, s.flags.map(f => f & (FLAG.pair | FLAG.foreign) ? 1 : 0), [255, 0, 60]); }
 }
 
-const api = { FLAG, LIMITS, fnv, auditMetatiles, auditLayout, overlay };
+// ---- the plan check (replan step 2, "validate regional intent", 2026-12-05): read-only, on the region plan (4×4-tile
+// cells) and the route plan, before any tiles. Hard rules make a plan unfit to build; warnings are worth a look.
+//   town-footprint  each town square's central 5×5 cells (20×20 tiles, the size of Emerald's smallest towns: Littleroot,
+//                   Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf) are buildable: meadow or sand, no water or river,
+//                   one level
+//   sea-in-desert   (warning) sea water inside a desert (Mauville-tileset) square: a coastal desert — check how it looks
+//   surf-crossing   (warning) a route enters a land square over water: the player needs Surf there
+//   river-ends      every river touches water or the region's edge (else it's a fragment or has a gap)
+//   route-connected in each route square the path and trails join every port and the junction; across every link both
+//                   squares have a port at the same place on the same level
+//   clearing        beats and junctions aren't on water, and
+//                   nothing required sits on a river cell except a crossing
+//   town-level      a town's squares are one level
+//   purpose / dropped  the route planner's own issues (a path end with no purpose; beats it couldn't place)
+// ctx: { tilesetOf(plan, sx, sy, role) }   (OverworldGen.squareTileset)
+const PLAN_RULES = { 'town-footprint':'hard', 'sea-in-desert':'warn', 'surf-crossing':'warn', 'river-ends':'hard', 'route-connected':'hard', 'clearing':'hard',
+  'town-level':'hard', purpose:'hard', dropped:'warn' };
+const M = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 }, FOOT = { lo:2, hi:6 };   // FOOT = OverworldGen.TOWN_CORE
+function auditPlan(inp, plan, rp, ctx = {}){
+  const per = plan.per, CW = plan.CW, CH = plan.CH, issues = [], cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
+  const add = (rule, sq, cells, msg) => issues.push({ rule, level:PLAN_RULES[rule], sq, cells:cells || [], msg });
+  const towns = rp.towns || [];
+  // towns
+  for (const t of towns){
+    const lv = new Set();
+    for (const q of t.squares){ const bad = [];
+      for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++){ const i = cellAt(q.x, q.y, cx, cy); if (plan.mass[i] !== M.WATER && plan.level) lv.add(plan.level[i]);
+        if (cx < FOOT.lo || cx > FOOT.hi || cy < FOOT.lo || cy > FOOT.hi) continue;
+        if (plan.river[i] || (plan.mass[i] !== M.MEADOW && plan.mass[i] !== M.SAND)) bad.push(i); }
+      if (bad.length){ const k = {}; for (const i of bad){ const n = plan.river[i] ? 'river' : ['meadow', 'forest', 'sand', 'rock', 'water'][plan.mass[i]]; k[n] = (k[n] || 0) + 1; }
+        add('town-footprint', { x:q.x, y:q.y }, bad, `${t.name}: ${bad.length} of 25 core cells not buildable (${Object.entries(k).map(([a, b]) => b + ' ' + a).join(', ')})`); } }
+    if (lv.size > 1) add('town-level', t.squares[0], [], `${t.name}: ${lv.size} levels (${[...lv].sort().join(', ')})`); }
+  // sea in desert squares
+  const sqs = [...rp.squares.map(q => ({ x:q.x, y:q.y, role:q.role })), ...towns.flatMap(t => t.squares.map(q => ({ x:q.x, y:q.y, role:'town' })))];
+  if (ctx.tilesetOf) for (const q of sqs){ if (ctx.tilesetOf(plan, q.x, q.y, q.role) !== 'mauville') continue; const sea = [];
+    for (let c = 0; c < per*per; c++){ const i = cellAt(q.x, q.y, c % per, (c/per) | 0); if (plan.mass[i] === M.WATER && plan.waterKind && plan.waterKind[i] === 1) sea.push(i); }
+    if (sea.length) add('sea-in-desert', q, sea, `${sea.length} sea cells in a desert square`); }
+  // rivers: each piece must reach water or the region's edge
+  { const seen = new Uint8Array(CW*CH), dist = new Int16Array(CW*CH).fill(-1), q0 = [];   // distance (cells) to water or the edge
+    for (let i = 0; i < CW*CH; i++){ const x = i % CW, y = (i/CW) | 0;   // beyond the edge counts as water one cell out
+      if (plan.mass[i] === M.WATER && !plan.river[i]){ dist[i] = 0; q0.push(i); } }
+    for (let i = 0; i < CW*CH; i++){ const x = i % CW, y = (i/CW) | 0; if (dist[i] < 0 && (x === 0 || y === 0 || x === CW - 1 || y === CH - 1)){ dist[i] = 1; q0.push(i); } }
+    q0.sort((a, b) => dist[a] - dist[b]);
+    for (let h = 0; h < q0.length; h++){ const k = q0[h], x = k % CW, y = (k/CW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const j = ny*CW + nx; if (dist[j] < 0){ dist[j] = dist[k] + 1; q0.push(j); } } }
+    for (let i = 0; i < CW*CH; i++){ if (!plan.river[i] || seen[i]) continue; const comp = [], st = [i]; seen[i] = 1; let ok = false;
+      while (st.length){ const k = st.pop(); comp.push(k); const x = k % CW, y = (k/CW) | 0; if (x === 0 || y === 0 || x === CW - 1 || y === CH - 1) ok = true;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue; const j = ny*CW + nx;
+          if (plan.river[j]){ if (!seen[j]){ seen[j] = 1; st.push(j); } } else if (plan.mass[j] === M.WATER) ok = true; } }
+      if (!ok){ const k = comp[0], sx = ((k % CW)/per) | 0, sy = (((k/CW) | 0)/per) | 0; const gap = Math.min(...comp.map(c => dist[c])) - 1;
+        add('river-ends', { x:sx, y:sy }, comp, `a river piece of ${comp.length} cells stops ${gap} cell${gap === 1 ? '' : 's'} short of water or the edge`); } } }
+  // routes
+  const at = new Map(rp.squares.map(q => [q.x + ',' + q.y, q]));
+  for (const q of rp.squares){ const J = Array.isArray(q.junction) ? q.junction[1]*per + q.junction[0] : null;   // junction: [cx, cy]
+    const net = new Set([...(q.path || []), ...(q.trail || [])]); if (J !== null) net.add(J);
+    const need = [...(q.portCells || []), ...(J !== null ? [J] : [])];
+    if (need.length > 1){ const reach = new Set([need[0]]), st = [need[0]];
+      while (st.length){ const c = st.pop(), x = c % per, y = (c/per) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= per || ny >= per) continue; const d = ny*per + nx;
+          if (net.has(d) && !reach.has(d)){ reach.add(d); st.push(d); } } }
+      const miss = need.filter(c => !reach.has(c)); if (miss.length) add('route-connected', q, miss.map(c => cellAt(q.x, q.y, c % per, (c/per) | 0)), `${miss.length} of ${need.length} ports/junction not joined by the path`); }
+    const sea = q.role === 'sea route';
+    for (const e of q.cells || []){ const i = cellAt(q.x, q.y, e.c % per, (e.c/per) | 0);
+      if (plan.mass[i] === M.WATER && !sea && e.beat !== 'crossing') add('clearing', q, [i], `${e.beat} on water`);
+      else if (plan.river[i] && e.beat !== 'crossing') add('clearing', q, [i], `${e.beat} on a river`); }
+    if (J !== null){ const i = cellAt(q.x, q.y, J % per, (J/per) | 0); if (plan.mass[i] === M.WATER || plan.river[i]) add('clearing', q, [i], 'junction on water'); }
+    if (!sea) for (const c of q.portCells || []){ const i = cellAt(q.x, q.y, c % per, (c/per) | 0); if (plan.mass[i] === M.WATER) add('surf-crossing', q, [i], 'the route enters this land square over water (Surf needed)'); } }
+  for (const l of inp.links || []){ let a = l.a, b = l.b; if (a.x > b.x || a.y > b.y) [a, b] = [b, a]; const qa = at.get(a.x + ',' + a.y), qb = at.get(b.x + ',' + b.y);
+    if (!qa || !qb) continue; const horiz = a.y === b.y, ta = qa.ports && qa.ports[horiz ? 'E' : 'S'], tb = qb.ports && qb.ports[horiz ? 'W' : 'N'];
+    if (ta === undefined || ta !== tb) add('route-connected', qa, [], `ports don't match across the edge with ${b.x},${b.y} (${ta} vs ${tb})`);
+    else if (plan.level){ const ia = horiz ? cellAt(a.x, a.y, per - 1, ta) : cellAt(a.x, a.y, ta, per - 1), ib = horiz ? cellAt(b.x, b.y, 0, tb) : cellAt(b.x, b.y, tb, 0);
+      if (plan.level[ia] >= 0 && plan.level[ib] >= 0 && plan.level[ia] !== plan.level[ib]) add('route-connected', qa, [ia, ib], `the port to ${b.x},${b.y} changes level across the edge`); } }
+  for (const m of rp.issues || []) add('purpose', null, [], m);
+  for (const m of rp.dropped || []) add('dropped', null, [], m);
+  const totals = {}; for (const e of issues) totals[e.rule] = (totals[e.rule] || 0) + 1;
+  return { issues, totals, hard:issues.filter(e => e.level === 'hard').length, ok:!issues.some(e => e.level === 'hard') }; }
+
+// mark the cells of plan issues on a plan/route-plan window image (cellPx per cell)
+function overlayPlan(img, W, audit, win, per, CW, cellPx){
+  for (const e of audit.issues){ if (e.level !== 'hard') continue;
+    for (const i of e.cells){ const cx = i % CW - win.x0*per, cy = ((i/CW) | 0) - win.y0*per; if (cx < 0 || cy < 0 || cx >= win.w*per || cy >= win.h*per) continue;
+      for (let py = 0; py < cellPx; py++) for (let px = 0; px < cellPx; px++){ if (px > 1 && py > 1 && px < cellPx - 2 && py < cellPx - 2 && !(px + py & 1)) continue;
+        const d = ((cy*cellPx + py)*W + cx*cellPx + px)*4; img[d] = img[d]*0.3 + 255*0.7; img[d + 1] = img[d + 1]*0.3; img[d + 2] = img[d + 2]*0.3 + 60*0.7; } } } }
+
+const api = { FLAG, LIMITS, PLAN_RULES, fnv, auditMetatiles, auditLayout, auditPlan, overlay, overlayPlan };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OWValidate = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -7478,7 +7583,10 @@ function overworldInput(center){
   const N = 36;                                    // decided 2026-11-26
   const paths = routePaths(), links = [], active = [];
   for (const p of paths) if (p) for (let i = 1; i < p.squares.length; i++) links.push({ a:p.squares[i-1], b:p.squares[i] });
-  for (const t of state.towns){                    // multi-square towns: their squares join up, and count as active
+  // landmarks (peaks, lakes, ruins…) are region-map places, not settlements: they never become town maps (replan step 2,
+  // 2026-12-05 — the plan check found mountains being flattened and cleared as towns)
+  const settlements = state.towns.filter(t => t.kind !== 'landmark');
+  for (const t of settlements){                    // multi-square towns: their squares join up, and count as active
     const f = footprint(t); f.forEach(q => active.push(q));
     for (let i = 0; i < f.length; i++) for (let j = i+1; j < f.length; j++)
       if (Math.abs(f[i].x - f[j].x) + Math.abs(f[i].y - f[j].y) === 1) links.push({ a:f[i], b:f[j] });
@@ -7486,7 +7594,7 @@ function overworldInput(center){
   const x0 = Math.min(MW - 3, Math.max(0, center.x - 1)), y0 = Math.min(MH - 3, Math.max(0, center.y - 1));
   return { seed:state.seed || 0, N, gridW:MW, gridH:MH, sub:SUB, terrain:state.terrain, cover:drawCover(), lake:state.lake,
            river:state.river, elev:state.elev, ndvi:state.ndvi, climate:state.climate, kmPerSquare:kmPerSquare(), links, active,
-           townSquares:state.towns.flatMap(t => footprint(t)), towns:state.towns.map(t => ({ id:t.id, name:t.name || `town ${t.id}`, squares:footprint(t) })), roads:state.roadLines || [],
+           townSquares:settlements.flatMap(t => footprint(t)), towns:settlements.map(t => ({ id:t.id, name:t.name || `town ${t.id}`, squares:footprint(t) })), roads:state.roadLines || [],
            routes:paths.map((p, k) => p && { id:k, name:(state.routes[k] && state.routes[k].name) || `Route ${k + 1}`, squares:p.squares, weather:weatherOver(p.squares) }).filter(Boolean),
            window:{ x0, y0, w:3, h:3 } };
 }
@@ -7564,6 +7672,12 @@ function drawMassPlan(){
     audit = { tiles:OWValidate.auditMetatiles(img.maps, { rules, patterns:typeof OW_PATTERNS !== 'undefined' ? OW_PATTERNS : null }), layout:OWValidate.auditLayout(img.maps) };
     if ($('owAudit').checked) OWValidate.overlay(img.data, img.width, audit, win, fit.N); }
   window.__owLast = { audit, fitMs:fit && fit.ms, center:c };          // for tools/gallery.py
+  let planAudit = null;                            // the plan check (validate.js; replan step 2): whole region, cached with the plan
+  if (rp && typeof OWValidate !== 'undefined'){
+    if (owPlanCache.audit && owPlanCache.auditKey === owPlanCache.routesKey) planAudit = owPlanCache.audit;
+    else { planAudit = owPlanCache.audit = OWValidate.auditPlan(inp, plan, rp, { tilesetOf:OverworldGen.squareTileset }); owPlanCache.auditKey = owPlanCache.routesKey; }
+    if (routeMode && !tplMode && $('owAudit').checked) OWValidate.overlayPlan(img.data, img.width, planAudit, win, plan.per, plan.CW, 16); }
+  window.__owPlanAudit = planAudit;
   const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
@@ -7597,6 +7711,7 @@ function drawMassPlan(){
       `). Neighbour pairs Emerald never shows: ${(img.illegalPairs/Math.max(1, img.allPairs)*100).toFixed(1)}% (legal tiles only, ${img.backtracked} backtracks). Tiles copied straight from Emerald templates: ${Math.round(img.fromTemplates*100)}%. Own-tileset tiles: ` + img.guess.map(g => `${g.tileset} ${Math.round(g.ownTiles*100)}%`).join(', ') + ` (Emerald's own routes are mostly General tiles too). <i>Mark guessed tiles</i> tints tiles the model could only place from a coarse context in red. Where a neighbouring square uses another tileset, the 7-tile seam band on that side uses General tiles only${img.bandSecondary ? ` (${img.bandSecondary} exceptions)` : ''}.`;
     else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ${sw(11)} ${sw(12)} ledges (jump south, east, west) · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
+      ...(planAudit ? [`Plan check (whole region): ${planAudit.ok ? 'passes' : `${planAudit.hard} hard problem(s) — ` + Object.entries(planAudit.totals).map(([k, v]) => `${v} ${k}`).join(', ')} (details in the route-plan view).`] : []),
       ...(audit ? [(() => { const T = audit.tiles.totals, pc = (a, b) => (a/Math.max(1, b)*100).toFixed(1) + '%', L = audit.layout.totals;
         return `Audit (read-only): tiles in a problem spot ${pc(T.badTiles, T.tiles)} · pairs Emerald never draws ${pc(T.badPairs, T.pairs)} · 2×2 ${pc(T.bad2, T.win2)} · 3×3 ${pc(T.bad3, T.win3)} (seams included${T.foreign ? `; ${T.foreign} neighbour tiles in the wrong tileset` : ''}) · by tileset: ` +
           Object.entries(audit.tiles.byTileset).map(([k, v]) => `${k} ${pc(v.badPairs, v.pairs)} pairs`).join(', ') +
@@ -7617,6 +7732,8 @@ function drawMassPlan(){
     const G = OverworldGen.BEAT_GLYPH, rs = rp.stats;
     $('owKey').innerHTML = `Route plan (composition step 3) over the mass plan: <span style="color:#eb8c28">■</span> main path <span style="color:#faebaa">■</span> trail <span style="color:#c82828">■</span> port <span style="color:#782aa0">■</span> junction <span style="color:#f0f">■</span> path end with no purpose (should be none) · beats: ` + Object.entries(G).map(([b, g]) => `<b>${g}</b> ${b}`).join(' · ') + ` · dark beat = hidden (no trail) · each square shows its role and estimated off-path share · below: the whole region's mass plan`;
     $('owReport').textContent = [
+      ...(planAudit ? [`Plan check (whole region, before tiles): ${planAudit.ok ? 'passes' : `${planAudit.hard} hard problem(s) — ` + Object.entries(planAudit.totals).map(([k, v]) => `${v} ${k}`).join(', ')}. <mark problems> outlines them in red.`,
+        ...planAudit.issues.filter(e => e.level === 'hard').slice(0, 12).map(e => `  ${e.rule}${e.sq ? ` @ ${e.sq.x},${e.sq.y}` : ''}: ${e.msg}`)] : []),
       `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed on routes, ${rs.townBeats} in towns${rs.beatsMoved ? ` (${rs.beatsMoved} moved to a neighbouring square)` : ''}${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
       `Path purpose: ${rs.purposeIssues ? rs.purposeIssues + ' path end(s) with no purpose' : 'every path ends at a port, the junction or a beat'} · off-path share (estimated from cells): median ${Math.round((rs.offPathMedian || 0)*100)}%, ${rs.offPathAtTarget}/${rs.offPathMeasured} land squares at 80%+`,
       ...rp.missions.map(m => `${m.name} (${m.squares} squares${m.weather ? ', ' + m.weather : ''}): ` + Object.entries(m.beats).filter(([, n]) => n).map(([b, n]) => `${n} ${b}`).join(', ')),

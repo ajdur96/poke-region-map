@@ -3789,7 +3789,10 @@ function overworldInput(center){
   const N = 36;                                    // decided 2026-11-26
   const paths = routePaths(), links = [], active = [];
   for (const p of paths) if (p) for (let i = 1; i < p.squares.length; i++) links.push({ a:p.squares[i-1], b:p.squares[i] });
-  for (const t of state.towns){                    // multi-square towns: their squares join up, and count as active
+  // landmarks (peaks, lakes, ruins…) are region-map places, not settlements: they never become town maps (replan step 2,
+  // 2026-12-05 — the plan check found mountains being flattened and cleared as towns)
+  const settlements = state.towns.filter(t => t.kind !== 'landmark');
+  for (const t of settlements){                    // multi-square towns: their squares join up, and count as active
     const f = footprint(t); f.forEach(q => active.push(q));
     for (let i = 0; i < f.length; i++) for (let j = i+1; j < f.length; j++)
       if (Math.abs(f[i].x - f[j].x) + Math.abs(f[i].y - f[j].y) === 1) links.push({ a:f[i], b:f[j] });
@@ -3797,7 +3800,7 @@ function overworldInput(center){
   const x0 = Math.min(MW - 3, Math.max(0, center.x - 1)), y0 = Math.min(MH - 3, Math.max(0, center.y - 1));
   return { seed:state.seed || 0, N, gridW:MW, gridH:MH, sub:SUB, terrain:state.terrain, cover:drawCover(), lake:state.lake,
            river:state.river, elev:state.elev, ndvi:state.ndvi, climate:state.climate, kmPerSquare:kmPerSquare(), links, active,
-           townSquares:state.towns.flatMap(t => footprint(t)), towns:state.towns.map(t => ({ id:t.id, name:t.name || `town ${t.id}`, squares:footprint(t) })), roads:state.roadLines || [],
+           townSquares:settlements.flatMap(t => footprint(t)), towns:settlements.map(t => ({ id:t.id, name:t.name || `town ${t.id}`, squares:footprint(t) })), roads:state.roadLines || [],
            routes:paths.map((p, k) => p && { id:k, name:(state.routes[k] && state.routes[k].name) || `Route ${k + 1}`, squares:p.squares, weather:weatherOver(p.squares) }).filter(Boolean),
            window:{ x0, y0, w:3, h:3 } };
 }
@@ -3875,6 +3878,12 @@ function drawMassPlan(){
     audit = { tiles:OWValidate.auditMetatiles(img.maps, { rules, patterns:typeof OW_PATTERNS !== 'undefined' ? OW_PATTERNS : null }), layout:OWValidate.auditLayout(img.maps) };
     if ($('owAudit').checked) OWValidate.overlay(img.data, img.width, audit, win, fit.N); }
   window.__owLast = { audit, fitMs:fit && fit.ms, center:c };          // for tools/gallery.py
+  let planAudit = null;                            // the plan check (validate.js; replan step 2): whole region, cached with the plan
+  if (rp && typeof OWValidate !== 'undefined'){
+    if (owPlanCache.audit && owPlanCache.auditKey === owPlanCache.routesKey) planAudit = owPlanCache.audit;
+    else { planAudit = owPlanCache.audit = OWValidate.auditPlan(inp, plan, rp, { tilesetOf:OverworldGen.squareTileset }); owPlanCache.auditKey = owPlanCache.routesKey; }
+    if (routeMode && !tplMode && $('owAudit').checked) OWValidate.overlayPlan(img.data, img.width, planAudit, win, plan.per, plan.CW, 16); }
+  window.__owPlanAudit = planAudit;
   const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
@@ -3908,6 +3917,7 @@ function drawMassPlan(){
       `). Neighbour pairs Emerald never shows: ${(img.illegalPairs/Math.max(1, img.allPairs)*100).toFixed(1)}% (legal tiles only, ${img.backtracked} backtracks). Tiles copied straight from Emerald templates: ${Math.round(img.fromTemplates*100)}%. Own-tileset tiles: ` + img.guess.map(g => `${g.tileset} ${Math.round(g.ownTiles*100)}%`).join(', ') + ` (Emerald's own routes are mostly General tiles too). <i>Mark guessed tiles</i> tints tiles the model could only place from a coarse context in red. Where a neighbouring square uses another tileset, the 7-tile seam band on that side uses General tiles only${img.bandSecondary ? ` (${img.bandSecondary} exceptions)` : ''}.`;
     else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ${sw(11)} ${sw(12)} ledges (jump south, east, west) · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
+      ...(planAudit ? [`Plan check (whole region): ${planAudit.ok ? 'passes' : `${planAudit.hard} hard problem(s) — ` + Object.entries(planAudit.totals).map(([k, v]) => `${v} ${k}`).join(', ')} (details in the route-plan view).`] : []),
       ...(audit ? [(() => { const T = audit.tiles.totals, pc = (a, b) => (a/Math.max(1, b)*100).toFixed(1) + '%', L = audit.layout.totals;
         return `Audit (read-only): tiles in a problem spot ${pc(T.badTiles, T.tiles)} · pairs Emerald never draws ${pc(T.badPairs, T.pairs)} · 2×2 ${pc(T.bad2, T.win2)} · 3×3 ${pc(T.bad3, T.win3)} (seams included${T.foreign ? `; ${T.foreign} neighbour tiles in the wrong tileset` : ''}) · by tileset: ` +
           Object.entries(audit.tiles.byTileset).map(([k, v]) => `${k} ${pc(v.badPairs, v.pairs)} pairs`).join(', ') +
@@ -3928,6 +3938,8 @@ function drawMassPlan(){
     const G = OverworldGen.BEAT_GLYPH, rs = rp.stats;
     $('owKey').innerHTML = `Route plan (composition step 3) over the mass plan: <span style="color:#eb8c28">■</span> main path <span style="color:#faebaa">■</span> trail <span style="color:#c82828">■</span> port <span style="color:#782aa0">■</span> junction <span style="color:#f0f">■</span> path end with no purpose (should be none) · beats: ` + Object.entries(G).map(([b, g]) => `<b>${g}</b> ${b}`).join(' · ') + ` · dark beat = hidden (no trail) · each square shows its role and estimated off-path share · below: the whole region's mass plan`;
     $('owReport').textContent = [
+      ...(planAudit ? [`Plan check (whole region, before tiles): ${planAudit.ok ? 'passes' : `${planAudit.hard} hard problem(s) — ` + Object.entries(planAudit.totals).map(([k, v]) => `${v} ${k}`).join(', ')}. <mark problems> outlines them in red.`,
+        ...planAudit.issues.filter(e => e.level === 'hard').slice(0, 12).map(e => `  ${e.rule}${e.sq ? ` @ ${e.sq.x},${e.sq.y}` : ''}: ${e.msg}`)] : []),
       `Route plan for the whole region: ${rs.squares} route squares · roles: ${Object.entries(rs.roles).map(([k, v]) => k + ' ' + v).join(', ')} · ${rs.beats} beats placed on routes, ${rs.townBeats} in towns${rs.beatsMoved ? ` (${rs.beatsMoved} moved to a neighbouring square)` : ''}${rs.beatsDropped ? ` (${rs.beatsDropped} didn't fit: ${rp.dropped.slice(0, 6).join('; ')}${rp.dropped.length > 6 ? '…' : ''})` : ''}`,
       `Path purpose: ${rs.purposeIssues ? rs.purposeIssues + ' path end(s) with no purpose' : 'every path ends at a port, the junction or a beat'} · off-path share (estimated from cells): median ${Math.round((rs.offPathMedian || 0)*100)}%, ${rs.offPathAtTarget}/${rs.offPathMeasured} land squares at 80%+`,
       ...rp.missions.map(m => `${m.name} (${m.squares} squares${m.weather ? ', ' + m.weather : ''}): ` + Object.entries(m.beats).filter(([, n]) => n).map(([b, n]) => `${n} ${b}`).join(', ')),
