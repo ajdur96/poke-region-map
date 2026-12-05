@@ -68,7 +68,7 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   check(f1.squares.length === rp.squares.length, `every route square fitted (${f1.squares.length})`);
   check(f1.squares.every((s, k) => s.grid.every((v, i) => v === f2.squares[k].grid[i])), 'template fitting is deterministic');
   check(f1.squares.every(s => s.grid.every(v => v >= 0)), 'every tile filled');
-  check(f1.stats.partialTrees === 0, 'trees are whole 2×2 objects');
+  check(f1.stats.partialTrees === 0, 'trees are whole Emerald route trees (1×2 columns)');
   check(f1.stats.beatsUnreachable === 0, 'every beat space can be walked to');
   const big = (f1.stats.tilesBySize['12x12'] || 0) + (f1.stats.tilesBySize['12x8'] || 0) + (f1.stats.tilesBySize['8x12'] || 0) + (f1.stats.tilesBySize['8x8'] || 0);
   check(big > (f1.stats.tilesBySize['4x4'] || 0), `large templates cover more ground than 4×4 fillers (${big} vs ${f1.stats.tilesBySize['4x4'] || 0} tiles)`);

@@ -2541,19 +2541,19 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       for (const t of list){ const sc = FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*0.5*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd() + (t.aligned ? FIT.alignedW : 0) + (t.ids ? FIT.ownTilesW : 0); if (sc > bs){ bs = sc; best = t; } }
       if (best) put(best, cx*4, cy*4);
       else { authored++; const c = [TC.G, TC.T, TC.D, TC.C, TC.W][target[cy*per + cx]]; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) G[(cy*4 + y)*N + cx*4 + x] = c; cellFree[cy*per + cx] = 0; } }
-    // trees onto the square's 2×2 lattice: Gen 3 trees are whole 2×2 objects, but template tree shapes come from maps
-    // whose lattice may sit one tile over, so each aligned 2×2 block becomes one whole tree if at least half of it was tree
+    // trees as whole Emerald route trees (owner, Dec 5): a tree is 1 tile wide and 2 tall (canopy over trunk), stacking
+    // down in forests, so trees sit in 1×2 pairs on even rows. A pair with one tree tile becomes a tree if a tree pair
+    // stands beside it, else open ground.
     let snapped = 0;
-    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ const ks = [y*N + x, y*N + x + 1, (y + 1)*N + x, (y + 1)*N + x + 1];
-      const t = ks.filter(k => G[k] === TC.T).length; if (!t || t === 4) continue; snapped++;
-      if (t >= 2) for (const k of ks) G[k] = TC.T;
-      else for (const k of ks) if (G[k] === TC.T){ const o = ks.find(j => G[j] !== TC.T); G[k] = o !== undefined ? G[o] : TC.G; } }
+    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x++){ const a = y*N + x, b = a + N, t = (G[a] === TC.T) + (G[b] === TC.T); if (t !== 1) continue; snapped++;
+      const side = [x - 1, x + 1].some(nx => nx >= 0 && nx < N && G[y*N + nx] === TC.T && G[(y + 1)*N + nx] === TC.T);
+      if (side){ G[a] = TC.T; G[b] = TC.T; } else { const o = G[a] === TC.T ? G[b] : G[a]; G[a] = o; G[b] = o; } }
     // every other ground class onto the same lattice too, then tiny scraps (under FIT.minPatch blocks) of grass, tall
     // grass, sand, shallow water, rock or water join what surrounds them: neighbouring templates disagree on exactly
     // where an edge runs, which reads as speckle. Trees are already whole; rivers are left alone.
     const L2 = N >> 1, blk = (bx, by) => [by*2*N + bx*2, by*2*N + bx*2 + 1, (by*2 + 1)*N + bx*2, (by*2 + 1)*N + bx*2 + 1];
     const kind = new Int8Array(L2*L2).fill(-1);
-    for (let by = 0; by < L2; by++) for (let bx = 0; bx < L2; bx++){ const ks = blk(bx, by); if (G[ks[0]] === TC.T) continue;
+    for (let by = 0; by < L2; by++) for (let bx = 0; bx < L2; bx++){ const ks = blk(bx, by); if (ks.some(k => G[k] === TC.T)) continue;
       const n = new Array(8).fill(0); for (const k of ks) n[G[k]]++; let b = 0; for (let c = 1; c < 8; c++) if (n[c] > n[b]) b = c;
       kind[by*L2 + bx] = b; for (const k of ks) G[k] = b; }
     let scraps = 0;
@@ -2568,6 +2568,23 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= L2 || ny >= L2) continue; const v = kind[ny*L2 + nx]; if (v >= 0 && v !== kind[b]) nb[v]++; }
         let o = -1; for (let c = 0; c < 8; c++) if (nb[c] && (o < 0 || nb[c] > nb[o])) o = c; if (o < 0) continue;
         kind[b] = o; scraps++; for (const k of blk(x, y)) G[k] = o; } }
+    // water as Emerald draws it (owner, Dec 5): ponds, rivers and sea at least 3 tiles across in both directions (Emerald
+    // never runs pond water 1–2 wide), widened into the land beside it, or filled in if it can't widen; and never right
+    // against a tree — a tree touching water (also diagonally) is cleared, leaving a shore
+    let waterWidened = 0, shoreTrees = 0;
+    const isWat = v => v === TC.W;
+    for (let pass = 0; pass < 3; pass++) for (const [dx, dy] of [[1, 0], [0, 1]]){
+      for (let i = 0; i < N*N; i++){ if (!isWat(G[i])) continue; const x = i % N, y = (i/N) | 0;
+        if (dx ? (x > 0 && isWat(G[i - 1])) : (y > 0 && isWat(G[i - N]))) continue;             // start of a run
+        let len = 0; while ((dx ? x + len < N : y + len < N) && isWat(G[i + len*(dx ? 1 : N)])) len++;
+        const atEdge = dx ? (x === 0 || x + len >= N) : (y === 0 || y + len >= N); if (len >= 3 || atEdge) continue;
+        for (let k = 0; len < 3 && k < 2; k++){                                              // widen: after the run, then before it
+          const j = k === 0 ? i + len*(dx ? 1 : N) : i - (dx ? 1 : N); if (j < 0 || j >= N*N || (dx && ((j % N) !== (k === 0 ? x + len : x - 1)))) continue;
+          if (G[j] === TC.T){ const yy = ((j/N) | 0) & ~1; for (const t of [yy*N + j % N, (yy + 1)*N + j % N]) if (t < N*N && G[t] === TC.T) G[t] = TC.G; }
+          G[j] = TC.W; from[j] = -2; waterWidened++; len++; if (k === 1) k = 0; } } }
+    for (let i = 0; i < N*N; i++){ if (G[i] !== TC.T) continue; const x = i % N, y = (i/N) | 0; let wet = false;
+      for (let ddy = -1; ddy <= 1 && !wet; ddy++) for (let ddx = -1; ddx <= 1; ddx++){ const nx = x + ddx, ny = y + ddy; if (nx >= 0 && ny >= 0 && nx < N && ny < N && (G[ny*N + nx] === TC.W || G[ny*N + nx] === TC.Q)){ wet = true; break; } }
+      if (wet){ const yy = y & ~1; for (const t of [yy*N + x, (yy + 1)*N + x]) if (t < N*N && G[t] === TC.T){ G[t] = TC.G; from[t] = -2; } shoreTrees++; } }
     // template rock (step 7): Gen 3 rock-mass templates are cliff mazes drawn for their own maps' heights; here the
     // plan's shelves make the cliffs, so template rock becomes bare rocky ground (small rocks come with the details)
     for (let i = 0; i < N*N; i++) if (G[i] === TC.C){ G[i] = target[(((i/N) | 0) >> 2)*per + ((i % N) >> 2)] === MASS.SAND ? TC.D : TC.B; }   // sand in sand, dirt elsewhere
@@ -2585,8 +2602,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       for (let dy = -1; dy <= h && !drop; dy++) for (let dx = -h; dx <= h; dx++){ const v = lvT(x + dx, y + dy); if (v >= 0 && v < L){ drop = true; break; } }
       if (drop){ cliff[i] = 1; G[i] = TC.C; from[i] = -2; } }
     let cliffTiles = 0; for (let i = 0; i < N*N; i++) if (cliff[i]) cliffTiles++;
-    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ const ks = [y*N + x, y*N + x + 1, (y + 1)*N + x, (y + 1)*N + x + 1];   // trees cut by a cliff go whole
-      if (ks.some(k => G[k] === TC.T) && !ks.every(k => G[k] === TC.T)) for (const k of ks) if (G[k] === TC.T) G[k] = TC.G; }
+    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x++){ const a = y*N + x, b = a + N;   // trees cut by a cliff go whole
+      if ((G[a] === TC.T) !== (G[b] === TC.T)){ if (G[a] === TC.T) G[a] = TC.G; if (G[b] === TC.T) G[b] = TC.G; } }
     // 3. the route skeleton on top: path (P), trails and beat spaces (cleared ground); trees go whole
     const lockP = new Uint8Array(N*N), clear = new Uint8Array(N*N);
     const isRoute = !town, path = new Set(isRoute ? q.path : []), trail = new Set(isRoute ? q.trail : []), widthOf = c => ROUTE_PLAN.pathWidth[target[c]] || 3;
@@ -2603,8 +2620,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     stampLine(trail, clear, () => FIT.trailWidth);
     for (const e of q.cells || []){ const cx = e.c % per, cy = (e.c/per) | 0; for (let y = 1; y <= 2; y++) for (let x = 1; x <= 2; x++) clear[(cy*4 + y)*N + cx*4 + x] = 1; }
     let bridges = 0, treesCleared = 0, gaps = 0; const cellOfTile = i => (((i/N) | 0) >> 2)*per + ((i % N) >> 2);
-    const clearTree = i => { const x = (i % N) & ~1, y = ((i/N) | 0) & ~1;
-      for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++){ const j = yy*N + xx; if (G[j] === TC.T){ G[j] = TC.G; from[j] = -2; } } treesCleared++; };
+    const clearTree = i => { const x = i % N, y = ((i/N) | 0) & ~1;          // a whole tree: its 1×2 pair
+      for (let yy = y; yy < y + 2 && yy < N; yy++){ const j = yy*N + x; if (G[j] === TC.T){ G[j] = TC.G; from[j] = -2; } } treesCleared++; };
     for (let i = 0; i < N*N; i++) if ((lockP[i] || clear[i]) && G[i] === TC.T) clearTree(i);
     for (let i = 0; i < N*N; i++){
       // over a cliff the path takes stairs — except inside the 7-tile seam band, where no stairs go: there the cliff
@@ -2674,6 +2691,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
           for (let y = y0 - 1; y >= 0 && cliff[y*N + x] && G[y*N + x] === TC.C && !inBandT(y*N + x); y--){ G[y*N + x] = TC.S; from[y*N + x] = -2; } }
         for (let y = y0; y <= y1; y++){ let x = x0; while (x > 0 && G[y*N + x - 1] === TC.P && G[y*N + x] === TC.S){ G[y*N + x - 1] = TC.S; from[y*N + x - 1] = -2; x--; }   // the whole path width climbs
           x = x1; while (x < N - 1 && G[y*N + x + 1] === TC.P && G[y*N + x] === TC.S){ G[y*N + x + 1] = TC.S; from[y*N + x + 1] = -2; x++; } }
+        for (let y = y0; y <= y1 + 3 && y < N; y++){ const row = []; for (let x = Math.max(0, x0 - 3); x <= Math.min(N - 1, x1 + 3); x++) if (G[y*N + x] === TC.S) row.push(x);   // Emerald's flights are 1–3 wide
+          if (row.length > 3){ const mid = row[row.length >> 1], keep = new Set([mid - 1, mid, mid + 1]); for (const x of row) if (!keep.has(x)){ G[y*N + x] = TC.C; cliff[y*N + x] = 1; from[y*N + x] = -2; } } }
         for (let y = 0; y < N; y++){ const row = []; for (let x = 0; x < N; x++) if (G[y*N + x] === TC.S && x >= x0 - 3 && x <= x1 + 3) row.push(x); if (!row.length) continue;
           for (const x of [Math.min(...row) - 1, Math.max(...row) + 1]){ if (x < 0 || x >= N) continue; const k = y*N + x;
             if ((G[k] === TC.G || G[k] === TC.B || G[k] === TC.D || G[k] === TC.H) && !clear[k] && !lockP[k]){ G[k] = TC.C; cliff[k] = 1; from[k] = -2; } } } }
@@ -2846,8 +2865,14 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     // classes that Emerald's routes never show is repaired by changing one unprotected ground tile (grass, tall
     // grass, sand, bare ground) to the class that makes the most windows around it ordinary — kept only if nothing
     // becomes unreachable
-    for (let i = 0; i < N*N; i++){ if (G[i] !== TC.G) continue; const x = i % N, y = (i/N) | 0;
-      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.Q; }) && !taken.has(i) && !clear[i]){ G[i] = TC.D; from[i] = -2; } }
+    for (let ring = 0; ring < 2; ring++){ const next = [];                // a sand shore 2 tiles wide (a 1-tile strip can't be drawn)
+      for (let i = 0; i < N*N; i++){ if (G[i] !== TC.G || taken.has(i) || clear[i]) continue; const x = i % N, y = (i/N) | 0;
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && (G[ny*N + nx] === TC.Q || (ring && G[ny*N + nx] === TC.D)); })) next.push(i); }
+      for (const i of next){ G[i] = TC.D; from[i] = -2; } }
+    // the path never runs right along pond water: pond tiles touching the path become a grass shore (rivers it crosses stay)
+    for (let i = 0; i < N*N; i++){ if (G[i] !== TC.W) continue; const x = i % N, y = (i/N) | 0;
+      if (plan.river[cellAt(sx, sy, x >> 2, y >> 2)]) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.P; })){ G[i] = TC.G; from[i] = -2; } }
     let edgeRepairs = 0, oddEdges = 0;
     const V = opts.vocab;
     if (V){ const LET = 'GHDQTWCPSCsewP', key = (x, y) => LET[G[y*N + x]] + LET[G[y*N + x + 1]] + LET[G[(y + 1)*N + x]] + LET[G[(y + 1)*N + x + 1]];
@@ -2886,7 +2911,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
           let k = ''; for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) k += L[(oy + dy)*N + ox + dx]; if (!S3.has(k)) u++; } return u; };
       const before = reachFrom(); let n0 = 0; for (let i = 0; i < N*N; i++) if (before[i]) n0++;
       const savedG = Int8Array.from(G), savedFrom = Int16Array.from(from);
-      for (let round = 0; round < 6; round++){
+      for (let round = 0; round < (opts.reshapeRounds ?? 6); round++){
         const L = letters(), fails = solveLegalTiles(L, N, N, setM || TM, 1, { adj:R, allow:allowT, findOnly:true }) || [];
         untileable = fails.length; if (!fails.length) break;
         // try changing one unprotected tile near each failing spot to each class, judged by a small local solve
@@ -2907,12 +2932,12 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
         if (!changedThisRound) break; }
       const after = reachFrom(); let n1 = 0; for (let i = 0; i < N*N; i++) if (after[i]) n1++;
       if (n1 < n0 - reshaped || (q.cells || []).some(e => { const k = (((e.c/per) | 0)*4 + 1)*N + (e.c % per)*4 + 1; return before[k] && !after[k]; })){ G.set(savedG); from.set(savedFrom); reshaped = 0; }
-      if (untileable > 0){ const L = letters(), fl = solveLegalTiles(L, N, N, setM || TM, 1, { adj:R, allow:allowT, findOnly:true }) || []; untileable = fl.length;
+      if (untileable !== 0){ const L = letters(), fl = solveLegalTiles(L, N, N, setM || TM, 1, { adj:R, allow:allowT, findOnly:true }) || []; untileable = fl.length;
         if (opts.troubleLog) for (const f of fl){ const x = f % N, y = (f/N) | 0; let k = ''; for (let dy = -1; dy <= 1; dy++){ for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; k += nx < 0 || ny < 0 || nx >= N || ny >= N ? '#' : L[ny*N + nx]; } k += dy < 1 ? '/' : ''; }
           opts.troubleLog.push(k + (isProt(f) ? ' prot' : '') + (bandT(f) ? ' band' : '')); } } }
     // 4. measure: whole trees, reachable ground, off-path share, beats reachable
     let partial = 0;
-    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ let t = 0; for (let k = 0; k < 4; k++) if (G[(y + (k >> 1))*N + x + (k & 1)] === TC.T) t++; if (t && t < 4) partial++; }
+    for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x++){ if ((G[y*N + x] === TC.T) !== (G[(y + 1)*N + x] === TC.T)) partial++; }   // half a tree
     const walk = isWalk, seen = new Uint8Array(N*N), stack = [];
     for (let i = 0; i < N*N; i++) if ((G[i] === TC.P || (clear[i] && !path.size)) && walk(G[i])){ seen[i] = 1; stack.push(i); }
     if (!stack.length){ const i = (N >> 1)*N + (N >> 1); if (walk(G[i])){ seen[i] = 1; stack.push(i); } }
@@ -2934,7 +2959,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       if (ok){ fixed[i] = m; fixedN++; } }
     const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
     out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, fixed, grid:G, from, used, cells:q.cells || [], details, level,
-      stats:{ reshaped, untileable, sideStairSpots:sideStairSpots.length, fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+      stats:{ waterWidened, shoreTrees, reshaped, untileable, sideStairSpots:sideStairSpots.length, fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
@@ -2982,6 +3007,8 @@ const TILESET_OF = { [CLS.GRASS]:'petalburg', [CLS.CROP]:'petalburg', [CLS.URBAN
 // and authored art; the model's own random flowers are replaced by plain grass so flowers only appear where anchored.
 const DETAIL_TILES = { flower:4, sign:27, rock:197, cave:[124, 417, 124, 433], ruins:[173, 173, 173, 173], bigRock:[197, 197, 197, 197], soil:268 };
 const MODEL_FLOWER = 4, MODEL_GRASS = 1;
+// Emerald's round 2×2 trees (General metatiles, identified by eye): never mixed into a map of column trees (owner, Dec 5)
+const ROUND_TREE = new Set([468, 469, 470, 471, 476, 477, 484, 485, 486, 487, 492, 493, 498, 499, 500, 501]);
 // atlas: { width, data } RGBA of the main atlas (General + Petalburg), with .sets[name] = { width, data } for the
 // other tilesets' own tiles (decoded by the caller). Each square is drawn with its own tileset's model; the seam band
 // takes General tiles only; guessed share is compared with that tileset's vanilla guess rate.
@@ -3030,7 +3057,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const other = (dx, dy) => { const t = fit.tilesets && fit.tilesets.get((s.x + dx) + ',' + (s.y + dy)); return t !== undefined && t !== tsName; };
     const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
     const inBand = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
-    const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
+    const allow = (i, m) => ROUND_TREE.has(m) ? false : m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
     const R6 = model.adjGeneral && opts.legalOnly !== false ? adjRules(model, set) : null;
     let pl = R6 && opts.solver === true ? solveLegalTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, fallback:set ? model : null, fixed:s.fixed, adj:R6, why:opts.why, borrow:!!opts.borrow }) : null;
     if (pl){ solved++; borrowedT += pl.borrowed; } else { pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed, adj:R6 }); if (R6) unsolved++; }
