@@ -76,6 +76,7 @@ MB = re.findall(r'^\s*(MB_[A-Z0-9_]+)', src[src.index('enum'):], re.M)
 MBI = {n: i for i, n in enumerate(MB)}
 WATER_MB = {i for n, i in MBI.items() if 'WATER' in n and 'SHALLOW' not in n and 'PUDDLE' not in n} | {MBI.get('MB_WATERFALL', -1)}
 WATER_MB |= {i for n, i in MBI.items() if n.endswith('_CURRENT')}
+SAND_MB = {MBI.get(n, -1) for n in ('MB_SAND', 'MB_DEEP_SAND', 'MB_FOOTPRINTS')}
 SEA_MB = {i for n, i in MBI.items() if n in ('MB_OCEAN_WATER', 'MB_DEEP_WATER', 'MB_INTERIOR_DEEP_WATER', 'MB_SOOTOPOLIS_DEEP_WATER', 'MB_NO_SURFACING', 'MB_SEMI_DEEP_WATER') or n.endswith('_CURRENT')}
 TALL = {MBI['MB_TALL_GRASS'], MBI['MB_LONG_GRASS']}
 LEDGE = {MBI['MB_JUMP_SOUTH']:'s', MBI['MB_JUMP_EAST']:'e', MBI['MB_JUMP_WEST']:'w'}
@@ -89,6 +90,8 @@ def classify(prim, sec, m, coll):
     elif b in LEDGE: c = LEDGE[b]
     elif b in WATER_MB: c = 'W' if b in SEA_MB else 'O'        # sea vs pond / river / waterfall
     elif b in TALL: c = 'H'
+    elif b in SAND_MB and not coll: c = 'D'                    # sand: beaches, desert, footprints (step 7)
+    elif b == MBI.get('MB_SHALLOW_WATER', -1): c = 'Q'         # shallow water you wade through
     else:
         im = render(prim, sec, m); px = list(im.getdata()); n = len(px)
         r = sum(p[0] for p in px)/n; g = sum(p[1] for p in px)/n; bl = sum(p[2] for p in px)/n
@@ -109,7 +112,7 @@ def fits_class(prim, sec, m, c):
     grey = sum(1 for p in px if abs(p[0] - p[1]) < 14 and abs(p[1] - p[2]) < 14 and p[0] > 120)/n   # pavement, metal
     ok = True
     if c == 'G': ok = g >= r and blue < 0.15 and red < 0.05 and grey < 0.25
-    elif c == 'P': ok = blue < 0.15 and red < 0.05 and grey < 0.3
+    elif c in 'PD': ok = blue < 0.15 and red < 0.05 and grey < 0.3
     elif c == 'C': ok = blue < 0.12 and red < 0.05 and grey < 0.35
     elif c == 'T': ok = blue < 0.1 and red < 0.05
     elif c == 'H': ok = blue < 0.1

@@ -2482,7 +2482,7 @@ function templateRGBA(fit, opts = {}){
 
 // the fitted templates drawn with real Gen 3 tiles by the learned tile model. The model knows General + Petalburg,
 // which have no sand or shallow water, so those borrow path and water tiles and are marked as guessed.
-const TPL_REAL = ['G', 'H', 'P', 'O', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w'];     // shallow water → pond; water → sea or pond per tile
+const TPL_REAL = ['G', 'H', 'D', 'Q', 'T', 'W', 'C', 'P', 'S', 'C', 's', 'e', 'w'];     // sand and shallow water have their own tiles now; water → sea or pond per tile
 // land cover → the Emerald tileset whose routes look most like it (step 7)
 const TILESET_OF = { [CLS.GRASS]:'petalburg', [CLS.CROP]:'petalburg', [CLS.URBAN]:'petalburg', [CLS.FOREST]:'rustboro', [CLS.WETLAND]:'fortree',
   [CLS.MANGROVE]:'fortree', [CLS.DESERT]:'mauville', [CLS.DRY]:'fallarbor', [CLS.ROCKY]:'lavaridge', [CLS.SNOW]:'lavaridge', [CLS.TUNDRA]:'fallarbor', [CLS.WATER]:'mossdeep' };
