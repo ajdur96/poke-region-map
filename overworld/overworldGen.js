@@ -1987,6 +1987,8 @@ function placeRealTiles(cl, W, H, model, salt, opts = {}){
     const wid = x > 0 ? out[i - 1] : -1, nid = y > 0 ? out[i - W] : -1;
     const keys = [`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c];
     out[i] = 1; lv[i] = 5;
+    if (opts.fixed && opts.fixed[i] >= 0 && (!allow || allow(i, opts.fixed[i]))){ out[i] = opts.fixed[i]; lv[i] = 0;
+      if (opts.consistent) (usedBy[c] || (usedBy[c] = new Set())).add(out[i]); continue; }
     for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]] || (opts.fallback && opts.fallback.levels[k][keys[k]]); if (!e) continue;   // a tileset's own routes first, then Petalburg's
       if (allow){ e = e.filter(([m]) => allow(i, m)); if (!e.length) continue; }
       if (opts.consistent && k >= 3 && usedBy[c]){ const seen = e.filter(([m]) => usedBy[c].has(m)); if (seen.length && hash32(salt, x, y, 5) % 100 < 85) e = seen; }
@@ -2044,7 +2046,7 @@ function describeAt(res, px, py, scale){
 // Output is a class grid per square (G grass, H tall grass, D sand/bare, Q shallow water, T tree, W water, C rock,
 // P path) plus where every tile came from. Relief (cliffs, stairs, ledges) joins in step 6.
 const FIT = { sizes:[[12, 12], [12, 8], [8, 12], [8, 8]], mismatch:{ '12x12':1, '12x8':0, '8x12':0, '8x8':0 },
-              socketW:4, countW:0.4, reuseW:2.5, noise:0.3, trailWidth:2, minPatch:4 };
+              socketW:4, countW:0.4, reuseW:2.5, noise:0.3, trailWidth:2, minPatch:4, alignedW:1.5, ownTilesW:0.5 };   // step 7: prefer templates whose trees sit on our lattice and that carry Emerald's own tiles
 // step 5 — tall grass as a few deliberate fields, and details only where something anchors them
 const FIELDS = { blocksPerField:5.5, perMeadowTile:7/1000, maxFields:8, minField:3, huntingField:14, gap:2, templateBonus:1.5, compact:2, noise:0.8 };
 const DETAILS = { flowers:{ chance:0.19, lo:6, hi:15 }, signs:{ chance:0.81, lo:2, hi:5 }, rocks:{ chance:1, lo:0, hi:3 }, flowersPerAnchor:3 };
@@ -2061,9 +2063,13 @@ function prepTemplates(atlas){
   if (fitLib && fitLib.atlas === atlas) return fitLib;
   const lib = { atlas, sizes:{} };
   for (const [key, list] of Object.entries(atlas.sizes)){ const [w, h] = key.split('x').map(Number);
-    lib.sizes[key] = list.map(([g, count, src], id) => { const sig = [];
+    const dec = b64 => { if (!b64) return null; const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+      const a = new Uint16Array(bin.length >> 1); for (let k = 0; k < a.length; k++) a[k] = bin.charCodeAt(2*k) | (bin.charCodeAt(2*k + 1) << 8); return a; };
+    lib.sizes[key] = list.map(([g, count, src, ids, sec], id) => { const sig = [];
       for (let by = 0; by < h/4; by++) for (let bx = 0; bx < w/4; bx++) sig.push(blockMass(g, w, bx*4, by*4));
-      return { id:key + ':' + id, key, w, h, g:Uint8Array.from(g, ch => TC[ch]), sig, count, src }; });
+      // does its tree pattern sit on our 2×2 lattice as it is? (then snapping leaves it alone and its own tiles survive)
+      let mixed = 0; for (let y = 0; y + 1 < h; y += 2) for (let x = 0; x + 1 < w; x += 2){ let n = 0; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (g[(y + dy)*w + x + dx] === 'T') n++; if (n && n < 4) mixed++; }
+      return { id:key + ':' + id, key, w, h, g:Uint8Array.from(g, ch => TC[ch]), sig, count, src, ids:dec(ids), sec:sec || null, aligned:mixed === 0 }; });
     if (key === '4x4'){ lib.byMass = [[], [], [], [], []]; for (const t of lib.sizes[key]) lib.byMass[t.sig[0]].push(t); } }
   return (fitLib = lib);
 }
@@ -2122,6 +2128,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   for (const { q, town } of todo){
     const sx = q.x, sy = q.y, rnd = mulberry32(hash32(seeds.square(sx, sy), strHash('templates')));
     const G = new Int8Array(N*N).fill(-1), from = new Int16Array(N*N).fill(-1), used = [], useCount = new Map(), cellFree = new Uint8Array(per*per).fill(1);
+    const tplId = new Int16Array(N*N).fill(-1), tplCls = new Int8Array(N*N).fill(-1);      // each tile's original Emerald metatile and class (step 7)
     const target = []; for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++) target.push(plan.mass[cellAt(sx, sy, cx, cy)]);
     // socket agreement: how many tiles along the template's edges match what is already placed next to them
     const socket = (t, ox, oy) => { let same = 0, seen = 0;
@@ -2129,9 +2136,9 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       for (let x = 0; x < t.w; x++){ cmp(x, 0, ox + x, oy - 1); cmp(x, t.h - 1, ox + x, oy + t.h); }
       for (let y = 0; y < t.h; y++){ cmp(0, y, ox - 1, oy + y); cmp(t.w - 1, y, ox + t.w, oy + y); }
       return seen ? same/seen : 0.5; };
-    const put = (t, ox, oy) => { const k = used.length; used.push({ id:t.id, src:t.src, x:ox, y:oy, w:t.w, h:t.h });
+    const put = (t, ox, oy) => { const k = used.length; used.push({ id:t.id, src:t.src, x:ox, y:oy, w:t.w, h:t.h, sec:t.sec });
       useCount.set(t.id, (useCount.get(t.id) || 0) + 1);
-      for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++){ G[(oy + y)*N + ox + x] = t.g[y*t.w + x]; from[(oy + y)*N + ox + x] = k; }
+      for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++){ const i = (oy + y)*N + ox + x; G[i] = t.g[y*t.w + x]; from[i] = k; tplCls[i] = t.g[y*t.w + x]; tplId[i] = t.ids ? t.ids[y*t.w + x] : -1; }
       for (let y = 0; y < t.h/4; y++) for (let x = 0; x < t.w/4; x++) cellFree[(oy/4 + y)*per + ox/4 + x] = 0; };
     // 1. large chunks where the planned masses agree (water never swaps with land)
     for (const [w, h] of FIT.sizes){
@@ -2146,7 +2153,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
         for (const t of list){ let mis = 0, bad = false;
           for (let k = 0; k < want.length; k++) if (t.sig[k] !== want[k]){ if (t.sig[k] === MASS.WATER || want[k] === MASS.WATER){ bad = true; break; } if (++mis > allow){ bad = true; break; } }
           if (bad) continue;
-          const sc = -3*mis + FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd();
+          const sc = -3*mis + FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd() + (t.aligned ? FIT.alignedW : 0) + (t.ids ? FIT.ownTilesW : 0);
           if (sc > bs){ bs = sc; best = t; } }
         if (best) put(best, cx*4, cy*4);
       } }
@@ -2154,7 +2161,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     let authored = 0;
     for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++){ if (!cellFree[cy*per + cx]) continue;
       const list = lib.byMass[target[cy*per + cx]]; let best = null, bs = -Infinity;
-      for (const t of list){ const sc = FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*0.5*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd(); if (sc > bs){ bs = sc; best = t; } }
+      for (const t of list){ const sc = FIT.socketW*socket(t, cx*4, cy*4) + FIT.countW*0.5*Math.log(t.count) - FIT.reuseW*(useCount.get(t.id) || 0) + FIT.noise*rnd() + (t.aligned ? FIT.alignedW : 0) + (t.ids ? FIT.ownTilesW : 0); if (sc > bs){ bs = sc; best = t; } }
       if (best) put(best, cx*4, cy*4);
       else { authored++; const c = [TC.G, TC.T, TC.D, TC.C, TC.W][target[cy*per + cx]]; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) G[(cy*4 + y)*N + cx*4 + x] = c; cellFree[cy*per + cx] = 0; } }
     // trees onto the square's 2×2 lattice: Gen 3 trees are whole 2×2 objects, but template tree shapes come from maps
@@ -2442,9 +2449,19 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
     const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
     const tileset = tsOf(sx, sy, q.role);
+    // Gen 3's own tiles as strong examples (step 7): a tile keeps its template's original metatile when it and all 8
+    // neighbours still have the template's classes from the same placement (the shape survived every later step),
+    // and the metatile is General or from this square's own tileset. Water is left to the model (sea vs pond).
+    const fixed = new Int16Array(N*N).fill(-1); let fixedN = 0;
+    for (let i = 0; i < N*N; i++){ const k = from[i], m = tplId[i]; if (k < 0 || m < 0 || G[i] !== tplCls[i] || G[i] === TC.W) continue;
+      if (m >= 512 && used[k].sec !== tileset) continue;
+      const x = i % N, y = (i/N) | 0; let ok = true;
+      for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (!dx && !dy) continue;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N){ ok = false; break; } const j = ny*N + nx; if (from[j] !== k || G[j] !== tplCls[j]){ ok = false; break; } }
+      if (ok){ fixed[i] = m; fixedN++; } }
     const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
-    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, grid:G, from, used, cells:q.cells || [], details, level,
-      stats:{ relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+    out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, fixed, grid:G, from, used, cells:q.cells || [], details, level,
+      stats:{ fromTemplateTiles:fixedN, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
@@ -2497,7 +2514,7 @@ const MODEL_FLOWER = 4, MODEL_GRASS = 1;
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0, bandSecondary = 0; const byTs = {}, secByTs = {};
+  let approx = 0, total = 0, bandSecondary = 0; const byTs = {}, secByTs = {}, tplShare = [];
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
@@ -2509,7 +2526,8 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
     const inBand = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
     const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
-    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null });
+    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed });
+    let fixedUsed = 0; if (s.fixed) for (let i = 0; i < N*N; i++) if (s.fixed[i] >= 0 && pl.ids[i] === s.fixed[i]) fixedUsed++;
     let secN = 0; for (let i = 0; i < N*N; i++) if (pl.ids[i] >= 512) secN++;
     // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become this map's
     // own plain grass — the grass tile it uses most (General grass on Petalburg routes, ash grass on Fallarbor's...)
@@ -2535,7 +2553,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
         let r = A.data[so], g = A.data[so + 1], b = A.data[so + 2];
         if (tint){ r = r*0.6 + tint[0]*0.4; g = g*0.6 + tint[1]*0.4; b = b*0.6 + tint[2]*0.4; }
         img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
-    (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N)); (secByTs[tsName] = secByTs[tsName] || []).push(secN/(N*N));
+    (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N)); (secByTs[tsName] = secByTs[tsName] || []).push(secN/(N*N)); tplShare.push(fixedUsed/(N*N));
     for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + cx*4*TS + 10, y:oy + cy*4*TS + 10, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }   // in the cell's corner, so what's drawn there stays visible
     labels.push({ x:ox + 6, y:oy + 14, text:(s.town ? `town · ${s.town}` : s.role) + ` · ${tsName} tiles`, role:true });
   }
@@ -2543,7 +2561,8 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
   const guess = Object.entries(byTs).map(([k, v]) => { v.sort((a, b) => a - b); const vm = (k === 'petalburg' ? model.guess : model.sets && model.sets[k] && model.sets[k].guess) || {};
     const sv = (secByTs[k] || []).sort((a, b) => a - b);
     return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max, ownTiles:sv[sv.length >> 1] || 0 }; });
-  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary };
+  tplShare.sort((a, b) => a - b);
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0 };
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
