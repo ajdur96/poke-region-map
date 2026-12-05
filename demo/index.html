@@ -3895,7 +3895,6 @@ function auditLayout(maps){
       const ok = ends.every(([x, y]) => x < 0 || y < 0 || x >= N || y >= N || (WALK.has(G[y*N + x]) && G[y*N + x] !== C.S));
       if (!ok) add(s, 'stairs to nowhere', c); }
     if (m.role === 'town') add(s, 'town without a town layout', [((N/2) | 0)*N + ((N/2) | 0)]);
-    if (m.tileset === 'mauville' && m.waterK){ let sea = 0; for (let i = 0; i < N*N; i++) if (G[i] === C.W && m.waterK[i] === 1) sea++; if (sea) add(s, 'sea in a desert square', [0]); }
     out.maps.push(s); }
   return out; }
 
@@ -3916,9 +3915,8 @@ function overlay(img, W, audits, win, N, TS = 16){
 // ---- the plan check (replan step 2, "validate regional intent", 2026-12-05): read-only, on the region plan (4×4-tile
 // cells) and the route plan, before any tiles. Hard rules make a plan unfit to build; warnings are worth a look.
 //   town-footprint  each town square's central 5×5 cells (20×20 tiles, the size of Emerald's smallest towns: Littleroot,
-//                   Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf) are buildable: meadow or sand, no water or river,
-//                   one level
-//   sea-in-desert   (warning) sea water inside a desert (Mauville-tileset) square: a coastal desert — check how it looks
+//                   Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf) have no forest or rock; water and rivers are
+//                   allowed (owner, 2026-12-05: like Petalburg's pond or Slateport's shore)
 //   surf-crossing   (warning) a route enters a land square over water: the player needs Surf there
 //   river-ends      every river touches water or the region's edge (else it's a fragment or has a gap)
 //   route-connected in each route square the path and trails join every port and the junction; across every link both
@@ -3928,7 +3926,7 @@ function overlay(img, W, audits, win, N, TS = 16){
 //   town-level      a town's squares are one level
 //   purpose / dropped  the route planner's own issues (a path end with no purpose; beats it couldn't place)
 // ctx: { tilesetOf(plan, sx, sy, role) }   (OverworldGen.squareTileset)
-const PLAN_RULES = { 'town-footprint':'hard', 'sea-in-desert':'warn', 'surf-crossing':'warn', 'river-ends':'hard', 'route-connected':'hard', 'clearing':'hard',
+const PLAN_RULES = { 'town-footprint':'hard', 'surf-crossing':'warn', 'river-ends':'hard', 'route-connected':'hard', 'clearing':'hard',
   'town-level':'hard', purpose:'hard', dropped:'warn' };
 const M = { MEADOW:0, FOREST:1, SAND:2, ROCK:3, WATER:4 }, FOOT = { lo:2, hi:6 };   // FOOT = OverworldGen.TOWN_CORE
 function auditPlan(inp, plan, rp, ctx = {}){
@@ -3941,15 +3939,12 @@ function auditPlan(inp, plan, rp, ctx = {}){
     for (const q of t.squares){ const bad = [];
       for (let cy = 0; cy < per; cy++) for (let cx = 0; cx < per; cx++){ const i = cellAt(q.x, q.y, cx, cy); if (plan.mass[i] !== M.WATER && plan.level) lv.add(plan.level[i]);
         if (cx < FOOT.lo || cx > FOOT.hi || cy < FOOT.lo || cy > FOOT.hi) continue;
-        if (plan.river[i] || (plan.mass[i] !== M.MEADOW && plan.mass[i] !== M.SAND)) bad.push(i); }
-      if (bad.length){ const k = {}; for (const i of bad){ const n = plan.river[i] ? 'river' : ['meadow', 'forest', 'sand', 'rock', 'water'][plan.mass[i]]; k[n] = (k[n] || 0) + 1; }
+        if (plan.mass[i] === M.FOREST || plan.mass[i] === M.ROCK) bad.push(i); }   // water and rivers in a town are fine (owner, 2026-12-05)
+      if (bad.length){ const k = {}; for (const i of bad){ const n = ['meadow', 'forest', 'sand', 'rock', 'water'][plan.mass[i]]; k[n] = (k[n] || 0) + 1; }
         add('town-footprint', { x:q.x, y:q.y }, bad, `${t.name}: ${bad.length} of 25 core cells not buildable (${Object.entries(k).map(([a, b]) => b + ' ' + a).join(', ')})`); } }
     if (lv.size > 1) add('town-level', t.squares[0], [], `${t.name}: ${lv.size} levels (${[...lv].sort().join(', ')})`); }
-  // sea in desert squares
-  const sqs = [...rp.squares.map(q => ({ x:q.x, y:q.y, role:q.role })), ...towns.flatMap(t => t.squares.map(q => ({ x:q.x, y:q.y, role:'town' })))];
-  if (ctx.tilesetOf) for (const q of sqs){ if (ctx.tilesetOf(plan, q.x, q.y, q.role) !== 'mauville') continue; const sea = [];
-    for (let c = 0; c < per*per; c++){ const i = cellAt(q.x, q.y, c % per, (c/per) | 0); if (plan.mass[i] === M.WATER && plan.waterKind && plan.waterKind[i] === 1) sea.push(i); }
-    if (sea.length) add('sea-in-desert', q, sea, `${sea.length} sea cells in a desert square`); }
+  // coastal deserts are fine (owner, 2026-12-05). Emerald's desert sand (Mauville) never touches water, so the solver must
+  // draw the shore with General beach sand; nothing to check here
   // rivers: each piece must reach water or the region's edge
   { const seen = new Uint8Array(CW*CH), dist = new Int16Array(CW*CH).fill(-1), q0 = [];   // distance (cells) to water or the edge
     for (let i = 0; i < CW*CH; i++){ const x = i % CW, y = (i/CW) | 0;   // beyond the edge counts as water one cell out
