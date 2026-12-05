@@ -133,7 +133,7 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   const atlas = fake(700); atlas.sets = {}; for (const [k, v] of Object.entries(M.sets)) atlas.sets[k] = fake(Object.keys(v.slots).length + 32);
   const xs = f.squares.map(s => s.x), ys = f.squares.map(s => s.y), win = { x0:Math.min(...xs), y0:Math.min(...ys), w:Math.max(...xs) - Math.min(...xs) + 1, h:Math.max(...ys) - Math.min(...ys) + 1 };
   const img = OG.templateRealRGBA(f, M, atlas, { window:win });
-  check(img.bandSecondary === 0, 'the 7-tile seam band is drawn with General tiles only');
+  check(img.bandSecondary === 0, 'the 7-tile seam band is drawn with General tiles only where the neighbour uses another tileset');
   check(img.guess.every(g => g.vanillaMax === undefined || g.median <= g.vanillaMax + 0.02), 'guessed share within the vanilla range of each tileset (+2 points)');
 }
 // towns: their own beats, on the outer edge cells, none of the route-only kinds

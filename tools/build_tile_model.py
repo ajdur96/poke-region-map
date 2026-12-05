@@ -125,7 +125,8 @@ def learn(S):
         W, H = l['width'], l['height']; b = struct.unpack(f'<{W*H}H', open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
         prim = l['primary_tileset'].replace('gTileset_', '').lower(); sec = l['secondary_tileset'].replace('gTileset_', '').lower()
         own = sec == S
-        ids = [v & 0x3ff for v in b]
+        if S != 'petalburg' and not own: continue      # other sets learn only from their own routes, so their own look wins;
+        ids = [v & 0x3ff for v in b]                    # anything they never saw falls back to the Petalburg model at run time
         cl = [classify(prim, sec, v & 0x3ff, (v >> 10) & 3 != 0) for v in b]
         if own: grids.append((l['name'], W, H, cl))
         ok = lambda q: q >= 0 and (q < 512 or own)
@@ -154,12 +155,12 @@ def learn(S):
         keep = {}
         for k, ctr in tab.items():
             tot = sum(ctr.values())
-            if lv < 3 and tot < (2 if S == 'petalburg' else 3): continue      # rare exact contexts: the coarser levels cover them
+            if lv < 3 and tot < 2: continue      # rare exact contexts: the coarser levels cover them
             keep[k] = [[m, n] for m, n in ctr.most_common(4 if S == 'petalburg' else 3)]
         model.append(keep)
     return model, used, grids
 
-def guess_rate(model, grids):
+def guess_rate(model, grids, fb=None):
     """Replay the placement (same keys as placeRealTiles) on the set's own routes: share of tiles placed from level 3+."""
     rates = {}
     for name, W, H, cl in grids:
@@ -177,7 +178,7 @@ def guess_rate(model, grids):
                 keys = [f'{c}{mask}|{wid}|{nid}', f'{c}{mask}|{wid}|', f'{c}{mask}||{nid}', f'{c}{mask}', c]
                 lvl = 5; out[i] = 1
                 for k in range(5):
-                    e = model[k].get(keys[k])
+                    e = model[k].get(keys[k]) or (fb[k].get(keys[k]) if fb else None)   # same fallback as placeRealTiles
                     if e: out[i] = e[0][0]; lvl = k; break
                 if lvl >= 3: coarse += 1
         rates[name.replace('_Layout', '')] = round(coarse/(W*H), 3)
@@ -189,7 +190,7 @@ def atlas_url(img):
 
 cols = 32; sets = {}; main = None
 for S in SETS:
-    model, used, grids = learn(S); gr = guess_rate(model, grids)
+    model, used, grids = learn(S); gr = guess_rate(model, grids, main['levels'] if main else None)
     if S == 'petalburg':
         nAt = 512 + 144; rows = (nAt + cols - 1)//cols
         atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))

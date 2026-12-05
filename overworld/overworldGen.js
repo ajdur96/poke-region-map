@@ -1987,7 +1987,7 @@ function placeRealTiles(cl, W, H, model, salt, opts = {}){
     const wid = x > 0 ? out[i - 1] : -1, nid = y > 0 ? out[i - W] : -1;
     const keys = [`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c];
     out[i] = 1; lv[i] = 5;
-    for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]]; if (!e) continue;
+    for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]] || (opts.fallback && opts.fallback.levels[k][keys[k]]); if (!e) continue;   // a tileset's own routes first, then Petalburg's
       if (allow){ e = e.filter(([m]) => allow(i, m)); if (!e.length) continue; }
       if (opts.consistent && k >= 3 && usedBy[c]){ const seen = e.filter(([m]) => usedBy[c].has(m)); if (seen.length && hash32(salt, x, y, 5) % 100 < 85) e = seen; }
       let tot = 0; for (const [, n] of e) tot += n;
@@ -2110,6 +2110,15 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const cellAt = (sx, sy, cx, cy) => (sy*per + cy)*CW + sx*per + cx;
   const todo = [...rp.squares.map(q => ({ q, town:null })), ...(rp.towns || []).flatMap(t => t.squares.map(q => ({ q, town:t })))].filter(e => inWin(e.q));
   const out = [], townSet = new Set((inp.townSquares || []).map(t => t.y*inp.gridW + t.x));
+  // which Emerald tileset draws a square (step 7): by its main land cover; sea routes use the sea routes' own set.
+  // Worked out for every route and town square (not just the window) so an edge can compare with its neighbour.
+  const tsOf = (sx, sy, role) => { const cov = new Array(NCLS).fill(0);
+    for (let c = 0; c < per*per; c++){ const k = cellAt(sx, sy, c % per, (c/per) | 0); if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; }
+    let top = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[top]) top = k;
+    return role === 'sea route' ? 'mossdeep' : TILESET_OF[top] || 'petalburg'; };
+  const tilesets = new Map();
+  for (const q of rp.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, q.role));
+  for (const t of rp.towns || []) for (const q of t.squares) tilesets.set(q.x + ',' + q.y, tsOf(q.x, q.y, 'town'));
   for (const { q, town } of todo){
     const sx = q.x, sy = q.y, rnd = mulberry32(hash32(seeds.square(sx, sy), strHash('templates')));
     const G = new Int8Array(N*N).fill(-1), from = new Int16Array(N*N).fill(-1), used = [], useCount = new Map(), cellFree = new Uint8Array(per*per).fill(1);
@@ -2432,11 +2441,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     let reach = 0, onPath = 0, walkable = 0; for (let i = 0; i < N*N; i++){ if (walk(G[i])) walkable++; if (seen[i]){ reach++; if (G[i] === TC.P) onPath++; } }
     const beatsOff = (q.cells || []).filter(e => e.beat !== BEAT.CROSSING).filter(e => { const cx = e.c % per, cy = (e.c/per) | 0; return !seen[(cy*4 + 1)*N + cx*4 + 1]; }).length;
     const bySize = {}; for (const u of used) bySize[`${u.w}x${u.h}`] = (bySize[`${u.w}x${u.h}`] || 0) + u.w*u.h;
-    // which Emerald tileset draws this square (step 7): by its main land cover, the sea routes' own set for sea squares
-    const cov = new Array(NCLS).fill(0); let landC = 0;
-    for (let c = 0; c < per*per; c++){ const k = cellAt(sx, sy, c % per, (c/per) | 0); if (plan.mass[k] === MASS.WATER) continue; cov[plan.biome[k]]++; landC++; }
-    let topCov = 0; for (let k = 1; k < NCLS; k++) if (cov[k] > cov[topCov]) topCov = k;
-    const tileset = q.role === 'sea route' ? 'mossdeep' : TILESET_OF[topCov] || 'petalburg';
+    const tileset = tsOf(sx, sy, q.role);
     const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
     out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, grid:G, from, used, cells:q.cells || [], details, level,
       stats:{ relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
@@ -2445,7 +2450,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   }
   const sum = k => out.reduce((a, o) => a + (o.stats[k] || 0), 0), offs = out.map(o => o.stats.offPath).filter(v => v !== null).sort((a, b) => a - b);
   const tiles = {}; for (const o of out) for (const [k, v] of Object.entries(o.stats.tilesBySize)) tiles[k] = (tiles[k] || 0) + v;
-  return { N, per, squares:out, stats:{ squares:out.length, tilesBySize:tiles, authoredCells:sum('authoredCells'), partialTrees:sum('partialTrees'),
+  return { N, per, squares:out, tilesets, stats:{ squares:out.length, tilesBySize:tiles, authoredCells:sum('authoredCells'), partialTrees:sum('partialTrees'),
     relief:['cliffTiles', 'stairTiles', 'flights', 'climbTiles', 'ledges', 'stairsInBand', 'gaps', 'stairsAdded', 'stairsRemoved'].reduce((o, k) => (o[k] = out.reduce((a, q) => a + q.stats.relief[k], 0), o), {}),
     beatsUnreachable:sum('beatsUnreachable'), accessCuts:sum('accessCuts'), sealedShare:sum('sealed')/Math.max(1, sum('walkable')), offPathMedian:offs.length ? offs[offs.length >> 1] : null,
     maxReuse:Math.max(0, ...out.map(o => o.stats.maxReuse)) } };
@@ -2492,21 +2497,29 @@ const MODEL_FLOWER = 4, MODEL_GRASS = 1;
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0, bandSecondary = 0; const byTs = {};
+  let approx = 0, total = 0, bandSecondary = 0; const byTs = {}, secByTs = {};
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
     const satlas = set && atlas.sets && atlas.sets[tsName];
     const cl = Array.from(s.grid, (v, i) => v === TC.W ? (s.waterK && s.waterK[i] === 1 ? 'W' : 'O') : TPL_REAL[v] || 'G');
-    const inBand = i => (i % N) < BAND || ((i/N) | 0) < BAND || (i % N) >= N - BAND || ((i/N) | 0) >= N - BAND;
+    // the seam band takes General tiles only where the map next door uses a different tileset (the game draws the
+    // neighbour's edge with this map's tiles); next to a map with the same tileset, or none, the band is free
+    const other = (dx, dy) => { const t = fit.tilesets && fit.tilesets.get((s.x + dx) + ',' + (s.y + dy)); return t !== undefined && t !== tsName; };
+    const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
+    const inBand = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
     const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
-    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true });
-    // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become plain grass
+    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null });
+    let secN = 0; for (let i = 0; i < N*N; i++) if (pl.ids[i] >= 512) secN++;
+    // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become this map's
+    // own plain grass — the grass tile it uses most (General grass on Petalburg routes, ash grass on Fallarbor's...)
+    const gCount = new Map(); for (let i = 0; i < N*N; i++) if (s.grid[i] === TC.G && pl.ids[i] !== MODEL_FLOWER) gCount.set(pl.ids[i], (gCount.get(pl.ids[i]) || 0) + 1);
+    let baseG = MODEL_GRASS, bgN = 0; for (const [m, n] of gCount) if (n > bgN && (m < 512 || true)){ bgN = n; baseG = m; }
     for (let i = 0; i < N*N; i++){ if (s.grid[i] !== TC.G) continue; const x = i % N, y = (i/N) | 0;
-      if (pl.ids[i] === MODEL_FLOWER){ pl.ids[i] = MODEL_GRASS; continue; }
-      if (pl.ids[i] === MODEL_GRASS || pl.ids[i] === 2) continue;
+      if (pl.ids[i] === MODEL_FLOWER){ pl.ids[i] = allow(i, baseG) ? baseG : MODEL_GRASS; continue; }
+      if (pl.ids[i] === baseG || pl.ids[i] === MODEL_GRASS || pl.ids[i] === 2) continue;
       let inner = true; for (let dy = -1; dy <= 1 && inner; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < N && ny < N && s.grid[ny*N + nx] !== TC.G){ inner = false; break; } }
-      if (inner) pl.ids[i] = MODEL_GRASS; }
+      if (inner) pl.ids[i] = allow(i, baseG) ? baseG : MODEL_GRASS; }
     for (const d of s.details || []){ const t = DETAIL_TILES[d.kind]; if (t === undefined) continue;
       pl.ids[d.i] = Array.isArray(t) ? t[((d.i/N) & 1)*2 + (d.i % N & 1)] : t; pl.level[d.i] = 0; }
     const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS; let sqGuess = 0;
@@ -2522,13 +2535,14 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
         let r = A.data[so], g = A.data[so + 1], b = A.data[so + 2];
         if (tint){ r = r*0.6 + tint[0]*0.4; g = g*0.6 + tint[1]*0.4; b = b*0.6 + tint[2]*0.4; }
         img[d] = r; img[d + 1] = g; img[d + 2] = b; } }
-    (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N));
+    (byTs[tsName] || (byTs[tsName] = [])).push(sqGuess/(N*N)); (secByTs[tsName] = secByTs[tsName] || []).push(secN/(N*N));
     for (const e of s.cells){ const cx = e.c % fit.per, cy = (e.c/fit.per) | 0; labels.push({ x:ox + cx*4*TS + 10, y:oy + cy*4*TS + 10, text:BEAT_GLYPH[e.beat] || '?', hidden:!!e.hidden }); }   // in the cell's corner, so what's drawn there stays visible
     labels.push({ x:ox + 6, y:oy + 14, text:(s.town ? `town · ${s.town}` : s.role) + ` · ${tsName} tiles`, role:true });
   }
   if (opts.showSeams !== false) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ if (x % (N*TS) && y % (N*TS)) continue; const o = (y*W + x)*4; img[o] = img[o]*0.6 + 102; img[o + 1] = img[o + 1]*0.6; img[o + 2] = img[o + 2]*0.6; }
   const guess = Object.entries(byTs).map(([k, v]) => { v.sort((a, b) => a - b); const vm = (k === 'petalburg' ? model.guess : model.sets && model.sets[k] && model.sets[k].guess) || {};
-    return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max }; });
+    const sv = (secByTs[k] || []).sort((a, b) => a - b);
+    return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max, ownTiles:sv[sv.length >> 1] || 0 }; });
   return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary };
 }
 
