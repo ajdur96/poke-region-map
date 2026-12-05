@@ -2638,7 +2638,8 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
     // neighbours, takes the class that makes the 3×3 shapes around it ones Emerald shows. Looks and collision change
     // together. Repeated until none are left (or 6 rounds); undone if anything becomes unreachable.
     let reshaped = 0, untileable = -1;
-    if (opts.reshape && opts.tileModel && opts.tileModel.adjGeneral){ const TM = opts.tileModel,   // experimental, opt-in: ~1 s per square tsName0 = tsOf(sx, sy, q.role || 'town'), setM = tsName0 !== 'petalburg' && TM.sets && TM.sets[tsName0];
+    // experimental, opt-in (opts.reshape): about 1 s per square
+    if (opts.reshape && opts.tileModel && opts.tileModel.adjGeneral){ const TM = opts.tileModel, tsName0 = tsOf(sx, sy, q.role || 'town'), setM = tsName0 !== 'petalburg' && TM.sets && TM.sets[tsName0];
       const R = adjRules(TM, setM), S3 = shape3Set(TM);
       const other = (dx, dy) => { const t = tilesets.get((sx + dx) + ',' + (sy + dy)); return t !== undefined && t !== tsName0; };
       const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
