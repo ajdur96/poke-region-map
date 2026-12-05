@@ -66,6 +66,8 @@ _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').re
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
 _ta = open(os.path.join(ROOT, 'overworld', 'templateAtlas.js'), encoding='utf-8').read()
 rep('<script src="overworld/templateAtlas.js"></script>', '<script>\n' + _ta + '\n</script>')
+for _f in ('validate.js', 'patternModel.js'):       # read-only audits (replan step 1)
+    rep(f'<script src="overworld/{_f}"></script>', '<script>\n' + open(os.path.join(ROOT, 'overworld', _f), encoding='utf-8').read() + '\n</script>')
 rep('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>', r'''<script>
 // Offline stand-in for Leaflet. The hosted demo can't load libraries or map tiles from other sites,
 // and the editor only needs Leaflet's Web-Mercator maths, so this provides just that.
@@ -284,12 +286,12 @@ function demoRoads(rng, places){
   ingestRoads(ways);
 }
 
-function demoForge(){
+function demoForge(opts = {}){                   // opts.seed: a repeatable region (tools/gallery.py)
   if (state.forging) return;
   if (state.terrain) pushUndo();
   clearRegion();
   setGrid($('gridSize').value);
-  state.seed = Math.floor(Math.random()*1e6); state.nextId = 1; state.variant = 0;
+  state.seed = opts.seed ?? Math.floor(Math.random()*1e6); state.nextId = 1; state.variant = 0;
   const rng = seededRng(state.seed), used = new Set();
   state.gen = makeGen(demoBounds(rng), 10);
   demoTerrain(rng, used);
@@ -303,7 +305,7 @@ function demoForge(){
   refreshTheme(); render(); showInfo();
   setStatus(`Generated ${state.towns.filter(t => t.kind !== 'landmark').length} towns and ${state.routes.length} routes.`);
 }
-$('forgeBtn').onclick = demoForge;
+$('forgeBtn').onclick = () => demoForge();
 if (!state.terrain) demoForge();                   // first visit: make a region straight away
 </script>'''
 rep('</body>', DEMO_JS + '\n</body>')

@@ -205,5 +205,28 @@ for (const [N, block] of [[36, 4], [36, 3]]){
   fs.writeFileSync(path.join(outDir, `preview_${N}_${block}.rgba`), Buffer.from(img.data.buffer));
   fs.writeFileSync(path.join(outDir, `preview_${N}_${block}.json`), JSON.stringify({ width:img.width, height:img.height, report:res.report }, null, 1));
 }
+// replan step 1: the read-only audits (overworld/validate.js) — clean Emerald is clean, broken tiles are caught
+{
+  const V = require('./validate.js'); global.self = global; require('./tileModel.js'); require('./patternModel.js'); const M = global.OW_TILE_MODEL, P = global.OW_PATTERNS;
+  const rules = ts => OG.adjRules(M, ts !== 'petalburg' && M.sets[ts] || null), ctx = { rules, patterns:P };
+  const pe = process.env.PE || '/home/claude/ext/pe', lay = path.join(pe, 'data/layouts/layouts.json');
+  if (fs.existsSync(lay)){                       // needs the pokeemerald-expansion checkout (as the model builders do)
+    const l = JSON.parse(fs.readFileSync(lay)).layouts.find(x => x.id === 'LAYOUT_ROUTE101'), b = fs.readFileSync(path.join(pe, l.blockdata_filepath)), n = 18;
+    const ids = new Int16Array(n*n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) ids[y*n + x] = b.readUInt16LE(2*(y*l.width + x)) & 0x3ff;
+    const clean = V.auditMetatiles([{ x:0, y:0, N:n, ids, tileset:'petalburg' }], ctx).totals;
+    check(clean.badPairs === 0 && clean.bad2 === 0 && clean.bad3 === 0, `audit: a piece of Route 101 has no problems (${clean.badPairs}/${clean.bad2}/${clean.bad3})`);
+    const broken = Int16Array.from(ids); broken[9*n + 9] = 1023;          // a metatile id Emerald never puts there
+    const t = V.auditMetatiles([{ x:0, y:0, N:n, ids:broken, tileset:'petalburg' }], ctx);
+    check(t.totals.badPairs >= 2 && (t.maps[0].flags[9*n + 9] & V.FLAG.pair), `audit: a wrong metatile is caught by pairs, 2×2 and 3×3 (${t.totals.badPairs}/${t.totals.bad2}/${t.totals.bad3})`);
+    const left = { x:0, y:0, N:n, ids, tileset:'petalburg' }, right = { x:1, y:0, N:n, ids:Int16Array.from(ids).fill(1023), tileset:'petalburg' };
+    const seam = V.auditMetatiles([left, right], ctx).maps[0];
+    check(seam.badPairs > 0 && seam.flags[n - 1] > 0 && !seam.flags[0], 'audit: pairs across a seam are checked from both maps');
+  } else console.log('SKIP audit vs Emerald (no pokeemerald-expansion checkout)');
+  const N = 12, G = new Uint8Array(N*N).fill(0); G[5*N + 5] = 6; G[5*N + 6] = 6;     // two cliff tiles alone on grass
+  G[2*N + 2] = 8;                                                                      // stairs with grass both ends
+  G[8*N + 8] = 8; G[7*N + 8] = 4; G[9*N + 8] = 4;                                       // stairs into trees: nowhere
+  const lay2 = V.auditLayout([{ x:0, y:0, N, grid:G, tileset:'petalburg', role:'traverse' }]).totals;
+  check(lay2['cliff stub'] === 1 && lay2['stairs to nowhere'] === 1, `audit: layout finds a cliff stub and stairs to nowhere (${JSON.stringify(lay2)})`);
+}
 console.log(failures.length ? `\n${failures.length} FAILED` : '\nALL PASSED');
 process.exitCode = failures.length ? 1 : 0;

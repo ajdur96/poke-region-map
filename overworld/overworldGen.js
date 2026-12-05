@@ -2823,7 +2823,7 @@ function adjRules(model, set){
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0, bandSecondary = 0, illegalPairs = 0, allPairs = 0, stuck = 0, backtracked = 0, solved = 0, unsolved = 0, borrowedT = 0; const byTs = {}, secByTs = {}, tplShare = [];
+  const placedMaps = []; let approx = 0, total = 0, bandSecondary = 0, illegalPairs = 0, allPairs = 0, stuck = 0, backtracked = 0, solved = 0, unsolved = 0, borrowedT = 0; const byTs = {}, secByTs = {}, tplShare = [];
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
@@ -2856,6 +2856,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
         if (x < N - 1){ pairs++; if (!R.legalE(a, pl.ids[y*N + x + 1])){ bad++; if (opts.pairLog){ const k = cl[y*N + x] + '>' + cl[y*N + x + 1]; opts.pairLog[k] = (opts.pairLog[k] || 0) + 1; } } }
         if (y < N - 1){ pairs++; if (!R.legalS(a, pl.ids[(y + 1)*N + x])){ bad++; if (opts.pairLog){ const k = cl[y*N + x] + 'v' + cl[(y + 1)*N + x]; opts.pairLog[k] = (opts.pairLog[k] || 0) + 1; } } } }
       illegalPairs += bad; allPairs += pairs; stuck += pl.illegal || 0; backtracked += pl.backtracks || 0; }
+    placedMaps.push({ x:s.x, y:s.y, N, ids:pl.ids, tileset:tsName, grid:s.grid, waterK:s.waterK, role:s.role, town:s.town });   // for the read-only audits (validate.js)
     const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS; let sqGuess = 0;
     for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++){
       const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3; total++; if (guess){ approx++; sqGuess++; }
@@ -2878,7 +2879,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const sv = (secByTs[k] || []).sort((a, b) => a - b);
     return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max, ownTiles:sv[sv.length >> 1] || 0 }; });
   tplShare.sort((a, b) => a - b);
-  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0, illegalPairs, allPairs, stuck, backtracked, solved, unsolved, borrowed:borrowedT };
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0, illegalPairs, allPairs, stuck, backtracked, solved, unsolved, borrowed:borrowedT, maps:placedMaps };
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings

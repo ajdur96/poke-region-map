@@ -212,6 +212,8 @@
 <script src="encounters/encounterGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
+<script src="overworld/validate.js"></script>
+<script src="overworld/patternModel.js"></script>
 <script>
 // ===== Grid constants =====
 // Emerald's region map is 28x15 squares of 8x8 px. Each square is split into 4x4
@@ -3834,7 +3836,7 @@ function showOverworld(){
         <b style="font-family:'Press Start 2P',monospace;font-size:10px">OVERWORLD 3×3 (PROTOTYPE)</b>
         <label>terrace blocks <select id="owBlock"><option value="4" selected>4×4</option><option value="3">3×3</option></select></label>
         <label>view <select id="owMode"><option value="plan">mass plan (step 2)</option><option value="routeplan">route plan (step 3)</option><option value="templates">composed map, plain colours (steps 4–6)</option><option value="tplreal" selected>composed map, real tiles (steps 4–7)</option><option value="real">old generator: real tiles</option><option value="terrain">old generator: terrain</option><option value="walk">old generator: walkability</option></select></label>
-        <label><input type="checkbox" id="owApprox"> mark guessed tiles</label>
+        <label><input type="checkbox" id="owApprox"> mark guessed tiles</label> <label title="Read-only checks, seams included: red = a neighbour pair Emerald never draws (strict); pink = only a 2×2 or 3×3 window Emerald never draws (a guide); yellow = layout shapes Emerald doesn't make"><input type="checkbox" id="owAudit"> mark problems</label>
         <label><input type="checkbox" id="owSeams" checked> seams</label>
         <label><input type="checkbox" id="owBand"> seam bands</label>
         <button id="owClose">CLOSE</button></div>
@@ -3844,7 +3846,7 @@ function showOverworld(){
       <pre id="owReport" style="white-space:pre-wrap;margin-top:6px"></pre>`;
     document.body.appendChild(box);
     $('owClose').onclick = () => box.remove();
-    for (const id of ['owMode', 'owSeams', 'owBand', 'owBlock', 'owApprox']) $(id).onchange = drawOverworld;
+    for (const id of ['owMode', 'owSeams', 'owBand', 'owBlock', 'owApprox', 'owAudit']) $(id).onchange = drawOverworld;
   }
   drawOverworld();
 }
@@ -3867,6 +3869,12 @@ function drawMassPlan(){
             : tplMode ? OverworldGen.templateRGBA(fit, { window:win, tilePx:4, showChunks:$('owApprox').checked, showSource:$('owApprox').checked })
             : routeMode ? OverworldGen.routePlanRGBA(plan, rp, { window:win, cellPx:16, showBand:$('owBand').checked })
                         : OverworldGen.massPlanRGBA(plan, { window:win, cellPx:16, showBand:$('owBand').checked, raw:$('owApprox').checked });
+  let audit = null;                                // read-only audits (overworld/validate.js; replan step 1, 2026-12-05)
+  if (tplReal && img.maps && typeof OWValidate !== 'undefined'){
+    const rules = ts => OverworldGen.adjRules(OW_TILE_MODEL, ts !== 'petalburg' && OW_TILE_MODEL.sets[ts] || null);
+    audit = { tiles:OWValidate.auditMetatiles(img.maps, { rules, patterns:typeof OW_PATTERNS !== 'undefined' ? OW_PATTERNS : null }), layout:OWValidate.auditLayout(img.maps) };
+    if ($('owAudit').checked) OWValidate.overlay(img.data, img.width, audit, win, fit.N); }
+  window.__owLast = { audit, fitMs:fit && fit.ms, center:c };          // for tools/gallery.py
   const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
@@ -3900,6 +3908,11 @@ function drawMassPlan(){
       `). Neighbour pairs Emerald never shows: ${(img.illegalPairs/Math.max(1, img.allPairs)*100).toFixed(1)}% (legal tiles only, ${img.backtracked} backtracks). Tiles copied straight from Emerald templates: ${Math.round(img.fromTemplates*100)}%. Own-tileset tiles: ` + img.guess.map(g => `${g.tileset} ${Math.round(g.ownTiles*100)}%`).join(', ') + ` (Emerald's own routes are mostly General tiles too). <i>Mark guessed tiles</i> tints tiles the model could only place from a coarse context in red. Where a neighbouring square uses another tileset, the 7-tile seam band on that side uses General tiles only${img.bandSecondary ? ` (${img.bandSecondary} exceptions)` : ''}.`;
     else $('owKey').innerHTML = `Templates (composition step 4), one block per tile: ${sw(0)} grass ${sw(1)} tall grass ${sw(2)} sand / bare ground ${sw(3)} shallow water ${sw(4)} tree (whole 2×2) ${sw(5)} water ${sw(6)} rock ${sw(7)} path ${sw(8)} stairs ${sw(9)} Rock Climb wall ${sw(10)} ${sw(11)} ${sw(12)} ledges (jump south, east, west) · higher shelves are drawn lighter · details: <span style="color:rgb(240,120,170)">■</span> flowers <span style="color:rgb(150,100,50)">■</span> signs <span style="color:rgb(150,150,160)">■</span> small rocks <span style="color:rgb(20,20,25)">■</span> cave mouth <span style="color:rgb(180,160,130)">■</span> ruins <span style="color:rgb(120,120,130)">■</span> big rock <span style="color:rgb(120,80,60)">■</span> berry soil · letters: beats (dark = hidden) · <i>mark guessed tiles</i> outlines the large templates (yellow) and pales the tiles the route skeleton laid or cleared. Relief (cliffs, stairs, ledges) comes in step 6.`;
     $('owReport').textContent = [
+      ...(audit ? [(() => { const T = audit.tiles.totals, pc = (a, b) => (a/Math.max(1, b)*100).toFixed(1) + '%', L = audit.layout.totals;
+        return `Audit (read-only): tiles in a problem spot ${pc(T.badTiles, T.tiles)} · pairs Emerald never draws ${pc(T.badPairs, T.pairs)} · 2×2 ${pc(T.bad2, T.win2)} · 3×3 ${pc(T.bad3, T.win3)} (seams included${T.foreign ? `; ${T.foreign} neighbour tiles in the wrong tileset` : ''}) · by tileset: ` +
+          Object.entries(audit.tiles.byTileset).map(([k, v]) => `${k} ${pc(v.badPairs, v.pairs)} pairs`).join(', ') +
+          ` · layout: ` + (Object.entries(L).map(([k, v]) => `${v} ${k}`).join(', ') || 'none') +
+          `. For scale: a real Emerald route judged against the other Emerald maps has ~4% pairs, ~12% 2×2 and ~38% 3×3 it shares with no other map, so only pairs are a strict rule.`; })()] : []),
       `Fitted ${fs.squares} squares in ${fit.ms} ms · tiles from templates: ` + Object.entries(fs.tilesBySize).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v/tot*100)}%`).join(', ') + (fs.authoredCells ? ` · ${fs.authoredCells} cells filled by hand` : ' · no cells filled by hand'),
       (() => { const q = fit.squares, sum = f => q.reduce((a, s) => a + f(s.stats), 0), mt = sum(t => t.meadowTiles) || 1;
         return `Step 5 · tall grass (from ${plan.ndviSource}): ${sum(t => t.fields)} fields, ${Math.round(sum(t => t.tallGrass)/mt*100)}% of meadow ground (plan asked for ${Math.round(sum(t => t.tallGrassWanted)/mt*100)}%) · details: ${sum(t => t.details.flower)} flowers, ${sum(t => t.details.sign)} signs, ${sum(t => t.details.rock)} small rocks, ${sum(t => t.details.landmarks)} trailhead landmarks drawn`; })(),
