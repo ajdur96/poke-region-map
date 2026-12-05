@@ -1977,28 +1977,65 @@ const REAL_CLASS = { [TILE.OPEN]:'G', [TILE.VERGE]:'G', [TILE.PATH]:'P', [TILE.T
 // coarse context is known (level 3+), prefer a metatile this map already uses for that class, so one map doesn't mix
 // two kinds of tree, water or rock (step 7)
 function placeRealTiles(cl, W, H, model, salt, opts = {}){
-  const out = new Int16Array(W*H), lv = new Uint8Array(W*H), allow = opts.allow, usedBy = {};
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
-    const i = y*W + x, c = cl[i]; let mask = 0, bit = 0;
+  const out = new Int16Array(W*H), lv = new Uint8Array(W*H), allow = opts.allow, usedBy = {}, R = opts.adj || null;
+  let illegal = 0, backtracks = 0;
+  const keysAt = (i, x, y, c) => { let mask = 0, bit = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
       if (!dx && !dy) continue; const nx = x + dx, ny = y + dy;
       const same = nx < 0 || ny < 0 || nx >= W || ny >= H ? true : cl[ny*W + nx] === c;
       if (same) mask |= 1 << bit; bit++; }
     const wid = x > 0 ? out[i - 1] : -1, nid = y > 0 ? out[i - W] : -1;
-    const keys = [`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c];
-    out[i] = 1; lv[i] = 5;
-    if (opts.fixed && opts.fixed[i] >= 0 && (!allow || allow(i, opts.fixed[i]))){ out[i] = opts.fixed[i]; lv[i] = 0;
-      if (opts.consistent) (usedBy[c] || (usedBy[c] = new Set())).add(out[i]); continue; }
+    return [`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c]; };
+  // legal-only (step 7, adjacency rules): a metatile may go here only if Emerald puts it east of the tile to the west
+  // and below the tile to the north, and if something of the right class can still legally follow it to the east
+  // (also fitting under the tile to the north-east) and to the south
+  let look = 2;                                       // how far to look ahead: 2 east and south, 1 east only, 0 none
+  const okNb = (i, m) => { if (!R) return true; const x = i % W, y = (i/W) | 0;
+    if (x > 0 && !R.legalE(out[i - 1], m)) return false;
+    if (y > 0 && !R.legalS(out[i - W], m)) return false;
+    if (look >= 1 && x < W - 1 && !R.canE(m, cl[i + 1], y > 0 ? out[i - W + 1] : -1)) return false;
+    if (look >= 2 && y < H - 1 && !R.canS(m, cl[i + W])) return false;
+    // a run of one class must be able to end in what comes after it: e.g. a kind of tall grass that Emerald only ever
+    // continues with itself can't start a field that has grass below it
+    if (look >= 2){ const c = cl[i];
+      if (y < H - 1 && cl[i + W] === c){ let k = i + W; while (k < W*H && cl[k] === c && k < i + 8*W) k += W; if (k < W*H && cl[k] !== c && !R.canS2(m, c, cl[k])) return false; }
+      if (x < W - 1 && cl[i + 1] === c){ let k = i + 1, n = 0; while (n < 8 && (k % W) && cl[k] === c){ k++; n++; } if ((k % W) && cl[k] !== c && !R.canE2(m, c, cl[k])) return false; } }
+    return true; };
+  const pickW = (e, x, y) => { let tot = 0; for (const [, n] of e) tot += n; let r = hash32(salt, x, y) % Math.max(1, tot);
+    for (const [m, n] of e){ if (r < n) return m; r -= n; } return e[0][0]; };
+  const choose = (i, exclude) => { const x = i % W, y = (i/W) | 0, c = cl[i];
+    if (opts.fixed && opts.fixed[i] >= 0 && !(exclude && exclude.has(opts.fixed[i])) && (!allow || allow(i, opts.fixed[i])) && okNb(i, opts.fixed[i])){ out[i] = opts.fixed[i]; lv[i] = 0; return true; }
+    const keys = keysAt(i, x, y, c);
     for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]] || (opts.fallback && opts.fallback.levels[k][keys[k]]); if (!e) continue;   // a tileset's own routes first, then Petalburg's
-      if (allow){ e = e.filter(([m]) => allow(i, m)); if (!e.length) continue; }
+      e = e.filter(([m]) => (!allow || allow(i, m)) && !(exclude && exclude.has(m)) && okNb(i, m)); if (!e.length) continue;
       if (opts.consistent && k >= 3 && usedBy[c]){ const seen = e.filter(([m]) => usedBy[c].has(m)); if (seen.length && hash32(salt, x, y, 5) % 100 < 85) e = seen; }
-      let tot = 0; for (const [, n] of e) tot += n;
-      let r = hash32(salt, x, y) % tot;
-      for (const [m, n] of e){ if (r < n){ out[i] = m; break; } r -= n; }
-      lv[i] = k; break; }
+      out[i] = pickW(e, x, y); lv[i] = k; return true; }
+    if (R){ // nothing the context model suggests is legal: any metatile of this class that is, weighted by how often
+      // Emerald puts it next to these neighbours
+      const pool = [];
+      for (const m of R.classIds(c)){ if ((allow && !allow(i, m)) || (exclude && exclude.has(m)) || !okNb(i, m)) continue;
+        const w = (x > 0 ? (R.E.get(out[i - 1]) || new Map()).get(m) || 0 : 0) + (y > 0 ? (R.S.get(out[i - W]) || new Map()).get(m) || 0 : 0);
+        pool.push([m, 1 + w]); }
+      if (pool.length){ out[i] = pickW(pool, x, y); lv[i] = 2; return true; } }   // informed by its neighbours, not a guess
+    return false; };
+  const fallbackPick = i => { const x = i % W, y = (i/W) | 0, c = cl[i], keys = keysAt(i, x, y, c); out[i] = 1; lv[i] = 5;
+    for (let k = 0; k < 5; k++){ let e = model.levels[k][keys[k]] || (opts.fallback && opts.fallback.levels[k][keys[k]]); if (!e) continue;
+      if (allow){ e = e.filter(([m]) => allow(i, m)); if (!e.length) continue; }
+      out[i] = pickW(e, x, y); lv[i] = k; break; } };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y*W + x, c = cl[i];
+    look = 2; let ok = choose(i, null);
+    if (!ok){
+      if (R && x > 0){ // back up one tile: try other legal choices for the tile to the west that leave this one a legal option
+        const was = out[i - 1], wasLv = lv[i - 1], tried = new Set([was]);
+        for (let t = 0; t < 8 && !ok; t++){ look = 0; const got = choose(i - 1, tried); look = 2; if (!got) break; tried.add(out[i - 1]); if (choose(i, null)){ ok = true; backtracks++; } }
+        if (!ok){ out[i - 1] = was; lv[i - 1] = wasLv; } }
+      for (look = 1; look >= 0 && !ok; look--) ok = choose(i, null);   // then relax the look-ahead
+      look = 2;
+      if (!ok){ fallbackPick(i); if (R) illegal++; } }
     if (opts.consistent){ (usedBy[c] || (usedBy[c] = new Set())).add(out[i]); }
   }
-  return { ids:out, level:lv };
+  return { ids:out, level:lv, illegal, backtracks };
 }
 // atlas: { width, data } RGBA pixels of the model's atlas (decoded by the caller). 16 px per tile.
 function toRealRGBA(res, model, atlas, opts = {}){
@@ -2552,10 +2589,37 @@ const MODEL_FLOWER = 4, MODEL_GRASS = 1;
 // atlas: { width, data } RGBA of the main atlas (General + Petalburg), with .sets[name] = { width, data } for the
 // other tilesets' own tiles (decoded by the caller). Each square is drawn with its own tileset's model; the seam band
 // takes General tiles only; guessed share is compared with that tileset's vanilla guess rate.
+// adjacency rules (step 7): which metatile Emerald puts east of / below which, with counts. A tileset's rules are
+// the General–General pairs from every outdoor map plus the pairs with its own tiles from its own maps.
+const adjCache = new WeakMap();
+function adjRules(model, set){
+  const key = set || model; if (adjCache.has(key)) return adjCache.get(key);
+  const E = new Map(), S = new Map();
+  const load = (packs) => { if (!packs) return; [E, S].forEach((T, d) => { for (const [a, list] of Object.entries(packs[d] || {})){ let m = T.get(+a); if (!m) T.set(+a, m = new Map());
+      for (const e of list.split(',')){ const [b, n] = e.split(':'); m.set(+b, (m.get(+b) || 0) + +n); } } }); };
+  load(model.adjGeneral); load(set ? set.adj : model.adj);
+  const cls = new Map(), byClass = {};                 // every metatile's class (look-ahead), General from the main model
+  for (const src of [model.idClassGeneral || {}, (set ? set.idClass : model.idClass) || {}, model.classIds || {}, (set && set.classIds) || {}]) for (const [c, ids] of Object.entries(src)) for (const m of ids){
+    if (!cls.has(m)) cls.set(m, c); (byClass[c] || (byClass[c] = new Set())).add(m); }
+  const legalE = (a, b) => !!(E.get(a) && E.get(a).has(b)), legalS = (a, b) => !!(S.get(a) && S.get(a).has(b)), canSc = new Map();
+  const r = { E, S, legalE, legalS, classOf:m => cls.get(m), classIds:c => byClass[c] || [],
+    canE:(m, c, ne) => { const nx = E.get(m); if (!nx) return false; for (const b of nx.keys()) if (cls.get(b) === c && (ne < 0 || legalS(ne, b))) return true; return false; },
+    canS:(m, c) => { const k = m*64 + c.charCodeAt(0); if (canSc.has(k)) return canSc.get(k); const nx = S.get(m); let ok = false;
+      if (nx) for (const b of nx.keys()) if (cls.get(b) === c){ ok = true; break; } canSc.set(k, ok); return ok; } };
+  // can a run of class c starting with m (going south / east) end in class end: m itself, or a same-class tile it leads to
+  const reach2 = (T, m, c, end, memo) => { const k = m*4096 + c.charCodeAt(0)*64 + end.charCodeAt(0); if (memo.has(k)) return memo.get(k);
+    const nx = T.get(m); let ok = false;
+    if (nx){ for (const b of nx.keys()) if (cls.get(b) === end){ ok = true; break; }
+      if (!ok) for (const b of nx.keys()){ if (cls.get(b) !== c) continue; const nb = T.get(b); if (nb) for (const d of nb.keys()) if (cls.get(d) === end){ ok = true; break; } if (ok) break; } }
+    memo.set(k, ok); return ok; };
+  const mS = new Map(), mE = new Map();
+  r.canS2 = (m, c, end) => reach2(S, m, c, end, mS); r.canE2 = (m, c, end) => reach2(E, m, c, end, mE);
+  adjCache.set(key, r); return r;
+}
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0, bandSecondary = 0; const byTs = {}, secByTs = {}, tplShare = [];
+  let approx = 0, total = 0, bandSecondary = 0, illegalPairs = 0, allPairs = 0, stuck = 0, backtracked = 0; const byTs = {}, secByTs = {}, tplShare = [];
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
@@ -2567,7 +2631,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
     const inBand = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
     const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
-    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed });
+    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed, adj:model.adjGeneral && opts.legalOnly !== false ? adjRules(model, set) : null });
     let fixedUsed = 0; if (s.fixed) for (let i = 0; i < N*N; i++) if (s.fixed[i] >= 0 && pl.ids[i] === s.fixed[i]) fixedUsed++;
     let secN = 0; for (let i = 0; i < N*N; i++) if (pl.ids[i] >= 512) secN++;
     // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become this map's
@@ -2581,6 +2645,11 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
       if (inner) pl.ids[i] = allow(i, baseG) ? baseG : MODEL_GRASS; }
     for (const d of s.details || []){ const t = DETAIL_TILES[d.kind]; if (t === undefined) continue;
       pl.ids[d.i] = Array.isArray(t) ? t[((d.i/N) & 1)*2 + (d.i % N & 1)] : t; pl.level[d.i] = 0; }
+    if (model.adjGeneral){ const R = adjRules(model, set); let bad = 0, pairs = 0;          // illegal neighbour pairs in this square
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const a = pl.ids[y*N + x];
+        if (x < N - 1){ pairs++; if (!R.legalE(a, pl.ids[y*N + x + 1])){ bad++; if (opts.pairLog){ const k = cl[y*N + x] + '>' + cl[y*N + x + 1]; opts.pairLog[k] = (opts.pairLog[k] || 0) + 1; } } }
+        if (y < N - 1){ pairs++; if (!R.legalS(a, pl.ids[(y + 1)*N + x])){ bad++; if (opts.pairLog){ const k = cl[y*N + x] + 'v' + cl[(y + 1)*N + x]; opts.pairLog[k] = (opts.pairLog[k] || 0) + 1; } } } }
+      illegalPairs += bad; allPairs += pairs; stuck += pl.illegal || 0; backtracked += pl.backtracks || 0; }
     const ox = (s.x - win.x0)*N*TS, oy = (s.y - win.y0)*N*TS; let sqGuess = 0;
     for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++){
       const i = ly*N + lx, m = pl.ids[i], guess = pl.level[i] >= 3; total++; if (guess){ approx++; sqGuess++; }
@@ -2603,11 +2672,11 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const sv = (secByTs[k] || []).sort((a, b) => a - b);
     return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max, ownTiles:sv[sv.length >> 1] || 0 }; });
   tplShare.sort((a, b) => a - b);
-  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0 };
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0, illegalPairs, allPairs, stuck, backtracked };
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
-const api = { __setRelief, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
+const api = { __setRelief, RELIEF6, VERSION, BAND, TILE, TILE_NAMES, CLS, PROFILE, LIMITS, COST, RELIEF, WAYPOINTS, WILD, CONTENT, generate, toRGBA, toRealRGBA, placeRealTiles, describeAt, planMasses, massPlanRGBA, planRoutes, routePlanRGBA, fitTemplates, tileLevels, templateRGBA, templateRealRGBA, adjRules, FIT, FIELDS, DETAILS, DETAIL_GLYPH, TCLS, TCLS_COLORS, BEAT, BEAT_GLYPH, MASS, MASS_NAMES, MASS_COLORS, PLAN, makeSeeds, hash32, mulberry32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGen = api;
 })(typeof self !== 'undefined' ? self : this);

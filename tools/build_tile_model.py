@@ -13,7 +13,7 @@ the others ship only the secondary tiles they use. Water is split: W sea (ocean,
 waterfall. Each set also gets its vanilla guess rate: the share of tiles on its own routes that the model can only
 place from a coarse context (level 3+), replayed here in Python — the yardstick for our own maps.
 """
-import json, re, struct, sys, base64, io, collections
+import json, os, re, struct, sys, base64, io, collections
 from PIL import Image
 
 PE = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/ext/pe'
@@ -121,7 +121,6 @@ def fits_class(prim, sec, m, c):
 
 layouts = [l for l in json.load(open(f'{PE}/data/layouts/layouts.json'))['layouts'] if 'width' in l]
 routes = [l for l in layouts if re.fullmatch(r'Route1\d\d_Layout', l['name']) and l['primary_tileset'] == 'gTileset_General']
-SETS = ['petalburg', 'rustboro', 'fortree', 'mauville', 'lavaridge', 'fallarbor', 'mossdeep']
 def learn(S):
     counts = [collections.defaultdict(collections.Counter) for _ in range(5)]; used = set(); grids = []
     for l in routes:
@@ -153,6 +152,7 @@ def learn(S):
                 counts[3][f'{c}{mask}'][m] += 1
                 counts[4][c][m] += 1
                 used.add(m)
+    classIds = {c: [m for m, _ in ctr.most_common()] for c, ctr in counts[4].items()}   # every metatile seen for each class
     model = []
     for lv, tab in enumerate(counts):
         keep = {}
@@ -161,7 +161,7 @@ def learn(S):
             if lv < 3 and tot < 2: continue      # rare exact contexts: the coarser levels cover them
             keep[k] = [[m, n] for m, n in ctr.most_common(4 if S == 'petalburg' else 3)]
         model.append(keep)
-    return model, used, grids
+    return model, used, grids, classIds
 
 def guess_rate(model, grids, fb=None):
     """Replay the placement (same keys as placeRealTiles) on the set's own routes: share of tiles placed from level 3+."""
@@ -203,24 +203,60 @@ for l in routes:
         for x in range(W - 1):
             EDGE[cl[y*W + x] + cl[y*W + x + 1] + cl[(y + 1)*W + x] + cl[(y + 1)*W + x + 1]] += 1
 print('edge vocabulary', len(EDGE), 'patterns from', len(routes), 'routes')
+# adjacency rules (step 7, owner's idea): for every metatile, which metatiles Emerald puts to its east and below it,
+# with counts, from every outdoor Emerald map (routes, towns, outdoor areas). General–General pairs come from all of
+# them; pairs with a tileset's own tiles only from the maps that use that tileset. Placement only uses legal pairs.
+SETS = ['petalburg', 'rustboro', 'fortree', 'mauville', 'lavaridge', 'fallarbor', 'mossdeep']
+OUTDOOR = {'petalburg', 'rustboro', 'dewford', 'slateport', 'mauville', 'lavaridge', 'fallarbor', 'fortree', 'lilycove', 'mossdeep', 'sootopolis', 'pacifidlog', 'evergrande'}
+outdoor = [l for l in json.load(open(f'{PE}/data/layouts/layouts.json'))['layouts'] if 'width' in l and l['primary_tileset'] == 'gTileset_General'
+           and l['secondary_tileset'].replace('gTileset_', '').lower() in OUTDOOR and os.path.exists(f"{PE}/{l['blockdata_filepath']}")]
+ADJ = {'all': [collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)]}
+IDCLS = collections.defaultdict(collections.Counter)
+for l in outdoor:
+    W, H = l['width'], l['height']; b = struct.unpack(f"<{W*H}H", open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
+    sec = l['secondary_tileset'].replace('gTileset_', '').lower(); ids = [v & 0x3ff for v in b]
+    for v in b:                                      # the class of every metatile seen outdoors (look-ahead needs it)
+        m = v & 0x3ff
+        if m >= 512 and sec not in SETS: continue    # tilesets we don't draw with
+        IDCLS[('g' if m < 512 else sec, m)][classify('general', sec if m >= 512 else 'petalburg', m, (v >> 10) & 3 != 0)] += 1
+    own = ADJ.setdefault(sec, [collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)])
+    for y in range(H):
+        for x in range(W):
+            a = ids[y*W + x]
+            for d, (nx, ny) in enumerate(((x + 1, y), (x, y + 1))):
+                if nx >= W or ny >= H: continue
+                c = ids[ny*W + nx]
+                (ADJ['all'] if a < 512 and c < 512 else own)[d][a][c] += 1
+def pack(tabs):                                    # {"a": "b:n,b:n"} per direction (east, south)
+    return [{str(a): ','.join(f'{c}:{n}' for c, n in ctr.most_common()) for a, ctr in t.items()} for t in tabs]
+print('adjacency from', len(outdoor), 'outdoor maps;', sum(len(v) for t in ADJ['all'] for v in t.values()), 'General pairs')
 cols = 32; sets = {}; main = None
 for S in SETS:
-    model, used, grids = learn(S); gr = guess_rate(model, grids, main['levels'] if main else None)
+    model, used, grids, classIds = learn(S); gr = guess_rate(model, grids, main['levels'] if main else None)
     if S == 'petalburg':
         nAt = 512 + 144; rows = (nAt + cols - 1)//cols
         atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))
         for m in range(nAt): atlas.paste(render(PRIMARY, S, m), ((m % cols)*16, (m//cols)*16))
-        url, nb = atlas_url(atlas); main = {'cols': cols, 'atlas': url, 'levels': model, 'guess': gr}
+        url, nb = atlas_url(atlas); main = {'cols': cols, 'atlas': url, 'levels': model, 'guess': gr, 'classIds': classIds}
         print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'atlas bytes', nb)
         continue
     secIds = sorted(m for m in used if m >= 512)                # only the secondary tiles this model can place
     rows = max(1, (len(secIds) + cols - 1)//cols); atlas = Image.new('RGBA', (cols*16, rows*16), (0, 0, 0, 0))
     for k, m in enumerate(secIds): atlas.paste(render(PRIMARY, S, m), ((k % cols)*16, (k//cols)*16))
     url, nb = atlas_url(atlas)
-    sets[S] = {'levels': model, 'slots': {str(m): k for k, m in enumerate(secIds)}, 'atlas': url, 'guess': gr}
+    sets[S] = {'levels': model, 'slots': {str(m): k for k, m in enumerate(secIds)}, 'atlas': url, 'guess': gr, 'classIds': classIds}
     print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'secondary tiles', len(secIds), 'atlas bytes', nb)
 main['sets'] = sets
 main['edge2'] = dict(EDGE)
+main['adjGeneral'] = pack(ADJ['all']); main['adj'] = pack(ADJ.get('petalburg', [{}, {}]))
+def idclasses(owner):                              # {class: [ids]} by each metatile's most common class outdoors
+    out = collections.defaultdict(list)
+    for (o, m), ctr in IDCLS.items():
+        if o == owner: out[ctr.most_common(1)[0][0]].append(m)
+    return dict(out)
+main['idClassGeneral'] = idclasses('g'); main['idClass'] = idclasses('petalburg')
+for k, v in sets.items(): v['idClass'] = idclasses(k)
+for k, v in sets.items(): v['adj'] = pack(ADJ.get(k, [{}, {}]))
 # guess-rate report: the vanilla yardstick per tileset (step 7)
 import os
 os.makedirs('docs/tile-report', exist_ok=True)

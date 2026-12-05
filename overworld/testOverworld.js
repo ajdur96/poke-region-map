@@ -137,6 +137,7 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
     for (const s of f2.squares) for (let y = 0; y < 35; y++) for (let x = 0; x < 35; x++){ tot++; if (!V[Lt[s.grid[y*36 + x]] + Lt[s.grid[y*36 + x + 1]] + Lt[s.grid[(y + 1)*36 + x]] + Lt[s.grid[(y + 1)*36 + x + 1]]]) bad++; }
     check(bad/tot < 0.01, `under 1% of 2×2 spots are arrangements Emerald's routes never show (${(bad/tot*100).toFixed(2)}%, ${f2.stats.edgeRepairs} tiles repaired)`);
     check(f2.stats.partialTrees === 0 && f2.stats.beatsUnreachable === f.stats.beatsUnreachable, 'edge repair keeps trees whole and reaches the same beats'); }
+  check(img.illegalPairs/img.allPairs < 0.03, `legal tiles only: under 3% of neighbour pairs are ones Emerald never shows (${(img.illegalPairs/img.allPairs*100).toFixed(2)}%; ${img.backtracked} backtracks)`);
   check(img.bandSecondary === 0, 'the 7-tile seam band is drawn with General tiles only where the neighbour uses another tileset');
   check(img.guess.every(g => g.vanillaMax === undefined || g.median <= g.vanillaMax + 0.02), 'guessed share within the vanilla range of each tileset (+2 points)');
 }
