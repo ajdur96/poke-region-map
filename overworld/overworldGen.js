@@ -2658,6 +2658,15 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       const after = reachFrom(); let n1 = 0; for (let i = 0; i < N*N; i++) if (after[i]) n1++;
       if (n1 < n0 - edgeRepairs || (q.cells || []).some(e => { const k = (((e.c/per) | 0)*4 + 1)*N + (e.c % per)*4 + 1; return before[k] && !after[k]; })){ G.set(saved); from.set(savedFrom); edgeRepairs = 0; }
       for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) if (!V[key(x, y)]) oddEdges++; }
+    // Emerald's beaches never meet grass side by side (sand sits below a rock edge — Routes 104, 109): grass beside
+    // or above sand becomes rock; grass below sand stays. Kept only if nothing becomes unreachable
+    if (opts.beachRock !== false){ const cR = () => { const r = reachFrom(); let n = 0; for (let i = 0; i < N*N; i++) if (r[i]) n++; return n; }, r0 = cR(), savedB = Int8Array.from(G); let nB = 0;
+      for (let i = 0; i < N*N; i++){ if ((G[i] !== TC.G && G[i] !== TC.H && G[i] !== TC.T) || taken.has(i) || lockP[i]) continue; const x = i % N, y = (i/N) | 0;
+        const d = (dx, dy) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < N && ny < N && G[ny*N + nx] === TC.D; };
+        if (!(d(1, 0) || d(-1, 0) || d(0, 1))) continue;
+        if (G[i] === TC.T){ const yy = y & ~1; for (const t of [yy*N + x, (yy + 1)*N + x]) if (t < N*N && G[t] === TC.T) G[t] = TC.C; }   // a whole tree becomes rock
+        else { G[i] = TC.C; nB++; } }
+      if (cR() < r0 - nB){ G.set(savedB); } else for (let i = 0; i < N*N; i++) if (G[i] !== savedB[i]) from[i] = -2; }
     // tileability (step 7, zero illegal tiles): find the spots where no choice of Emerald metatiles can be legal (the
     // solver's arc consistency empties them) and reshape the layout there — each such tile, and its unprotected
     // neighbours, takes the class that makes the 3×3 shapes around it ones Emerald shows. Looks and collision change
