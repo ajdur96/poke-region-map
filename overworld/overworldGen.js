@@ -2045,6 +2045,8 @@ function placeRealTiles(cl, W, H, model, salt, opts = {}){
 // class that walks the same way (grass ↔ sand ↔ path, tree ↔ rock …), which is counted; only if the search runs out
 // does it fall back to the old placement, and those pairs are reported.
 const WALK_GROUP = { G:0, H:0, D:0, P:0, Q:0, S:0, T:1, C:1, W:2, O:2, s:3, e:4, w:5 };
+const shape3Cache = new WeakMap();
+function shape3Set(TM){ if (!shape3Cache.has(TM)) shape3Cache.set(TM, new Set((TM.shape3 || '').split(' '))); return shape3Cache.get(TM); }
 function solveLegalTiles(cl, W, H, model, salt, opts){
   const R = opts.adj, allow = opts.allow, n = W*H, MAXID = 1024;
   const alive = new Uint8Array(n*MAXID), size = new Int32Array(n), dom = new Array(n), widened = new Uint8Array(n);
@@ -2088,6 +2090,7 @@ function solveLegalTiles(cl, W, H, model, salt, opts){
   // whatever is still impossible is left as a wildcard: those few tiles take their best pick and the pairs around
   // them are the only illegal ones (counted); everything else is solved legally
   init(); trail = []; frozen = new Uint8Array(n); const stillBad = propagate([...Array(n).keys()], true);
+  if (opts.findOnly) return stillBad;                       // just the spots no metatile choice can make legal
   for (const f of stillBad){ dom[f] = baseIds(f, [cl[f]]); for (const m of dom[f]) alive[f*MAXID + m] = 1; size[f] = dom[f].length; }
   trail = [];
   // 2. choose in reading order, most likely first, propagating; back up when stuck
@@ -2630,6 +2633,50 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       const after = reachFrom(); let n1 = 0; for (let i = 0; i < N*N; i++) if (after[i]) n1++;
       if (n1 < n0 - edgeRepairs || (q.cells || []).some(e => { const k = (((e.c/per) | 0)*4 + 1)*N + (e.c % per)*4 + 1; return before[k] && !after[k]; })){ G.set(saved); from.set(savedFrom); edgeRepairs = 0; }
       for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) if (!V[key(x, y)]) oddEdges++; }
+    // tileability (step 7, zero illegal tiles): find the spots where no choice of Emerald metatiles can be legal (the
+    // solver's arc consistency empties them) and reshape the layout there — each such tile, and its unprotected
+    // neighbours, takes the class that makes the 3×3 shapes around it ones Emerald shows. Looks and collision change
+    // together. Repeated until none are left (or 6 rounds); undone if anything becomes unreachable.
+    let reshaped = 0, untileable = -1;
+    if (opts.reshape && opts.tileModel && opts.tileModel.adjGeneral){ const TM = opts.tileModel,   // experimental, opt-in: ~1 s per square tsName0 = tsOf(sx, sy, q.role || 'town'), setM = tsName0 !== 'petalburg' && TM.sets && TM.sets[tsName0];
+      const R = adjRules(TM, setM), S3 = shape3Set(TM);
+      const other = (dx, dy) => { const t = tilesets.get((sx + dx) + ',' + (sy + dy)); return t !== undefined && t !== tsName0; };
+      const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
+      const bandT = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
+      const allowT = (i, m) => m < 512 ? true : !bandT(i) && (!setM || setM.slots[m] !== undefined) && (setM || m < 512 + 144);
+      const wk = i => plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] === 1;
+      const letter = (v, i) => v === TC.W ? (wk(i) ? 'W' : 'O') : TPL_REAL[v];
+      const letters = () => Array.from(G, (v, i) => letter(v, i));
+      const isProt = i => lockP[i] || clear[i] || taken.has(i) || [TC.T, TC.P, TC.S, TC.R, TC.L, TC.K, TC.Y].includes(G[i]);
+      const unseenAround = (L, i) => { const x = i % N, y = (i/N) | 0; let u = 0;
+        for (let oy = y - 2; oy <= y; oy++) for (let ox = x - 2; ox <= x; ox++){ if (ox < 0 || oy < 0 || ox > N - 3 || oy > N - 3) continue;
+          let k = ''; for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) k += L[(oy + dy)*N + ox + dx]; if (!S3.has(k)) u++; } return u; };
+      const before = reachFrom(); let n0 = 0; for (let i = 0; i < N*N; i++) if (before[i]) n0++;
+      const savedG = Int8Array.from(G), savedFrom = Int16Array.from(from);
+      for (let round = 0; round < 6; round++){
+        const L = letters(), fails = solveLegalTiles(L, N, N, setM || TM, 1, { adj:R, allow:allowT, findOnly:true }) || [];
+        untileable = fails.length; if (!fails.length) break;
+        // try changing one unprotected tile near each failing spot to each class, judged by a small local solve
+        // (9×9 around the spot): keep the change that leaves the fewest untileable tiles there
+        const localFails = (L, cx, cy) => { const x0 = Math.max(0, Math.min(N - 9, cx - 4)), y0 = Math.max(0, Math.min(N - 9, cy - 4)), sub = [];
+          for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) sub.push(L[(y0 + y)*N + x0 + x]);
+          const fl = solveLegalTiles(sub, 9, 9, setM || TM, 1, { adj:R, allow:(k, m) => allowT((y0 + ((k/9) | 0))*N + x0 + k % 9, m), findOnly:true }) || [];
+          return fl.filter(k => Math.abs(k % 9 + x0 - cx) <= 2 && Math.abs(((k/9) | 0) + y0 - cy) <= 2).length; };
+        let changedThisRound = 0;
+        for (const f of fails){ const fx = f % N, fy = (f/N) | 0; let base = localFails(L, fx, fy); if (!base) continue;
+          let best = null, bestN = base;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = fx + dx, ny = fy + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; const i = ny*N + nx;
+            if (isProt(i)) continue; const was = G[i];
+            for (const c of [TC.G, TC.D, TC.B, TC.C, TC.W, TC.Q, TC.H]){ if (c === was) continue; L[i] = letter(c, i); const nf = localFails(L, fx, fy) + (isWalk(c) !== isWalk(was) ? 0.5 : 0);
+              if (nf < bestN){ bestN = nf; best = [i, c]; } }
+            L[i] = letter(was, i); }
+          if (best){ G[best[0]] = best[1]; L[best[0]] = letter(best[1], best[0]); from[best[0]] = -2; reshaped++; changedThisRound++; } }
+        if (!changedThisRound) break; }
+      const after = reachFrom(); let n1 = 0; for (let i = 0; i < N*N; i++) if (after[i]) n1++;
+      if (n1 < n0 - reshaped || (q.cells || []).some(e => { const k = (((e.c/per) | 0)*4 + 1)*N + (e.c % per)*4 + 1; return before[k] && !after[k]; })){ G.set(savedG); from.set(savedFrom); reshaped = 0; }
+      if (untileable > 0){ const L = letters(), fl = solveLegalTiles(L, N, N, setM || TM, 1, { adj:R, allow:allowT, findOnly:true }) || []; untileable = fl.length;
+        if (opts.troubleLog) for (const f of fl){ const x = f % N, y = (f/N) | 0; let k = ''; for (let dy = -1; dy <= 1; dy++){ for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; k += nx < 0 || ny < 0 || nx >= N || ny >= N ? '#' : L[ny*N + nx]; } k += dy < 1 ? '/' : ''; }
+          opts.troubleLog.push(k + (isProt(f) ? ' prot' : '') + (bandT(f) ? ' band' : '')); } } }
     // 4. measure: whole trees, reachable ground, off-path share, beats reachable
     let partial = 0;
     for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2){ let t = 0; for (let k = 0; k < 4; k++) if (G[(y + (k >> 1))*N + x + (k & 1)] === TC.T) t++; if (t && t < 4) partial++; }
@@ -2654,7 +2701,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       if (ok){ fixed[i] = m; fixedN++; } }
     const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
     out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, fixed, grid:G, from, used, cells:q.cells || [], details, level,
-      stats:{ sideStairSpots:sideStairSpots.length, fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+      stats:{ reshaped, untileable, sideStairSpots:sideStairSpots.length, fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
@@ -2662,7 +2709,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
   const tiles = {}; for (const o of out) for (const [k, v] of Object.entries(o.stats.tilesBySize)) tiles[k] = (tiles[k] || 0) + v;
   return { N, per, squares:out, tilesets, stats:{ squares:out.length, tilesBySize:tiles, authoredCells:sum('authoredCells'), partialTrees:sum('partialTrees'),
     relief:['cliffTiles', 'stairTiles', 'flights', 'climbTiles', 'ledges', 'stairsInBand', 'gaps', 'stairsAdded', 'stairsRemoved'].reduce((o, k) => (o[k] = out.reduce((a, q) => a + q.stats.relief[k], 0), o), {}),
-    edgeRepairs:sum('edgeRepairs'), oddEdges:sum('oddEdges'),
+    edgeRepairs:sum('edgeRepairs'), oddEdges:sum('oddEdges'), reshaped:sum('reshaped'), untileable:out.reduce((a, o) => a + Math.max(0, o.stats.untileable), 0),
     beatsUnreachable:sum('beatsUnreachable'), accessCuts:sum('accessCuts'), sealedShare:sum('sealed')/Math.max(1, sum('walkable')), offPathMedian:offs.length ? offs[offs.length >> 1] : null,
     maxReuse:Math.max(0, ...out.map(o => o.stats.maxReuse)) } };
 }

@@ -203,6 +203,21 @@ for l in routes:
         for x in range(W - 1):
             EDGE[cl[y*W + x] + cl[y*W + x + 1] + cl[(y + 1)*W + x] + cl[(y + 1)*W + x + 1]] += 1
 print('edge vocabulary', len(EDGE), 'patterns from', len(routes), 'routes')
+# 3×3 shape vocabulary (step 7, zero illegal tiles): every 3×3 arrangement of tile classes (pond and sea kept apart)
+# on all outdoor maps drawn with our tilesets — a layout spot whose 3×3 shape Emerald never shows is reshaped
+SHAPE3 = collections.Counter()
+for l in [l for l in json.load(open(f'{PE}/data/layouts/layouts.json'))['layouts'] if 'width' in l and l['primary_tileset'] == 'gTileset_General'
+          and l['secondary_tileset'].replace('gTileset_', '').lower() in ('petalburg', 'rustboro', 'fortree', 'mauville', 'lavaridge', 'fallarbor', 'mossdeep', 'dewford', 'slateport', 'lilycove')
+          and os.path.exists(f"{PE}/{l['blockdata_filepath']}")]:
+    W, H = l['width'], l['height']; b = struct.unpack(f"<{W*H}H", open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
+    sec = l['secondary_tileset'].replace('gTileset_', '').lower()
+    if sec not in ('petalburg', 'rustboro', 'fortree', 'mauville', 'lavaridge', 'fallarbor', 'mossdeep'): sec = 'petalburg' if any(v & 0x3ff >= 512 for v in b[:0]) else sec
+    try: cl = [classify('general', sec, v & 0x3ff, (v >> 10) & 3 != 0) for v in b]
+    except FileNotFoundError: continue
+    for y in range(H - 2):
+        for x in range(W - 2):
+            SHAPE3[''.join(cl[(y + dy)*W + x + dx] for dy in range(3) for dx in range(3))] += 1
+print('3x3 shape vocabulary', len(SHAPE3))
 # adjacency rules (step 7, owner's idea): for every metatile, which metatiles Emerald puts to its east and below it,
 # with counts, from every outdoor Emerald map (routes, towns, outdoor areas). General–General pairs come from all of
 # them; pairs with a tileset's own tiles only from the maps that use that tileset. Placement only uses legal pairs.
@@ -248,6 +263,7 @@ for S in SETS:
     print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'secondary tiles', len(secIds), 'atlas bytes', nb)
 main['sets'] = sets
 main['edge2'] = dict(EDGE)
+main['shape3'] = ' '.join(k for k, n in SHAPE3.items())
 main['adjGeneral'] = pack(ADJ['all']); main['adj'] = pack(ADJ.get('petalburg', [{}, {}]))
 def idclasses(owner):                              # {class: [ids]} by each metatile's most common class outdoors
     out = collections.defaultdict(list)
