@@ -2,6 +2,11 @@
 
 A prototype for a Pokémon Emerald (pokeemerald decomp) ROM hack: pick any real-world area and turn it into a Gen 3-style Town Map laid out on Emerald's 28×15 region-map grid.
 
+Two companion apps now live in this repo, each with its full history, and still open on their own:
+
+- [`starters/`](starters/): Pokémon Starter Generator, which picks a regional Pokédex pool and a starter trio (formerly ajdur96/pokemon-starter-generator). Live: https://ajdur96.github.io/poke-region-map/starters/
+- [`pyramid/`](pyramid/): Pokémon Trophic Pyramid, which shows who eats whom in each square (formerly ajdur96/pokemon-trophic-pyramid). Live: https://ajdur96.github.io/poke-region-map/pyramid/
+
 ## Files
 
 | File | What it is |
