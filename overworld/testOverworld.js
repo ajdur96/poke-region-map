@@ -133,6 +133,10 @@ const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond 
   const atlas = fake(700); atlas.sets = {}; for (const [k, v] of Object.entries(M.sets)) atlas.sets[k] = fake(Object.keys(v.slots).length + 32);
   const xs = f.squares.map(s => s.x), ys = f.squares.map(s => s.y), win = { x0:Math.min(...xs), y0:Math.min(...ys), w:Math.max(...xs) - Math.min(...xs) + 1, h:Math.max(...ys) - Math.min(...ys) + 1 };
   const img = OG.templateRealRGBA(f, M, atlas, { window:win });
+  { const V = M.edge2, Lt = 'GHDQTWCPSCsewP'; const f2 = OG.fitTemplates(inp, pm, rp, A, { vocab:V }); let tot = 0, bad = 0;
+    for (const s of f2.squares) for (let y = 0; y < 35; y++) for (let x = 0; x < 35; x++){ tot++; if (!V[Lt[s.grid[y*36 + x]] + Lt[s.grid[y*36 + x + 1]] + Lt[s.grid[(y + 1)*36 + x]] + Lt[s.grid[(y + 1)*36 + x + 1]]]) bad++; }
+    check(bad/tot < 0.01, `under 1% of 2×2 spots are arrangements Emerald's routes never show (${(bad/tot*100).toFixed(2)}%, ${f2.stats.edgeRepairs} tiles repaired)`);
+    check(f2.stats.partialTrees === 0 && f2.stats.beatsUnreachable === f.stats.beatsUnreachable, 'edge repair keeps trees whole and reaches the same beats'); }
   check(img.bandSecondary === 0, 'the 7-tile seam band is drawn with General tiles only where the neighbour uses another tileset');
   check(img.guess.every(g => g.vanillaMax === undefined || g.median <= g.vanillaMax + 0.02), 'guessed share within the vanilla range of each tileset (+2 points)');
 }

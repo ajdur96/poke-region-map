@@ -3861,7 +3861,7 @@ function drawMassPlan(){
   const rp = routeMode ? owPlanCache.routes : null;
   let fit = null;
   if (tplMode){ if (typeof OW_TEMPLATES === 'undefined'){ setStatus('Template atlas (overworld/templateAtlas.js) did not load.'); return; }
-    const t1 = performance.now(); fit = OverworldGen.fitTemplates(inp, plan, rp, OW_TEMPLATES, { window:win }); fit.ms = Math.round(performance.now() - t1); }
+    const t1 = performance.now(); fit = OverworldGen.fitTemplates(inp, plan, rp, OW_TEMPLATES, { window:win, vocab:typeof OW_TILE_MODEL !== 'undefined' ? OW_TILE_MODEL.edge2 : null }); fit.ms = Math.round(performance.now() - t1); }
   if (tplReal && !owAtlas()){ owAtlas(drawMassPlan); setStatus('Loading the real tiles…'); return; }
   const img = tplReal ? OverworldGen.templateRealRGBA(fit, OW_TILE_MODEL, owAtlas(), { window:win, showApprox:$('owApprox').checked, showSeams:$('owSeams').checked })
             : tplMode ? OverworldGen.templateRGBA(fit, { window:win, tilePx:4, showChunks:$('owApprox').checked, showSource:$('owApprox').checked })
@@ -3879,7 +3879,7 @@ function drawMassPlan(){
     const sq = fit.squares.find(s => s.x === win.x0 + Math.floor(tx/fit.N) && s.y === win.y0 + Math.floor(ty/fit.N));
     if (!sq){ $('owHover').textContent = 'No route or town here.'; return; }
     const i = (ty % fit.N)*fit.N + tx % fit.N, k = sq.from[i], u = k >= 0 ? sq.used[k] : null;
-    $('owHover').textContent = `Square ${sq.x},${sq.y} tile ${tx % fit.N},${ty % fit.N}: ${'grass,tall grass,sand / bare ground,shallow water,tree,water,rock or cliff,path,stairs,Rock Climb wall,ledge (jump south),ledge (jump east),ledge (jump west)'.split(',')[sq.grid[i]]} · ` +
+    $('owHover').textContent = `Square ${sq.x},${sq.y} tile ${tx % fit.N},${ty % fit.N}: ${'grass,tall grass,sand / bare ground,shallow water,tree,water,rock or cliff,path,stairs,Rock Climb wall,ledge (jump south),ledge (jump east),ledge (jump west),bare rocky ground'.split(',')[sq.grid[i]]} · ` +
       (u ? `from a ${u.w}×${u.h} template: ${u.src}` : k === -2 ? 'laid or cleared by the route skeleton' : 'filled by hand (no template matched)'); };
   else cv.onmousemove = e => { const b = cv.getBoundingClientRect(), cx = Math.floor((e.clientX - b.left)*cv.width/b.width/16), cy = Math.floor((e.clientY - b.top)*cv.height/b.height/16);
     const gx = win.x0*plan.per + cx, gy = win.y0*plan.per + cy, i = gy*plan.CW + gx; if (i < 0 || i >= plan.mass.length) return;
@@ -3906,7 +3906,7 @@ function drawMassPlan(){
       (() => { const r = fs.relief, walk = fit.squares.reduce((a, s) => a + s.stats.walkable, 0);
         return `Step 6 · relief: ${r.cliffTiles} cliff tiles, ${r.flights} flights of stairs (${(r.flights*100/Math.max(1, walk)).toFixed(2)} per 100 walkable tiles; ceiling 1)` +
           `, ${r.climbTiles} Rock Climb tiles, ${r.ledges} ledges (` + fit.squares.reduce((a, s) => { const d = s.stats.relief.ledgeDirs; a[0] += d.s; a[1] += d.e; a[2] += d.w; return a; }, [0, 0, 0]).map((n, k) => `${n} ${['south', 'east', 'west'][k]}`).join(', ') + `) · stairs: ${r.stairsAdded} added up onto shelves, ${r.stairsRemoved} removed as opening nothing` + (r.stairsInBand ? ` · ${r.stairsInBand} stair tiles inside the 7-tile seam band` : ' · no stairs in the seam band') + (r.gaps ? ` (${r.gaps} cliff tiles left as gaps there)` : ''); })(),
-      `Whole trees: ${fs.partialTrees ? fs.partialTrees + ' partial' : 'all'} · beats reachable: ${fs.beatsUnreachable ? fs.beatsUnreachable + ' not reached' : 'all'}${fs.accessCuts ? ` (${fs.accessCuts} reached by a gap cut through trees)` : ''} · walkable ground sealed off: ${Math.round(fs.sealedShare*100)}% · off-path share (measured on tiles): median ${fs.offPathMedian === null ? '–' : Math.round(fs.offPathMedian*100) + '%'} · most uses of one template in a square: ${fs.maxReuse}`,
+      `Edge cleanup: ${fs.edgeRepairs} tiles repaired, ${fs.oddEdges} 2×2 spots left that Emerald's routes never show · Whole trees: ${fs.partialTrees ? fs.partialTrees + ' partial' : 'all'} · beats reachable: ${fs.beatsUnreachable ? fs.beatsUnreachable + ' not reached' : 'all'}${fs.accessCuts ? ` (${fs.accessCuts} reached by a gap cut through trees)` : ''} · walkable ground sealed off: ${Math.round(fs.sealedShare*100)}% · off-path share (measured on tiles): median ${fs.offPathMedian === null ? '–' : Math.round(fs.offPathMedian*100) + '%'} · most uses of one template in a square: ${fs.maxReuse}`,
       ...fit.squares.map(s => `${s.x},${s.y} ${s.town ? 'town ' + s.town : s.role}: ${s.stats.templates} templates (${s.stats.distinct} different) · off-path ${s.stats.offPath === null ? '–' : Math.round(s.stats.offPath*100) + '%'}${s.stats.bridges ? ` · ${s.stats.bridges} path tiles over water (bridge later)` : ''}`),
     ].join('\n');
     return;

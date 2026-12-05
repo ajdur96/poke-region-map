@@ -191,6 +191,18 @@ def guess_rate(model, grids, fb=None):
 def atlas_url(img):
     buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True); return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), len(buf.getvalue())
 
+# edge vocabulary (step 7): every 2×2 arrangement of tile classes on the vanilla routes and how often it occurs.
+# Water kinds merge (sea/pond); anything our maps make that Emerald never does is an "odd edge" to clean up.
+EDGE = collections.Counter()
+for l in routes:
+    W, H = l['width'], l['height']; b = struct.unpack(f"<{W*H}H", open(f"{PE}/{l['blockdata_filepath']}", 'rb').read())
+    prim = l['primary_tileset'].replace('gTileset_', '').lower(); sec = l['secondary_tileset'].replace('gTileset_', '').lower()
+    cl = [classify(prim, sec, v & 0x3ff, (v >> 10) & 3 != 0) for v in b]
+    cl = ['W' if c == 'O' else c for c in cl]
+    for y in range(H - 1):
+        for x in range(W - 1):
+            EDGE[cl[y*W + x] + cl[y*W + x + 1] + cl[(y + 1)*W + x] + cl[(y + 1)*W + x + 1]] += 1
+print('edge vocabulary', len(EDGE), 'patterns from', len(routes), 'routes')
 cols = 32; sets = {}; main = None
 for S in SETS:
     model, used, grids = learn(S); gr = guess_rate(model, grids, main['levels'] if main else None)
@@ -208,6 +220,7 @@ for S in SETS:
     sets[S] = {'levels': model, 'slots': {str(m): k for k, m in enumerate(secIds)}, 'atlas': url, 'guess': gr}
     print(S, 'routes', len(grids), 'guess', gr['median'], gr['max'], 'secondary tiles', len(secIds), 'atlas bytes', nb)
 main['sets'] = sets
+main['edge2'] = dict(EDGE)
 # guess-rate report: the vanilla yardstick per tileset (step 7)
 import os
 os.makedirs('docs/tile-report', exist_ok=True)
