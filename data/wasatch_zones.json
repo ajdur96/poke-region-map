@@ -1,0 +1,8488 @@
+{
+ "format": "regionMapForge-zones/1",
+ "regionName": "Wasatch",
+ "exportedAt": "2026-12-02T20:00:20.877Z",
+ "seed": 687872,
+ "version": "zones-v0",
+ "kmPerSquare": 10,
+ "sampleSpacingM": 625,
+ "buffersM": {
+  "riverside": 100,
+  "beach": 50
+ },
+ "notes": [
+  "Land cover sampled every 625 m, wider than the 100 m riverside buffer: riverside/beach shares count only land next to water and run high.",
+  "Not available yet (match 0): Cave, Cave Water, Mine, Ruins; rivers thinner than the land cover pixels."
+ ],
+ "zones": [
+  {
+   "kind": "town",
+   "ownerId": 1,
+   "owner": "Salt Lake City",
+   "square": {
+    "x": 10,
+    "y": 8
+   },
+   "name": "Salt Lake City – 1",
+   "id": "town-1-10-8",
+   "index": 0,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.071,
+    "grass": 0.506,
+    "crop": 0,
+    "builtUp": 0.086,
+    "bare": 0.039,
+    "snowIce": 0,
+    "water": 0.282,
+    "wetland": 0.012,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.282,
+    "total": 0.282
+   },
+   "shores": {
+    "riverside": 0.267,
+    "beach": 0,
+    "waterEdge": 0.267
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1280,
+    "min": 1205,
+    "max": 1291
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.625
+     ],
+     [
+      "BSk",
+      0.375
+     ]
+    ]
+   },
+   "ndvi": 0.397,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.004,
+     "Prairie": 0.527,
+     "Flower": 0.405,
+     "Olive": 0.018,
+     "Desert": 0.022,
+     "Wasteland": 0.039,
+     "Rocky": 0.04,
+     "Snowfield": 0,
+     "Swamp": 0.012
+    },
+    "water": {
+     "Lake": 0.141,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.086,
+     "Riverside": 0.549,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.534,
+     "Forest": 0.004,
+     "Water's-edge": 0.278,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.057,
+     "Urban": 0.086
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 1,
+   "owner": "Salt Lake City",
+   "square": {
+    "x": 11,
+    "y": 8
+   },
+   "name": "Salt Lake City – 2",
+   "id": "town-1-11-8",
+   "index": 1,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0.008,
+    "grass": 0.286,
+    "crop": 0.004,
+    "builtUp": 0.612,
+    "bare": 0.078,
+    "snowIce": 0,
+    "water": 0.004,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.004
+   },
+   "shores": {
+    "riverside": 0.02,
+    "beach": 0,
+    "waterEdge": 0.02
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1294,
+    "min": 1264,
+    "max": 1320
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.813
+     ],
+     [
+      "Cfa",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.225,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.003,
+     "Prairie": 0.291,
+     "Flower": 0.231,
+     "Olive": 0.003,
+     "Desert": 0.082,
+     "Wasteland": 0.024,
+     "Rocky": 0.049,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.612,
+     "Riverside": 0.024,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.292,
+     "Forest": 0.008,
+     "Water's-edge": 0.02,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.083,
+     "Urban": 0.612
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 2,
+   "owner": "Ogden",
+   "square": {
+    "x": 6,
+    "y": 7
+   },
+   "name": "Ogden – 1",
+   "id": "town-2-6-7",
+   "index": 2,
+   "landcover": {
+    "tree": 0.18,
+    "shrub": 0.008,
+    "grass": 0.259,
+    "crop": 0.086,
+    "builtUp": 0.459,
+    "bare": 0.012,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1323,
+    "min": 1292,
+    "max": 1407
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.4,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.18,
+     "Bamboo": 0.072,
+     "Prairie": 0.313,
+     "Flower": 0.242,
+     "Olive": 0.056,
+     "Desert": 0.005,
+     "Wasteland": 0.012,
+     "Rocky": 0.009,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.459,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.314,
+     "Forest": 0.18,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.012,
+     "Urban": 0.459
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 2,
+   "owner": "Ogden",
+   "square": {
+    "x": 7,
+    "y": 7
+   },
+   "name": "Ogden – 2",
+   "id": "town-2-7-7",
+   "index": 3,
+   "landcover": {
+    "tree": 0.255,
+    "shrub": 0.012,
+    "grass": 0.431,
+    "crop": 0.004,
+    "builtUp": 0.298,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1430,
+    "min": 1349,
+    "max": 1555
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.75
+     ],
+     [
+      "Dsb",
+      0.125
+     ],
+     [
+      "Cfa",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.404,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.255,
+     "Bamboo": 0.102,
+     "Prairie": 0.437,
+     "Flower": 0.347,
+     "Olive": 0.008,
+     "Desert": 0.003,
+     "Wasteland": 0.004,
+     "Rocky": 0.005,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.298,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.438,
+     "Forest": 0.255,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.008,
+     "Urban": 0.298
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 3,
+   "owner": "Provo",
+   "square": {
+    "x": 17,
+    "y": 7
+   },
+   "name": "Provo",
+   "id": "town-3-17-7",
+   "index": 4,
+   "landcover": {
+    "tree": 0.341,
+    "shrub": 0.012,
+    "grass": 0.176,
+    "crop": 0,
+    "builtUp": 0.471,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.938,
+    "hill": 0.063,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.194,
+   "elevationM": {
+    "mean": 1573,
+    "min": 1397,
+    "max": 2125
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.563
+     ],
+     [
+      "Cfa",
+      0.375
+     ],
+     [
+      "BSk",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.499,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.341,
+     "Bamboo": 0.136,
+     "Prairie": 0.18,
+     "Flower": 0.141,
+     "Olive": 0.003,
+     "Desert": 0.003,
+     "Wasteland": 0.004,
+     "Rocky": 0.005,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.031,
+     "Town": 0.471,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.181,
+     "Forest": 0.341,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.031,
+     "Rough-terrain": 0.008,
+     "Urban": 0.471
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 4,
+   "owner": "Logan",
+   "square": {
+    "x": 1,
+    "y": 4
+   },
+   "name": "Logan",
+   "id": "town-4-1-4",
+   "index": 5,
+   "landcover": {
+    "tree": 0.416,
+    "shrub": 0.004,
+    "grass": 0.329,
+    "crop": 0.035,
+    "builtUp": 0.22,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.938,
+    "hill": 0.063,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1551,
+    "min": 1357,
+    "max": 2260
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.75
+     ],
+     [
+      "BSk",
+      0.25
+     ]
+    ]
+   },
+   "ndvi": 0.495,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.416,
+     "Bamboo": 0.166,
+     "Prairie": 0.352,
+     "Flower": 0.278,
+     "Olive": 0.012,
+     "Desert": 0.001,
+     "Wasteland": 0,
+     "Rocky": 0.001,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.031,
+     "Town": 0.22,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.352,
+     "Forest": 0.416,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.031,
+     "Rough-terrain": 0.002,
+     "Urban": 0.22
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 5,
+   "owner": "Price",
+   "square": {
+    "x": 26,
+    "y": 2
+   },
+   "name": "Price",
+   "id": "town-5-26-2",
+   "index": 6,
+   "landcover": {
+    "tree": 0.059,
+    "shrub": 0.204,
+    "grass": 0.416,
+    "crop": 0.059,
+    "builtUp": 0.122,
+    "bare": 0.145,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1743,
+    "min": 1687,
+    "max": 1912
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.269,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.059,
+     "Bamboo": 0.024,
+     "Prairie": 0.512,
+     "Flower": 0.356,
+     "Olive": 0.069,
+     "Desert": 0.247,
+     "Wasteland": 0.044,
+     "Rocky": 0.136,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.122,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.533,
+     "Forest": 0.059,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.267,
+     "Urban": 0.122
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 6,
+   "owner": "Nephi",
+   "square": {
+    "x": 23,
+    "y": 10
+   },
+   "name": "Nephi",
+   "id": "town-6-23-10",
+   "index": 7,
+   "landcover": {
+    "tree": 0.38,
+    "shrub": 0.012,
+    "grass": 0.357,
+    "crop": 0.18,
+    "builtUp": 0.055,
+    "bare": 0.02,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.875,
+    "hill": 0.125,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1730,
+    "min": 1462,
+    "max": 2273
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.625
+     ],
+     [
+      "BSk",
+      0.375
+     ]
+    ]
+   },
+   "ndvi": 0.457,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.38,
+     "Bamboo": 0.152,
+     "Prairie": 0.469,
+     "Flower": 0.358,
+     "Olive": 0.057,
+     "Desert": 0.008,
+     "Wasteland": 0.02,
+     "Rocky": 0.015,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.063,
+     "Town": 0.055,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.47,
+     "Forest": 0.38,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.063,
+     "Rough-terrain": 0.019,
+     "Urban": 0.055
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 7,
+   "owner": "Genola",
+   "square": {
+    "x": 20,
+    "y": 9
+   },
+   "name": "Genola",
+   "id": "town-7-20-9",
+   "index": 8,
+   "landcover": {
+    "tree": 0.176,
+    "shrub": 0.075,
+    "grass": 0.533,
+    "crop": 0.118,
+    "builtUp": 0.075,
+    "bare": 0.024,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.938,
+    "hill": 0.063,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.042,
+   "elevationM": {
+    "mean": 1552,
+    "min": 1389,
+    "max": 2237
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.563
+     ],
+     [
+      "BSk",
+      0.313
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.477,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.176,
+     "Bamboo": 0.176,
+     "Prairie": 0.626,
+     "Flower": 0.474,
+     "Olive": 0.054,
+     "Desert": 0.018,
+     "Wasteland": 0.024,
+     "Rocky": 0.033,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.031,
+     "Town": 0.075,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.634,
+     "Forest": 0.176,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.031,
+     "Rough-terrain": 0.048,
+     "Urban": 0.075
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 8,
+   "owner": "Coalville",
+   "square": {
+    "x": 11,
+    "y": 3
+   },
+   "name": "Coalville",
+   "id": "town-8-11-3",
+   "index": 9,
+   "landcover": {
+    "tree": 0.125,
+    "shrub": 0,
+    "grass": 0.839,
+    "crop": 0.02,
+    "builtUp": 0.008,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.008,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.008,
+    "total": 0.008
+   },
+   "shores": {
+    "riverside": 0.02,
+    "beach": 0,
+    "waterEdge": 0.02
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.875,
+    "hill": 0.125,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1846,
+    "min": 1691,
+    "max": 2070
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.43,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.125,
+     "Bamboo": 0.05,
+     "Prairie": 0.851,
+     "Flower": 0.679,
+     "Olive": 0.006,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.004,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.063,
+     "Town": 0.008,
+     "Riverside": 0.027,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.851,
+     "Forest": 0.125,
+     "Water's-edge": 0.02,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.063,
+     "Rough-terrain": 0,
+     "Urban": 0.008
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 9,
+   "owner": "Draper",
+   "square": {
+    "x": 14,
+    "y": 8
+   },
+   "name": "Draper",
+   "id": "town-9-14-8",
+   "index": 10,
+   "landcover": {
+    "tree": 0.341,
+    "shrub": 0.02,
+    "grass": 0.204,
+    "crop": 0,
+    "builtUp": 0.435,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1471,
+    "min": 1332,
+    "max": 1914
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.75
+     ],
+     [
+      "Dfb",
+      0.25
+     ]
+    ]
+   },
+   "ndvi": 0.44,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.341,
+     "Bamboo": 0.341,
+     "Prairie": 0.21,
+     "Flower": 0.163,
+     "Olive": 0.005,
+     "Desert": 0.004,
+     "Wasteland": 0.004,
+     "Rocky": 0.007,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.435,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.212,
+     "Forest": 0.341,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.011,
+     "Urban": 0.435
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 10,
+   "owner": "Elwood",
+   "square": {
+    "x": 1,
+    "y": 7
+   },
+   "name": "Elwood",
+   "id": "town-10-1-7",
+   "index": 11,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0.004,
+    "grass": 0.075,
+    "crop": 0.894,
+    "builtUp": 0.02,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.007,
+   "elevationM": {
+    "mean": 1304,
+    "min": 1297,
+    "max": 1314
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.525,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.003,
+     "Prairie": 0.612,
+     "Flower": 0.417,
+     "Olive": 0.269,
+     "Desert": 0.002,
+     "Wasteland": 0,
+     "Rocky": 0.001,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.02,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.613,
+     "Forest": 0.008,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.002,
+     "Urban": 0.02
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 11,
+   "owner": "Fairview",
+   "square": {
+    "x": 25,
+    "y": 7
+   },
+   "name": "Fairview",
+   "id": "town-11-25-7",
+   "index": 12,
+   "landcover": {
+    "tree": 0.38,
+    "shrub": 0,
+    "grass": 0.565,
+    "crop": 0.027,
+    "builtUp": 0.024,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.75,
+    "hill": 0.25,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1963,
+    "min": 1724,
+    "max": 2310
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.813
+     ],
+     [
+      "BSk",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.519,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.38,
+     "Bamboo": 0.152,
+     "Prairie": 0.581,
+     "Flower": 0.463,
+     "Olive": 0.008,
+     "Desert": 0.001,
+     "Wasteland": 0.004,
+     "Rocky": 0.003,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.125,
+     "Town": 0.024,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.581,
+     "Forest": 0.38,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.125,
+     "Rough-terrain": 0.003,
+     "Urban": 0.024
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 12,
+   "owner": "Grantsville",
+   "square": {
+    "x": 12,
+    "y": 13
+   },
+   "name": "Grantsville",
+   "id": "town-12-12-13",
+   "index": 13,
+   "landcover": {
+    "tree": 0,
+    "shrub": 0.086,
+    "grass": 0.82,
+    "crop": 0.055,
+    "builtUp": 0.035,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.014,
+   "elevationM": {
+    "mean": 1434,
+    "min": 1294,
+    "max": 1609
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.813
+     ],
+     [
+      "Cfa",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.254,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0,
+     "Bamboo": 0,
+     "Prairie": 0.878,
+     "Flower": 0.678,
+     "Olive": 0.038,
+     "Desert": 0.047,
+     "Wasteland": 0.001,
+     "Rocky": 0.023,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.035,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.887,
+     "Forest": 0,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.056,
+     "Urban": 0.035
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 13,
+   "owner": "Heber City",
+   "square": {
+    "x": 15,
+    "y": 4
+   },
+   "name": "Heber City",
+   "id": "town-13-15-4",
+   "index": 14,
+   "landcover": {
+    "tree": 0.043,
+    "shrub": 0,
+    "grass": 0.812,
+    "crop": 0.059,
+    "builtUp": 0.086,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.688,
+    "hill": 0.313,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1916,
+    "min": 1709,
+    "max": 2202
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.492,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.043,
+     "Bamboo": 0.017,
+     "Prairie": 0.847,
+     "Flower": 0.673,
+     "Olive": 0.018,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.156,
+     "Town": 0.086,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.847,
+     "Forest": 0.043,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.156,
+     "Rough-terrain": 0,
+     "Urban": 0.086
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 14,
+   "owner": "Great Salt Lake",
+   "square": {
+    "x": 5,
+    "y": 11
+   },
+   "name": "Great Salt Lake",
+   "id": "town-14-5-11",
+   "index": 15,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0.067,
+    "grass": 0.369,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.259,
+    "snowIce": 0,
+    "water": 0.302,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.302,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.302
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.133,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0.188,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.535,
+   "elevationM": {
+    "mean": 1375,
+    "min": 1238,
+    "max": 1686
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.769
+     ],
+     [
+      "Dsa",
+      0.231
+     ]
+    ]
+   },
+   "ndvi": 0.16,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.003,
+     "Prairie": 0.389,
+     "Flower": 0.295,
+     "Olive": 0.033,
+     "Desert": 0.088,
+     "Wasteland": 0.259,
+     "Rocky": 0.171,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.302,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0.133,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.395,
+     "Forest": 0.008,
+     "Water's-edge": 0,
+     "Sea": 0.302,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.209,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "town",
+   "ownerId": 15,
+   "owner": "Strawberry Reservoir",
+   "square": {
+    "x": 19,
+    "y": 3
+   },
+   "name": "Strawberry Reservoir",
+   "id": "town-15-19-3",
+   "index": 16,
+   "landcover": {
+    "tree": 0.039,
+    "shrub": 0,
+    "grass": 0.522,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.439,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.439,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.439
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.125,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0.375,
+    "land": 0,
+    "hill": 0.9,
+    "mountain": 0.1,
+    "peak": 0
+   },
+   "seaAround": 0.049,
+   "elevationM": {
+    "mean": 2382,
+    "min": 2337,
+    "max": 2520
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.347,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.039,
+     "Bamboo": 0.016,
+     "Prairie": 0.522,
+     "Flower": 0.417,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.439,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.55,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0.125,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.522,
+     "Forest": 0.039,
+     "Water's-edge": 0,
+     "Sea": 0.439,
+     "Cave": 0,
+     "Mountain": 0.55,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 0,
+   "owner": "Jordan River Walk",
+   "square": {
+    "x": 12,
+    "y": 8
+   },
+   "name": "Jordan River Walk – 1",
+   "id": "route-0-12-8",
+   "index": 17,
+   "landcover": {
+    "tree": 0.035,
+    "shrub": 0,
+    "grass": 0.063,
+    "crop": 0,
+    "builtUp": 0.902,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1305,
+    "min": 1293,
+    "max": 1340
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.563
+     ],
+     [
+      "BSk",
+      0.438
+     ]
+    ]
+   },
+   "ndvi": 0.3,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.035,
+     "Bamboo": 0.035,
+     "Prairie": 0.063,
+     "Flower": 0.05,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.902,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.063,
+     "Forest": 0.035,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0,
+     "Urban": 0.902
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 0,
+   "owner": "Jordan River Walk",
+   "square": {
+    "x": 13,
+    "y": 8
+   },
+   "name": "Jordan River Walk – 2",
+   "id": "route-0-13-8",
+   "index": 18,
+   "landcover": {
+    "tree": 0.075,
+    "shrub": 0,
+    "grass": 0.051,
+    "crop": 0.004,
+    "builtUp": 0.867,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1352,
+    "min": 1314,
+    "max": 1457
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.378,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.075,
+     "Bamboo": 0.075,
+     "Prairie": 0.053,
+     "Flower": 0.042,
+     "Olive": 0.001,
+     "Desert": 0.001,
+     "Wasteland": 0.004,
+     "Rocky": 0.002,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.867,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.053,
+     "Forest": 0.075,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.003,
+     "Urban": 0.867
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 1,
+   "owner": "Utah Lake Crossing",
+   "square": {
+    "x": 15,
+    "y": 8
+   },
+   "name": "Utah Lake Crossing – 1",
+   "id": "route-1-15-8",
+   "index": 19,
+   "landcover": {
+    "tree": 0.231,
+    "shrub": 0.059,
+    "grass": 0.357,
+    "crop": 0.008,
+    "builtUp": 0.325,
+    "bare": 0.024,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.063,
+   "elevationM": {
+    "mean": 1531,
+    "min": 1390,
+    "max": 1756
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.448,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.231,
+     "Bamboo": 0.231,
+     "Prairie": 0.379,
+     "Flower": 0.289,
+     "Olive": 0.017,
+     "Desert": 0.016,
+     "Wasteland": 0.024,
+     "Rocky": 0.028,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.325,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.385,
+     "Forest": 0.231,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.041,
+     "Urban": 0.325
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 1,
+   "owner": "Utah Lake Crossing",
+   "square": {
+    "x": 16,
+    "y": 8
+   },
+   "name": "Utah Lake Crossing – 2",
+   "id": "route-1-16-8",
+   "index": 20,
+   "landcover": {
+    "tree": 0.071,
+    "shrub": 0,
+    "grass": 0.106,
+    "crop": 0.047,
+    "builtUp": 0.341,
+    "bare": 0.035,
+    "snowIce": 0,
+    "water": 0.404,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.4,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.404
+   },
+   "shores": {
+    "riverside": 0.016,
+    "beach": 0.075,
+    "waterEdge": 0.016
+   },
+   "terrain": {
+    "sea": 0.375,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.181,
+   "elevationM": {
+    "mean": 1391,
+    "min": 1372,
+    "max": 1438
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.275,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.071,
+     "Bamboo": 0.071,
+     "Prairie": 0.134,
+     "Flower": 0.104,
+     "Olive": 0.014,
+     "Desert": 0.011,
+     "Wasteland": 0.035,
+     "Rocky": 0.021,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0.4,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.341,
+     "Riverside": 0.02,
+     "Beach": 0.075,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.134,
+     "Forest": 0.071,
+     "Water's-edge": 0.016,
+     "Sea": 0.4,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.025,
+     "Urban": 0.341
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 1,
+   "owner": "Utah Lake Crossing",
+   "square": {
+    "x": 17,
+    "y": 8
+   },
+   "name": "Utah Lake Crossing – 3",
+   "id": "route-1-17-8",
+   "index": 21,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0,
+    "grass": 0.063,
+    "crop": 0.02,
+    "builtUp": 0.133,
+    "bare": 0.02,
+    "snowIce": 0,
+    "water": 0.757,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.757,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.757
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.063,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0.75,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.34,
+   "elevationM": {
+    "mean": 1366,
+    "min": 1333,
+    "max": 1386
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.75
+     ],
+     [
+      "BSk",
+      0.25
+     ]
+    ]
+   },
+   "ndvi": 0.301,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.008,
+     "Prairie": 0.075,
+     "Flower": 0.058,
+     "Olive": 0.006,
+     "Desert": 0.006,
+     "Wasteland": 0.02,
+     "Rocky": 0.012,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.757,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.133,
+     "Riverside": 0,
+     "Beach": 0.063,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.075,
+     "Forest": 0.008,
+     "Water's-edge": 0,
+     "Sea": 0.757,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.014,
+     "Urban": 0.133
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 2,
+   "owner": "I-15 Corridor South",
+   "square": {
+    "x": 18,
+    "y": 7
+   },
+   "name": "I-15 Corridor South – 1",
+   "id": "route-2-18-7",
+   "index": 22,
+   "landcover": {
+    "tree": 0.267,
+    "shrub": 0.031,
+    "grass": 0.329,
+    "crop": 0.027,
+    "builtUp": 0.31,
+    "bare": 0.016,
+    "snowIce": 0,
+    "water": 0.024,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.024,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.024
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.035,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.813,
+    "hill": 0.188,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.153,
+   "elevationM": {
+    "mean": 1610,
+    "min": 1369,
+    "max": 2338
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.625
+     ],
+     [
+      "BSk",
+      0.25
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.478,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.267,
+     "Bamboo": 0.267,
+     "Prairie": 0.355,
+     "Flower": 0.275,
+     "Olive": 0.016,
+     "Desert": 0.009,
+     "Wasteland": 0.016,
+     "Rocky": 0.018,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.024,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.094,
+     "Town": 0.31,
+     "Riverside": 0,
+     "Beach": 0.035,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.358,
+     "Forest": 0.267,
+     "Water's-edge": 0,
+     "Sea": 0.024,
+     "Cave": 0,
+     "Mountain": 0.094,
+     "Rough-terrain": 0.025,
+     "Urban": 0.31
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 2,
+   "owner": "I-15 Corridor South",
+   "square": {
+    "x": 19,
+    "y": 7
+   },
+   "name": "I-15 Corridor South – 2",
+   "id": "route-2-19-7",
+   "index": 23,
+   "landcover": {
+    "tree": 0.165,
+    "shrub": 0,
+    "grass": 0.431,
+    "crop": 0.129,
+    "builtUp": 0.271,
+    "bare": 0.008,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.938,
+    "hill": 0,
+    "mountain": 0.063,
+    "peak": 0
+   },
+   "seaAround": 0.069,
+   "elevationM": {
+    "mean": 1538,
+    "min": 1382,
+    "max": 2438
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.5
+     ],
+     [
+      "BSk",
+      0.5
+     ]
+    ]
+   },
+   "ndvi": 0.485,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.165,
+     "Bamboo": 0.066,
+     "Prairie": 0.509,
+     "Flower": 0.397,
+     "Olive": 0.039,
+     "Desert": 0.002,
+     "Wasteland": 0.008,
+     "Rocky": 0.005,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.063,
+     "Town": 0.271,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.509,
+     "Forest": 0.165,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.063,
+     "Rough-terrain": 0.006,
+     "Urban": 0.271
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 2,
+   "owner": "I-15 Corridor South",
+   "square": {
+    "x": 19,
+    "y": 8
+   },
+   "name": "I-15 Corridor South – 3",
+   "id": "route-2-19-8",
+   "index": 24,
+   "landcover": {
+    "tree": 0.012,
+    "shrub": 0,
+    "grass": 0.412,
+    "crop": 0.482,
+    "builtUp": 0.098,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.174,
+   "elevationM": {
+    "mean": 1388,
+    "min": 1373,
+    "max": 1416
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.938
+     ],
+     [
+      "Dfb",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.554,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.012,
+     "Bamboo": 0.005,
+     "Prairie": 0.701,
+     "Flower": 0.522,
+     "Olive": 0.145,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.098,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.701,
+     "Forest": 0.012,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0,
+     "Urban": 0.098
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 2,
+   "owner": "I-15 Corridor South",
+   "square": {
+    "x": 19,
+    "y": 9
+   },
+   "name": "I-15 Corridor South – 4",
+   "id": "route-2-19-9",
+   "index": 25,
+   "landcover": {
+    "tree": 0.02,
+    "shrub": 0.008,
+    "grass": 0.682,
+    "crop": 0.114,
+    "builtUp": 0,
+    "bare": 0.024,
+    "snowIce": 0,
+    "water": 0.153,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.153,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.153
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.059,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0.125,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.215,
+   "elevationM": {
+    "mean": 1490,
+    "min": 1375,
+    "max": 1723
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.337,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.02,
+     "Bamboo": 0.008,
+     "Prairie": 0.753,
+     "Flower": 0.591,
+     "Olive": 0.036,
+     "Desert": 0.027,
+     "Wasteland": 0.007,
+     "Rocky": 0.016,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.153,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0.059,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.754,
+     "Forest": 0.02,
+     "Water's-edge": 0,
+     "Sea": 0.153,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.028,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 3,
+   "owner": "Wasatch Range Pass South",
+   "square": {
+    "x": 21,
+    "y": 9
+   },
+   "name": "Wasatch Range Pass South – 1",
+   "id": "route-3-21-9",
+   "index": 26,
+   "landcover": {
+    "tree": 0.608,
+    "shrub": 0.043,
+    "grass": 0.345,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.375,
+    "hill": 0.25,
+    "mountain": 0.375,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2208,
+    "min": 1493,
+    "max": 2756
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.875
+     ],
+     [
+      "Cfa",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.554,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.608,
+     "Bamboo": 0.243,
+     "Prairie": 0.358,
+     "Flower": 0.276,
+     "Olive": 0.011,
+     "Desert": 0.008,
+     "Wasteland": 0.004,
+     "Rocky": 0.017,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.5,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.362,
+     "Forest": 0.608,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.5,
+     "Rough-terrain": 0.025,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 3,
+   "owner": "Wasatch Range Pass South",
+   "square": {
+    "x": 21,
+    "y": 10
+   },
+   "name": "Wasatch Range Pass South – 2",
+   "id": "route-3-21-10",
+   "index": 27,
+   "landcover": {
+    "tree": 0.047,
+    "shrub": 0.016,
+    "grass": 0.824,
+    "crop": 0.075,
+    "builtUp": 0,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0.035,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.035,
+    "total": 0.035
+   },
+   "shores": {
+    "riverside": 0.047,
+    "beach": 0,
+    "waterEdge": 0.047
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1550,
+    "min": 1464,
+    "max": 1669
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.875
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.249,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.047,
+     "Bamboo": 0.019,
+     "Prairie": 0.873,
+     "Flower": 0.689,
+     "Olive": 0.026,
+     "Desert": 0.012,
+     "Wasteland": 0.001,
+     "Rocky": 0.006,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.018,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0.082,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.875,
+     "Forest": 0.047,
+     "Water's-edge": 0.047,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.013,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 3,
+   "owner": "Wasatch Range Pass South",
+   "square": {
+    "x": 22,
+    "y": 10
+   },
+   "name": "Wasatch Range Pass South – 3",
+   "id": "route-3-22-10",
+   "index": 28,
+   "landcover": {
+    "tree": 0.173,
+    "shrub": 0.059,
+    "grass": 0.655,
+    "crop": 0.094,
+    "builtUp": 0.012,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0.004,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.004
+   },
+   "shores": {
+    "riverside": 0.012,
+    "beach": 0,
+    "waterEdge": 0.012
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.875,
+    "hill": 0.125,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1649,
+    "min": 1476,
+    "max": 2228
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.625
+     ],
+     [
+      "Dfb",
+      0.375
+     ]
+    ]
+   },
+   "ndvi": 0.363,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.173,
+     "Bamboo": 0.069,
+     "Prairie": 0.729,
+     "Flower": 0.562,
+     "Olive": 0.043,
+     "Desert": 0.033,
+     "Wasteland": 0.001,
+     "Rocky": 0.017,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.063,
+     "Town": 0.012,
+     "Riverside": 0.016,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.735,
+     "Forest": 0.173,
+     "Water's-edge": 0.012,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.063,
+     "Rough-terrain": 0.039,
+     "Urban": 0.012
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 4,
+   "owner": "Wasatch Range Pass Central",
+   "square": {
+    "x": 17,
+    "y": 6
+   },
+   "name": "Wasatch Range Pass Central – 1",
+   "id": "route-4-17-6",
+   "index": 29,
+   "landcover": {
+    "tree": 0.714,
+    "shrub": 0,
+    "grass": 0.259,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.027,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.25,
+    "hill": 0.438,
+    "mountain": 0.313,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2281,
+    "min": 1816,
+    "max": 2768
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.679,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.714,
+     "Bamboo": 0.285,
+     "Prairie": 0.259,
+     "Flower": 0.207,
+     "Olive": 0,
+     "Desert": 0.008,
+     "Wasteland": 0.027,
+     "Rocky": 0.022,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.531,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.259,
+     "Forest": 0.714,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.531,
+     "Rough-terrain": 0.024,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 4,
+   "owner": "Wasatch Range Pass Central",
+   "square": {
+    "x": 16,
+    "y": 6
+   },
+   "name": "Wasatch Range Pass Central – 2",
+   "id": "route-4-16-6",
+   "index": 30,
+   "landcover": {
+    "tree": 0.718,
+    "shrub": 0,
+    "grass": 0.247,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.027,
+    "snowIce": 0,
+    "water": 0.008,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.008,
+    "total": 0.008
+   },
+   "shores": {
+    "riverside": 0.02,
+    "beach": 0,
+    "waterEdge": 0.02
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.563,
+    "hill": 0.25,
+    "mountain": 0.188,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2079,
+    "min": 1708,
+    "max": 2643
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.699,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.718,
+     "Bamboo": 0.287,
+     "Prairie": 0.247,
+     "Flower": 0.198,
+     "Olive": 0,
+     "Desert": 0.008,
+     "Wasteland": 0.027,
+     "Rocky": 0.02,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.004,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.313,
+     "Town": 0,
+     "Riverside": 0.027,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.247,
+     "Forest": 0.718,
+     "Water's-edge": 0.02,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.313,
+     "Rough-terrain": 0.022,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 4,
+   "owner": "Wasatch Range Pass Central",
+   "square": {
+    "x": 15,
+    "y": 6
+   },
+   "name": "Wasatch Range Pass Central – 3",
+   "id": "route-4-15-6",
+   "index": 31,
+   "landcover": {
+    "tree": 0.894,
+    "shrub": 0,
+    "grass": 0.106,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.063,
+    "hill": 0.75,
+    "mountain": 0.188,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2321,
+    "min": 1995,
+    "max": 2659
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.813
+     ],
+     [
+      "Dfc",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.728,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.894,
+     "Bamboo": 0.358,
+     "Prairie": 0.106,
+     "Flower": 0.085,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.563,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.106,
+     "Forest": 0.894,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.563,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 4,
+   "owner": "Wasatch Range Pass Central",
+   "square": {
+    "x": 15,
+    "y": 5
+   },
+   "name": "Wasatch Range Pass Central – 4",
+   "id": "route-4-15-5",
+   "index": 32,
+   "landcover": {
+    "tree": 0.29,
+    "shrub": 0,
+    "grass": 0.576,
+    "crop": 0.102,
+    "builtUp": 0.016,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.016,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.016,
+    "total": 0.016
+   },
+   "shores": {
+    "riverside": 0.043,
+    "beach": 0,
+    "waterEdge": 0.043
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.813,
+    "hill": 0.188,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1865,
+    "min": 1666,
+    "max": 2425
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.628,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.29,
+     "Bamboo": 0.116,
+     "Prairie": 0.638,
+     "Flower": 0.502,
+     "Olive": 0.031,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.008,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.094,
+     "Town": 0.016,
+     "Riverside": 0.059,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.638,
+     "Forest": 0.29,
+     "Water's-edge": 0.043,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.094,
+     "Rough-terrain": 0,
+     "Urban": 0.016
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 5,
+   "owner": "San Pitch River Walk South",
+   "square": {
+    "x": 23,
+    "y": 9
+   },
+   "name": "San Pitch River Walk South – 1",
+   "id": "route-5-23-9",
+   "index": 33,
+   "landcover": {
+    "tree": 0.216,
+    "shrub": 0.008,
+    "grass": 0.769,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.008,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.625,
+    "hill": 0.313,
+    "mountain": 0.063,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2045,
+    "min": 1770,
+    "max": 2560
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.53,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.216,
+     "Bamboo": 0.086,
+     "Prairie": 0.771,
+     "Flower": 0.615,
+     "Olive": 0.002,
+     "Desert": 0.004,
+     "Wasteland": 0.008,
+     "Rocky": 0.008,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.219,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.772,
+     "Forest": 0.216,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.219,
+     "Rough-terrain": 0.01,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 5,
+   "owner": "San Pitch River Walk South",
+   "square": {
+    "x": 23,
+    "y": 8
+   },
+   "name": "San Pitch River Walk South – 2",
+   "id": "route-5-23-8",
+   "index": 34,
+   "landcover": {
+    "tree": 0.263,
+    "shrub": 0,
+    "grass": 0.737,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0.875,
+    "mountain": 0.125,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2235,
+    "min": 2035,
+    "max": 2457
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.573,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.263,
+     "Bamboo": 0.105,
+     "Prairie": 0.737,
+     "Flower": 0.59,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.563,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.737,
+     "Forest": 0.263,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.563,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 5,
+   "owner": "San Pitch River Walk South",
+   "square": {
+    "x": 23,
+    "y": 7
+   },
+   "name": "San Pitch River Walk South – 3",
+   "id": "route-5-23-7",
+   "index": 35,
+   "landcover": {
+    "tree": 0.216,
+    "shrub": 0,
+    "grass": 0.784,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.938,
+    "hill": 0.063,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1944,
+    "min": 1815,
+    "max": 2070
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.406,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.216,
+     "Bamboo": 0.086,
+     "Prairie": 0.784,
+     "Flower": 0.627,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.031,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.784,
+     "Forest": 0.216,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.031,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 5,
+   "owner": "San Pitch River Walk South",
+   "square": {
+    "x": 24,
+    "y": 7
+   },
+   "name": "San Pitch River Walk South – 4",
+   "id": "route-5-24-7",
+   "index": 36,
+   "landcover": {
+    "tree": 0.267,
+    "shrub": 0,
+    "grass": 0.722,
+    "crop": 0.004,
+    "builtUp": 0.008,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.688,
+    "hill": 0.313,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1990,
+    "min": 1834,
+    "max": 2193
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.504,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.267,
+     "Bamboo": 0.107,
+     "Prairie": 0.724,
+     "Flower": 0.579,
+     "Olive": 0.001,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.156,
+     "Town": 0.008,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.724,
+     "Forest": 0.267,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.156,
+     "Rough-terrain": 0,
+     "Urban": 0.008
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 6,
+   "owner": "Jordan River Crossing",
+   "square": {
+    "x": 10,
+    "y": 7
+   },
+   "name": "Jordan River Crossing – 1",
+   "id": "route-6-10-7",
+   "index": 37,
+   "landcover": {
+    "tree": 0.416,
+    "shrub": 0.004,
+    "grass": 0.188,
+    "crop": 0,
+    "builtUp": 0.345,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.051,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.051,
+    "total": 0.051
+   },
+   "shores": {
+    "riverside": 0.031,
+    "beach": 0,
+    "waterEdge": 0.031
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1496,
+    "min": 1284,
+    "max": 1947
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.813
+     ],
+     [
+      "Dfb",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.538,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.416,
+     "Bamboo": 0.416,
+     "Prairie": 0.189,
+     "Flower": 0.151,
+     "Olive": 0.001,
+     "Desert": 0.001,
+     "Wasteland": 0,
+     "Rocky": 0.001,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.025,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.345,
+     "Riverside": 0.082,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.19,
+     "Forest": 0.416,
+     "Water's-edge": 0.031,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.002,
+     "Urban": 0.345
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 6,
+   "owner": "Jordan River Crossing",
+   "square": {
+    "x": 9,
+    "y": 7
+   },
+   "name": "Jordan River Crossing – 2",
+   "id": "route-6-9-7",
+   "index": 38,
+   "landcover": {
+    "tree": 0.357,
+    "shrub": 0.024,
+    "grass": 0.416,
+    "crop": 0,
+    "builtUp": 0.114,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0.071,
+    "wetland": 0.02,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.071,
+    "total": 0.071
+   },
+   "shores": {
+    "riverside": 0.051,
+    "beach": 0,
+    "waterEdge": 0.051
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1461,
+    "min": 1282,
+    "max": 1978
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.875
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.523,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.357,
+     "Bamboo": 0.357,
+     "Prairie": 0.423,
+     "Flower": 0.333,
+     "Olive": 0.006,
+     "Desert": 0.005,
+     "Wasteland": 0.004,
+     "Rocky": 0.008,
+     "Snowfield": 0,
+     "Swamp": 0.02
+    },
+    "water": {
+     "Lake": 0.035,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.114,
+     "Riverside": 0.122,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.425,
+     "Forest": 0.357,
+     "Water's-edge": 0.071,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.013,
+     "Urban": 0.114
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 6,
+   "owner": "Jordan River Crossing",
+   "square": {
+    "x": 8,
+    "y": 7
+   },
+   "name": "Jordan River Crossing – 3",
+   "id": "route-6-8-7",
+   "index": 39,
+   "landcover": {
+    "tree": 0.494,
+    "shrub": 0.008,
+    "grass": 0.133,
+    "crop": 0.004,
+    "builtUp": 0.365,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1469,
+    "min": 1298,
+    "max": 1882
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.438
+     ],
+     [
+      "Dfb",
+      0.25
+     ],
+     [
+      "Csa",
+      0.188
+     ],
+     [
+      "Dsb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.516,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.494,
+     "Bamboo": 0.494,
+     "Prairie": 0.138,
+     "Flower": 0.108,
+     "Olive": 0.003,
+     "Desert": 0.001,
+     "Wasteland": 0,
+     "Rocky": 0.002,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.365,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.139,
+     "Forest": 0.494,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.003,
+     "Urban": 0.365
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 7,
+   "owner": "Great Salt Lake Shore",
+   "square": {
+    "x": 5,
+    "y": 7
+   },
+   "name": "Great Salt Lake Shore – 1",
+   "id": "route-7-5-7",
+   "index": 40,
+   "landcover": {
+    "tree": 0.184,
+    "shrub": 0.004,
+    "grass": 0.439,
+    "crop": 0.2,
+    "builtUp": 0.141,
+    "bare": 0.02,
+    "snowIce": 0,
+    "water": 0.016,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.016,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0.016
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.031,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.035,
+   "elevationM": {
+    "mean": 1367,
+    "min": 1285,
+    "max": 1725
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.875
+     ],
+     [
+      "Dsb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.45,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.184,
+     "Bamboo": 0.074,
+     "Prairie": 0.56,
+     "Flower": 0.431,
+     "Olive": 0.122,
+     "Desert": 0.006,
+     "Wasteland": 0.02,
+     "Rocky": 0.013,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0.016,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.141,
+     "Riverside": 0,
+     "Beach": 0.031,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.561,
+     "Forest": 0.184,
+     "Water's-edge": 0,
+     "Sea": 0.016,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.015,
+     "Urban": 0.141
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 7,
+   "owner": "Great Salt Lake Shore",
+   "square": {
+    "x": 5,
+    "y": 8
+   },
+   "name": "Great Salt Lake Shore – 2",
+   "id": "route-7-5-8",
+   "index": 41,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.016,
+    "grass": 0.592,
+    "crop": 0.239,
+    "builtUp": 0.016,
+    "bare": 0.055,
+    "snowIce": 0,
+    "water": 0.078,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.035,
+    "lake": 0,
+    "fresh": 0.043,
+    "total": 0.078
+   },
+   "shores": {
+    "riverside": 0.055,
+    "beach": 0.024,
+    "waterEdge": 0.055
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.035,
+   "elevationM": {
+    "mean": 1279,
+    "min": 1230,
+    "max": 1289
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.399,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.74,
+     "Flower": 0.569,
+     "Olive": 0.151,
+     "Desert": 0.019,
+     "Wasteland": 0.055,
+     "Rocky": 0.037,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.022,
+     "Ocean": 0.035,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.016,
+     "Riverside": 0.098,
+     "Beach": 0.024,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.742,
+     "Forest": 0.004,
+     "Water's-edge": 0.055,
+     "Sea": 0.035,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.045,
+     "Urban": 0.016
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 7,
+   "owner": "Great Salt Lake Shore",
+   "square": {
+    "x": 5,
+    "y": 9
+   },
+   "name": "Great Salt Lake Shore – 3",
+   "id": "route-7-5-9",
+   "index": 42,
+   "landcover": {
+    "tree": 0,
+    "shrub": 0,
+    "grass": 0.196,
+    "crop": 0.016,
+    "builtUp": 0.008,
+    "bare": 0.231,
+    "snowIce": 0,
+    "water": 0.549,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.529,
+    "lake": 0,
+    "fresh": 0.02,
+    "total": 0.549
+   },
+   "shores": {
+    "riverside": 0.067,
+    "beach": 0.106,
+    "waterEdge": 0.067
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.042,
+   "elevationM": {
+    "mean": 1275,
+    "min": 1245,
+    "max": 1296
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.119,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0,
+     "Bamboo": 0,
+     "Prairie": 0.205,
+     "Flower": 0.163,
+     "Olive": 0.009,
+     "Desert": 0.069,
+     "Wasteland": 0.231,
+     "Rocky": 0.139,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.01,
+     "Ocean": 0.529,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.008,
+     "Riverside": 0.086,
+     "Beach": 0.106,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.205,
+     "Forest": 0,
+     "Water's-edge": 0.067,
+     "Sea": 0.529,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.162,
+     "Urban": 0.008
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 7,
+   "owner": "Great Salt Lake Shore",
+   "square": {
+    "x": 5,
+    "y": 10
+   },
+   "name": "Great Salt Lake Shore – 4",
+   "id": "route-7-5-10",
+   "index": 43,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.043,
+    "grass": 0.18,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.196,
+    "snowIce": 0,
+    "water": 0.576,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.573,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.576
+   },
+   "shores": {
+    "riverside": 0.012,
+    "beach": 0.161,
+    "waterEdge": 0.012
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.208,
+   "elevationM": {
+    "mean": 1308,
+    "min": 1221,
+    "max": 1612
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.938
+     ],
+     [
+      "Dsa",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.105,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.193,
+     "Flower": 0.144,
+     "Olive": 0.022,
+     "Desert": 0.065,
+     "Wasteland": 0.196,
+     "Rocky": 0.128,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0.573,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0.016,
+     "Beach": 0.161,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.198,
+     "Forest": 0.004,
+     "Water's-edge": 0.012,
+     "Sea": 0.573,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.155,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 8,
+   "owner": "I-80 Corridor East",
+   "square": {
+    "x": 14,
+    "y": 4
+   },
+   "name": "I-80 Corridor East – 1",
+   "id": "route-8-14-4",
+   "index": 44,
+   "landcover": {
+    "tree": 0.169,
+    "shrub": 0,
+    "grass": 0.722,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.11,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.11,
+    "total": 0.11
+   },
+   "shores": {
+    "riverside": 0.133,
+    "beach": 0,
+    "waterEdge": 0.133
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.688,
+    "hill": 0.313,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1993,
+    "min": 1775,
+    "max": 2199
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.462,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.169,
+     "Bamboo": 0.067,
+     "Prairie": 0.722,
+     "Flower": 0.577,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.055,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.156,
+     "Town": 0,
+     "Riverside": 0.243,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.722,
+     "Forest": 0.169,
+     "Water's-edge": 0.133,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.156,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 8,
+   "owner": "I-80 Corridor East",
+   "square": {
+    "x": 13,
+    "y": 4
+   },
+   "name": "I-80 Corridor East – 2",
+   "id": "route-8-13-4",
+   "index": 45,
+   "landcover": {
+    "tree": 0.071,
+    "shrub": 0,
+    "grass": 0.918,
+    "crop": 0,
+    "builtUp": 0.004,
+    "bare": 0.008,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.5,
+    "hill": 0.5,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2041,
+    "min": 1974,
+    "max": 2189
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.417,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.071,
+     "Bamboo": 0.028,
+     "Prairie": 0.918,
+     "Flower": 0.734,
+     "Olive": 0,
+     "Desert": 0.002,
+     "Wasteland": 0.008,
+     "Rocky": 0.005,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.25,
+     "Town": 0.004,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.918,
+     "Forest": 0.071,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.25,
+     "Rough-terrain": 0.006,
+     "Urban": 0.004
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 8,
+   "owner": "I-80 Corridor East",
+   "square": {
+    "x": 12,
+    "y": 4
+   },
+   "name": "I-80 Corridor East – 3",
+   "id": "route-8-12-4",
+   "index": 46,
+   "landcover": {
+    "tree": 0.365,
+    "shrub": 0,
+    "grass": 0.62,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.016,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.016,
+    "total": 0.016
+   },
+   "shores": {
+    "riverside": 0.024,
+    "beach": 0,
+    "waterEdge": 0.024
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.375,
+    "hill": 0.625,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2085,
+    "min": 1898,
+    "max": 2344
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.524,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.365,
+     "Bamboo": 0.146,
+     "Prairie": 0.62,
+     "Flower": 0.496,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.008,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.313,
+     "Town": 0,
+     "Riverside": 0.039,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.62,
+     "Forest": 0.365,
+     "Water's-edge": 0.024,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.313,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 8,
+   "owner": "I-80 Corridor East",
+   "square": {
+    "x": 12,
+    "y": 3
+   },
+   "name": "I-80 Corridor East – 4",
+   "id": "route-8-12-3",
+   "index": 47,
+   "landcover": {
+    "tree": 0.471,
+    "shrub": 0,
+    "grass": 0.502,
+    "crop": 0.004,
+    "builtUp": 0,
+    "bare": 0.004,
+    "snowIce": 0,
+    "water": 0.02,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.02,
+    "total": 0.02
+   },
+   "shores": {
+    "riverside": 0.024,
+    "beach": 0,
+    "waterEdge": 0.024
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.563,
+    "hill": 0.438,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2027,
+    "min": 1715,
+    "max": 2397
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.512,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.471,
+     "Bamboo": 0.188,
+     "Prairie": 0.504,
+     "Flower": 0.403,
+     "Olive": 0.001,
+     "Desert": 0.001,
+     "Wasteland": 0.004,
+     "Rocky": 0.003,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.01,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.219,
+     "Town": 0,
+     "Riverside": 0.043,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.504,
+     "Forest": 0.471,
+     "Water's-edge": 0.024,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.219,
+     "Rough-terrain": 0.003,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 9,
+   "owner": "Strawberry Reservoir Shore",
+   "square": {
+    "x": 16,
+    "y": 4
+   },
+   "name": "Strawberry Reservoir Shore – 1",
+   "id": "route-9-16-4",
+   "index": 48,
+   "landcover": {
+    "tree": 0.247,
+    "shrub": 0,
+    "grass": 0.722,
+    "crop": 0.031,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.5,
+    "hill": 0.5,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2025,
+    "min": 1750,
+    "max": 2291
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.536,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.247,
+     "Bamboo": 0.099,
+     "Prairie": 0.74,
+     "Flower": 0.59,
+     "Olive": 0.009,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.25,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.74,
+     "Forest": 0.247,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.25,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 9,
+   "owner": "Strawberry Reservoir Shore",
+   "square": {
+    "x": 17,
+    "y": 4
+   },
+   "name": "Strawberry Reservoir Shore – 2",
+   "id": "route-9-17-4",
+   "index": 49,
+   "landcover": {
+    "tree": 0.82,
+    "shrub": 0,
+    "grass": 0.18,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0.625,
+    "mountain": 0.375,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2346,
+    "min": 2054,
+    "max": 2640
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.813
+     ],
+     [
+      "Dfc",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.688,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.82,
+     "Bamboo": 0.328,
+     "Prairie": 0.18,
+     "Flower": 0.144,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.688,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.18,
+     "Forest": 0.82,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.688,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 9,
+   "owner": "Strawberry Reservoir Shore",
+   "square": {
+    "x": 18,
+    "y": 4
+   },
+   "name": "Strawberry Reservoir Shore – 3",
+   "id": "route-9-18-4",
+   "index": 50,
+   "landcover": {
+    "tree": 0.859,
+    "shrub": 0,
+    "grass": 0.141,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0.188,
+    "mountain": 0.813,
+    "peak": 0
+   },
+   "seaAround": 0.042,
+   "elevationM": {
+    "mean": 2538,
+    "min": 2332,
+    "max": 2700
+   },
+   "climate": {
+    "koppen": "Dfc",
+    "mix": [
+     [
+      "Dfc",
+      0.5
+     ],
+     [
+      "Dfb",
+      0.5
+     ]
+    ]
+   },
+   "ndvi": 0.699,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.859,
+     "Bamboo": 0.344,
+     "Prairie": 0.141,
+     "Flower": 0.113,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.906,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.141,
+     "Forest": 0.859,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.906,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 9,
+   "owner": "Strawberry Reservoir Shore",
+   "square": {
+    "x": 19,
+    "y": 4
+   },
+   "name": "Strawberry Reservoir Shore – 4",
+   "id": "route-9-19-4",
+   "index": 51,
+   "landcover": {
+    "tree": 0.776,
+    "shrub": 0,
+    "grass": 0.224,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0.024,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0.563,
+    "mountain": 0.438,
+    "peak": 0
+   },
+   "seaAround": 0.049,
+   "elevationM": {
+    "mean": 2397,
+    "min": 2181,
+    "max": 2665
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.718,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.776,
+     "Bamboo": 0.311,
+     "Prairie": 0.224,
+     "Flower": 0.179,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.719,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0.024,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.224,
+     "Forest": 0.776,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.719,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 10,
+   "owner": "I-15 Corridor North",
+   "square": {
+    "x": 4,
+    "y": 7
+   },
+   "name": "I-15 Corridor North – 1",
+   "id": "route-10-4-7",
+   "index": 52,
+   "landcover": {
+    "tree": 0.141,
+    "shrub": 0.11,
+    "grass": 0.302,
+    "crop": 0.047,
+    "builtUp": 0.016,
+    "bare": 0.051,
+    "snowIce": 0,
+    "water": 0.337,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.325,
+    "lake": 0,
+    "fresh": 0.012,
+    "total": 0.337
+   },
+   "shores": {
+    "riverside": 0.027,
+    "beach": 0.075,
+    "waterEdge": 0.027
+   },
+   "terrain": {
+    "sea": 0.25,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.056,
+   "elevationM": {
+    "mean": 1433,
+    "min": 1180,
+    "max": 2012
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.917
+     ],
+     [
+      "BSk",
+      0.083
+     ]
+    ]
+   },
+   "ndvi": 0.365,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.141,
+     "Bamboo": 0.056,
+     "Prairie": 0.363,
+     "Flower": 0.26,
+     "Olive": 0.083,
+     "Desert": 0.032,
+     "Wasteland": 0.051,
+     "Rocky": 0.057,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.006,
+     "Ocean": 0.325,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.016,
+     "Riverside": 0.039,
+     "Beach": 0.075,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.374,
+     "Forest": 0.141,
+     "Water's-edge": 0.027,
+     "Sea": 0.325,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.082,
+     "Urban": 0.016
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 10,
+   "owner": "I-15 Corridor North",
+   "square": {
+    "x": 3,
+    "y": 7
+   },
+   "name": "I-15 Corridor North – 2",
+   "id": "route-10-3-7",
+   "index": 53,
+   "landcover": {
+    "tree": 0.012,
+    "shrub": 0.055,
+    "grass": 0.718,
+    "crop": 0.09,
+    "builtUp": 0.024,
+    "bare": 0.067,
+    "snowIce": 0,
+    "water": 0.027,
+    "wetland": 0.008,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.027,
+    "total": 0.027
+   },
+   "shores": {
+    "riverside": 0.067,
+    "beach": 0,
+    "waterEdge": 0.067
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.063,
+   "elevationM": {
+    "mean": 1285,
+    "min": 1248,
+    "max": 1324
+   },
+   "climate": {
+    "koppen": "Csa",
+    "mix": [
+     [
+      "Csa",
+      0.5
+     ],
+     [
+      "BSk",
+      0.5
+     ]
+    ]
+   },
+   "ndvi": 0.387,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.012,
+     "Bamboo": 0.005,
+     "Prairie": 0.788,
+     "Flower": 0.61,
+     "Olive": 0.082,
+     "Desert": 0.028,
+     "Wasteland": 0.067,
+     "Rocky": 0.053,
+     "Snowfield": 0,
+     "Swamp": 0.008
+    },
+    "water": {
+     "Lake": 0.014,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.024,
+     "Riverside": 0.094,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.794,
+     "Forest": 0.012,
+     "Water's-edge": 0.075,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.07,
+     "Urban": 0.024
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 10,
+   "owner": "I-15 Corridor North",
+   "square": {
+    "x": 2,
+    "y": 7
+   },
+   "name": "I-15 Corridor North – 3",
+   "id": "route-10-2-7",
+   "index": 54,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.008,
+    "grass": 0.267,
+    "crop": 0.639,
+    "builtUp": 0.024,
+    "bare": 0.047,
+    "snowIce": 0,
+    "water": 0.012,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.012,
+    "total": 0.012
+   },
+   "shores": {
+    "riverside": 0.047,
+    "beach": 0,
+    "waterEdge": 0.047
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.028,
+   "elevationM": {
+    "mean": 1292,
+    "min": 1287,
+    "max": 1299
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.813
+     ],
+     [
+      "Csa",
+      0.125
+     ],
+     [
+      "Dfb",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.502,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.653,
+     "Flower": 0.469,
+     "Olive": 0.194,
+     "Desert": 0.051,
+     "Wasteland": 0.014,
+     "Rocky": 0.03,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.006,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.024,
+     "Riverside": 0.059,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.653,
+     "Forest": 0.004,
+     "Water's-edge": 0.047,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.052,
+     "Urban": 0.024
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 11,
+   "owner": "North Flats",
+   "square": {
+    "x": 1,
+    "y": 6
+   },
+   "name": "North Flats – 1",
+   "id": "route-11-1-6",
+   "index": 55,
+   "landcover": {
+    "tree": 0.424,
+    "shrub": 0.129,
+    "grass": 0.376,
+    "crop": 0.075,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.75,
+    "hill": 0.25,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1712,
+    "min": 1390,
+    "max": 2156
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.813
+     ],
+     [
+      "Cfa",
+      0.125
+     ],
+     [
+      "BSk",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.571,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.424,
+     "Bamboo": 0.169,
+     "Prairie": 0.46,
+     "Flower": 0.331,
+     "Olive": 0.055,
+     "Desert": 0.019,
+     "Wasteland": 0,
+     "Rocky": 0.034,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.125,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.473,
+     "Forest": 0.424,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.125,
+     "Rough-terrain": 0.057,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 11,
+   "owner": "North Flats",
+   "square": {
+    "x": 1,
+    "y": 5
+   },
+   "name": "North Flats – 2",
+   "id": "route-11-1-5",
+   "index": 56,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0,
+    "grass": 0.51,
+    "crop": 0.396,
+    "builtUp": 0.039,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.051,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.051,
+    "total": 0.051
+   },
+   "shores": {
+    "riverside": 0.071,
+    "beach": 0,
+    "waterEdge": 0.071
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1353,
+    "min": 1343,
+    "max": 1373
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.5
+     ],
+     [
+      "Cfa",
+      0.5
+     ]
+    ]
+   },
+   "ndvi": 0.613,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.747,
+     "Flower": 0.566,
+     "Olive": 0.119,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.025,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.039,
+     "Riverside": 0.122,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.747,
+     "Forest": 0.004,
+     "Water's-edge": 0.071,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0,
+     "Urban": 0.039
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 12,
+   "owner": "San Pitch River Crossing",
+   "square": {
+    "x": 26,
+    "y": 7
+   },
+   "name": "San Pitch River Crossing – 1",
+   "id": "route-12-26-7",
+   "index": 57,
+   "landcover": {
+    "tree": 0.729,
+    "shrub": 0,
+    "grass": 0.271,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.188,
+    "hill": 0.438,
+    "mountain": 0.25,
+    "peak": 0.125
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2356,
+    "min": 1898,
+    "max": 3002
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.5
+     ],
+     [
+      "Dfc",
+      0.438
+     ],
+     [
+      "BSk",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.642,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.729,
+     "Bamboo": 0.292,
+     "Prairie": 0.271,
+     "Flower": 0.216,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.594,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.271,
+     "Forest": 0.729,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.594,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 12,
+   "owner": "San Pitch River Crossing",
+   "square": {
+    "x": 26,
+    "y": 6
+   },
+   "name": "San Pitch River Crossing – 2",
+   "id": "route-12-26-6",
+   "index": 58,
+   "landcover": {
+    "tree": 0.42,
+    "shrub": 0,
+    "grass": 0.58,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0,
+    "mountain": 0.5,
+    "peak": 0.5
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2809,
+    "min": 2592,
+    "max": 3046
+   },
+   "climate": {
+    "koppen": "Dfc",
+    "mix": [
+     [
+      "Dfc",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.685,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.42,
+     "Bamboo": 0.168,
+     "Prairie": 0.58,
+     "Flower": 0.464,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 1,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.58,
+     "Forest": 0.42,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 1,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 12,
+   "owner": "San Pitch River Crossing",
+   "square": {
+    "x": 26,
+    "y": 5
+   },
+   "name": "San Pitch River Crossing – 3",
+   "id": "route-12-26-5",
+   "index": 59,
+   "landcover": {
+    "tree": 0.118,
+    "shrub": 0,
+    "grass": 0.882,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0,
+    "mountain": 0.688,
+    "peak": 0.313
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2721,
+    "min": 2497,
+    "max": 2980
+   },
+   "climate": {
+    "koppen": "Dfc",
+    "mix": [
+     [
+      "Dfc",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.595,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.118,
+     "Bamboo": 0.047,
+     "Prairie": 0.882,
+     "Flower": 0.706,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 1,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.882,
+     "Forest": 0.118,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 1,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 12,
+   "owner": "San Pitch River Crossing",
+   "square": {
+    "x": 26,
+    "y": 4
+   },
+   "name": "San Pitch River Crossing – 4",
+   "id": "route-12-26-4",
+   "index": 60,
+   "landcover": {
+    "tree": 0.192,
+    "shrub": 0.012,
+    "grass": 0.788,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.008,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0,
+    "hill": 0.688,
+    "mountain": 0.25,
+    "peak": 0.063
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2319,
+    "min": 2072,
+    "max": 2854
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.875
+     ],
+     [
+      "Dfc",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.38,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.192,
+     "Bamboo": 0.077,
+     "Prairie": 0.792,
+     "Flower": 0.631,
+     "Olive": 0.003,
+     "Desert": 0.004,
+     "Wasteland": 0.008,
+     "Rocky": 0.011,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.656,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.793,
+     "Forest": 0.192,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.656,
+     "Rough-terrain": 0.013,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 12,
+   "owner": "San Pitch River Crossing",
+   "square": {
+    "x": 26,
+    "y": 3
+   },
+   "name": "San Pitch River Crossing – 5",
+   "id": "route-12-26-3",
+   "index": 61,
+   "landcover": {
+    "tree": 0.18,
+    "shrub": 0.063,
+    "grass": 0.675,
+    "crop": 0.004,
+    "builtUp": 0,
+    "bare": 0.078,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1895,
+    "min": 1725,
+    "max": 1998
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.563
+     ],
+     [
+      "BSk",
+      0.438
+     ]
+    ]
+   },
+   "ndvi": 0.232,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.18,
+     "Bamboo": 0.072,
+     "Prairie": 0.696,
+     "Flower": 0.541,
+     "Olive": 0.017,
+     "Desert": 0.033,
+     "Wasteland": 0.078,
+     "Rocky": 0.062,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.702,
+     "Forest": 0.18,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.081,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 13,
+   "owner": "I-80 Corridor",
+   "square": {
+    "x": 11,
+    "y": 9
+   },
+   "name": "I-80 Corridor – 1",
+   "id": "route-13-11-9",
+   "index": 62,
+   "landcover": {
+    "tree": 0,
+    "shrub": 0.004,
+    "grass": 0.549,
+    "crop": 0.004,
+    "builtUp": 0.133,
+    "bare": 0.275,
+    "snowIce": 0,
+    "water": 0.035,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.035,
+    "total": 0.035
+   },
+   "shores": {
+    "riverside": 0.078,
+    "beach": 0,
+    "waterEdge": 0.078
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.104,
+   "elevationM": {
+    "mean": 1297,
+    "min": 1286,
+    "max": 1350
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.625
+     ],
+     [
+      "Cfa",
+      0.375
+     ]
+    ]
+   },
+   "ndvi": 0.225,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0,
+     "Bamboo": 0,
+     "Prairie": 0.553,
+     "Flower": 0.441,
+     "Olive": 0.002,
+     "Desert": 0.276,
+     "Wasteland": 0.082,
+     "Rocky": 0.166,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.018,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.133,
+     "Riverside": 0.114,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.553,
+     "Forest": 0,
+     "Water's-edge": 0.078,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.277,
+     "Urban": 0.133
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 13,
+   "owner": "I-80 Corridor",
+   "square": {
+    "x": 11,
+    "y": 10
+   },
+   "name": "I-80 Corridor – 2",
+   "id": "route-13-11-10",
+   "index": 63,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0.129,
+    "grass": 0.259,
+    "crop": 0,
+    "builtUp": 0.012,
+    "bare": 0.271,
+    "snowIce": 0,
+    "water": 0.318,
+    "wetland": 0.008,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.251,
+    "lake": 0,
+    "fresh": 0.067,
+    "total": 0.318
+   },
+   "shores": {
+    "riverside": 0.129,
+    "beach": 0.075,
+    "waterEdge": 0.129
+   },
+   "terrain": {
+    "sea": 0.188,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.285,
+   "elevationM": {
+    "mean": 1389,
+    "min": 1258,
+    "max": 1834
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.692
+     ],
+     [
+      "BSk",
+      0.308
+     ]
+    ]
+   },
+   "ndvi": 0.192,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.008,
+     "Prairie": 0.298,
+     "Flower": 0.207,
+     "Olive": 0.032,
+     "Desert": 0.101,
+     "Wasteland": 0.271,
+     "Rocky": 0.193,
+     "Snowfield": 0,
+     "Swamp": 0.008
+    },
+    "water": {
+     "Lake": 0.033,
+     "Ocean": 0.251,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.012,
+     "Riverside": 0.196,
+     "Beach": 0.075,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.311,
+     "Forest": 0.008,
+     "Water's-edge": 0.137,
+     "Sea": 0.251,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.244,
+     "Urban": 0.012
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 13,
+   "owner": "I-80 Corridor",
+   "square": {
+    "x": 11,
+    "y": 11
+   },
+   "name": "I-80 Corridor – 3",
+   "id": "route-13-11-11",
+   "index": 64,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.075,
+    "grass": 0.094,
+    "crop": 0,
+    "builtUp": 0.008,
+    "bare": 0.122,
+    "snowIce": 0,
+    "water": 0.698,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.682,
+    "lake": 0,
+    "fresh": 0.016,
+    "total": 0.698
+   },
+   "shores": {
+    "riverside": 0.051,
+    "beach": 0.098,
+    "waterEdge": 0.051
+   },
+   "terrain": {
+    "sea": 0.625,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.313,
+   "elevationM": {
+    "mean": 1302,
+    "min": 1247,
+    "max": 1429
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      0.833
+     ],
+     [
+      "Cfa",
+      0.167
+     ]
+    ]
+   },
+   "ndvi": 0.155,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.116,
+     "Flower": 0.075,
+     "Olive": 0.019,
+     "Desert": 0.159,
+     "Wasteland": 0.036,
+     "Rocky": 0.091,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.008,
+     "Ocean": 0.682,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.008,
+     "Riverside": 0.067,
+     "Beach": 0.098,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.124,
+     "Forest": 0.004,
+     "Water's-edge": 0.051,
+     "Sea": 0.682,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.166,
+     "Urban": 0.008
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 13,
+   "owner": "I-80 Corridor",
+   "square": {
+    "x": 11,
+    "y": 12
+   },
+   "name": "I-80 Corridor – 4",
+   "id": "route-13-11-12",
+   "index": 65,
+   "landcover": {
+    "tree": 0,
+    "shrub": 0.016,
+    "grass": 0.102,
+    "crop": 0.012,
+    "builtUp": 0,
+    "bare": 0.604,
+    "snowIce": 0,
+    "water": 0.267,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0.145,
+    "lake": 0,
+    "fresh": 0.122,
+    "total": 0.267
+   },
+   "shores": {
+    "riverside": 0.161,
+    "beach": 0.071,
+    "waterEdge": 0.161
+   },
+   "terrain": {
+    "sea": 0.125,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.208,
+   "elevationM": {
+    "mean": 1276,
+    "min": 1235,
+    "max": 1289
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.099,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0,
+     "Bamboo": 0,
+     "Prairie": 0.114,
+     "Flower": 0.086,
+     "Olive": 0.007,
+     "Desert": 0.612,
+     "Wasteland": 0.181,
+     "Rocky": 0.366,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.061,
+     "Ocean": 0.145,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0.282,
+     "Beach": 0.071,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.115,
+     "Forest": 0,
+     "Water's-edge": 0.161,
+     "Sea": 0.145,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.613,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 13,
+   "owner": "I-80 Corridor",
+   "square": {
+    "x": 11,
+    "y": 13
+   },
+   "name": "I-80 Corridor – 5",
+   "id": "route-13-11-13",
+   "index": 66,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.129,
+    "grass": 0.396,
+    "crop": 0.016,
+    "builtUp": 0,
+    "bare": 0.435,
+    "snowIce": 0,
+    "water": 0.024,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.024,
+    "total": 0.024
+   },
+   "shores": {
+    "riverside": 0.031,
+    "beach": 0,
+    "waterEdge": 0.031
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0.028,
+   "elevationM": {
+    "mean": 1351,
+    "min": 1284,
+    "max": 1566
+   },
+   "climate": {
+    "koppen": "BSk",
+    "mix": [
+     [
+      "BSk",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.19,
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "fish": true,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.002,
+     "Prairie": 0.444,
+     "Flower": 0.323,
+     "Olive": 0.037,
+     "Desert": 0.5,
+     "Wasteland": 0.131,
+     "Rocky": 0.292,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.012,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0.055,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.457,
+     "Forest": 0.004,
+     "Water's-edge": 0.031,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.513,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 14,
+   "owner": "Utah Lake Shore",
+   "square": {
+    "x": 15,
+    "y": 7
+   },
+   "name": "Utah Lake Shore",
+   "id": "route-14-15-7",
+   "index": 67,
+   "landcover": {
+    "tree": 0.725,
+    "shrub": 0.004,
+    "grass": 0.251,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.02,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.438,
+    "hill": 0.313,
+    "mountain": 0.25,
+    "peak": 0
+   },
+   "seaAround": 0.042,
+   "elevationM": {
+    "mean": 2096,
+    "min": 1518,
+    "max": 2725
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.75
+     ],
+     [
+      "Cfa",
+      0.188
+     ],
+     [
+      "Dfc",
+      0.063
+     ]
+    ]
+   },
+   "ndvi": 0.595,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.725,
+     "Bamboo": 0.29,
+     "Prairie": 0.252,
+     "Flower": 0.201,
+     "Olive": 0.001,
+     "Desert": 0.006,
+     "Wasteland": 0.02,
+     "Rocky": 0.016,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.406,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.253,
+     "Forest": 0.725,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.406,
+     "Rough-terrain": 0.018,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 15,
+   "owner": "Rocky Mountains Pass",
+   "square": {
+    "x": 19,
+    "y": 6
+   },
+   "name": "Rocky Mountains Pass – 1",
+   "id": "route-15-19-6",
+   "index": 68,
+   "landcover": {
+    "tree": 0.596,
+    "shrub": 0,
+    "grass": 0.404,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.563,
+    "hill": 0.375,
+    "mountain": 0.063,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1981,
+    "min": 1635,
+    "max": 2552
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.698,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.596,
+     "Bamboo": 0.238,
+     "Prairie": 0.404,
+     "Flower": 0.323,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.25,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.404,
+     "Forest": 0.596,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.25,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 15,
+   "owner": "Rocky Mountains Pass",
+   "square": {
+    "x": 19,
+    "y": 5
+   },
+   "name": "Rocky Mountains Pass – 2",
+   "id": "route-15-19-5",
+   "index": 69,
+   "landcover": {
+    "tree": 0.471,
+    "shrub": 0,
+    "grass": 0.529,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.375,
+    "hill": 0.625,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2064,
+    "min": 1943,
+    "max": 2265
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.618,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.471,
+     "Bamboo": 0.188,
+     "Prairie": 0.529,
+     "Flower": 0.424,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.313,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.529,
+     "Forest": 0.471,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.313,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 16,
+   "owner": "Wasatch Range Pass",
+   "square": {
+    "x": 11,
+    "y": 7
+   },
+   "name": "Wasatch Range Pass – 1",
+   "id": "route-16-11-7",
+   "index": 70,
+   "landcover": {
+    "tree": 0.651,
+    "shrub": 0,
+    "grass": 0.235,
+    "crop": 0,
+    "builtUp": 0.114,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1718,
+    "min": 1350,
+    "max": 2014
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.563
+     ],
+     [
+      "Dfb",
+      0.438
+     ]
+    ]
+   },
+   "ndvi": 0.61,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.651,
+     "Bamboo": 0.651,
+     "Prairie": 0.235,
+     "Flower": 0.188,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.114,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.235,
+     "Forest": 0.651,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0,
+     "Urban": 0.114
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 16,
+   "owner": "Wasatch Range Pass",
+   "square": {
+    "x": 11,
+    "y": 6
+   },
+   "name": "Wasatch Range Pass – 2",
+   "id": "route-16-11-6",
+   "index": 71,
+   "landcover": {
+    "tree": 0.788,
+    "shrub": 0,
+    "grass": 0.212,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.25,
+    "hill": 0.688,
+    "mountain": 0.063,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2190,
+    "min": 1898,
+    "max": 2549
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.757,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.788,
+     "Bamboo": 0.315,
+     "Prairie": 0.212,
+     "Flower": 0.169,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.406,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.212,
+     "Forest": 0.788,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.406,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 16,
+   "owner": "Wasatch Range Pass",
+   "square": {
+    "x": 11,
+    "y": 5
+   },
+   "name": "Wasatch Range Pass – 3",
+   "id": "route-16-11-5",
+   "index": 72,
+   "landcover": {
+    "tree": 0.667,
+    "shrub": 0,
+    "grass": 0.329,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0.004,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.004
+   },
+   "shores": {
+    "riverside": 0.02,
+    "beach": 0,
+    "waterEdge": 0.02
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.5,
+    "hill": 0.5,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2026,
+    "min": 1715,
+    "max": 2291
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.659,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.667,
+     "Bamboo": 0.267,
+     "Prairie": 0.329,
+     "Flower": 0.264,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.25,
+     "Town": 0,
+     "Riverside": 0.024,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.329,
+     "Forest": 0.667,
+     "Water's-edge": 0.02,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.25,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 16,
+   "owner": "Wasatch Range Pass",
+   "square": {
+    "x": 11,
+    "y": 4
+   },
+   "name": "Wasatch Range Pass – 4",
+   "id": "route-16-11-4",
+   "index": 73,
+   "landcover": {
+    "tree": 0.69,
+    "shrub": 0,
+    "grass": 0.31,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.125,
+    "hill": 0.813,
+    "mountain": 0.063,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2181,
+    "min": 1931,
+    "max": 2534
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.652,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.69,
+     "Bamboo": 0.276,
+     "Prairie": 0.31,
+     "Flower": 0.248,
+     "Olive": 0,
+     "Desert": 0,
+     "Wasteland": 0,
+     "Rocky": 0,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.469,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.31,
+     "Forest": 0.69,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.469,
+     "Rough-terrain": 0,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 17,
+   "owner": "San Pitch River Walk",
+   "square": {
+    "x": 22,
+    "y": 9
+   },
+   "name": "San Pitch River Walk",
+   "id": "route-17-22-9",
+   "index": 74,
+   "landcover": {
+    "tree": 0.576,
+    "shrub": 0.004,
+    "grass": 0.365,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.055,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.063,
+    "hill": 0.5,
+    "mountain": 0.313,
+    "peak": 0.125
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 2451,
+    "min": 1982,
+    "max": 2916
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.628,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.576,
+     "Bamboo": 0.231,
+     "Prairie": 0.366,
+     "Flower": 0.292,
+     "Olive": 0.001,
+     "Desert": 0.017,
+     "Wasteland": 0.055,
+     "Rocky": 0.049,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.688,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.366,
+     "Forest": 0.576,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.688,
+     "Rough-terrain": 0.052,
+     "Urban": 0
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 18,
+   "owner": "Jordan River Crossing West",
+   "square": {
+    "x": 13,
+    "y": 9
+   },
+   "name": "Jordan River Crossing West – 1",
+   "id": "route-18-13-9",
+   "index": 75,
+   "landcover": {
+    "tree": 0.008,
+    "shrub": 0,
+    "grass": 0.243,
+    "crop": 0,
+    "builtUp": 0.69,
+    "bare": 0.059,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1453,
+    "min": 1373,
+    "max": 1564
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      1
+     ]
+    ]
+   },
+   "ndvi": 0.323,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.008,
+     "Bamboo": 0.008,
+     "Prairie": 0.243,
+     "Flower": 0.195,
+     "Olive": 0,
+     "Desert": 0.018,
+     "Wasteland": 0.059,
+     "Rocky": 0.035,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.69,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.243,
+     "Forest": 0.008,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.041,
+     "Urban": 0.69
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 18,
+   "owner": "Jordan River Crossing West",
+   "square": {
+    "x": 13,
+    "y": 10
+   },
+   "name": "Jordan River Crossing West – 2",
+   "id": "route-18-13-10",
+   "index": 76,
+   "landcover": {
+    "tree": 0.176,
+    "shrub": 0.114,
+    "grass": 0.416,
+    "crop": 0,
+    "builtUp": 0.012,
+    "bare": 0.282,
+    "snowIce": 0,
+    "water": 0.004,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0.004,
+    "total": 0.004
+   },
+   "shores": {
+    "riverside": 0.016,
+    "beach": 0,
+    "waterEdge": 0.016
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.75,
+    "hill": 0.25,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1852,
+    "min": 1572,
+    "max": 2214
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.625
+     ],
+     [
+      "Dfa",
+      0.188
+     ],
+     [
+      "Cfa",
+      0.188
+     ]
+    ]
+   },
+   "ndvi": 0.309,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": true
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.176,
+     "Bamboo": 0.071,
+     "Prairie": 0.45,
+     "Flower": 0.333,
+     "Olive": 0.028,
+     "Desert": 0.102,
+     "Wasteland": 0.282,
+     "Rocky": 0.213,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0.002,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.125,
+     "Town": 0.012,
+     "Riverside": 0.02,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.461,
+     "Forest": 0.176,
+     "Water's-edge": 0.016,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.125,
+     "Rough-terrain": 0.259,
+     "Urban": 0.012
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 18,
+   "owner": "Jordan River Crossing West",
+   "square": {
+    "x": 13,
+    "y": 11
+   },
+   "name": "Jordan River Crossing West – 3",
+   "id": "route-18-13-11",
+   "index": 77,
+   "landcover": {
+    "tree": 0.239,
+    "shrub": 0.282,
+    "grass": 0.376,
+    "crop": 0,
+    "builtUp": 0.082,
+    "bare": 0.024,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 0.75,
+    "hill": 0.25,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1797,
+    "min": 1453,
+    "max": 2315
+   },
+   "climate": {
+    "koppen": "Dfb",
+    "mix": [
+     [
+      "Dfb",
+      0.625
+     ],
+     [
+      "Cfa",
+      0.375
+     ]
+    ]
+   },
+   "ndvi": 0.467,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.239,
+     "Bamboo": 0.096,
+     "Prairie": 0.461,
+     "Flower": 0.301,
+     "Olive": 0.071,
+     "Desert": 0.049,
+     "Wasteland": 0.024,
+     "Rocky": 0.089,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0.125,
+     "Town": 0.082,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.489,
+     "Forest": 0.239,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0.125,
+     "Rough-terrain": 0.142,
+     "Urban": 0.082
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 18,
+   "owner": "Jordan River Crossing West",
+   "square": {
+    "x": 13,
+    "y": 12
+   },
+   "name": "Jordan River Crossing West – 4",
+   "id": "route-18-13-12",
+   "index": 78,
+   "landcover": {
+    "tree": 0.004,
+    "shrub": 0.11,
+    "grass": 0.745,
+    "crop": 0,
+    "builtUp": 0.102,
+    "bare": 0.039,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1489,
+    "min": 1387,
+    "max": 1792
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.438
+     ],
+     [
+      "BSk",
+      0.438
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.252,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.004,
+     "Bamboo": 0.004,
+     "Prairie": 0.778,
+     "Flower": 0.596,
+     "Olive": 0.027,
+     "Desert": 0.028,
+     "Wasteland": 0.039,
+     "Rocky": 0.05,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0.102,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.789,
+     "Forest": 0.004,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.074,
+     "Urban": 0.102
+    }
+   }
+  },
+  {
+   "kind": "route",
+   "ownerId": 18,
+   "owner": "Jordan River Crossing West",
+   "square": {
+    "x": 13,
+    "y": 13
+   },
+   "name": "Jordan River Crossing West – 5",
+   "id": "route-18-13-13",
+   "index": 79,
+   "landcover": {
+    "tree": 0.086,
+    "shrub": 0.106,
+    "grass": 0.796,
+    "crop": 0,
+    "builtUp": 0,
+    "bare": 0.012,
+    "snowIce": 0,
+    "water": 0,
+    "wetland": 0,
+    "mangrove": 0,
+    "mossLichen": 0
+   },
+   "water": {
+    "sea": 0,
+    "lake": 0,
+    "fresh": 0,
+    "total": 0
+   },
+   "shores": {
+    "riverside": 0,
+    "beach": 0,
+    "waterEdge": 0
+   },
+   "terrain": {
+    "sea": 0,
+    "land": 1,
+    "hill": 0,
+    "mountain": 0,
+    "peak": 0
+   },
+   "seaAround": 0,
+   "elevationM": {
+    "mean": 1583,
+    "min": 1403,
+    "max": 1711
+   },
+   "climate": {
+    "koppen": "Cfa",
+    "mix": [
+     [
+      "Cfa",
+      0.5
+     ],
+     [
+      "BSk",
+      0.375
+     ],
+     [
+      "Dfb",
+      0.125
+     ]
+    ]
+   },
+   "ndvi": 0.241,
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "fish": false,
+    "rockSmash": false
+   },
+   "habitatMatch": {
+    "cover": {
+     "Forest": 0.086,
+     "Bamboo": 0.086,
+     "Prairie": 0.828,
+     "Flower": 0.637,
+     "Olive": 0.026,
+     "Desert": 0.019,
+     "Wasteland": 0.012,
+     "Rocky": 0.032,
+     "Snowfield": 0,
+     "Swamp": 0
+    },
+    "water": {
+     "Lake": 0,
+     "Ocean": 0,
+     "Cave Water": 0
+    },
+    "qualifier": {
+     "Mountain": 0,
+     "Town": 0,
+     "Riverside": 0,
+     "Beach": 0,
+     "Cave": 0,
+     "Mine": 0,
+     "Ruins": 0
+    },
+    "frlg": {
+     "Grassland": 0.838,
+     "Forest": 0.086,
+     "Water's-edge": 0,
+     "Sea": 0,
+     "Cave": 0,
+     "Mountain": 0,
+     "Rough-terrain": 0.053,
+     "Urban": 0
+    }
+   }
+  }
+ ],
+ "fields": "landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; habitatMatch 0–1 per crosswalk label"
+}
