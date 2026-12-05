@@ -1806,7 +1806,7 @@ function planRoutes(inp, plan){
       while (open.length){ open.sort((a, b) => a[0] - b[0]); const [, c] = open.shift(); const cx = c % per, cy = (c/per) | 0;
         if (cx === to[0] && cy === to[1]) break;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= per || ny >= per) continue;
-          const lc = plan.level && plan.level[cellOf(nx, ny)] !== plan.level[cellOf(cx, cy)] ? RELIEF6.levelCost : 0;   // stairs are a cost
+          const lc = plan.level && plan.level[cellOf(nx, ny)] !== plan.level[cellOf(cx, cy)] ? RELIEF6.levelCost*(ny === cy ? 2 : 1) : 0;   // stairs are a cost; crossing an east/west face (no side stairs) twice as much
           const n = ny*per + nx, nd = D[c] + cost(nx, ny) + lc + (extra ? extra(nx, ny) : 0);
           if (nd < D[n]){ D[n] = nd; P[n] = c; open.push([nd + Math.abs(nx - to[0]) + Math.abs(ny - to[1]), n]); } } }
       const out = []; let c = to[1]*per + to[0]; if (D[c] === Infinity) return out;
@@ -2036,6 +2036,111 @@ function placeRealTiles(cl, W, H, model, salt, opts = {}){
     if (opts.consistent){ (usedBy[c] || (usedBy[c] = new Set())).add(out[i]); }
   }
   return { ids:out, level:lv, illegal, backtracks };
+}
+// legal tiles, period (step 7, owner): every neighbour pair must be one Emerald shows. A small constraint solver per
+// map: each tile's possible metatiles start as every metatile of its class (or the template's own one), are pruned so
+// each keeps a legal partner on all four sides (arc consistency), and are then chosen in reading order — most likely
+// first by the context model — propagating after every choice and backing up when a choice leaves a tile no options.
+// Where the class layout itself is impossible (no metatiles can fit), those tiles may borrow a metatile from another
+// class that walks the same way (grass ↔ sand ↔ path, tree ↔ rock …), which is counted; only if the search runs out
+// does it fall back to the old placement, and those pairs are reported.
+const WALK_GROUP = { G:0, H:0, D:0, P:0, Q:0, S:0, T:1, C:1, W:2, O:2, s:3, e:4, w:5 };
+function solveLegalTiles(cl, W, H, model, salt, opts){
+  const R = opts.adj, allow = opts.allow, n = W*H, MAXID = 1024;
+  const alive = new Uint8Array(n*MAXID), size = new Int32Array(n), dom = new Array(n), widened = new Uint8Array(n);
+  const classDom = new Map();
+  const baseIds = (i, classes) => { const out = [];
+    for (const c of classes){ const key = c + '|' + (allow ? (allow(i, 600) ? 1 : 0) : 1); let ids = classDom.get(key);
+      if (!ids){ ids = [...R.classIds(c)].filter(m => m < MAXID && (!allow || allow(i, m))).slice(0, opts.topK || 400); classDom.set(key, ids); }   // the most used ones
+      for (const m of ids) out.push(m); }
+    return [...new Set(out)]; };
+  const sameGroup = c => Object.keys(WALK_GROUP).filter(k => WALK_GROUP[k] === WALK_GROUP[c]);
+  const init = () => { alive.fill(0);
+    for (let i = 0; i < n; i++){ let ids;
+      if (opts.fixed && opts.fixed[i] >= 0 && (!allow || allow(i, opts.fixed[i])) && !widened[i]) ids = [opts.fixed[i]];
+      else ids = baseIds(i, widened[i] === 2 ? Object.keys(WALK_GROUP) : widened[i] === 1 ? sameGroup(cl[i]) : [cl[i]]);
+      dom[i] = ids; size[i] = 0; for (const m of ids){ alive[i*MAXID + m] = 1; size[i]++; } } };
+  // revise: drop values of cell a that have no legal partner left in neighbour b (dir: b is east/south/west/north of a)
+  let trail = [];
+  const supported = (v, b, T) => { const m = T.get(v); if (!m) return false; const base = b*MAXID; for (const u of m.keys()) if (u < MAXID && alive[base + u]) return true; return false; };
+  const revise = (a, b, T) => { let changed = false; const base = a*MAXID;
+    for (const v of dom[a]){ if (!alive[base + v]) continue; if (!supported(v, b, T)){ alive[base + v] = 0; size[a]--; trail.push(a*MAXID + v); changed = true; } }
+    return changed; };
+  const nbrs = i => { const x = i % W, y = (i/W) | 0, out = [];
+    if (x < W - 1) out.push([i + 1, R.E, R.Wr]); if (x > 0) out.push([i - 1, R.Wr, R.E]);
+    if (y < H - 1) out.push([i + W, R.S, R.Nr]); if (y > 0) out.push([i - W, R.Nr, R.S]); return out; };
+  // propagate; in `collect` mode a tile that runs out of options is recorded and then ignored (a wildcard), so one
+  // pass finds every trouble spot instead of stopping at the first
+  let frozen = null;
+  const propagate = (start, collect) => { const q = [...start], inq = new Uint8Array(n), fails = []; for (const i of q) inq[i] = 1;
+    while (q.length){ const j = q.pop(); inq[j] = 0; if (frozen && frozen[j]) continue;
+      for (const [k, Tkj] of nbrs(j).map(([k, T, Tback]) => [k, Tback])){     // k's values need a partner in j
+        if (frozen && frozen[k]) continue;
+        if (revise(k, j, Tkj)){ if (size[k] === 0){ if (!collect) return k; frozen[k] = 1; fails.push(k); continue; } if (!inq[k]){ inq[k] = 1; q.push(k); } } } }
+    return collect ? fails : -1; };
+  const undo = mark => { while (trail.length > mark){ const t = trail.pop(); alive[t] = 1; size[(t/MAXID) | 0]++; } };
+  // 1. make the layout solvable: widen tiles where pruning empties a domain
+  let classBorrowed = 0, bad = -1;
+  for (let round = 0; round < (opts.borrow ? 4 : 0); round++){ init(); trail = []; frozen = new Uint8Array(n); const fails = propagate([...Array(n).keys()], true); frozen = null;
+    if (!fails.length){ bad = -1; break; } bad = fails[0];
+    for (const f of fails){ const x = f % W, y = (f/W) | 0;                 // widen around every trouble spot at once
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; widened[ny*W + nx] = 1; } } }
+  // whatever is still impossible is left as a wildcard: those few tiles take their best pick and the pairs around
+  // them are the only illegal ones (counted); everything else is solved legally
+  init(); trail = []; frozen = new Uint8Array(n); const stillBad = propagate([...Array(n).keys()], true);
+  for (const f of stillBad){ dom[f] = baseIds(f, [cl[f]]); for (const m of dom[f]) alive[f*MAXID + m] = 1; size[f] = dom[f].length; }
+  trail = [];
+  // 2. choose in reading order, most likely first, propagating; back up when stuck
+  const out = new Int16Array(n).fill(-1), lv = new Uint8Array(n), choiceMark = new Array(n), tried = new Array(n);
+  const order = i => { const x = i % W, y = (i/W) | 0, c = cl[i], keys = [];
+    let mask = 0, bit = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ if (!dx && !dy) continue; const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || cl[ny*W + nx] === c) mask |= 1 << bit; bit++; }
+    const wid = x > 0 ? out[i - 1] : -1, nid = y > 0 ? out[i - W] : -1;
+    keys.push(`${c}${mask}|${wid}|${nid}`, `${c}${mask}|${wid}|`, `${c}${mask}||${nid}`, `${c}${mask}`, c);
+    const wt = new Map(); let lvl = 5;
+    for (let k = 0; k < 5; k++){ const e = model.levels[k][keys[k]] || (opts.fallback && opts.fallback.levels[k][keys[k]]); if (!e) continue;
+      for (const [m, cnt] of e) if (!wt.has(m)) wt.set(m, cnt*(5 - k)*10); if (lvl === 5) lvl = k; }
+    const cand = []; const base = i*MAXID;
+    for (const m of dom[i]){ if (!alive[base + m]) continue;
+      const adj = (wid >= 0 ? ((R.E.get(wid) || new Map()).get(m) || 0) : 0) + (nid >= 0 ? ((R.S.get(nid) || new Map()).get(m) || 0) : 0);
+      const w = (wt.get(m) || 0) + adj + 1 + (R.classOf(m) === c ? 1000 : 0);    // its own class first
+      cand.push([m, w*(0.5 + (hash32(salt, i, m) % 1000)/2000), wt.has(m) ? lvl : 2]); }
+    cand.sort((a, b) => b[1] - a[1]); return cand; };
+  let i = 0, steps = 0, backs = 0; const backsAt = new Int32Array(n);
+  while (i < n){
+    if (steps++ > 200000){ if (opts.why) opts.why.push('steps'); return null; }
+    if (!tried[i]){ tried[i] = order(i); choiceMark[i] = trail.length; }
+    let placed = false;
+    if (frozen[i]){ const [m, , l] = tried[i][0] || [dom[i][0] || 1, 0, 5]; out[i] = m; lv[i] = l; i++; continue; }
+    while (tried[i].length){ const [m, , l] = tried[i].shift(); const base = i*MAXID; if (!alive[base + m]) continue;
+      const mark = trail.length;
+      for (const v of dom[i]) if (v !== m && alive[base + v]){ alive[base + v] = 0; size[i]--; trail.push(base + v); }
+      if (propagate([i]) < 0){ out[i] = m; lv[i] = l; placed = true; break; }
+      undo(mark); }
+    if (placed){ i++; continue; }
+    // back up: undo this tile's choice point and retry the previous tile with its next option; after too many
+    // back-ups around one tile, it becomes a wildcard instead
+    undo(choiceMark[i]); tried[i] = null; backs++; backsAt[i]++;
+    if (i === 0 || backsAt[i] > 6){ frozen[i] = 1; for (const m of dom[i]) if (!alive[i*MAXID + m]){ alive[i*MAXID + m] = 1; size[i]++; } tried[i] = order(i); continue; }
+    i--; undo(choiceMark[i]); out[i] = -1;
+    // the previous tile's remaining options were computed before; its trail is rewound to its own choice point
+  }
+  // final repair (min-conflicts): any tile still in an illegal pair may switch to the metatile — its own class first,
+  // else one that walks the same way — that leaves the fewest illegal pairs around it
+  const badAt = (k, m) => { const x = k % W, y = (k/W) | 0; let b = 0;
+    if (x > 0 && !R.legalE(out[k - 1], m)) b++; if (x < W - 1 && !R.legalE(m, out[k + 1])) b++;
+    if (y > 0 && !R.legalS(out[k - W], m)) b++; if (y < H - 1 && !R.legalS(m, out[k + W])) b++; return b; };
+  for (let pass = 0; pass < 4; pass++){ let changed = 0;
+    for (let k = 0; k < n; k++){ const cur = badAt(k, out[k]); if (!cur) continue;
+      let best = out[k], bb = cur, bOwn = R.classOf(out[k]) === cl[k];
+      for (const c of [cl[k], ...(opts.borrow ? Object.keys(WALK_GROUP).filter(g => g !== cl[k] && WALK_GROUP[g] === WALK_GROUP[cl[k]]) : [])]){
+        for (const m of baseIds(k, [c])){ const b = badAt(k, m), own = c === cl[k];
+          if (b < bb || (b === bb && own && !bOwn)){ bb = b; best = m; bOwn = own; } }
+        if (bb === 0) break; }
+      if (best !== out[k]){ out[k] = best; lv[k] = 2; changed++; } }
+    if (!changed) break; }
+  let borrowed = 0, wild = 0; for (let k = 0; k < n; k++){ if (R.classOf(out[k]) !== cl[k]) borrowed++; if (frozen[k]) wild++; }
+  return { ids:out, level:lv, illegal:wild, backtracks:backs, borrowed };
 }
 // atlas: { width, data } RGBA pixels of the model's atlas (decoded by the caller). 16 px per tile.
 function toRealRGBA(res, model, atlas, opts = {}){
@@ -2314,6 +2419,17 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ const k = y*N + x; if (cliff[k] && G[k] === TC.C && !inBandT(k)){ G[k] = TC.S; from[k] = -2; } }
       for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++){ if (x < 0 || y < 0 || x >= N || y >= N) continue; const k = y*N + x;
         if (G[k] === TC.T) clearTree(k); else if (G[k] === TC.C && !cliff[k]){ G[k] = TC.G; from[k] = -2; } } }
+    // side crossings (owner, Dec 4): Emerald has no side stairs, so where a path or trail crosses an east/west cliff
+    // face the cliff just gets a gap (cliffs are collision, not elevation). Each spot is recorded so side-stair art
+    // (approved new art) can replace the gap later.
+    const sideStairSpots = [];
+    for (const f of flightsNow()){ let ns = 0, ew = 0;
+      for (const k of f){ const x = k % N, y = (k/N) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; const v = G[ny*N + nx];
+          if (v !== TC.S && isWalk(v)){ if (dx) ew++; else ns++; } } }
+      if (ew <= ns) continue;
+      sideStairSpots.push(f[0]);
+      for (const k of f){ G[k] = lockP[k] ? TC.P : TC.G; cliff[k] = 0; from[k] = -2; } }
     // every flight runs right through its cliff (no stairs ending into rock) and stands between cliff flanks
     for (const f of flightsNow()){
       let x0 = N, y0 = N, x1 = -1, y1 = -1; for (const k of f){ const x = k % N, y = (k/N) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -2538,7 +2654,7 @@ function fitTemplates(inp, plan, rp, atlas, opts = {}){
       if (ok){ fixed[i] = m; fixedN++; } }
     const waterK = new Uint8Array(N*N); for (let i = 0; i < N*N; i++) waterK[i] = plan.waterKind[cellAt(sx, sy, (i % N) >> 2, ((i/N) | 0) >> 2)] || 2;
     out.push({ x:sx, y:sy, town:town ? town.name : null, role:q.role || 'town', tileset, waterK, fixed, grid:G, from, used, cells:q.cells || [], details, level,
-      stats:{ fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
+      stats:{ sideStairSpots:sideStairSpots.length, fromTemplateTiles:fixedN, edgeRepairs, oddEdges, relief:{ cliffTiles, stairTiles, flights, climbTiles, ledges, ledgeDirs, stairsInBand, gaps, stairsAdded, stairsRemoved, levels:[...new Set(level)].filter(v => v >= 0).sort() }, tilesBySize:bySize, templates:used.length, treeBlocksSnapped:snapped, grassScraps:scraps, tallGrassWanted:want*4, tallGrass:tallTiles, fields:fields.length, meadowTiles, details:{ ...dcount, landmarks:(q.landmarks || []).filter(e => e.objectAt !== undefined).length }, accessCuts:cuts, distinct:useCount.size, maxReuse:Math.max(0, ...useCount.values()), authoredCells:authored,
               partialTrees:partial, treesCleared, bridges, reachable:reach, walkable, sealed:walkable - reach,
               offPath:reach >= 64 && path.size ? 1 - onPath/reach : null, beatsUnreachable:beatsOff } });
   }
@@ -2598,11 +2714,15 @@ function adjRules(model, set){
   const load = (packs) => { if (!packs) return; [E, S].forEach((T, d) => { for (const [a, list] of Object.entries(packs[d] || {})){ let m = T.get(+a); if (!m) T.set(+a, m = new Map());
       for (const e of list.split(',')){ const [b, n] = e.split(':'); m.set(+b, (m.get(+b) || 0) + +n); } } }); };
   load(model.adjGeneral); load(set ? set.adj : model.adj);
+  const Wr = new Map(), Nr = new Map();                // reverse: what Emerald puts west of / above a metatile
+  for (const [T, Rv] of [[E, Wr], [S, Nr]]) for (const [a, m] of T) for (const [b, n] of m){ let r = Rv.get(b); if (!r) Rv.set(b, r = new Map()); r.set(a, n); }
   const cls = new Map(), byClass = {};                 // every metatile's class (look-ahead), General from the main model
   for (const src of [model.idClassGeneral || {}, (set ? set.idClass : model.idClass) || {}, model.classIds || {}, (set && set.classIds) || {}]) for (const [c, ids] of Object.entries(src)) for (const m of ids){
     if (!cls.has(m)) cls.set(m, c); (byClass[c] || (byClass[c] = new Set())).add(m); }
   const legalE = (a, b) => !!(E.get(a) && E.get(a).has(b)), legalS = (a, b) => !!(S.get(a) && S.get(a).has(b)), canSc = new Map();
-  const r = { E, S, legalE, legalS, classOf:m => cls.get(m), classIds:c => byClass[c] || [],
+  const freq = new Map(); for (const [a, m] of E){ let t = 0; for (const v of m.values()) t += v; freq.set(a, t); }
+  const sortedBy = {}; for (const [c, set] of Object.entries(byClass)) sortedBy[c] = [...set].sort((a, b) => (freq.get(b) || 0) - (freq.get(a) || 0));
+  const r = { E, S, Wr, Nr, legalE, legalS, freq, classOf:m => cls.get(m), classIds:c => sortedBy[c] || [],
     canE:(m, c, ne) => { const nx = E.get(m); if (!nx) return false; for (const b of nx.keys()) if (cls.get(b) === c && (ne < 0 || legalS(ne, b))) return true; return false; },
     canS:(m, c) => { const k = m*64 + c.charCodeAt(0); if (canSc.has(k)) return canSc.get(k); const nx = S.get(m); let ok = false;
       if (nx) for (const b of nx.keys()) if (cls.get(b) === c){ ok = true; break; } canSc.set(k, ok); return ok; } };
@@ -2619,7 +2739,7 @@ function adjRules(model, set){
 function templateRealRGBA(fit, model, atlas, opts = {}){
   const win = opts.window, N = fit.N, TS = 16, W = win.w*N*TS, H = win.h*N*TS, img = new Uint8ClampedArray(W*H*4), labels = [];
   for (let i = 0; i < W*H; i++){ img[i*4] = 40; img[i*4 + 1] = 44; img[i*4 + 2] = 60; img[i*4 + 3] = 255; }
-  let approx = 0, total = 0, bandSecondary = 0, illegalPairs = 0, allPairs = 0, stuck = 0, backtracked = 0; const byTs = {}, secByTs = {}, tplShare = [];
+  let approx = 0, total = 0, bandSecondary = 0, illegalPairs = 0, allPairs = 0, stuck = 0, backtracked = 0, solved = 0, unsolved = 0, borrowedT = 0; const byTs = {}, secByTs = {}, tplShare = [];
   for (const s of fit.squares){
     if (s.x < win.x0 || s.y < win.y0 || s.x >= win.x0 + win.w || s.y >= win.y0 + win.h) continue;
     const tsName = s.tileset || 'petalburg', set = tsName !== 'petalburg' && model.sets && model.sets[tsName], m6 = set || model;
@@ -2631,7 +2751,9 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const oW = other(-1, 0), oE = other(1, 0), oN = other(0, -1), oS = other(0, 1);
     const inBand = i => { const x = i % N, y = (i/N) | 0; return (x < BAND && oW) || (x >= N - BAND && oE) || (y < BAND && oN) || (y >= N - BAND && oS); };
     const allow = (i, m) => m < 512 ? true : !inBand(i) && (!set || set.slots[m] !== undefined) && (set || m < 512 + 144);
-    const pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed, adj:model.adjGeneral && opts.legalOnly !== false ? adjRules(model, set) : null });
+    const R6 = model.adjGeneral && opts.legalOnly !== false ? adjRules(model, set) : null;
+    let pl = R6 && opts.solver === true ? solveLegalTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, fallback:set ? model : null, fixed:s.fixed, adj:R6, why:opts.why, borrow:!!opts.borrow }) : null;
+    if (pl){ solved++; borrowedT += pl.borrowed; } else { pl = placeRealTiles(cl, N, N, m6, hash32(s.x, s.y, 99), { allow, consistent:true, fallback:set ? model : null, fixed:s.fixed, adj:R6 }); if (R6) unsolved++; }
     let fixedUsed = 0; if (s.fixed) for (let i = 0; i < N*N; i++) if (s.fixed[i] >= 0 && pl.ids[i] === s.fixed[i]) fixedUsed++;
     let secN = 0; for (let i = 0; i < N*N; i++) if (pl.ids[i] >= 512) secN++;
     // no sprinkle: the model's random flowers, and odd ground tiles in the middle of open grass, become this map's
@@ -2672,7 +2794,7 @@ function templateRealRGBA(fit, model, atlas, opts = {}){
     const sv = (secByTs[k] || []).sort((a, b) => a - b);
     return { tileset:k, squares:v.length, median:v[v.length >> 1], vanillaMedian:vm.median, vanillaMax:vm.max, ownTiles:sv[sv.length >> 1] || 0 }; });
   tplShare.sort((a, b) => a - b);
-  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0, illegalPairs, allPairs, stuck, backtracked };
+  return { width:W, height:H, data:img, labels, approxShare:total ? approx/total : 0, guess, bandSecondary, fromTemplates:tplShare[tplShare.length >> 1] || 0, illegalPairs, allPairs, stuck, backtracked, solved, unsolved, borrowed:borrowedT };
 }
 
 const __setRelief = o => Object.assign(RELIEF6, o);   // test hook: try relief settings
