@@ -25,7 +25,8 @@ Read from Bulbapedia "Origin" sections (CC BY-NC-SA 2.5); summaries only, no sou
 Extinct taxa and myths go in `archetype`. Legendaries/mythicals excluded.
 
 ## gbif_niche_v1.json (climate niche from GBIF; built on the owner's machine)
-`python3 tools/profiles/gbif_niche.py` (needs internet and Pillow). Matches each origin taxon (confidence ≥ 0.3)
+`python3 tools/profiles/gbif_niche.py` (needs internet and Pillow). Matches each origin taxon
+(confidence ≥ 0.1)
 to GBIF, samples up to 1,500 occurrences spread across the result set (no zoo/garden or fossil records,
 ≤ 10 km uncertainty), thins to one per 0.1° cell, and reads each cell's Köppen class from `data/climate`.
-Stores only summaries (Köppen shares, |latitude| percentiles, licence counts). Raw responses stay in `gbif_cache/` (git-ignored).
+Also samples WorldClim 2.1 bioclimatic variables (bio1, 4, 5, 6, 12, 15) from a local `worldclim/` folder (git-ignored; not redistributable). Stores only summaries (10/25/50/75/90th percentiles per variable, Köppen shares, |latitude| percentiles, licence counts). Raw responses stay in `gbif_cache/` (git-ignored).

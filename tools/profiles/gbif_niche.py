@@ -2,9 +2,12 @@
 """Profiles v1, step 2: climate niche of each Pokémon's real organisms from GBIF occurrences.
 
 Run locally (GBIF is not reachable from Claude's workspace):
-    pip install pillow
+    pip install pillow rasterio
+    Download WorldClim 2.1 "bio 2.5m" from https://worldclim.org/data/worldclim21.html and unzip it into
+    a folder named worldclim/ in the repo root (git-ignored; WorldClim may not be redistributed).
     python3 tools/profiles/gbif_niche.py
-Options: --min-conf 0.3 (skip weaker origin links)  --pages 5 (×300 records per taxon)
+Options: --min-conf 0.1 (skip weaker origin links)  --pages 5 (×300 records per taxon)
+         --worldclim worldclim (folder with wc2.1_*_bio_<n>.tif)
          --cache gbif_cache (raw responses, kept on your machine, never committed)  --sleep 0.2
 
 What it does, per organism in data/profiles/origins_v1.json:
@@ -14,8 +17,12 @@ What it does, per organism in data/profiles/origins_v1.json:
      Pages are spread across the whole result set, not just the first records.
   3. Thins to one record per 0.1° cell (reduces sampling bias toward heavily surveyed places).
   4. Looks up each cell's Köppen class in data/climate (Rubel et al. 2017, the same map the zones use).
-  5. Summarises robustly: Köppen class shares, |latitude| 10th/50th/90th percentiles.
-Per Pokémon, the organisms' Köppen shares are combined, weighted by origin confidence.
+  5. Samples WorldClim 2.1 at each cell: annual mean temp (bio1, °C), temperature seasonality (bio4, SD×100),
+     max temp of warmest month (bio5, °C), min temp of coldest month (bio6, °C), annual precipitation
+     (bio12, mm), precipitation seasonality (bio15, CV %). Sea cells have no value.
+  6. Summarises robustly: 10/25/50/75/90th percentiles per variable, Köppen shares, |latitude| percentiles.
+Per Pokémon, organisms are pooled, each weighted by its origin confidence (halved if sparse/unmatched):
+weighted percentiles for each climate variable and weighted Köppen shares.
 
 Output (derived summaries only; no GBIF records are stored in the repo):
   data/profiles/gbif_niche_v1.json and gbif_niche_v1_report.txt
@@ -82,6 +89,54 @@ class Koppen:
         return KG[v] if 0 < v < len(KG) else 'ocean'
 
 
+WC_VARS = {  # WorldClim 2.1 bioclimatic variables (Fick & Hijmans 2017), names in the output
+    'bio1': 'annualMeanTempC', 'bio4': 'tempSeasonality', 'bio5': 'maxTempWarmestMonthC',
+    'bio6': 'minTempColdestMonthC', 'bio12': 'annualPrecipMm', 'bio15': 'precipSeasonality'}
+
+
+class WorldClim:
+    """Samples the WorldClim 2.1 bioclimatic GeoTIFFs (any resolution) at points. Needs rasterio."""
+    def __init__(self, folder):
+        import glob, rasterio
+        self.rasterio, self.files = rasterio, {}
+        for var in WC_VARS:
+            hits = glob.glob(os.path.join(folder, '**', f'wc2.1_*_bio_{var[3:]}.tif'), recursive=True)
+            if not hits:
+                sys.exit(f'WorldClim file for {var} not found under {folder} (expected wc2.1_<res>_bio_{var[3:]}.tif)')
+            self.files[var] = hits[0]
+
+    def sample(self, pts):
+        """pts = [(lat, lon)] → {var: [value or None]}; None over sea / no data."""
+        out = {}
+        xy = [(lon, lat) for lat, lon in pts]
+        for var, path in self.files.items():
+            with self.rasterio.open(path) as ds:
+                nod = ds.nodata
+                vals = []
+                for (v,) in ds.sample(xy):
+                    v = float(v)
+                    vals.append(None if (nod is not None and v == nod) or v < -1e30 or math.isnan(v) else v)
+            out[var] = vals
+        return out
+
+
+def wquant(pairs, p):
+    """Weighted quantile of [(value, weight)]."""
+    pairs = sorted(pairs)
+    tot = sum(w for _, w in pairs)
+    if not tot:
+        return None
+    acc = 0.0
+    for v, w in pairs:
+        acc += w
+        if acc >= p * tot:
+            return round(v, 2)
+    return round(pairs[-1][0], 2)
+
+
+QS = (('p10', .1), ('p25', .25), ('p50', .5), ('p75', .75), ('p90', .9))
+
+
 def safe(name):
     return ''.join(c if c.isalnum() else '_' for c in name)
 
@@ -144,7 +199,7 @@ def licence(l):
     return 'other/unknown'
 
 
-def summarise(recs, kg):
+def summarise(recs, kg, wc=None):
     cells = {}
     for lat, lon, lic in recs:
         cells.setdefault((math.floor(lat / CELL), math.floor(lon / CELL)), (lat, lon, lic))
@@ -154,7 +209,19 @@ def summarise(recs, kg):
         alat.append(abs(lat))
         lic[licence(l)] += 1
     n = len(cells)
-    return {'records': len(recs), 'cells': n,
+    res = {}
+    if wc and n:
+        pts = [(lat, lon) for lat, lon, _ in cells.values()]
+        vals = wc.sample(pts)
+        clim = {}
+        for var, name in WC_VARS.items():
+            xs = [v for v in vals[var] if v is not None]
+            if xs:
+                clim[name] = {k: pct(xs, q) for k, q in QS}
+            res.setdefault('_values', {})[name] = xs
+        res['climateCells'] = len([v for v in vals['bio1'] if v is not None])
+        res['climate'] = clim
+    return {**res, 'records': len(recs), 'cells': n,
             'koppen': {k: round(v / n, 3) for k, v in classes.most_common()} if n else {},
             'absLat': {'p10': pct(alat, .1), 'p50': pct(alat, .5), 'p90': pct(alat, .9)},
             'licences': dict(lic)}
@@ -166,7 +233,9 @@ def main():
     ap.add_argument('--climate', default=os.path.join(ROOT, 'data', 'climate'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'profiles'))
     ap.add_argument('--cache', default=os.path.join(ROOT, 'gbif_cache'))
-    ap.add_argument('--min-conf', type=float, default=0.3)
+    ap.add_argument('--min-conf', type=float, default=0.1)
+    ap.add_argument('--worldclim', default=os.path.join(ROOT, 'worldclim'),
+                    help='folder with the WorldClim 2.1 bioclimatic GeoTIFFs (wc2.1_<res>_bio_<n>.tif)')
     ap.add_argument('--pages', type=int, default=5)
     ap.add_argument('--sleep', type=float, default=0.2)
     ap.add_argument('--min-cells', type=int, default=20, help='fewer thinned cells than this = low confidence')
@@ -174,6 +243,8 @@ def main():
 
     origins = json.load(open(a.origins, encoding='utf-8'))
     kg = Koppen(a.climate)
+    wc = WorldClim(a.worldclim) if os.path.isdir(a.worldclim) else None
+    print('WorldClim: ' + (f'{a.worldclim}' if wc else 'not found, climate values skipped (Köppen only)'))
     taxa = {}
     for sp in origins['species']:
         for o in sp['origins']:
@@ -196,7 +267,7 @@ def main():
         else:
             count, recs, missing = occurrences(key, a)
             entry['gbifCount'] = count
-            entry.update(summarise(recs, kg))
+            entry.update(summarise(recs, kg, wc))
             if missing:
                 entry['pagesMissing'] = missing
                 report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
@@ -208,7 +279,7 @@ def main():
 
     species = []
     for sp in origins['species']:
-        mix, wsum, used = Counter(), 0.0, []
+        mix, wsum, used, pooled = Counter(), 0.0, [], {}
         for o in sp['origins']:
             t = per_taxon.get(o['taxon'])
             if o['confidence'] < a.min_conf or not t or 'koppen' not in t or not t['koppen']:
@@ -216,17 +287,27 @@ def main():
             w = o['confidence'] * (1.0 if 'problem' not in t else 0.5)
             for k, v in t['koppen'].items():
                 mix[k] += w * v
+            for name, xs in t.get('_values', {}).items():   # each organism contributes its weight, spread over its cells
+                pooled.setdefault(name, []).extend((x, w / len(xs)) for x in xs)
             wsum += w
             used.append({'taxon': o['taxon'], 'confidence': o['confidence'], 'weight': round(w, 2)})
         species.append({'dex': sp['dex'], 'name': sp['name'], 'organisms': used,
                         'koppen': {k: round(v / wsum, 3) for k, v in mix.most_common()} if wsum else None,
+                        'climate': {name: {k: wquant(pr, q) for k, q in QS} for name, pr in pooled.items()} or None,
                         'evidence': round(wsum, 2)})
 
+    for t in per_taxon.values():
+        t.pop('_values', None)
+        if wc and t.get('cells') and t.get('climateCells', 0) < 0.5 * t['cells']:
+            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (no land climate; sea temperature comes later)')
     out = {'version': 'gbif_niche_v1', 'queried': time.strftime('%Y-%m-%d'),
            'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
                      'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '
-                     'Köppen: Rubel et al. 2017 via kgcpy (same map as the zone profiles).',
+                     'Köppen: Rubel et al. 2017 via kgcpy (same map as the zone profiles). '
+                     'Climate: WorldClim 2.1 bioclimatic variables, 1970–2000 (Fick & Hijmans 2017), sampled locally; '
+                     'only percentiles are stored (WorldClim data are not redistributed).',
            'method': {'minOriginConfidence': a.min_conf, 'pagesPerTaxon': a.pages, 'recordsPerPage': 300,
+                      'climateVariables': WC_VARS, 'percentiles': [k for k, _ in QS],
                       'excludedBasis': sorted(BAD_BASIS), 'maxUncertaintyM': MAX_UNC_M, 'thinningCellDeg': CELL,
                       'speciesMix': 'organism Köppen shares weighted by origin confidence; halved for sparse/problem taxa'},
            'taxa': per_taxon, 'species': species}

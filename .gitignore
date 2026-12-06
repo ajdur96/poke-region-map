@@ -2,3 +2,5 @@ tools/out/
 gbif_cache/
 docs/gallery/*/*.png
 docs/gallery/compare_*.html
+worldclim/
+__pycache__/
