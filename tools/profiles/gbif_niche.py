@@ -315,7 +315,9 @@ def main():
             w = o['confidence'] * (1.0 if 'problem' not in t else 0.5)
             for k, v in t['koppen'].items():
                 mix[k] += w * v
-            for name, xs in t.get('_values', {}).items():   # each organism contributes its weight, spread over its cells
+            land = t.get('climateCells', 0) / t['cells'] if t.get('cells') else 0
+            for name, xs in (t.get('_values', {}) if land >= 0.5 else {}).items():   # mostly-sea organisms: coastal land climate would mislead, so skip
+                # each organism contributes its weight, spread over its cells
                 pooled.setdefault(name, []).extend((x, w / len(xs)) for x in xs)
             wsum += w
             used.append({'taxon': o['taxon'], 'confidence': o['confidence'], 'weight': round(w, 2)})
@@ -327,7 +329,7 @@ def main():
     for t in per_taxon.values():
         t.pop('_values', None)
         if wc and t.get('cells') and t.get('climateCells', 0) < 0.5 * t['cells']:
-            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (no land climate; sea temperature comes later)')
+            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (land climate not used for this organism; sea temperature comes later)')
     out = {'version': 'gbif_niche_v1', 'queried': time.strftime('%Y-%m-%d'),
            'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
                      'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '

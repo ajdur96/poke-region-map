@@ -4,9 +4,9 @@
 255	torchic	chicken|Gallus gallus domesticus|subspecies|0.8	painted chick; basan
 256	combusken	chicken|Gallus gallus domesticus|subspecies|0.6	gamecock; basan
 257	blaziken	chicken|Gallus gallus domesticus|subspecies|0.6	Horus/Ra; basan; phoenix
-258	mudkip	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Oxudercinae|subfamily|0.5;axolotl|Ambystoma mexicanum|species|0.4;East African lungfish|Protopterus amphibius|species|0.3
-259	marshtomp	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Oxudercinae|subfamily|0.5;axolotl|Ambystoma mexicanum|species|0.3	murmillo helmet
-260	swampert	mudpuppy|Necturus maculosus|species|0.4;mudskipper|Oxudercinae|subfamily|0.4;axolotl|Ambystoma mexicanum|species|0.4	swamp monster; sumo
+258	mudkip	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Periophthalmus|genus|0.5;axolotl|Ambystoma mexicanum|species|0.4;East African lungfish|Protopterus amphibius|species|0.3
+259	marshtomp	mudpuppy|Necturus maculosus|species|0.5;mudskipper|Periophthalmus|genus|0.5;axolotl|Ambystoma mexicanum|species|0.3	murmillo helmet
+260	swampert	mudpuppy|Necturus maculosus|species|0.4;mudskipper|Periophthalmus|genus|0.4;axolotl|Ambystoma mexicanum|species|0.4	swamp monster; sumo
 261	poochyena	hyena|Hyaenidae|family|0.5;wolf|Canis lupus|species|0.5;Tasmanian devil|Sarcophilus harrisii|species|0.3
 262	mightyena	brown hyena|Parahyaena brunnea|species|0.5;striped hyena|Hyaena hyaena|species|0.4;German Shepherd|Canis familiaris|species|0.3
 263	zigzagoon	raccoon|Procyon lotor|species|0.6;Japanese badger|Meles anakuma|species|0.6;raccoon dog|Nyctereutes procyonoides|species|0.4	tanuki
@@ -30,7 +30,7 @@
 281	kirlia	none	ballet dancer; empathy
 282	gardevoir	none	ballerina; knight
 283	surskit	water strider|Gerridae|family|0.8
-284	masquerain	water strider|Gerridae|family|0.4;phantom crane fly|Bittacomorpha|genus|0.4;China-mark moth|Acentropinae|subfamily|0.4;dragonfly|Anisoptera|suborder|0.2
+284	masquerain	water strider|Gerridae|family|0.4;phantom crane fly|Bittacomorpha|genus|0.4;China-mark moth|Elophila|genus|0.4;dragonfly|Anisoptera|suborder|0.2
 285	shroomish	puffball (fungus)|Lycoperdaceae|family|0.5;earthstar (fungus)|Geastrum|genus|0.4	dinosaur egg
 286	breloom	agaric mushroom (fungus)|Agaricales|order|0.5;kangaroo|Macropus|genus|0.3	kasa hat
 287	slakoth	two-toed sloth|Choloepus|genus|0.7;three-toed sloth|Bradypus|genus|0.4	infant
@@ -63,10 +63,10 @@
 314	illumise	firefly|Lampyridae|family|0.8	flapper
 315	roselia	rose (plant)|Rosa|genus|0.6;hydrangea (plant)|Hydrangea|genus|0.2	fairy
 316	gulpin	slug|Gastropoda|class|0.2;sculpin|Cottoidei|suborder|0.2	stomach; trash bag
-317	swalot	slug|Gastropoda|class|0.2;slime mold|Physarum polycephalum|species|0.2	stomach; nuppeppo
+317	swalot	slug|Gastropoda|class|0.2;slime mold (protozoan)|Physarum polycephalum|species|0.2	stomach; nuppeppo
 318	carvanha	red-bellied piranha|Pygocentrus nattereri|species|0.8	cannonball
 319	sharpedo	great white shark|Carcharodon carcharias|species|0.6;blue shark|Prionace glauca|species|0.3;ocean sunfish|Mola mola|species|0.2	torpedo
-320	wailmer	baleen whale|Mysticeti|parvorder|0.7	beach ball
+320	wailmer	baleen whale|Balaenopteridae|family|0.7	beach ball
 321	wailord	blue whale|Balaenoptera musculus|species|0.8	submarine; blimp
 322	numel	dromedary|Camelus dromedarius|species|0.6	volcano; piñata
 323	camerupt	Bactrian camel|Camelus bactrianus|species|0.6;muskox|Ovibos moschatus|species|0.2	volcano
@@ -114,7 +114,7 @@
 365	walrein	walrus|Odobenus rosmarus|species|0.8;ribbon seal|Histriophoca fasciata|species|0.2	breaking wave
 366	clamperl	oyster|Ostreidae|family|0.5;giant clam|Tridacna|genus|0.5;Florida blenny|Chasmodes saburrae|species|0.2	roe
 367	huntail	gulper eel|Eurypharynx pelecanoides|species|0.4;viperfish|Chauliodus|genus|0.4;moray eel|Muraenidae|family|0.4;oarfish|Regalecus glesne|species|0.3
-368	gorebyss	snipe eel|Nemichthyidae|family|0.6;pipefish|Syngnathinae|subfamily|0.3;oarfish|Regalecus glesne|species|0.2	mermaid
+368	gorebyss	snipe eel|Nemichthyidae|family|0.6;pipefish|Syngnathus|genus|0.3;oarfish|Regalecus glesne|species|0.2	mermaid
 369	relicanth	coelacanth|Latimeria|genus|0.9
 370	luvdisc	discus|Symphysodon|genus|0.6;kissing gourami|Helostoma temminckii|species|0.5	heart symbol
 371	bagon	none	dragon; Pachycephalosaurus (extinct)

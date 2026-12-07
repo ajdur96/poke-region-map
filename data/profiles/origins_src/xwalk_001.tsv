@@ -39,13 +39,13 @@
 38	ninetales	red fox|Vulpes vulpes|species|0.8	kitsune
 39	jigglypuff	none	balloon; plush toy
 40	wigglytuff	none	balloon; plush toy
-41	zubat	vampire bat|Desmodontinae|subfamily|0.7
-42	golbat	vampire bat|Desmodontinae|subfamily|0.7	vampire
+41	zubat	vampire bat|Desmodus|genus|0.7
+42	golbat	vampire bat|Desmodus|genus|0.7	vampire
 43	oddish	mandrake (plant)|Mandragora|genus|0.6
 44	gloom	mandrake (plant)|Mandragora|genus|0.5;Rafflesia (plant)|Rafflesia|genus|0.5
-45	vileplume	Rafflesia (plant)|Rafflesia arnoldii|species|0.7;mandrake (plant)|Mandragora|genus|0.4
-46	paras	cicada nymph|Cicadidae|family|0.6;caterpillar fungus|Ophiocordyceps sinensis|species|0.7
-47	parasect	cicada nymph|Cicadidae|family|0.5;caterpillar fungus|Ophiocordyceps sinensis|species|0.7
+45	vileplume	Rafflesia (plant)|Rafflesia arnoldi|species|0.7;mandrake (plant)|Mandragora|genus|0.4
+46	paras	cicada nymph|Cicadidae|family|0.6;caterpillar fungus (fungus)|Ophiocordyceps sinensis|species|0.7
+47	parasect	cicada nymph|Cicadidae|family|0.5;caterpillar fungus (fungus)|Ophiocordyceps sinensis|species|0.7
 48	venonat	flea|Siphonaptera|order|0.3;owlfly|Ascalaphidae|family|0.3;moth|Lepidoptera|order|0.3
 49	venomoth	moth|Lepidoptera|order|0.6;moth lacewing|Ithonidae|family|0.4
 50	diglett	mole|Talpidae|family|0.4	Whac-A-Mole
@@ -70,7 +70,7 @@
 69	bellsprout	pitcher plant (plant)|Nepenthes|genus|0.7;bellflower (plant)|Campanulaceae|family|0.3
 70	weepinbell	pitcher plant (plant)|Nepenthes|genus|0.7
 71	victreebel	pitcher plant (plant)|Nepenthes|genus|0.7
-72	tentacool	box jellyfish|Cubozoa|class|0.7;comb jelly|Tentaculata|class|0.3;squid|Teuthida|order|0.2
+72	tentacool	box jellyfish|Cubozoa|class|0.7;comb jelly|Tentaculata|class|0.3;squid|Loliginidae|family|0.2
 73	tentacruel	Portuguese man o' war|Physalia physalis|species|0.7;jellyfish|Scyphozoa|class|0.6
 74	geodude	none	golem / living rock
 75	graveler	none	living boulder; tsuchikorobi
