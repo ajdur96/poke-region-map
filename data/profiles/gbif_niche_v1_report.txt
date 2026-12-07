@@ -1,0 +1,41 @@
+350 taxa, 312 usable
+84 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, zubat, golbat, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, cloyster, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, magikarp, gyarados, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, sudowoodo, misdreavus, unown, wobbuffet, dunsparce, donphan, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, wailmer, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum
+
+NO MATCH  Acentropinae → HIGHERRANK Animalia
+NO MATCH  Ailuropoda melanoleuca qinlingensis → HIGHERRANK Ailuropoda melanoleuca (David, 1869)
+SPARSE    Ambystoma andersoni: 1 cells
+NO MATCH  Anisoptera → HIGHERRANK Insecta
+NO MATCH  Anthophora → HIGHERRANK Animalia
+NO MATCH  Bubo → HIGHERRANK Animalia
+NO MATCH  Calyptra → HIGHERRANK Animalia
+NO MATCH  Chauliodus → HIGHERRANK Animalia
+NO MATCH  Choloepus → HIGHERRANK Chordata
+SPARSE    Coccoidea: 10 cells
+NO MATCH  Cyprinidae → HIGHERRANK Animalia
+NO MATCH  Desmodontinae → HIGHERRANK Animalia
+NO MATCH  Elephas maximus borneensis → HIGHERRANK Elephas maximus Linnaeus, 1758
+SPARSE    Gallus gallus domesticus: 16 cells
+SPARSE    Hippocampus coronatus: 9 cells
+SPARSE    Hynobius kimurae: 4 cells
+SPARSE    Hystricomorpha: 0 cells
+NO MATCH  Macropus → HIGHERRANK Animalia
+SPARSE    Megalodicopia hians: 19 cells
+NO MATCH  Melinae → HIGHERRANK Animalia
+NO MATCH  Mysticeti → HIGHERRANK Animalia
+SPARSE    Nasalis larvatus: 14 cells
+SPARSE    Okapia johnstoni: 12 cells
+SPARSE    Ouroborus cataphractus: 9 cells
+NO MATCH  Phasmatodea → HIGHERRANK Animalia
+SPARSE    Platymma tweediei: 0 cells
+SPARSE    Platyrrhini: 0 cells
+SPARSE    Protobothrops elegans: 15 cells
+SPARSE    Protopterus amphibius: 10 cells
+SPARSE    Pteromys momonga: 6 cells
+SPARSE    Rafflesia arnoldii: 6 cells
+SPARSE    Rafflesia keithii: 16 cells
+SPARSE    Rhinopithecus: 16 cells
+NO MATCH  Scolecophidia → HIGHERRANK Animalia
+NO MATCH  Spondylus → HIGHERRANK Animalia
+NO MATCH  Teuthida → HIGHERRANK Animalia
+SPARSE    Theridion grallator: 11 cells
+SPARSE    Vini ultramarina: 10 cells
