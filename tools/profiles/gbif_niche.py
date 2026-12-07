@@ -142,11 +142,35 @@ def safe(name):
 
 
 def match(taxon, rank, kingdom, a):
-    q = {'name': taxon, 'kingdom': kingdom, 'strict': 'false'}
-    if rank in ('species', 'subspecies', 'genus', 'family', 'order', 'class'):
-        q['rank'] = rank.upper()
+    """Backbone match that only accepts the exact name (or, for a subspecies, its species).
+    GBIF's default answer for some genus/family names is HIGHERRANK (it falls back to the kingdom)
+    or a FUZZY look-alike (Hystricomorpha → the moth genus Hystrichomorpha), so we read its
+    alternatives and keep the one whose canonical name and kingdom match ours."""
+    q = {'name': taxon, 'kingdom': kingdom, 'strict': 'false', 'verbose': 'true'}
     url = API + 'species/match?' + urllib.parse.urlencode(q)
-    return get(url, os.path.join(a.cache, 'match', safe(taxon) + '.json'), a.sleep) or {'matchType': 'FAILED'}
+    m = get(url, os.path.join(a.cache, 'match_v2', safe(taxon) + '.json'), a.sleep)
+    if m is None:
+        return {'matchType': 'FAILED'}
+    want = taxon.strip().lower()
+    cands = [m] + m.get('alternatives', [])
+    def ok(c):
+        return (c.get('canonicalName', '').lower() == want and c.get('kingdom', kingdom) == kingdom
+                and c.get('usageKey'))
+    hits = [c for c in cands if ok(c)]
+    hits.sort(key=lambda c: (c.get('status') != 'ACCEPTED', -(c.get('confidence') or 0)))
+    if hits:
+        h = dict(hits[0])
+        h['matchType'] = 'EXACT'
+        if h.get('status') == 'SYNONYM' and h.get('acceptedUsageKey'):
+            h['usageKey'] = h['acceptedUsageKey']
+        return h
+    parts = taxon.split()
+    if len(parts) == 3:                       # subspecies GBIF doesn't know: use the species
+        h = match(' '.join(parts[:2]), 'species', kingdom, a)
+        if h.get('matchType') == 'EXACT':
+            h['matchType'] = 'SPECIES_FOR_SUBSPECIES'
+        return h
+    return {'matchType': 'NONE', 'scientificName': m.get('scientificName'), 'note': f'GBIF answered {m.get("matchType")}'}
 
 
 def occurrences(key, a):
@@ -261,11 +285,15 @@ def main():
         if m.get('matchType') == 'FAILED':
             entry['problem'] = 'GBIF did not answer; rerun'
             report.append(f'FAILED    {name}: GBIF did not answer; rerun')
-        elif not key or m.get('matchType') in (None, 'NONE', 'HIGHERRANK'):
+        elif not key or m.get('matchType') not in ('EXACT', 'SPECIES_FOR_SUBSPECIES'):
             entry['problem'] = 'no exact GBIF match'
-            report.append(f'NO MATCH  {name} → {m.get("matchType")} {m.get("scientificName", "")}')
+            report.append(f'NO MATCH  {name} ({m.get("note", "")})')
         else:
             count, recs, missing = occurrences(key, a)
+            if m.get('rank') == 'SUBSPECIES' and m.get('speciesKey') and len({(math.floor(r[0] / CELL), math.floor(r[1] / CELL)) for r in recs}) < a.min_cells:
+                key = m['speciesKey']             # too few subspecies records (e.g. domestic chicken): use the species
+                entry.update({'gbifKey': key, 'matchType': 'SPECIES_FOR_SPARSE_SUBSPECIES'})
+                count, recs, missing = occurrences(key, a)
             entry['gbifCount'] = count
             entry.update(summarise(recs, kg, wc))
             if missing:
