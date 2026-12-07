@@ -760,8 +760,8 @@
    "origins": [
     {
      "common": "vampire bat",
-     "taxon": "Desmodontinae",
-     "rank": "subfamily",
+     "taxon": "Desmodus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.7
     }
@@ -774,8 +774,8 @@
    "origins": [
     {
      "common": "vampire bat",
-     "taxon": "Desmodontinae",
-     "rank": "subfamily",
+     "taxon": "Desmodus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.7
     }
@@ -823,7 +823,7 @@
    "origins": [
     {
      "common": "Rafflesia",
-     "taxon": "Rafflesia arnoldii",
+     "taxon": "Rafflesia arnoldi",
      "rank": "species",
      "kingdom": "Plantae",
      "confidence": 0.7
@@ -846,7 +846,7 @@
      "common": "caterpillar fungus",
      "taxon": "Ophiocordyceps sinensis",
      "rank": "species",
-     "kingdom": "Animalia",
+     "kingdom": "Fungi",
      "confidence": 0.7
     },
     {
@@ -867,7 +867,7 @@
      "common": "caterpillar fungus",
      "taxon": "Ophiocordyceps sinensis",
      "rank": "species",
-     "kingdom": "Animalia",
+     "kingdom": "Fungi",
      "confidence": 0.7
     },
     {
@@ -1345,8 +1345,8 @@
     },
     {
      "common": "squid",
-     "taxon": "Teuthida",
-     "rank": "order",
+     "taxon": "Loliginidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.2
     }
@@ -1462,8 +1462,8 @@
    "origins": [
     {
      "common": "hermit crab",
-     "taxon": "Paguroidea",
-     "rank": "superfamily",
+     "taxon": "Paguridae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.6
     },
@@ -2272,7 +2272,7 @@
      "common": "amoeba",
      "taxon": "Amoebozoa",
      "rank": "phylum",
-     "kingdom": "Animalia",
+     "kingdom": "Protozoa",
      "confidence": 0.5
     }
    ],
@@ -2539,8 +2539,8 @@
     },
     {
      "common": "porcupine",
-     "taxon": "Hystricomorpha",
-     "rank": "infraorder",
+     "taxon": "Erethizontidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     }
@@ -2581,8 +2581,8 @@
    "origins": [
     {
      "common": "badger",
-     "taxon": "Melinae",
-     "rank": "subfamily",
+     "taxon": "Meles",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.4
     },
@@ -2595,8 +2595,8 @@
     },
     {
      "common": "porcupine",
-     "taxon": "Hystricomorpha",
-     "rank": "infraorder",
+     "taxon": "Erethizontidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     }
@@ -2861,8 +2861,8 @@
    "origins": [
     {
      "common": "vampire bat",
-     "taxon": "Desmodontinae",
-     "rank": "subfamily",
+     "taxon": "Desmodus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.6
     },
@@ -3138,7 +3138,7 @@
    "origins": [
     {
      "common": "stick insect",
-     "taxon": "Phasmatodea",
+     "taxon": "Phasmida",
      "rank": "order",
      "kingdom": "Animalia",
      "confidence": 0.3
@@ -3222,15 +3222,8 @@
    "origins": [
     {
      "common": "capuchin monkey",
-     "taxon": "Cebinae",
-     "rank": "subfamily",
-     "kingdom": "Animalia",
-     "confidence": 0.5
-    },
-    {
-     "common": "New World monkey",
-     "taxon": "Platyrrhini",
-     "rank": "parvorder",
+     "taxon": "Cebidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.5
     }
@@ -3492,8 +3485,8 @@
     },
     {
      "common": "blind snake",
-     "taxon": "Scolecophidia",
-     "rank": "infraorder",
+     "taxon": "Typhlopidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     }
@@ -3639,8 +3632,8 @@
    "origins": [
     {
      "common": "scale insect",
-     "taxon": "Coccoidea",
-     "rank": "superfamily",
+     "taxon": "Coccidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     },
@@ -4268,8 +4261,8 @@
     },
     {
      "common": "mudskipper",
-     "taxon": "Oxudercinae",
-     "rank": "subfamily",
+     "taxon": "Periophthalmus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.5
     },
@@ -4303,8 +4296,8 @@
     },
     {
      "common": "mudskipper",
-     "taxon": "Oxudercinae",
-     "rank": "subfamily",
+     "taxon": "Periophthalmus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.5
     },
@@ -4331,8 +4324,8 @@
     },
     {
      "common": "mudskipper",
-     "taxon": "Oxudercinae",
-     "rank": "subfamily",
+     "taxon": "Periophthalmus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.4
     },
@@ -4790,8 +4783,8 @@
     },
     {
      "common": "China-mark moth",
-     "taxon": "Acentropinae",
-     "rank": "subfamily",
+     "taxon": "Elophila",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.4
     },
@@ -5279,7 +5272,7 @@
      "common": "slime mold",
      "taxon": "Physarum polycephalum",
      "rank": "species",
-     "kingdom": "Animalia",
+     "kingdom": "Protozoa",
      "confidence": 0.2
     }
    ],
@@ -5333,8 +5326,8 @@
    "origins": [
     {
      "common": "baleen whale",
-     "taxon": "Mysticeti",
-     "rank": "parvorder",
+     "taxon": "Balaenopteridae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.7
     }
@@ -6088,8 +6081,8 @@
     },
     {
      "common": "pipefish",
-     "taxon": "Syngnathinae",
-     "rank": "subfamily",
+     "taxon": "Syngnathus",
+     "rank": "genus",
      "kingdom": "Animalia",
      "confidence": 0.3
     },

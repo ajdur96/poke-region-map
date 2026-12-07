@@ -6,7 +6,7 @@
 166	ledian	Asian lady beetle|Harmonia axyridis|species|0.5;seven-spot ladybird|Coccinella septempunctata|species|0.5;firefly|Lampyridae|family|0.3	alien; Pulseman
 167	spinarak	Joro spider|Trichonephila clavata|species|0.6;happy face spider|Theridion grallator|species|0.3;Asian kidney garden spider|Araneus mitificus|species|0.3
 168	ariados	ant-mimic spider|Myrmarachne formicaria|species|0.5;spitting spider|Scytodidae|family|0.3;orb-weaver|Araneidae|family|0.3
-169	crobat	vampire bat|Desmodontinae|subfamily|0.6;Mexican free-tailed bat|Tadarida brasiliensis|species|0.3	vampire
+169	crobat	vampire bat|Desmodus|genus|0.6;Mexican free-tailed bat|Tadarida brasiliensis|species|0.3	vampire
 170	chinchou	footballfish|Himantolophidae|family|0.8
 171	lanturn	footballfish|Himantolophidae|family|0.8;dolphin|Delphinidae|family|0.2
 172	pichu	squirrel|Sciuridae|family|0.4;rodent|Rodentia|order|0.3
@@ -22,12 +22,12 @@
 182	bellossom	plumeria (plant)|Plumeria|genus|0.2;Rafflesia (plant)|Rafflesia keithii|species|0.2	hula dancer; bell
 183	marill	water vole|Arvicola amphibius|species|0.3;water rat|Hydromys chrysogaster|species|0.3;mouse|Muridae|family|0.4	beach ball; lifebuoy
 184	azumarill	swamp rabbit|Sylvilagus aquaticus|species|0.4;rabbit|Leporidae|family|0.4	beach ball; lifebuoy
-185	sudowoodo	stick insect|Phasmatodea|order|0.3	small tree; petrified wood; mimicry
+185	sudowoodo	stick insect|Phasmida|order|0.3	small tree; petrified wood; mimicry
 186	politoed	frog|Anura|order|0.7;glass frog|Centrolenidae|family|0.2	Frog Prince
 187	hoppip	dandelion (plant)|Taraxacum|genus|0.4;cat's ear (plant)|Hypochaeris radicata|species|0.3	bulb/root
 188	skiploom	dandelion (plant)|Taraxacum|genus|0.6
 189	jumpluff	dandelion (plant)|Taraxacum|genus|0.7	cheerleader
-190	aipom	capuchin monkey|Cebinae|subfamily|0.5;New World monkey|Platyrrhini|parvorder|0.5	monkey toy; ahuizotl
+190	aipom	capuchin monkey|Cebidae|family|0.5	monkey toy; ahuizotl
 191	sunkern	sunflower (plant)|Helianthus annuus|species|0.7
 192	sunflora	sunflower (plant)|Helianthus annuus|species|0.8
 193	yanma	banded darter|Sympetrum pedemontanum|species|0.5;dragonfly|Anisoptera|suborder|0.7	griffinfly (extinct)
@@ -43,14 +43,14 @@
 203	girafarig	giraffe|Giraffa camelopardalis|species|0.7;okapi|Okapia johnstoni|species|0.4	qilin/kirin; chimera
 204	pineco	bagworm|Psychidae|family|0.6	pine cone; grenade
 205	forretress	bagworm|Psychidae|family|0.5;giant clam|Tridacna|genus|0.2	gun turret
-206	dunsparce	digger bee|Anthophora|genus|0.3;blind snake|Scolecophidia|infraorder|0.3	tsuchinoko
+206	dunsparce	digger bee|Anthophora|genus|0.3;blind snake|Typhlopidae|family|0.3	tsuchinoko
 207	gligar	scorpion|Scorpiones|order|0.5;bat|Chiroptera|order|0.4;Japanese flying squirrel|Pteromys momonga|species|0.3	gargoyle; nobusuma
 208	steelix	snake|Serpentes|suborder|0.3;earthworm|Lumbricidae|family|0.3	stollwurm
 209	snubbull	bulldog|Canis familiaris|species|0.7	cu-sith
 210	granbull	bulldog|Canis familiaris|species|0.7	cu-sith
 211	qwilfish	pufferfish|Tetraodontidae|family|0.7;porcupinefish|Diodontidae|family|0.6;lionfish|Pterois|genus|0.3	naval mine
 212	scizor	mantis|Mantodea|order|0.4;wasp mantidfly|Climaciella brunnea|species|0.4;crab|Brachyura|infraorder|0.2
-213	shuckle	scale insect|Coccoidea|superfamily|0.3;cedar-apple rust (fungus)|Gymnosporangium juniperi-virginianae|species|0.3	endolith; mold
+213	shuckle	scale insect|Coccidae|family|0.3;cedar-apple rust (fungus)|Gymnosporangium juniperi-virginianae|species|0.3	endolith; mold
 214	heracross	Japanese rhinoceros beetle|Trypoxylus dichotomus|species|0.8
 215	sneasel	weasel|Mustelidae|family|0.3;cat|Felis catus|species|0.3	kamaitachi; cat-sith
 216	teddiursa	Asian black bear|Ursus thibetanus|species|0.7;sun bear|Helarctos malayanus|species|0.3;sloth bear|Melursus ursinus|species|0.3	teddy bear

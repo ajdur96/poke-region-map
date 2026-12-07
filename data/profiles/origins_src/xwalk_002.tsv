@@ -2,7 +2,7 @@
 77	ponyta	horse|Equus caballus|species|0.5	mythic fire steed; qilin
 78	rapidash	horse|Equus caballus|species|0.6	unicorn; fire steed
 79	slowpoke	hippopotamus|Hippopotamus amphibius|species|0.4;giant salamander|Cryptobranchidae|family|0.4;sea otter|Enhydra lutris|species|0.3
-80	slowbro	hermit crab|Paguroidea|superfamily|0.6;hippopotamus|Hippopotamus amphibius|species|0.3;giant otter|Pteronura brasiliensis|species|0.3	sazae-oni
+80	slowbro	hermit crab|Paguridae|family|0.6;hippopotamus|Hippopotamus amphibius|species|0.3;giant otter|Pteronura brasiliensis|species|0.3	sazae-oni
 81	magnemite	none	magnet; screw
 82	magneton	none	magnet cluster
 83	farfetchd	duck|Anatidae|family|0.7	kamo-negi saying
@@ -54,7 +54,7 @@
 129	magikarp	Asian carp|Cyprinidae|family|0.8	koinobori
 130	gyarados	carp|Cyprinidae|family|0.3	Chinese dragon; carp-to-dragon legend
 131	lapras	humpback whale|Megaptera novaeangliae|species|0.3;blue whale|Balaenoptera musculus|species|0.2	plesiosaur (extinct); Loch Ness
-132	ditto	amoeba|Amoebozoa|phylum|0.5	smiley face
+132	ditto	amoeba (protozoan)|Amoebozoa|phylum|0.5	smiley face
 133	eevee	fox|Vulpes|genus|0.3;dog|Canis familiaris|species|0.3;cat|Felis catus|species|0.3	blank slate (designer: no specific animal)
 134	vaporeon	cat|Felis catus|species|0.3;catfish|Siluriformes|order|0.2	mermaid
 135	jolteon	cheetah|Acinonyx jubatus|species|0.3;dog/cat/fox|Mammalia|class|0.2	raiju
@@ -72,9 +72,9 @@
 152	chikorita	none	sauropod (extinct); chicory/endive
 153	bayleef	bay laurel (plant)|Laurus nobilis|species|0.3	Apatosaurus (extinct)
 154	meganium	daylily (plant)|Hemerocallis|genus|0.4	Apatosaurus (extinct)
-155	cyndaquil	echidna|Tachyglossidae|family|0.5;tenrec|Tenrecidae|family|0.4;porcupine|Hystricomorpha|infraorder|0.3	fire mouse myth
+155	cyndaquil	echidna|Tachyglossidae|family|0.5;tenrec|Tenrecidae|family|0.4;porcupine|Erethizontidae|family|0.3	fire mouse myth
 156	quilava	stoat|Mustela erminea|species|0.5;crested porcupine|Hystrix cristata|species|0.4;lowland streaked tenrec|Hemicentetes semispinosus|species|0.3	volcano
-157	typhlosion	badger|Melinae|subfamily|0.4;wolverine|Gulo gulo|species|0.4;porcupine|Hystricomorpha|infraorder|0.3	volcano; mujina
+157	typhlosion	badger|Meles|genus|0.4;wolverine|Gulo gulo|species|0.4;porcupine|Erethizontidae|family|0.3	volcano; mujina
 158	totodile	American alligator|Alligator mississippiensis|species|0.6;crocodilian|Crocodylia|order|0.7
 159	croconaw	crocodilian|Crocodylia|order|0.7	caveman; theropod (extinct)
 160	feraligatr	American alligator|Alligator mississippiensis|species|0.7;crocodilian|Crocodylia|order|0.7

@@ -25,7 +25,7 @@ for path in sorted(glob.glob(a.tsv_glob)):
             for part in org.split(';'):
                 common, taxon, rank, conf = part.split('|')
                 kingdom = 'Animalia'
-                for k, tag in (('Plantae', '(plant)'), ('Fungi', '(fungus)')):
+                for k, tag in (('Plantae', '(plant)'), ('Fungi', '(fungus)'), ('Protozoa', '(protozoan)')):
                     if tag in common:
                         kingdom, common = k, common.replace(tag, '').strip()
                 origins.append({'common': common, 'taxon': taxon, 'rank': rank,
