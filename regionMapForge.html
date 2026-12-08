@@ -3204,6 +3204,7 @@ function shareUrl(){
     lm:$('landmarks').checked ? '1' : '0', bendy:$('bendy').value, style:$('flavorNames').checked ? '1' : '0', theme:$('theme').value });
   if ((state.grid || 'emerald') !== 'emerald') q.set('grid', state.grid);
   if (state.regionNameCustom) q.set('name', state.regionName);
+  { const d = dexOpts(); if (d.gens.join('') !== '123456789') q.set('gens', d.gens.join('')); if (d.variety !== 50) q.set('var', d.variety); }
   return location.href.split('#')[0] + '#' + q.toString();
 }
 $('shareBtn').onclick = async () => {
@@ -3226,6 +3227,7 @@ function openShareLink(){
   if (q.has('style')) $('flavorNames').checked = q.get('style') === '1';
   if (q.has('theme') && [...$('theme').options].some(o => o.value === q.get('theme'))){ $('theme').value = q.get('theme'); refreshTheme(); }
   setFrameGrid(q.get('grid') || 'emerald');
+  if (q.has('gens') || q.has('var')) setDexUI({ gens:(q.get('gens') || '123456789').split('').map(Number), variety:q.has('var') ? +q.get('var') : 50 });
   rot = ((num('rot', 0) % 360) + 360) % 360; $('rotOut').textContent = rot + '°'; placeFrame();
   map.setView([num('lat', 0), num('lng', 0)], map.getZoom(), { animate:false });
   setKps(num('kps', 5));
@@ -3321,7 +3323,7 @@ const b64ToF32 = str => new Float32Array(fromB64(str).buffer);
 function serialize(){
   const g = state.gen, c = g.b.corners, ll = p => ({ lat:p.lat, lng:p.lng }), n = state.names;
   return {
-    format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald',
+    format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
     riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
@@ -3396,6 +3398,7 @@ function loadRegion(o, howLabel){
   catch (e){ if (prev) setGrid(prev.grid); throw e; }
   if (prev){ undoStack.push(prev); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); redoStack = []; updateUndoButtons(); }
   applySnap(sn);
+  if ((o.editorState || o).dex) setDexUI((o.editorState || o).dex);
   const ui = (o.editorState || o).ui;
   if (ui?.theme){ $('theme').value = ui.theme; refreshTheme(); }
   if (ui && typeof ui.cover === 'boolean') $('showCover').checked = ui.cover;
@@ -4166,6 +4169,7 @@ function pyramidSync(){
            { regionName:state.regionName || 'Region', seed:state.seed, summary:er.summary, zones:er.zones }, 'this region');
   }
   const c = overworldCenter(); w.selectSquare(c.x, c.y);
+  if (w.pickDex) w.pickDex(dexPick);
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
 // ===== Pokédex settings (rail) and the Dex layout =====
@@ -4200,8 +4204,26 @@ function dexSync(){
   const er = encounterTables(); if (!er) return;
   const d = dexOpts();
   w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.gens, seed:state.seed });
+  if (w.selectSpecies) w.selectSpecies(dexPick);
 }
 window.onStartersReady = () => dexSync();
+function setDexUI(d){                                         // apply saved Pokédex settings (a region's, a link's, an undo step's)
+  if (!d) return;
+  if (Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
+  if (Number.isFinite(+d.variety) && $('dexVariety')) $('dexVariety').value = +d.variety;
+  try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
+}
+// One Pokémon choice shared by the pyramid (Ecology) and the regional Pokédex (Dex), by national dex number
+var dexPick = null;
+function frameApi(id, name){ try { const f = $(id); return f && f.contentWindow && f.contentWindow[name] ? f.contentWindow[name] : null; } catch (e) { return null; } }
+function shareDexPick(d, from){
+  dexPick = d || null;
+  const pyr = frameApi('pyrFrame', 'PYR'), st = frameApi('dexFrame', 'STARTERS');
+  if (from !== 'pyramid' && pyr && pyr.pickDex) pyr.pickDex(dexPick);
+  if (from !== 'dex' && st && st.selectSpecies) st.selectSpecies(dexPick);
+}
+window.onDexPick = d => shareDexPick(d, 'dex');
+window.onPyramidMon = d => shareDexPick(d, 'pyramid');
 function dexChanged(){
   try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
   if (!state.terrain) return;

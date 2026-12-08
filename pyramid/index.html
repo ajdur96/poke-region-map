@@ -255,7 +255,8 @@ Promise.all((EMBED?['data/tags.json']:['data/tags.json','data/wasatch_zones.json
     /* the Forge drives this page: load(zones, encounters) after each forge or edit, selectSquare(x, y) as the selection moves */
     window.PYR={load:(z,e,label)=>load(z,e,label),
       selectSquare(x,y){if(!D)return;const S=D.sets.squares,k=Object.keys(S).find(k=>S[k].sq[0][0]===x&&S[k].sq[0][1]===y);if(!k)return;
-        const a=st.mode==='squares'?k:S[k].parent;if(a!==st.area)setArea(a)}};
+        const a=st.mode==='squares'?k:S[k].parent;if(a!==st.area)setArea(a)},
+      pickDex(d){const m=d?byDex[d]||null:null;if(m!==st.mon)setMon(m)}};
     try{parent.onPyramidReady&&parent.onPyramidReady()}catch(x){}
   }else load(z,e,'the built-in Wasatch export');
 }).catch(()=>{$('aname').textContent='Could not load the built-in data. If you opened this file directly, serve the folder instead (see the README).'});
@@ -275,8 +276,9 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===st
   const cur=V()[st.area];st.mode=b.dataset.m;for(const x of $('mode').children)x.setAttribute('aria-pressed',x===b);
   fillSelect();setArea(st.mode==='areas'?cur.parent:cur.kids[0])};
 $('area').onchange=e=>setArea(e.target.value);
-$('q').onchange=e=>{const m=byName[e.target.value.trim().toLowerCase()];if(m)setMon(m)};
-$('pyr').onclick=e=>{const b=e.target.closest('.chip');if(b){const m=byDex[b.dataset.d];setMon(st.mon===m?null:m)}};
+const tellMon=m=>{if(EMBED)try{parent.onPyramidMon&&parent.onPyramidMon(m?m.d:null)}catch(x){}};   // shared Pokémon choice in the Forge
+$('q').onchange=e=>{const m=byName[e.target.value.trim().toLowerCase()];if(m){setMon(m);tellMon(m)}};
+$('pyr').onclick=e=>{const b=e.target.closest('.chip');if(b){const m=byDex[b.dataset.d];setMon(st.mon===m?null:m);tellMon(st.mon)}};
 $('map').onclick=e=>{const a=e.target.dataset.a;if(a)setArea(a)};
 const tellForge=a=>{if(!EMBED)return;const q=V()[a];try{parent.onPyramidPick&&parent.onPyramidPick(q.sq[0][0],q.sq[0][1])}catch(x){}};
 $('card').onclick=e=>{const b=e.target.closest('.row');if(b){setArea(b.dataset.a);tellForge(b.dataset.a)}};

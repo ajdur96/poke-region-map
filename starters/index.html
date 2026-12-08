@@ -13,6 +13,13 @@
 .embed header,.embed #secRegion,.embed #starterGenRow,.embed footer,.embed #saveConfig{display:none!important}
 .embed h2,.embed h3{font-family:"Press Start 2P",monospace;font-weight:400;font-size:11px;line-height:1.6}
 .embed button{font-family:"Press Start 2P",monospace;font-size:9px}
+#secDexGrid{display:none}.embed #secDexGrid{display:block}
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:420px;overflow:auto;padding:2px}
+.dexmon{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer;font-size:12px;color:var(--text)}
+.dexmon img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto}
+.dexmon small{display:block;color:var(--muted);font-size:10px}
+.dexmon.notwild{opacity:.7;border-style:dashed}
+.dexmon.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
@@ -29,6 +36,7 @@
 <div class="actions"><button id="generateRegion">Generate region pool</button><button id="saveConfig" class="secondary">Export configuration</button><label class="pill">Load configuration <input id="loadConfig" type="file" accept=".json,application/json" style="max-width:190px;padding:2px"></label></div>
 <div id="regionSummary" class="grid"></div>
 </section>
+<section class="panel" id="secDexGrid"><h2>Regional Pokédex</h2><p class="small muted">Every species in the families found in the wild. Solid: in the wild tables; dashed: reached by evolving. Tap one to pick it everywhere.</p><div id="dexGrid" class="dexgrid"></div></section>
 <section class="panel" id="secStarters"><h2>2. Starter selection</h2>
 <div class="row">
 <div class="field"><label for="method">Selection method</label><select id="method"><option value="best">Most homogeneous trio</option><option value="random">Random compatible trio</option></select></div>
@@ -126,7 +134,17 @@ loadData().then(()=>{if(!EMBED||!db)return;
     document.querySelector('#secTypes p').textContent='Share of each type\'s species (in the wild encounters\' generations) that live wild in this region. The starters\' type is the least represented one that has a valid trio.';
     document.querySelector('#secFamilies h2').textContent='Regional Pokédex: families found in the wild';
     $('status').textContent=`This region's wild encounters: ${o.wildDex.length} species in ${fams.length} families. Starters come from families not found in the wild.`;
-    rerollCount=0;renderTypes();renderFamilies();findStarters()}};
+    wildSet=new Set(o.wildDex);renderDexGrid();
+    rerollCount=0;renderTypes();renderFamilies();findStarters()},
+    selectSpecies(d){pickDex=d||null;for(const b of document.querySelectorAll('.dexmon'))b.classList.toggle('sel',+b.dataset.d===pickDex);
+      const b=pickDex&&document.querySelector('.dexmon[data-d="'+pickDex+'"]');if(b)b.scrollIntoView({block:'nearest'})}};
+  let wildSet=new Set(),pickDex=null;
+  function renderDexGrid(){const fams=new Set(region.excluded),ids=db.species.filter(s=>fams.has(rootOf(s.id))&&s.gen<=9).map(s=>s.id).sort((a,b)=>a-b);
+    $('dexGrid').innerHTML=ids.map(id=>{const sp=db.speciesMap.get(id),w=wildSet.has(id);
+      return '<button class="dexmon'+(w?'':' notwild')+(id===pickDex?' sel':'')+'" data-d="'+id+'" title="'+title(sp.name)+(w?': in the wild tables':': by evolution')+'"><img loading="lazy" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png">'+title(sp.name)+'<small>#'+id+'</small></button>'}).join('');
+    document.querySelector('#secDexGrid h2').textContent='Regional Pokédex · '+ids.length+' species'}
+  $('dexGrid').onclick=e=>{const b=e.target.closest('.dexmon');if(!b)return;const d=+b.dataset.d;window.STARTERS.selectSpecies(pickDex===d?null:d);
+    try{parent.onDexPick&&parent.onDexPick(pickDex)}catch(x){}};
   try{parent.onStartersReady&&parent.onStartersReady()}catch(x){}
 });
 </script></body></html>
