@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pokémon Food Chains</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* VOICE: field guide, playful but exact
    IDEA: a Pokédex habitat page for one region, read straight from its encounter tables
@@ -61,6 +61,29 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .row b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+/* EMBEDDED in Region Map Forge's Ecology layout (?embed=1): the Forge's Gen 3 look, one tall column;
+   the region and the square come from the Forge, so the file loader, square list and grid map step aside */
+:root.embed{color-scheme:dark;--bg:#28345c;--ink:#e8ecf8;--mute:#b8c4f0;--line:#4a5c98;--tier:#1e2848;--red:#f8b048}
+.embed body{font-size:14px}
+.embed .top{background:none;color:var(--ink);padding:0 0 8px}
+.embed .top h1,.embed .top>p,.embed .up,.embed #reset,.embed #areaLbl,.embed .map,.embed .note{display:none}
+.embed .ctl{gap:6px 8px}.embed .ctl+.ctl{margin-top:6px}
+.embed .main{display:block;padding:0}
+.embed .side{margin-top:14px;gap:12px}
+.embed h1,.embed h2,.embed h3{font-family:"Press Start 2P",monospace;font-weight:400}
+.embed .head{margin-bottom:8px}.embed .head h2{font-size:11px;line-height:1.5}.embed .head span{font-size:12px}
+.embed .tier{padding:8px 6px 10px;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
+.embed .tier h3{font-size:7px;line-height:1.7;margin-bottom:6px}
+.embed .chip{font-size:calc(var(--fs,13px) - 1px);padding:5px 7px}
+.embed .seg{background:#1e2848;border:2px solid #000;border-radius:6px;padding:2px}
+.embed .seg button{font:8px "Press Start 2P",monospace;min-height:30px;padding:0 7px;color:var(--ink)}
+.embed .seg button[aria-pressed=true]{background:#f8b048;color:#283040}
+.embed select,.embed input[type=search]{font-size:14px;min-height:34px;background:#141a30;color:#fff;border:2px solid #4a5c98;border-radius:6px}
+.embed .ctl label{font-size:12px}
+.embed .err{background:#141a30;color:#ffd76a;font-size:12px}
+.embed .key{font-size:11px;margin-top:10px}
+.embed .card{border-top-color:#f8b048}.embed .card h3{font-size:12px;line-height:1.5}.embed .card h4{font-size:13px}
+.embed .why{font-size:11px}.embed .facts{font-size:13px}.embed .row{font-size:13px}
 </style></head><body>
 <header class="top">
   <h1 id="title">Food chains</h1>
@@ -69,7 +92,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
     <label class="up">Region <input id="file" type="file" accept=".json,application/json" multiple><span>Load zones + encounters JSON</span></label>
     <button id="reset" class="ghost" hidden>Back to Wasatch</button>
     <div class="seg" role="group" aria-label="Grouping" id="mode"><button data-m="squares" aria-pressed="true">Each square</button><button data-m="areas" aria-pressed="false">Whole area</button></div>
-    <label><span id="lvl">Square</span> <select id="area"></select></label>
+    <label id="areaLbl"><span id="lvl">Square</span> <select id="area"></select></label>
     <label>Pokémon <input id="q" type="search" list="dex" placeholder="Search a Pokémon" autocomplete="off"></label>
     <datalist id="dex"></datalist>
   </div>
@@ -93,6 +116,8 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 </main>
 <script>
 {
+const EMBED=!!window.PYR_EMBED||new URLSearchParams(location.search).has('embed');
+if(EMBED)document.documentElement.classList.add('embed');
 const TIERS=[{k:3,name:'Apex',roles:['apex'],w:34},{k:2,name:'Predators',roles:['predator'],w:50},{k:1,name:'Mesopredators',roles:['mesopredator'],w:66},{k:.5,name:'Omnivores and parasites',roles:['omnivore','parasite'],w:83},{k:0,name:'Base: herbivores, producers, detritivores, energy',roles:['herbivore','producer','detritivore','energy'],w:100}];
 const COL={apex:'#ff8a7a',predator:'#ffab6b',mesopredator:'#ffd25e',omnivore:'#c4dd6a',parasite:'#d9a6e8',herbivore:'#8fd694',producer:'#6cc9a6',detritivore:'#c9b28f',energy:'#8fc3f2'};
 const PERIODS=['Morning','Day','Evening','Night'];
@@ -221,11 +246,18 @@ const seg=(id,items,cur,on)=>{$(id).innerHTML=items.map(([v,t])=>`<button data-v
   $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);on(b.dataset.v)}};
 seg('per',[['any','Any time'],...PERIODS.map(p=>[p,p])],'any',v=>{st.per=v;all()});
 seg('meth',[['any','Any method'],...Object.entries(METHODS)],'any',v=>{st.meth=v;all()});
-Promise.all(['data/tags.json','data/wasatch_zones.json','data/wasatch_encounters_log.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([m,z,e])=>{
+const getJ=f=>f==='data/tags.json'&&window.PYR_TAGS?Promise.resolve(window.PYR_TAGS):fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()});
+Promise.all((EMBED?['data/tags.json']:['data/tags.json','data/wasatch_zones.json','data/wasatch_encounters_log.json']).map(getJ)).then(([m,z,e])=>{
   M=m;DEF=[z,e];for(const x of M){byDex[x.d]=x;byKey[norm(x.n)]=x;byName[x.n.toLowerCase()]=x}
   $('dex').innerHTML=M.map(x=>`<option value="${esc(x.n)}">`).join('');
   $('key').innerHTML=Object.entries(COL).map(([r,c])=>`<span><i style="--c:${c}"></i>${r}</span>`).join('')+'<span>% = encounter odds · green ring = prey of selected · red ring = eats selected</span>';
-  load(z,e,'the built-in Wasatch export');
+  if(EMBED){$('aname').textContent='Forge a region to see its food chains.';
+    /* the Forge drives this page: load(zones, encounters) after each forge or edit, selectSquare(x, y) as the selection moves */
+    window.PYR={load:(z,e,label)=>load(z,e,label),
+      selectSquare(x,y){if(!D)return;const S=D.sets.squares,k=Object.keys(S).find(k=>S[k].sq[0][0]===x&&S[k].sq[0][1]===y);if(!k)return;
+        const a=st.mode==='squares'?k:S[k].parent;if(a!==st.area)setArea(a)}};
+    try{parent.onPyramidReady&&parent.onPyramidReady()}catch(x){}
+  }else load(z,e,'the built-in Wasatch export');
 }).catch(()=>{$('aname').textContent='Could not load the built-in data. If you opened this file directly, serve the folder instead (see the README).'});
 function readFiles(fs){fs=[...fs];if(!fs.length)return;
   Promise.all(fs.map(f=>f.text().then(t=>{try{return {f,j:JSON.parse(t)}}catch(x){return {f,bad:true}}}))).then(rs=>{
@@ -246,7 +278,8 @@ $('area').onchange=e=>setArea(e.target.value);
 $('q').onchange=e=>{const m=byName[e.target.value.trim().toLowerCase()];if(m)setMon(m)};
 $('pyr').onclick=e=>{const b=e.target.closest('.chip');if(b){const m=byDex[b.dataset.d];setMon(st.mon===m?null:m)}};
 $('map').onclick=e=>{const a=e.target.dataset.a;if(a)setArea(a)};
-$('card').onclick=e=>{const b=e.target.closest('.row');if(b)setArea(b.dataset.a)};
+const tellForge=a=>{if(!EMBED)return;const q=V()[a];try{parent.onPyramidPick&&parent.onPyramidPick(q.sq[0][0],q.sq[0][1])}catch(x){}};
+$('card').onclick=e=>{const b=e.target.closest('.row');if(b){setArea(b.dataset.a);tellForge(b.dataset.a)}};
 const ro=new ResizeObserver(renderMap);ro.observe($('map'));
 }
 </script>

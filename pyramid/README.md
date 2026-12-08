@@ -94,3 +94,7 @@ then open http://localhost:8000.
 Pokédex text via [PokeAPI](https://pokeapi.co/); habitats from Bulbapedia Scarlet/Violet spawn data (CC BY-NC-SA 2.5) and FireRed/LeafGreen habitats via PokeAPI; land cover from ESA WorldCover 2021.
 
 Pokémon and all related names are trademarks of Nintendo, Game Freak and The Pokémon Company. This is an unofficial fan project.
+
+## Inside Region Map Forge
+
+The Forge's Ecology layout shows this page in embedded mode (`index.html?embed=1`): the Forge's Gen 3 look, one tall column, and no file loader, square list or grid map. The Forge passes in the region's zones and encounter tables directly (`PYR.load`) and the selected square (`PYR.selectSquare`); picking a square from a Pokémon's list moves the Forge's cursor. Opened on its own, the page works as before.

@@ -13,7 +13,7 @@ with a clear error instead of producing a broken demo.
 
 Usage:  python tools/build_demo.py
 """
-import os, re, sys
+import os, json, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'regionMapForge.html'), encoding='utf-8').read()
@@ -309,7 +309,12 @@ $('forgeBtn').onclick = () => demoForge();
 if (!state.terrain) demoForge();                   // first visit: make a region straight away
 setLayout(null, 'region');                         // no real map in the demo: always the town map
 </script>'''
-rep('</body>', DEMO_JS + '\n</body>')
+# the trophic pyramid (pyramid/index.html) rides along as an inline document with its tags, since the demo can't load files
+_pyr = open(os.path.join(ROOT, 'pyramid', 'index.html'), encoding='utf-8').read()
+_tags = open(os.path.join(ROOT, 'pyramid', 'data', 'tags.json'), encoding='utf-8').read()
+_pyr = _pyr.replace('<script>\n{', '<script>window.PYR_EMBED=1;window.PYR_TAGS=' + _tags.replace('</', '<\\/') + ';</script>\n<script>\n{', 1)
+PYR_JS = '<script>window.PYR_DOC = ' + json.dumps(_pyr).replace('</', '<\\/') + ';</script>\n'
+rep('</body>', PYR_JS + DEMO_JS + '\n</body>')
 
 out = os.path.join(ROOT, 'demo', 'index.html')
 open(out, 'w', encoding='utf-8').write(s)

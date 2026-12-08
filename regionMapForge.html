@@ -97,6 +97,7 @@
   #owView.drag{cursor:grabbing}
   #owView canvas{position:absolute;left:0;top:0;transform-origin:0 0}
   #pOwInfo{overflow:auto}
+  #pPyramid{overflow:hidden;padding:8px} #pyrFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
   .tabs button.cur{background:var(--accent);color:var(--ink)}
   #statusWrap{flex-basis:100%;min-height:0}
   #statusWrap #status{margin-top:2px}
@@ -119,6 +120,7 @@
   body.earthOn #pRegion{display:none}
   body[data-layout=ecology] #app{grid-template-columns:var(--rw) 300px minmax(0,1fr) 280px;grid-template-rows:auto auto minmax(0,1fr);
     grid-template-areas:"top top top top" "rail mini ow pyr" "rail info ow pyr"}
+  body[data-layout=ecology] #app{grid-template-columns:var(--rw) 300px minmax(0,1fr) 340px}
   body[data-layout=ecology] #pRegion{grid-area:mini;display:flex;overflow:visible}
   body[data-layout=map] #pRegion .dpad{display:none}
   body[data-layout=ecology] #pOwInfo{grid-area:info;display:flex}
@@ -134,6 +136,7 @@
     #rail{overflow:visible;order:9}            /* phones: the maps first, settings below */
     body.earthOn #pEarth{height:60vh}
     #pOverworld{height:75vh}
+    #pPyramid{height:85vh}
     .panel{overflow:visible}
   }
 </style>
@@ -305,7 +308,7 @@
 
   <section class="panel" id="pPyramid">
     <div class="label pixel">TROPHIC PYRAMID</div>
-    <div class="hint">The food pyramid for the selected square moves in here soon. Until then, open the <a href="pyramid/" target="_blank" style="color:inherit">trophic pyramid</a> and load this region's ENCOUNTER ZONES and ENCOUNTER TABLES exports.</div>
+    <iframe id="pyrFrame" title="Trophic pyramid for the selected square"></iframe>
   </section>
 
   <section class="panel" id="pDex">
@@ -4139,7 +4142,26 @@ if (!openShareLink()) restoreSaved();
 // Map: town map (or the real map) + inspector. Ecology: small town map, overworld, pyramid. Dex and Sources: their own panels.
 // Panels only move; every control keeps its id and handler. The real map stays sized while hidden (see CSS), and
 // switching layouts keeps the chosen km per square.
-var owCenterBy = 'sel', owSelSeen = '';
+var owCenterBy = 'sel', owSelSeen = '', pyrTimer = null, pyrKey = '';
+// The trophic pyramid (pyramid/index.html, embedded mode) reads this region's zones and wild encounter tables straight
+// from the Forge, reloads when they change, and shows the square the overworld is centred on.
+function pyramidSync(){
+  if (layout !== 'ecology') return;
+  const f = $('pyrFrame'); if (!f) return;
+  if (!f.getAttribute('src') && !f.srcdoc){ if (window.PYR_DOC) f.srcdoc = PYR_DOC; else f.src = 'pyramid/?embed=1'; return; }   // it calls back when ready
+  let w = null; try { w = f.contentWindow && f.contentWindow.PYR ? f.contentWindow.PYR : null; } catch (e) {}
+  if (!w || !state.terrain || state.forging) return;
+  const er = encounterTables(); if (!er) return;
+  const key = zoneCache.key + '|' + state.seed;
+  if (key !== pyrKey){
+    pyrKey = key;
+    w.load({ format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', seed:state.seed, ...zoneProfiles() },
+           { regionName:state.regionName || 'Region', seed:state.seed, summary:er.summary, zones:er.zones }, 'this region');
+  }
+  const c = overworldCenter(); w.selectSquare(c.x, c.y);
+}
+window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
+window.onPyramidPick = (x, y) => moveCursor(x, y);             // a square picked in the pyramid's list moves the cursor there
 var layout = 'map', view = 'earth', mini = 'town', owPan = { x:0, y:0 }, owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
 map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });
 var railOpen = { map:true, ecology:false, dex:true, sources:true };
@@ -4169,7 +4191,7 @@ function setLayout(l, v){
   requestAnimationFrame(() => {
     placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
     fitRegion();
-    if (layout === 'ecology') showOverworldPanel();
+    if (layout === 'ecology'){ showOverworldPanel(); pyramidSync(); }
   });
 }
 function showOverworldPanel(){
@@ -4179,6 +4201,7 @@ function showOverworldPanel(){
 function owKeyNow(){ const c = overworldCenter();
   return [c.x, c.y, state.seed, MW, MH, state.routes.length, state.towns.length, state.coverVer || 0, state.terrain ? state.terrain.length : 0].join(','); }
 function queueOwRedraw(){                                    // the overworld follows the selection, a moment after it settles
+  if (layout === 'ecology' && !state.forging){ clearTimeout(pyrTimer); pyrTimer = setTimeout(pyramidSync, 150); }
   const sj = JSON.stringify(state.sel || null); if (sj !== owSelSeen){ owSelSeen = sj; owCenterBy = 'sel'; }
   if (layout !== 'ecology' || !state.terrain || state.forging || !$('owBox')) return;
   if (owKeyNow() === owLastKey) return;
