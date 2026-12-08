@@ -46,6 +46,9 @@ const SET = {
   repeatR:0.75,                 // decided default of the Familiar ↔ Diverse slider (×0.5–×1.0)
   powerP:2,                     // placeholder: power-mean exponent for the pressures
   offTime:0.25,                 // placeholder: a species is left out of a time table when its day/night factor is below this
+  climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
+  clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
+  heatWidth:[1.5, 4], rainWidth:[0.1, 0.3],   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
 const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
@@ -93,6 +96,7 @@ function buildFamilies(profiles){
     // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
     const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
     fams.push({ id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
+                climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
                 apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
   }
   return fams;
@@ -114,6 +118,36 @@ function habitatFit(p, z, water = false){
   }
   if (wb > 0) return (cb/wb)*qf;
   return wq > 0 ? qOnly/wq : 0;
+}
+
+/* Climate fit (decided 2026-12-07). Per member: heat fit × moisture fit, each 1 inside the organism's 10th–90th
+   percentile range and fading outside it (Gaussian, width = IQR, rainfall on a log scale), never below climateFloor;
+   an axis flagged as clashing with the game habitat keeps only clashStrength of its pull. Family (owner's idea:
+   evolutions widen the range): strength S = the basic stage's evidence (the strongest member's if the basic stage has
+   no organism); support = best fit among members, each weighted by its evidence capped at S; fit = 1 − S + support.
+   So the family keeps everywhere its basic stage fits, gains places where an evolution fits in proportion to that
+   evolution's evidence, a weak link never relaxes a strong one, and a strong evolution never narrows the basic stage.
+   Zones without climate values (z.climateWC) and families without an organism get 1. */
+function axisFit(x, q, logScale, wr){
+  const f = v => logScale ? Math.log10(Math.max(v, 0) + 1) : v;
+  const lo = f(q[0]), hi = f(q[4]), w = Math.min(wr[1], Math.max(wr[0], (f(q[3]) - f(q[1]))/2)), v = f(x);
+  const d = v < lo ? lo - v : v > hi ? v - hi : 0;
+  return Math.max(SET.climateFloor, Math.exp(-0.5*(d/w)**2));
+}
+function memberClimateFit(cl, zc){
+  const soften = (a, axis) => cl.clash && cl.clash.includes(axis) ? 1 - SET.clashStrength*(1 - a) : a;
+  const h = soften(axisFit(zc.annualMeanTempC, cl.heat, false, SET.heatWidth), 'heat');
+  const m = soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
+  return h*m;
+}
+function familyClimateFit(f, z){
+  const zc = z.climateWC;
+  if (!zc || zc.annualMeanTempC == null || zc.annualPrecipMm == null || !f.climates.length) return 1;
+  // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
+  const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
+  let support = 0;
+  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
+  return 1 - S + support;
 }
 
 function dielFactor(p, t){
@@ -215,8 +249,9 @@ function generate(profiles, zoneRes, opt = {}){
   const fams = buildFamilies(profiles).filter(f => !f.excluded && !excludeFamilies.has(f.id) && f.rep.constant);
   const zones = zoneRes.zones;
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
-  const fit = zones.map(z => fams.map(f => habitatFit(f.rep, z)));
-  const fitW = zones.map(z => fams.map(f => habitatFit(f.rep, z, true)));
+  const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
+  const fit = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z)*clim[i][j]));
+  const fitW = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z, true)*clim[i][j]));
   const suitZ = fams.map((f, j) => zones.filter((z, i) => fit[i][j] >= SET.minFit).length);
   const prs = zones.map(pressures);
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
@@ -380,7 +415,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);
