@@ -138,19 +138,26 @@ const eatsOf=m=>m.role==='herbivore'?['plant']:m.eats;
 const canEat=(a,b)=>{const e=eatsOf(a);return b.d!==a.d&&b.as!=='none'&&(e.includes('any')||e.includes(b.as))};
 
 /* slot list -> {dex: pct} for one table */
-function addSlots(out,list,rates,unknown){list.forEach((raw,i)=>{const m=monOf(raw);if(!m){unknown.add(String(raw));return}out[m.d]=(out[m.d]||0)+(rates[i]||0)})}
-function fishInto(enc,per,list,unknown){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;const m=monOf(list[i]);if(!m){unknown.add(String(list[i]));return}o[m.d]=(o[m.d]||0)+FISH[i]});((enc[r]=enc[r]||{})[per]=o)}}
+/* stages (from the Forge, by badges): a family's slots are split among the stages met at that level range */
+function addMon(out,raw,rate,unknown,stages){const sg=stages&&stages[raw];
+  if(sg&&sg.length){for(const s of sg){const m=monOf(s.name);if(!m){unknown.add(s.name);continue}out[m.d]=(out[m.d]||0)+rate*s.share}return}
+  const m=monOf(raw);if(!m){unknown.add(String(raw));return}out[m.d]=(out[m.d]||0)+rate}
+function addSlots(out,list,rates,unknown,stages){list.forEach((raw,i)=>addMon(out,raw,rates[i]||0,unknown,stages))}
+function fishInto(enc,per,list,unknown,stages){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;addMon(o,list[i],FISH[i],unknown,stages)});((enc[r]=enc[r]||{})[per]=o)}}
+const r1=v=>Math.round(v*10)/10;
 /* encounters file (log or pokeemerald) -> {zoneMatchKey: {enc, why, prey}} */
 function parseEnc(e,unknown){
   const out={};
   if(Array.isArray(e?.zones)&&e.zones.some(z=>z.tables)){
-    for(const z of e.zones){if(!z.tables)continue;const enc={},why={};
+    for(const z of e.zones){if(!z.tables)continue;const enc={},why={},lv={};
       for(const [meth,byPer] of Object.entries(z.tables))for(const [per,list] of Object.entries(byPer||{})){
-        if(meth==='fish')fishInto(enc,per,list,unknown);
-        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown);(enc[meth]=enc[meth]||{})[per]=o}}
+        if(meth==='fish')fishInto(enc,per,list,unknown,z.stages);
+        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown,z.stages);(enc[meth]=enc[meth]||{})[per]=o}}
+      for(const sm in enc)for(const per in enc[sm])for(const d in enc[sm][per])enc[sm][per][d]=r1(enc[sm][per][d]);
+      for(const sg of Object.values(z.stages||{}))for(const s of sg){const m=monOf(s.name);if(m)lv[m.d]=[s.min,s.max]}
       for(const [k,t] of Object.entries(z.log?.tables||{})){const [meth,per]=k.split(' ');for(const c of t.chosen||[]){const m=monOf(c.name);if(m)((why[meth]=why[meth]||{})[per]=why[meth][per]||{})[m.d]=c}}
       const prey={};for(const [n,v] of Object.entries(z.log?.predatorPreyShares||{})){const m=monOf(n);if(m)prey[m.d]=v}
-      const rec={enc,why,prey,name:z.name};if(z.id)out['id:'+z.id]=rec;if(z.map)out['map:'+z.map]=rec;if(z.name)out['map:'+mapKey(z.name)]=out['map:'+mapKey(z.name)]||rec}
+      const rec={enc,why,prey,name:z.name,lv,range:z.levelRange||null};if(z.id)out['id:'+z.id]=rec;if(z.map)out['map:'+z.map]=rec;if(z.name)out['map:'+mapKey(z.name)]=out['map:'+mapKey(z.name)]||rec}
     return {kind:'log',zones:out}}
   const g=e?.wild_encounter_groups?.find(x=>Array.isArray(x.encounters));
   if(g){const fr={};for(const f of g.fields||[])fr[f.type]=f.encounter_rates;
@@ -172,7 +179,7 @@ function build(z,e){
     const key=zn.kind+'-'+zn.ownerId,a=areas[key]||(areas[key]={name:String(zn.owner),kind:zn.kind,sq:[],kids:[]});
     const x=+zn.square.x,y=+zn.square.y;a.sq.push([x,y]);gx=Math.max(gx,x);gy=Math.max(gy,y);
     const r=E.zones['id:'+zn.id]||E.zones['map:'+mapKey(zn.name)]||null;if(r)matched++;
-    const sk='s'+i;squares[sk]={name:String(zn.name||zn.owner),kind:zn.kind,sq:[[x,y]],parent:key,enc:r?r.enc:{},why:r?r.why:{},prey:r?r.prey:{},has:!!r};a.kids.push(sk)});
+    const sk='s'+i;squares[sk]={name:String(zn.name||zn.owner),kind:zn.kind,sq:[[x,y]],parent:key,enc:r?r.enc:{},why:r?r.why:{},prey:r?r.prey:{},lv:r&&r.lv||{},range:r&&r.range,has:!!r};a.kids.push(sk)});
   if(!matched)throw new Error('None of the encounter tables match a zone in this zones file. Are they from the same region and seed?');
   return {name:String(z.regionName||'Unnamed region'),sets:{areas,squares},gx,gy,matched,total:z.zones.length,unknown:[...unknown],kind:E.kind,seedOk:e.seed==null||z.seed==null||e.seed===z.seed}}
 
@@ -185,6 +192,9 @@ function methsIn(key,d){const sqs=st.mode==='squares'?[V()[key]]:V()[key].kids.m
 function methFill(ms){if(ms.length<2)return MCOL[ms[0]]||'#ccc';const w=100/ms.length;
   return 'linear-gradient(90deg,'+ms.map((mg,i)=>`${MCOL[mg]} ${(i*w).toFixed(1)}% ${((i+1)*w).toFixed(1)}%`).join(',')+')'}
 function odds(key){if(st.mode==='squares')return oddsSq(V()[key]);const o={};for(const k of V()[key].kids){const s=oddsSq(D.sets.squares[k]);for(const d in s)if(s[d]>(o[d]||0))o[d]=s[d]}return o}
+function lvOf(key,d){const sqs=st.mode==='squares'?[V()[key]]:V()[key].kids.map(k=>D.sets.squares[k]);let lo=Infinity,hi=-Infinity;
+  for(const q of sqs){const r=q.lv&&q.lv[d];if(r){lo=Math.min(lo,r[0]);hi=Math.max(hi,r[1])}}return lo<=hi?[lo,hi]:null}
+const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
 const residents=key=>Object.entries(odds(key)).map(([d,p])=>({m:byDex[d],p})).filter(r=>r.m);
 
 function renderPyr(){
@@ -202,7 +212,8 @@ function renderPyr(){
       if(sel){if(m===sel)c+=' sel';else if(canEat(sel,m))c+=' prey';else if(canEat(m,sel))c+=' pred';else c+=' dim'}
       const fs=(12+Math.min(p,60)/60*6).toFixed(1);
       const mz=EMBED?methsIn(st.area,m.d):null;
-      return `<button class="${c}" style="--c:${EMBED?methFill(mz):COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)}${mz?' · '+mz.map(x=>METHODS[x]).join(', '):''} · ${p}%">${esc(m.n)}<small>${p}%</small></button>`}).join('');
+      const lr=lvOf(st.area,m.d);
+      return `<button class="${c}" style="--c:${EMBED?methFill(mz):COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)}${mz?' · '+mz.map(x=>METHODS[x]).join(', '):''} · ${p}%${lr?' · '+lvTxt(lr):''}">${esc(m.n)}<small>${p}%${lr?' · '+lvTxt(lr):''}</small></button>`}).join('');
     return `<div class="tier" style="width:${T.w}%"><h3><b>${T.name}</b> · k ${T.k} · ${rs.length}</h3><div class="chips">${chips||'<span class="empty">none here</span>'}</div></div>`}).join('');
 }
 function renderMap(){
@@ -227,7 +238,7 @@ function renderCard(){
     const w=q.why[sm]?.[p]?.[m.d];rows.push({k,where:(kids.length>1?q.name+' · ':'')+SUBNAME[sm]+' · '+p,pc,w})}}
   const pshare=kids.map(k=>S[k].prey[m.d]).filter(v=>v!=null);
   $('card').innerHTML=`<h3>${esc(m.n)}</h3><p class="sub">#${m.d} · ${esc(m.t)} · ${esc(m.conf)} confidence tags</p>
-  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (k ${m.k})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd><dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
+  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (k ${m.k})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd>${lvOf(st.area,m.d)?`<dt>Levels</dt><dd>${lvTxt(lvOf(st.area,m.d))} here</dd>`:''}<dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
   ${rows.length?`<h4>Why it spawns in ${esc(V()[st.area].name)}</h4><div class="scroll"><table class="why"><thead><tr><th>Table</th><th>Odds</th><th>Habitat</th><th>Time</th><th>Food chain</th><th>Prey</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.where)}</td><td>${r.pc}%</td><td>${fmt(r.w?.habitat)}</td><td>${fmt(r.w?.timeOfDay)}</td><td>${fmt(r.w?.foodChain)}</td><td>${fmt(r.w?.prey)}</td></tr>`).join('')}</tbody></table></div>`:''}
   <h4>Spawns in ${list.length} of ${Object.keys(V()).length} ${st.mode==='squares'?'squares':'areas'}</h4>
   <div class="rows">${list.map(r=>`<button class="row" data-a="${esc(r.a)}"><span>${esc(V()[r.a].name)}</span><span class="bar"><i style="width:${Math.min(100,r.p)}%"></i></span><b>${r.p}%</b></button>`).join('')||'<p class="empty">Not in any table for this time and method.</p>'}</div>`;
