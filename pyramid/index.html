@@ -122,6 +122,7 @@ const TIERS=[{k:3,name:'Apex',roles:['apex'],w:34},{k:2,name:'Predators',roles:[
 const COL={apex:'#ff8a7a',predator:'#ffab6b',mesopredator:'#ffd25e',omnivore:'#c4dd6a',parasite:'#d9a6e8',herbivore:'#8fd694',producer:'#6cc9a6',detritivore:'#c9b28f',energy:'#8fc3f2'};
 const PERIODS=['Morning','Day','Evening','Night'];
 const METHODS={grass:'Grass',surf:'Surf',fish:'Fishing',rockSmash:'Rock Smash'};
+const MCOL={grass:'#8fd694',surf:'#8fc3f2',fish:'#c4b0f5',rockSmash:'#d9b98f'};   /* embedded: chips by encounter method */
 const SUB={grass:['grass'],surf:['surf'],fish:['oldRod','goodRod','superRod'],rockSmash:['rockSmash']};
 const SUBNAME={grass:'Grass',surf:'Surf',oldRod:'Old Rod',goodRod:'Good Rod',superRod:'Super Rod',rockSmash:'Rock Smash'};
 const RATE={grass:[20,20,10,10,10,10,5,5,4,4,1,1],surf:[60,30,5,4,1],rockSmash:[60,30,5,4,1]};
@@ -178,6 +179,11 @@ function build(z,e){
 /* odds of each Pokémon in one square under the current filters: max over chosen periods and sub-methods */
 function oddsSq(s){const o={};const meths=st.meth==='any'?Object.keys(SUB):[st.meth];const pers=st.per==='any'?PERIODS:[st.per];
   for(const mg of meths)for(const sm of SUB[mg])for(const p of pers){const t=s.enc[sm]?.[p];if(!t)continue;for(const d in t)if(t[d]>(o[d]||0))o[d]=t[d]}return o}
+function methsIn(key,d){const sqs=st.mode==='squares'?[V()[key]]:V()[key].kids.map(k=>D.sets.squares[k]);
+  const pers=st.per==='any'?PERIODS:[st.per];
+  return Object.keys(SUB).filter(mg=>(st.meth==='any'||st.meth===mg)&&sqs.some(q=>SUB[mg].some(sm=>pers.some(p=>q.enc[sm]?.[p]?.[d]))))}
+function methFill(ms){if(ms.length<2)return MCOL[ms[0]]||'#ccc';const w=100/ms.length;
+  return 'linear-gradient(90deg,'+ms.map((mg,i)=>`${MCOL[mg]} ${(i*w).toFixed(1)}% ${((i+1)*w).toFixed(1)}%`).join(',')+')'}
 function odds(key){if(st.mode==='squares')return oddsSq(V()[key]);const o={};for(const k of V()[key].kids){const s=oddsSq(D.sets.squares[k]);for(const d in s)if(s[d]>(o[d]||0))o[d]=s[d]}return o}
 const residents=key=>Object.entries(odds(key)).map(([d,p])=>({m:byDex[d],p})).filter(r=>r.m);
 
@@ -195,7 +201,8 @@ function renderPyr(){
       let c='chip'+(fed?'':' np');
       if(sel){if(m===sel)c+=' sel';else if(canEat(sel,m))c+=' prey';else if(canEat(m,sel))c+=' pred';else c+=' dim'}
       const fs=(12+Math.min(p,60)/60*6).toFixed(1);
-      return `<button class="${c}" style="--c:${COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)} · ${p}%">${esc(m.n)}<small>${p}%</small></button>`}).join('');
+      const mz=EMBED?methsIn(st.area,m.d):null;
+      return `<button class="${c}" style="--c:${EMBED?methFill(mz):COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)}${mz?' · '+mz.map(x=>METHODS[x]).join(', '):''} · ${p}%">${esc(m.n)}<small>${p}%</small></button>`}).join('');
     return `<div class="tier" style="width:${T.w}%"><h3><b>${T.name}</b> · k ${T.k} · ${rs.length}</h3><div class="chips">${chips||'<span class="empty">none here</span>'}</div></div>`}).join('');
 }
 function renderMap(){
@@ -250,7 +257,7 @@ const getJ=f=>f==='data/tags.json'&&window.PYR_TAGS?Promise.resolve(window.PYR_T
 Promise.all((EMBED?['data/tags.json']:['data/tags.json','data/wasatch_zones.json','data/wasatch_encounters_log.json']).map(getJ)).then(([m,z,e])=>{
   M=m;DEF=[z,e];for(const x of M){byDex[x.d]=x;byKey[norm(x.n)]=x;byName[x.n.toLowerCase()]=x}
   $('dex').innerHTML=M.map(x=>`<option value="${esc(x.n)}">`).join('');
-  $('key').innerHTML=Object.entries(COL).map(([r,c])=>`<span><i style="--c:${c}"></i>${r}</span>`).join('')+'<span>% = encounter odds · green ring = prey of selected · red ring = eats selected</span>';
+  $('key').innerHTML=Object.entries(EMBED?Object.fromEntries(Object.entries(MCOL).map(([k,c])=>[METHODS[k],c])):COL).map(([r,c])=>`<span><i style="--c:${c}"></i>${r}</span>`).join('')+(EMBED?'<span>split colours = more than one method</span>':'')+'<span>% = encounter odds · green ring = prey of selected · red ring = eats selected</span>';
   if(EMBED){$('aname').textContent='Forge a region to see its food chains.';
     /* the Forge drives this page: load(zones, encounters) after each forge or edit, selectSquare(x, y) as the selection moves */
     window.PYR={load:(z,e,label)=>load(z,e,label),

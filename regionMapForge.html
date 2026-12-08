@@ -2655,7 +2655,7 @@ cv.addEventListener('pointerdown', e => {
   if (skipReveal()) return;                          // a tap during the reveal just finishes it
   cv.setPointerCapture(e.pointerId);
   const c = cellFromEvent(e), { t, ri } = hitTest(c);
-  state.cursor = { x:c.x, y:c.y }; cursorOn = true;
+  state.cursor = { x:c.x, y:c.y }; cursorOn = true; owAt = { x:c.x, y:c.y }; owCenterBy = 'at'; owClickT = Date.now();   // a click picks the overworld's square
   switch (state.tool){
     case 'inspect':
       if (t){ state.sel = { type:'town', id:t.id }; dragging = t; moved = false; pushUndo(); }   // dropped again if it doesn't move
@@ -2716,7 +2716,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!state.terrain) return;
   const c = cellFromEvent(e);
-  if (e.pointerType === 'mouse' && !dragging && !painting && !e.buttons) moveCursor(c.x, c.y);
+  if (e.pointerType === 'mouse' && !dragging && !painting && !e.buttons) moveCursor(c.x, c.y, true);   // hover: cursor and pop-up only
   if (dragging && (c.x !== dragging.x || c.y !== dragging.y) &&
       footprint(dragging, c.x, c.y).every(f => inner(f.x, f.y) && !occupiedIn(state.towns, f.x, f.y, dragging))){
     dragging.x = c.x; dragging.y = c.y; moved = true; state.cursor = { x:c.x, y:c.y }; render();
@@ -3497,11 +3497,11 @@ function updatePopup(){
   pop.classList.toggle('right', state.cursor.x < MW*0.55 && state.cursor.y < MH*0.5);
   pop.style.display = 'block';
 }
-function moveCursor(x, y){
+function moveCursor(x, y, hover){
   const nx = Math.max(0, Math.min(MW-1, x)), ny = Math.max(0, Math.min(MH-1, y));
   if (nx === state.cursor.x && ny === state.cursor.y) return;
   state.cursor = { x:nx, y:ny }; cursorOn = true; updatePopup(); render();
-  owCenterBy = 'cursor'; queueOwRedraw();               // the overworld (and in the Dex, the pyramid) follows the cursor
+  if (!hover){ owAt = { x:nx, y:ny }; owCenterBy = 'at'; queueOwRedraw(); }   // the overworld (and the Dex pyramid) follow chosen squares only
 }
 let cursorOn = true;
 function drawCursor(){
@@ -3956,7 +3956,7 @@ function overworldInput(center){
            window:{ x0, y0, w:3, h:3 } };
 }
 function overworldCenter(){
-  if (owCenterBy === 'cursor' && state.cursor) return state.cursor;
+  if (owCenterBy === 'at' && owAt) return owAt;
   if (state.sel && state.sel.type === 'route' && routePaths()[state.sel.idx]){
     const sq = routePaths()[state.sel.idx].squares; return sq[sq.length >> 1];
   }
@@ -4165,7 +4165,7 @@ if (!openShareLink()) restoreSaved();
 // Map: town map (or the real map) + inspector. Ecology: small town map, overworld, pyramid. Dex and Sources: their own panels.
 // Panels only move; every control keeps its id and handler. The real map stays sized while hidden (see CSS), and
 // switching layouts keeps the chosen km per square.
-var owCenterBy = 'sel', owSelSeen = '', pyrTimer = null, pyrKey = '';
+var owCenterBy = 'sel', owSelSeen = '', owAt = null, owClickT = 0, pyrTimer = null, pyrKey = '';
 // The trophic pyramid (pyramid/index.html, embedded mode) reads this region's zones and wild encounter tables straight
 // from the Forge, reloads when they change, and shows the square the overworld is centred on.
 function pyramidSync(){
@@ -4181,7 +4181,7 @@ function pyramidSync(){
     w.load({ format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', seed:state.seed, ...zoneProfiles() },
            { regionName:state.regionName || 'Region', seed:state.seed, summary:er.summary, zones:er.zones }, 'this region');
   }
-  const c = state.cursor; w.selectSquare(c.x, c.y);              // the square under the spawn map's cursor
+  const c = owAt || state.cursor; w.selectSquare(c.x, c.y);       // the square last clicked on the spawn map
   if (w.pickDex) w.pickDex(dexPick);
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
@@ -4337,7 +4337,7 @@ function owKeyNow(){ const c = overworldCenter();
   return [c.x, c.y, state.seed, MW, MH, state.routes.length, state.towns.length, state.coverVer || 0, state.terrain ? state.terrain.length : 0].join(','); }
 function queueOwRedraw(){                                    // the overworld follows the selection, a moment after it settles
   if (layout === 'dex' && !state.forging){ clearTimeout(pyrTimer); pyrTimer = setTimeout(pyramidSync, 150); }
-  const sj = JSON.stringify(state.sel || null); if (sj !== owSelSeen){ owSelSeen = sj; owCenterBy = 'sel'; }
+  const sj = JSON.stringify(state.sel || null); if (sj !== owSelSeen){ owSelSeen = sj; if (Date.now() - owClickT > 400) owCenterBy = 'sel'; }   // a click centres on the clicked square
   if (layout !== 'ecology' || !state.terrain || state.forging || !$('owBox')) return;
   if (owKeyNow() === owLastKey) return;
   clearTimeout(owTimer); owTimer = setTimeout(() => { if (layout === 'ecology' && owKeyNow() !== owLastKey) drawOverworld(); }, 300);
