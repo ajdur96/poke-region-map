@@ -26,3 +26,7 @@ Open [index.html](./index.html) in a modern browser while connected to the inter
 The "most homogeneous" method uses a bounded randomized combination search and returns the best combination found, not a mathematically guaranteed global optimum. The regional-form/evolution data is sourced from PokéAPI and should be reviewed for edge cases before using a generated trio as a final design decision. Counts are species counts, not form counts.
 
 The app runs locally in your browser. Region configuration stays in the browser unless you choose to export it.
+
+## Inside Region Map Forge
+
+The Forge's Dex layout shows this page in embedded mode (`index.html?embed=1`): the Forge's Gen 3 look, with the regional pool step hidden. The Forge sends the region's wild species (`STARTERS.setRegion`), which become the regional pool; type representation then counts only species from the wild encounters' generations, and starters come from families not found in the wild. Opened on its own, the page works as before.

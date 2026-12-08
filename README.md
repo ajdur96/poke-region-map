@@ -24,7 +24,7 @@ Two companion apps now live in this repo, each with its full history, and still 
 | `encounters/encounterGen.js` | Wild encounters, step 4 (first pass): builds every zone's wild tables — grass, surf, nested fishing rods, Rock Smash — for Morning, Day, Evening and Night, following the wild encounters decisions log (richness from pressures, habitat fit with soft-multiplied location labels, day/night, opportunity-adjusted repeat penalty, niche redundancy, bottom-up food chain with prey-gated predators, geometric shares fitted to the engine's slots). The **ENCOUNTER TABLES** button downloads `wild_encounters.json` (pokeemerald-expansion format) and a debug log; tapping a route or town square shows its day tables. Levels are a placeholder for now. |
 | `encounters/profilesData.js` | Browser bundle of the Pokémon profiles, built by `tools/profiles/build_runtime_profiles.py` (CC BY-NC-SA 2.5, credit Bulbapedia). |
 | `encounters/testEncounters.js` | Headless tests for the generator: `node encounters/testEncounters.js`. |
-| `tools/zones/add_climate.py` | Adds WorldClim 2.1 climate (mean of a 3×3 point grid per square, elevation-corrected if WorldClim's elevation file is present) to an ENCOUNTER ZONES export, on your own machine; the generator's climate fit uses it. Output is not redistributable (WorldClim licence). |
+| `tools/zones/add_climate.py` | Adds continuous climate (mean of a 3×3 point grid per square) to an ENCOUNTER ZONES export; the generator's climate fit uses it. Default CHELSA v2.1 (CC0), read over the internet a few blocks at a time; `--source worldclim` reads a local WorldClim 2.1 folder instead (elevation-corrected if its elevation file is present; output not redistributable). |
 | `tools/profiles/` | Offline Pokémon profile builder (v0, Gen 1–3): Scarlet/Violet spawn parser and `build_profiles_v0.py` (habitat, encounter methods, pioneer–mature score, day/night, diet). Output in `data/profiles/` (CC BY-NC-SA 2.5, credit Bulbapedia). |
 
 ## Features
@@ -75,6 +75,19 @@ Two companion apps now live in this repo, each with its full history, and still 
    Then search or pan so the dashed frame covers your region. Rotate the frame in 15° steps to fit coastlines or valleys, and type an exact **km per square** (minimum 0.112, about 1:50,000 at the OGC 0.28 mm pixel; no maximum). Rotated maps get a north arrow.
 3. Set the number of towns and extra routes, then press **Forge Region**.
 4. Edit as needed, then export.
+
+### The dashboard
+
+The whole app is one screen. Settings live in a collapsible rail on the left (**Area**, **Map display**, **Edit**, **Export & share**, **Pokédex**, **Towns & routes**); **⚙ Settings** shows or hides it, and **Export** opens the export section. Four layouts sit along the top:
+
+- **Map**: the town map with the inspector beside it. The **Region / Real earth** switch at the top of the map panel flips between the town map and the real map you frame your area on. Forging or importing switches to the town map. Tap a square to move the cursor (keyboard arrows work too).
+- **Ecology**: the 3×3 overworld in a fixed viewport: FIT shows all of it, − / + or the mouse wheel zoom (past full size), and dragging pans. On the left, a small map with a **Town map / Region plan** switch, the arrow pad (the overworld follows it, and any town or route you select), and the overworld's details: the tile under the pointer, the colour key and the report. On the right, the **trophic pyramid** for the same square, read straight from this region's encounter tables (no files to load): filter by time of day and method, tap a Pokémon for its prey, predators, why it spawns here and every square it lives in; tapping one of those squares moves the cursor there.
+- **Dex**: the regional Pokédex and starters, from the [starter generator](starters/) in embedded mode. The region's Pokédex is the Pokémon found in its wild encounters; type representation is measured against them (within the wild encounters' generations); the starter trio comes from families not found in the wild, of the least represented type that has a valid trio.
+
+The rail's **Pokédex** section is shared: its **Generations** decide which families can appear in the wild (Gen 1–3 data so far) and as starters, and **Region variety** (familiar ↔ diverse) sets how much neighbouring routes' wild Pokémon differ. Both are remembered in this browser.
+- **Sources**: data credits; the methodology write-up will go here.
+
+The real map keeps its size while hidden, so switching layouts never changes km per square. The chosen layout is remembered. On phones the panels stack, with the settings below the maps.
 
 ## Export to pokeemerald
 
