@@ -3738,8 +3738,12 @@ function zoneLine(x, y){
 }
 $('zonesBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
-  const res = zoneProfiles();
+  let res = zoneProfiles();
   if (state.zoneLc && state.zoneLc.source === 'cover') setStatus('This region was forged before land cover shares were saved, so they are estimated from the map\'s cover classes. Forge again for full WorldCover shares.');
+  // each square's centre and a 3×3 sample grid (lat/lng), so tools/zones/add_climate.py can read WorldClim locally
+  const g = state.gen, ll = (u, v) => { const q = map.unproject(gridToPx(g, u, v), g.z); return [+q.lat.toFixed(5), +q.lng.toFixed(5)]; };
+  res = { ...res, zones:res.zones.map(z => ({ ...z, geo:{ center:ll(z.square.x + .5, z.square.y + .5),
+    pts:[1, 3, 5].flatMap(j => [1, 3, 5].map(i => ll(z.square.x + i/6, z.square.y + j/6))) } })) };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
