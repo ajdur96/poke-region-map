@@ -78,20 +78,18 @@ Two companion apps now live in this repo, each with its full history, and still 
 
 ### The dashboard
 
-The whole app is one screen. Settings live in a collapsible rail on the left (**Area**, **Map display**, **Edit**, **Export & share**, **Pokédex**, **Towns & routes**); **⚙ Settings** shows or hides it, and **Export** opens the export section. Four layouts sit along the top:
+The whole app is one screen, with four tabs along the top. Each tab shows only its own options.
 
-- **Map**: the town map with the inspector beside it. The **Region / Real earth** switch at the top of the map panel flips between the town map and the real map you frame your area on. Forging or importing switches to the town map. Tap a square to move the cursor (keyboard arrows work too).
-- **Ecology**: the 3×3 overworld in a fixed viewport: FIT shows all of it, − / + or the mouse wheel zoom (past full size), and dragging pans. On the left, a small map with a **Town map / Region plan** switch, the arrow pad (the overworld follows it, and any town or route you select), and the overworld's details: the tile under the pointer, the colour key and the report. On the right, the **trophic pyramid** for the same square, read straight from this region's encounter tables (no files to load): filter by time of day and method, tap a Pokémon for its prey, predators, why it spawns here and every square it lives in; tapping one of those squares moves the cursor there.
-- **Dex**: the regional Pokédex and starters, from the [starter generator](starters/) in embedded mode. The region's Pokédex is the Pokémon found in its wild encounters; type representation is measured against them (within the wild encounters' generations); the starter trio comes from families not found in the wild, of the least represented type that has a valid trio.
-
-The rail's **Pokédex** section is shared: its **Generations** decide which families can appear in the wild (Gen 1–3 data so far) and as starters, and **Region variety** (familiar ↔ diverse) sets how much neighbouring routes' wild Pokémon differ. They are saved with the region (JSON export, auto-save) and carried by share links (`gens=`, `var=`), so a shared region gets the same wild Pokémon; they also become this browser's defaults for new regions.
-
-The Dex shows the **Regional Pokédex** as a sprite grid: every species in the families found in the wild (solid: in the wild tables; dashed: reached by evolving). Picking a Pokémon there, or in the pyramid, picks it in both.
-
-Beside the Pokédex, the town map is the **spawn map**: the picked Pokémon's squares are shaded magenta, darker where it is more common (its strongest share in any method and time of day). An evolution is found through its family's basic stage, which is what the wild tables list. Move the cursor onto a shaded square to see its share there.
+- **Map**: the settings rail on the left (**Area**, **Map display**, **Edit**, **Export & share**; **⚙ Settings** hides it), the town map in the middle (its **Region / Real earth** switch flips to the real map you frame your area on), and the inspector on the right with the **Towns & routes** list under it. Forging or importing shows the town map. Tap a square to move the cursor (keyboard arrows work too).
+- **Overworld**: the 3×3 overworld in a fixed viewport: FIT shows all of it, − / + or the mouse wheel zoom (past full size), and dragging pans. On the left, the town map with a **Town map / Region plan** switch, the arrow pad (the overworld follows it, and any town or route you select), and the overworld's details: the tile under the pointer, the colour key and the report.
+- **Dex**: three columns.
+  - **Left, the spawn map:** the picked Pokémon's squares on the town map in 5 steps from rare (pale yellow) to common (deep purple), with a legend; an evolution's squares are its family's (the wild tables list the basic stage; later stages turn up as the encounters scale with badges), across every generation, so Wyrdeer shows Stantler's squares. Under it, the **Pokédex** options: **Generations** decide which families can appear in the wild (Gen 1–3 data so far) and as starters, and **Region variety** (familiar ↔ diverse) sets how much neighbouring routes' wild Pokémon differ. Changing either regenerates the wild encounters at once, and everything here follows. They are saved with the region (JSON export, auto-save) and carried by share links (`gens=`, `var=`).
+  - **Middle:** the **Regional Pokédex** as a sprite grid (every species in the families found in the wild; dashed = reached by evolving), then the **starters** and the type representation, from the [starter generator](starters/) in embedded mode. Type representation is measured against the wild encounters, and the starter trio comes from families not found in the wild, of the least represented type that has a valid trio.
+  - **Right:** the **trophic pyramid** for the square under the spawn map's cursor, read straight from this region's encounter tables (no files to load).
+  Picking a Pokémon in the Pokédex or the pyramid picks it in both, and on the spawn map.
 - **Sources**: data credits; the methodology write-up will go here.
 
-The real map keeps its size while hidden, so switching layouts never changes km per square. The chosen layout is remembered. On phones the panels stack, with the settings below the maps.
+The real map keeps its size while hidden, so switching tabs never changes km per square. The chosen tab is remembered. On phones the panels stack.
 
 ## Export to pokeemerald
 
