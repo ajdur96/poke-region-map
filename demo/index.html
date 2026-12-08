@@ -12,13 +12,10 @@
     background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
     background-size:16px 16px;color:#e8ecf8;font-family:system-ui,-apple-system,sans-serif}
   .pixel{font-family:'Press Start 2P',monospace}
-  main{max-width:760px;margin:0 auto;padding:0 10px 40px}
-  header{padding:14px 4px 4px}
   h1{font-size:14px;margin:0;color:var(--accent);text-shadow:2px 2px 0 #000;letter-spacing:1px;line-height:1.5}
-  header p{margin:6px 0 0;font-size:13px;opacity:.8}
   .card{background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:10px;margin:10px 0;box-shadow:0 4px 0 #0008}
   .label{font-size:9px;color:#b8c4f0;margin-bottom:8px}
-  #mapWrap{position:relative;height:42vh;min-height:260px;border-radius:6px;overflow:hidden;border:2px solid #000}
+  #mapWrap{position:relative;flex:1;min-height:0;border-radius:6px;overflow:hidden;border:2px solid #000}
   #map{position:absolute;inset:0}
   #frame{position:absolute;border:3px dashed var(--accent);box-shadow:0 0 0 9999px rgba(10,16,40,.35);pointer-events:none;z-index:500}
   #frame span{position:absolute;top:-3px;left:-3px;background:var(--accent);color:#000;font-size:8px;padding:3px 5px}
@@ -38,7 +35,8 @@
   @keyframes stripes{to{background-position:17px 0}}
   @media (prefers-reduced-motion: reduce){.progress .fill{animation:none}}
   #status{font-size:12px;min-height:1.2em;color:#ffe;opacity:.85;margin-top:6px}
-  .ds{position:relative;background:#000;padding:8px;border-radius:8px;border:3px solid #586898}
+  .ds{position:relative;background:#000;padding:8px;border-radius:8px;border:3px solid #586898;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .dsIn{position:relative;line-height:0}
   .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#5868a8,#3c4880);
     border:3px solid #000;border-bottom:none;border-radius:8px 8px 0 0;padding:7px 10px;color:#fff;font-size:11px;letter-spacing:2px;text-shadow:2px 2px 0 #000;cursor:pointer}
   .titlebar small{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:0;opacity:.75;text-shadow:none}
@@ -68,7 +66,7 @@
   .popup small{display:block;font-size:7px;color:#6878a0;margin-top:5px}
   .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,36px);gap:4px;justify-content:center;margin-top:10px}
   .dpad button{padding:0;font-size:12px}
-  #region{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;aspect-ratio:28/15;touch-action:none;background:#3098c0}
+  #region{width:224px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;aspect-ratio:28/15;touch-action:none;background:#3098c0}
   .textbox{background:#f8f8f8;color:var(--ink);border:4px solid #586898;outline:3px solid #fff;border-radius:6px;padding:10px 12px;margin-top:12px;min-height:70px;font-size:10px;line-height:1.8}
   .textbox small{font-family:system-ui,sans-serif;font-size:12px;opacity:.75;line-height:1.4;display:block;margin-top:4px}
   .textbox .wiki{font-family:system-ui,sans-serif;font-size:12.5px;line-height:1.45;margin-top:8px;padding-top:7px;border-top:1px dashed #b8c0d8}
@@ -77,25 +75,87 @@
   .tools,.actions,#infoActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   #infoActions button{font-size:8px;padding:7px 8px}
   .hint{font-size:12px;opacity:.7;margin-top:8px}
-  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn,#zonesBtn,#encBtn{display:none!important}
+  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn,#zonesBtn,#encBtn,#viewTabs,#exportTopBtn,#secExport{display:none!important}
   .dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
   .dlgBox{width:100%;max-width:360px}
+  /* ===== Dashboard (2026-12-08): one screen, settings rail + panels per layout ===== */
+  body{--rw:290px;overflow:hidden}
+  #app{display:grid;height:100vh;height:100dvh;padding:8px;gap:8px;grid-template-rows:auto minmax(0,1fr);
+    grid-template-columns:var(--rw) minmax(0,1fr) 340px;grid-template-areas:"top top top" "rail main side"}
+  body.railOff{--rw:0px} body.railOff #rail{display:none}
+  #topBar{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #topBar .brand{margin-right:auto}
+  #topBar .brand p{margin:3px 0 0;font-size:12px;opacity:.75}
+  .tabs{display:flex;gap:4px}
+  .tabs button{font-size:8px;padding:7px 8px;background:#3a4878;color:#e8ecf8}
+  .tabs button.cur{background:var(--accent);color:var(--ink)}
+  body:not([data-layout=map]) #viewTabs button{opacity:.6}
+  #statusWrap{flex-basis:100%;min-height:0}
+  #statusWrap #status{margin-top:2px}
+  #rail{grid-area:rail;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .sec,#rail details.list{background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:4px 10px;margin:0}
+  .sec summary{cursor:pointer;font-size:9px;padding:8px 0;color:#b8c4f0}
+  .sec[open]{padding-bottom:10px}
+  .panel{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:10px;box-shadow:0 4px 0 #0008;overflow:auto}
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .phead .label{margin:0}
+  .zoom{display:flex;gap:4px;align-items:center} .zoom button{font-size:9px;padding:6px 8px} .zoom output{font-size:8px;min-width:40px;text-align:right}
+  #owSlot{overflow:auto;flex:1;min-height:0;margin-top:6px}
+  #pRegion .dpad{margin-top:6px}
+  #pInspector .textbox{margin-top:0}
+  /* where each panel sits in each layout */
+  body[data-layout=map] #pRegion, body[data-layout=map] #pEarth{grid-area:main}
+  body[data-layout=map] #pInspector{grid-area:side}
+  body[data-layout=map] #pRegion, body[data-layout=map] #pInspector, body.earthOn #pEarth{display:flex}
+  body.earthOn #pRegion{display:none}
+  body[data-layout=ecology] #app{grid-template-columns:var(--rw) 300px minmax(0,1fr) 280px;grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"top top top top" "rail mini ow pyr" "rail insp ow pyr"}
+  body[data-layout=ecology] #pRegion{grid-area:mini;display:flex;overflow:visible}
+  body[data-layout=ecology] #pRegion .dpad{display:none}
+  body[data-layout=ecology] #pInspector{grid-area:insp;display:flex}
+  body[data-layout=ecology] #pOverworld{grid-area:ow;display:flex}
+  body[data-layout=ecology] #pPyramid{grid-area:pyr;display:flex}
+  body[data-layout=dex] #app, body[data-layout=sources] #app{grid-template-columns:var(--rw) minmax(0,1fr);grid-template-areas:"top top" "rail main"}
+  body[data-layout=dex] #pDex, body[data-layout=sources] #pSources{grid-area:main;display:flex}
+  /* the real map keeps its size while hidden, so the frame and km per square never change behind your back */
+  body:not(.earthOn) #pEarth{display:flex;position:fixed;left:-10000px;top:0;width:var(--ew,800px);height:var(--eh,500px);visibility:hidden}
+  @media (max-width:900px){
+    body{overflow:auto}
+    #app{display:flex;flex-direction:column;height:auto}
+    #rail{overflow:visible;order:9}            /* phones: the maps first, settings below */
+    body.earthOn #pEarth{height:60vh}
+    .panel{overflow:visible}
+  }
 </style>
 </head>
-<body>
-<main>
-  <header>
-    <h1 class="pixel">REGION MAP FORGE</h1>
-    <p>Mobile demo: fictional regions, generated in your browser. For real places, open the <a href="https://ajdur96.github.io/poke-region-map/" style="color:var(--accent)">full version</a>.</p>
+<body data-layout="map" data-view="region">
+<div class="dlg" id="dlg"><div class="textbox pixel dlgBox"><div id="dlgLabel"></div>
+  <input type="text" id="dlgInput" style="width:100%;margin:10px 0;color:#000;background:#fff;border-color:#586898">
+  <div class="actions"><button class="primary" id="dlgOk">OK</button><button id="dlgCancel">CANCEL</button></div></div></div>
+<div id="app">
+  <header id="topBar">
+    <div class="brand"><h1 class="pixel">REGION MAP FORGE</h1>
+      <p>Mobile demo: fictional regions, generated in your browser. For real places, open the <a href="https://ajdur96.github.io/poke-region-map/" style="color:var(--accent)">full version</a>.</p></div>
+    <nav class="tabs" id="layoutTabs">
+      <button data-layout="map">MAP</button><button data-layout="ecology">ECOLOGY</button><button data-layout="dex">DEX</button><button data-layout="sources">SOURCES</button>
+    </nav>
+    <nav class="tabs" id="viewTabs" title="Map layout: the town map or the real map you frame the area on">
+      <button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button>
+    </nav>
+    <button id="railBtn" title="Show or hide the settings rail">⚙ SETTINGS</button>
+    <button id="exportTopBtn" class="primary" title="Open the export and share settings">EXPORT</button>
+    <div id="statusWrap">
+    <div class="progress" id="progress"><div class="fill" id="progressFill"></div></div>
+    <div id="status"></div>
+    </div>
   </header>
 
-  <section class="card">
-    <div class="label pixel">1 · NEW REGION</div>
+  <aside id="rail">
+    <details class="sec" id="secArea" open><summary class="pixel">NEW REGION</summary>
     <div style="display:none" class="search">
       <input type="text" id="searchBox" placeholder="Search a place (e.g. Salt Lake City)">
       <button id="searchBtn">GO</button>
     </div>
-    <div style="display:none" id="mapWrap"><div id="map"></div><div id="frame"><span class="pixel" id="frameLabel">28×15</span></div></div>
     <div style="display:none" class="row">Rotate
       <button id="rotL" title="Rotate frame 15° counter-clockwise">⟲ 15°</button>
       <output id="rotOut" class="pixel" style="width:44px;text-align:center">0°</output>
@@ -122,19 +182,8 @@
     <div class="row">Extra routes <input type="range" id="extraCount" min="0" max="6" value="2"><output id="extraOut">2</output></div>
     <div class="row"><label><input type="checkbox" id="landmarks" checked> Blue landmarks along routes</label></div>
     <button class="primary" id="forgeBtn">NEW REGION ▶</button>
-    <div class="progress" id="progress"><div class="fill" id="progressFill"></div></div>
-    <div id="status"></div>
-  </section>
-
-  <section class="card" id="townMapCard">
-    <div class="label pixel">2 · TOWN MAP</div>
-    <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
-    <div class="ds"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div>
-    <div class="dpad">
-      <span></span><button data-move="0,-1">▲</button><span></span>
-      <button data-move="-1,0">◀</button><span></span><button data-move="1,0">▶</button>
-      <span></span><button data-move="0,1">▼</button><span></span>
-    </div>
+    </details>
+    <details class="sec" id="secView" open><summary class="pixel">MAP DISPLAY</summary>
     <div class="row">
       <label><input type="checkbox" id="showGrid"> Grid lines</label>
       <label><input type="checkbox" id="showRivers" checked> Rivers</label>
@@ -150,8 +199,11 @@
       <span class="hint" id="themeInfo" style="margin:0"></span>
       <label><input type="checkbox" id="flavorNames"> Pokémon-style route names</label>
     </div>
-    <div class="textbox pixel" id="infoBox"></div>
-    <div id="infoActions"></div>
+      <div class="actions">
+      <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
+      </div>
+    </details>
+    <details class="sec" id="secEdit"><summary class="pixel">EDIT</summary>
     <div class="tools">
       <button data-tool="inspect" class="on">INSPECT</button>
       <button data-tool="add">+ TOWN</button>
@@ -176,6 +228,10 @@
       <input type="range" id="bendy" min="0" max="100" value="50">
       bendy <output id="bendyOut" style="width:auto;font-size:8px">BALANCED</output>
     </div>
+      <div class="actions">
+      <button id="rerollBtn" title="Same area, different towns and landmarks (locked ones stay)">🎲 REROLL</button>
+      <button id="rerouteBtn">RE-ROUTE</button>
+      </div>
     <div class="actions">
       <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
       <button id="redoBtn" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" disabled>↷ REDO</button>
@@ -183,29 +239,72 @@
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <span class="hint" id="saveState" style="margin:0;align-self:center"></span>
     </div>
-    <div class="actions">
-      <button id="rerollBtn" title="Same area, different towns and landmarks (locked ones stay)">🎲 REROLL</button>
-      <button id="rerouteBtn">RE-ROUTE</button>
+    <div class="hint" id="toolHint"></div>
+    </details>
+    <details class="sec" id="secExport"><summary class="pixel">EXPORT &amp; SHARE</summary>
+      <div class="actions">
       <button id="pngBtn" title="Map with title, legend, scale bar and north arrow">EXPORT PNG</button>
       <button id="pngRawBtn" title="Just the map, 4× size, for game assets">MAP-ONLY PNG</button>
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
-      <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
       <button id="encBtn" title="Wild encounters, step 4 (first pass): wild_encounters.json in pokeemerald-expansion format (Morning/Day/Evening/Night) plus a debug log of how each table was built">ENCOUNTER TABLES</button>
       <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
-    </div>
-    <div class="hint" id="toolHint"></div>
+      </div>
     <div class="actions">
       <button id="shareBtn" title="Copy a link that rebuilds this region">🔗 SHARE LINK</button>
     </div>
     <input type="text" id="shareOut" readonly>
+    </details>
+    <details class="sec" id="secDex"><summary class="pixel">POKÉDEX</summary>
+      <div class="hint">Generations, pool size and region variety for wild encounters and starters will be set here (coming with the Dex tab).</div>
+    </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
+  </aside>
+
+  <section class="panel" id="pRegion">
+    <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
+    <div class="ds"><div class="dsIn"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div></div>
+    <div class="dpad">
+      <span></span><button data-move="0,-1">▲</button><span></span>
+      <button data-move="-1,0">◀</button><span></span><button data-move="1,0">▶</button>
+      <span></span><button data-move="0,1">▼</button><span></span>
+    </div>
   </section>
+
+  <section class="panel" id="pEarth">
+    <div class="label pixel">REAL EARTH · FRAME YOUR AREA</div>
+    <div style="display:none" id="mapWrap"><div id="map"></div><div id="frame"><span class="pixel" id="frameLabel">28×15</span></div></div>
+  </section>
+
+  <section class="panel" id="pInspector">
+    <div class="label pixel">INSPECTOR</div>
+    <div class="textbox pixel" id="infoBox"></div>
+    <div id="infoActions"></div>
+  </section>
+
+  <section class="panel" id="pOverworld">
+    <div class="phead"><span class="label pixel">OVERWORLD 3×3</span>
+      <span class="zoom"><button id="owZoomOut" title="Zoom out">−</button><button id="owZoomFit" title="Fit the panel">FIT</button><button id="owZoomIn" title="Zoom in">+</button><output id="owZoomOut2" class="pixel">FIT</output></span></div>
+    <div class="hint" id="owEmpty">Forge a region, then pick a town or route: the overworld follows your selection.</div>
+    <div id="owSlot"></div>
+  </section>
+
+  <section class="panel" id="pPyramid">
+    <div class="label pixel">TROPHIC PYRAMID</div>
+    <div class="hint">The food pyramid for the selected square moves in here soon. Until then, open the <a href="pyramid/" target="_blank" style="color:inherit">trophic pyramid</a> and load this region's ENCOUNTER ZONES and ENCOUNTER TABLES exports.</div>
+  </section>
+
+  <section class="panel" id="pDex">
+    <div class="label pixel">REGIONAL POKÉDEX &amp; STARTERS</div>
+    <div class="hint">The regional Pokédex, type representation and starter trio move in here soon. Until then, open the <a href="starters/" target="_blank" style="color:inherit">starter generator</a>.</div>
+  </section>
+
+  <section class="panel" id="pSources">
+    <div class="label pixel">SOURCES &amp; METHODOLOGY</div>
+    <div class="hint">Methodology (projection, water, hills and mountains, land cover, routes, wild encounters) will be written up here.</div>
   <p class="hint" style="text-align:center">A fictional region made in your browser. Same editor as the full version, minus the real-world data.</p>
-</main>
-<div class="dlg" id="dlg"><div class="textbox pixel dlgBox"><div id="dlgLabel"></div>
-  <input type="text" id="dlgInput" style="width:100%;margin:10px 0;color:#000;background:#fff;border-color:#586898">
-  <div class="actions"><button class="primary" id="dlgOk">OK</button><button id="dlgCancel">CANCEL</button></div></div></div>
+  </section>
+</div>
 
 <script>
 // Offline stand-in for Leaflet. The hosted demo can't load libraries or map tiles from other sites,
@@ -6224,6 +6323,7 @@ function actionBtn(label, fn){
 }
 const elevText = (x, y) => state.elev ? ` · ${Math.round(state.sqElev[y*MW+x])} m` : '';
 function showInfo(){
+  queueOwRedraw();
   scheduleSave(); updateUndoButtons(); updateTitle(); renderList();
   const box = $('infoBox'); $('infoActions').innerHTML = '';
   updatePopup();
@@ -6579,7 +6679,7 @@ async function forge(opts = {}){
     render(); showInfo();
     setTimeout(endProgress, 500);
     setStatus(`Forged ${state.towns.filter(t => t.kind !== 'landmark').length} towns and ${state.routes.length} routes.`);
-    $('townMapCard').scrollIntoView({ behavior:'smooth' });
+    setLayout(null, 'region');            // done forging: show the town map
   } catch (e) {
     state.forging = false; endProgress(); render(); showInfo();
     setStatus('Something went wrong: ' + e.message);
@@ -6990,7 +7090,7 @@ function setGrid(key){
   if (MW === g.w && MH === g.h) return;
   MW = g.w; MH = g.h; SW = MW*SUB; SH = MH*SUB;
   for (const c of [cv, routeLayer, staticLayer, ovCanvas]){ c.width = MW*TILE; c.height = MH*TILE; }
-  cv.style.aspectRatio = `${MW}/${MH}`;
+  cv.style.aspectRatio = `${MW}/${MH}`; fitRegion();
   staticKey = null;                                   // force a full redraw at the new size
 }
 function setFrameGrid(key){
@@ -7100,6 +7200,7 @@ function loadRegion(o, howLabel){
            $('extraCount').value = ui.extraCount; $('extraOut').textContent = ui.extraCount; $('landmarks').checked = ui.landmarks; }
   viewRegion(state.gen);
   setStatus(howLabel);
+  if (typeof railOpen === 'object' && railOpen) setLayout(null, 'region');   // dashboard ready: show the town map
 }
 
 // Auto-save to this browser (debounced). Storage can be missing or full; the app works without it.
@@ -7125,7 +7226,7 @@ function restoreSaved(){
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = async () => {
   const f = $('importFile').files[0]; if (!f) return;
-  try { loadRegion(JSON.parse(await f.text()), `Imported ${f.name}.`); $('townMapCard').scrollIntoView({ behavior:'smooth' }); }
+  try { loadRegion(JSON.parse(await f.text()), `Imported ${f.name}.`); setLayout(null, 'region'); }
   catch (e) { setStatus('Import failed: ' + e.message); }
   $('importFile').value = '';
 };
@@ -7662,7 +7763,7 @@ function showOverworld(){
   let box = $('owBox');
   if (!box){
     box = document.createElement('div'); box.id = 'owBox';
-    box.style.cssText = 'position:fixed;inset:4vh 4vw;z-index:9999;background:#1c2440;border:3px solid #000;border-radius:8px;padding:10px;overflow:auto;color:#e8ecf8;font:12px monospace';
+    box.style.cssText = 'color:#e8ecf8;font:12px monospace';            // lives in the Ecology layout's overworld panel
     box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
         <b style="font-family:'Press Start 2P',monospace;font-size:10px">OVERWORLD 3×3 (PROTOTYPE)</b>
         <label>terrace blocks <select id="owBlock"><option value="4" selected>4×4</option><option value="3">3×3</option></select></label>
@@ -7670,13 +7771,13 @@ function showOverworld(){
         <label><input type="checkbox" id="owApprox"> mark guessed tiles</label> <label title="Read-only checks, seams included: red = a neighbour pair Emerald never draws (strict); pink = only a 2×2 or 3×3 window Emerald never draws (a guide); yellow = layout shapes Emerald doesn't make"><input type="checkbox" id="owAudit"> mark problems</label>
         <label><input type="checkbox" id="owSeams" checked> seams</label>
         <label><input type="checkbox" id="owBand"> seam bands</label>
-        <button id="owClose">CLOSE</button></div>
+        <button id="owClose" title="Back to the Map layout">◀ MAP</button></div>
       <canvas id="owCanvas" style="image-rendering:pixelated;max-width:100%;border:2px solid #000;cursor:crosshair"></canvas>
       <div id="owHover" style="margin-top:4px;color:#ffd76a">Hover (or tap) the map to see what each tile is.</div>
       <div id="owKey" style="margin-top:6px"></div>
       <pre id="owReport" style="white-space:pre-wrap;margin-top:6px"></pre>`;
-    document.body.appendChild(box);
-    $('owClose').onclick = () => box.remove();
+    $('owSlot').appendChild(box);
+    $('owClose').onclick = () => setLayout('map');
     for (const id of ['owMode', 'owSeams', 'owBand', 'owBlock', 'owApprox', 'owAudit']) $(id).onchange = drawOverworld;
   }
   drawOverworld();
@@ -7712,7 +7813,7 @@ function drawMassPlan(){
     else { planAudit = owPlanCache.audit = OWValidate.auditPlan(inp, plan, rp, { tilesetOf:OverworldGen.squareTileset }); owPlanCache.auditKey = owPlanCache.routesKey; }
     if (routeMode && !tplMode && $('owAudit').checked) OWValidate.overlayPlan(img.data, img.width, planAudit, win, plan.per, plan.CW, 16); }
   window.__owPlanAudit = planAudit;
-  const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
+  const cv = $('owCanvas'), k = owScale(img.width);
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
   if (img.labels){ g2.textAlign = 'center'; g2.textBaseline = 'middle'; const z = Math.max(1, img.width/600);   // bigger labels on the big real-tile canvas
@@ -7782,6 +7883,7 @@ function drawMassPlan(){
   ].join('\n');
 }
 function drawOverworld(){
+  owLastKey = owKeyNow();
   const rcv = document.getElementById('owRegionCanvas');
   if ($('owMode').value === 'plan' || $('owMode').value === 'routeplan' || $('owMode').value === 'templates' || $('owMode').value === 'tplreal') return drawMassPlan();
   if (rcv) rcv.style.display = 'none';
@@ -7808,7 +7910,7 @@ function drawOverworld(){
     img = OverworldGen.toRGBA(res, { showSeams:$('owSeams').checked, showBand:$('owBand').checked, scale:6, mode:$('owMode').value === 'walk' ? 'walk' : 'terrain' });
     if (!owAtlasImg) owAtlas(drawOverworld);
   }
-  const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.7)/img.width));
+  const cv = $('owCanvas'), k = owScale(img.width);
   cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
   cv.onmousemove = e => { const b = cv.getBoundingClientRect();
     $('owHover').textContent = OverworldGen.describeAt(res, (e.clientX - b.left)*cv.width/b.width, (e.clientY - b.top)*cv.height/b.height, img.scale); };
@@ -7831,7 +7933,7 @@ function drawOverworld(){
   ];
   $('owReport').textContent = lines.filter(Boolean).join('\n');
 }
-$('owBtn').onclick = showOverworld;
+$('owBtn').onclick = () => setLayout('ecology');
 
 // ===== Slider labels + first paint =====
 $('townCount').oninput = e => $('townOut').textContent = e.target.value;
@@ -7839,6 +7941,82 @@ $('extraCount').oninput = e => $('extraOut').textContent = e.target.value;
 document.fonts && document.fonts.ready.then(() => { if (!state.terrain) render(); });
 render(); showInfo();
 if (!openShareLink()) restoreSaved();
+
+// ===== Dashboard layouts (2026-12-08) =====
+// Map: town map (or the real map) + inspector. Ecology: small town map, overworld, pyramid. Dex and Sources: their own panels.
+// Panels only move; every control keeps its id and handler. The real map stays sized while hidden (see CSS), and
+// switching layouts keeps the chosen km per square.
+var layout = 'map', view = 'earth', owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
+map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });
+var railOpen = { map:true, ecology:false, dex:true, sources:true };
+function fitRegion(){
+  const ds = document.querySelector && document.querySelector('#pRegion .ds'); if (!ds || !ds.clientWidth) return;
+  const aspect = cv.width / cv.height, w = ds.clientWidth - 22, h = ds.clientHeight - 22;
+  const byWidth = layout === 'ecology' || matchMedia('(max-width:900px)').matches;
+  const px = Math.max(80, Math.floor(byWidth || !(h > 0) ? w : Math.min(w, h*aspect)));
+  cv.style.width = px + 'px';
+}
+function setLayout(l, v){
+  const body = document.body; if (!body.classList) return;        // (headless test pages have no layout)
+  const wasOn = body.classList.contains('earthOn');
+  if (wasOn && $('pEarth').clientWidth > 0){                 // remember the real map's size for while it's hidden
+    body.style.setProperty('--ew', $('pEarth').offsetWidth + 'px'); body.style.setProperty('--eh', $('pEarth').offsetHeight + 'px'); }
+  const k = frameSizePx().fw > 0 ? currentKps() : lastKps;
+  if (l) layout = l; if (v) view = v;
+  if (v === 'earth') layout = 'map';
+  body.dataset.layout = layout; body.dataset.view = view;
+  body.classList.toggle('earthOn', layout === 'map' && view === 'earth');
+  body.classList.toggle('railOff', !railOpen[layout]);
+  for (const b of document.querySelectorAll('#layoutTabs button')) b.classList.toggle('cur', b.dataset.layout === layout);
+  for (const b of document.querySelectorAll('#viewTabs button')) b.classList.toggle('cur', layout === 'map' && b.dataset.view === view);
+  try { localStorage.setItem('rmfLayout', JSON.stringify({ layout, railOpen })); } catch (e) {}
+  requestAnimationFrame(() => {
+    placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
+    fitRegion();
+    if (layout === 'ecology') showOverworldPanel();
+  });
+}
+function showOverworldPanel(){
+  $('owEmpty').style.display = state.terrain ? 'none' : '';
+  if (state.terrain && !state.forging) showOverworld();
+}
+function owKeyNow(){ const c = overworldCenter();
+  return [c.x, c.y, state.seed, MW, MH, state.routes.length, state.towns.length, state.coverVer || 0, state.terrain ? state.terrain.length : 0].join(','); }
+function queueOwRedraw(){                                    // the overworld follows the selection, a moment after it settles
+  if (layout !== 'ecology' || !state.terrain || state.forging || !$('owBox')) return;
+  if (owKeyNow() === owLastKey) return;
+  clearTimeout(owTimer); owTimer = setTimeout(() => { if (layout === 'ecology' && owKeyNow() !== owLastKey) drawOverworld(); }, 300);
+}
+function owScale(w){
+  if (owZoom > 0) return owZoom;
+  const s = $('owSlot'), avail = (s && s.clientWidth ? s.clientWidth : innerWidth*0.6) - 12;
+  return Math.max(0.25, Math.min(3, avail / w));
+}
+function applyOwZoom(){
+  const c = $('owCanvas'); if (c && c.width) c.style.width = Math.round(c.width*owScale(c.width)) + 'px';
+  $('owZoomOut2').textContent = owZoom > 0 ? Math.round(owZoom*100) + '%' : 'FIT';
+}
+$('owZoomIn').onclick = () => { const c = $('owCanvas'); owZoom = Math.min(8, (owZoom || (c && c.width ? owScale(c.width) : 1))*1.5); applyOwZoom(); };
+$('owZoomOut').onclick = () => { const c = $('owCanvas'); owZoom = Math.max(0.25, (owZoom || (c && c.width ? owScale(c.width) : 1))/1.5); applyOwZoom(); };
+$('owZoomFit').onclick = () => { owZoom = 0; applyOwZoom(); };
+for (const b of document.querySelectorAll('#layoutTabs button')) b.onclick = () => setLayout(b.dataset.layout);
+for (const b of document.querySelectorAll('#viewTabs button')) b.onclick = () => setLayout('map', b.dataset.view);
+$('railBtn').onclick = () => { railOpen[layout] = !railOpen[layout]; setLayout(); };
+$('exportTopBtn').onclick = () => {
+  if (layout === 'sources' || layout === 'dex') layout = 'map';
+  railOpen[layout] = true; setLayout(); $('secExport').open = true;
+  setTimeout(() => $('secExport').scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
+};
+if (window.ResizeObserver){
+  new ResizeObserver(() => fitRegion()).observe(document.querySelector('#pRegion .ds'));
+  new ResizeObserver(() => { const k = lastKps; placeFrame(); map.invalidateSize(); if (k) setKps(k); }).observe($('mapWrap'));   // a resized panel keeps km per square
+}
+(() => {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('rmfLayout')); } catch (e) {}
+  if (saved && saved.railOpen) Object.assign(railOpen, saved.railOpen);
+  const l = saved && ['map', 'ecology', 'dex', 'sources'].includes(saved.layout) ? saved.layout : 'map';
+  setLayout(l, state.terrain ? 'region' : 'earth');
+})();
 </script>
 <script>
 // ===== Mobile demo: fictional regions =====
@@ -8036,6 +8214,7 @@ function demoForge(opts = {}){                   // opts.seed: a repeatable regi
 }
 $('forgeBtn').onclick = () => demoForge();
 if (!state.terrain) demoForge();                   // first visit: make a region straight away
+setLayout(null, 'region');                         // no real map in the demo: always the town map
 </script>
 </body>
 </html>

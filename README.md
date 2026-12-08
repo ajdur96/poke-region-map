@@ -76,6 +76,17 @@ Two companion apps now live in this repo, each with its full history, and still 
 3. Set the number of towns and extra routes, then press **Forge Region**.
 4. Edit as needed, then export.
 
+### The dashboard
+
+The whole app is one screen. Settings live in a collapsible rail on the left (**Area**, **Map display**, **Edit**, **Export & share**, **Pokédex**, **Towns & routes**); **⚙ Settings** shows or hides it, and **Export** opens the export section. Four layouts sit along the top:
+
+- **Map**: the town map with the inspector beside it. **Region / Real earth** switches the big panel between the town map and the real map you frame your area on. Forging or importing switches to the town map.
+- **Ecology**: a small town map, the 3×3 overworld (zoom with − / FIT / +) and a space for the trophic pyramid. The overworld follows whatever town, route or square you select.
+- **Dex**: reserved for the regional Pokédex and starters (for now, the [starter generator](starters/) opens on its own).
+- **Sources**: data credits; the methodology write-up will go here.
+
+The real map keeps its size while hidden, so switching layouts never changes km per square. The chosen layout is remembered. On phones the panels stack, with the settings below the maps.
+
 ## Export to pokeemerald
 
 **EXPORT TO POKEEMERALD** downloads a ZIP for a [pret/pokeemerald](https://github.com/pret/pokeemerald) or [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion) checkout (tested on expansion `master` and `upcoming`, including its smol-compressed graphics):

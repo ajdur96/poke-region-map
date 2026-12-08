@@ -32,7 +32,7 @@ rep('<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.c
 rep('<p>Frame a real place → forge a Gen 3-style Town Map on <span id="gridIntro">Emerald\'s 28×15 grid</span>.</p>',
     '<p>Mobile demo: fictional regions, generated in your browser. For real places, open the '
     '<a href="https://ajdur96.github.io/poke-region-map/" style="color:var(--accent)">full version</a>.</p>')
-rep('<div class="label pixel">1 · CHOOSE AN AREA</div>', '<div class="label pixel">1 · NEW REGION</div>')
+rep('<summary class="pixel">AREA</summary>', '<summary class="pixel">NEW REGION</summary>')
 for old in ['<div class="search">', '<div id="mapWrap">', '<div class="row">Rotate', '<div class="row">km per square']:
     rep(old, old.replace('<div ', '<div style="display:none" ', 1))
 rep('<div class="hint" id="scaleInfo" style="margin-top:0"></div>', '<div class="hint" id="scaleInfo" style="display:none"></div>')
@@ -41,13 +41,13 @@ rep('    <div class="row">\n      <label><input type="checkbox" id="overlayOn">'
 rep('<button class="primary" id="forgeBtn">FORGE REGION ▶</button>', '<button class="primary" id="forgeBtn">NEW REGION ▶</button>')
 rep('  .hint{font-size:12px;opacity:.7;margin-top:8px}',
     '  .hint{font-size:12px;opacity:.7;margin-top:8px}\n'
-    '  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn,#zonesBtn,#encBtn{display:none!important}\n'
+    '  #importBtn,#shareBtn,#shareOut,#pngBtn,#pngRawBtn,#jsonBtn,#emeraldBtn,#zonesBtn,#encBtn,#viewTabs,#exportTopBtn,#secExport{display:none!important}\n'
     '  .dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}\n'
     '  .dlgBox{width:100%;max-width:360px}')
 credit_start = s.index('  <p class="hint" style="text-align:center">Data:')
 credit_end = s.index('</p>', credit_start) + 4
 s = s[:credit_start] + '  <p class="hint" style="text-align:center">A fictional region made in your browser. Same editor as the full version, minus the real-world data.</p>' + s[credit_end:]
-rep('</main>', '''</main>
+rep('<body data-layout="map" data-view="earth" class="earthOn">', '''<body data-layout="map" data-view="region">
 <div class="dlg" id="dlg"><div class="textbox pixel dlgBox"><div id="dlgLabel"></div>
   <input type="text" id="dlgInput" style="width:100%;margin:10px 0;color:#000;background:#fff;border-color:#586898">
   <div class="actions"><button class="primary" id="dlgOk">OK</button><button id="dlgCancel">CANCEL</button></div></div></div>''')
@@ -307,6 +307,7 @@ function demoForge(opts = {}){                   // opts.seed: a repeatable regi
 }
 $('forgeBtn').onclick = () => demoForge();
 if (!state.terrain) demoForge();                   // first visit: make a region straight away
+setLayout(null, 'region');                         // no real map in the demo: always the town map
 </script>'''
 rep('</body>', DEMO_JS + '\n</body>')
 
