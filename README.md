@@ -80,8 +80,8 @@ Two companion apps now live in this repo, each with its full history, and still 
 
 The whole app is one screen. Settings live in a collapsible rail on the left (**Area**, **Map display**, **Edit**, **Export & share**, **Pokédex**, **Towns & routes**); **⚙ Settings** shows or hides it, and **Export** opens the export section. Four layouts sit along the top:
 
-- **Map**: the town map with the inspector beside it. **Region / Real earth** switches the big panel between the town map and the real map you frame your area on. Forging or importing switches to the town map.
-- **Ecology**: a small town map, the 3×3 overworld (zoom with − / FIT / +) and a space for the trophic pyramid. The overworld follows whatever town, route or square you select.
+- **Map**: the town map with the inspector beside it. The **Region / Real earth** switch at the top of the map panel flips between the town map and the real map you frame your area on. Forging or importing switches to the town map. Tap a square to move the cursor (keyboard arrows work too).
+- **Ecology**: the 3×3 overworld in a fixed viewport: FIT shows all of it, − / + or the mouse wheel zoom (past full size), and dragging pans. On the left, a small map with a **Town map / Region plan** switch, the arrow pad (the overworld follows it, and any town or route you select), and the overworld's details: the tile under the pointer, the colour key and the report. A space on the right is kept for the trophic pyramid.
 - **Dex**: reserved for the regional Pokédex and starters (for now, the [starter generator](starters/) opens on its own).
 - **Sources**: data credits; the methodology write-up will go here.
 

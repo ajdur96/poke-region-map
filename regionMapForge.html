@@ -86,8 +86,18 @@
   #topBar .brand p{margin:3px 0 0;font-size:12px;opacity:.75}
   .tabs{display:flex;gap:4px}
   .tabs button{font-size:8px;padding:7px 8px;background:#3a4878;color:#e8ecf8}
+  #layoutTabs{gap:6px} #layoutTabs button{font-size:11px;padding:12px 18px}
+  .viewSwitch,.miniSwitch{margin-bottom:8px}
+  .miniSwitch,#planView{display:none}
+  body[data-layout=ecology] #pRegion .viewSwitch{display:none}
+  body[data-layout=ecology] .miniSwitch{display:flex}
+  body[data-layout=ecology][data-mini=plan] #pRegion .ds, body[data-layout=ecology][data-mini=plan] #pRegion .titlebar{display:none}
+  body[data-layout=ecology][data-mini=plan] #planView{display:block}
+  #owView{position:relative;flex:1;min-height:0;overflow:hidden;background:#141a30;border-radius:6px;cursor:grab;touch-action:none}
+  #owView.drag{cursor:grabbing}
+  #owView canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+  #pOwInfo{overflow:auto}
   .tabs button.cur{background:var(--accent);color:var(--ink)}
-  body:not([data-layout=map]) #viewTabs button{opacity:.6}
   #statusWrap{flex-basis:100%;min-height:0}
   #statusWrap #status{margin-top:2px}
   #rail{grid-area:rail;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:2px}
@@ -98,7 +108,8 @@
   .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .phead .label{margin:0}
   .zoom{display:flex;gap:4px;align-items:center} .zoom button{font-size:9px;padding:6px 8px} .zoom output{font-size:8px;min-width:40px;text-align:right}
-  #owSlot{overflow:auto;flex:1;min-height:0;margin-top:6px}
+  #owSlot{overflow:hidden;flex:1;min-height:0;margin-top:6px;display:flex;flex-direction:column}
+  #pOverworld{overflow:hidden}
   #pRegion .dpad{margin-top:6px}
   #pInspector .textbox{margin-top:0}
   /* where each panel sits in each layout */
@@ -107,10 +118,10 @@
   body[data-layout=map] #pRegion, body[data-layout=map] #pInspector, body.earthOn #pEarth{display:flex}
   body.earthOn #pRegion{display:none}
   body[data-layout=ecology] #app{grid-template-columns:var(--rw) 300px minmax(0,1fr) 280px;grid-template-rows:auto auto minmax(0,1fr);
-    grid-template-areas:"top top top top" "rail mini ow pyr" "rail insp ow pyr"}
+    grid-template-areas:"top top top top" "rail mini ow pyr" "rail info ow pyr"}
   body[data-layout=ecology] #pRegion{grid-area:mini;display:flex;overflow:visible}
-  body[data-layout=ecology] #pRegion .dpad{display:none}
-  body[data-layout=ecology] #pInspector{grid-area:insp;display:flex}
+  body[data-layout=map] #pRegion .dpad{display:none}
+  body[data-layout=ecology] #pOwInfo{grid-area:info;display:flex}
   body[data-layout=ecology] #pOverworld{grid-area:ow;display:flex}
   body[data-layout=ecology] #pPyramid{grid-area:pyr;display:flex}
   body[data-layout=dex] #app, body[data-layout=sources] #app{grid-template-columns:var(--rw) minmax(0,1fr);grid-template-areas:"top top" "rail main"}
@@ -122,6 +133,7 @@
     #app{display:flex;flex-direction:column;height:auto}
     #rail{overflow:visible;order:9}            /* phones: the maps first, settings below */
     body.earthOn #pEarth{height:60vh}
+    #pOverworld{height:75vh}
     .panel{overflow:visible}
   }
 </style>
@@ -133,9 +145,6 @@
       <p>Frame a real place → forge a Gen 3-style Town Map on <span id="gridIntro">Emerald's 28×15 grid</span>.</p></div>
     <nav class="tabs" id="layoutTabs">
       <button data-layout="map">MAP</button><button data-layout="ecology">ECOLOGY</button><button data-layout="dex">DEX</button><button data-layout="sources">SOURCES</button>
-    </nav>
-    <nav class="tabs" id="viewTabs" title="Map layout: the town map or the real map you frame the area on">
-      <button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button>
     </nav>
     <button id="railBtn" title="Show or hide the settings rail">⚙ SETTINGS</button>
     <button id="exportTopBtn" class="primary" title="Open the export and share settings">EXPORT</button>
@@ -257,8 +266,11 @@
   </aside>
 
   <section class="panel" id="pRegion">
+    <nav class="tabs viewSwitch" title="The town map, or the real map you frame your area on"><button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button></nav>
+    <nav class="tabs miniSwitch" title="The town map, or the overworld's plan of the whole region"><button data-mini="town">TOWN MAP</button><button data-mini="plan">REGION PLAN</button></nav>
     <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
     <div class="ds"><div class="dsIn"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div></div>
+    <div id="planView"><div class="hint" id="planEmpty">The region plan appears with the overworld's plan views (mass plan, route plan, composed maps).</div><canvas id="owRegionCanvas" style="display:none;image-rendering:pixelated;width:100%"></canvas></div>
     <div class="dpad">
       <span></span><button data-move="0,-1">▲</button><span></span>
       <button data-move="-1,0">◀</button><span></span><button data-move="1,0">▶</button>
@@ -267,7 +279,7 @@
   </section>
 
   <section class="panel" id="pEarth">
-    <div class="label pixel">REAL EARTH · FRAME YOUR AREA</div>
+    <nav class="tabs viewSwitch" title="The town map, or the real map you frame your area on"><button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button></nav>
     <div id="mapWrap"><div id="map"></div><div id="frame"><span class="pixel" id="frameLabel">28×15</span></div></div>
   </section>
 
@@ -282,6 +294,13 @@
       <span class="zoom"><button id="owZoomOut" title="Zoom out">−</button><button id="owZoomFit" title="Fit the panel">FIT</button><button id="owZoomIn" title="Zoom in">+</button><output id="owZoomOut2" class="pixel">FIT</output></span></div>
     <div class="hint" id="owEmpty">Forge a region, then pick a town or route: the overworld follows your selection.</div>
     <div id="owSlot"></div>
+  </section>
+
+  <section class="panel" id="pOwInfo">
+    <div class="label pixel">OVERWORLD DETAILS</div>
+    <div id="owHover" style="color:#ffd76a;font:12px monospace">Hover (or tap) the overworld to see what each tile is.</div>
+    <div id="owKey" style="margin-top:6px;font:12px monospace"></div>
+    <pre id="owReport" style="white-space:pre-wrap;margin-top:6px;font:11px monospace"></pre>
   </section>
 
   <section class="panel" id="pPyramid">
@@ -3456,6 +3475,7 @@ function moveCursor(x, y){
   const nx = Math.max(0, Math.min(MW-1, x)), ny = Math.max(0, Math.min(MH-1, y));
   if (nx === state.cursor.x && ny === state.cursor.y) return;
   state.cursor = { x:nx, y:ny }; cursorOn = true; updatePopup(); render();
+  owCenterBy = 'cursor'; queueOwRedraw();               // Ecology: the overworld follows the arrow pad
 }
 let cursorOn = true;
 function drawCursor(){
@@ -3910,6 +3930,7 @@ function overworldInput(center){
            window:{ x0, y0, w:3, h:3 } };
 }
 function overworldCenter(){
+  if (owCenterBy === 'cursor' && state.cursor) return state.cursor;
   if (state.sel && state.sel.type === 'route' && routePaths()[state.sel.idx]){
     const sq = routePaths()[state.sel.idx].squares; return sq[sq.length >> 1];
   }
@@ -3939,19 +3960,15 @@ function showOverworld(){
   let box = $('owBox');
   if (!box){
     box = document.createElement('div'); box.id = 'owBox';
-    box.style.cssText = 'color:#e8ecf8;font:12px monospace';            // lives in the Ecology layout's overworld panel
-    box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-        <b style="font-family:'Press Start 2P',monospace;font-size:10px">OVERWORLD 3×3 (PROTOTYPE)</b>
+    box.style.cssText = 'color:#e8ecf8;font:12px monospace;display:flex;flex-direction:column;height:100%';   // the Ecology layout's overworld panel
+    box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
         <label>terrace blocks <select id="owBlock"><option value="4" selected>4×4</option><option value="3">3×3</option></select></label>
         <label>view <select id="owMode"><option value="plan">mass plan (step 2)</option><option value="routeplan">route plan (step 3)</option><option value="templates">composed map, plain colours (steps 4–6)</option><option value="tplreal" selected>composed map, real tiles (steps 4–7)</option><option value="real">old generator: real tiles</option><option value="terrain">old generator: terrain</option><option value="walk">old generator: walkability</option></select></label>
         <label><input type="checkbox" id="owApprox"> mark guessed tiles</label> <label title="Read-only checks, seams included: red = a neighbour pair Emerald never draws (strict); pink = only a 2×2 or 3×3 window Emerald never draws (a guide); yellow = layout shapes Emerald doesn't make"><input type="checkbox" id="owAudit"> mark problems</label>
         <label><input type="checkbox" id="owSeams" checked> seams</label>
         <label><input type="checkbox" id="owBand"> seam bands</label>
         <button id="owClose" title="Back to the Map layout">◀ MAP</button></div>
-      <canvas id="owCanvas" style="image-rendering:pixelated;max-width:100%;border:2px solid #000;cursor:crosshair"></canvas>
-      <div id="owHover" style="margin-top:4px;color:#ffd76a">Hover (or tap) the map to see what each tile is.</div>
-      <div id="owKey" style="margin-top:6px"></div>
-      <pre id="owReport" style="white-space:pre-wrap;margin-top:6px"></pre>`;
+      <div id="owView"><canvas id="owCanvas" style="image-rendering:pixelated;border:2px solid #000;cursor:crosshair"></canvas></div>`;
     $('owSlot').appendChild(box);
     $('owClose').onclick = () => setLayout('map');
     for (const id of ['owMode', 'owSeams', 'owBand', 'owBlock', 'owApprox', 'owAudit']) $(id).onchange = drawOverworld;
@@ -3989,8 +4006,8 @@ function drawMassPlan(){
     else { planAudit = owPlanCache.audit = OWValidate.auditPlan(inp, plan, rp, { tilesetOf:OverworldGen.squareTileset }); owPlanCache.auditKey = owPlanCache.routesKey; }
     if (routeMode && !tplMode && $('owAudit').checked) OWValidate.overlayPlan(img.data, img.width, planAudit, win, plan.per, plan.CW, 16); }
   window.__owPlanAudit = planAudit;
-  const cv = $('owCanvas'), k = owScale(img.width);
-  cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
+  const cv = $('owCanvas');
+  cv.width = img.width; cv.height = img.height; applyOwZoom();
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
   if (img.labels){ g2.textAlign = 'center'; g2.textBaseline = 'middle'; const z = Math.max(1, img.width/600);   // bigger labels on the big real-tile canvas
     for (const l of img.labels){
@@ -4010,7 +4027,7 @@ function drawMassPlan(){
   const reg = OverworldGen.massPlanRGBA(plan, { cellPx:3, outline:win, raw:$('owApprox').checked });
   let rc = $('owRegionCanvas');
   if (!rc){ rc = document.createElement('canvas'); rc.id = 'owRegionCanvas'; rc.style.display = 'block'; rc.style.marginTop = '8px'; rc.style.imageRendering = 'pixelated'; $('owKey').after(rc); }
-  rc.style.display = 'block'; rc.width = reg.width; rc.height = reg.height; rc.style.width = Math.min(reg.width, Math.round(innerWidth*0.85)) + 'px';
+  rc.style.display = 'block'; rc.width = reg.width; rc.height = reg.height; rc.style.width = '100%';
   rc.getContext('2d').putImageData(new ImageData(reg.data, reg.width, reg.height), 0, 0);
   const C = OverworldGen.MASS_COLORS, sw = k => `<span style="color:rgb(${C[k].join(',')})">■</span>`;
   $('owKey').innerHTML = `Mass plan (composition step 2): ${sw(0)} meadow ${sw(1)} forest ${sw(2)} sand / bare ground ${sw(3)} rock / high ground ${sw(4)} water <span style="color:rgb(110,175,240)">■</span> river · hatching: light = foothills, dense = mountain · each small square is a 4×4-tile cell; red lines are map edges; the lighter rim is the exact 7-tile seam band · tick "mark guessed tiles" to see the raw data picks instead of the grown masses · below: the whole region, yellow box = this window`;
@@ -4086,8 +4103,8 @@ function drawOverworld(){
     img = OverworldGen.toRGBA(res, { showSeams:$('owSeams').checked, showBand:$('owBand').checked, scale:6, mode:$('owMode').value === 'walk' ? 'walk' : 'terrain' });
     if (!owAtlasImg) owAtlas(drawOverworld);
   }
-  const cv = $('owCanvas'), k = owScale(img.width);
-  cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
+  const cv = $('owCanvas');
+  cv.width = img.width; cv.height = img.height; applyOwZoom();
   cv.onmousemove = e => { const b = cv.getBoundingClientRect();
     $('owHover').textContent = OverworldGen.describeAt(res, (e.clientX - b.left)*cv.width/b.width, (e.clientY - b.top)*cv.height/b.height, img.scale); };
   cv.onmouseleave = () => { $('owHover').textContent = 'Hover (or tap) the map to see what each tile is.'; };
@@ -4122,7 +4139,8 @@ if (!openShareLink()) restoreSaved();
 // Map: town map (or the real map) + inspector. Ecology: small town map, overworld, pyramid. Dex and Sources: their own panels.
 // Panels only move; every control keeps its id and handler. The real map stays sized while hidden (see CSS), and
 // switching layouts keeps the chosen km per square.
-var layout = 'map', view = 'earth', owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
+var owCenterBy = 'sel', owSelSeen = '';
+var layout = 'map', view = 'earth', mini = 'town', owPan = { x:0, y:0 }, owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
 map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });
 var railOpen = { map:true, ecology:false, dex:true, sources:true };
 function fitRegion(){
@@ -4144,7 +4162,9 @@ function setLayout(l, v){
   body.classList.toggle('earthOn', layout === 'map' && view === 'earth');
   body.classList.toggle('railOff', !railOpen[layout]);
   for (const b of document.querySelectorAll('#layoutTabs button')) b.classList.toggle('cur', b.dataset.layout === layout);
-  for (const b of document.querySelectorAll('#viewTabs button')) b.classList.toggle('cur', layout === 'map' && b.dataset.view === view);
+  for (const b of document.querySelectorAll('.viewSwitch button')) b.classList.toggle('cur', b.dataset.view === view);
+  body.dataset.mini = mini;
+  for (const b of document.querySelectorAll('.miniSwitch button')) b.classList.toggle('cur', b.dataset.mini === mini);
   try { localStorage.setItem('rmfLayout', JSON.stringify({ layout, railOpen })); } catch (e) {}
   requestAnimationFrame(() => {
     placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
@@ -4159,24 +4179,56 @@ function showOverworldPanel(){
 function owKeyNow(){ const c = overworldCenter();
   return [c.x, c.y, state.seed, MW, MH, state.routes.length, state.towns.length, state.coverVer || 0, state.terrain ? state.terrain.length : 0].join(','); }
 function queueOwRedraw(){                                    // the overworld follows the selection, a moment after it settles
+  const sj = JSON.stringify(state.sel || null); if (sj !== owSelSeen){ owSelSeen = sj; owCenterBy = 'sel'; }
   if (layout !== 'ecology' || !state.terrain || state.forging || !$('owBox')) return;
   if (owKeyNow() === owLastKey) return;
   clearTimeout(owTimer); owTimer = setTimeout(() => { if (layout === 'ecology' && owKeyNow() !== owLastKey) drawOverworld(); }, 300);
 }
-function owScale(w){
-  if (owZoom > 0) return owZoom;
-  const s = $('owSlot'), avail = (s && s.clientWidth ? s.clientWidth : innerWidth*0.6) - 12;
-  return Math.max(0.25, Math.min(3, avail / w));
-}
+// The overworld sits in a fixed viewport: FIT shows all of it; zooming in (buttons or wheel) goes past full size,
+// and dragging pans. A tap without a drag still reads the tile under it.
+function owFit(){ const v = $('owView'), c = $('owCanvas'); if (!v || !c || !c.width || !v.clientWidth) return 1;
+  return Math.min((v.clientWidth - 4)/(c.width + 4), (v.clientHeight - 4)/(c.height + 4)); }
+function owScale(){ return owZoom > 0 ? owZoom : owFit(); }
 function applyOwZoom(){
-  const c = $('owCanvas'); if (c && c.width) c.style.width = Math.round(c.width*owScale(c.width)) + 'px';
+  const v = $('owView'), c = $('owCanvas');
+  if (v && c && c.width){
+    const sc = owScale(), w = c.width*sc + 4, h = c.height*sc + 4, vw = v.clientWidth, vh = v.clientHeight;
+    owPan.x = w <= vw ? (vw - w)/2 : Math.min(0, Math.max(vw - w, owPan.x));   // smaller than the view: centred; bigger: kept inside
+    owPan.y = h <= vh ? (vh - h)/2 : Math.min(0, Math.max(vh - h, owPan.y));
+    c.style.width = Math.round(c.width*sc) + 'px'; c.style.transform = `translate(${Math.round(owPan.x)}px,${Math.round(owPan.y)}px)`;
+  }
   $('owZoomOut2').textContent = owZoom > 0 ? Math.round(owZoom*100) + '%' : 'FIT';
+  const rc = $('owRegionCanvas'); if (rc) $('planEmpty').style.display = rc.style.display === 'none' ? '' : 'none';
 }
-$('owZoomIn').onclick = () => { const c = $('owCanvas'); owZoom = Math.min(8, (owZoom || (c && c.width ? owScale(c.width) : 1))*1.5); applyOwZoom(); };
-$('owZoomOut').onclick = () => { const c = $('owCanvas'); owZoom = Math.max(0.25, (owZoom || (c && c.width ? owScale(c.width) : 1))/1.5); applyOwZoom(); };
+function owZoomAt(f, px, py){                                // zoom by f around a point of the viewport
+  const v = $('owView'); if (!v) return;
+  const s0 = owScale(), s1 = Math.max(0.1, Math.min(16, s0*f));
+  if (px == null){ px = v.clientWidth/2; py = v.clientHeight/2; }
+  owPan.x = px - (px - owPan.x)*s1/s0; owPan.y = py - (py - owPan.y)*s1/s0;
+  owZoom = s1; applyOwZoom();
+}
+$('owZoomIn').onclick = () => owZoomAt(1.5);
+$('owZoomOut').onclick = () => owZoomAt(1/1.5);
 $('owZoomFit').onclick = () => { owZoom = 0; applyOwZoom(); };
+document.addEventListener('wheel', e => {
+  const v = $('owView'); if (!v || !v.contains(e.target)) return;
+  e.preventDefault(); const b = v.getBoundingClientRect(); owZoomAt(e.deltaY < 0 ? 1.2 : 1/1.2, e.clientX - b.left, e.clientY - b.top);
+}, { passive:false });
+let owDrag = null;
+document.addEventListener('pointerdown', e => { const v = $('owView'); if (!v || !v.contains(e.target) || e.button) return;
+  owDrag = { x:e.clientX, y:e.clientY, px:owPan.x, py:owPan.y, moved:false }; });
+document.addEventListener('pointermove', e => { if (!owDrag) return;
+  const dx = e.clientX - owDrag.x, dy = e.clientY - owDrag.y;
+  if (!owDrag.moved && Math.hypot(dx, dy) < 5) return;
+  owDrag.moved = true; $('owView').classList.add('drag');
+  owPan.x = owDrag.px + dx; owPan.y = owDrag.py + dy; applyOwZoom(); });
+document.addEventListener('pointerup', () => { if (owDrag && owDrag.moved){ const c = $('owCanvas');   // a drag is not a tap
+    if (c){ const oc = c.onclick; c.onclick = null; setTimeout(() => { c.onclick = oc; }, 0); } }
+  owDrag = null; const v = $('owView'); if (v) v.classList.remove('drag'); });
+if (window.ResizeObserver) new ResizeObserver(() => applyOwZoom()).observe($('owSlot'));
 for (const b of document.querySelectorAll('#layoutTabs button')) b.onclick = () => setLayout(b.dataset.layout);
-for (const b of document.querySelectorAll('#viewTabs button')) b.onclick = () => setLayout('map', b.dataset.view);
+for (const b of document.querySelectorAll('.viewSwitch button')) b.onclick = () => setLayout('map', b.dataset.view);
+for (const b of document.querySelectorAll('.miniSwitch button')) b.onclick = () => { mini = b.dataset.mini; setLayout(); };
 $('railBtn').onclick = () => { railOpen[layout] = !railOpen[layout]; setLayout(); };
 $('exportTopBtn').onclick = () => {
   if (layout === 'sources' || layout === 'dex') layout = 'map';
