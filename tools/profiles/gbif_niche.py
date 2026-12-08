@@ -8,6 +8,7 @@ Run locally (GBIF is not reachable from Claude's workspace):
     python3 tools/profiles/gbif_niche.py
 Options: --min-conf 0.1 (skip weaker origin links)  --pages 5 (×300 records per taxon)
          --worldclim worldclim (folder with wc2.1_*_bio_<n>.tif)
+         --climate-source chelsa --chelsa chelsa (folder with CHELSA_bio1/bio12_1981-2010_V.2.1.tif; CC0)
          --cache gbif_cache (raw responses, kept on your machine, never committed)  --sleep 0.2
 
 What it does, per organism in data/profiles/origins_v1.json:
@@ -117,6 +118,38 @@ class WorldClim:
                     v = float(v)
                     vals.append(None if (nod is not None and v == nod) or v < -1e30 or math.isnan(v) else v)
             out[var] = vals
+        return out
+
+
+class Chelsa:
+    """Samples local CHELSA v2.1 bioclim GeoTIFFs (CHELSA_bio<n>_1981-2010_V.2.1.tif, CC0) at points.
+    bio1 and bio12 are required (the generator uses them); the other variables are sampled if present.
+    Values are stored scaled; the file's scale/offset is applied, or the documented one."""
+    DOC = {'bio1': (0.1, -273.15), 'bio5': (0.1, -273.15), 'bio6': (0.1, -273.15), 'bio12': (0.1, 0.0), 'bio15': (0.1, 0.0)}
+
+    def __init__(self, folder):
+        import rasterio
+        self.rasterio, self.files = rasterio, {}
+        for var in WC_VARS:
+            path = os.path.join(folder, f'CHELSA_{var}_1981-2010_V.2.1.tif')
+            if os.path.exists(path):
+                self.files[var] = path
+            elif var in ('bio1', 'bio12'):
+                sys.exit(f'CHELSA file missing: {path}')
+
+    def sample(self, pts):
+        out = {}
+        xy = [(lon, lat) for lat, lon in pts]
+        for var, path in self.files.items():
+            with self.rasterio.open(path) as ds:
+                sc, off = (ds.scales[0] if ds.scales else 1.0), (ds.offsets[0] if ds.offsets else 0.0)
+                if (sc, off) == (1.0, 0.0):
+                    if var not in self.DOC:
+                        continue                      # e.g. bio4: no documented scale, skip rather than guess
+                    sc, off = self.DOC[var]
+                nod = ds.nodata
+                out[var] = [None if (nod is not None and float(v) == nod) or math.isnan(float(v)) else float(v) * sc + off
+                            for (v,) in ds.sample(xy)]
         return out
 
 
@@ -239,7 +272,7 @@ def summarise(recs, kg, wc=None):
         vals = wc.sample(pts)
         clim = {}
         for var, name in WC_VARS.items():
-            xs = [v for v in vals[var] if v is not None]
+            xs = [v for v in vals.get(var, []) if v is not None]
             if xs:
                 clim[name] = {k: pct(xs, q) for k, q in QS}
             res.setdefault('_values', {})[name] = xs
@@ -258,6 +291,8 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'profiles'))
     ap.add_argument('--cache', default=os.path.join(ROOT, 'gbif_cache'))
     ap.add_argument('--min-conf', type=float, default=0.1)
+    ap.add_argument('--climate-source', choices=['worldclim', 'chelsa'], default='worldclim')
+    ap.add_argument('--chelsa', default=os.path.join(ROOT, 'chelsa'), help='folder with CHELSA_bio<n>_1981-2010_V.2.1.tif')
     ap.add_argument('--worldclim', default=os.path.join(ROOT, 'worldclim'),
                     help='folder with the WorldClim 2.1 bioclimatic GeoTIFFs (wc2.1_<res>_bio_<n>.tif)')
     ap.add_argument('--pages', type=int, default=5)
@@ -267,8 +302,12 @@ def main():
 
     origins = json.load(open(a.origins, encoding='utf-8'))
     kg = Koppen(a.climate)
-    wc = WorldClim(a.worldclim) if os.path.isdir(a.worldclim) else None
-    print('WorldClim: ' + (f'{a.worldclim}' if wc else 'not found, climate values skipped (Köppen only)'))
+    if a.climate_source == 'chelsa':
+        wc = Chelsa(a.chelsa)
+        print(f'Climate: CHELSA v2.1 from {a.chelsa} ({", ".join(wc.files)})')
+    else:
+        wc = WorldClim(a.worldclim) if os.path.isdir(a.worldclim) else None
+        print('Climate: ' + (f'WorldClim from {a.worldclim}' if wc else 'WorldClim not found, climate values skipped (Köppen only)'))
     taxa = {}
     for sp in origins['species']:
         for o in sp['origins']:
@@ -334,10 +373,12 @@ def main():
            'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
                      'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '
                      'Köppen: Rubel et al. 2017 via kgcpy (same map as the zone profiles). '
-                     'Climate: WorldClim 2.1 bioclimatic variables, 1970–2000 (Fick & Hijmans 2017), sampled locally; '
-                     'only percentiles are stored (WorldClim data are not redistributed).',
+                     + ('Climate: CHELSA v2.1 bioclim, 1981–2010 (Karger et al. 2017, 2021; CC0), sampled locally; '
+                        'only percentiles are stored.' if a.climate_source == 'chelsa' else
+                        'Climate: WorldClim 2.1 bioclimatic variables, 1970–2000 (Fick & Hijmans 2017), sampled locally; '
+                        'only percentiles are stored (WorldClim data are not redistributed).'),
            'method': {'minOriginConfidence': a.min_conf, 'pagesPerTaxon': a.pages, 'recordsPerPage': 300,
-                      'climateVariables': WC_VARS, 'percentiles': [k for k, _ in QS],
+                      'climateSource': a.climate_source, 'climateVariables': WC_VARS, 'percentiles': [k for k, _ in QS],
                       'excludedBasis': sorted(BAD_BASIS), 'maxUncertaintyM': MAX_UNC_M, 'thinningCellDeg': CELL,
                       'speciesMix': 'organism Köppen shares weighted by origin confidence; halved for sparse/problem taxa'},
            'taxa': per_taxon, 'species': species}
