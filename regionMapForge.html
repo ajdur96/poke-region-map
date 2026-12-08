@@ -97,6 +97,7 @@
   #owView.drag{cursor:grabbing}
   #owView canvas{position:absolute;left:0;top:0;transform-origin:0 0}
   #pOwInfo{overflow:auto}
+  #pDex{overflow:hidden} #dexFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
   #pPyramid{overflow:hidden;padding:8px} #pyrFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
   .tabs button.cur{background:var(--accent);color:var(--ink)}
   #statusWrap{flex-basis:100%;min-height:0}
@@ -137,6 +138,7 @@
     body.earthOn #pEarth{height:60vh}
     #pOverworld{height:75vh}
     #pPyramid{height:85vh}
+    #pDex{height:85vh}
     .panel{overflow:visible}
   }
 </style>
@@ -263,7 +265,11 @@
     <input type="text" id="shareOut" readonly>
     </details>
     <details class="sec" id="secDex"><summary class="pixel">POKÉDEX</summary>
-      <div class="hint">Generations, pool size and region variety for wild encounters and starters will be set here (coming with the Dex tab).</div>
+      <div class="row" title="Base-species generation of the families allowed in the wild and as starters">Generations</div>
+      <div class="row" id="dexGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
+      <div class="hint" style="margin-top:0">Wild encounters use Gen 1–3 data so far; starters can come from any checked generation.</div>
+      <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
+        <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
   </aside>
@@ -313,7 +319,8 @@
 
   <section class="panel" id="pDex">
     <div class="label pixel">REGIONAL POKÉDEX &amp; STARTERS</div>
-    <div class="hint">The regional Pokédex, type representation and starter trio move in here soon. Until then, open the <a href="starters/" target="_blank" style="color:inherit">starter generator</a>.</div>
+    <div class="hint" id="dexEmpty">Forge a region: its Pokédex is the Pokémon found in its wild encounters.</div>
+    <iframe id="dexFrame" title="Regional Pokédex and starters"></iframe>
   </section>
 
   <section class="panel" id="pSources">
@@ -3838,8 +3845,8 @@ function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x &&
 let encCache = null;
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
-  const zr = zoneProfiles(), key = zoneCache.key + '|' + state.seed;
-  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed }) };
+  const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
+  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200 }) };
   return encCache.res;
 }
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
@@ -4152,7 +4159,7 @@ function pyramidSync(){
   let w = null; try { w = f.contentWindow && f.contentWindow.PYR ? f.contentWindow.PYR : null; } catch (e) {}
   if (!w || !state.terrain || state.forging) return;
   const er = encounterTables(); if (!er) return;
-  const key = zoneCache.key + '|' + state.seed;
+  const key = encCache.key;
   if (key !== pyrKey){
     pyrKey = key;
     w.load({ format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', seed:state.seed, ...zoneProfiles() },
@@ -4161,6 +4168,50 @@ function pyramidSync(){
   const c = overworldCenter(); w.selectSquare(c.x, c.y);
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
+// ===== Pokédex settings (rail) and the Dex layout =====
+// Generations and region variety are shared: the wild encounters use them (Gen 1–3 data so far), and the starter generator
+// (starters/index.html, embedded) takes the region's wild species as its regional Pokédex and picks starters outside it.
+function genOfDex(n){ return n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= 493 ? 4 : n <= 649 ? 5 : n <= 721 ? 6 : n <= 809 ? 7 : n <= 905 ? 8 : 9; }
+function dexOpts(){
+  const gens = [...document.querySelectorAll('#dexGens input:checked')].map(i => +i.value);
+  return { gens:gens.length ? gens : [1, 2, 3], variety:+(($('dexVariety') || {}).value ?? 50) };
+}
+function dexExcluded(gens){                                   // profile families whose base species is from an unchecked generation
+  if (typeof PokemonProfiles === 'undefined') return [];
+  const byFam = new Map(); for (const p of PokemonProfiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
+  const out = [];
+  for (const [id, ms] of byFam){ const dx = new Set(ms.map(m => m.dex)), root = ms.find(m => !m.evolvesFrom || !dx.has(m.evolvesFrom)) || ms[0];
+    if (!gens.includes(genOfDex(root.dex))) out.push(id); }
+  return out;
+}
+function wildDex(er){                                         // national dex numbers of every species in this region's wild tables
+  const byName = new Map(PokemonProfiles.species.map(p => [p.name, p.dex])), out = new Set();
+  for (const z of er.zones) for (const byPer of Object.values(z.tables || {})) for (const list of Object.values(byPer || {}))
+    for (const n of list || []){ const d = byName.get(String(n).toLowerCase()); if (d) out.add(d); }
+  return [...out].sort((a, b) => a - b);
+}
+function dexSync(){
+  if (layout !== 'dex') return;
+  const f = $('dexFrame'); if (!f) return;
+  $('dexEmpty').style.display = state.terrain ? 'none' : '';
+  if (!f.getAttribute('src')){ f.src = 'starters/?embed=1'; return; }  // it calls back when its Pokémon data has loaded
+  let w = null; try { w = f.contentWindow && f.contentWindow.STARTERS ? f.contentWindow.STARTERS : null; } catch (e) {}
+  if (!w || !state.terrain || state.forging) return;
+  const er = encounterTables(); if (!er) return;
+  const d = dexOpts();
+  w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.gens, seed:state.seed });
+}
+window.onStartersReady = () => dexSync();
+function dexChanged(){
+  try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
+  if (!state.terrain) return;
+  setStatus('Wild encounters updated for the new Pokédex settings.'); showInfo(); pyrKey = ''; pyramidSync(); dexSync();
+}
+(() => { let d = null; try { d = JSON.parse(localStorage.getItem('rmfDex')); } catch (e) {}
+  if (d && Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
+  if (d && Number.isFinite(d.variety)) $('dexVariety').value = d.variety; })();
+for (const i of document.querySelectorAll('#dexGens input')) i.onchange = dexChanged;
+$('dexVariety').onchange = dexChanged;
 window.onPyramidPick = (x, y) => moveCursor(x, y);             // a square picked in the pyramid's list moves the cursor there
 var layout = 'map', view = 'earth', mini = 'town', owPan = { x:0, y:0 }, owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
 map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });
@@ -4192,6 +4243,7 @@ function setLayout(l, v){
     placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
     fitRegion();
     if (layout === 'ecology'){ showOverworldPanel(); pyramidSync(); }
+    if (layout === 'dex') dexSync();
   });
 }
 function showOverworldPanel(){

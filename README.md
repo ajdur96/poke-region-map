@@ -82,7 +82,9 @@ The whole app is one screen. Settings live in a collapsible rail on the left (**
 
 - **Map**: the town map with the inspector beside it. The **Region / Real earth** switch at the top of the map panel flips between the town map and the real map you frame your area on. Forging or importing switches to the town map. Tap a square to move the cursor (keyboard arrows work too).
 - **Ecology**: the 3×3 overworld in a fixed viewport: FIT shows all of it, − / + or the mouse wheel zoom (past full size), and dragging pans. On the left, a small map with a **Town map / Region plan** switch, the arrow pad (the overworld follows it, and any town or route you select), and the overworld's details: the tile under the pointer, the colour key and the report. On the right, the **trophic pyramid** for the same square, read straight from this region's encounter tables (no files to load): filter by time of day and method, tap a Pokémon for its prey, predators, why it spawns here and every square it lives in; tapping one of those squares moves the cursor there.
-- **Dex**: reserved for the regional Pokédex and starters (for now, the [starter generator](starters/) opens on its own).
+- **Dex**: the regional Pokédex and starters, from the [starter generator](starters/) in embedded mode. The region's Pokédex is the Pokémon found in its wild encounters; type representation is measured against them (within the wild encounters' generations); the starter trio comes from families not found in the wild, of the least represented type that has a valid trio.
+
+The rail's **Pokédex** section is shared: its **Generations** decide which families can appear in the wild (Gen 1–3 data so far) and as starters, and **Region variety** (familiar ↔ diverse) sets how much neighbouring routes' wild Pokémon differ. Both are remembered in this browser.
 - **Sources**: data credits; the methodology write-up will go here.
 
 The real map keeps its size while hidden, so switching layouts never changes km per square. The chosen layout is remembered. On phones the panels stack, with the settings below the maps.

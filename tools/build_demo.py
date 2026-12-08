@@ -52,6 +52,12 @@ rep('<body data-layout="map" data-view="earth" class="earthOn">', '''<body data-
   <input type="text" id="dlgInput" style="width:100%;margin:10px 0;color:#000;background:#fff;border-color:#586898">
   <div class="actions"><button class="primary" id="dlgOk">OK</button><button id="dlgCancel">CANCEL</button></div></div></div>''')
 
+# the starter generator needs PokéAPI's data files from GitHub, which the hosted demo can't reach
+rep('<iframe id="dexFrame" title="Regional Pokédex and starters"></iframe>',
+    '<div class="hint">The regional Pokédex and starters need Pokémon data from the internet, so they\'re only in the '
+    '<a href="https://ajdur96.github.io/poke-region-map/" style="color:var(--accent)">full version</a>. '
+    'The Pokédex settings in the rail still shape this demo\'s wild encounters.</div>')
+
 # ---------------- Leaflet → offline stand-in ----------------
 # the overworld generator is a separate file in the full version; the hosted demo can't load files, so inline it
 _ow = open(os.path.join(ROOT, 'overworld', 'overworldGen.js'), encoding='utf-8').read()
