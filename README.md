@@ -87,6 +87,8 @@ The whole app is one screen. Settings live in a collapsible rail on the left (**
 The rail's **Pokédex** section is shared: its **Generations** decide which families can appear in the wild (Gen 1–3 data so far) and as starters, and **Region variety** (familiar ↔ diverse) sets how much neighbouring routes' wild Pokémon differ. They are saved with the region (JSON export, auto-save) and carried by share links (`gens=`, `var=`), so a shared region gets the same wild Pokémon; they also become this browser's defaults for new regions.
 
 The Dex shows the **Regional Pokédex** as a sprite grid: every species in the families found in the wild (solid: in the wild tables; dashed: reached by evolving). Picking a Pokémon there, or in the pyramid, picks it in both.
+
+Beside the Pokédex, the town map is the **spawn map**: the picked Pokémon's squares are shaded magenta, darker where it is more common (its strongest share in any method and time of day). An evolution is found through its family's basic stage, which is what the wild tables list. Move the cursor onto a shaded square to see its share there.
 - **Sources**: data credits; the methodology write-up will go here.
 
 The real map keeps its size while hidden, so switching layouts never changes km per square. The chosen layout is remembered. On phones the panels stack, with the settings below the maps.

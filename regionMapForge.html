@@ -127,7 +127,12 @@
   body[data-layout=ecology] #pOwInfo{grid-area:info;display:flex}
   body[data-layout=ecology] #pOverworld{grid-area:ow;display:flex}
   body[data-layout=ecology] #pPyramid{grid-area:pyr;display:flex}
-  body[data-layout=dex] #app, body[data-layout=sources] #app{grid-template-columns:var(--rw) minmax(0,1fr);grid-template-areas:"top top" "rail main"}
+  body[data-layout=sources] #app{grid-template-columns:var(--rw) minmax(0,1fr);grid-template-areas:"top top" "rail main"}
+  body[data-layout=dex] #app{grid-template-columns:var(--rw) minmax(0,1fr) 460px;grid-template-areas:"top top top" "rail main mini"}
+  body[data-layout=dex] #pRegion{grid-area:mini;display:flex}
+  body[data-layout=dex] #pRegion .viewSwitch, body[data-layout=dex] #pRegion .dpad{display:none}
+  body[data-layout=dex] #pRegion .ds{flex:none}
+  #spawnInfo{display:none;margin-top:6px;white-space:pre-line} body[data-layout=dex] #spawnInfo{display:block}
   body[data-layout=dex] #pDex, body[data-layout=sources] #pSources{grid-area:main;display:flex}
   /* the real map keeps its size while hidden, so the frame and km per square never change behind your back */
   body:not(.earthOn) #pEarth{display:flex;position:fixed;left:-10000px;top:0;width:var(--ew,800px);height:var(--eh,500px);visibility:hidden}
@@ -279,6 +284,7 @@
     <nav class="tabs miniSwitch" title="The town map, or the overworld's plan of the whole region"><button data-mini="town">TOWN MAP</button><button data-mini="plan">REGION PLAN</button></nav>
     <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
     <div class="ds"><div class="dsIn"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div></div>
+    <div id="spawnInfo" class="hint"></div>
     <div id="planView"><div class="hint" id="planEmpty">The region plan appears with the overworld's plan views (mass plan, route plan, composed maps).</div><canvas id="owRegionCanvas" style="display:none;image-rendering:pixelated;width:100%"></canvas></div>
     <div class="dpad">
       <span></span><button data-move="0,-1">▲</button><span></span>
@@ -2503,6 +2509,7 @@ function render(){
   if (selId && boxes[selId]) bracket(boxes[selId]);
   if (state.sel && state.sel.type === 'cell') bracket({ x0:state.sel.x*TILE, y0:state.sel.y*TILE, w:8, h:8 });
   drawNorth();
+  drawSpawns();
   drawCursor();
   applyTheme();
   updateOverlay();
@@ -4217,12 +4224,53 @@ function setDexUI(d){                                         // apply saved Pok
 var dexPick = null;
 function frameApi(id, name){ try { const f = $(id); return f && f.contentWindow && f.contentWindow[name] ? f.contentWindow[name] : null; } catch (e) { return null; } }
 function shareDexPick(d, from){
-  dexPick = d || null;
+  dexPick = d || null; render();
   const pyr = frameApi('pyrFrame', 'PYR'), st = frameApi('dexFrame', 'STARTERS');
   if (from !== 'pyramid' && pyr && pyr.pickDex) pyr.pickDex(dexPick);
   if (from !== 'dex' && st && st.selectSpecies) st.selectSpecies(dexPick);
 }
 window.onDexPick = d => shareDexPick(d, 'dex');
+// ===== Spawn map (Dex layout): where the chosen Pokémon is in the wild, on the town map =====
+// Each square's wild tables are scanned for the Pokémon (an evolution is found through its family's basic stage, which is
+// what the tables list); the strongest share it has in any method and time of day sets how dark the square is.
+var spawnCache = null;
+function spawnsFor(d){
+  if (!d || !state.terrain || typeof PokemonProfiles === 'undefined') return null;
+  const er = encounterTables(); if (!er) return null;
+  const key = encCache.key + '|' + d; if (spawnCache && spawnCache.key === key) return spawnCache;
+  const sp = PokemonProfiles.species.find(p => p.dex === d); if (!sp) return null;   // no Gen 4+ wild data yet
+  const fam = sp ? new Set(PokemonProfiles.species.filter(p => p.family === sp.family).map(p => p.name)) : new Set();
+  const zr = zoneProfiles(), sqOf = new Map(zr.zones.map(z => [z.id, z.square])), squares = new Map(), methods = new Set();
+  let via = '';
+  for (const z of er.zones){
+    let best = 0, how = '';
+    for (const [m, byT] of Object.entries(z.tables || {})) for (const [t, list] of Object.entries(byT || {})){
+      for (const [n, sh] of EncounterGen.tableShares(list, m)) if (fam.has(n) && sh > best){ best = sh; how = `${m === 'rockSmash' ? 'Rock Smash' : m} · ${t}`; if (n !== sp.name) via = n; }
+    }
+    const q = sqOf.get(z.id);
+    if (best > 0 && q){ squares.set(q.y*MW + q.x, { share:best, how }); methods.add(how.split(' · ')[0]); }
+  }
+  return spawnCache = { key, name:sp ? sp.name : '', via, squares, methods:[...methods], max:Math.max(0, ...[...squares.values()].map(v => v.share)) };
+}
+function drawSpawns(){
+  if (exportMode || layout !== 'dex') return;
+  const sc = spawnsFor(dexPick), info = $('spawnInfo');
+  let text = dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
+  if (sc){
+    for (const [k, v] of sc.squares){
+      const a = 0.35 + 0.55*(v.share/(sc.max || 1)), X = (k % MW)*TILE, Y = ((k/MW) | 0)*TILE;   // magenta: unlike any map colour
+      px(X, Y, TILE, TILE, `rgba(232,40,200,${a.toFixed(2)})`);
+      px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
+    }
+    const nm = s => s.replace(/\b\w/g, c => c.toUpperCase());
+    text = `#${dexPick} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.length} squares` +
+      (sc.methods.length ? ` (${sc.methods.join(', ')})` : '') + (sc.via ? `\nThe wild tables list it as ${nm(sc.via)}, which evolves into it.` : '') +
+      (sc.squares.size ? '\nDarker = more common.' : '');
+    const here = sc.squares.get(state.cursor.y*MW + state.cursor.x);
+    if (here) text += `\nCursor square: up to ${Math.round(here.share*100)}% (${here.how}).`;
+  } else if (dexPick) text = `#${dexPick}: 0 squares`;
+  if (info && info.textContent !== text) info.textContent = text;
+}
 window.onPyramidMon = d => shareDexPick(d, 'pyramid');
 function dexChanged(){
   try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
@@ -4241,7 +4289,7 @@ var railOpen = { map:true, ecology:false, dex:true, sources:true };
 function fitRegion(){
   const ds = document.querySelector && document.querySelector('#pRegion .ds'); if (!ds || !ds.clientWidth) return;
   const aspect = cv.width / cv.height, w = ds.clientWidth - 22, h = ds.clientHeight - 22;
-  const byWidth = layout === 'ecology' || matchMedia('(max-width:900px)').matches;
+  const byWidth = layout === 'ecology' || layout === 'dex' || matchMedia('(max-width:900px)').matches;
   const px = Math.max(80, Math.floor(byWidth || !(h > 0) ? w : Math.min(w, h*aspect)));
   cv.style.width = px + 'px';
 }
@@ -4265,7 +4313,7 @@ function setLayout(l, v){
     placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
     fitRegion();
     if (layout === 'ecology'){ showOverworldPanel(); pyramidSync(); }
-    if (layout === 'dex') dexSync();
+    if (layout === 'dex'){ dexSync(); render(); }
   });
 }
 function showOverworldPanel(){
