@@ -290,7 +290,8 @@
       <details id="dangerTune" class="hint" style="margin:2px 0 6px"><summary>Tune danger</summary>
         <div class="row">Shape <input type="range" id="dzCurve" min="1" max="3" step="0.25"> <span id="dzCurveV"></span></div>
         <div class="row">Terrain vs remoteness <input type="range" id="dzHarsh" min="0" max="1" step="0.05"> <span id="dzHarshV"></span></div>
-        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="5" max="60" step="1"> <span id="dzKmV"></span></div>
+        <div class="row"><label><input type="checkbox" id="dzAuto"> Wilderness distance from town spacing</label></div>
+        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="1" max="60" step="1"> <span id="dzKmV"></span></div>
         <button id="dzReset" type="button">Reset</button>
       </details>
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
@@ -4305,17 +4306,20 @@ drawBadgeBar();
 // Danger layer and its knobs (tuning only: the generator's placeholders until the owner settles them)
 const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm };
 var dangerOn = false;
-try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k])) EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
+try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t && t.v === 2){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k]) || t[k] === 'auto') EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
 function dangerUi(){
   const L = EncounterGen.LEVELS;
   $('dangerOn').checked = dangerOn;
   $('dzCurve').value = L.curve; $('dzCurveV').textContent = L.curve === 1 ? 'even' : `×${L.curve} (rarer extremes)`;
   $('dzHarsh').value = L.wHarsh; $('dzHarshV').textContent = `${Math.round(L.wHarsh*100)}% terrain / ${Math.round((1 - L.wHarsh)*100)}% remoteness`;
-  $('dzKm').value = L.remoteKm; $('dzKmV').textContent = `${L.remoteKm} km from a town`;
+  const auto = L.remoteKm === 'auto', pl = auto && state.terrain ? levelPlan() : null;
+  $('dzAuto').checked = auto; $('dzKm').disabled = auto;
+  if (!auto) $('dzKm').value = L.remoteKm; else if (pl) $('dzKm').value = Math.min(60, Math.round(pl.remoteKm));
+  $('dzKmV').textContent = auto ? (pl ? `${pl.remoteKm} km (half the mean gap between neighbouring towns)` : 'from town spacing') : `${L.remoteKm} km from a town`;
 }
 function dangerChanged(){
   const L = EncounterGen.LEVELS; L.wRemote = 1 - L.wHarsh;
-  try { localStorage.setItem('rmfDanger', JSON.stringify({ on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
+  try { localStorage.setItem('rmfDanger', JSON.stringify({ v:2, on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
   dangerUi(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
 }
 EncounterGen.LEVELS.wRemote = 1 - EncounterGen.LEVELS.wHarsh;
@@ -4323,6 +4327,7 @@ $('dangerOn').onchange = e => { dangerOn = e.target.checked; dangerChanged(); };
 $('dzCurve').oninput = e => { EncounterGen.LEVELS.curve = +e.target.value; dangerChanged(); };
 $('dzHarsh').oninput = e => { EncounterGen.LEVELS.wHarsh = +e.target.value; dangerChanged(); };
 $('dzKm').oninput = e => { EncounterGen.LEVELS.remoteKm = +e.target.value; dangerChanged(); };
+$('dzAuto').onchange = e => { EncounterGen.LEVELS.remoteKm = e.target.checked ? 'auto' : Math.round(+$('dzKm').value) || 25; dangerChanged(); };
 $('dzReset').onclick = () => { Object.assign(EncounterGen.LEVELS, DZ_DEFAULT); dangerChanged(); };
 dangerUi();
 const DANGER_STEPS = ['#ffffcc', '#fed976', '#fd8d3c', '#e31a1c', '#800026'];   // light to dark
@@ -4365,6 +4370,7 @@ function drawSpawns(){
   const sc = dangerOn ? null : spawnsFor(dexPick), info = $('spawnInfo');
   let text = dangerOn ? '' : dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
   const dpl = dangerOn ? levelPlan() : null;
+  if ($('dangerTune') && $('dangerTune').open) dangerUi();      // keeps the automatic wilderness distance current
   if (dpl){
     const cap = dpl.cap; let n = [0, 0, 0, 0, 0];
     for (const z of zoneProfiles().zones){

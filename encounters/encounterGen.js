@@ -418,7 +418,8 @@ const LEVELS = {
   aces:[15, 19, 24, 29, 31, 33, 42, 46], eliteFour:58, champion:68,   // Emerald gym aces; Elite Four ~55–58; Champion 68 (owner)
   floor:[2, 10], topOffset:[-6, -1],                                    // owner
   harsh:{ peak:1, mountain:0.7, hill:0.3, polar:0.4, desert:0.25, subarctic:0.15 },   // placeholders
-  wHarsh:0.6, wRemote:0.4, remoteKm:25, curve:2,                        // placeholders
+  wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
+  remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
 };
 function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
   if (badges && badges.champion) return LEVELS.champion;
@@ -433,16 +434,34 @@ function zoneHarshness(z){
   }
   return Math.min(1, h);
 }
-function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown }
-  const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [];
+/* Distance (km) at which a square counts as fully remote. 'auto': half the mean distance from each town to its nearest
+   other town (squares of one town count as one place), so a square midway between neighbouring towns is fully remote. */
+function remoteScaleKm(zoneRes){
+  if (LEVELS.remoteKm !== 'auto') return LEVELS.remoteKm;
+  const kps = zoneRes.kmPerSquare || 1, byTown = new Map();
+  for (const z of zoneRes.zones || []) if (z.kind === 'town' && z.square){
+    const k = z.ownerId != null ? z.ownerId : z.owner; if (!byTown.has(k)) byTown.set(k, []); byTown.get(k).push(z.square);
+  }
+  const towns = [...byTown.values()];
+  if (towns.length < 2) return LEVELS.remoteFallbackKm;
+  let sum = 0;
+  for (const a of towns){
+    let best = Infinity;
+    for (const b of towns) if (b !== a) for (const p of a) for (const q of b) best = Math.min(best, Math.hypot(p.x - q.x, p.y - q.y));
+    sum += best;
+  }
+  return Math.max(kps, sum/towns.length*kps/2);           // never less than one square
+}
+function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
+  const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
   const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
   const out = {};
   for (const z of zs){
     let d = Infinity;
     if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
-    const km = Number.isFinite(d) ? d*kps : LEVELS.remoteKm;
-    const harsh = zoneHarshness(z), remote = Math.min(1, km/LEVELS.remoteKm);
-    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1) };
+    const km = Number.isFinite(d) ? d*kps : scale;
+    const harsh = zoneHarshness(z), remote = Math.min(1, km/scale);
+    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
   }
   return out;
 }
@@ -489,7 +508,7 @@ function levelPlan(profiles, zoneRes, genRes, badges){
       for (const n of list || []) if (!stages[n]) stages[n] = familyStages(profiles, n, range);
     out[z.id] = { ...dz, range, stages };
   }
-  return { cap:badgeCap(badges), zones:out };
+  return { cap:badgeCap(badges), remoteKm:+remoteScaleKm(zoneRes).toFixed(1), zones:out };
 }
 
 /* Shares by species name in a slot list (for previews). */
@@ -500,7 +519,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

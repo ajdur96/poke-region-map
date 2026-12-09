@@ -295,7 +295,8 @@
       <details id="dangerTune" class="hint" style="margin:2px 0 6px"><summary>Tune danger</summary>
         <div class="row">Shape <input type="range" id="dzCurve" min="1" max="3" step="0.25"> <span id="dzCurveV"></span></div>
         <div class="row">Terrain vs remoteness <input type="range" id="dzHarsh" min="0" max="1" step="0.05"> <span id="dzHarshV"></span></div>
-        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="5" max="60" step="1"> <span id="dzKmV"></span></div>
+        <div class="row"><label><input type="checkbox" id="dzAuto"> Wilderness distance from town spacing</label></div>
+        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="1" max="60" step="1"> <span id="dzKmV"></span></div>
         <button id="dzReset" type="button">Reset</button>
       </details>
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
@@ -3972,7 +3973,8 @@ const LEVELS = {
   aces:[15, 19, 24, 29, 31, 33, 42, 46], eliteFour:58, champion:68,   // Emerald gym aces; Elite Four ~55–58; Champion 68 (owner)
   floor:[2, 10], topOffset:[-6, -1],                                    // owner
   harsh:{ peak:1, mountain:0.7, hill:0.3, polar:0.4, desert:0.25, subarctic:0.15 },   // placeholders
-  wHarsh:0.6, wRemote:0.4, remoteKm:25, curve:2,                        // placeholders
+  wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
+  remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
 };
 function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
   if (badges && badges.champion) return LEVELS.champion;
@@ -3987,16 +3989,34 @@ function zoneHarshness(z){
   }
   return Math.min(1, h);
 }
-function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown }
-  const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [];
+/* Distance (km) at which a square counts as fully remote. 'auto': half the mean distance from each town to its nearest
+   other town (squares of one town count as one place), so a square midway between neighbouring towns is fully remote. */
+function remoteScaleKm(zoneRes){
+  if (LEVELS.remoteKm !== 'auto') return LEVELS.remoteKm;
+  const kps = zoneRes.kmPerSquare || 1, byTown = new Map();
+  for (const z of zoneRes.zones || []) if (z.kind === 'town' && z.square){
+    const k = z.ownerId != null ? z.ownerId : z.owner; if (!byTown.has(k)) byTown.set(k, []); byTown.get(k).push(z.square);
+  }
+  const towns = [...byTown.values()];
+  if (towns.length < 2) return LEVELS.remoteFallbackKm;
+  let sum = 0;
+  for (const a of towns){
+    let best = Infinity;
+    for (const b of towns) if (b !== a) for (const p of a) for (const q of b) best = Math.min(best, Math.hypot(p.x - q.x, p.y - q.y));
+    sum += best;
+  }
+  return Math.max(kps, sum/towns.length*kps/2);           // never less than one square
+}
+function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
+  const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
   const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
   const out = {};
   for (const z of zs){
     let d = Infinity;
     if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
-    const km = Number.isFinite(d) ? d*kps : LEVELS.remoteKm;
-    const harsh = zoneHarshness(z), remote = Math.min(1, km/LEVELS.remoteKm);
-    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1) };
+    const km = Number.isFinite(d) ? d*kps : scale;
+    const harsh = zoneHarshness(z), remote = Math.min(1, km/scale);
+    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
   }
   return out;
 }
@@ -4043,7 +4063,7 @@ function levelPlan(profiles, zoneRes, genRes, badges){
       for (const n of list || []) if (!stages[n]) stages[n] = familyStages(profiles, n, range);
     out[z.id] = { ...dz, range, stages };
   }
-  return { cap:badgeCap(badges), zones:out };
+  return { cap:badgeCap(badges), remoteKm:+remoteScaleKm(zoneRes).toFixed(1), zones:out };
 }
 
 /* Shares by species name in a slot list (for previews). */
@@ -4054,7 +4074,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -8214,17 +8234,20 @@ drawBadgeBar();
 // Danger layer and its knobs (tuning only: the generator's placeholders until the owner settles them)
 const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm };
 var dangerOn = false;
-try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k])) EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
+try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t && t.v === 2){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k]) || t[k] === 'auto') EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
 function dangerUi(){
   const L = EncounterGen.LEVELS;
   $('dangerOn').checked = dangerOn;
   $('dzCurve').value = L.curve; $('dzCurveV').textContent = L.curve === 1 ? 'even' : `×${L.curve} (rarer extremes)`;
   $('dzHarsh').value = L.wHarsh; $('dzHarshV').textContent = `${Math.round(L.wHarsh*100)}% terrain / ${Math.round((1 - L.wHarsh)*100)}% remoteness`;
-  $('dzKm').value = L.remoteKm; $('dzKmV').textContent = `${L.remoteKm} km from a town`;
+  const auto = L.remoteKm === 'auto', pl = auto && state.terrain ? levelPlan() : null;
+  $('dzAuto').checked = auto; $('dzKm').disabled = auto;
+  if (!auto) $('dzKm').value = L.remoteKm; else if (pl) $('dzKm').value = Math.min(60, Math.round(pl.remoteKm));
+  $('dzKmV').textContent = auto ? (pl ? `${pl.remoteKm} km (half the mean gap between neighbouring towns)` : 'from town spacing') : `${L.remoteKm} km from a town`;
 }
 function dangerChanged(){
   const L = EncounterGen.LEVELS; L.wRemote = 1 - L.wHarsh;
-  try { localStorage.setItem('rmfDanger', JSON.stringify({ on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
+  try { localStorage.setItem('rmfDanger', JSON.stringify({ v:2, on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
   dangerUi(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
 }
 EncounterGen.LEVELS.wRemote = 1 - EncounterGen.LEVELS.wHarsh;
@@ -8232,6 +8255,7 @@ $('dangerOn').onchange = e => { dangerOn = e.target.checked; dangerChanged(); };
 $('dzCurve').oninput = e => { EncounterGen.LEVELS.curve = +e.target.value; dangerChanged(); };
 $('dzHarsh').oninput = e => { EncounterGen.LEVELS.wHarsh = +e.target.value; dangerChanged(); };
 $('dzKm').oninput = e => { EncounterGen.LEVELS.remoteKm = +e.target.value; dangerChanged(); };
+$('dzAuto').onchange = e => { EncounterGen.LEVELS.remoteKm = e.target.checked ? 'auto' : Math.round(+$('dzKm').value) || 25; dangerChanged(); };
 $('dzReset').onclick = () => { Object.assign(EncounterGen.LEVELS, DZ_DEFAULT); dangerChanged(); };
 dangerUi();
 const DANGER_STEPS = ['#ffffcc', '#fed976', '#fd8d3c', '#e31a1c', '#800026'];   // light to dark
@@ -8274,6 +8298,7 @@ function drawSpawns(){
   const sc = dangerOn ? null : spawnsFor(dexPick), info = $('spawnInfo');
   let text = dangerOn ? '' : dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
   const dpl = dangerOn ? levelPlan() : null;
+  if ($('dangerTune') && $('dangerTune').open) dangerUi();      // keeps the automatic wilderness distance current
   if (dpl){
     const cap = dpl.cap; let n = [0, 0, 0, 0, 0];
     for (const z of zoneProfiles().zones){
