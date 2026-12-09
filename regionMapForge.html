@@ -286,6 +286,13 @@
       <div class="row" id="dexStarterGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
       <div class="row" title="Badges the player has earned: they raise each table's top level and let evolved forms appear">Badges <span id="badgeCap" class="hint" style="margin:0 0 0 6px"></span></div>
       <div id="badgeBar"></div>
+      <label class="row" title="Colour the town map by each square's danger score instead of the chosen Pokémon"><input type="checkbox" id="dangerOn"> Danger layer</label>
+      <details id="dangerTune" class="hint" style="margin:2px 0 6px"><summary>Tune danger</summary>
+        <div class="row">Shape <input type="range" id="dzCurve" min="1" max="3" step="0.25"> <span id="dzCurveV"></span></div>
+        <div class="row">Terrain vs remoteness <input type="range" id="dzHarsh" min="0" max="1" step="0.05"> <span id="dzHarshV"></span></div>
+        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="5" max="60" step="1"> <span id="dzKmV"></span></div>
+        <button id="dzReset" type="button">Reset</button>
+      </details>
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
         <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
     </details>
@@ -4295,6 +4302,32 @@ function withStages(er){                      // the encounter tables plus, per 
 }
 drawBadgeBar();
 
+// Danger layer and its knobs (tuning only: the generator's placeholders until the owner settles them)
+const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm };
+var dangerOn = false;
+try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k])) EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
+function dangerUi(){
+  const L = EncounterGen.LEVELS;
+  $('dangerOn').checked = dangerOn;
+  $('dzCurve').value = L.curve; $('dzCurveV').textContent = L.curve === 1 ? 'even' : `×${L.curve} (rarer extremes)`;
+  $('dzHarsh').value = L.wHarsh; $('dzHarshV').textContent = `${Math.round(L.wHarsh*100)}% terrain / ${Math.round((1 - L.wHarsh)*100)}% remoteness`;
+  $('dzKm').value = L.remoteKm; $('dzKmV').textContent = `${L.remoteKm} km from a town`;
+}
+function dangerChanged(){
+  const L = EncounterGen.LEVELS; L.wRemote = 1 - L.wHarsh;
+  try { localStorage.setItem('rmfDanger', JSON.stringify({ on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
+  dangerUi(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
+}
+EncounterGen.LEVELS.wRemote = 1 - EncounterGen.LEVELS.wHarsh;
+$('dangerOn').onchange = e => { dangerOn = e.target.checked; dangerChanged(); };
+$('dzCurve').oninput = e => { EncounterGen.LEVELS.curve = +e.target.value; dangerChanged(); };
+$('dzHarsh').oninput = e => { EncounterGen.LEVELS.wHarsh = +e.target.value; dangerChanged(); };
+$('dzKm').oninput = e => { EncounterGen.LEVELS.remoteKm = +e.target.value; dangerChanged(); };
+$('dzReset').onclick = () => { Object.assign(EncounterGen.LEVELS, DZ_DEFAULT); dangerChanged(); };
+dangerUi();
+const DANGER_STEPS = ['#ffffcc', '#fed976', '#fd8d3c', '#e31a1c', '#800026'];   // light to dark
+const DANGER_LABELS = ['Gentle <0.2', 'Mild 0.2–0.4', 'Rough 0.4–0.6', 'Wild 0.6–0.8', 'Extreme ≥0.8'];
+
 // ===== Spawn map (Dex layout): where the chosen Pokémon is in the wild, on the town map =====
 // Each square's wild tables are scanned for the Pokémon (an evolution is found through its family's basic stage, which is
 // what the tables list); the strongest share it has in any method and time of day sets how dark the square is.
@@ -4329,8 +4362,20 @@ function spawnsFor(d){
 }
 function drawSpawns(){
   if (exportMode || layout !== 'dex') return;
-  const sc = spawnsFor(dexPick), info = $('spawnInfo');
-  let text = dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
+  const sc = dangerOn ? null : spawnsFor(dexPick), info = $('spawnInfo');
+  let text = dangerOn ? '' : dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
+  const dpl = dangerOn ? levelPlan() : null;
+  if (dpl){
+    const cap = dpl.cap; let n = [0, 0, 0, 0, 0];
+    for (const z of zoneProfiles().zones){
+      const d = dpl.zones[z.id]; if (!d || !z.square) continue;
+      const step = Math.min(4, Math.floor(d.danger*5)); n[step]++;
+      const X = z.square.x*TILE, Y = z.square.y*TILE;
+      px(X, Y, TILE, TILE, DANGER_STEPS[step]);
+      px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
+    }
+    text = `Danger (level cap ${cap}): ${DANGER_LABELS.map((l, i) => `${l.split(' ')[0].toLowerCase()} ${n[i]}`).join(', ')} squares.`;
+  }
   if (sc){
     for (const [k, v] of sc.squares){
       const X = (k % MW)*TILE, Y = ((k/MW) | 0)*TILE;            // 5 steps, rare (pale yellow) to common (deep purple)
@@ -4346,9 +4391,11 @@ function drawSpawns(){
   const pl = levelPlan(), cz = pl && state.terrain ? zoneAt(state.cursor.x, state.cursor.y) : null, cp = cz && pl.zones[cz.id];
   if (cp) text += `${text ? '\n' : ''}Cursor square levels: ${cp.range[0]}–${cp.range[1]} (danger ${cp.danger.toFixed(2)}: harsh ${cp.harsh.toFixed(2)}, ${cp.kmToTown} km from a town).`;
   if (info && info.textContent !== text) info.textContent = text;
-  const lg = $('spawnLegend'), lk = sc && sc.squares.size ? 'on' : '';
+  const lg = $('spawnLegend'), lk = dpl ? 'danger' : sc && sc.squares.size ? 'on' : '';
   if (lg && lg.dataset.k !== lk){ lg.dataset.k = lk;
-    lg.innerHTML = lk ? SPAWN_STEPS.map((c, i) => `<span><i style="background:${c}"></i> ${SPAWN_LABELS[i]}</span>`).join('') +
+    lg.innerHTML = lk === 'danger' ? DANGER_STEPS.map((c, i) => `<span><i style="background:${c}"></i> ${DANGER_LABELS[i]}</span>`).join('') +
+      '<span style="opacity:.75;flex-basis:100%">danger raises a square\'s permanent floor (Lv 2–10) and its top (cap − 6 to cap − 1)</span>'
+    : lk ? SPAWN_STEPS.map((c, i) => `<span><i style="background:${c}"></i> ${SPAWN_LABELS[i]}</span>`).join('') +
       '<span style="opacity:.75;flex-basis:100%">a Pokémon\'s best odds in a square, in any method and time of day</span>' : ''; }
 }
 const SPAWN_STEPS = ['#fde725', '#5ec962', '#21918c', '#3b528b', '#440154'];   // viridis: colour-blind safe, light to dark
