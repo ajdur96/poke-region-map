@@ -295,6 +295,7 @@
       <details id="dangerTune" class="hint" style="margin:2px 0 6px"><summary>Tune danger</summary>
         <div class="row">Shape <input type="range" id="dzCurve" min="1" max="3" step="0.25"> <span id="dzCurveV"></span></div>
         <div class="row">Terrain vs remoteness <input type="range" id="dzHarsh" min="0" max="1" step="0.05"> <span id="dzHarshV"></span></div>
+        <div class="row"><label><input type="checkbox" id="dzRel"> Terrain relative to the region's roughest square</label></div>
         <div class="row"><label><input type="checkbox" id="dzAuto"> Wilderness distance from town spacing</label></div>
         <div class="row">Deep wilderness at <input type="range" id="dzKm" min="1" max="60" step="1"> <span id="dzKmV"></span></div>
         <button id="dzReset" type="button">Reset</button>
@@ -3619,6 +3620,7 @@ const METHOD_OVERRIDES = {
   // Canon quirk (2026-12-09): their only "walking" record is Gen 1 Seafoam Islands, where water
   // Pokémon were coded as cave walking encounters. PokeAPI calls Horsea/Seadra "blob", Shellder "ball".
   horsea:{ grass:false }, seadra:{ grass:false }, shellder:{ grass:false, fish:true },
+  lapras:{ grass:false, fish:false },                         // owner 2026-12-09: surf only (canon: surf, never rods)
 };
 function methodsOf(p){
   const has = t => (p.types || []).includes(t), o = METHOD_OVERRIDES[p.name] || {}, m = { ...p.methods };
@@ -3977,6 +3979,7 @@ const LEVELS = {
   floor:[2, 10], topOffset:[-6, -1],                                    // owner
   harsh:{ peak:1, mountain:0.7, hill:0.3, polar:0.4, desert:0.25, subarctic:0.15 },   // placeholders
   wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
+  relativeHarsh:true,                     // owner 2026-12-09: terrain harshness relative to the region's roughest square
   remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
 };
 function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
@@ -4012,13 +4015,15 @@ function remoteScaleKm(zoneRes){
 }
 function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
   const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
+  const raw = new Map(zs.map(z => [z.id, zoneHarshness(z)]));
+  const maxH = Math.max(0, ...raw.values()), hk = LEVELS.relativeHarsh && maxH > 0 ? 1/maxH : 1;   // roughest square = 1
   const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
   const out = {};
   for (const z of zs){
     let d = Infinity;
     if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
     const km = Number.isFinite(d) ? d*kps : scale;
-    const harsh = zoneHarshness(z), remote = Math.min(1, km/scale);
+    const harsh = raw.get(z.id)*hk, remote = Math.min(1, km/scale);
     out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
   }
   return out;
@@ -8235,22 +8240,23 @@ function withStages(er){                      // the encounter tables plus, per 
 drawBadgeBar();
 
 // Danger layer and its knobs (tuning only: the generator's placeholders until the owner settles them)
-const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm };
+const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm, relativeHarsh:EncounterGen.LEVELS.relativeHarsh };
 var dangerOn = false;
-try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t && t.v === 2){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k]) || t[k] === 'auto') EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
+try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t && t.v === 2){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k]) || t[k] === 'auto' || typeof t[k] === 'boolean') EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
 function dangerUi(){
   const L = EncounterGen.LEVELS;
   $('dangerOn').checked = dangerOn;
   $('dzCurve').value = L.curve; $('dzCurveV').textContent = L.curve === 1 ? 'even' : `×${L.curve} (rarer extremes)`;
   $('dzHarsh').value = L.wHarsh; $('dzHarshV').textContent = `${Math.round(L.wHarsh*100)}% terrain / ${Math.round((1 - L.wHarsh)*100)}% remoteness`;
   const auto = L.remoteKm === 'auto', pl = auto && state.terrain ? levelPlan() : null;
+  $('dzRel').checked = !!L.relativeHarsh;
   $('dzAuto').checked = auto; $('dzKm').disabled = auto;
   if (!auto) $('dzKm').value = L.remoteKm; else if (pl) $('dzKm').value = Math.min(60, Math.round(pl.remoteKm));
   $('dzKmV').textContent = auto ? (pl ? `${pl.remoteKm} km (half the mean gap between neighbouring towns)` : 'from town spacing') : `${L.remoteKm} km from a town`;
 }
 function dangerChanged(){
   const L = EncounterGen.LEVELS; L.wRemote = 1 - L.wHarsh;
-  try { localStorage.setItem('rmfDanger', JSON.stringify({ v:2, on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm })); } catch (e) {}
+  try { localStorage.setItem('rmfDanger', JSON.stringify({ v:2, on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm, relativeHarsh:L.relativeHarsh })); } catch (e) {}
   dangerUi(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
 }
 EncounterGen.LEVELS.wRemote = 1 - EncounterGen.LEVELS.wHarsh;
@@ -8258,6 +8264,7 @@ $('dangerOn').onchange = e => { dangerOn = e.target.checked; dangerChanged(); };
 $('dzCurve').oninput = e => { EncounterGen.LEVELS.curve = +e.target.value; dangerChanged(); };
 $('dzHarsh').oninput = e => { EncounterGen.LEVELS.wHarsh = +e.target.value; dangerChanged(); };
 $('dzKm').oninput = e => { EncounterGen.LEVELS.remoteKm = +e.target.value; dangerChanged(); };
+$('dzRel').onchange = e => { EncounterGen.LEVELS.relativeHarsh = e.target.checked; dangerChanged(); };
 $('dzAuto').onchange = e => { EncounterGen.LEVELS.remoteKm = e.target.checked ? 'auto' : Math.round(+$('dzKm').value) || 25; dangerChanged(); };
 $('dzReset').onclick = () => { Object.assign(EncounterGen.LEVELS, DZ_DEFAULT); dangerChanged(); };
 dangerUi();

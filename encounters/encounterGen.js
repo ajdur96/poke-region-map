@@ -64,6 +64,7 @@ const METHOD_OVERRIDES = {
   // Canon quirk (2026-12-09): their only "walking" record is Gen 1 Seafoam Islands, where water
   // Pokémon were coded as cave walking encounters. PokeAPI calls Horsea/Seadra "blob", Shellder "ball".
   horsea:{ grass:false }, seadra:{ grass:false }, shellder:{ grass:false, fish:true },
+  lapras:{ grass:false, fish:false },                         // owner 2026-12-09: surf only (canon: surf, never rods)
 };
 function methodsOf(p){
   const has = t => (p.types || []).includes(t), o = METHOD_OVERRIDES[p.name] || {}, m = { ...p.methods };
@@ -422,6 +423,7 @@ const LEVELS = {
   floor:[2, 10], topOffset:[-6, -1],                                    // owner
   harsh:{ peak:1, mountain:0.7, hill:0.3, polar:0.4, desert:0.25, subarctic:0.15 },   // placeholders
   wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
+  relativeHarsh:true,                     // owner 2026-12-09: terrain harshness relative to the region's roughest square
   remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
 };
 function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
@@ -457,13 +459,15 @@ function remoteScaleKm(zoneRes){
 }
 function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
   const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
+  const raw = new Map(zs.map(z => [z.id, zoneHarshness(z)]));
+  const maxH = Math.max(0, ...raw.values()), hk = LEVELS.relativeHarsh && maxH > 0 ? 1/maxH : 1;   // roughest square = 1
   const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
   const out = {};
   for (const z of zs){
     let d = Infinity;
     if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
     const km = Number.isFinite(d) ? d*kps : scale;
-    const harsh = zoneHarshness(z), remote = Math.min(1, km/scale);
+    const harsh = raw.get(z.id)*hk, remote = Math.min(1, km/scale);
     out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
   }
   return out;
