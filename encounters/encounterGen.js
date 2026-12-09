@@ -61,6 +61,9 @@ const ROCK_SMASH_SHAPES = new Set(['ball', 'blob', 'arms', 'armor', 'squiggle', 
 const METHOD_OVERRIDES = {
   omanyte:{ surfOnly:false }, spheal:{ surfOnly:false },       // owner: need not be surf-only
   wooper:{ rockSmash:false }, corsola:{ rockSmash:false },     // owner: not good Rock Smash encounters
+  // Canon quirk (2026-12-09): their only "walking" record is Gen 1 Seafoam Islands, where water
+  // Pokémon were coded as cave walking encounters. PokeAPI calls Horsea/Seadra "blob", Shellder "ball".
+  horsea:{ grass:false }, seadra:{ grass:false }, shellder:{ grass:false, fish:true },
 };
 function methodsOf(p){
   const has = t => (p.types || []).includes(t), o = METHOD_OVERRIDES[p.name] || {}, m = { ...p.methods };
