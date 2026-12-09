@@ -1,0 +1,59 @@
+Dungeon archetypes from PokeAPI location areas (areas each species appears in)
+
+base: 6 places, 30 species
+  places: aether-paradise, p2-laboratory, team-aqua-hideout, team-flare-secret-hq, team-magma-hideout, team-rocket-hq
+  top: electrode 3, type-null 1, geodude 1, koffing 1, voltorb 1, xerneas 1, tornadus 1, yveltal 1, thundurus 1, frillish 1, horsea 1, klink 1, seadra 1, kingdra 1, jellicent 1
+
+cave: 61 places, 230 species
+  places: artisan-cave, brawlers-cave, cave-of-origin, cerulean-cave, challengers-cave, chargestone-cave, connecting-cave, courageous-cavern, dark-cave, desert-underpass, digletts-cave, digletts-tunnel, dividing-peak-tunnel, dragons-den, giant-chasm, glittering-cave, granite-cave, hoenn-altering-cave, hoenn-victory-road, isle-of-armor-caves, johto-route-47, kalos-victory-road, kanto-altering-cave, kanto-victory-road-1, kanto-victory-road-2, lakeside-cave, lost-cave, lush-jungle, maniac-tunnel, meteor-falls, mirage-spot-cave, mistralton-cave, mt-coronet, mt-moon, mt-mortar, mt-silver, oreburgh-gate, ravaged-path, reflection-cave, resolution-cave, rock-tunnel, ruin-maniac-cave, rusturf-tunnel, scorched-slab, sinnoh-victory-road, slowpoke-well, ten-carat-hill, terra-cave, tohjo-falls, tunnel-to-the-top, turnback-cave, twist-mountain, union-cave, unova-victory-road, unova-victory-road-2, vast-poni-canyon, verdant-cavern, verdant-cavern--trial-site, warm-up-tunnel, wayward-cave, wellspring-cave
+  top: golbat 79, zubat 76, geodude 43, graveler 41, onix 34, magikarp 33, boldore 32, excadrill 28, machoke 27, woobat 25, haunter 24, goldeen 22, poliwag 18, sableye 17, clefairy 17
+
+deep-forest: 14 places, 170 species
+  places: berry-forest, eterna-forest, forest-of-focus, glimwood-tangle, ilex-forest, lostlorn-forest, lush-jungle, mirage-spot-forest, pattern-bush, petalburg-woods, pinwheel-forest, santalune-forest, slumbering-weald, viridian-forest
+  top: caterpie 7, metapod 7, hoothoot 7, butterfree 6, sunkern 6, happiny 5, passimian 5, oranguru 5, noctowl 5, pinsir 5, tangela 5, fomantis 4, goomy 4, paras 4, comfey 4
+
+haunted: 13 places, 68 species
+  places: burned-tower, celestial-tower, hauoli-cemetery, lost-hotel, lost-tower, memorial-hill, mt-pyre, old-cemetery, old-chateau, pokemon-mansion, pokemon-tower, strange-house, thrifty-megamart
+  top: gastly 21, golbat 14, zubat 13, duskull 11, litwick 8, chansey 8, shuppet 7, raticate 7, misdreavus 6, murkrow 6, haunter 6, magmar 6, rattata 6, koffing 6, ponyta 5
+
+ice-cave: 5 places, 45 species
+  places: frost-cavern, ice-path, icefall-cave, mount-lanakila, seafoam-islands
+  top: golbat 14, jynx 13, zubat 13, seel 9, psyduck 7, dewgong 7, slowpoke 7, sneasel 6, swinub 6, delibird 6, horsea 6, krabby 6, staryu 6, shellder 6, cubchoo 5
+
+industrial: 7 places, 55 species
+  places: cold-storage, energy-plant, fuego-ironworks, kanto-power-plant, new-mauville, valley-windworks, virbank-complex
+  top: magnemite 5, voltorb 3, electrode 2, magneton 2, koffing 2, aipom 2, shinx 2, burmy 2, gyarados 2, cascoon 2, tentacool 2, cherubi 2, tentacruel 2, lumineon 2, shellder 2
+
+mine: 6 places, 50 species
+  places: clay-tunnel, galar-mine, galar-mine-no-2, iron-island, oreburgh-mine, terminus-cave
+  top: geodude 12, graveler 10, onix 9, golbat 6, noibat 5, lairon 5, durant 5, shuckle 4, pupitar 4, aron 4, larvitar 4, ariados 4, sandslash 4, steelix 4, zubat 3
+
+ruins: 22 places, 35 species
+  places: ancient-tomb, desert-ruins, dilford-chamber, galar-iceberg-ruins, galar-iron-ruins, galar-rock-peak-ruins, glacier-room, iron-room, island-cave, liptoo-chamber, mirage-tower, monean-chamber, relic-castle, relic-passage, rixy-chamber, rocky-mountain-room, ruins-of-alph, scufib-chamber, solaceon-ruins, underground-ruins, viapos-chamber, weepth-chamber
+  top: unown 29, onix 8, woobat 7, boldore 6, lairon 4, excadrill 4, durant 4, nosepass 4, steelix 4, regice 3, registeel 3, regirock 3, drilbur 3, sandshrew 2, sandile 2
+
+sacred: 13 places, 51 species
+  places: bell-tower, crown-shrine, dragonspiral-tower, embedded-tower, navel-rock, ruins-of-abundance, ruins-of-conflict, ruins-of-hope, ruins-of-life, sky-pillar, snowpoint-temple, sprout-tower, tower-of-mastery
+  top: rattata 11, gastly 11, golbat 9, sneasel 6, graveler 6, steelix 6, jynx 5, onix 4, dusclops 3, mawile 3, sableye 3, claydol 3, banette 3, swablu 3, ariados 3
+
+sea-cave: 8 places, 56 species
+  places: marine-cave, roaring-sea-caves, sandy-cave, seafloor-cavern, seaside-cave, seaward-cave, shoal-cave, whirl-islands
+  top: zubat 13, golbat 11, magikarp 7, seel 6, spheal 5, krabby 4, tentacool 3, horsea 3, kingler 3, tentacruel 3, seadra 3, psyduck 2, barboach 2, wailmer 2, lugia 2
+
+sewer: 2 places, 7 species
+  places: castelia-sewers, kanto-underground-path
+  top: zubat 2, grimer 2, muk 2, rattata 2, machoke 1, nidoran-f 1, nidoran-m 1
+
+ship: 3 places, 13 species
+  places: abandoned-ship, sea-mauville, ss-anne
+  top: magikarp 2, tentacool 2, tentacruel 1, ho-oh 1, spiritomb 1, lugia 1, gyarados 1, horsea 1, psyduck 1, krabby 1, staryu 1, shellder 1, slowpoke 1
+
+swamp: 3 places, 71 species
+  places: great-marsh, moor-of-icirrus, soothing-wetlands
+  top: whiscash 8, barboach 8, croagunk 8, wooper 7, drapion 7, marill 7, magikarp 7, skorupi 7, quagsire 7, exeggcute 6, bibarel 6, starly 6, carvanha 6, budew 6, yanma 6
+
+volcanic: 4 places, 34 species
+  places: fiery-path, mt-ember, reversal-mountain, stark-mountain
+  top: numel 15, camerupt 15, grumpig 13, spoink 13, skorupi 13, excadrill 12, boldore 12, woobat 12, graveler 7, geodude 7, machop 5, slugma 5, machoke 3, koffing 2, fearow 2
+
+review: guidance-chamber, trial-chamber
