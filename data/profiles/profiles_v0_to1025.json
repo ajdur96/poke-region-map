@@ -28219,8 +28219,8 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.6,
-     "Riverside": 0.4
+     "Rocky": 0.6,
+     "Prairie": 0.4
     },
     "frlg": null,
     "sources": [
@@ -28228,7 +28228,7 @@
     ],
     "confidence": "medium",
     "notes": [
-     "Torterra: herds migrating in search of water, mistaken for moving forests"
+     "Torterra: owner, 2026-12-10 — 'moving forest' is a name for its herds, which roam in search of water, so it lives in water-scarce areas (kept the inferred Rocky/Prairie)"
     ]
    },
    "methods": {

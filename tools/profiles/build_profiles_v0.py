@@ -90,7 +90,7 @@ HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyp
     452: ({"Desert": 1.0}, "Drapion: attacks people and Pokémon that cross the desert"),
     # Pokédex pass over low-confidence Gen 4+ habitats (owner approved, 2026-12-10): entries that say where it lives
     388: ({"Forest": 0.6, "Riverside": 0.4}, "Grotle: lives along water in forests"),
-    389: ({"Forest": 0.6, "Riverside": 0.4}, "Torterra: herds migrating in search of water, mistaken for moving forests"),
+    389: ({"Rocky": 0.6, "Prairie": 0.4}, "Torterra: owner, 2026-12-10 — 'moving forest' is a name for its herds, which roam in search of water, so it lives in water-scarce areas (kept the inferred Rocky/Prairie)"),
     394: ({"Ocean": 0.7, "Snowfield": 0.3}, "Prinplup: searches for prey in icy seas"),
     395: ({"Ocean": 0.7, "Snowfield": 0.3}, "Empoleon: slices drifting ice and ice floes"),
     399: ({"Riverside": 0.5, "Lake": 0.3, "Forest": 0.2}, "Bidoof: nests in groups by the water; chews trees"),
