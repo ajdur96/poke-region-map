@@ -18,8 +18,13 @@ src = json.loads((ROOT / "data/profiles/profiles_v0.json").read_text(encoding="u
 QS = ("p10", "p25", "p50", "p75", "p90")
 niche_path = ROOT / "data/profiles/gbif_niche_v1.json"
 niche = {}
+# Köppen shares of each Pokémon's real organisms' GBIF sightings (same file; Rubel et al. 2017, the zones' map).
+# Used by the Safari Zone to find climates that are rare in a region. Classes under 2% are dropped.
+koppen = {}
 if niche_path.exists():
     for sp in json.loads(niche_path.read_text(encoding="utf-8"))["species"]:
+        if sp.get("koppen"):
+            koppen[sp["dex"]] = {k: round(v, 2) for k, v in sp["koppen"].items() if v >= 0.02}
         c = sp.get("climate") or {}
         if "annualMeanTempC" in c and "annualPrecipMm" in c:
             niche[sp["dex"]] = dict(heat=[c["annualMeanTempC"][q] for q in QS],
@@ -76,6 +81,8 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
     if p["dex"] in niche:
         cl = niche[p["dex"]]
         out[-1]["climate"] = dict(cl, clash=clash_flags(p["habitat"]["weights"], cl))
+    if koppen.get(p["dex"]):
+        out[-1]["koppen"] = koppen[p["dex"]]
 # resolve virtual levels in dex order (a pre-evolution always has a lower dex number in Gen 1–3 except babies, handled by evolvesFrom)
 by_dex = {o["dex"]: o for o in out}
 def evo_level(o, seen=()):
