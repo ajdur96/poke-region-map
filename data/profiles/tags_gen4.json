@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 4 (#387–479, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-10, same vocabulary and method as tags_v0.json (Gen 1–3). Owner to review. Apex: Garchomp and Weavile (owner, 2026-12-10); Drapion, Luxray and Staraptor are predators pending the owner's decision.",
+"_about": "Trophic and day/night tags for Gen 4 (#387–479, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-10, same vocabulary and method as tags_v0.json (Gen 1–3). Apex: Garchomp, Weavile, Drapion, Luxray (owner, 2026-12-10); Staraptor stays predator.",
 "387": {
 "role": "producer",
 "preyClass": "reptileAmphibian",
@@ -169,7 +169,7 @@
 "reason": "lives in small groups; claws make foes faint"
 },
 "405": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -177,7 +177,7 @@
 ],
 "diel": "nocturnal",
 "confidence": "medium",
-"reason": "sees through walls to capture hiding prey"
+"reason": "sees through walls to capture hiding prey (apex: owner, 2026-12-10)"
 },
 "406": {
 "role": "producer",
@@ -587,7 +587,7 @@
 "reason": "buried in sand, ambushes prey with poison tail claws (scorpion)"
 },
 "452": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -596,7 +596,7 @@
 ],
 "diel": "nocturnal",
 "confidence": "medium",
-"reason": "attacks people and Pokémon crossing the desert (apex candidate)"
+"reason": "attacks people and Pokémon that cross the desert (apex: owner, 2026-12-10)"
 },
 "453": {
 "role": "mesopredator",

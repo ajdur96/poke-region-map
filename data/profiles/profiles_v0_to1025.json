@@ -28938,14 +28938,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2447,
-     "Olive": 0.1747,
-     "Rocky": 0.119,
-     "Riverside": 0.1141,
-     "Prairie": 0.1008,
-     "Grassland": 0.0909,
-     "Cave": 0.0821,
-     "Lake": 0.0737
+     "Forest": 0.2423,
+     "Olive": 0.1783,
+     "Rocky": 0.1209,
+     "Riverside": 0.1129,
+     "Prairie": 0.1014,
+     "Grassland": 0.088,
+     "Cave": 0.0842,
+     "Lake": 0.0721
     },
     "frlg": null,
     "sources": [
@@ -29019,14 +29019,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.1924,
-     "Grassland": 0.1412,
-     "Riverside": 0.1339,
-     "Water's-edge": 0.128,
-     "Lake": 0.1071,
-     "Rocky": 0.1056,
-     "Prairie": 0.1033,
-     "Mountain": 0.0885
+     "Forest": 0.188,
+     "Grassland": 0.1393,
+     "Riverside": 0.1334,
+     "Water's-edge": 0.129,
+     "Rocky": 0.1078,
+     "Lake": 0.1064,
+     "Prairie": 0.1044,
+     "Mountain": 0.0916
     },
     "frlg": null,
     "sources": [
@@ -29421,8 +29421,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -29430,7 +29430,7 @@
     ],
     "generalist": false,
     "confidence": "medium",
-    "reason": "sees through walls to capture hiding prey",
+    "reason": "sees through walls to capture hiding prey (apex: owner, 2026-12-10)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -32682,19 +32682,15 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.5021,
-     "Rocky": 0.174,
-     "Forest": 0.141,
-     "Wasteland": 0.1007,
-     "Grassland": 0.0822
+     "Desert": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
     "confidence": "low",
     "notes": [
-     "mean habitat of co-occurring species in 23 canon area/method groups"
+     "Skorupi: lives in arid lands, buried in sand"
     ]
    },
    "methods": {
@@ -32763,21 +32759,15 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3111,
-     "Grassland": 0.1696,
-     "Lake": 0.1589,
-     "Riverside": 0.1317,
-     "Water's-edge": 0.0885,
-     "Prairie": 0.0786,
-     "Swamp": 0.0616
+     "Desert": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
     "confidence": "low",
     "notes": [
-     "mean habitat of co-occurring species in 8 canon area/method groups"
+     "Drapion: attacks people and Pokémon that cross the desert"
     ]
    },
    "methods": {
@@ -32801,8 +32791,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -32811,7 +32801,7 @@
     ],
     "generalist": true,
     "confidence": "medium",
-    "reason": "attacks people and Pokémon crossing the desert (apex candidate)",
+    "reason": "attacks people and Pokémon that cross the desert (apex: owner, 2026-12-10)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -32987,14 +32977,15 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2424,
-     "Grassland": 0.1478,
-     "Lake": 0.1398,
-     "Prairie": 0.1236,
-     "Riverside": 0.1018,
-     "Water's-edge": 0.0859,
-     "Swamp": 0.0813,
-     "Cave": 0.0773
+     "Forest": 0.2126,
+     "Grassland": 0.1338,
+     "Desert": 0.1215,
+     "Lake": 0.1196,
+     "Prairie": 0.112,
+     "Riverside": 0.0892,
+     "Water's-edge": 0.0744,
+     "Swamp": 0.0702,
+     "Cave": 0.0666
     },
     "frlg": null,
     "sources": [
@@ -36390,14 +36381,14 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.1927,
-     "Prairie": 0.1811,
-     "Bamboo": 0.1458,
-     "Cave": 0.1352,
-     "Forest": 0.1117,
-     "Mountain": 0.0817,
-     "Town": 0.0763,
-     "Rocky": 0.0754
+     "Grassland": 0.1929,
+     "Prairie": 0.1823,
+     "Bamboo": 0.1448,
+     "Cave": 0.1379,
+     "Forest": 0.1118,
+     "Mountain": 0.0833,
+     "Rocky": 0.0751,
+     "Town": 0.0718
     },
     "frlg": null,
     "sources": [
@@ -36767,11 +36758,11 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.2827,
-     "Town": 0.2317,
-     "Grassland": 0.2138,
-     "Cave": 0.1442,
-     "Forest": 0.1276
+     "Snowfield": 0.2878,
+     "Town": 0.2267,
+     "Grassland": 0.2121,
+     "Cave": 0.1468,
+     "Forest": 0.1266
     },
     "frlg": null,
     "sources": [
@@ -37880,10 +37871,11 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.2752,
-     "Mountain": 0.2514,
-     "Wasteland": 0.2415,
-     "Rocky": 0.2319
+     "Cave": 0.2662,
+     "Wasteland": 0.2302,
+     "Mountain": 0.2212,
+     "Rocky": 0.2183,
+     "Desert": 0.0642
     },
     "frlg": null,
     "sources": [
@@ -37952,10 +37944,11 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.3087,
-     "Mountain": 0.2406,
-     "Rocky": 0.2275,
-     "Wasteland": 0.2232
+     "Cave": 0.2992,
+     "Rocky": 0.2149,
+     "Wasteland": 0.2129,
+     "Mountain": 0.2129,
+     "Desert": 0.0601
     },
     "frlg": null,
     "sources": [
@@ -38025,10 +38018,11 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2715,
-     "Mountain": 0.2624,
-     "Wasteland": 0.2516,
-     "Cave": 0.2145
+     "Rocky": 0.2562,
+     "Wasteland": 0.2398,
+     "Mountain": 0.2267,
+     "Cave": 0.2076,
+     "Desert": 0.0697
     },
     "frlg": null,
     "sources": [
@@ -38098,10 +38092,11 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2715,
-     "Mountain": 0.2624,
-     "Wasteland": 0.2516,
-     "Cave": 0.2145
+     "Rocky": 0.2562,
+     "Wasteland": 0.2398,
+     "Mountain": 0.2267,
+     "Cave": 0.2076,
+     "Desert": 0.0697
     },
     "frlg": null,
     "sources": [
@@ -38316,15 +38311,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.1686,
-     "Grassland": 0.1358,
-     "Cave": 0.1343,
-     "Forest": 0.1052,
-     "Rocky": 0.1051,
-     "Mountain": 0.1049,
-     "Snowfield": 0.0978,
-     "Flower": 0.0745,
-     "Bamboo": 0.0738
+     "Prairie": 0.1685,
+     "Grassland": 0.1361,
+     "Cave": 0.1346,
+     "Forest": 0.1054,
+     "Rocky": 0.1049,
+     "Mountain": 0.1038,
+     "Snowfield": 0.098,
+     "Flower": 0.0747,
+     "Bamboo": 0.074
     },
     "frlg": null,
     "sources": [
@@ -39246,10 +39241,10 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3952,
-     "Forest": 0.2805,
-     "Flower": 0.2146,
-     "Grassland": 0.1097
+     "Prairie": 0.4022,
+     "Forest": 0.2726,
+     "Flower": 0.2201,
+     "Grassland": 0.1051
     },
     "frlg": null,
     "sources": [
@@ -41034,13 +41029,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2018,
-     "Snowfield": 0.2001,
-     "Town": 0.1416,
-     "Urban": 0.1337,
-     "Lake": 0.1259,
-     "Grassland": 0.0994,
-     "Riverside": 0.0974
+     "Snowfield": 0.1984,
+     "Forest": 0.18,
+     "Town": 0.1404,
+     "Urban": 0.1264,
+     "Lake": 0.118,
+     "Riverside": 0.0919,
+     "Grassland": 0.0887,
+     "Desert": 0.0562
     },
     "frlg": null,
     "sources": [
@@ -42375,13 +42371,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.4963,
-     "Prairie": 0.1198,
-     "Lake": 0.1076,
-     "Cave": 0.0833,
-     "Riverside": 0.0756,
-     "Forest": 0.0594,
-     "Water's-edge": 0.0579
+     "Swamp": 0.5329,
+     "Prairie": 0.1235,
+     "Lake": 0.1014,
+     "Desert": 0.0862,
+     "Riverside": 0.079,
+     "Cave": 0.0769
     },
     "frlg": null,
     "sources": [
@@ -42451,13 +42446,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.4963,
-     "Prairie": 0.1198,
-     "Lake": 0.1076,
-     "Cave": 0.0833,
-     "Riverside": 0.0756,
-     "Forest": 0.0594,
-     "Water's-edge": 0.0579
+     "Swamp": 0.5329,
+     "Prairie": 0.1235,
+     "Lake": 0.1014,
+     "Desert": 0.0862,
+     "Riverside": 0.079,
+     "Cave": 0.0769
     },
     "frlg": null,
     "sources": [
@@ -44397,13 +44391,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.4963,
-     "Prairie": 0.1198,
-     "Lake": 0.1076,
-     "Cave": 0.0833,
-     "Riverside": 0.0756,
-     "Forest": 0.0594,
-     "Water's-edge": 0.0579
+     "Swamp": 0.5329,
+     "Prairie": 0.1235,
+     "Lake": 0.1014,
+     "Desert": 0.0862,
+     "Riverside": 0.079,
+     "Cave": 0.0769
     },
     "frlg": null,
     "sources": [
@@ -44472,13 +44465,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.4963,
-     "Prairie": 0.1198,
-     "Lake": 0.1076,
-     "Cave": 0.0833,
-     "Riverside": 0.0756,
-     "Forest": 0.0594,
-     "Water's-edge": 0.0579
+     "Swamp": 0.5329,
+     "Prairie": 0.1235,
+     "Lake": 0.1014,
+     "Desert": 0.0862,
+     "Riverside": 0.079,
+     "Cave": 0.0769
     },
     "frlg": null,
     "sources": [
@@ -44548,11 +44540,11 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.3516,
-     "Lake": 0.2792,
-     "Water's-edge": 0.2178,
-     "Riverside": 0.0786,
-     "Cave Water": 0.0728
+     "Swamp": 0.3548,
+     "Lake": 0.2756,
+     "Water's-edge": 0.2186,
+     "Riverside": 0.0783,
+     "Cave Water": 0.0727
     },
     "frlg": null,
     "sources": [
@@ -51011,10 +51003,11 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.3537,
-     "Town": 0.289,
-     "Forest": 0.2623,
-     "Snowfield": 0.095
+     "Bamboo": 0.3075,
+     "Town": 0.2587,
+     "Forest": 0.2336,
+     "Desert": 0.108,
+     "Snowfield": 0.0922
     },
     "frlg": null,
     "sources": [
@@ -51084,10 +51077,11 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.3537,
-     "Town": 0.289,
-     "Forest": 0.2623,
-     "Snowfield": 0.095
+     "Bamboo": 0.3075,
+     "Town": 0.2587,
+     "Forest": 0.2336,
+     "Desert": 0.108,
+     "Snowfield": 0.0922
     },
     "frlg": null,
     "sources": [
@@ -59009,14 +59003,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2195,
-     "Grassland": 0.1915,
-     "Rocky": 0.1349,
-     "Prairie": 0.1258,
-     "Mountain": 0.0909,
-     "Snowfield": 0.0817,
-     "Lake": 0.0781,
-     "Urban": 0.0776
+     "Forest": 0.2194,
+     "Grassland": 0.1914,
+     "Rocky": 0.135,
+     "Prairie": 0.126,
+     "Mountain": 0.0907,
+     "Snowfield": 0.0815,
+     "Lake": 0.0782,
+     "Urban": 0.0777
     },
     "frlg": null,
     "sources": [
