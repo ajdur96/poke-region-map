@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 4 (#387–479, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-10, same vocabulary and method as tags_v0.json (Gen 1–3). Owner to review. Apex candidates are tagged predator until the owner decides (Garchomp, Drapion, Weavile, Luxray, Staraptor).",
+"_about": "Trophic and day/night tags for Gen 4 (#387–479, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-10, same vocabulary and method as tags_v0.json (Gen 1–3). Owner to review. Apex: Garchomp and Weavile (owner, 2026-12-10); Drapion, Luxray and Staraptor are predators pending the owner's decision.",
 "387": {
 "role": "producer",
 "preyClass": "reptileAmphibian",
@@ -522,7 +522,7 @@
 "reason": "hoards gems in its cave nest"
 },
 "445": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -531,7 +531,7 @@
 ],
 "diel": "cathemeral",
 "confidence": "high",
-"reason": "flies at jet speed; never lets prey escape (apex candidate)"
+"reason": "flies at jet speed; never lets prey escape (apex: owner, 2026-12-10)"
 },
 "446": {
 "role": "omnivore",
@@ -675,7 +675,7 @@
 "reason": "tree-like snowman of perpetually snowy mountains"
 },
 "461": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -683,7 +683,7 @@
 ],
 "diel": "nocturnal",
 "confidence": "high",
-"reason": "hunts in coordinated groups of four or five (apex candidate)"
+"reason": "hunts in coordinated groups of four or five (apex: owner, 2026-12-10)"
 },
 "462": {
 "role": "energy",

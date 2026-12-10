@@ -32291,8 +32291,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -32301,7 +32301,7 @@
     ],
     "generalist": true,
     "confidence": "high",
-    "reason": "flies at jet speed; never lets prey escape (apex candidate)",
+    "reason": "flies at jet speed; never lets prey escape (apex: owner, 2026-12-10)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -33447,8 +33447,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -33456,7 +33456,7 @@
     ],
     "generalist": false,
     "confidence": "high",
-    "reason": "hunts in coordinated groups of four or five (apex candidate)",
+    "reason": "hunts in coordinated groups of four or five (apex: owner, 2026-12-10)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -64426,13 +64426,18 @@
     "weightKg": 4.1
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 0.7,
+     "Grassland": 0.3
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"
+    ]
    },
    "methods": {
     "grass": true,
@@ -64491,12 +64496,15 @@
     "weightKg": 12.2
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 0.7,
+     "Grassland": 0.3
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -64557,12 +64565,15 @@
     "weightKg": 31.2
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 0.7,
+     "Grassland": 0.3
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {

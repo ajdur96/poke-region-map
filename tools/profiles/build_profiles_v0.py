@@ -86,6 +86,7 @@ HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyp
     912: ({"Riverside": 1.0}, "Quaxly: swims in fast-flowing rivers"),
     913: ({"Riverside": 0.5, "Lake": 0.5}, "Quaxwell: runs through shallow waters"),
     999: ({"Ruins": 1.0}, "Gimmighoul: born in an ancient treasure chest (1,500 years)"),
+    906: ({"Forest": 0.7, "Grassland": 0.3}, "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"),
 }
 
 # Total EXP to reach level 100 per growth group (Gen 3 tables) — pioneer species level faster.
