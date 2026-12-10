@@ -1,0 +1,95 @@
+# dex	name	origins (common|taxon|rank|conf ; ...)	archetype
+# Gen 4 (#387–479), read by Claude from the owner-fetched Bulbapedia Origin sections, 2026-12-10. Owner to review.
+387	turtwig	Asian box turtle|Cuora|genus|0.5	World Turtle
+388	grotle	snapping turtle|Chelydridae|family|0.6	World Turtle (Akupara); Ankylosauria (extinct)
+389	torterra	snapping turtle|Chelydridae|family|0.6	World Turtle; Ankylosauria, Meiolania (extinct)
+390	chimchar	chimpanzee|Pan troglodytes|species|0.7;baboon|Papio|genus|0.3
+391	monferno	golden snub-nosed monkey|Rhinopithecus roxellana|species|0.4;mandrill|Mandrillus sphinx|species|0.4;chimpanzee|Pan troglodytes|species|0.3	Monkey Kung Fu
+392	infernape	chimpanzee|Pan troglodytes|species|0.4	Sun Wukong; Hanuman
+393	piplup	emperor penguin|Aptenodytes forsteri|species|0.7
+394	prinplup	crested penguin|Eudyptes|genus|0.6
+395	empoleon	emperor penguin|Aptenodytes forsteri|species|0.8;royal penguin|Eudyptes schlegeli|species|0.3	emperor (Napoleon); Poseidon's trident
+396	starly	white-cheeked starling|Spodiopsar cineraceus|species|0.8
+397	staravia	starling|Sturnidae|family|0.6;northern lapwing|Vanellus vanellus|species|0.5
+398	staraptor	white-cheeked starling|Spodiopsar cineraceus|species|0.6;hawks and eagles|Accipitridae|family|0.5;falcon|Falco|genus|0.4;harpy eagle|Harpia harpyja|species|0.3	roc
+399	bidoof	beaver|Castor|genus|0.5;pocket gopher|Geomyidae|family|0.4;mountain beaver|Aplodontia rufa|species|0.6
+400	bibarel	beaver|Castor|genus|0.8
+401	kricketot	cricket|Gryllidae|family|0.8	orchestra musician; okiagari-koboshi doll
+402	kricketune	cricket|Gryllidae|family|0.8;violin beetle|Mormolyce|genus|0.4	violinist
+403	shinx	lion|Panthera leo|species|0.6;lynx|Lynx|genus|0.5	sphinx
+404	luxio	lion|Panthera leo|species|0.6;lynx|Lynx|genus|0.5	sphinx
+405	luxray	lion|Panthera leo|species|0.7;lynx|Lynx|genus|0.5	sphinx
+406	budew	rose (plant)|Rosa|genus|0.5
+407	roserade	rose (plant)|Rosa|genus|0.6;hellebore (plant)|Helleborus|genus|0.4;hydrangea (plant)|Hydrangea|genus|0.3	masquerade dancer
+408	cranidos	none	Pachycephalosaurus (extinct)
+409	rampardos	none	Pachycephalosaurus (extinct); irresistible force
+410	shieldon	none	ceratopsian, Protoceratops (extinct); shield
+411	bastiodon	none	ceratopsian, Chasmosaurus (extinct); fortress; immovable object
+412	burmy	bagworm moth|Psychidae|family|0.8	Bannik bathhouse spirit
+413	wormadam	bagworm moth|Psychidae|family|0.8	Baba Yaga; Slavic witches
+414	mothim	bagworm moth|Psychidae|family|0.7;Death's-head hawkmoth|Acherontia styx|species|0.4	cikavac
+415	combee	western honey bee|Apis mellifera|species|0.8	honeycomb
+416	vespiquen	honey bee|Apis|genus|0.6;paper wasp|Polistes|genus|0.5;honey wasp|Brachygastra|genus|0.4	queen regnant
+417	pachirisu	red squirrel|Sciurus vulgaris|species|0.7
+418	buizel	weasel|Mustela|genus|0.6;sea otter|Enhydra lutris|species|0.6	flotation devices
+419	floatzel	weasel|Mustela|genus|0.6;sea otter|Enhydra lutris|species|0.6	life jacket; lifeboat
+420	cherubi	cherry (plant)|Prunus avium|species|0.8
+421	cherrim	Japanese cherry (plant)|Prunus serrulata|species|0.8;fuchsia (plant)|Fuchsia|genus|0.3
+422	shellos	sea slug|Nudibranchia|order|0.8
+423	gastrodon	sea slug|Nudibranchia|order|0.8
+424	ambipom	New World monkeys|Cebidae|family|0.6	cymbal-banging monkey toy; Ahuizotl
+425	drifloon	comb jelly|Ctenophora|phylum|0.3	balloon; ghost stories
+426	drifblim	box jellyfish|Cubozoa|class|0.3	hot air balloon; blimp
+427	buneary	European rabbit|Oryctolagus cuniculus|species|0.6	The Velveteen Rabbit
+428	lopunny	European rabbit|Oryctolagus cuniculus|species|0.6;mountain hare|Lepus timidus|species|0.6	fashion model; gyaru
+429	mismagius	none	witch; magician; banshee; Nasu-baba
+430	honchkrow	common raven|Corvus corax|species|0.6;hooded crow|Corvus cornix|species|0.5	crime boss; witch's broom
+431	glameow	domestic cat|Felis catus|species|0.7	Devon Rex; bakeneko
+432	purugly	domestic cat|Felis catus|species|0.7	nekomata
+433	chingling	none	suzu bell
+434	stunky	hog-nosed skunk|Conepatus|genus|0.8
+435	skuntank	hog-nosed skunk|Conepatus|genus|0.8;honey badger|Mellivora capensis|species|0.3	tank
+436	bronzor	none	bronze mirror (rei-kyo); gong
+437	bronzong	none	dotaku bell
+438	bonsly	none	bonsai; petrified wood
+439	mime-jr	none	mime; toddler; jester
+440	happiny	none	infant; egg cup
+441	chatot	parrots|Psittacidae|family|0.6;blue-and-yellow macaw|Ara ararauna|species|0.4;yellow-collared lovebird|Agapornis personatus|species|0.4	metronome; eighth note
+442	spiritomb	none	jibakurei; deildegast; 108 temptations
+443	gible	hammerhead shark|Sphyrna|genus|0.5;red-bellied piranha|Pygocentrus nattereri|species|0.3	land shark
+444	gabite	hammerhead shark|Sphyrna|genus|0.4	land shark; wyvern; Carcharodontosaurus (extinct)
+445	garchomp	hammerhead shark|Sphyrna|genus|0.4	land shark; wyvern; jet aircraft; Carcharodontosaurus (extinct)
+446	munchlax	bears|Ursidae|family|0.6	baby
+447	riolu	golden jackal|Canis aureus|species|0.5;raccoon dog|Nyctereutes procyonoides|species|0.3	Anubis
+448	lucario	golden jackal|Canis aureus|species|0.5	Anubis; Okuchi-no-Magami
+449	hippopotas	hippopotamus|Hippopotamus amphibius|species|0.8	Bahamut
+450	hippowdon	hippopotamus|Hippopotamus amphibius|species|0.8	Bahamut
+451	skorupi	scorpions|Scorpiones|order|0.8;whip scorpion|Thelyphonida|order|0.3
+452	drapion	scorpions|Scorpiones|order|0.8;whip scorpion|Thelyphonida|order|0.3
+453	croagunk	poison dart frog|Dendrobatidae|family|0.6	sarashi
+454	toxicroak	poison dart frog|Dendrobatidae|family|0.6;hairy frog|Trichobatrachus robustus|species|0.3	ninja
+455	carnivine	Venus flytrap (plant)|Dionaea muscipula|species|0.9
+456	finneon	freshwater butterflyfish|Pantodon buchholzi|species|0.6;neon tetra|Paracheirodon innesi|species|0.4;flying fish|Exocoetidae|family|0.3
+457	lumineon	freshwater butterflyfish|Pantodon buchholzi|species|0.5;tripodfish|Ipnopidae|family|0.3;marine hatchetfish|Sternoptychidae|family|0.3;Siamese fighting fish|Betta splendens|species|0.3
+458	mantyke	manta ray|Mobula|genus|0.8
+459	snover	fir (plant)|Abies|genus|0.5	yeti
+460	abomasnow	fir (plant)|Abies|genus|0.5;snowy owl|Bubo scandiacus|species|0.2	yeti; snow monster trees (juhyo)
+461	weavile	stoat|Mustela erminea|species|0.5;wolverine|Gulo gulo|species|0.5	kamaitachi
+462	magnezone	none	electromagnetism; UFO; chagama
+463	lickilicky	lungless salamander|Plethodontidae|family|0.4;chameleon|Chamaeleonidae|family|0.3	akaname; gourmand
+464	rhyperior	rhinoceros|Rhinocerotidae|family|0.5	kaiju; miner; Ankylosaurus (extinct)
+465	tangrowth	none	swamp monster; Green Man; caveman
+466	electivire	none	oni; namahage; yeti; electric motor
+467	magmortar	booby|Sula|genus|0.2;iguana|Iguanidae|family|0.2	karura; salamander myth; cannon
+468	togekiss	doves and pigeons|Columbidae|family|0.4;snowy owl|Bubo scandiacus|species|0.2	angel; fenghuang
+469	yanmega	dragonfly|Anotogaster sieboldii|species|0.7	Meganeura (extinct); helicopter
+470	leafeon	red fox|Vulpes vulpes|species|0.4;domestic cat|Felis catus|species|0.3
+471	glaceon	arctic fox|Vulpes lagopus|species|0.6;domestic cat|Felis catus|species|0.2
+472	gliscor	scorpions|Scorpiones|order|0.4;bats|Chiroptera|order|0.5	vampire; gargoyle; nobusuma
+473	mamoswine	wild boar|Sus scrofa|species|0.5	woolly mammoth (extinct); mangalica pig
+474	porygon-z	none	computer virus; origami crane
+475	gallade	none	knight; gladiator; elf
+476	probopass	none	moai; compass
+477	dusknoir	none	cyclops; psychopomp; chochin-obake
+478	froslass	none	yuki-onna; kokeshi doll
+479	rotom	none	poltergeist; tsukumogami; ball lightning
