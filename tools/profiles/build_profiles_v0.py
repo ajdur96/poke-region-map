@@ -419,6 +419,62 @@ def main():
             issues["no habitat"] -= 1
             issues["habitat from family (Gen 4+)"] += 1
 
+    # Gen 4+ only: canon neighbours (decided inference chain, step 3; owner approved 2026-12-10). A species still
+    # without habitat takes the mean habitat of the species it shares canon encounter areas with, by method group
+    # (land = grass/Rock Smash, water = surf/rods), counting only neighbours whose habitat is their own (SV, FRLG,
+    # Pokédex), not inferred. Its family's encounter records count when it has none. Swarm, Poké Radar, GBA-slot and
+    # radio encounters, and Let's Go / Sword-Shield, are left out (as for encounter methods). Labels under 5% dropped.
+    if MAX_DEX > 386:
+        quirk = {"swarm-yes", "radar-on", "radio-hoenn", "radio-sinnoh"} | {c for c in cond_name.values() if c.startswith("slot2-")}
+        area_sp = defaultdict(lambda: defaultdict(set))      # area -> group -> species
+        sp_areas = defaultdict(set)                          # species -> {(area, group)}
+        for r in read_csv(a.pokeapi_csv, "encounters.csv"):
+            sp_ = pokemon_species.get(r["pokemon_id"])
+            m = method_id.get(slot[r["encounter_slot_id"]]["encounter_method_id"])
+            if not sp_ or sp_ > MAX_DEX or not m or r["version_id"] in skip_versions or enc_conds.get(r["id"], set()) & quirk:
+                continue
+            g = "land" if m in ("grass", "rockSmash") else "water"
+            area_sp[r["location_area_id"]][g].add(sp_)
+            sp_areas[sp_].add((r["location_area_id"], g))
+        own = lambda q: q["habitat"]["weights"] and not any(("family" in x or "neighbour" in x) for x in q["habitat"]["sources"])
+        filled = {}
+        for dex, pr in profiles.items():
+            if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()):
+                continue
+            keys = sp_areas.get(dex) or {k for d in chain_members[species[dex]["evolution_chain_id"]] for k in sp_areas.get(d, ())}
+            h, n = Counter(), 0
+            for area, g in keys:
+                nb = [profiles[d] for d in area_sp[area][g] if d in profiles and d not in chain_members[species[dex]["evolution_chain_id"]] and own(profiles[d])]
+                if not nb:
+                    continue
+                n += 1
+                for q in nb:
+                    for k, v in q["habitat"]["weights"].items():
+                        h[k] += v / len(nb)
+            if n:
+                h = renorm(Counter({k: v for k, v in renorm(h).items() if v >= 0.05}))
+                filled[dex] = (h, n)
+        for dex, (h, n) in filled.items():
+            profiles[dex]["habitat"].update(weights={k: round(v, 4) for k, v in sorted(h.items(), key=lambda kv: -kv[1])},
+                                            sources=["canon neighbours (PokeAPI)"], confidence="low")
+            profiles[dex]["habitat"]["notes"].append(f"mean habitat of co-occurring species in {n} canon area/method groups")
+            issues["no habitat"] -= 1
+            issues["habitat from canon neighbours (Gen 4+)"] += 1
+        # family members still without habitat inherit from a neighbour-filled relative
+        for dex, pr in profiles.items():
+            if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()):
+                continue
+            rel = [profiles[d] for d in chain_members[species[dex]["evolution_chain_id"]] if d in filled]
+            if rel:
+                h = Counter()
+                for q in rel:
+                    for k, v in q["habitat"]["weights"].items():
+                        h[k] += v / len(rel)
+                pr["habitat"].update(weights={k: round(v, 4) for k, v in sorted(renorm(h).items(), key=lambda kv: -kv[1])},
+                                     sources=["family (canon neighbours)"], confidence="low")
+                issues["no habitat"] -= 1
+                issues["habitat from family (Gen 4+)"] += 1
+
     roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"
     meta = dict(version="profiles-v0", roster=roster,
                 licence="Habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5; credit Bulbapedia). "

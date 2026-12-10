@@ -31,6 +31,9 @@ if niche_path.exists():
                                     moist=[c["annualPrecipMm"][q] for q in QS], ev=sp["evidence"])
 
 
+CLASH_OVERRIDES = {"fearow": []}   # owner, 2026-12-10: rough terrain alone isn't a dry-habitat clash for Fearow
+
+
 def clash_flags(hab, cl):
     w = lambda k: hab.get(k, 0)
     t10, t50, r50 = cl["heat"][0], cl["heat"][2], cl["moist"][2]
@@ -80,7 +83,7 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
         out[-1]["evo"] = dict(level=lvl, method=meth, virtual=lvl is None, growth=p.get("growthRate"))
     if p["dex"] in niche:
         cl = niche[p["dex"]]
-        out[-1]["climate"] = dict(cl, clash=clash_flags(p["habitat"]["weights"], cl))
+        out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(p["habitat"]["weights"], cl)))
     if koppen.get(p["dex"]):
         out[-1]["koppen"] = koppen[p["dex"]]
 # resolve virtual levels in dex order (a pre-evolution always has a lower dex number in Gen 1–3 except babies, handled by evolvesFrom)
