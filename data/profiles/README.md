@@ -30,3 +30,13 @@ Extinct taxa and myths go in `archetype`. Legendaries/mythicals excluded.
 to GBIF, samples up to 1,500 occurrences spread across the result set (no zoo/garden or fossil records,
 ≤ 10 km uncertainty), thins to one per 0.1° cell, and reads each cell's Köppen class from `data/climate`.
 Also samples WorldClim 2.1 bioclimatic variables (bio1, 4, 5, 6, 12, 15) from a local `worldclim/` folder (git-ignored; not redistributable). Stores only summaries (10/25/50/75/90th percentiles per variable, Köppen shares, |latitude| percentiles, licence counts). Raw responses stay in `gbif_cache/` (git-ignored).
+
+## dungeon_areas_v1.tsv (canon dungeon evidence)
+Built by `tools/profiles/build_dungeon_areas.py --pokeapi-csv DIR` from PokeAPI's CSV dump (BSD-3).
+One row per PokeAPI location area with wild encounters, sorted into a dungeon archetype (cave, sea-cave,
+ice-cave, volcanic, mine, ruins, sacred, haunted, ship, industrial, sewer, base, deep-forest, swamp) or
+outdoor / exclude / review. The location → archetype table is hand-written in the script (Claude,
+2026-12-09) — **owner to review**, especially rows marked medium/low confidence and the two `review` rows.
+Swarm, Poké Radar, GBA-slot and HGSS radio encounters are dropped. `symbol_games_only` marks areas whose
+encounters come only from Let's Go or Sword/Shield. Legendaries still appear in the species lists; the
+generator's existing exclusion removes them. Summary per archetype in `dungeon_areas_v1_report.txt`.

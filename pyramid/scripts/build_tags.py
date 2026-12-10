@@ -8,6 +8,7 @@ replaces the original tag. Run from the repo root:
     python scripts/build_tags.py --force   # rebuilds anyway
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,24 @@ roleLevels = {
 }
 habitatPattern = re.compile(r"([A-Za-z' -]+?) (\d+)%")
 
+
+
+# Types: the review sheet leaves placeholders (e.g. "Ralts_Family_Type2") or blanks where a family's type changed with the
+# Fairy type. Those fall back to the Forge's own profiles (encounters/profilesData.js), which carry the modern types that
+# pokeemerald-expansion uses.
+_profileTypes = None
+def typesFor(dex, sheetTypes):
+    global _profileTypes
+    if sheetTypes and "_" not in str(sheetTypes):
+        return sheetTypes
+    if _profileTypes is None:
+        import json as _json, re as _re
+        here = os.path.dirname(os.path.abspath(__file__))
+        src = open(os.path.join(here, "..", "..", "encounters", "profilesData.js"), encoding="utf-8").read()
+        _profileTypes = {}
+        for m in _re.finditer(r'"dex":(\d+),[^{}]*?"types":(\[[^\]]*\])', src):
+            _profileTypes[int(m.group(1))] = "/".join(_json.loads(m.group(2)))
+    return _profileTypes.get(int(dex), sheetTypes)
 
 def cleanText(value):
     return None if value is None or str(value).strip() == "" else str(value).strip()
@@ -64,7 +83,7 @@ def buildTags():
         tags.append({
             "d": row[col["Dex"]],
             "n": row[col["Pokémon"]],
-            "t": row[col["Types"]],
+            "t": typesFor(row[col["Dex"]], row[col["Types"]]),
             "role": role,
             "k": roleLevels[role],
             "as": row[col["Eaten as"]],

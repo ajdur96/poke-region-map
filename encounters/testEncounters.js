@@ -26,6 +26,15 @@ for (const e of enc){
 ok(slotOk, 'slot counts match the engine (grass 12, surf 5, Rock Smash 5, fishing 10)');
 ok(!excl, 'no legendary or mythical species');
 ok(labelsOk, 'base labels unique and end in a time of day ("Route 1 – 1" vs "Route 11" don\'t collide)');
+// Gen 1 Seafoam quirk: Horsea/Seadra/Shellder are water-only (owner, 2026-12-09)
+{ const m = EG.methodsOf(PR.species.find(p => p.name === 'lapras'));
+  ok(m.surf && !m.grass && !m.superRod, 'lapras: surf only'); }
+{ const zs = Object.values(EG.zoneDangers(zr)), mh = Math.max(...zs.map(d => d.harsh));
+  ok(mh === 0 || Math.abs(mh - 1) < 1e-9, `relative terrain: roughest square harsh = 1 (got ${mh})`); }
+for (const n of ['horsea', 'seadra', 'shellder']){
+  const m = EG.methodsOf(PR.species.find(p => p.name === n));
+  ok(!m.grass && m.superRod, `${n}: no grass, fishable`);
+}
 // fishing: Old Rod ⊂ Good Rod ⊂ Super Rod
 let nested = true;
 for (const e of enc) if (e.fishing_mons){

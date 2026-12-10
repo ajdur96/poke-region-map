@@ -46,6 +46,9 @@ const SET = {
   repeatR:0.75,                 // decided default of the Familiar ↔ Diverse slider (×0.5–×1.0)
   powerP:2,                     // placeholder: power-mean exponent for the pressures
   offTime:0.25,                 // placeholder: a species is left out of a time table when its day/night factor is below this
+  climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
+  clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
+  heatWidth:[1.5, 4], rainWidth:[0.1, 0.3],   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
 const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
@@ -58,6 +61,10 @@ const ROCK_SMASH_SHAPES = new Set(['ball', 'blob', 'arms', 'armor', 'squiggle', 
 const METHOD_OVERRIDES = {
   omanyte:{ surfOnly:false }, spheal:{ surfOnly:false },       // owner: need not be surf-only
   wooper:{ rockSmash:false }, corsola:{ rockSmash:false },     // owner: not good Rock Smash encounters
+  // Canon quirk (2026-12-09): their only "walking" record is Gen 1 Seafoam Islands, where water
+  // Pokémon were coded as cave walking encounters. PokeAPI calls Horsea/Seadra "blob", Shellder "ball".
+  horsea:{ grass:false }, seadra:{ grass:false }, shellder:{ grass:false, fish:true },
+  lapras:{ grass:false, fish:false },                         // owner 2026-12-09: surf only (canon: surf, never rods)
 };
 function methodsOf(p){
   const has = t => (p.types || []).includes(t), o = METHOD_OVERRIDES[p.name] || {}, m = { ...p.methods };
@@ -93,6 +100,7 @@ function buildFamilies(profiles){
     // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
     const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
     fams.push({ id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
+                climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
                 apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
   }
   return fams;
@@ -114,6 +122,36 @@ function habitatFit(p, z, water = false){
   }
   if (wb > 0) return (cb/wb)*qf;
   return wq > 0 ? qOnly/wq : 0;
+}
+
+/* Climate fit (decided 2026-12-07). Per member: heat fit × moisture fit, each 1 inside the organism's 10th–90th
+   percentile range and fading outside it (Gaussian, width = IQR, rainfall on a log scale), never below climateFloor;
+   an axis flagged as clashing with the game habitat keeps only clashStrength of its pull. Family (owner's idea:
+   evolutions widen the range): strength S = the basic stage's evidence (the strongest member's if the basic stage has
+   no organism); support = best fit among members, each weighted by its evidence capped at S; fit = 1 − S + support.
+   So the family keeps everywhere its basic stage fits, gains places where an evolution fits in proportion to that
+   evolution's evidence, a weak link never relaxes a strong one, and a strong evolution never narrows the basic stage.
+   Zones without climate values (z.climateWC) and families without an organism get 1. */
+function axisFit(x, q, logScale, wr){
+  const f = v => logScale ? Math.log10(Math.max(v, 0) + 1) : v;
+  const lo = f(q[0]), hi = f(q[4]), w = Math.min(wr[1], Math.max(wr[0], (f(q[3]) - f(q[1]))/2)), v = f(x);
+  const d = v < lo ? lo - v : v > hi ? v - hi : 0;
+  return Math.max(SET.climateFloor, Math.exp(-0.5*(d/w)**2));
+}
+function memberClimateFit(cl, zc){
+  const soften = (a, axis) => cl.clash && cl.clash.includes(axis) ? 1 - SET.clashStrength*(1 - a) : a;
+  const h = soften(axisFit(zc.annualMeanTempC, cl.heat, false, SET.heatWidth), 'heat');
+  const m = soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
+  return h*m;
+}
+function familyClimateFit(f, z){
+  const zc = z.climateWC;
+  if (!zc || zc.annualMeanTempC == null || zc.annualPrecipMm == null || !f.climates.length) return 1;
+  // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
+  const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
+  let support = 0;
+  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
+  return 1 - S + support;
 }
 
 function dielFactor(p, t){
@@ -215,8 +253,9 @@ function generate(profiles, zoneRes, opt = {}){
   const fams = buildFamilies(profiles).filter(f => !f.excluded && !excludeFamilies.has(f.id) && f.rep.constant);
   const zones = zoneRes.zones;
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
-  const fit = zones.map(z => fams.map(f => habitatFit(f.rep, z)));
-  const fitW = zones.map(z => fams.map(f => habitatFit(f.rep, z, true)));
+  const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
+  const fit = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z)*clim[i][j]));
+  const fitW = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z, true)*clim[i][j]));
   const suitZ = fams.map((f, j) => zones.filter((z, i) => fit[i][j] >= SET.minFit).length);
   const prs = zones.map(pressures);
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
@@ -372,6 +411,113 @@ function finish(out, fams, opt){
     log:o.log })) };
 }
 
+/* ===== Levels and evolved forms by badges (decided 2026-12-08) =====
+   Badges widen each table's level range: the floor stays, the top follows a badge cap (the next gym's ace level; Elite
+   Four after 8 badges; 68 after becoming Champion), and levels are spread evenly over the range, so low levels thin out.
+   Each zone's danger score (harshness + remoteness, option D) raises both its permanent floor (Lv 2–10) and its top
+   (ace − 6 for gentle lowlands up to ace − 1 for rugged wilderness). Evolved forms come from the level roll: the chance
+   of being past an evolution at level L is clamp((L − T)/10, 0, 1) (decided ramp; non-level evolutions use the virtual
+   thresholds in the profiles). All numbers below except the aces, the 68 and the −6…−1 / 2…10 ranges are placeholders. */
+const LEVELS = {
+  aces:[15, 19, 24, 29, 31, 33, 42, 46], eliteFour:58, champion:68,   // Emerald gym aces; Elite Four ~55–58; Champion 68 (owner)
+  floor:[2, 10], topOffset:[-6, -1],                                    // owner
+  harsh:{ peak:1, mountain:0.7, hill:0.3, polar:0.4, desert:0.25, subarctic:0.15 },   // placeholders
+  wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
+  relativeHarsh:true,                     // owner 2026-12-09: terrain harshness relative to the region's roughest square
+  remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
+};
+function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
+  if (badges && badges.champion) return LEVELS.champion;
+  const n = badges && badges.gyms ? badges.gyms.filter(Boolean).length : 0;
+  return n >= 8 ? LEVELS.eliteFour : LEVELS.aces[n];
+}
+function zoneHarshness(z){
+  const t = z.terrain || {}, H = LEVELS.harsh;
+  let h = (t.peak || 0)*H.peak + (t.mountain || 0)*H.mountain + (t.hill || 0)*H.hill;
+  for (const [k, w] of (z.climate && z.climate.mix) || []){
+    if (/^E/.test(k)) h += w*H.polar; else if (/^BW/.test(k)) h += w*H.desert; else if (/^D.[cd]$/.test(k)) h += w*H.subarctic;
+  }
+  return Math.min(1, h);
+}
+/* Distance (km) at which a square counts as fully remote. 'auto': half the mean distance from each town to its nearest
+   other town (squares of one town count as one place), so a square midway between neighbouring towns is fully remote. */
+function remoteScaleKm(zoneRes){
+  if (LEVELS.remoteKm !== 'auto') return LEVELS.remoteKm;
+  const kps = zoneRes.kmPerSquare || 1, byTown = new Map();
+  for (const z of zoneRes.zones || []) if (z.kind === 'town' && z.square){
+    const k = z.ownerId != null ? z.ownerId : z.owner; if (!byTown.has(k)) byTown.set(k, []); byTown.get(k).push(z.square);
+  }
+  const towns = [...byTown.values()];
+  if (towns.length < 2) return LEVELS.remoteFallbackKm;
+  let sum = 0;
+  for (const a of towns){
+    let best = Infinity;
+    for (const b of towns) if (b !== a) for (const p of a) for (const q of b) best = Math.min(best, Math.hypot(p.x - q.x, p.y - q.y));
+    sum += best;
+  }
+  return Math.max(kps, sum/towns.length*kps/2);           // never less than one square
+}
+function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
+  const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
+  const raw = new Map(zs.map(z => [z.id, zoneHarshness(z)]));
+  const maxH = Math.max(0, ...raw.values()), hk = LEVELS.relativeHarsh && maxH > 0 ? 1/maxH : 1;   // roughest square = 1
+  const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
+  const out = {};
+  for (const z of zs){
+    let d = Infinity;
+    if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
+    const km = Number.isFinite(d) ? d*kps : scale;
+    const harsh = raw.get(z.id)*hk, remote = Math.min(1, km/scale);
+    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
+  }
+  return out;
+}
+function zoneLevelRange(danger, badges){
+  const floor = Math.round(LEVELS.floor[0] + (LEVELS.floor[1] - LEVELS.floor[0])*danger);
+  const top = Math.round(badgeCap(badges) + LEVELS.topOffset[0] + (LEVELS.topOffset[1] - LEVELS.topOffset[0])*danger);
+  return [floor, Math.max(floor, top)];
+}
+const ramp = (L, T) => Math.max(0, Math.min(1, (L - T)/10));
+/* Stages of one family at a level range: [{ name, dex, share (of the family's encounters), min, max }]. Branching
+   evolutions split evenly. Only stages with a share > 0 are returned. */
+function familyStages(profiles, repName, range){
+  const sp = profiles.species || profiles, rep = sp.find(p => p.name === repName);
+  if (!rep) return [{ name:repName, dex:null, share:1, min:range[0], max:range[1] }];
+  const fam = sp.filter(p => p.family === rep.family), kids = new Map();
+  for (const p of fam) if (p.evolvesFrom && fam.some(q => q.dex === p.evolvesFrom)){
+    if (!kids.has(p.evolvesFrom)) kids.set(p.evolvesFrom, []); kids.get(p.evolvesFrom).push(p);
+  }
+  const acc = new Map();                      // dex -> { share, min, max }
+  const levels = []; for (let L = range[0]; L <= range[1]; L++) levels.push(L);
+  const walk = (p, L, w) => {                 // probability mass w at level L sits at stage p or flows on to its children
+    const ch = kids.get(p.dex) || [];
+    let stay = w;
+    if (ch.length){
+      const T = ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, on = w*ramp(L, T);
+      stay = w - on;
+      if (on > 0) for (const c of ch) walk(c, L, on/ch.length);
+    }
+    if (stay > 1e-9){
+      const a = acc.get(p.dex) || { p, share:0, min:Infinity, max:-Infinity };
+      a.share += stay/levels.length; a.min = Math.min(a.min, L); a.max = Math.max(a.max, L); acc.set(p.dex, a);
+    }
+  };
+  for (const L of levels) walk(rep, L, 1);
+  return [...acc.values()].filter(a => a.share > 0.0005).sort((a, b) => a.p.dex - b.p.dex)
+    .map(a => ({ name:a.p.name, dex:a.p.dex, share:+a.share.toFixed(4), min:a.min, max:a.max }));
+}
+/* Every zone's level range and, per family in its tables, the stages a player meets at this badge state. */
+function levelPlan(profiles, zoneRes, genRes, badges){
+  const dang = zoneDangers(zoneRes), out = {};
+  for (const z of genRes.zones){
+    const dz = dang[z.id] || { danger:0 }, range = zoneLevelRange(dz.danger, badges), stages = {};
+    for (const byT of Object.values(z.tables || {})) for (const list of Object.values(byT || {}))
+      for (const n of list || []) if (!stages[n]) stages[n] = familyStages(profiles, n, range);
+    out[z.id] = { ...dz, range, stages };
+  }
+  return { cap:badgeCap(badges), remoteKm:+remoteScaleKm(zoneRes).toFixed(1), zones:out };
+}
+
 /* Shares by species name in a slot list (for previews). */
 function tableShares(names, method){
   const rates = method === 'fish' ? [...SLOTS.oldRod, ...SLOTS.goodRod, ...SLOTS.superRod].map((r, i) => i < 2 ? r/3 : i < 5 ? r/3 : r/3) : SLOTS[method];
@@ -380,7 +526,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

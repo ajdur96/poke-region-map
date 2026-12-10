@@ -13,13 +13,10 @@
     background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
     background-size:16px 16px;color:#e8ecf8;font-family:system-ui,-apple-system,sans-serif}
   .pixel{font-family:'Press Start 2P',monospace}
-  main{max-width:760px;margin:0 auto;padding:0 10px 40px}
-  header{padding:14px 4px 4px}
   h1{font-size:14px;margin:0;color:var(--accent);text-shadow:2px 2px 0 #000;letter-spacing:1px;line-height:1.5}
-  header p{margin:6px 0 0;font-size:13px;opacity:.8}
   .card{background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:10px;margin:10px 0;box-shadow:0 4px 0 #0008}
   .label{font-size:9px;color:#b8c4f0;margin-bottom:8px}
-  #mapWrap{position:relative;height:42vh;min-height:260px;border-radius:6px;overflow:hidden;border:2px solid #000}
+  #mapWrap{position:relative;flex:1;min-height:0;border-radius:6px;overflow:hidden;border:2px solid #000}
   #map{position:absolute;inset:0}
   #frame{position:absolute;border:3px dashed var(--accent);box-shadow:0 0 0 9999px rgba(10,16,40,.35);pointer-events:none;z-index:500}
   #frame span{position:absolute;top:-3px;left:-3px;background:var(--accent);color:#000;font-size:8px;padding:3px 5px}
@@ -39,7 +36,8 @@
   @keyframes stripes{to{background-position:17px 0}}
   @media (prefers-reduced-motion: reduce){.progress .fill{animation:none}}
   #status{font-size:12px;min-height:1.2em;color:#ffe;opacity:.85;margin-top:6px}
-  .ds{position:relative;background:#000;padding:8px;border-radius:8px;border:3px solid #586898}
+  .ds{position:relative;background:#000;padding:8px;border-radius:8px;border:3px solid #586898;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .dsIn{position:relative;line-height:0}
   .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#5868a8,#3c4880);
     border:3px solid #000;border-bottom:none;border-radius:8px 8px 0 0;padding:7px 10px;color:#fff;font-size:11px;letter-spacing:2px;text-shadow:2px 2px 0 #000;cursor:pointer}
   .titlebar small{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:0;opacity:.75;text-shadow:none}
@@ -69,7 +67,7 @@
   .popup small{display:block;font-size:7px;color:#6878a0;margin-top:5px}
   .dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,36px);gap:4px;justify-content:center;margin-top:10px}
   .dpad button{padding:0;font-size:12px}
-  #region{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;aspect-ratio:28/15;touch-action:none;background:#3098c0}
+  #region{width:224px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;aspect-ratio:28/15;touch-action:none;background:#3098c0}
   .textbox{background:#f8f8f8;color:var(--ink);border:4px solid #586898;outline:3px solid #fff;border-radius:6px;padding:10px 12px;margin-top:12px;min-height:70px;font-size:10px;line-height:1.8}
   .textbox small{font-family:system-ui,sans-serif;font-size:12px;opacity:.75;line-height:1.4;display:block;margin-top:4px}
   .textbox .wiki{font-family:system-ui,sans-serif;font-size:12.5px;line-height:1.45;margin-top:8px;padding-top:7px;border-top:1px dashed #b8c0d8}
@@ -78,22 +76,121 @@
   .tools,.actions,#infoActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   #infoActions button{font-size:8px;padding:7px 8px}
   .hint{font-size:12px;opacity:.7;margin-top:8px}
+  /* ===== Dashboard (2026-12-08): one screen, settings rail + panels per layout ===== */
+  body{--rw:290px;overflow:hidden}
+  #app{display:grid;height:100vh;height:100dvh;padding:8px;gap:8px;grid-template-rows:auto minmax(0,1fr);
+    grid-template-columns:var(--rw) minmax(0,1fr) 340px;grid-template-areas:"top top top" "rail main side"}
+  body.railOff{--rw:0px} body.railOff #rail{display:none}
+  #topBar{grid-area:top;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #topBar .brand{margin-right:auto}
+  #topBar .brand p{margin:3px 0 0;font-size:12px;opacity:.75}
+  .tabs{display:flex;gap:4px}
+  .tabs button{font-size:8px;padding:7px 8px;background:#3a4878;color:#e8ecf8}
+  #layoutTabs{gap:6px} #layoutTabs button{font-size:11px;padding:12px 18px}
+  .viewSwitch,.miniSwitch{margin-bottom:8px}
+  .miniSwitch,#planView{display:none}
+  body[data-layout=ecology] #pRegion .viewSwitch{display:none}
+  body[data-layout=ecology] .miniSwitch{display:flex}
+  body[data-layout=ecology][data-mini=plan] #pRegion .ds, body[data-layout=ecology][data-mini=plan] #pRegion .titlebar{display:none}
+  body[data-layout=ecology][data-mini=plan] #planView{display:block}
+  #owView{position:relative;flex:1;min-height:0;overflow:hidden;background:#141a30;border-radius:6px;cursor:grab;touch-action:none}
+  #owView.drag{cursor:grabbing}
+  #owView canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+  #pOwInfo{overflow:auto}
+  #pDex{overflow:hidden} #dexFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
+  /* Safari Zone view (2026-12-09) */
+  #pDex .dexSwitch{margin-bottom:6px} #safariView{display:none;flex:1;min-height:0;overflow:auto;font-size:13px}
+  #pDex[data-v=safari] #safariView{display:block} #pDex[data-v=safari] #dexFrame{display:none}
+  #safariView .sfArea{background:#202a4c;border:2px solid var(--edge);border-radius:8px;padding:6px 8px;margin:8px 0}
+  #safariView .sfArea h4{margin:0 0 2px;font-size:13px;color:var(--accent)}
+  #safariView .sfMons{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  #safariView .sfMon{width:76px;text-align:center;font-size:11px;border:2px solid #58a858;border-radius:6px;background:#1f3a2a;cursor:pointer;padding:2px}
+  #safariView .sfMon img{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto}
+  #safariView .sfMon small{display:block;opacity:.75;font-size:10px}
+  #safariView .sfMon.common{border-color:#8890a8;background:#2c3458}
+  #safariView .sfMon.later{opacity:.35;border-style:dashed}
+  #safariView .sfKnobs{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+  #pPyramid{overflow:hidden;padding:8px} #pyrFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
+  .tabs button.cur{background:var(--accent);color:var(--ink)}
+  #statusWrap{flex-basis:100%;min-height:0}
+  #statusWrap #status{margin-top:2px}
+  #rail{grid-area:rail;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .sec,#rail details.list{background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:4px 10px;margin:0}
+  .sec summary{cursor:pointer;font-size:9px;padding:8px 0;color:#b8c4f0}
+  .sec[open]{padding-bottom:10px}
+  .panel{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border:3px solid var(--edge);border-radius:10px;padding:10px;box-shadow:0 4px 0 #0008;overflow:auto}
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .phead .label{margin:0}
+  .zoom{display:flex;gap:4px;align-items:center} .zoom button{font-size:9px;padding:6px 8px} .zoom output{font-size:8px;min-width:40px;text-align:right}
+  #owSlot{overflow:hidden;flex:1;min-height:0;margin-top:6px;display:flex;flex-direction:column}
+  #pOverworld{overflow:hidden}
+  #pRegion .dpad{margin-top:6px}
+  #pInspector .textbox{margin-top:0}
+  /* where each panel sits in each layout */
+  body[data-layout=map] #pRegion, body[data-layout=map] #pEarth{grid-area:main}
+  body[data-layout=map] #pInspector{grid-area:side}
+  body[data-layout=map] #pRegion, body[data-layout=map] #pInspector, body.earthOn #pEarth{display:flex}
+  body.earthOn #pRegion{display:none}
+  /* each tab shows only its own options: the settings rail belongs to the Map tab */
+  body:not([data-layout=map]) #rail, body:not([data-layout=map]) #railBtn{display:none}
+  body[data-layout=ecology] #app{grid-template-columns:460px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"top top" "mini ow" "info ow"}
+  body[data-layout=ecology] #pRegion{grid-area:mini;display:flex;overflow:visible}
+  body[data-layout=map] #pRegion .dpad{display:none}
+  body[data-layout=ecology] #pOwInfo{grid-area:info;display:flex}
+  body[data-layout=ecology] #pOverworld{grid-area:ow;display:flex}
+  body[data-layout=sources] #app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main"}
+  body[data-layout=dex] #app{grid-template-columns:460px minmax(0,1fr) 360px;grid-template-areas:"top top top" "mini main pyr"}
+  body[data-layout=dex] #pRegion{grid-area:mini;display:flex;overflow:auto}
+  body[data-layout=dex] #pPyramid{grid-area:pyr;display:flex}
+  #secDex,#spawnLegend{display:none} body[data-layout=dex] #secDex{display:block;margin-top:8px} body[data-layout=dex] #spawnLegend{display:flex}
+  #spawnLegend{gap:3px;align-items:center;margin-top:6px;font-size:11px;flex-wrap:wrap}
+  #spawnLegend{gap:4px 10px} #spawnLegend i{display:inline-block;width:16px;height:12px;border:1px solid #fff;vertical-align:-1px}
+  #pInspector details.list{margin-top:10px}
+  body[data-layout=dex] #pRegion .viewSwitch, body[data-layout=dex] #pRegion .dpad{display:none}
+  body[data-layout=dex] #pRegion .ds{flex:none}
+  #spawnInfo{display:none;margin-top:6px;white-space:pre-line} body[data-layout=dex] #spawnInfo{display:block}
+  #badgeBar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}
+  #badgeBar button{width:34px;height:34px;padding:2px;border-radius:50%;border:2px solid var(--edge);background:#1c2440;cursor:pointer;filter:grayscale(1) brightness(.55);transition:filter .15s}
+  #badgeBar button[aria-pressed=true]{filter:none;border-color:#fff;box-shadow:0 0 6px var(--c)}
+  #badgeBar button svg{width:100%;height:100%;display:block}
+  #badgeBar .champ{border-radius:6px;width:40px} #badgeBar .sep{width:6px}
+  body[data-layout=dex] #pDex, body[data-layout=sources] #pSources{grid-area:main;display:flex}
+  /* the real map keeps its size while hidden, so the frame and km per square never change behind your back */
+  body:not(.earthOn) #pEarth{display:flex;position:fixed;left:-10000px;top:0;width:var(--ew,800px);height:var(--eh,500px);visibility:hidden}
+  @media (max-width:900px){
+    body{overflow:auto}
+    #app{display:flex;flex-direction:column;height:auto}
+    #rail{overflow:visible;order:9}            /* phones: the maps first, settings below */
+    body.earthOn #pEarth{height:60vh}
+    #pOverworld{height:75vh}
+    #pPyramid{height:85vh}
+    #pDex{height:85vh}
+    .panel{overflow:visible}
+  }
 </style>
 </head>
-<body>
-<main>
-  <header>
-    <h1 class="pixel">REGION MAP FORGE</h1>
-    <p>Frame a real place → forge a Gen 3-style Town Map on <span id="gridIntro">Emerald's 28×15 grid</span>.</p>
+<body data-layout="map" data-view="earth" class="earthOn">
+<div id="app">
+  <header id="topBar">
+    <div class="brand"><h1 class="pixel">REGION MAP FORGE</h1>
+      <p>Frame a real place → forge a Gen 3-style Town Map on <span id="gridIntro">Emerald's 28×15 grid</span>.</p></div>
+    <nav class="tabs" id="layoutTabs">
+      <button data-layout="map">MAP</button><button data-layout="ecology">OVERWORLD</button><button data-layout="dex">DEX</button><button data-layout="sources">SOURCES</button>
+    </nav>
+    <button id="railBtn" title="Show or hide the settings rail">⚙ SETTINGS</button>
+    <div id="statusWrap">
+    <div class="progress" id="progress"><div class="fill" id="progressFill"></div></div>
+    <div id="status"></div>
+    </div>
   </header>
 
-  <section class="card">
-    <div class="label pixel">1 · CHOOSE AN AREA</div>
+  <aside id="rail">
+    <details class="sec" id="secArea" open><summary class="pixel">AREA</summary>
     <div class="search">
       <input type="text" id="searchBox" placeholder="Search a place (e.g. Salt Lake City)">
       <button id="searchBtn">GO</button>
     </div>
-    <div id="mapWrap"><div id="map"></div><div id="frame"><span class="pixel" id="frameLabel">28×15</span></div></div>
     <div class="row">Rotate
       <button id="rotL" title="Rotate frame 15° counter-clockwise">⟲ 15°</button>
       <output id="rotOut" class="pixel" style="width:44px;text-align:center">0°</output>
@@ -120,19 +217,8 @@
     <div class="row">Extra routes <input type="range" id="extraCount" min="0" max="6" value="2"><output id="extraOut">2</output></div>
     <div class="row"><label><input type="checkbox" id="landmarks" checked> Blue landmarks along routes</label></div>
     <button class="primary" id="forgeBtn">FORGE REGION ▶</button>
-    <div class="progress" id="progress"><div class="fill" id="progressFill"></div></div>
-    <div id="status"></div>
-  </section>
-
-  <section class="card" id="townMapCard">
-    <div class="label pixel">2 · TOWN MAP</div>
-    <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
-    <div class="ds"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div>
-    <div class="dpad">
-      <span></span><button data-move="0,-1">▲</button><span></span>
-      <button data-move="-1,0">◀</button><span></span><button data-move="1,0">▶</button>
-      <span></span><button data-move="0,1">▼</button><span></span>
-    </div>
+    </details>
+    <details class="sec" id="secView" open><summary class="pixel">MAP DISPLAY</summary>
     <div class="row">
       <label><input type="checkbox" id="showGrid"> Grid lines</label>
       <label><input type="checkbox" id="showRivers" checked> Rivers</label>
@@ -148,8 +234,11 @@
       <span class="hint" id="themeInfo" style="margin:0"></span>
       <label><input type="checkbox" id="flavorNames"> Pokémon-style route names</label>
     </div>
-    <div class="textbox pixel" id="infoBox"></div>
-    <div id="infoActions"></div>
+      <div class="actions">
+      <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
+      </div>
+    </details>
+    <details class="sec" id="secEdit"><summary class="pixel">EDIT</summary>
     <div class="tools">
       <button data-tool="inspect" class="on">INSPECT</button>
       <button data-tool="add">+ TOWN</button>
@@ -174,6 +263,10 @@
       <input type="range" id="bendy" min="0" max="100" value="50">
       bendy <output id="bendyOut" style="width:auto;font-size:8px">BALANCED</output>
     </div>
+      <div class="actions">
+      <button id="rerollBtn" title="Same area, different towns and landmarks (locked ones stay)">🎲 REROLL</button>
+      <button id="rerouteBtn">RE-ROUTE</button>
+      </div>
     <div class="actions">
       <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
       <button id="redoBtn" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" disabled>↷ REDO</button>
@@ -181,35 +274,114 @@
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <span class="hint" id="saveState" style="margin:0;align-self:center"></span>
     </div>
-    <div class="actions">
-      <button id="rerollBtn" title="Same area, different towns and landmarks (locked ones stay)">🎲 REROLL</button>
-      <button id="rerouteBtn">RE-ROUTE</button>
+    <div class="hint" id="toolHint"></div>
+    </details>
+    <details class="sec" id="secExport"><summary class="pixel">EXPORT &amp; SHARE</summary>
+      <div class="actions">
       <button id="pngBtn" title="Map with title, legend, scale bar and north arrow">EXPORT PNG</button>
       <button id="pngRawBtn" title="Just the map, 4× size, for game assets">MAP-ONLY PNG</button>
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
-      <button id="owBtn" title="Prototype: walkable maps for a 3×3 block of squares around the selected route, town or cursor">OVERWORLD 3×3</button>
       <button id="encBtn" title="Wild encounters, step 4 (first pass): wild_encounters.json in pokeemerald-expansion format (Morning/Day/Evening/Night) plus a debug log of how each table was built">ENCOUNTER TABLES</button>
       <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
-    </div>
-    <div class="hint" id="toolHint"></div>
+      </div>
     <div class="actions">
       <button id="shareBtn" title="Copy a link that rebuilds this region">🔗 SHARE LINK</button>
     </div>
     <input type="text" id="shareOut" readonly>
+    </details>
+    <details class="sec" id="secDex"><summary class="pixel">POKÉDEX</summary>
+      <div class="row" title="Base-species generation of the families allowed in the wild">Wild generations</div>
+      <div class="row" id="dexGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
+      <div class="hint" style="margin-top:0">Wild encounters use Gen 1–3 data so far.</div>
+      <div class="row" title="Base-species generation of the families the starters may come from">Starter generations</div>
+      <div class="row" id="dexStarterGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
+      <div class="row" title="Badges the player has earned: they raise each table's top level and let evolved forms appear">Badges <span id="badgeCap" class="hint" style="margin:0 0 0 6px"></span></div>
+      <div id="badgeBar"></div>
+      <label class="row" title="Colour the town map by each square's danger score instead of the chosen Pokémon"><input type="checkbox" id="dangerOn"> Danger layer</label>
+      <details id="dangerTune" class="hint" style="margin:2px 0 6px"><summary>Tune danger</summary>
+        <div class="row">Shape <input type="range" id="dzCurve" min="1" max="3" step="0.25"> <span id="dzCurveV"></span></div>
+        <div class="row">Terrain vs remoteness <input type="range" id="dzHarsh" min="0" max="1" step="0.05"> <span id="dzHarshV"></span></div>
+        <div class="row"><label><input type="checkbox" id="dzRel"> Terrain relative to the region's roughest square</label></div>
+        <div class="row"><label><input type="checkbox" id="dzAuto"> Wilderness distance from town spacing</label></div>
+        <div class="row">Deep wilderness at <input type="range" id="dzKm" min="1" max="60" step="1"> <span id="dzKmV"></span></div>
+        <button id="dzReset" type="button">Reset</button>
+      </details>
+      <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
+        <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
+    </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
+  </aside>
+
+  <section class="panel" id="pRegion">
+    <nav class="tabs viewSwitch" title="The town map, or the real map you frame your area on"><button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button></nav>
+    <nav class="tabs miniSwitch" title="The town map, or the overworld's plan of the whole region"><button data-mini="town">TOWN MAP</button><button data-mini="plan">REGION PLAN</button></nav>
+    <div class="titlebar pixel" id="titleBar" title="Tap to rename the region"><span id="regionTitle">REGION</span><small>✎ rename</small></div>
+    <div class="ds"><div class="dsIn"><canvas id="region" width="224" height="120"></canvas><div class="popup pixel" id="popup"></div></div></div>
+    <div id="spawnLegend"></div>
+    <div id="spawnInfo" class="hint"></div>
+    <div id="dexOptsSlot"></div>
+    <div id="planView"><div class="hint" id="planEmpty">The region plan appears with the overworld's plan views (mass plan, route plan, composed maps).</div><canvas id="owRegionCanvas" style="display:none;image-rendering:pixelated;width:100%"></canvas></div>
+    <div class="dpad">
+      <span></span><button data-move="0,-1">▲</button><span></span>
+      <button data-move="-1,0">◀</button><span></span><button data-move="1,0">▶</button>
+      <span></span><button data-move="0,1">▼</button><span></span>
+    </div>
   </section>
+
+  <section class="panel" id="pEarth">
+    <nav class="tabs viewSwitch" title="The town map, or the real map you frame your area on"><button data-view="region">REGION</button><button data-view="earth">REAL EARTH</button></nav>
+    <div id="mapWrap"><div id="map"></div><div id="frame"><span class="pixel" id="frameLabel">28×15</span></div></div>
+  </section>
+
+  <section class="panel" id="pInspector">
+    <div class="label pixel">INSPECTOR</div>
+    <div class="textbox pixel" id="infoBox"></div>
+    <div id="infoActions"></div>
+  </section>
+
+  <section class="panel" id="pOverworld">
+    <div class="phead"><span class="label pixel">OVERWORLD 3×3</span>
+      <span class="zoom"><button id="owZoomOut" title="Zoom out">−</button><button id="owZoomFit" title="Fit the panel">FIT</button><button id="owZoomIn" title="Zoom in">+</button><output id="owZoomOut2" class="pixel">FIT</output></span></div>
+    <div class="hint" id="owEmpty">Forge a region, then pick a town or route: the overworld follows your selection.</div>
+    <div id="owSlot"></div>
+  </section>
+
+  <section class="panel" id="pOwInfo">
+    <div class="label pixel">OVERWORLD DETAILS</div>
+    <div id="owHover" style="color:#ffd76a;font:12px monospace">Hover (or tap) the overworld to see what each tile is.</div>
+    <div id="owKey" style="margin-top:6px;font:12px monospace"></div>
+    <pre id="owReport" style="white-space:pre-wrap;margin-top:6px;font:11px monospace"></pre>
+  </section>
+
+  <section class="panel" id="pPyramid">
+    <div class="label pixel">TROPHIC PYRAMID</div>
+    <iframe id="pyrFrame" title="Trophic pyramid for the selected square"></iframe>
+  </section>
+
+  <section class="panel" id="pDex">
+    <nav class="tabs dexSwitch" id="dexSwitch"><button data-v="dex" class="cur">POKÉDEX</button><button data-v="starters">STARTERS</button><button data-v="safari">SAFARI ZONE</button></nav>
+    <div class="hint" id="dexEmpty">Forge a region: its Pokédex is the Pokémon found in its wild encounters.</div>
+    <iframe id="dexFrame" title="Regional Pokédex and starters"></iframe>
+    <div id="safariView"></div>
+  </section>
+
+  <section class="panel" id="pSources">
+    <div class="label pixel">SOURCES &amp; METHODOLOGY</div>
+    <div class="hint">Methodology (projection, water, hills and mountains, land cover, routes, wild encounters) will be written up here.</div>
   <p class="hint" style="text-align:center">Data: <a href="https://www.naturalearthdata.com" style="color:inherit">Natural Earth</a> (public domain) ·
     <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> (CC BY 4.0) ·
     © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap</a> contributors ·
-    elevation: <a href="https://registry.opendata.aws/terrain-tiles/" style="color:inherit">Terrain Tiles</a> · land cover: <a href="https://esa-worldcover.org" style="color:inherit">© ESA WorldCover project 2021</a> via Microsoft Planetary Computer · climate: Rubel et al. 2017 (Köppen-Geiger)</p>
-</main>
+    elevation: <a href="https://registry.opendata.aws/terrain-tiles/" style="color:inherit">Terrain Tiles</a> · land cover: <a href="https://esa-worldcover.org" style="color:inherit">© ESA WorldCover project 2021</a> via Microsoft Planetary Computer · climate: Rubel et al. 2017 (Köppen-Geiger) · <a href="https://www.chelsa-climate.org" style="color:inherit">CHELSA v2.1</a> (Karger et al., CC0)</p>
+  </section>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="overworld/overworldGen.js"></script>
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/profilesData.js"></script>
 <script src="encounters/encounterGen.js"></script>
+<script src="encounters/safariGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
 <script src="overworld/validate.js"></script>
@@ -630,6 +802,46 @@ async function buildClimate(b){
     if (!left) break;
   }
   state.climate = cl;
+}
+// ---- continuous climate (decided 2026-12-10): coarse CHELSA v2.1 copy, CC0, bundled in data/chelsa/ ----
+// (tools/build_chelsa_data.py). Two 8-bit tile sets: bio1 (annual mean temperature, v → (v−1)/2 − 55 °C) and
+// bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm); 0 = no data. Each square gets the mean of its land
+// sub-cells; squares with none borrow the nearest square that has values. Fills zone.climateWC like add_climate.py.
+const CHELSA_VER = 'chelsa-bundle-1';
+let chelsaJob = null;
+async function buildChelsa(){
+  state.chelsa = null; if (!state.gen || !state.terrain) return;
+  const c = [toLatLng(-.5, -.5), toLatLng(MW - .5, -.5), toLatLng(-.5, MH - .5), toLatLng(MW - .5, MH - .5)];
+  const b = { s:Math.min(...c.map(q => q.lat)), n:Math.max(...c.map(q => q.lat)), w:Math.min(...c.map(q => q.lng)), e:Math.max(...c.map(q => q.lng)) };
+  const [tT, tP] = await Promise.all([loadBundleTiles('chelsa/bio1', b), loadBundleTiles('chelsa/bio12', b)]);
+  if (!tT || !tP) return;
+  const tA = new Float32Array(MW*MH).fill(NaN), pA = new Float32Array(MW*MH).fill(NaN);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
+    let st = 0, sp = 0, n = 0;
+    for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++){
+      const sx = x*SUB + i, sy = y*SUB + j; if (state.terrain[sy*SW + sx] === T.SEA) continue;
+      const vt = bundleAt(tT, sx, sy), vp = bundleAt(tP, sx, sy); if (!vt || !vp) continue;
+      st += (vt - 1)/2 - 55; sp += Math.pow(10, (vp - 1)/254*4.2) - 1; n++;
+    }
+    if (n){ tA[y*MW + x] = st/n; pA[y*MW + x] = sp/n; }
+  }
+  for (let pass = 0; pass < 3; pass++){                    // coasts the ~5 km grid calls ocean: borrow a neighbour
+    const t0 = tA.slice(), p0 = pA.slice();
+    for (let i = 0; i < MW*MH; i++) if (isNaN(t0[i])){
+      const x = i % MW, y = (i/MW) | 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+        const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(t0[v*MW + u])) continue;
+        tA[i] = t0[v*MW + u]; pA[i] = p0[v*MW + u]; break; }
+    }
+  }
+  state.chelsa = { T:tA, P:pA };
+}
+function chelsaSync(){                                     // (re)load for the current region, then refresh what uses it
+  if (!state.terrain || state.forging) return;
+  const key = idOf(state.terrain); if (chelsaJob && chelsaJob.key === key) return;
+  chelsaJob = { key }; state.chelsa = null; zoneCache = null;
+  buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
+    pyrKey = ''; render(); if (layout === 'dex'){ pyramidSync(); dexSync(); } }).catch(() => {});
 }
 // Most common climate in a square (land sub-cells only)
 function sqClimate(x, y){
@@ -2334,6 +2546,7 @@ function bracket(b){
 }
 
 function render(){
+  if (state.terrain && !state.forging && (!chelsaJob || chelsaJob.key !== idOf(state.terrain))) chelsaSync();
   if (!state.terrain){ drawPlaceholder(); applyTheme(); return; }
   const sk = [state.ver, state.seed, idOf(state.terrain), idOf(state.cover), idOf(state.coast), idOf(state.river), idOf(state.roadEdges),
               $('showGrid').checked, $('showRivers').checked, mapStyle(), exportMode, $('showCover').checked, state.coverVer || 0].join('|');
@@ -2375,6 +2588,7 @@ function render(){
   if (selId && boxes[selId]) bracket(boxes[selId]);
   if (state.sel && state.sel.type === 'cell') bracket({ x0:state.sel.x*TILE, y0:state.sel.y*TILE, w:8, h:8 });
   drawNorth();
+  drawSpawns();
   drawCursor();
   applyTheme();
   updateOverlay();
@@ -2400,6 +2614,7 @@ function actionBtn(label, fn){
 }
 const elevText = (x, y) => state.elev ? ` · ${Math.round(state.sqElev[y*MW+x])} m` : '';
 function showInfo(){
+  queueOwRedraw();
   scheduleSave(); updateUndoButtons(); updateTitle(); renderList();
   const box = $('infoBox'); $('infoActions').innerHTML = '';
   updatePopup();
@@ -2513,7 +2728,7 @@ cv.addEventListener('pointerdown', e => {
   if (skipReveal()) return;                          // a tap during the reveal just finishes it
   cv.setPointerCapture(e.pointerId);
   const c = cellFromEvent(e), { t, ri } = hitTest(c);
-  state.cursor = { x:c.x, y:c.y }; cursorOn = true;
+  state.cursor = { x:c.x, y:c.y }; cursorOn = true; owAt = { x:c.x, y:c.y }; owCenterBy = 'at'; owClickT = Date.now();   // a click picks the overworld's square
   switch (state.tool){
     case 'inspect':
       if (t){ state.sel = { type:'town', id:t.id }; dragging = t; moved = false; pushUndo(); }   // dropped again if it doesn't move
@@ -2574,7 +2789,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!state.terrain) return;
   const c = cellFromEvent(e);
-  if (e.pointerType === 'mouse' && !dragging && !painting && !e.buttons) moveCursor(c.x, c.y);
+  if (e.pointerType === 'mouse' && !dragging && !painting && !e.buttons) moveCursor(c.x, c.y, true);   // hover: cursor and pop-up only
   if (dragging && (c.x !== dragging.x || c.y !== dragging.y) &&
       footprint(dragging, c.x, c.y).every(f => inner(f.x, f.y) && !occupiedIn(state.towns, f.x, f.y, dragging))){
     dragging.x = c.x; dragging.y = c.y; moved = true; state.cursor = { x:c.x, y:c.y }; render();
@@ -2755,7 +2970,7 @@ async function forge(opts = {}){
     render(); showInfo();
     setTimeout(endProgress, 500);
     setStatus(`Forged ${state.towns.filter(t => t.kind !== 'landmark').length} towns and ${state.routes.length} routes.`);
-    $('townMapCard').scrollIntoView({ behavior:'smooth' });
+    setLayout(null, 'region');            // done forging: show the town map
   } catch (e) {
     state.forging = false; endProgress(); render(); showInfo();
     setStatus('Something went wrong: ' + e.message);
@@ -3075,6 +3290,7 @@ function shareUrl(){
     lm:$('landmarks').checked ? '1' : '0', bendy:$('bendy').value, style:$('flavorNames').checked ? '1' : '0', theme:$('theme').value });
   if ((state.grid || 'emerald') !== 'emerald') q.set('grid', state.grid);
   if (state.regionNameCustom) q.set('name', state.regionName);
+  { const d = dexOpts(); if (d.gens.join('') !== '123456789') q.set('gens', d.gens.join('')); if (d.starterGens.join('') !== '123456789') q.set('sgens', d.starterGens.join('')); if (d.variety !== 50) q.set('var', d.variety); }
   return location.href.split('#')[0] + '#' + q.toString();
 }
 $('shareBtn').onclick = async () => {
@@ -3097,6 +3313,7 @@ function openShareLink(){
   if (q.has('style')) $('flavorNames').checked = q.get('style') === '1';
   if (q.has('theme') && [...$('theme').options].some(o => o.value === q.get('theme'))){ $('theme').value = q.get('theme'); refreshTheme(); }
   setFrameGrid(q.get('grid') || 'emerald');
+  if (q.has('gens') || q.has('sgens') || q.has('var')) setDexUI({ gens:(q.get('gens') || '123456789').split('').map(Number), starterGens:(q.get('sgens') || '123456789').split('').map(Number), variety:q.has('var') ? +q.get('var') : 50 });
   rot = ((num('rot', 0) % 360) + 360) % 360; $('rotOut').textContent = rot + '°'; placeFrame();
   map.setView([num('lat', 0), num('lng', 0)], map.getZoom(), { animate:false });
   setKps(num('kps', 5));
@@ -3166,7 +3383,7 @@ function setGrid(key){
   if (MW === g.w && MH === g.h) return;
   MW = g.w; MH = g.h; SW = MW*SUB; SH = MH*SUB;
   for (const c of [cv, routeLayer, staticLayer, ovCanvas]){ c.width = MW*TILE; c.height = MH*TILE; }
-  cv.style.aspectRatio = `${MW}/${MH}`;
+  cv.style.aspectRatio = `${MW}/${MH}`; fitRegion();
   staticKey = null;                                   // force a full redraw at the new size
 }
 function setFrameGrid(key){
@@ -3192,7 +3409,7 @@ const b64ToF32 = str => new Float32Array(fromB64(str).buffer);
 function serialize(){
   const g = state.gen, c = g.b.corners, ll = p => ({ lat:p.lat, lng:p.lng }), n = state.names;
   return {
-    format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald',
+    format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
     riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
@@ -3267,6 +3484,7 @@ function loadRegion(o, howLabel){
   catch (e){ if (prev) setGrid(prev.grid); throw e; }
   if (prev){ undoStack.push(prev); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); redoStack = []; updateUndoButtons(); }
   applySnap(sn);
+  if ((o.editorState || o).dex) setDexUI((o.editorState || o).dex);
   const ui = (o.editorState || o).ui;
   if (ui?.theme){ $('theme').value = ui.theme; refreshTheme(); }
   if (ui && typeof ui.cover === 'boolean') $('showCover').checked = ui.cover;
@@ -3276,6 +3494,7 @@ function loadRegion(o, howLabel){
            $('extraCount').value = ui.extraCount; $('extraOut').textContent = ui.extraCount; $('landmarks').checked = ui.landmarks; }
   viewRegion(state.gen);
   setStatus(howLabel);
+  if (typeof railOpen === 'object' && railOpen) setLayout(null, 'region');   // dashboard ready: show the town map
 }
 
 // Auto-save to this browser (debounced). Storage can be missing or full; the app works without it.
@@ -3301,7 +3520,7 @@ function restoreSaved(){
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = async () => {
   const f = $('importFile').files[0]; if (!f) return;
-  try { loadRegion(JSON.parse(await f.text()), `Imported ${f.name}.`); $('townMapCard').scrollIntoView({ behavior:'smooth' }); }
+  try { loadRegion(JSON.parse(await f.text()), `Imported ${f.name}.`); setLayout(null, 'region'); }
   catch (e) { setStatus('Import failed: ' + e.message); }
   $('importFile').value = '';
 };
@@ -3351,10 +3570,11 @@ function updatePopup(){
   pop.classList.toggle('right', state.cursor.x < MW*0.55 && state.cursor.y < MH*0.5);
   pop.style.display = 'block';
 }
-function moveCursor(x, y){
+function moveCursor(x, y, hover){
   const nx = Math.max(0, Math.min(MW-1, x)), ny = Math.max(0, Math.min(MH-1, y));
   if (nx === state.cursor.x && ny === state.cursor.y) return;
   state.cursor = { x:nx, y:ny }; cursorOn = true; updatePopup(); render();
+  if (!hover){ owAt = { x:nx, y:ny }; owCenterBy = 'at'; queueOwRedraw(); }   // the overworld (and the Dex pyramid) follow chosen squares only
 }
 let cursorOn = true;
 function drawCursor(){
@@ -3706,16 +3926,21 @@ function zoneInput(){
 }
 let zoneCache = null;
 function zoneProfiles(){
-  const key = [state.ver, idOf(state.terrain), !!state.zoneLc, state.towns.map(t => `${t.id}:${t.x},${t.y}:${t.name}`).join(';'), state.routes.map(r => `${r.a}-${r.b}:${r.name}`).join(';')].join('|');
-  if (!zoneCache || zoneCache.key !== key) zoneCache = { key, res:ZoneProfiles.buildZoneProfiles(zoneInput()) };
+  const key = [state.ver, idOf(state.terrain), !!state.zoneLc, !!state.chelsa, state.towns.map(t => `${t.id}:${t.x},${t.y}:${t.name}`).join(';'), state.routes.map(r => `${r.a}-${r.b}:${r.name}`).join(';'), routeStyle().t].join('|');
+  if (!zoneCache || zoneCache.key !== key){
+    const res = ZoneProfiles.buildZoneProfiles(zoneInput()), ch = state.chelsa;
+    if (ch) for (const z of res.zones){ const i = z.square.y*MW + z.square.x;
+      if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER }; }
+    zoneCache = { key, res };
+  }
   return zoneCache.res;
 }
 function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x && z.square.y === y) || null; }
 let encCache = null;
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
-  const zr = zoneProfiles(), key = zoneCache.key + '|' + state.seed;
-  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed }) };
+  const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
+  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200 }) };
   return encCache.res;
 }
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
@@ -3738,8 +3963,12 @@ function zoneLine(x, y){
 }
 $('zonesBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
-  const res = zoneProfiles();
+  let res = zoneProfiles();
   if (state.zoneLc && state.zoneLc.source === 'cover') setStatus('This region was forged before land cover shares were saved, so they are estimated from the map\'s cover classes. Forge again for full WorldCover shares.');
+  // each square's centre and a 3×3 sample grid (lat/lng), so tools/zones/add_climate.py can read WorldClim locally
+  const g = state.gen, ll = (u, v) => { const q = map.unproject(gridToPx(g, u, v), g.z); return [+q.lat.toFixed(5), +q.lng.toFixed(5)]; };
+  res = { ...res, zones:res.zones.map(z => ({ ...z, geo:{ center:ll(z.square.x + .5, z.square.y + .5),
+    pts:[1, 3, 5].flatMap(j => [1, 3, 5].map(i => ll(z.square.x + i/6, z.square.y + j/6))) } })) };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
@@ -3805,6 +4034,7 @@ function overworldInput(center){
            window:{ x0, y0, w:3, h:3 } };
 }
 function overworldCenter(){
+  if (owCenterBy === 'at' && owAt) return owAt;
   if (state.sel && state.sel.type === 'route' && routePaths()[state.sel.idx]){
     const sq = routePaths()[state.sel.idx].squares; return sq[sq.length >> 1];
   }
@@ -3834,21 +4064,17 @@ function showOverworld(){
   let box = $('owBox');
   if (!box){
     box = document.createElement('div'); box.id = 'owBox';
-    box.style.cssText = 'position:fixed;inset:4vh 4vw;z-index:9999;background:#1c2440;border:3px solid #000;border-radius:8px;padding:10px;overflow:auto;color:#e8ecf8;font:12px monospace';
-    box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-        <b style="font-family:'Press Start 2P',monospace;font-size:10px">OVERWORLD 3×3 (PROTOTYPE)</b>
+    box.style.cssText = 'color:#e8ecf8;font:12px monospace;display:flex;flex-direction:column;height:100%';   // the Ecology layout's overworld panel
+    box.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
         <label>terrace blocks <select id="owBlock"><option value="4" selected>4×4</option><option value="3">3×3</option></select></label>
         <label>view <select id="owMode"><option value="plan">mass plan (step 2)</option><option value="routeplan">route plan (step 3)</option><option value="templates">composed map, plain colours (steps 4–6)</option><option value="tplreal" selected>composed map, real tiles (steps 4–7)</option><option value="real">old generator: real tiles</option><option value="terrain">old generator: terrain</option><option value="walk">old generator: walkability</option></select></label>
         <label><input type="checkbox" id="owApprox"> mark guessed tiles</label> <label title="Read-only checks, seams included: red = a neighbour pair Emerald never draws (strict); pink = only a 2×2 or 3×3 window Emerald never draws (a guide); yellow = layout shapes Emerald doesn't make"><input type="checkbox" id="owAudit"> mark problems</label>
         <label><input type="checkbox" id="owSeams" checked> seams</label>
         <label><input type="checkbox" id="owBand"> seam bands</label>
-        <button id="owClose">CLOSE</button></div>
-      <canvas id="owCanvas" style="image-rendering:pixelated;max-width:100%;border:2px solid #000;cursor:crosshair"></canvas>
-      <div id="owHover" style="margin-top:4px;color:#ffd76a">Hover (or tap) the map to see what each tile is.</div>
-      <div id="owKey" style="margin-top:6px"></div>
-      <pre id="owReport" style="white-space:pre-wrap;margin-top:6px"></pre>`;
-    document.body.appendChild(box);
-    $('owClose').onclick = () => box.remove();
+        <button id="owClose" title="Back to the Map layout">◀ MAP</button></div>
+      <div id="owView"><canvas id="owCanvas" style="image-rendering:pixelated;border:2px solid #000;cursor:crosshair"></canvas></div>`;
+    $('owSlot').appendChild(box);
+    $('owClose').onclick = () => setLayout('map');
     for (const id of ['owMode', 'owSeams', 'owBand', 'owBlock', 'owApprox', 'owAudit']) $(id).onchange = drawOverworld;
   }
   drawOverworld();
@@ -3884,8 +4110,8 @@ function drawMassPlan(){
     else { planAudit = owPlanCache.audit = OWValidate.auditPlan(inp, plan, rp, { tilesetOf:OverworldGen.squareTileset }); owPlanCache.auditKey = owPlanCache.routesKey; }
     if (routeMode && !tplMode && $('owAudit').checked) OWValidate.overlayPlan(img.data, img.width, planAudit, win, plan.per, plan.CW, 16); }
   window.__owPlanAudit = planAudit;
-  const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.55)/img.width));
-  cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
+  const cv = $('owCanvas');
+  cv.width = img.width; cv.height = img.height; applyOwZoom();
   const g2 = cv.getContext('2d'); g2.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
   if (img.labels){ g2.textAlign = 'center'; g2.textBaseline = 'middle'; const z = Math.max(1, img.width/600);   // bigger labels on the big real-tile canvas
     for (const l of img.labels){
@@ -3905,7 +4131,7 @@ function drawMassPlan(){
   const reg = OverworldGen.massPlanRGBA(plan, { cellPx:3, outline:win, raw:$('owApprox').checked });
   let rc = $('owRegionCanvas');
   if (!rc){ rc = document.createElement('canvas'); rc.id = 'owRegionCanvas'; rc.style.display = 'block'; rc.style.marginTop = '8px'; rc.style.imageRendering = 'pixelated'; $('owKey').after(rc); }
-  rc.style.display = 'block'; rc.width = reg.width; rc.height = reg.height; rc.style.width = Math.min(reg.width, Math.round(innerWidth*0.85)) + 'px';
+  rc.style.display = 'block'; rc.width = reg.width; rc.height = reg.height; rc.style.width = '100%';
   rc.getContext('2d').putImageData(new ImageData(reg.data, reg.width, reg.height), 0, 0);
   const C = OverworldGen.MASS_COLORS, sw = k => `<span style="color:rgb(${C[k].join(',')})">■</span>`;
   $('owKey').innerHTML = `Mass plan (composition step 2): ${sw(0)} meadow ${sw(1)} forest ${sw(2)} sand / bare ground ${sw(3)} rock / high ground ${sw(4)} water <span style="color:rgb(110,175,240)">■</span> river · hatching: light = foothills, dense = mountain · each small square is a 4×4-tile cell; red lines are map edges; the lighter rim is the exact 7-tile seam band · tick "mark guessed tiles" to see the raw data picks instead of the grown masses · below: the whole region, yellow box = this window`;
@@ -3954,6 +4180,7 @@ function drawMassPlan(){
   ].join('\n');
 }
 function drawOverworld(){
+  owLastKey = owKeyNow();
   const rcv = document.getElementById('owRegionCanvas');
   if ($('owMode').value === 'plan' || $('owMode').value === 'routeplan' || $('owMode').value === 'templates' || $('owMode').value === 'tplreal') return drawMassPlan();
   if (rcv) rcv.style.display = 'none';
@@ -3980,8 +4207,8 @@ function drawOverworld(){
     img = OverworldGen.toRGBA(res, { showSeams:$('owSeams').checked, showBand:$('owBand').checked, scale:6, mode:$('owMode').value === 'walk' ? 'walk' : 'terrain' });
     if (!owAtlasImg) owAtlas(drawOverworld);
   }
-  const cv = $('owCanvas'), k = Math.max(0.5, Math.min(2, Math.min(innerWidth*0.85, innerHeight*0.7)/img.width));
-  cv.width = img.width; cv.height = img.height; cv.style.width = Math.round(img.width*k) + 'px';
+  const cv = $('owCanvas');
+  cv.width = img.width; cv.height = img.height; applyOwZoom();
   cv.onmousemove = e => { const b = cv.getBoundingClientRect();
     $('owHover').textContent = OverworldGen.describeAt(res, (e.clientX - b.left)*cv.width/b.width, (e.clientY - b.top)*cv.height/b.height, img.scale); };
   cv.onmouseleave = () => { $('owHover').textContent = 'Hover (or tap) the map to see what each tile is.'; };
@@ -4003,7 +4230,7 @@ function drawOverworld(){
   ];
   $('owReport').textContent = lines.filter(Boolean).join('\n');
 }
-$('owBtn').onclick = showOverworld;
+$('owBtn').onclick = () => setLayout('ecology');
 
 // ===== Slider labels + first paint =====
 $('townCount').oninput = e => $('townOut').textContent = e.target.value;
@@ -4011,6 +4238,420 @@ $('extraCount').oninput = e => $('extraOut').textContent = e.target.value;
 document.fonts && document.fonts.ready.then(() => { if (!state.terrain) render(); });
 render(); showInfo();
 if (!openShareLink()) restoreSaved();
+
+// ===== Dashboard layouts (2026-12-08) =====
+// Map: town map (or the real map) + inspector. Ecology: small town map, overworld, pyramid. Dex and Sources: their own panels.
+// Panels only move; every control keeps its id and handler. The real map stays sized while hidden (see CSS), and
+// switching layouts keeps the chosen km per square.
+var owCenterBy = 'sel', owSelSeen = '', owAt = null, owClickT = 0, pyrTimer = null, pyrKey = '';
+// The trophic pyramid (pyramid/index.html, embedded mode) reads this region's zones and wild encounter tables straight
+// from the Forge, reloads when they change, and shows the square the overworld is centred on.
+function pyramidSync(){
+  if (layout !== 'dex') return;
+  const f = $('pyrFrame'); if (!f) return;
+  if (!f.getAttribute('src') && !f.srcdoc){ if (window.PYR_DOC) f.srcdoc = PYR_DOC; else f.src = 'pyramid/?embed=1'; return; }   // it calls back when ready
+  let w = null; try { w = f.contentWindow && f.contentWindow.PYR ? f.contentWindow.PYR : null; } catch (e) {}
+  if (!w || !state.terrain || state.forging) return;
+  const er = encounterTables(); if (!er) return;
+  const key = encCache.key + '|' + badgeKey();
+  if (key !== pyrKey){
+    pyrKey = key;
+    w.load({ format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', seed:state.seed, ...zoneProfiles() },
+           { regionName:state.regionName || 'Region', seed:state.seed, summary:er.summary, zones:withStages(er).zones }, 'this region');
+  }
+  const c = owAt || state.cursor; w.selectSquare(c.x, c.y);       // the square last clicked on the spawn map
+  if (w.pickDex) w.pickDex(dexPick);
+}
+window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
+// ===== Pokédex settings (rail) and the Dex layout =====
+// Generations and region variety are shared: the wild encounters use them (Gen 1–3 data so far), and the starter generator
+// (starters/index.html, embedded) takes the region's wild species as its regional Pokédex and picks starters outside it.
+function genOfDex(n){ return n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= 493 ? 4 : n <= 649 ? 5 : n <= 721 ? 6 : n <= 809 ? 7 : n <= 905 ? 8 : 9; }
+function dexOpts(){
+  const gens = [...document.querySelectorAll('#dexGens input:checked')].map(i => +i.value);
+  const sg = [...document.querySelectorAll('#dexStarterGens input:checked')].map(i => +i.value);
+  return { gens:gens.length ? gens : [1, 2, 3], starterGens:sg.length ? sg : [1, 2, 3, 4, 5, 6, 7, 8, 9], variety:+(($('dexVariety') || {}).value ?? 50) };
+}
+function dexExcluded(gens){                                   // profile families whose base species is from an unchecked generation
+  if (typeof PokemonProfiles === 'undefined') return [];
+  const byFam = new Map(); for (const p of PokemonProfiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
+  const out = [];
+  for (const [id, ms] of byFam){ const dx = new Set(ms.map(m => m.dex)), root = ms.find(m => !m.evolvesFrom || !dx.has(m.evolvesFrom)) || ms[0];
+    if (!gens.includes(genOfDex(root.dex))) out.push(id); }
+  return out;
+}
+function wildDex(er){                                         // national dex numbers of every species in this region's wild tables
+  const byName = new Map(PokemonProfiles.species.map(p => [p.name, p.dex])), out = new Set();
+  for (const z of er.zones) for (const byPer of Object.values(z.tables || {})) for (const list of Object.values(byPer || {}))
+    for (const n of list || []){ const d = byName.get(String(n).toLowerCase()); if (d) out.add(d); }
+  const plan = levelPlan();                                   // evolved forms met at the chosen badges, and only those stages
+  if (plan){ out.clear(); for (const z of Object.values(plan.zones)) for (const st of Object.values(z.stages)) for (const s of st) if (s.dex) out.add(s.dex); }
+  return [...out].sort((a, b) => a - b);
+}
+function dexSync(){
+  if (layout !== 'dex') return;
+  const f = $('dexFrame'); if (!f) return;
+  $('dexEmpty').style.display = state.terrain ? 'none' : '';
+  if (!f.getAttribute('src')){ f.src = 'starters/?embed=1'; return; }  // it calls back when its Pokémon data has loaded
+  let w = null; try { w = f.contentWindow && f.contentWindow.STARTERS ? f.contentWindow.STARTERS : null; } catch (e) {}
+  if (!w || !state.terrain || state.forging) return;
+  const er = encounterTables(); if (!er) return;
+  const d = dexOpts();
+  w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed });
+  if (w.selectSpecies) w.selectSpecies(dexPick);
+  if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
+  safariSync();
+}
+window.onStartersReady = () => dexSync();
+// ===== Safari Zone (story decision, 2026-12-09; encounters/safariGen.js) =====
+// Rare biomes of this region, restored by the player. Starters are picked first (the embedded starter generator
+// reports their families here); Safari families come from outside the region's wild tables and the starters.
+var safariStarters = null, safariCache = null, safariStage = 0;
+var safariOpts = { target:35, zones:6 };
+try { const o = JSON.parse(localStorage.getItem('rmfSafari')); if (o) safariOpts = { target:+o.target || 35, zones:+o.zones || 6 }; } catch (e) {}
+window.onStartersPicked = ids => { const k = (ids || []).join(); if (safariStarters && safariStarters.join() === k) return; safariStarters = ids || []; safariCache = null; safariSync(); };
+function safariPlan(){
+  if (typeof SafariGen === 'undefined') return null;
+  const er = encounterTables(); if (!er) return null;
+  const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.target + '|' + safariOpts.zones;
+  if (!safariCache || safariCache.key !== key)
+    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, zoneProfiles(), er,
+      { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], target:safariOpts.target, zones:safariOpts.zones }) };
+  return safariCache.plan;
+}
+function safariSync(){
+  const st = frameApi('dexFrame', 'STARTERS'), pl = state.terrain && !state.forging ? safariPlan() : null;
+  if (st && st.setSafari) st.setSafari(pl ? pl.dex : []);
+  renderSafari(pl);
+}
+function renderSafari(pl){
+  const v = $('safariView'); if (!v) return;
+  if (!pl){ v.innerHTML = '<div class="hint">Forge a region to plan its Safari Zone.</div>'; return; }
+  safariStage = Math.min(safariStage, pl.stages);
+  const sprite = d => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${d}.png`;
+  const pct = x => x < 0.001 && x > 0 ? '<0.1%' : Math.round(x*1000)/10 + '%';
+  const mon = (cls, m, note, tip) => `<div class="sfMon ${cls}" data-d="${m.dex}" data-fam="${m.members.join(',')}" data-n="${esc(pokeName(m.name))}" title="${esc(tip)}"><img loading="lazy" alt="" src="${sprite(m.dex)}">${esc(pokeName(m.name))}<small>${note}</small></div>`;
+  const axTip = e => `${pokeName(e.name)} — ${e.role}, pioneer–mature ${e.pm}\nfit to this biome ${e.fit} · rarity here ${e.novelty}\n` +
+    Object.entries(e.axes).map(([a, x]) => `${{ sv:'SV biome', frlg:'FRLG habitat', type:'type', heat:'heat', moist:'moisture' }[a]} ${x == null ? '—' : x}`).join(' · ');
+  const stageName = k => k === 0 ? 'degraded (regional Pokémon only)' : k === pl.stages ? 'fully restored' : `restoration stage ${k}`;
+  let h = `<div class="sfKnobs">
+    <label title="An estimate, not a fixed number">Safari families <input type="number" id="sfTarget" min="5" max="120" value="${safariOpts.target}" style="width:52px"></label>
+    <label title="Placeholder: Emerald's Safari Zone has 6 areas">Areas <input type="number" id="sfZones" min="1" max="12" value="${safariOpts.zones}" style="width:44px"></label>
+    <button id="sfExport" type="button">SAFARI JSON</button></div>
+    <div class="sfKnobs" style="margin-top:6px">Stage <input type="range" id="sfStage" min="0" max="${pl.stages}" value="${safariStage}"> <b>${safariStage}</b> · ${stageName(safariStage)}</div>
+    <div class="hint">${pl.families} Safari families (${pl.dex.length} species with their evolutions), from ${pl.region.poolFamilies} families not found in this region's wild tables${pl.region.starterFamiliesExcluded ? ' or among the starters' : ''}.
+    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the area recovers; faded = returns later. Tap one to find it in the Pokédex.</div>`;
+  for (const a of pl.areas){
+    const r = SafariGen.residents(a, safariStage);
+    h += `<div class="sfArea"><h4>${a.biome.toUpperCase()}${a.water ? ' (water)' : ''}</h4>
+      <div class="hint" style="margin:0">${a.umbrella} · ${pct(a.regionShare)} of the region</div><div class="sfMons">` +
+      r.commons.map(c => mon('common', c, `leaves at ${c.leaveStage}`, `${pokeName(c.name)} — common in this region; leaves at stage ${c.leaveStage}`)).join('') +
+      a.exotics.map(e => mon(e.stage <= safariStage ? '' : 'later', e, `stage ${e.stage}`, axTip(e))).join('') + '</div></div>';
+  }
+  if (pl.notes.length) h += `<div class="hint">${pl.notes.map(esc).join('<br>')}</div>`;
+  v.innerHTML = h;
+  const knob = () => { safariOpts = { target:Math.max(5, +$('sfTarget').value || 35), zones:Math.max(1, +$('sfZones').value || 6) };
+    try { localStorage.setItem('rmfSafari', JSON.stringify(safariOpts)); } catch (e) {} safariSync(); };
+  $('sfTarget').onchange = knob; $('sfZones').onchange = knob;
+  $('sfStage').oninput = e => { safariStage = +e.target.value; renderSafari(pl); };
+  $('sfExport').onclick = () => download(`${(state.regionName || 'Region').replace(/[^\w-]+/g, '_')}_safari.json`,
+    new Blob([JSON.stringify({ format:'safari-zone', regionName:state.regionName || 'Region', seed:state.seed, starterDex:safariStarters, ...pl }, null, 1)], { type:'application/json' }));
+}
+$('safariView').onclick = e => { const m = e.target.closest('.sfMon'); if (!m) return;
+  const d = +m.dataset.d; shareDexPick(dexPick === d ? null : d, 'safari', m.dataset.fam.split(',').map(Number), m.dataset.n); };
+$('dexSwitch').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  $('pDex').dataset.v = b.dataset.v; for (const x of $('dexSwitch').children) x.classList.toggle('cur', x === b);
+  if (b.dataset.v === 'safari') safariSync();
+  else { const w = frameApi('dexFrame', 'STARTERS'); if (w && w.setView) w.setView(b.dataset.v); } };
+function setDexUI(d){                                         // apply saved Pokédex settings (a region's, a link's, an undo step's)
+  if (!d) return;
+  if (Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
+  if (Array.isArray(d.starterGens)) for (const i of document.querySelectorAll('#dexStarterGens input')) i.checked = d.starterGens.includes(+i.value);
+  if (Number.isFinite(+d.variety) && $('dexVariety')) $('dexVariety').value = +d.variety;
+  try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
+}
+// One Pokémon choice shared by the pyramid (Ecology) and the regional Pokédex (Dex), by national dex number
+var dexPick = null, dexPickFam = null, dexPickName = '';
+function frameApi(id, name){ try { const f = $(id); return f && f.contentWindow && f.contentWindow[name] ? f.contentWindow[name] : null; } catch (e) { return null; } }
+function shareDexPick(d, from, fam, name){
+  dexPick = d || null; dexPickFam = d && fam ? fam : null; dexPickName = d && name ? name : ''; spawnCache = null; render();
+  const pyr = frameApi('pyrFrame', 'PYR'), st = frameApi('dexFrame', 'STARTERS');
+  if (from !== 'pyramid' && pyr && pyr.pickDex) pyr.pickDex(dexPick);
+  if (from !== 'dex' && st && st.selectSpecies) st.selectSpecies(dexPick);
+}
+window.onDexPick = (d, fam, name) => shareDexPick(d, 'dex', fam, name);
+// ===== Badges and levels (decided 2026-12-08) =====
+// Eight Hoenn gym badges and the Champion title, each on or off. The level plan (EncounterGen.levelPlan) turns them into
+// each zone's level range and the evolved forms a player meets there; the spawn map, the Pokédex and the pyramid use it.
+// The badge icons are simple original symbols for each badge's name and gym type, not the game's artwork.
+const BADGES = [
+  ['Stone', 'Roxanne', '#b8a038', '<path d="M5 22 9 10l7-4 8 5 3 11z" fill="currentColor"/>'],
+  ['Knuckle', 'Brawly', '#c03028', '<rect x="7" y="10" width="18" height="13" rx="4" fill="currentColor"/><path d="M12 10v6M17 10v6M22 10v6" stroke="#1c2440" stroke-width="1.6"/>'],
+  ['Dynamo', 'Wattson', '#f8d030', '<path d="M18 3 8 18h7l-2 11 11-16h-7z" fill="currentColor"/>'],
+  ['Heat', 'Flannery', '#f08030', '<path d="M16 3c2 6 8 9 8 16a8 8 0 0 1-16 0c0-4 3-6 4-9 1 3 3 4 3 4 1-4 0-8 1-11z" fill="currentColor"/>'],
+  ['Balance', 'Norman', '#a8a878', '<path d="M16 5v20M7 9h18M10 25h12" stroke="currentColor" stroke-width="2"/><path d="M7 9 3 17h8zM25 9l-4 8h8z" fill="currentColor"/>'],
+  ['Feather', 'Winona', '#a890f0', '<path d="M24 4C12 6 7 15 8 26l3-3c6-1 13-9 13-19z" fill="currentColor"/><path d="M8 26 20 10" stroke="#1c2440" stroke-width="1.4"/>'],
+  ['Mind', 'Tate & Liza', '#f85888', '<circle cx="11" cy="16" r="6" fill="currentColor"/><circle cx="21" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/>'],
+  ['Rain', 'Juan', '#6890f0', '<path d="M16 4c4 7 9 12 9 17a9 9 0 0 1-18 0c0-5 5-10 9-17z" fill="currentColor"/>'],
+];
+const CHAMP_ICON = '<path d="M5 24 3 9l7 6 6-10 6 10 7-6-2 15z" fill="currentColor"/><rect x="5" y="25" width="22" height="3" fill="currentColor"/>';
+var badges = { gyms:[false, false, false, false, false, false, false, false], champion:false };
+try { const b = JSON.parse(localStorage.getItem('rmfBadges')); if (b && Array.isArray(b.gyms) && b.gyms.length === 8) badges = { gyms:b.gyms.map(Boolean), champion:!!b.champion }; } catch (e) {}
+const badgeKey = () => badges.gyms.map(g => g ? 1 : 0).join('') + (badges.champion ? 'C' : '');
+function drawBadgeBar(){
+  const bar = $('badgeBar'); if (!bar) return;
+  const L = EncounterGen.LEVELS, btn = (i, [n, who, c, svg]) =>
+    `<button data-b="${i}" aria-pressed="${badges.gyms[i]}" style="--c:${c};color:${c}" title="${n} Badge (${who}) — gym ace Lv ${L.aces[i]}"><svg viewBox="0 0 32 32">${svg}</svg></button>`;
+  bar.innerHTML = BADGES.map((b, i) => btn(i, b)).join('') + '<span class="sep"></span>' +
+    `<button class="champ" data-b="champ" aria-pressed="${badges.champion}" style="--c:#f8b048;color:#f8b048" title="Champion — wild levels up to ${L.champion}"><svg viewBox="0 0 32 32">${CHAMP_ICON}</svg></button>`;
+  const n = badges.gyms.filter(Boolean).length;
+  $('badgeCap').textContent = `${n} badge${n === 1 ? '' : 's'}${badges.champion ? ' + Champion' : ''} · level cap ${EncounterGen.badgeCap(badges)}`;
+}
+$('badgeBar').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.b === 'champ') badges.champion = !badges.champion; else badges.gyms[+b.dataset.b] = !badges.gyms[+b.dataset.b];
+  try { localStorage.setItem('rmfBadges', JSON.stringify(badges)); } catch (e) {}
+  drawBadgeBar(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
+};
+var planCache = null;
+function levelPlan(){
+  const er = encounterTables(); if (!er) return null;
+  const key = encCache.key + '|' + badgeKey(); if (planCache && planCache.key === key) return planCache.plan;
+  const plan = EncounterGen.levelPlan(PokemonProfiles, zoneProfiles(), er, badges);
+  planCache = { key, plan }; return plan;
+}
+function withStages(er){                      // the encounter tables plus, per zone, the stages met at the chosen badges
+  const plan = levelPlan(); if (!plan) return er;
+  return { ...er, zones:er.zones.map(z => ({ ...z, stages:(plan.zones[z.id] || {}).stages, levelRange:(plan.zones[z.id] || {}).range })) };
+}
+drawBadgeBar();
+
+// Danger layer and its knobs (tuning only: the generator's placeholders until the owner settles them)
+const DZ_DEFAULT = { curve:EncounterGen.LEVELS.curve, wHarsh:EncounterGen.LEVELS.wHarsh, remoteKm:EncounterGen.LEVELS.remoteKm, relativeHarsh:EncounterGen.LEVELS.relativeHarsh };
+var dangerOn = false;
+try { const t = JSON.parse(localStorage.getItem('rmfDanger')); if (t && t.v === 2){ dangerOn = !!t.on; for (const k in DZ_DEFAULT) if (Number.isFinite(t[k]) || t[k] === 'auto' || typeof t[k] === 'boolean') EncounterGen.LEVELS[k] = t[k]; } } catch (e) {}
+function dangerUi(){
+  const L = EncounterGen.LEVELS;
+  $('dangerOn').checked = dangerOn;
+  $('dzCurve').value = L.curve; $('dzCurveV').textContent = L.curve === 1 ? 'even' : `×${L.curve} (rarer extremes)`;
+  $('dzHarsh').value = L.wHarsh; $('dzHarshV').textContent = `${Math.round(L.wHarsh*100)}% terrain / ${Math.round((1 - L.wHarsh)*100)}% remoteness`;
+  const auto = L.remoteKm === 'auto', pl = auto && state.terrain ? levelPlan() : null;
+  $('dzRel').checked = !!L.relativeHarsh;
+  $('dzAuto').checked = auto; $('dzKm').disabled = auto;
+  if (!auto) $('dzKm').value = L.remoteKm; else if (pl) $('dzKm').value = Math.min(60, Math.round(pl.remoteKm));
+  $('dzKmV').textContent = auto ? (pl ? `${pl.remoteKm} km (half the mean gap between neighbouring towns)` : 'from town spacing') : `${L.remoteKm} km from a town`;
+}
+function dangerChanged(){
+  const L = EncounterGen.LEVELS; L.wRemote = 1 - L.wHarsh;
+  try { localStorage.setItem('rmfDanger', JSON.stringify({ v:2, on:dangerOn, curve:L.curve, wHarsh:L.wHarsh, remoteKm:L.remoteKm, relativeHarsh:L.relativeHarsh })); } catch (e) {}
+  dangerUi(); planCache = null; spawnCache = null; pyrKey = ''; render(); pyramidSync(); dexSync();
+}
+EncounterGen.LEVELS.wRemote = 1 - EncounterGen.LEVELS.wHarsh;
+$('dangerOn').onchange = e => { dangerOn = e.target.checked; dangerChanged(); };
+$('dzCurve').oninput = e => { EncounterGen.LEVELS.curve = +e.target.value; dangerChanged(); };
+$('dzHarsh').oninput = e => { EncounterGen.LEVELS.wHarsh = +e.target.value; dangerChanged(); };
+$('dzKm').oninput = e => { EncounterGen.LEVELS.remoteKm = +e.target.value; dangerChanged(); };
+$('dzRel').onchange = e => { EncounterGen.LEVELS.relativeHarsh = e.target.checked; dangerChanged(); };
+$('dzAuto').onchange = e => { EncounterGen.LEVELS.remoteKm = e.target.checked ? 'auto' : Math.round(+$('dzKm').value) || 25; dangerChanged(); };
+$('dzReset').onclick = () => { Object.assign(EncounterGen.LEVELS, DZ_DEFAULT); dangerChanged(); };
+dangerUi();
+const DANGER_STEPS = ['#ffffcc', '#fed976', '#fd8d3c', '#e31a1c', '#800026'];   // light to dark
+const DANGER_LABELS = ['Gentle <0.2', 'Mild 0.2–0.4', 'Rough 0.4–0.6', 'Wild 0.6–0.8', 'Extreme ≥0.8'];
+
+// ===== Spawn map (Dex layout): where the chosen Pokémon is in the wild, on the town map =====
+// Each square's wild tables are scanned for the Pokémon (an evolution is found through its family's basic stage, which is
+// what the tables list); the strongest share it has in any method and time of day sets how dark the square is.
+var spawnCache = null;
+function spawnsFor(d){
+  if (!d || !state.terrain || typeof PokemonProfiles === 'undefined') return null;
+  const er = encounterTables(); if (!er) return null;
+  const key = encCache.key + '|' + d + '|' + badgeKey(); if (spawnCache && spawnCache.key === key) return spawnCache;
+  const plan = levelPlan();
+  // the family, across every generation (from the Dex), mapped onto the Gen 1–3 families the wild tables use
+  const famDex = new Set(dexPickFam && dexPick === d ? dexPickFam : [d]);
+  const famIds = new Set(PokemonProfiles.species.filter(p => famDex.has(p.dex)).map(p => p.family));
+  const fam = new Set(PokemonProfiles.species.filter(p => famIds.has(p.family)).map(p => p.name));
+  const sp = PokemonProfiles.species.find(p => p.dex === d);
+  const zr = zoneProfiles(), sqOf = new Map(zr.zones.map(z => [z.id, z.square])), squares = new Map(), methods = new Set();
+  for (const z of er.zones){
+    let best = 0, how = '', lv = null;
+    const pz = plan && plan.zones[z.id];
+    for (const [m, byT] of Object.entries(z.tables || {})) for (const [t, list] of Object.entries(byT || {})){
+      for (const [n, sh0] of EncounterGen.tableShares(list, m)){
+        if (!fam.has(n)) continue;
+        // the share of this family's encounters that are the chosen stage at the chosen badges (whole family if not in Gen 1–3)
+        const stg = pz && pz.stages[n], me = stg ? stg.find(s => s.dex === d) : null;
+        const sh = stg && famIds.size && PokemonProfiles.species.some(p => p.dex === d) ? (me ? sh0*me.share : 0) : sh0;
+        if (sh > best){ best = sh; how = `${m === 'rockSmash' ? 'Rock Smash' : m} · ${t}`; lv = me ? [me.min, me.max] : (pz ? pz.range : null); }
+      }
+    }
+    const q = sqOf.get(z.id);
+    if (best > 0 && q){ squares.set(q.y*MW + q.x, { share:best, how, lv }); methods.add(how.split(' · ')[0]); }
+  }
+  return spawnCache = { key, name:dexPickName || (sp ? sp.name : ''), squares, methods:[...methods], max:Math.max(0, ...[...squares.values()].map(v => v.share)) };
+}
+function drawSpawns(){
+  if (exportMode || layout !== 'dex') return;
+  const sc = dangerOn ? null : spawnsFor(dexPick), info = $('spawnInfo');
+  let text = dangerOn ? '' : dexPick ? '' : 'Pick a Pokémon in the Pokédex to see where it lives in the wild.';
+  const dpl = dangerOn ? levelPlan() : null;
+  if ($('dangerTune') && $('dangerTune').open) dangerUi();      // keeps the automatic wilderness distance current
+  if (dpl){
+    const cap = dpl.cap; let n = [0, 0, 0, 0, 0];
+    for (const z of zoneProfiles().zones){
+      const d = dpl.zones[z.id]; if (!d || !z.square) continue;
+      const step = Math.min(4, Math.floor(d.danger*5)); n[step]++;
+      const X = z.square.x*TILE, Y = z.square.y*TILE;
+      px(X, Y, TILE, TILE, DANGER_STEPS[step]);
+      px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
+    }
+    text = `Danger (level cap ${cap}): ${DANGER_LABELS.map((l, i) => `${l.split(' ')[0].toLowerCase()} ${n[i]}`).join(', ')} squares.`;
+  }
+  if (sc){
+    for (const [k, v] of sc.squares){
+      const X = (k % MW)*TILE, Y = ((k/MW) | 0)*TILE;            // 5 steps, rare (pale yellow) to common (deep purple)
+      px(X, Y, TILE, TILE, SPAWN_STEPS[spawnStep(v.share)]);
+      px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
+    }
+    const nm = s => s.replace(/\b\w/g, c => c.toUpperCase());
+    text = `#${dexPick} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.length} squares` +
+      (sc.methods.length ? ` (${sc.methods.join(', ')})` : '');
+    const here = sc.squares.get(state.cursor.y*MW + state.cursor.x);
+    if (here) text += `\nCursor square: ${SPAWN_LABELS[spawnStep(here.share)].replace(/ [^ ]+$/, '').toLowerCase()}, up to ${Math.round(here.share*100)}% (${here.how})${here.lv ? `, Lv ${here.lv[0]}–${here.lv[1]}` : ''}.`;
+  } else if (dexPick) text = `#${dexPick}: 0 squares`;
+  const pl = levelPlan(), cz = pl && state.terrain ? zoneAt(state.cursor.x, state.cursor.y) : null, cp = cz && pl.zones[cz.id];
+  if (cp) text += `${text ? '\n' : ''}Cursor square levels: ${cp.range[0]}–${cp.range[1]} (danger ${cp.danger.toFixed(2)}: harsh ${cp.harsh.toFixed(2)}, ${cp.kmToTown} km from a town).`;
+  if (info && info.textContent !== text) info.textContent = text;
+  const lg = $('spawnLegend'), lk = dpl ? 'danger' : sc && sc.squares.size ? 'on' : '';
+  if (lg && lg.dataset.k !== lk){ lg.dataset.k = lk;
+    lg.innerHTML = lk === 'danger' ? DANGER_STEPS.map((c, i) => `<span><i style="background:${c}"></i> ${DANGER_LABELS[i]}</span>`).join('') +
+      '<span style="opacity:.75;flex-basis:100%">danger raises a square\'s permanent floor (Lv 2–10) and its top (cap − 6 to cap − 1)</span>'
+    : lk ? SPAWN_STEPS.map((c, i) => `<span><i style="background:${c}"></i> ${SPAWN_LABELS[i]}</span>`).join('') +
+      '<span style="opacity:.75;flex-basis:100%">a Pokémon\'s best odds in a square, in any method and time of day</span>' : ''; }
+}
+const SPAWN_STEPS = ['#fde725', '#5ec962', '#21918c', '#3b528b', '#440154'];   // viridis: colour-blind safe, light to dark
+// Fixed odds, the same for every Pokémon and region; each step about twice the one below
+const SPAWN_LABELS = ['Very rare ≤3%', 'Rare 3–7%', 'Uncommon 7–15%', 'Common 15–30%', 'Very common ≥30%'];
+function spawnStep(share){ const p = share*100; return p <= 3 ? 0 : p < 7 ? 1 : p < 15 ? 2 : p < 30 ? 3 : 4; }
+window.onPyramidMon = d => shareDexPick(d, 'pyramid');
+function dexChanged(){
+  try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
+  if (!state.terrain) return;
+  setStatus('Wild encounters updated for the new Pokédex settings.'); showInfo(); pyrKey = ''; pyramidSync(); dexSync();
+}
+(() => { let d = null; try { d = JSON.parse(localStorage.getItem('rmfDex')); } catch (e) {}
+  if (d && Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
+  if (d && Array.isArray(d.starterGens)) for (const i of document.querySelectorAll('#dexStarterGens input')) i.checked = d.starterGens.includes(+i.value);
+  if (d && Number.isFinite(d.variety)) $('dexVariety').value = d.variety; })();
+for (const i of document.querySelectorAll('#dexGens input')) i.onchange = dexChanged;
+for (const i of document.querySelectorAll('#dexStarterGens input')) i.onchange = () => { try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {} dexSync(); };   // starters only
+$('dexVariety').onchange = dexChanged;
+window.onPyramidPick = (x, y) => moveCursor(x, y);             // a square picked in the pyramid's list moves the cursor there
+var layout = 'map', view = 'earth', mini = 'town', owPan = { x:0, y:0 }, owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
+map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });
+var railOpen = { map:true, ecology:false, dex:true, sources:true };
+function fitRegion(){
+  const ds = document.querySelector && document.querySelector('#pRegion .ds'); if (!ds || !ds.clientWidth) return;
+  const aspect = cv.width / cv.height, w = ds.clientWidth - 22, h = ds.clientHeight - 22;
+  const byWidth = layout === 'ecology' || layout === 'dex' || matchMedia('(max-width:900px)').matches;
+  const px = Math.max(80, Math.floor(byWidth || !(h > 0) ? w : Math.min(w, h*aspect)));
+  cv.style.width = px + 'px';
+}
+function setLayout(l, v){
+  const body = document.body; if (!body.classList) return;        // (headless test pages have no layout)
+  const wasOn = body.classList.contains('earthOn');
+  if (wasOn && $('pEarth').clientWidth > 0){                 // remember the real map's size for while it's hidden
+    body.style.setProperty('--ew', $('pEarth').offsetWidth + 'px'); body.style.setProperty('--eh', $('pEarth').offsetHeight + 'px'); }
+  const k = frameSizePx().fw > 0 ? currentKps() : lastKps;
+  if (l) layout = l; if (v) view = v;
+  if (v === 'earth') layout = 'map';
+  body.dataset.layout = layout; body.dataset.view = view;
+  body.classList.toggle('earthOn', layout === 'map' && view === 'earth');
+  body.classList.toggle('railOff', !railOpen.map);
+  for (const b of document.querySelectorAll('#layoutTabs button')) b.classList.toggle('cur', b.dataset.layout === layout);
+  for (const b of document.querySelectorAll('.viewSwitch button')) b.classList.toggle('cur', b.dataset.view === view);
+  body.dataset.mini = mini;
+  for (const b of document.querySelectorAll('.miniSwitch button')) b.classList.toggle('cur', b.dataset.mini === mini);
+  try { localStorage.setItem('rmfLayout', JSON.stringify({ layout, railOpen })); } catch (e) {}
+  requestAnimationFrame(() => {
+    placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
+    fitRegion();
+    if (layout === 'ecology') showOverworldPanel();
+    if (layout === 'dex'){ dexSync(); pyramidSync(); render(); if ($('pDex').dataset.v === 'safari') safariSync(); }
+  });
+}
+function showOverworldPanel(){
+  $('owEmpty').style.display = state.terrain ? 'none' : '';
+  if (state.terrain && !state.forging) showOverworld();
+}
+function owKeyNow(){ const c = overworldCenter();
+  return [c.x, c.y, state.seed, MW, MH, state.routes.length, state.towns.length, state.coverVer || 0, state.terrain ? state.terrain.length : 0].join(','); }
+function queueOwRedraw(){                                    // the overworld follows the selection, a moment after it settles
+  if (layout === 'dex' && !state.forging){ clearTimeout(pyrTimer); pyrTimer = setTimeout(pyramidSync, 150); }
+  const sj = JSON.stringify(state.sel || null); if (sj !== owSelSeen){ owSelSeen = sj; if (Date.now() - owClickT > 400) owCenterBy = 'sel'; }   // a click centres on the clicked square
+  if (layout !== 'ecology' || !state.terrain || state.forging || !$('owBox')) return;
+  if (owKeyNow() === owLastKey) return;
+  clearTimeout(owTimer); owTimer = setTimeout(() => { if (layout === 'ecology' && owKeyNow() !== owLastKey) drawOverworld(); }, 300);
+}
+// The overworld sits in a fixed viewport: FIT shows all of it; zooming in (buttons or wheel) goes past full size,
+// and dragging pans. A tap without a drag still reads the tile under it.
+function owFit(){ const v = $('owView'), c = $('owCanvas'); if (!v || !c || !c.width || !v.clientWidth) return 1;
+  return Math.min((v.clientWidth - 4)/(c.width + 4), (v.clientHeight - 4)/(c.height + 4)); }
+function owScale(){ return owZoom > 0 ? owZoom : owFit(); }
+function applyOwZoom(){
+  const v = $('owView'), c = $('owCanvas');
+  if (v && c && c.width){
+    const sc = owScale(), w = c.width*sc + 4, h = c.height*sc + 4, vw = v.clientWidth, vh = v.clientHeight;
+    owPan.x = w <= vw ? (vw - w)/2 : Math.min(0, Math.max(vw - w, owPan.x));   // smaller than the view: centred; bigger: kept inside
+    owPan.y = h <= vh ? (vh - h)/2 : Math.min(0, Math.max(vh - h, owPan.y));
+    c.style.width = Math.round(c.width*sc) + 'px'; c.style.transform = `translate(${Math.round(owPan.x)}px,${Math.round(owPan.y)}px)`;
+  }
+  $('owZoomOut2').textContent = owZoom > 0 ? Math.round(owZoom*100) + '%' : 'FIT';
+  const rc = $('owRegionCanvas'); if (rc) $('planEmpty').style.display = rc.style.display === 'none' ? '' : 'none';
+}
+function owZoomAt(f, px, py){                                // zoom by f around a point of the viewport
+  const v = $('owView'); if (!v) return;
+  const s0 = owScale(), s1 = Math.max(0.1, Math.min(16, s0*f));
+  if (px == null){ px = v.clientWidth/2; py = v.clientHeight/2; }
+  owPan.x = px - (px - owPan.x)*s1/s0; owPan.y = py - (py - owPan.y)*s1/s0;
+  owZoom = s1; applyOwZoom();
+}
+$('owZoomIn').onclick = () => owZoomAt(1.5);
+$('owZoomOut').onclick = () => owZoomAt(1/1.5);
+$('owZoomFit').onclick = () => { owZoom = 0; applyOwZoom(); };
+document.addEventListener('wheel', e => {
+  const v = $('owView'); if (!v || !v.contains(e.target)) return;
+  e.preventDefault(); const b = v.getBoundingClientRect(); owZoomAt(e.deltaY < 0 ? 1.2 : 1/1.2, e.clientX - b.left, e.clientY - b.top);
+}, { passive:false });
+let owDrag = null;
+document.addEventListener('pointerdown', e => { const v = $('owView'); if (!v || !v.contains(e.target) || e.button) return;
+  owDrag = { x:e.clientX, y:e.clientY, px:owPan.x, py:owPan.y, moved:false }; });
+document.addEventListener('pointermove', e => { if (!owDrag) return;
+  const dx = e.clientX - owDrag.x, dy = e.clientY - owDrag.y;
+  if (!owDrag.moved && Math.hypot(dx, dy) < 5) return;
+  owDrag.moved = true; $('owView').classList.add('drag');
+  owPan.x = owDrag.px + dx; owPan.y = owDrag.py + dy; applyOwZoom(); });
+document.addEventListener('pointerup', () => { if (owDrag && owDrag.moved){ const c = $('owCanvas');   // a drag is not a tap
+    if (c){ const oc = c.onclick; c.onclick = null; setTimeout(() => { c.onclick = oc; }, 0); } }
+  owDrag = null; const v = $('owView'); if (v) v.classList.remove('drag'); });
+if (window.ResizeObserver) new ResizeObserver(() => applyOwZoom()).observe($('owSlot'));
+for (const b of document.querySelectorAll('#layoutTabs button')) b.onclick = () => setLayout(b.dataset.layout);
+for (const b of document.querySelectorAll('.viewSwitch button')) b.onclick = () => setLayout('map', b.dataset.view);
+for (const b of document.querySelectorAll('.miniSwitch button')) b.onclick = () => { mini = b.dataset.mini; setLayout(); };
+$('railBtn').onclick = () => { railOpen.map = !railOpen.map; setLayout(); };
+// Pokédex options live under the spawn map (Dex tab); the towns & routes list under the inspector (Map tab)
+$('dexOptsSlot').appendChild($('secDex')); $('secDex').open = true;
+$('pInspector').appendChild($('listPanel'));
+if (window.ResizeObserver){
+  new ResizeObserver(() => fitRegion()).observe(document.querySelector('#pRegion .ds'));
+  new ResizeObserver(() => { const k = lastKps; placeFrame(); map.invalidateSize(); if (k) setKps(k); }).observe($('mapWrap'));   // a resized panel keeps km per square
+}
+(() => {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('rmfLayout')); } catch (e) {}
+  if (saved && saved.railOpen) Object.assign(railOpen, saved.railOpen);
+  const l = saved && ['map', 'ecology', 'dex', 'sources'].includes(saved.layout) ? saved.layout : 'map';
+  setLayout(l, state.terrain ? 'region' : 'earth');
+})();
 </script>
 </body>
 </html>

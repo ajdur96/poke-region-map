@@ -4,3 +4,6 @@ docs/gallery/*/*.png
 docs/gallery/compare_*.html
 worldclim/
 __pycache__/
+*_zones_climate.json
+/chelsa/
+data/sst/_source/

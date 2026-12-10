@@ -4,7 +4,7 @@ Decisions this follows are in the project's wild encounters log (claude/wild-enc
 and the habitat crosswalk (claude/habitat-landcover-crosswalk.md).
 
 Usage:
-  python build_profiles_v0.py --sv-wikitext DIR --pokeapi-csv DIR --expansion DIR
+  python build_profiles_v0.py --sv-wikitext DIR --pokeapi-csv DIR --expansion DIR [--max-dex 1025]
                               [--tags data/profiles/tags_v0.json] [--out data/profiles]
 
 Inputs:
@@ -62,7 +62,88 @@ METHODS = ["grass", "surf", "oldRod", "goodRod", "superRod", "rockSmash"]
 TROPHIC_LEVEL = {"producer": 0, "herbivore": 0, "detritivore": 0, "energy": 0, "parasite": 0.5,
                  "omnivore": 0.5, "mesopredator": 1, "predator": 2, "apex": 3}
 # Species with no habitat from SV or FRLG, read from Pokédex text (dex -> (weights, note)).
-HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)")}
+HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)"),
+    # Gen 4+ read by Claude from PokeAPI's English Pokédex entries (2026-12-10; owner to review). Only species whose
+    # entries say where they live; the rest fall back to their family, then to canon neighbours.
+    564: ({"Ocean": 0.6, "Beach": 0.4}, "Tirtouga: swam in oceans, also went on land to attack prey"),
+    565: ({"Ocean": 0.5, "Beach": 0.5}, "Carracosta: lives both in the ocean and on land"),
+    566: ({"Forest": 1.0}, "Archen: lived in treetops, hopping from branch to branch"),
+    698: ({"Snowfield": 1.0}, "Amaura: lived in a cold land; frozen in ice"),
+    699: ({"Snowfield": 1.0}, "Aurorus: found frozen in a glacier; very cold body"),
+    767: ({"Beach": 0.6, "Ocean": 0.4}, "Wimpod: habitat varies from beaches to seabeds"),
+    768: ({"Ocean": 1.0}, "Golisopod: meditates in caves deep beneath the sea"),
+    824: ({"Flower": 0.6, "Urban": 0.4}, "Blipbug: often found in gardens"),
+    829: ({"Grassland": 1.0}, "Gossifleur: anchored in the ground, basks in the sun, whirls in the wind"),
+    831: ({"Grassland": 1.0}, "Wooloo: herded livestock (Yamper is Galar's herding dog)"),
+    835: ({"Grassland": 1.0}, "Yamper: popular herding dog"),
+    852: ({"Beach": 0.6, "Ocean": 0.4}, "Clobbopus: comes onto land from the sea in search of food"),
+    853: ({"Ocean": 0.6, "Beach": 0.4}, "Grapploct: emerges onto land, then returns to the sea"),
+    881: ({"Beach": 1.0}, "Arctozolt: lived on prehistoric seashores"),
+    883: ({"Ocean": 1.0}, "Arctovish: (same seashore line) captures prey by freezing its surroundings; breathes underwater"),
+    882: ({"Ocean": 0.5, "Riverside": 0.5}, "Dracovish: can't breathe unless underwater; runs on powerful legs"),
+    880: ({"Prairie": 1.0}, "Dracozolt: ate plants until it exhausted its food sources"),
+    909: ({"Rocky": 1.0}, "Fuecoco: lies on warm rocks"),
+    912: ({"Riverside": 1.0}, "Quaxly: swims in fast-flowing rivers"),
+    913: ({"Riverside": 0.5, "Lake": 0.5}, "Quaxwell: runs through shallow waters"),
+    999: ({"Ruins": 1.0}, "Gimmighoul: born in an ancient treasure chest (1,500 years)"),
+    451: ({"Desert": 1.0}, "Skorupi: lives in arid lands, buried in sand"),
+    452: ({"Desert": 1.0}, "Drapion: attacks people and Pokémon that cross the desert"),
+    # Pokédex pass over low-confidence Gen 4+ habitats (owner approved, 2026-12-10): entries that say where it lives
+    388: ({"Forest": 0.6, "Riverside": 0.4}, "Grotle: lives along water in forests"),
+    389: ({"Forest": 0.6, "Riverside": 0.4}, "Torterra: herds migrating in search of water, mistaken for moving forests"),
+    394: ({"Ocean": 0.7, "Snowfield": 0.3}, "Prinplup: searches for prey in icy seas"),
+    395: ({"Ocean": 0.7, "Snowfield": 0.3}, "Empoleon: slices drifting ice and ice floes"),
+    399: ({"Riverside": 0.5, "Lake": 0.3, "Forest": 0.2}, "Bidoof: nests in groups by the water; chews trees"),
+    400: ({"Riverside": 0.7, "Forest": 0.3}, "Bibarel: dams streams and rivers to live in"),
+    406: ({"Lake": 0.5, "Grassland": 0.5}, "Budew: lives alongside clear ponds"),
+    409: ({"Forest": 1.0}, "Rampardos: tears down jungle trees while catching prey"),
+    414: ({"Grassland": 0.4, "Mountain": 0.3, "Flower": 0.3}, "Mothim: flies over fields and mountains for floral honey"),
+    445: ({"Mountain": 0.6, "Cave": 0.4}, "Garchomp: makes its home in volcanic mountains (Gible: geothermal caves)"),
+    455: ({"Swamp": 0.7, "Forest": 0.3}, "Carnivine: binds itself to trees in marshes"),
+    473: ({"Snowfield": 0.7, "Mountain": 0.3}, "Mamoswine: ice-age mammoth with tusks of ice"),
+    497: ({"Forest": 0.6, "Prairie": 0.4}, "Serperior: known as the Lord of the Forest"),
+    511: ({"Forest": 1.0}, "Pansage: dwells deep in the forest"),
+    513: ({"Cave": 0.5, "Mountain": 0.5}, "Pansear: lives in caves in volcanoes"),
+    519: ({"Urban": 0.7, "Prairie": 0.3}, "Pidove: lives in cities"),
+    520: ({"Forest": 0.6, "Prairie": 0.4}, "Tranquill: lives deep in the forest"),
+    526: ({"Mine": 0.5, "Cave": 0.5}, "Gigalith: found on construction sites and in mines"),
+    527: ({"Cave": 0.6, "Forest": 0.4}, "Woobat: habitat is dark forests and caves"),
+    539: ({"Mountain": 0.7, "Forest": 0.3}, "Sawk: secludes itself in the mountains to train"),
+    556: ({"Desert": 1.0}, "Maractus: arid regions are its habitat"),
+    558: ({"Desert": 0.5, "Rocky": 0.5}, "Crustle: carries slabs across arid land"),
+    561: ({"Ruins": 0.6, "Desert": 0.4}, "Sigilyph: guardian of an ancient city found in the desert"),
+    562: ({"Ruins": 0.7, "Desert": 0.3}, "Yamask: wanders through ruins by night"),
+    563: ({"Ruins": 1.0}, "Cofagrigus: depicted in ancient tombs"),
+    583: ({"Snowfield": 0.6, "Mountain": 0.4}, "Vanillish: snowy mountains are its habitat"),
+    587: ({"Forest": 1.0}, "Emolga: lives on treetops, nests in tree holes"),
+    597: ({"Cave": 1.0}, "Ferroseed: mossy caves are its preferred dwellings"),
+    598: ({"Cave": 1.0}, "Ferrothorn: attaches itself to cave ceilings"),
+    605: ({"Desert": 0.6, "Rocky": 0.4}, "Elgyem: appeared from far in the desert"),
+    606: ({"Prairie": 1.0}, "Beheeyem: found drifting above wheat fields (cropland counts as Prairie)"),
+    608: ({"Urban": 0.6, "Rocky": 0.4}, "Lampent: lurks in cities pretending to be a lamp"),
+    612: ({"Cave": 0.5, "Mine": 0.5}, "Haxorus: nests in caves and abandoned mines"),
+    615: ({"Snowfield": 0.6, "Cave": 0.4}, "Cryogonal: born in snow clouds"),
+    621: ({"Cave": 0.7, "Rocky": 0.3}, "Druddigon: lives in narrow caves, still sunbathes"),
+    632: ({"Mountain": 0.6, "Rocky": 0.4}, "Durant: digs nests in mountains"),
+    709: ({"Forest": 0.6, "Bamboo": 0.4}, "Trevenant: controls the trees of the forest it protects"),
+    729: ({"Ocean": 0.7, "Beach": 0.3}, "Brionne: dances on nights when the sea is calm"),
+    738: ({"Forest": 0.6, "Rocky": 0.4}, "Vikavolt: weaves between trees shooting down birds"),
+    748: ({"Ocean": 0.6, "Beach": 0.4}, "Toxapex: crawls along the ocean floor"),
+    776: ({"Mountain": 0.7, "Cave": 0.3}, "Turtonator: lives in volcanoes, shelters in caves when it rains"),
+    780: ({"Mountain": 1.0}, "Drampa: lives deep in mountains nearly two miles high"),
+    858: ({"Forest": 1.0}, "Hatterene: the Forest Witch"),
+    1018: ({"Mountain": 0.7, "Cave": 0.3}, "Archaludon: digs holes on mountains for food"),
+    906: ({"Forest": 0.7, "Grassland": 0.3}, "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"),
+}
+
+# Low-confidence Gen 4+ habitats whose Pokédex entries agree with them (2026-12-10)
+DEX_CONFIRMS = {424: "Ambipom: lives on large trees", 450: "Hippowdon: sand", 458: "Mantyke: ocean surface",
+    467: "Magmortar: volcanic craters", 525: "Boldore: explores caves", 582: "Vanillite: sleeps buried in snow",
+    584: "Vanilluxe: makes snow", 592: "Frillish: ocean floor", 593: "Jellicent: seafloor", 604: "Eelektross: ocean and shore",
+    694: "Helioptile: home in deserts", 695: "Heliolisk: desert culture", 755: "Morelull: dark forests",
+    756: "Shiinotic: forests", 771: "Pyukumuku: shallow seas near beaches", 781: "Dhelmise: seabed",
+    839: "Coalossal: mines", 844: "Sandaconda: sand", 861: "Grimmsnarl: deep within the forest",
+    902: "Basculegion: Hisui's rivers", 904: "Overqwil: sea fiend"}
 
 # Total EXP to reach level 100 per growth group (Gen 3 tables) — pioneer species level faster.
 GROWTH_EXP = {"GROWTH_ERRATIC": 600000, "GROWTH_FAST": 800000, "GROWTH_MEDIUM_FAST": 1000000,
@@ -98,8 +179,8 @@ def load_expansion(root):
     """Base-form species blocks: natDex -> fields. Takes the first (modern) value of P_UPDATED_* ternaries."""
     out, defines = {}, {}
     info = Path(root) / "src/data/pokemon/species_info"
-    for fn in ["gen_1_families.h", "gen_2_families.h", "gen_3_families.h"]:
-        text = (info / fn).read_text(encoding="utf-8")
+    for f in sorted(info.glob("gen_*_families.h"), key=lambda q: int(re.search(r"gen_(\d+)", q.name).group(1))):
+        text = f.read_text(encoding="utf-8")
         # simple #defines (the first one wins: expansion lists the modern branch of an #if first)
         for d in re.finditer(r"#define\s+(\w+)\s+([^\n\\]+)\n", text):
             defines.setdefault(d.group(1), d.group(2).strip())
@@ -191,7 +272,11 @@ def main():
     ap.add_argument("--sv-crosswalk", default=str(Path(__file__).with_name("sv_frlg_crosswalk.csv")))
     ap.add_argument("--tags", default=str(Path(__file__).resolve().parents[2] / "data/profiles/tags_v0.json"))
     ap.add_argument("--out", default="data/profiles")
+    ap.add_argument("--max-dex", type=int, default=386, help="386 = Gen 1–3 (live file); 1025 = all generations")
     a = ap.parse_args()
+    global MAX_DEX
+    MAX_DEX = a.max_dex
+    stem = "profiles_v0" if MAX_DEX == 386 else f"profiles_v0_to{MAX_DEX}"   # all-generation runs go to their own file
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     report = []
 
@@ -260,6 +345,9 @@ def main():
     report.append(f"Prairie baseline (average share across {len(svp)} SV species): {prairie_base:.3f}")
 
     tags = json.load(open(a.tags, encoding="utf-8")) if a.tags and Path(a.tags).exists() else {}
+    if MAX_DEX > 386:   # later generations' tags live beside tags_v0.json, one file per generation (tags_gen4.json …)
+        for f in sorted(Path(a.tags).parent.glob("tags_gen*.json")):
+            tags.update({k: v for k, v in json.load(open(f, encoding="utf-8")).items() if not k.startswith("_")})
 
     # pioneer–mature inputs per family (from the base form)
     def base_of(dex):
@@ -329,7 +417,8 @@ def main():
         elif frlg and frlg != "Rare":
             hab[frlg] = 1.0; sources = ["FRLG (PokeAPI)"]
         if not hab and dex in HABITAT_FROM_DEX:   # read from Pokédex text (inference chain step 2)
-            hab = Counter(HABITAT_FROM_DEX[dex][0]); sources = ["Pokédex reading"]; conf = "low"
+            hab = Counter(HABITAT_FROM_DEX[dex][0]); sources = ["Pokédex reading"]
+            conf = "medium" if dex > 386 else "low"   # Gen 4+: the entry states where it lives (2026-12-10); Unown kept as built
             notes.append(HABITAT_FROM_DEX[dex][1])
         if not hab:   # inference chain step 1: inherit within the evolution family
             fam = [d for d in chain_members[sp["evolution_chain_id"]] if d != dex]
@@ -378,7 +467,9 @@ def main():
             dex=dex, name=sp["identifier"], generation=int(sp["generation_id"]),
             constant=e["constant"] if e else None, types=e["types"] if e else [],
             excluded=dict(legendary=bool(e and e["legendary"]) or sp["is_legendary"] == "1",
-                          mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1"),
+                          mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1",
+                          **({} if MAX_DEX == 386 else dict(ultraBeast=bool(e and e["ultraBeast"]),   # decided 2026-11-24
+                                                            paradox=bool(e and e["paradox"])))),
             family=int(sp["evolution_chain_id"]), baseForm=b, isBaby=sp["is_baby"] == "1",
             evolvesFrom=int(sp["evolves_from_species_id"]) if sp["evolves_from_species_id"] else None,
             bodyShape=shape_names.get(sp["shape_id"]),   # PokeAPI body shape (used for encounter-method rules)
@@ -396,12 +487,101 @@ def main():
                          source="Pokédex reading (Claude, 2026-12-01)" if t.get("role") else None),
         )
 
-    meta = dict(version="profiles-v0", roster="Gen 1–3 base forms (#1–386)",
+    # Gen 4+ only (all-generation runs): a species with no habitat of its own inherits the mean habitat of its
+    # evolution family members that have one, from any source (inference chain step 1). Gen 1–3 is left as built.
+    for dex, pr in profiles.items():
+        if dex <= 386 or pr["habitat"]["weights"]:
+            continue
+        fam = [profiles[d] for d in chain_members[species[dex]["evolution_chain_id"]] if d != dex and d in profiles
+               and profiles[d]["habitat"]["weights"] and "family" not in " ".join(profiles[d]["habitat"]["sources"])]
+        if fam:
+            h = Counter()
+            for q in fam:
+                for k, v in q["habitat"]["weights"].items():
+                    h[k] += v / len(fam)
+            pr["habitat"].update(weights={k: round(v, 4) for k, v in sorted(renorm(h).items(), key=lambda kv: -kv[1])},
+                                 sources=["family (any source)"], confidence="low")
+            issues["no habitat"] -= 1
+            issues["habitat from family (Gen 4+)"] += 1
+
+    # Gen 4+ only: canon neighbours (decided inference chain, step 3; owner approved 2026-12-10). A species still
+    # without habitat takes the mean habitat of the species it shares canon encounter areas with, by method group
+    # (land = grass/Rock Smash, water = surf/rods), counting only neighbours whose habitat is their own (SV, FRLG,
+    # Pokédex), not inferred. Its family's encounter records count when it has none. Swarm, Poké Radar, GBA-slot and
+    # radio encounters, and Let's Go / Sword-Shield, are left out (as for encounter methods). Labels under 5% dropped.
+    if MAX_DEX > 386:
+        quirk = {"swarm-yes", "radar-on", "radio-hoenn", "radio-sinnoh"} | {c for c in cond_name.values() if c.startswith("slot2-")}
+        # second round (owner, 2026-12-10): Sword/Shield (and its DLC) records count for habitat only, for species
+        # still without habitat — their wandering encounters don't separate grass from water well enough for methods
+        swsh = {r["id"] for r in read_csv(a.pokeapi_csv, "versions.csv")
+                if re.match(r"(sword|shield|the-isle-of-armor|the-crown-tundra)", r["identifier"])}
+        enc_rows = read_csv(a.pokeapi_csv, "encounters.csv")
+        own = lambda q: q["habitat"]["weights"] and not any(("family" in x or "neighbour" in x) for x in q["habitat"]["sources"])
+        filled = {}
+        for rnd, label in ((0, "canon neighbours (PokeAPI)"), (1, "canon neighbours, Sword/Shield (PokeAPI)")):
+          area_sp = defaultdict(lambda: defaultdict(set))      # area -> group -> species
+          sp_areas = defaultdict(set)                          # species -> {(area, group)}
+          for r in enc_rows:
+            sp_ = pokemon_species.get(r["pokemon_id"])
+            m = method_id.get(slot[r["encounter_slot_id"]]["encounter_method_id"])
+            ok_ver = r["version_id"] not in skip_versions or (rnd == 1 and r["version_id"] in swsh)
+            if not sp_ or sp_ > MAX_DEX or not m or not ok_ver or enc_conds.get(r["id"], set()) & quirk:
+                continue
+            g = "land" if m in ("grass", "rockSmash") else "water"
+            area_sp[r["location_area_id"]][g].add(sp_)
+            sp_areas[sp_].add((r["location_area_id"], g))
+          for dex, pr in profiles.items():
+              if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()) or dex in filled:
+                  continue
+              keys = sp_areas.get(dex) or {k for d in chain_members[species[dex]["evolution_chain_id"]] for k in sp_areas.get(d, ())}
+              h, n = Counter(), 0
+              for area, g in keys:
+                  nb = [profiles[d] for d in area_sp[area][g] if d in profiles and d not in chain_members[species[dex]["evolution_chain_id"]] and own(profiles[d])]
+                  if not nb:
+                      continue
+                  n += 1
+                  for q in nb:
+                      for k, v in q["habitat"]["weights"].items():
+                          h[k] += v / len(nb)
+              if n:
+                  h = renorm(Counter({k: v for k, v in renorm(h).items() if v >= 0.05}))
+                  filled[dex] = (h, n, label)
+        for dex, (h, n, label) in filled.items():
+            profiles[dex]["habitat"].update(weights={k: round(v, 4) for k, v in sorted(h.items(), key=lambda kv: -kv[1])},
+                                            sources=[label], confidence="low")
+            profiles[dex]["habitat"]["notes"].append(f"mean habitat of co-occurring species in {n} canon area/method groups")
+            issues["no habitat"] -= 1
+            issues["habitat from canon neighbours (Gen 4+)"] += 1
+        # family members still without habitat inherit from a neighbour-filled relative
+        for dex, pr in profiles.items():
+            if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()):
+                continue
+            rel = [profiles[d] for d in chain_members[species[dex]["evolution_chain_id"]] if d in filled]
+            if rel:
+                h = Counter()
+                for q in rel:
+                    for k, v in q["habitat"]["weights"].items():
+                        h[k] += v / len(rel)
+                pr["habitat"].update(weights={k: round(v, 4) for k, v in sorted(renorm(h).items(), key=lambda kv: -kv[1])},
+                                     sources=["family (canon neighbours)"], confidence="low")
+                issues["no habitat"] -= 1
+                issues["habitat from family (Gen 4+)"] += 1
+
+    # Pokédex agrees with an inferred (low) habitat: raised to medium (owner approved, 2026-12-10)
+    for dex in DEX_CONFIRMS:
+        pr = profiles.get(dex)
+        if pr and MAX_DEX > 386 and pr["habitat"]["confidence"] == "low":
+            pr["habitat"]["confidence"] = "medium"
+            pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex agrees"]
+            pr["habitat"]["notes"].append(DEX_CONFIRMS[dex])
+
+    roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"
+    meta = dict(version="profiles-v0", roster=roster,
                 licence="Habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5; credit Bulbapedia). "
                         "This file is shared under CC BY-NC-SA 2.5. PokeAPI data BSD-3; game data from pokeemerald-expansion.",
                 engine="pokeemerald-expansion expansion/1.17.2", prairieBaseline=round(prairie_base, 4),
                 svTrust=SV_TRUST)
-    (out / "profiles_v0.json").write_text(json.dumps(dict(meta=meta, species=profiles), indent=1, ensure_ascii=False),
+    (out / f"{stem}.json").write_text(json.dumps(dict(meta=meta, species=profiles), indent=1, ensure_ascii=False),
                                           encoding="utf-8")
     # report
     n = len(profiles)
@@ -414,7 +594,7 @@ def main():
                f"Tags read: {sum(1 for p in profiles.values() if p['trophic']['role'])}",
                f"Excluded (legendary/mythical): {sum(1 for p in profiles.values() if any(p['excluded'].values()))}",
                f"Issues: {dict(issues)}"]
-    (out / "profiles_v0_report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+    (out / f"{stem}_report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report))
 
 

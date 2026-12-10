@@ -5,10 +5,66 @@ Keeps only what the encounter generator reads. Run after build_profiles_v0.py:
 Licence of the output: CC BY-NC-SA 2.5 (habitat weights derived from Bulbapedia); see data/profiles/README.md.
 """
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 src = json.loads((ROOT / "data/profiles/profiles_v0.json").read_text(encoding="utf-8"))
+
+# Climate niche (profiles v1): GBIF organisms × WorldClim 2.1, from tools/profiles/gbif_niche.py.
+# Per species: heat = annual mean temperature (°C), moist = annual precipitation (mm), each as 10/25/50/75/90th
+# percentiles; ev = origin evidence (sum of confidence weights). Clash flags compare the organism's climate
+# with the climate the Pokémon's own game habitat implies (thresholds are Claude's judgment, to calibrate).
+QS = ("p10", "p25", "p50", "p75", "p90")
+niche_path = ROOT / "data/profiles/gbif_niche_v1.json"
+niche = {}
+# Köppen shares of each Pokémon's real organisms' GBIF sightings (same file; Rubel et al. 2017, the zones' map).
+# Used by the Safari Zone to find climates that are rare in a region. Classes under 2% are dropped.
+koppen = {}
+if niche_path.exists():
+    for sp in json.loads(niche_path.read_text(encoding="utf-8"))["species"]:
+        if sp.get("koppen"):
+            koppen[sp["dex"]] = {k: round(v, 2) for k, v in sp["koppen"].items() if v >= 0.02}
+        c = sp.get("climate") or {}
+        if "annualMeanTempC" in c and "annualPrecipMm" in c:
+            niche[sp["dex"]] = dict(heat=[c["annualMeanTempC"][q] for q in QS],
+                                    moist=[c["annualPrecipMm"][q] for q in QS], ev=sp["evidence"])
+
+
+CLASH_OVERRIDES = {"fearow": []}   # owner, 2026-12-10: rough terrain alone isn't a dry-habitat clash for Fearow
+
+
+def clash_flags(hab, cl):
+    w = lambda k: hab.get(k, 0)
+    t10, t50, r50 = cl["heat"][0], cl["heat"][2], cl["moist"][2]
+    dry = w("Desert") + w("Wasteland") + 0.5 * w("Rough-terrain")
+    heat = ((w("Snowfield") >= 0.3 and t50 > 15)                              # snowy habitat, warm organism
+            or (w("Snowfield") < 0.1 and w("Mountain") < 0.3 and t50 < 3)      # cold organism, no cold habitat
+            or (w("Mountain") >= 0.5 and t10 >= 14))                           # mountain habitat, tropical-lowland organism
+    moist = (dry >= 0.4 and r50 > 800) or (w("Swamp") >= 0.3 and r50 < 300)    # dry habitat/wet organism, swamp/dry
+    return [a for a, on in (("heat", heat), ("moist", moist)) if on]
+
+
+# Evolution levels (levels decision, 2026-12-08): from pokeemerald-expansion's species data (ground truth); evolutions
+# that are not by level use the decided virtual thresholds by EXP growth group (Fast 25 … Slow 37), never earlier
+# than 5 levels after the stage before.
+import re
+BABY_LEVEL = 12
+VIRTUAL = {"GROWTH_FAST": 25, "GROWTH_MEDIUM_FAST": 30, "GROWTH_ERRATIC": 30, "GROWTH_MEDIUM_SLOW": 33,
+           "GROWTH_FLUCTUATING": 35, "GROWTH_SLOW": 37}
+EXP = Path(os.environ.get("EXPANSION", "/home/claude/src/pe"))
+evo_to = {}                                   # SPECIES_CHILD -> (method, level or None)
+for f in sorted((EXP / "src/data/pokemon/species_info").glob("gen_*_families.h")):
+    cur = None
+    for line in f.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*\[(SPECIES_[A-Z0-9_]+)\]\s*=", line)
+        if m:
+            cur = m.group(1)
+        for meth, arg, child in re.findall(r"\{(EVO_[A-Z_]+),\s*([^,]+),\s*(SPECIES_[A-Z0-9_]+)", line):
+            lvl = int(arg) if meth == "EVO_LEVEL" and arg.strip().isdigit() else None
+            if child not in evo_to or (lvl and not evo_to[child][1]):
+                evo_to[child] = (meth, lvl)
+
 out = []
 for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
     t, d = p["trophic"], p["diel"]
@@ -22,7 +78,34 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
         diel=d["cls"], dielShares=d["canonShares"],
         role=t["role"], level=t["level"], preyClass=t["preyClass"], prey=t["prey"],
     ))
-meta = dict(src["meta"], built_from="data/profiles/profiles_v0.json")
+    if p.get("evolvesFrom"):
+        meth, lvl = evo_to.get(p["constant"], (None, None))
+        out[-1]["evo"] = dict(level=lvl, method=meth, virtual=lvl is None, growth=p.get("growthRate"))
+    if p["dex"] in niche:
+        cl = niche[p["dex"]]
+        out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(p["habitat"]["weights"], cl)))
+    if koppen.get(p["dex"]):
+        out[-1]["koppen"] = koppen[p["dex"]]
+# resolve virtual levels in dex order (a pre-evolution always has a lower dex number in Gen 1–3 except babies, handled by evolvesFrom)
+by_dex = {o["dex"]: o for o in out}
+def evo_level(o, seen=()):
+    e = o.get("evo")
+    if not e:
+        return 0
+    if e["level"]:
+        return e["level"]
+    prev = by_dex.get(o["evolvesFrom"])
+    if prev and prev.get("baby"):
+        e["virtual"] = True
+        return BABY_LEVEL                     # babies grow up at Lv 12 (owner, 2026-12-10)
+    base = evo_level(prev) if prev and prev["dex"] not in seen else 0
+    return max(VIRTUAL.get(e.get("growth"), 30), base + 5)
+for o in out:
+    if o.get("evo"):
+        o["evo"]["level"] = evo_level(o, (o["dex"],))
+        o["evo"].pop("growth", None)
+meta = dict(src["meta"], built_from="data/profiles/profiles_v0.json",
+            climate_from="data/profiles/gbif_niche_v1.json (GBIF occurrences × WorldClim 2.1; summaries only)" if niche else None)
 js = ("// Generated by tools/profiles/build_runtime_profiles.py — do not edit by hand.\n"
       "// Pokémon profiles v0 (Gen 1–3). Licence: CC BY-NC-SA 2.5 (habitat weights derived from Bulbapedia).\n"
       "(function(root){ const data = " + json.dumps(dict(meta=meta, species=out), ensure_ascii=False, separators=(",", ":")) +

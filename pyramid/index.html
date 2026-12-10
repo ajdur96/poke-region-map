@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pokémon Food Chains</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* VOICE: field guide, playful but exact
    IDEA: a Pokédex habitat page for one region, read straight from its encounter tables
@@ -61,6 +61,29 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 .row b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+/* EMBEDDED in Region Map Forge's Ecology layout (?embed=1): the Forge's Gen 3 look, one tall column;
+   the region and the square come from the Forge, so the file loader, square list and grid map step aside */
+:root.embed{color-scheme:dark;--bg:#28345c;--ink:#e8ecf8;--mute:#b8c4f0;--line:#4a5c98;--tier:#1e2848;--red:#f8b048}
+.embed body{font-size:14px}
+.embed .top{background:none;color:var(--ink);padding:0 0 8px}
+.embed .top h1,.embed .top>p,.embed .up,.embed #reset,.embed #areaLbl,.embed .map,.embed .note{display:none}
+.embed .ctl{gap:6px 8px}.embed .ctl+.ctl{margin-top:6px}
+.embed .main{display:block;padding:0}
+.embed .side{margin-top:14px;gap:12px}
+.embed h1,.embed h2,.embed h3{font-family:"Press Start 2P",monospace;font-weight:400}
+.embed .head{margin-bottom:8px}.embed .head h2{font-size:11px;line-height:1.5}.embed .head span{font-size:12px}
+.embed .tier{padding:8px 6px 10px;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
+.embed .tier h3{font-size:7px;line-height:1.7;margin-bottom:6px}
+.embed .chip{font-size:calc(var(--fs,13px) - 1px);padding:5px 7px}
+.embed .seg{background:#1e2848;border:2px solid #000;border-radius:6px;padding:2px}
+.embed .seg button{font:8px "Press Start 2P",monospace;min-height:30px;padding:0 7px;color:var(--ink)}
+.embed .seg button[aria-pressed=true]{background:#f8b048;color:#283040}
+.embed select,.embed input[type=search]{font-size:14px;min-height:34px;background:#141a30;color:#fff;border:2px solid #4a5c98;border-radius:6px}
+.embed .ctl label{font-size:12px}
+.embed .err{background:#141a30;color:#ffd76a;font-size:12px}
+.embed .key{font-size:11px;margin-top:10px}
+.embed .card{border-top-color:#f8b048}.embed .card h3{font-size:12px;line-height:1.5}.embed .card h4{font-size:13px}
+.embed .why{font-size:11px}.embed .facts{font-size:13px}.embed .row{font-size:13px}
 </style></head><body>
 <header class="top">
   <h1 id="title">Food chains</h1>
@@ -69,7 +92,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
     <label class="up">Region <input id="file" type="file" accept=".json,application/json" multiple><span>Load zones + encounters JSON</span></label>
     <button id="reset" class="ghost" hidden>Back to Wasatch</button>
     <div class="seg" role="group" aria-label="Grouping" id="mode"><button data-m="squares" aria-pressed="true">Each square</button><button data-m="areas" aria-pressed="false">Whole area</button></div>
-    <label><span id="lvl">Square</span> <select id="area"></select></label>
+    <label id="areaLbl"><span id="lvl">Square</span> <select id="area"></select></label>
     <label>Pokémon <input id="q" type="search" list="dex" placeholder="Search a Pokémon" autocomplete="off"></label>
     <datalist id="dex"></datalist>
   </div>
@@ -93,10 +116,13 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 </main>
 <script>
 {
+const EMBED=!!window.PYR_EMBED||new URLSearchParams(location.search).has('embed');
+if(EMBED)document.documentElement.classList.add('embed');
 const TIERS=[{k:3,name:'Apex',roles:['apex'],w:34},{k:2,name:'Predators',roles:['predator'],w:50},{k:1,name:'Mesopredators',roles:['mesopredator'],w:66},{k:.5,name:'Omnivores and parasites',roles:['omnivore','parasite'],w:83},{k:0,name:'Base: herbivores, producers, detritivores, energy',roles:['herbivore','producer','detritivore','energy'],w:100}];
 const COL={apex:'#ff8a7a',predator:'#ffab6b',mesopredator:'#ffd25e',omnivore:'#c4dd6a',parasite:'#d9a6e8',herbivore:'#8fd694',producer:'#6cc9a6',detritivore:'#c9b28f',energy:'#8fc3f2'};
 const PERIODS=['Morning','Day','Evening','Night'];
 const METHODS={grass:'Grass',surf:'Surf',fish:'Fishing',rockSmash:'Rock Smash'};
+const MCOL={grass:'#8fd694',surf:'#8fc3f2',fish:'#c4b0f5',rockSmash:'#d9b98f'};   /* embedded: chips by encounter method */
 const SUB={grass:['grass'],surf:['surf'],fish:['oldRod','goodRod','superRod'],rockSmash:['rockSmash']};
 const SUBNAME={grass:'Grass',surf:'Surf',oldRod:'Old Rod',goodRod:'Good Rod',superRod:'Super Rod',rockSmash:'Rock Smash'};
 const RATE={grass:[20,20,10,10,10,10,5,5,4,4,1,1],surf:[60,30,5,4,1],rockSmash:[60,30,5,4,1]};
@@ -112,19 +138,26 @@ const eatsOf=m=>m.role==='herbivore'?['plant']:m.eats;
 const canEat=(a,b)=>{const e=eatsOf(a);return b.d!==a.d&&b.as!=='none'&&(e.includes('any')||e.includes(b.as))};
 
 /* slot list -> {dex: pct} for one table */
-function addSlots(out,list,rates,unknown){list.forEach((raw,i)=>{const m=monOf(raw);if(!m){unknown.add(String(raw));return}out[m.d]=(out[m.d]||0)+(rates[i]||0)})}
-function fishInto(enc,per,list,unknown){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;const m=monOf(list[i]);if(!m){unknown.add(String(list[i]));return}o[m.d]=(o[m.d]||0)+FISH[i]});((enc[r]=enc[r]||{})[per]=o)}}
+/* stages (from the Forge, by badges): a family's slots are split among the stages met at that level range */
+function addMon(out,raw,rate,unknown,stages){const sg=stages&&stages[raw];
+  if(sg&&sg.length){for(const s of sg){const m=monOf(s.name);if(!m){unknown.add(s.name);continue}out[m.d]=(out[m.d]||0)+rate*s.share}return}
+  const m=monOf(raw);if(!m){unknown.add(String(raw));return}out[m.d]=(out[m.d]||0)+rate}
+function addSlots(out,list,rates,unknown,stages){list.forEach((raw,i)=>addMon(out,raw,rates[i]||0,unknown,stages))}
+function fishInto(enc,per,list,unknown,stages){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;addMon(o,list[i],FISH[i],unknown,stages)});((enc[r]=enc[r]||{})[per]=o)}}
+const r1=v=>Math.round(v*10)/10;
 /* encounters file (log or pokeemerald) -> {zoneMatchKey: {enc, why, prey}} */
 function parseEnc(e,unknown){
   const out={};
   if(Array.isArray(e?.zones)&&e.zones.some(z=>z.tables)){
-    for(const z of e.zones){if(!z.tables)continue;const enc={},why={};
+    for(const z of e.zones){if(!z.tables)continue;const enc={},why={},lv={};
       for(const [meth,byPer] of Object.entries(z.tables))for(const [per,list] of Object.entries(byPer||{})){
-        if(meth==='fish')fishInto(enc,per,list,unknown);
-        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown);(enc[meth]=enc[meth]||{})[per]=o}}
+        if(meth==='fish')fishInto(enc,per,list,unknown,z.stages);
+        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown,z.stages);(enc[meth]=enc[meth]||{})[per]=o}}
+      for(const sm in enc)for(const per in enc[sm])for(const d in enc[sm][per])enc[sm][per][d]=r1(enc[sm][per][d]);
+      for(const sg of Object.values(z.stages||{}))for(const s of sg){const m=monOf(s.name);if(m)lv[m.d]=[s.min,s.max]}
       for(const [k,t] of Object.entries(z.log?.tables||{})){const [meth,per]=k.split(' ');for(const c of t.chosen||[]){const m=monOf(c.name);if(m)((why[meth]=why[meth]||{})[per]=why[meth][per]||{})[m.d]=c}}
       const prey={};for(const [n,v] of Object.entries(z.log?.predatorPreyShares||{})){const m=monOf(n);if(m)prey[m.d]=v}
-      const rec={enc,why,prey,name:z.name};if(z.id)out['id:'+z.id]=rec;if(z.map)out['map:'+z.map]=rec;if(z.name)out['map:'+mapKey(z.name)]=out['map:'+mapKey(z.name)]||rec}
+      const rec={enc,why,prey,name:z.name,lv,range:z.levelRange||null};if(z.id)out['id:'+z.id]=rec;if(z.map)out['map:'+z.map]=rec;if(z.name)out['map:'+mapKey(z.name)]=out['map:'+mapKey(z.name)]||rec}
     return {kind:'log',zones:out}}
   const g=e?.wild_encounter_groups?.find(x=>Array.isArray(x.encounters));
   if(g){const fr={};for(const f of g.fields||[])fr[f.type]=f.encounter_rates;
@@ -146,14 +179,22 @@ function build(z,e){
     const key=zn.kind+'-'+zn.ownerId,a=areas[key]||(areas[key]={name:String(zn.owner),kind:zn.kind,sq:[],kids:[]});
     const x=+zn.square.x,y=+zn.square.y;a.sq.push([x,y]);gx=Math.max(gx,x);gy=Math.max(gy,y);
     const r=E.zones['id:'+zn.id]||E.zones['map:'+mapKey(zn.name)]||null;if(r)matched++;
-    const sk='s'+i;squares[sk]={name:String(zn.name||zn.owner),kind:zn.kind,sq:[[x,y]],parent:key,enc:r?r.enc:{},why:r?r.why:{},prey:r?r.prey:{},has:!!r};a.kids.push(sk)});
+    const sk='s'+i;squares[sk]={name:String(zn.name||zn.owner),kind:zn.kind,sq:[[x,y]],parent:key,enc:r?r.enc:{},why:r?r.why:{},prey:r?r.prey:{},lv:r&&r.lv||{},range:r&&r.range,has:!!r};a.kids.push(sk)});
   if(!matched)throw new Error('None of the encounter tables match a zone in this zones file. Are they from the same region and seed?');
   return {name:String(z.regionName||'Unnamed region'),sets:{areas,squares},gx,gy,matched,total:z.zones.length,unknown:[...unknown],kind:E.kind,seedOk:e.seed==null||z.seed==null||e.seed===z.seed}}
 
 /* odds of each Pokémon in one square under the current filters: max over chosen periods and sub-methods */
 function oddsSq(s){const o={};const meths=st.meth==='any'?Object.keys(SUB):[st.meth];const pers=st.per==='any'?PERIODS:[st.per];
   for(const mg of meths)for(const sm of SUB[mg])for(const p of pers){const t=s.enc[sm]?.[p];if(!t)continue;for(const d in t)if(t[d]>(o[d]||0))o[d]=t[d]}return o}
+function methsIn(key,d){const sqs=st.mode==='squares'?[V()[key]]:V()[key].kids.map(k=>D.sets.squares[k]);
+  const pers=st.per==='any'?PERIODS:[st.per];
+  return Object.keys(SUB).filter(mg=>(st.meth==='any'||st.meth===mg)&&sqs.some(q=>SUB[mg].some(sm=>pers.some(p=>q.enc[sm]?.[p]?.[d]))))}
+function methFill(ms){if(ms.length<2)return MCOL[ms[0]]||'#ccc';const w=100/ms.length;
+  return 'linear-gradient(90deg,'+ms.map((mg,i)=>`${MCOL[mg]} ${(i*w).toFixed(1)}% ${((i+1)*w).toFixed(1)}%`).join(',')+')'}
 function odds(key){if(st.mode==='squares')return oddsSq(V()[key]);const o={};for(const k of V()[key].kids){const s=oddsSq(D.sets.squares[k]);for(const d in s)if(s[d]>(o[d]||0))o[d]=s[d]}return o}
+function lvOf(key,d){const sqs=st.mode==='squares'?[V()[key]]:V()[key].kids.map(k=>D.sets.squares[k]);let lo=Infinity,hi=-Infinity;
+  for(const q of sqs){const r=q.lv&&q.lv[d];if(r){lo=Math.min(lo,r[0]);hi=Math.max(hi,r[1])}}return lo<=hi?[lo,hi]:null}
+const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
 const residents=key=>Object.entries(odds(key)).map(([d,p])=>({m:byDex[d],p})).filter(r=>r.m);
 
 function renderPyr(){
@@ -170,7 +211,9 @@ function renderPyr(){
       let c='chip'+(fed?'':' np');
       if(sel){if(m===sel)c+=' sel';else if(canEat(sel,m))c+=' prey';else if(canEat(m,sel))c+=' pred';else c+=' dim'}
       const fs=(12+Math.min(p,60)/60*6).toFixed(1);
-      return `<button class="${c}" style="--c:${COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)} · ${p}%">${esc(m.n)}<small>${p}%</small></button>`}).join('');
+      const mz=EMBED?methsIn(st.area,m.d):null;
+      const lr=lvOf(st.area,m.d);
+      return `<button class="${c}" style="--c:${EMBED?methFill(mz):COL[m.role]};--fs:${fs}px" data-d="${m.d}" title="${esc(m.n)} · ${esc(m.role)}${mz?' · '+mz.map(x=>METHODS[x]).join(', '):''} · ${p}%${lr?' · '+lvTxt(lr):''}">${esc(m.n)}<small>${p}%${lr?' · '+lvTxt(lr):''}</small></button>`}).join('');
     return `<div class="tier" style="width:${T.w}%"><h3><b>${T.name}</b> · k ${T.k} · ${rs.length}</h3><div class="chips">${chips||'<span class="empty">none here</span>'}</div></div>`}).join('');
 }
 function renderMap(){
@@ -195,7 +238,7 @@ function renderCard(){
     const w=q.why[sm]?.[p]?.[m.d];rows.push({k,where:(kids.length>1?q.name+' · ':'')+SUBNAME[sm]+' · '+p,pc,w})}}
   const pshare=kids.map(k=>S[k].prey[m.d]).filter(v=>v!=null);
   $('card').innerHTML=`<h3>${esc(m.n)}</h3><p class="sub">#${m.d} · ${esc(m.t)} · ${esc(m.conf)} confidence tags</p>
-  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (k ${m.k})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd><dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
+  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (k ${m.k})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd>${lvOf(st.area,m.d)?`<dt>Levels</dt><dd>${lvTxt(lvOf(st.area,m.d))} here</dd>`:''}<dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
   ${rows.length?`<h4>Why it spawns in ${esc(V()[st.area].name)}</h4><div class="scroll"><table class="why"><thead><tr><th>Table</th><th>Odds</th><th>Habitat</th><th>Time</th><th>Food chain</th><th>Prey</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.where)}</td><td>${r.pc}%</td><td>${fmt(r.w?.habitat)}</td><td>${fmt(r.w?.timeOfDay)}</td><td>${fmt(r.w?.foodChain)}</td><td>${fmt(r.w?.prey)}</td></tr>`).join('')}</tbody></table></div>`:''}
   <h4>Spawns in ${list.length} of ${Object.keys(V()).length} ${st.mode==='squares'?'squares':'areas'}</h4>
   <div class="rows">${list.map(r=>`<button class="row" data-a="${esc(r.a)}"><span>${esc(V()[r.a].name)}</span><span class="bar"><i style="width:${Math.min(100,r.p)}%"></i></span><b>${r.p}%</b></button>`).join('')||'<p class="empty">Not in any table for this time and method.</p>'}</div>`;
@@ -221,11 +264,19 @@ const seg=(id,items,cur,on)=>{$(id).innerHTML=items.map(([v,t])=>`<button data-v
   $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);on(b.dataset.v)}};
 seg('per',[['any','Any time'],...PERIODS.map(p=>[p,p])],'any',v=>{st.per=v;all()});
 seg('meth',[['any','Any method'],...Object.entries(METHODS)],'any',v=>{st.meth=v;all()});
-Promise.all(['data/tags.json','data/wasatch_zones.json','data/wasatch_encounters_log.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([m,z,e])=>{
+const getJ=f=>f==='data/tags.json'&&window.PYR_TAGS?Promise.resolve(window.PYR_TAGS):fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()});
+Promise.all((EMBED?['data/tags.json']:['data/tags.json','data/wasatch_zones.json','data/wasatch_encounters_log.json']).map(getJ)).then(([m,z,e])=>{
   M=m;DEF=[z,e];for(const x of M){byDex[x.d]=x;byKey[norm(x.n)]=x;byName[x.n.toLowerCase()]=x}
   $('dex').innerHTML=M.map(x=>`<option value="${esc(x.n)}">`).join('');
-  $('key').innerHTML=Object.entries(COL).map(([r,c])=>`<span><i style="--c:${c}"></i>${r}</span>`).join('')+'<span>% = encounter odds · green ring = prey of selected · red ring = eats selected</span>';
-  load(z,e,'the built-in Wasatch export');
+  $('key').innerHTML=Object.entries(EMBED?Object.fromEntries(Object.entries(MCOL).map(([k,c])=>[METHODS[k],c])):COL).map(([r,c])=>`<span><i style="--c:${c}"></i>${r}</span>`).join('')+(EMBED?'<span>split colours = more than one method</span>':'')+'<span>% = encounter odds · green ring = prey of selected · red ring = eats selected</span>';
+  if(EMBED){$('aname').textContent='Forge a region to see its food chains.';
+    /* the Forge drives this page: load(zones, encounters) after each forge or edit, selectSquare(x, y) as the selection moves */
+    window.PYR={load:(z,e,label)=>load(z,e,label),
+      selectSquare(x,y){if(!D)return;const S=D.sets.squares,k=Object.keys(S).find(k=>S[k].sq[0][0]===x&&S[k].sq[0][1]===y);if(!k)return;
+        const a=st.mode==='squares'?k:S[k].parent;if(a!==st.area)setArea(a)},
+      pickDex(d){const m=d?byDex[d]||null:null;if(m!==st.mon)setMon(m)}};
+    try{parent.onPyramidReady&&parent.onPyramidReady()}catch(x){}
+  }else load(z,e,'the built-in Wasatch export');
 }).catch(()=>{$('aname').textContent='Could not load the built-in data. If you opened this file directly, serve the folder instead (see the README).'});
 function readFiles(fs){fs=[...fs];if(!fs.length)return;
   Promise.all(fs.map(f=>f.text().then(t=>{try{return {f,j:JSON.parse(t)}}catch(x){return {f,bad:true}}}))).then(rs=>{
@@ -243,10 +294,12 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===st
   const cur=V()[st.area];st.mode=b.dataset.m;for(const x of $('mode').children)x.setAttribute('aria-pressed',x===b);
   fillSelect();setArea(st.mode==='areas'?cur.parent:cur.kids[0])};
 $('area').onchange=e=>setArea(e.target.value);
-$('q').onchange=e=>{const m=byName[e.target.value.trim().toLowerCase()];if(m)setMon(m)};
-$('pyr').onclick=e=>{const b=e.target.closest('.chip');if(b){const m=byDex[b.dataset.d];setMon(st.mon===m?null:m)}};
+const tellMon=m=>{if(EMBED)try{parent.onPyramidMon&&parent.onPyramidMon(m?m.d:null)}catch(x){}};   // shared Pokémon choice in the Forge
+$('q').onchange=e=>{const m=byName[e.target.value.trim().toLowerCase()];if(m){setMon(m);tellMon(m)}};
+$('pyr').onclick=e=>{const b=e.target.closest('.chip');if(b){const m=byDex[b.dataset.d];setMon(st.mon===m?null:m);tellMon(st.mon)}};
 $('map').onclick=e=>{const a=e.target.dataset.a;if(a)setArea(a)};
-$('card').onclick=e=>{const b=e.target.closest('.row');if(b)setArea(b.dataset.a)};
+const tellForge=a=>{if(!EMBED)return;const q=V()[a];try{parent.onPyramidPick&&parent.onPyramidPick(q.sq[0][0],q.sq[0][1])}catch(x){}};
+$('card').onclick=e=>{const b=e.target.closest('.row');if(b){setArea(b.dataset.a);tellForge(b.dataset.a)}};
 const ro=new ResizeObserver(renderMap);ro.observe($('map'));
 }
 </script>
