@@ -88,8 +88,62 @@ HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyp
     999: ({"Ruins": 1.0}, "Gimmighoul: born in an ancient treasure chest (1,500 years)"),
     451: ({"Desert": 1.0}, "Skorupi: lives in arid lands, buried in sand"),
     452: ({"Desert": 1.0}, "Drapion: attacks people and Pokémon that cross the desert"),
+    # Pokédex pass over low-confidence Gen 4+ habitats (owner approved, 2026-12-10): entries that say where it lives
+    388: ({"Forest": 0.6, "Riverside": 0.4}, "Grotle: lives along water in forests"),
+    389: ({"Forest": 0.6, "Riverside": 0.4}, "Torterra: herds migrating in search of water, mistaken for moving forests"),
+    394: ({"Ocean": 0.7, "Snowfield": 0.3}, "Prinplup: searches for prey in icy seas"),
+    395: ({"Ocean": 0.7, "Snowfield": 0.3}, "Empoleon: slices drifting ice and ice floes"),
+    399: ({"Riverside": 0.5, "Lake": 0.3, "Forest": 0.2}, "Bidoof: nests in groups by the water; chews trees"),
+    400: ({"Riverside": 0.7, "Forest": 0.3}, "Bibarel: dams streams and rivers to live in"),
+    406: ({"Lake": 0.5, "Grassland": 0.5}, "Budew: lives alongside clear ponds"),
+    409: ({"Forest": 1.0}, "Rampardos: tears down jungle trees while catching prey"),
+    414: ({"Grassland": 0.4, "Mountain": 0.3, "Flower": 0.3}, "Mothim: flies over fields and mountains for floral honey"),
+    445: ({"Mountain": 0.6, "Cave": 0.4}, "Garchomp: makes its home in volcanic mountains (Gible: geothermal caves)"),
+    455: ({"Swamp": 0.7, "Forest": 0.3}, "Carnivine: binds itself to trees in marshes"),
+    473: ({"Snowfield": 0.7, "Mountain": 0.3}, "Mamoswine: ice-age mammoth with tusks of ice"),
+    497: ({"Forest": 0.6, "Prairie": 0.4}, "Serperior: known as the Lord of the Forest"),
+    511: ({"Forest": 1.0}, "Pansage: dwells deep in the forest"),
+    513: ({"Cave": 0.5, "Mountain": 0.5}, "Pansear: lives in caves in volcanoes"),
+    519: ({"Urban": 0.7, "Prairie": 0.3}, "Pidove: lives in cities"),
+    520: ({"Forest": 0.6, "Prairie": 0.4}, "Tranquill: lives deep in the forest"),
+    526: ({"Mine": 0.5, "Cave": 0.5}, "Gigalith: found on construction sites and in mines"),
+    527: ({"Cave": 0.6, "Forest": 0.4}, "Woobat: habitat is dark forests and caves"),
+    539: ({"Mountain": 0.7, "Forest": 0.3}, "Sawk: secludes itself in the mountains to train"),
+    556: ({"Desert": 1.0}, "Maractus: arid regions are its habitat"),
+    558: ({"Desert": 0.5, "Rocky": 0.5}, "Crustle: carries slabs across arid land"),
+    561: ({"Ruins": 0.6, "Desert": 0.4}, "Sigilyph: guardian of an ancient city found in the desert"),
+    562: ({"Ruins": 0.7, "Desert": 0.3}, "Yamask: wanders through ruins by night"),
+    563: ({"Ruins": 1.0}, "Cofagrigus: depicted in ancient tombs"),
+    583: ({"Snowfield": 0.6, "Mountain": 0.4}, "Vanillish: snowy mountains are its habitat"),
+    587: ({"Forest": 1.0}, "Emolga: lives on treetops, nests in tree holes"),
+    597: ({"Cave": 1.0}, "Ferroseed: mossy caves are its preferred dwellings"),
+    598: ({"Cave": 1.0}, "Ferrothorn: attaches itself to cave ceilings"),
+    605: ({"Desert": 0.6, "Rocky": 0.4}, "Elgyem: appeared from far in the desert"),
+    606: ({"Prairie": 1.0}, "Beheeyem: found drifting above wheat fields (cropland counts as Prairie)"),
+    608: ({"Urban": 0.6, "Rocky": 0.4}, "Lampent: lurks in cities pretending to be a lamp"),
+    612: ({"Cave": 0.5, "Mine": 0.5}, "Haxorus: nests in caves and abandoned mines"),
+    615: ({"Snowfield": 0.6, "Cave": 0.4}, "Cryogonal: born in snow clouds"),
+    621: ({"Cave": 0.7, "Rocky": 0.3}, "Druddigon: lives in narrow caves, still sunbathes"),
+    632: ({"Mountain": 0.6, "Rocky": 0.4}, "Durant: digs nests in mountains"),
+    709: ({"Forest": 0.6, "Bamboo": 0.4}, "Trevenant: controls the trees of the forest it protects"),
+    729: ({"Ocean": 0.7, "Beach": 0.3}, "Brionne: dances on nights when the sea is calm"),
+    738: ({"Forest": 0.6, "Rocky": 0.4}, "Vikavolt: weaves between trees shooting down birds"),
+    748: ({"Ocean": 0.6, "Beach": 0.4}, "Toxapex: crawls along the ocean floor"),
+    776: ({"Mountain": 0.7, "Cave": 0.3}, "Turtonator: lives in volcanoes, shelters in caves when it rains"),
+    780: ({"Mountain": 1.0}, "Drampa: lives deep in mountains nearly two miles high"),
+    858: ({"Forest": 1.0}, "Hatterene: the Forest Witch"),
+    1018: ({"Mountain": 0.7, "Cave": 0.3}, "Archaludon: digs holes on mountains for food"),
     906: ({"Forest": 0.7, "Grassland": 0.3}, "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"),
 }
+
+# Low-confidence Gen 4+ habitats whose Pokédex entries agree with them (2026-12-10)
+DEX_CONFIRMS = {424: "Ambipom: lives on large trees", 450: "Hippowdon: sand", 458: "Mantyke: ocean surface",
+    467: "Magmortar: volcanic craters", 525: "Boldore: explores caves", 582: "Vanillite: sleeps buried in snow",
+    584: "Vanilluxe: makes snow", 592: "Frillish: ocean floor", 593: "Jellicent: seafloor", 604: "Eelektross: ocean and shore",
+    694: "Helioptile: home in deserts", 695: "Heliolisk: desert culture", 755: "Morelull: dark forests",
+    756: "Shiinotic: forests", 771: "Pyukumuku: shallow seas near beaches", 781: "Dhelmise: seabed",
+    839: "Coalossal: mines", 844: "Sandaconda: sand", 861: "Grimmsnarl: deep within the forest",
+    902: "Basculegion: Hisui's rivers", 904: "Overqwil: sea fiend"}
 
 # Total EXP to reach level 100 per growth group (Gen 3 tables) — pioneer species level faster.
 GROWTH_EXP = {"GROWTH_ERRATIC": 600000, "GROWTH_FAST": 800000, "GROWTH_MEDIUM_FAST": 1000000,
@@ -363,7 +417,8 @@ def main():
         elif frlg and frlg != "Rare":
             hab[frlg] = 1.0; sources = ["FRLG (PokeAPI)"]
         if not hab and dex in HABITAT_FROM_DEX:   # read from Pokédex text (inference chain step 2)
-            hab = Counter(HABITAT_FROM_DEX[dex][0]); sources = ["Pokédex reading"]; conf = "low"
+            hab = Counter(HABITAT_FROM_DEX[dex][0]); sources = ["Pokédex reading"]
+            conf = "medium" if dex > 386 else "low"   # Gen 4+: the entry states where it lives (2026-12-10); Unown kept as built
             notes.append(HABITAT_FROM_DEX[dex][1])
         if not hab:   # inference chain step 1: inherit within the evolution family
             fam = [d for d in chain_members[sp["evolution_chain_id"]] if d != dex]
@@ -511,6 +566,14 @@ def main():
                                      sources=["family (canon neighbours)"], confidence="low")
                 issues["no habitat"] -= 1
                 issues["habitat from family (Gen 4+)"] += 1
+
+    # Pokédex agrees with an inferred (low) habitat: raised to medium (owner approved, 2026-12-10)
+    for dex in DEX_CONFIRMS:
+        pr = profiles.get(dex)
+        if pr and MAX_DEX > 386 and pr["habitat"]["confidence"] == "low":
+            pr["habitat"]["confidence"] = "medium"
+            pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex agrees"]
+            pr["habitat"]["notes"].append(DEX_CONFIRMS[dex])
 
     roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"
     meta = dict(version="profiles-v0", roster=roster,

@@ -28148,15 +28148,17 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.6112,
-     "Prairie": 0.3888
+     "Forest": 0.6,
+     "Riverside": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Grotle: lives along water in forests"
+    ]
    },
    "methods": {
     "grass": true,
@@ -28217,15 +28219,17 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.6112,
-     "Prairie": 0.3888
+     "Forest": 0.6,
+     "Riverside": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Torterra: herds migrating in search of water, mistaken for moving forests"
+    ]
    },
    "methods": {
     "grass": true,
@@ -28561,19 +28565,21 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.6737,
-     "Ocean": 0.3263
+     "Ocean": 0.7,
+     "Snowfield": 0.3
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Prinplup: searches for prey in icy seas"
+    ]
    },
    "methods": {
-    "grass": false,
-    "surf": true,
+    "grass": true,
+    "surf": false,
     "oldRod": false,
     "goodRod": false,
     "superRod": false,
@@ -28633,19 +28639,21 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.6737,
-     "Ocean": 0.3263
+     "Ocean": 0.7,
+     "Snowfield": 0.3
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Empoleon: slices drifting ice and ice floes"
+    ]
    },
    "methods": {
-    "grass": false,
-    "surf": true,
+    "grass": true,
+    "surf": false,
     "oldRod": false,
     "goodRod": false,
     "superRod": false,
@@ -28938,22 +28946,17 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2423,
-     "Olive": 0.1783,
-     "Rocky": 0.1209,
-     "Riverside": 0.1129,
-     "Prairie": 0.1014,
-     "Grassland": 0.088,
-     "Cave": 0.0842,
-     "Lake": 0.0721
+     "Riverside": 0.5,
+     "Lake": 0.3,
+     "Forest": 0.2
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 22 canon area/method groups"
+     "Bidoof: nests in groups by the water; chews trees"
     ]
    },
    "methods": {
@@ -29019,22 +29022,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.188,
-     "Grassland": 0.1393,
-     "Riverside": 0.1334,
-     "Water's-edge": 0.129,
-     "Rocky": 0.1078,
-     "Lake": 0.1064,
-     "Prairie": 0.1044,
-     "Mountain": 0.0916
+     "Riverside": 0.7,
+     "Forest": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 17 canon area/method groups"
+     "Bibarel: dams streams and rivers to live in"
     ]
    },
    "methods": {
@@ -29462,14 +29459,17 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 1.0
+     "Lake": 0.5,
+     "Grassland": 0.5
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Budew: lives alongside clear ponds"
+    ]
    },
    "methods": {
     "grass": true,
@@ -29673,14 +29673,16 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 1.0
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Rampardos: tears down jungle trees while catching prey"
+    ]
    },
    "methods": {
     "grass": true,
@@ -29879,22 +29881,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3623,
-     "Cave": 0.197,
-     "Rocky": 0.1247,
-     "Prairie": 0.1152,
-     "Riverside": 0.0759,
-     "Water's-edge": 0.072,
-     "Lake": 0.0529
+     "Grassland": 0.4,
+     "Mountain": 0.3,
+     "Flower": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -29955,22 +29951,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3623,
-     "Cave": 0.197,
-     "Rocky": 0.1247,
-     "Prairie": 0.1152,
-     "Riverside": 0.0759,
-     "Water's-edge": 0.072,
-     "Lake": 0.0529
+     "Grassland": 0.4,
+     "Mountain": 0.3,
+     "Flower": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -30028,21 +30018,17 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3623,
-     "Cave": 0.197,
-     "Rocky": 0.1247,
-     "Prairie": 0.1152,
-     "Riverside": 0.0759,
-     "Water's-edge": 0.072,
-     "Lake": 0.0529
+     "Grassland": 0.4,
+     "Mountain": 0.3,
+     "Flower": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "Mothim: flies over fields and mountains for floral honey"
     ]
    },
    "methods": {
@@ -30457,10 +30443,10 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.5451,
-     "Forest": 0.1983,
-     "Flower": 0.1853,
-     "Prairie": 0.0713
+     "Grassland": 0.5273,
+     "Forest": 0.2235,
+     "Flower": 0.1744,
+     "Prairie": 0.0749
     },
     "frlg": null,
     "sources": [
@@ -30529,10 +30515,10 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.5451,
-     "Forest": 0.1983,
-     "Flower": 0.1853,
-     "Prairie": 0.0713
+     "Grassland": 0.5273,
+     "Forest": 0.2235,
+     "Flower": 0.1744,
+     "Prairie": 0.0749
     },
     "frlg": null,
     "sources": [
@@ -30744,10 +30730,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "family (FRLG)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Ambipom: lives on large trees"
+    ]
    },
    "methods": {
     "grass": true,
@@ -30951,11 +30940,11 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.525,
-     "Rocky": 0.1522,
-     "Prairie": 0.1192,
-     "Grassland": 0.1174,
-     "Desert": 0.0862
+     "Forest": 0.5067,
+     "Rocky": 0.155,
+     "Grassland": 0.1287,
+     "Prairie": 0.121,
+     "Desert": 0.0886
     },
     "frlg": null,
     "sources": [
@@ -31024,12 +31013,12 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.2571,
-     "Forest": 0.2571,
-     "Flower": 0.2293,
-     "Grassland": 0.1286,
-     "Urban": 0.0643,
-     "Olive": 0.0636
+     "Prairie": 0.262,
+     "Forest": 0.2278,
+     "Flower": 0.2032,
+     "Urban": 0.1367,
+     "Grassland": 0.1139,
+     "Olive": 0.0563
     },
     "frlg": null,
     "sources": [
@@ -32043,13 +32032,13 @@
    },
    "habitat": {
     "weights": {
-     "Town": 0.2325,
-     "Bamboo": 0.2,
-     "Forest": 0.2,
-     "Snowfield": 0.1422,
-     "Urban": 0.088,
-     "Mountain": 0.0795,
-     "Rocky": 0.0578
+     "Town": 0.1938,
+     "Urban": 0.1733,
+     "Bamboo": 0.1667,
+     "Forest": 0.1667,
+     "Snowfield": 0.1185,
+     "Rocky": 0.1148,
+     "Mountain": 0.0662
     },
     "frlg": null,
     "sources": [
@@ -32261,14 +32250,17 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 1.0
+     "Mountain": 0.6,
+     "Cave": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Garchomp: makes its home in volcanic mountains (Gible: geothermal caves)"
+    ]
    },
    "methods": {
     "grass": true,
@@ -32615,10 +32607,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Hippowdon: sand"
+    ]
    },
    "methods": {
     "grass": true,
@@ -32688,7 +32683,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Skorupi: lives in arid lands, buried in sand"
     ]
@@ -32765,7 +32760,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Drapion: attacks people and Pokémon that cross the desert"
     ]
@@ -32977,23 +32972,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2126,
-     "Grassland": 0.1338,
-     "Desert": 0.1215,
-     "Lake": 0.1196,
-     "Prairie": 0.112,
-     "Riverside": 0.0892,
-     "Water's-edge": 0.0744,
-     "Swamp": 0.0702,
-     "Cave": 0.0666
+     "Swamp": 0.7,
+     "Forest": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 11 canon area/method groups"
+     "Carnivine: binds itself to trees in marshes"
     ]
    },
    "methods": {
@@ -33199,10 +33187,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "family (FRLG)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Mantyke: ocean surface"
+    ]
    },
    "methods": {
     "grass": false,
@@ -33824,10 +33815,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "family (FRLG)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Magmortar: volcanic craters"
+    ]
    },
    "methods": {
     "grass": true,
@@ -34233,14 +34227,17 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 1.0
+     "Snowfield": 0.7,
+     "Mountain": 0.3
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Mamoswine: ice-age mammoth with tusks of ice"
+    ]
    },
    "methods": {
     "grass": true,
@@ -35764,7 +35761,8 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Prairie": 0.7,
+     "Forest": 0.3
     },
     "frlg": null,
     "sources": [
@@ -35831,14 +35829,17 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 0.6,
+     "Prairie": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Serperior: known as the Lord of the Forest"
+    ]
    },
    "methods": {
     "grass": true,
@@ -36308,11 +36309,13 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.3225,
-     "Cave": 0.2364,
-     "Prairie": 0.1688,
-     "Bamboo": 0.142,
-     "Mountain": 0.1303
+     "Grassland": 0.2617,
+     "Cave": 0.1868,
+     "Prairie": 0.1797,
+     "Urban": 0.1204,
+     "Mountain": 0.0998,
+     "Bamboo": 0.083,
+     "Forest": 0.0686
     },
     "frlg": null,
     "sources": [
@@ -36381,14 +36384,14 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.1929,
-     "Prairie": 0.1823,
-     "Bamboo": 0.1448,
-     "Cave": 0.1379,
-     "Forest": 0.1118,
-     "Mountain": 0.0833,
-     "Rocky": 0.0751,
-     "Town": 0.0718
+     "Grassland": 0.1867,
+     "Prairie": 0.1781,
+     "Forest": 0.1605,
+     "Cave": 0.1264,
+     "Bamboo": 0.1089,
+     "Mountain": 0.0929,
+     "Rocky": 0.0741,
+     "Town": 0.0725
     },
     "frlg": null,
     "sources": [
@@ -36457,14 +36460,14 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2539,
-     "Rocky": 0.1304,
-     "Forest": 0.1282,
-     "Desert": 0.1108,
-     "Cave": 0.108,
-     "Bamboo": 0.1013,
-     "Prairie": 0.0925,
-     "Town": 0.0749
+     "Grassland": 0.2495,
+     "Forest": 0.1362,
+     "Rocky": 0.1277,
+     "Prairie": 0.1125,
+     "Desert": 0.1098,
+     "Cave": 0.1029,
+     "Urban": 0.0871,
+     "Town": 0.0742
     },
     "frlg": null,
     "sources": [
@@ -36533,14 +36536,16 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.2328,
-     "Prairie": 0.2043,
-     "Grassland": 0.1301,
-     "Snowfield": 0.1174,
-     "Rocky": 0.0887,
-     "Desert": 0.0854,
-     "Cave": 0.0765,
-     "Forest": 0.0649
+     "Prairie": 0.1789,
+     "Bamboo": 0.1344,
+     "Forest": 0.1248,
+     "Grassland": 0.1179,
+     "Snowfield": 0.1065,
+     "Rocky": 0.0767,
+     "Mountain": 0.0717,
+     "Cave": 0.0693,
+     "Urban": 0.061,
+     "Desert": 0.0587
     },
     "frlg": null,
     "sources": [
@@ -36609,14 +36614,16 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.2328,
-     "Prairie": 0.2043,
-     "Grassland": 0.1301,
-     "Snowfield": 0.1174,
-     "Rocky": 0.0887,
-     "Desert": 0.0854,
-     "Cave": 0.0765,
-     "Forest": 0.0649
+     "Prairie": 0.1789,
+     "Bamboo": 0.1344,
+     "Forest": 0.1248,
+     "Grassland": 0.1179,
+     "Snowfield": 0.1065,
+     "Rocky": 0.0767,
+     "Mountain": 0.0717,
+     "Cave": 0.0693,
+     "Urban": 0.061,
+     "Desert": 0.0587
     },
     "frlg": null,
     "sources": [
@@ -36685,11 +36692,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2848,
-     "Cave": 0.263,
-     "Bamboo": 0.2132,
-     "Prairie": 0.1341,
-     "Forest": 0.1049
+     "Grassland": 0.2602,
+     "Cave": 0.2301,
+     "Prairie": 0.1601,
+     "Bamboo": 0.136,
+     "Forest": 0.122,
+     "Urban": 0.0916
     },
     "frlg": null,
     "sources": [
@@ -36758,11 +36766,11 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.2878,
-     "Town": 0.2267,
-     "Grassland": 0.2121,
-     "Cave": 0.1468,
-     "Forest": 0.1266
+     "Snowfield": 0.2323,
+     "Forest": 0.216,
+     "Grassland": 0.2081,
+     "Town": 0.1995,
+     "Cave": 0.144
     },
     "frlg": null,
     "sources": [
@@ -36831,19 +36839,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3492,
-     "Forest": 0.2778,
-     "Flower": 0.181,
-     "Grassland": 0.1338,
-     "Rocky": 0.0582
+     "Forest": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Pansage: dwells deep in the forest"
     ]
    },
    "methods": {
@@ -36904,20 +36908,14 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3492,
-     "Forest": 0.2778,
-     "Flower": 0.181,
-     "Grassland": 0.1338,
-     "Rocky": 0.0582
+     "Forest": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -36977,20 +36975,16 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3264,
-     "Forest": 0.2712,
-     "Flower": 0.1398,
-     "Grassland": 0.1079,
-     "Mountain": 0.0812,
-     "Rocky": 0.0735
+     "Cave": 0.5,
+     "Mountain": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Pansear: lives in caves in volcanoes"
     ]
    },
    "methods": {
@@ -37051,21 +37045,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3264,
-     "Forest": 0.2712,
-     "Flower": 0.1398,
-     "Grassland": 0.1079,
-     "Mountain": 0.0812,
-     "Rocky": 0.0735
+     "Cave": 0.5,
+     "Mountain": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -37125,10 +37113,11 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3623,
-     "Forest": 0.3286,
-     "Flower": 0.1694,
-     "Water's-edge": 0.1398
+     "Forest": 0.3956,
+     "Prairie": 0.2867,
+     "Water's-edge": 0.1249,
+     "Flower": 0.12,
+     "Riverside": 0.0728
     },
     "frlg": null,
     "sources": [
@@ -37197,10 +37186,11 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3623,
-     "Forest": 0.3286,
-     "Flower": 0.1694,
-     "Water's-edge": 0.1398
+     "Forest": 0.3956,
+     "Prairie": 0.2867,
+     "Water's-edge": 0.1249,
+     "Flower": 0.12,
+     "Riverside": 0.0728
     },
     "frlg": null,
     "sources": [
@@ -37269,12 +37259,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2378,
-     "Town": 0.2048,
-     "Urban": 0.1854,
-     "Cave": 0.1448,
-     "Grassland": 0.1398,
-     "Mountain": 0.0874
+     "Forest": 0.1986,
+     "Town": 0.1874,
+     "Urban": 0.1585,
+     "Cave": 0.1318,
+     "Grassland": 0.1273,
+     "Rocky": 0.0689,
+     "Mountain": 0.0658,
+     "Desert": 0.0618
     },
     "frlg": null,
     "sources": [
@@ -37417,23 +37409,16 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.2293,
-     "Bamboo": 0.1261,
-     "Forest": 0.1158,
-     "Grassland": 0.1096,
-     "Flower": 0.1027,
-     "Cave": 0.0936,
-     "Rocky": 0.0851,
-     "Lake": 0.0691,
-     "Mountain": 0.0687
+     "Urban": 0.7,
+     "Prairie": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 7 canon area/method groups"
+     "Pidove: lives in cities"
     ]
    },
    "methods": {
@@ -37495,22 +37480,16 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.223,
-     "Forest": 0.1683,
-     "Bamboo": 0.1281,
-     "Cave": 0.1232,
-     "Snowfield": 0.1168,
-     "Rocky": 0.0903,
-     "Grassland": 0.0797,
-     "Flower": 0.0706
+     "Forest": 0.6,
+     "Prairie": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 11 canon area/method groups"
+     "Tranquill: lives deep in the forest"
     ]
    },
    "methods": {
@@ -37572,23 +37551,16 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.1899,
-     "Cave": 0.1495,
-     "Forest": 0.1469,
-     "Bamboo": 0.1449,
-     "Snowfield": 0.1417,
-     "Rocky": 0.0869,
-     "Grassland": 0.0755,
-     "Lake": 0.0647
+     "Urban": 0.35,
+     "Prairie": 0.35,
+     "Forest": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 9 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -37798,20 +37770,15 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.4981,
-     "Rocky": 0.1569,
-     "Wasteland": 0.1452,
-     "Mountain": 0.1003,
-     "Urban": 0.0996
+     "Mine": 0.5,
+     "Cave": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 8 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -37871,19 +37838,17 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.2662,
-     "Wasteland": 0.2302,
-     "Mountain": 0.2212,
-     "Rocky": 0.2183,
-     "Desert": 0.0642
+     "Mine": 0.5,
+     "Cave": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 58 canon area/method groups"
+     "Boldore: explores caves"
     ]
    },
    "methods": {
@@ -37944,19 +37909,16 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.2992,
-     "Rocky": 0.2149,
-     "Wasteland": 0.2129,
-     "Mountain": 0.2129,
-     "Desert": 0.0601
+     "Mine": 0.5,
+     "Cave": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 65 canon area/method groups"
+     "Gigalith: found on construction sites and in mines"
     ]
    },
    "methods": {
@@ -38018,19 +37980,16 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2562,
-     "Wasteland": 0.2398,
-     "Mountain": 0.2267,
-     "Cave": 0.2076,
-     "Desert": 0.0697
+     "Cave": 0.6,
+     "Forest": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 45 canon area/method groups"
+     "Woobat: habitat is dark forests and caves"
     ]
    },
    "methods": {
@@ -38092,20 +38051,15 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2562,
-     "Wasteland": 0.2398,
-     "Mountain": 0.2267,
-     "Cave": 0.2076,
-     "Desert": 0.0697
+     "Cave": 0.6,
+     "Forest": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 45 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -38311,15 +38265,14 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.1685,
-     "Grassland": 0.1361,
-     "Cave": 0.1346,
-     "Forest": 0.1054,
-     "Rocky": 0.1049,
-     "Mountain": 0.1038,
-     "Snowfield": 0.098,
-     "Flower": 0.0747,
-     "Bamboo": 0.074
+     "Forest": 0.1989,
+     "Prairie": 0.1717,
+     "Grassland": 0.1319,
+     "Mountain": 0.129,
+     "Cave": 0.1253,
+     "Snowfield": 0.0894,
+     "Rocky": 0.0824,
+     "Flower": 0.0714
     },
     "frlg": null,
     "sources": [
@@ -38593,11 +38546,14 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.4196,
-     "Riverside": 0.2105,
-     "Lake": 0.1682,
-     "Desert": 0.1069,
-     "Forest": 0.0948
+     "Rocky": 0.2736,
+     "Riverside": 0.1373,
+     "Urban": 0.1202,
+     "Mountain": 0.1202,
+     "Forest": 0.1134,
+     "Lake": 0.1097,
+     "Desert": 0.0697,
+     "Prairie": 0.0559
     },
     "frlg": null,
     "sources": [
@@ -38667,11 +38623,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.603,
-     "Lake": 0.1447,
-     "Rocky": 0.0921,
-     "Water's-edge": 0.0831,
-     "Riverside": 0.0771
+     "Swamp": 0.5944,
+     "Lake": 0.1324,
+     "Water's-edge": 0.0824,
+     "Mountain": 0.0642,
+     "Rocky": 0.0639,
+     "Riverside": 0.0627
     },
     "frlg": null,
     "sources": [
@@ -38741,11 +38698,11 @@
    },
    "habitat": {
     "weights": {
-     "Lake": 0.3849,
-     "Water's-edge": 0.2874,
-     "Cave Water": 0.1163,
-     "Rocky": 0.106,
-     "Riverside": 0.1053
+     "Lake": 0.3975,
+     "Water's-edge": 0.3081,
+     "Cave Water": 0.1247,
+     "Riverside": 0.0939,
+     "Rocky": 0.0758
     },
     "frlg": null,
     "sources": [
@@ -38814,12 +38771,12 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.303,
-     "Prairie": 0.1907,
-     "Mountain": 0.1757,
-     "Bamboo": 0.131,
-     "Desert": 0.1044,
-     "Forest": 0.0952
+     "Mountain": 0.2945,
+     "Forest": 0.2108,
+     "Rocky": 0.1936,
+     "Prairie": 0.1337,
+     "Bamboo": 0.0868,
+     "Desert": 0.0806
     },
     "frlg": null,
     "sources": [
@@ -38888,20 +38845,16 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.303,
-     "Prairie": 0.1907,
-     "Mountain": 0.1757,
-     "Bamboo": 0.131,
-     "Desert": 0.1044,
-     "Forest": 0.0952
+     "Mountain": 0.7,
+     "Forest": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 9 canon area/method groups"
+     "Sawk: secludes itself in the mountains to train"
     ]
    },
    "methods": {
@@ -39167,11 +39120,12 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.4328,
-     "Flower": 0.2305,
-     "Forest": 0.1163,
-     "Cave": 0.1162,
-     "Grassland": 0.1042
+     "Prairie": 0.3667,
+     "Forest": 0.1912,
+     "Flower": 0.1659,
+     "Cave": 0.1147,
+     "Urban": 0.0833,
+     "Grassland": 0.0782
     },
     "frlg": null,
     "sources": [
@@ -39241,10 +39195,11 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.4022,
-     "Forest": 0.2726,
-     "Flower": 0.2201,
-     "Grassland": 0.1051
+     "Forest": 0.3602,
+     "Prairie": 0.3231,
+     "Flower": 0.155,
+     "Grassland": 0.0948,
+     "Urban": 0.0668
     },
     "frlg": null,
     "sources": [
@@ -39314,9 +39269,11 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.5637,
-     "Flower": 0.2392,
-     "Forest": 0.1971
+     "Prairie": 0.4401,
+     "Forest": 0.2755,
+     "Flower": 0.16,
+     "Urban": 0.0628,
+     "Mountain": 0.0616
     },
     "frlg": null,
     "sources": [
@@ -39937,11 +39894,11 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3621,
-     "Desert": 0.2519,
-     "Rough-terrain": 0.1996,
-     "Snowfield": 0.1154,
-     "Rocky": 0.071
+     "Desert": 0.3873,
+     "Prairie": 0.3005,
+     "Rough-terrain": 0.1333,
+     "Snowfield": 0.1188,
+     "Rocky": 0.06
     },
     "frlg": null,
     "sources": [
@@ -40083,22 +40040,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.2305,
-     "Rough-terrain": 0.1559,
-     "Desert": 0.1425,
-     "Grassland": 0.1088,
-     "Forest": 0.1069,
-     "Bamboo": 0.1035,
-     "Rocky": 0.0908,
-     "Mountain": 0.0611
+     "Desert": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Maractus: arid regions are its habitat"
     ]
    },
    "methods": {
@@ -40160,22 +40110,15 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.357,
-     "Prairie": 0.193,
-     "Forest": 0.1052,
-     "Rough-terrain": 0.1014,
-     "Mountain": 0.0966,
-     "Desert": 0.0833,
-     "Ocean": 0.0634
+     "Desert": 0.5,
+     "Rocky": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 9 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -40236,21 +40179,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2715,
-     "Prairie": 0.1955,
-     "Cave": 0.1302,
-     "Rocky": 0.1277,
-     "Mountain": 0.1199,
-     "Urban": 0.0987,
-     "Wasteland": 0.0564
+     "Desert": 0.5,
+     "Rocky": 0.5
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 2 canon area/method groups"
+     "Crustle: carries slabs across arid land"
     ]
    },
    "methods": {
@@ -40450,22 +40388,16 @@
    },
    "habitat": {
     "weights": {
-     "Rough-terrain": 0.2075,
-     "Desert": 0.1649,
-     "Urban": 0.1269,
-     "Prairie": 0.122,
-     "Grassland": 0.1118,
-     "Rocky": 0.1032,
-     "Snowfield": 0.0951,
-     "Cave": 0.0687
+     "Ruins": 0.6,
+     "Desert": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 3 canon area/method groups"
+     "Sigilyph: guardian of an ancient city found in the desert"
     ]
    },
    "methods": {
@@ -40526,18 +40458,16 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.332,
-     "Prairie": 0.2817,
-     "Rough-terrain": 0.2154,
-     "Cave": 0.1709
+     "Ruins": 0.7,
+     "Desert": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 2 canon area/method groups"
+     "Yamask: wanders through ruins by night"
     ]
    },
    "methods": {
@@ -40598,22 +40528,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3757,
-     "Mountain": 0.1893,
-     "Rocky": 0.0914,
-     "Riverside": 0.0712,
-     "Desert": 0.0701,
-     "Cave": 0.0696,
-     "Cave Water": 0.067,
-     "Beach": 0.0658
+     "Ruins": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Cofagrigus: depicted in ancient tombs"
     ]
    },
    "methods": {
@@ -40682,7 +40605,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Tirtouga: swam in oceans, also went on land to attack prey"
     ]
@@ -40753,7 +40676,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Carracosta: lives both in the ocean and on land"
     ]
@@ -40823,7 +40746,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Archen: lived in treetops, hopping from branch to branch"
     ]
@@ -40954,13 +40877,13 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.4742,
-     "Town": 0.1705,
-     "Prairie": 0.1132,
-     "Rocky": 0.076,
-     "Lake": 0.0567,
-     "Desert": 0.0548,
-     "Grassland": 0.0547
+     "Snowfield": 0.4257,
+     "Town": 0.1491,
+     "Prairie": 0.1179,
+     "Forest": 0.114,
+     "Rocky": 0.0792,
+     "Desert": 0.0571,
+     "Grassland": 0.057
     },
     "frlg": null,
     "sources": [
@@ -41029,14 +40952,14 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.1984,
-     "Forest": 0.18,
-     "Town": 0.1404,
-     "Urban": 0.1264,
-     "Lake": 0.118,
-     "Riverside": 0.0919,
-     "Grassland": 0.0887,
-     "Desert": 0.0562
+     "Forest": 0.2412,
+     "Snowfield": 0.1755,
+     "Town": 0.1242,
+     "Urban": 0.118,
+     "Lake": 0.1111,
+     "Grassland": 0.0883,
+     "Riverside": 0.0859,
+     "Desert": 0.0559
     },
     "frlg": null,
     "sources": [
@@ -41931,17 +41854,17 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.5459,
-     "Rocky": 0.2767,
-     "Prairie": 0.1774
+     "Snowfield": 0.6,
+     "Mountain": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Vanillite: sleeps buried in snow"
     ]
    },
    "methods": {
@@ -42002,19 +41925,16 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.3087,
-     "Cave": 0.2478,
-     "Rocky": 0.1931,
-     "Mountain": 0.1802,
-     "Prairie": 0.0701
+     "Snowfield": 0.6,
+     "Mountain": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Vanillish: snowy mountains are its habitat"
     ]
    },
    "methods": {
@@ -42075,20 +41995,17 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.3522,
-     "Rocky": 0.2188,
-     "Mountain": 0.1607,
-     "Cave": 0.1228,
-     "Prairie": 0.0839,
-     "Grassland": 0.0614
+     "Snowfield": 0.6,
+     "Mountain": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 3 canon area/method groups"
+     "Vanilluxe: makes snow"
     ]
    },
    "methods": {
@@ -42294,23 +42211,15 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.1745,
-     "Prairie": 0.169,
-     "Grassland": 0.1111,
-     "Bamboo": 0.1082,
-     "Mountain": 0.1035,
-     "Rocky": 0.0957,
-     "Forest": 0.0857,
-     "Cave": 0.078,
-     "Town": 0.0742
+     "Forest": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 22 canon area/method groups"
+     "Emolga: lives on treetops, nests in tree holes"
     ]
    },
    "methods": {
@@ -42371,12 +42280,13 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5329,
-     "Prairie": 0.1235,
-     "Lake": 0.1014,
-     "Desert": 0.0862,
-     "Riverside": 0.079,
-     "Cave": 0.0769
+     "Swamp": 0.5266,
+     "Prairie": 0.1039,
+     "Forest": 0.0961,
+     "Lake": 0.0818,
+     "Desert": 0.0677,
+     "Riverside": 0.0653,
+     "Cave": 0.0586
     },
     "frlg": null,
     "sources": [
@@ -42446,12 +42356,13 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5329,
-     "Prairie": 0.1235,
-     "Lake": 0.1014,
-     "Desert": 0.0862,
-     "Riverside": 0.079,
-     "Cave": 0.0769
+     "Swamp": 0.5266,
+     "Prairie": 0.1039,
+     "Forest": 0.0961,
+     "Lake": 0.0818,
+     "Desert": 0.0677,
+     "Riverside": 0.0653,
+     "Cave": 0.0586
     },
     "frlg": null,
     "sources": [
@@ -42667,11 +42578,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 14 canon area/method groups"
+     "mean habitat of co-occurring species in 14 canon area/method groups",
+     "Frillish: ocean floor"
     ]
    },
    "methods": {
@@ -42741,11 +42654,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 13 canon area/method groups"
+     "mean habitat of co-occurring species in 13 canon area/method groups",
+     "Jellicent: seafloor"
     ]
    },
    "methods": {
@@ -42875,13 +42790,11 @@
    },
    "habitat": {
     "weights": {
-     "Wasteland": 0.2865,
-     "Cave": 0.1867,
-     "Cave Water": 0.1605,
-     "Desert": 0.1427,
-     "Ocean": 0.1067,
-     "Riverside": 0.0661,
-     "Rocky": 0.0508
+     "Cave": 0.4275,
+     "Wasteland": 0.2355,
+     "Cave Water": 0.132,
+     "Desert": 0.1173,
+     "Ocean": 0.0877
     },
     "frlg": null,
     "sources": [
@@ -42952,12 +42865,11 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.229,
-     "Town": 0.2044,
-     "Forest": 0.187,
-     "Prairie": 0.1826,
-     "Bamboo": 0.1324,
-     "Urban": 0.0646
+     "Forest": 0.3084,
+     "Grassland": 0.2116,
+     "Town": 0.1889,
+     "Prairie": 0.1687,
+     "Bamboo": 0.1224
     },
     "frlg": null,
     "sources": [
@@ -43027,20 +42939,15 @@
    },
    "habitat": {
     "weights": {
-     "Wasteland": 0.3196,
-     "Cave": 0.2252,
-     "Cave Water": 0.1516,
-     "Desert": 0.1347,
-     "Ocean": 0.1008,
-     "Rough-terrain": 0.0681
+     "Cave": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Ferroseed: mossy caves are its preferred dwellings"
     ]
    },
    "methods": {
@@ -43102,20 +43009,15 @@
    },
    "habitat": {
     "weights": {
-     "Wasteland": 0.3196,
-     "Cave": 0.2252,
-     "Cave Water": 0.1516,
-     "Desert": 0.1347,
-     "Ocean": 0.1008,
-     "Rough-terrain": 0.0681
+     "Cave": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "Ferrothorn: attaches itself to cave ceilings"
     ]
    },
    "methods": {
@@ -43176,15 +43078,14 @@
    },
    "habitat": {
     "weights": {
-     "Wasteland": 0.1705,
-     "Mountain": 0.1614,
-     "Cave": 0.1478,
-     "Cave Water": 0.1339,
-     "Rocky": 0.1221,
-     "Ocean": 0.089,
-     "Desert": 0.0649,
-     "Prairie": 0.0554,
-     "Riverside": 0.0551
+     "Cave": 0.2658,
+     "Wasteland": 0.1526,
+     "Cave Water": 0.1279,
+     "Mountain": 0.1215,
+     "Rocky": 0.1019,
+     "Ocean": 0.085,
+     "Ruins": 0.0839,
+     "Prairie": 0.0613
     },
     "frlg": null,
     "sources": [
@@ -43253,14 +43154,14 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.2322,
-     "Rough-terrain": 0.1998,
-     "Urban": 0.1402,
-     "Wasteland": 0.1138,
-     "Cave": 0.0872,
-     "Rocky": 0.0866,
-     "Town": 0.0701,
-     "Forest": 0.0701
+     "Prairie": 0.2269,
+     "Rough-terrain": 0.1845,
+     "Urban": 0.1388,
+     "Cave": 0.1385,
+     "Wasteland": 0.1031,
+     "Rocky": 0.0848,
+     "Town": 0.0617,
+     "Forest": 0.0617
     },
     "frlg": null,
     "sources": [
@@ -43548,11 +43449,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "SV Cave share 1.00 dropped (no FRLG Cave or Pokédex cave mention)"
+     "SV Cave share 1.00 dropped (no FRLG Cave or Pokédex cave mention)",
+     "Eelektross: ocean and shore"
     ]
    },
    "methods": {
@@ -43613,19 +43516,16 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.3795,
-     "Cave": 0.3418,
-     "Wasteland": 0.1046,
-     "Rough-terrain": 0.1025,
-     "Mountain": 0.0716
+     "Desert": 0.6,
+     "Rocky": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 5 canon area/method groups"
+     "Elgyem: appeared from far in the desert"
     ]
    },
    "methods": {
@@ -43686,21 +43586,15 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.3308,
-     "Forest": 0.1833,
-     "Town": 0.1269,
-     "Grassland": 0.1223,
-     "Rocky": 0.0869,
-     "Lake": 0.0808,
-     "Prairie": 0.069
+     "Prairie": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "Beheeyem: found drifting above wheat fields (cropland counts as Prairie)"
     ]
    },
    "methods": {
@@ -43835,14 +43729,17 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 1.0
+     "Urban": 0.6,
+     "Rocky": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Lampent: lurks in cities pretending to be a lamp"
+    ]
    },
    "methods": {
     "grass": true,
@@ -43903,7 +43800,8 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 1.0
+     "Rocky": 0.7,
+     "Urban": 0.3
     },
     "frlg": null,
     "sources": [
@@ -44112,16 +44010,17 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.6142,
-     "Riverside": 0.2879,
-     "Prairie": 0.0979
+     "Cave": 0.5,
+     "Mine": 0.5
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Haxorus: nests in caves and abandoned mines"
+    ]
    },
    "methods": {
     "grass": true,
@@ -44320,17 +44219,16 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.4211,
-     "Snowfield": 0.3848,
-     "Urban": 0.1941
+     "Snowfield": 0.6,
+     "Cave": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 5 canon area/method groups"
+     "Cryogonal: born in snow clouds"
     ]
    },
    "methods": {
@@ -44391,12 +44289,13 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5329,
-     "Prairie": 0.1235,
-     "Lake": 0.1014,
-     "Desert": 0.0862,
-     "Riverside": 0.079,
-     "Cave": 0.0769
+     "Swamp": 0.5266,
+     "Prairie": 0.1039,
+     "Forest": 0.0961,
+     "Lake": 0.0818,
+     "Desert": 0.0677,
+     "Riverside": 0.0653,
+     "Cave": 0.0586
     },
     "frlg": null,
     "sources": [
@@ -44465,12 +44364,13 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5329,
-     "Prairie": 0.1235,
-     "Lake": 0.1014,
-     "Desert": 0.0862,
-     "Riverside": 0.079,
-     "Cave": 0.0769
+     "Swamp": 0.5266,
+     "Prairie": 0.1039,
+     "Forest": 0.0961,
+     "Lake": 0.0818,
+     "Desert": 0.0677,
+     "Riverside": 0.0653,
+     "Cave": 0.0586
     },
     "frlg": null,
     "sources": [
@@ -44540,11 +44440,12 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.3548,
-     "Lake": 0.2756,
-     "Water's-edge": 0.2186,
-     "Riverside": 0.0783,
-     "Cave Water": 0.0727
+     "Swamp": 0.352,
+     "Lake": 0.2502,
+     "Water's-edge": 0.2009,
+     "Riverside": 0.0715,
+     "Cave Water": 0.0665,
+     "Forest": 0.0588
     },
     "frlg": null,
     "sources": [
@@ -44751,20 +44652,16 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.2903,
-     "Rocky": 0.2748,
-     "Snowfield": 0.1535,
-     "Mountain": 0.1243,
-     "Grassland": 0.091,
-     "Wasteland": 0.0661
+     "Cave": 0.7,
+     "Rocky": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 11 canon area/method groups"
+     "Druddigon: lives in narrow caves, still sunbathes"
     ]
    },
    "methods": {
@@ -45108,12 +45005,12 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.3243,
-     "Prairie": 0.2356,
-     "Desert": 0.1963,
-     "Forest": 0.1005,
-     "Rocky": 0.0828,
-     "Mountain": 0.0606
+     "Forest": 0.2777,
+     "Bamboo": 0.2151,
+     "Prairie": 0.1588,
+     "Mountain": 0.1566,
+     "Desert": 0.133,
+     "Rocky": 0.0588
     },
     "frlg": null,
     "sources": [
@@ -45463,13 +45360,13 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.2831,
-     "Rocky": 0.2209,
-     "Cave": 0.1167,
-     "Prairie": 0.1121,
-     "Snowfield": 0.102,
-     "Desert": 0.0866,
-     "Wasteland": 0.0787
+     "Mountain": 0.3057,
+     "Rocky": 0.2277,
+     "Cave": 0.1193,
+     "Prairie": 0.1126,
+     "Snowfield": 0.0942,
+     "Desert": 0.0848,
+     "Wasteland": 0.0557
     },
     "frlg": null,
     "sources": [
@@ -45539,19 +45436,16 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2917,
-     "Wasteland": 0.2217,
-     "Cave": 0.2209,
-     "Mountain": 0.2071,
-     "Prairie": 0.0586
+     "Mountain": 0.6,
+     "Rocky": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 27 canon area/method groups"
+     "Durant: digs nests in mountains"
     ]
    },
    "methods": {
@@ -46745,11 +46639,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.4449,
-     "Prairie": 0.1921,
-     "Flower": 0.1621,
-     "Rocky": 0.139,
-     "Mountain": 0.0619
+     "Grassland": 0.3617,
+     "Prairie": 0.1561,
+     "Flower": 0.1318,
+     "Forest": 0.1251,
+     "Rocky": 0.113,
+     "Desert": 0.1123
     },
     "frlg": null,
     "sources": [
@@ -46819,11 +46714,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.4449,
-     "Prairie": 0.1921,
-     "Flower": 0.1621,
-     "Rocky": 0.139,
-     "Mountain": 0.0619
+     "Grassland": 0.3617,
+     "Prairie": 0.1561,
+     "Flower": 0.1318,
+     "Forest": 0.1251,
+     "Rocky": 0.113,
+     "Desert": 0.1123
     },
     "frlg": null,
     "sources": [
@@ -46893,11 +46789,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.4449,
-     "Prairie": 0.1921,
-     "Flower": 0.1621,
-     "Rocky": 0.139,
-     "Mountain": 0.0619
+     "Grassland": 0.3617,
+     "Prairie": 0.1561,
+     "Flower": 0.1318,
+     "Forest": 0.1251,
+     "Rocky": 0.113,
+     "Desert": 0.1123
     },
     "frlg": null,
     "sources": [
@@ -47373,13 +47270,12 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2732,
-     "Grassland": 0.2064,
-     "Rocky": 0.1387,
-     "Prairie": 0.1277,
-     "Cave": 0.1068,
-     "Riverside": 0.0758,
-     "Water's-edge": 0.0715
+     "Forest": 0.3012,
+     "Grassland": 0.2097,
+     "Riverside": 0.1375,
+     "Rocky": 0.1309,
+     "Prairie": 0.1284,
+     "Cave": 0.0924
     },
     "frlg": null,
     "sources": [
@@ -47449,16 +47345,16 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.1634,
-     "Cave": 0.1466,
-     "Water's-edge": 0.1099,
-     "Rough-terrain": 0.1088,
-     "Rocky": 0.1014,
-     "Riverside": 0.0999,
-     "Grassland": 0.0808,
-     "Forest": 0.0638,
-     "Beach": 0.0629,
-     "Lake": 0.0625
+     "Riverside": 0.1533,
+     "Mountain": 0.1502,
+     "Cave": 0.1277,
+     "Rough-terrain": 0.1077,
+     "Forest": 0.0941,
+     "Water's-edge": 0.0897,
+     "Rocky": 0.0837,
+     "Lake": 0.0691,
+     "Grassland": 0.0623,
+     "Beach": 0.0623
     },
     "frlg": null,
     "sources": [
@@ -48435,12 +48331,12 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2478,
-     "Rocky": 0.2192,
-     "Grassland": 0.1843,
-     "Mountain": 0.132,
-     "Rough-terrain": 0.1297,
-     "Prairie": 0.087
+     "Forest": 0.2508,
+     "Rocky": 0.2147,
+     "Grassland": 0.1837,
+     "Mountain": 0.1356,
+     "Rough-terrain": 0.1294,
+     "Prairie": 0.0857
     },
     "frlg": null,
     "sources": [
@@ -48510,12 +48406,12 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2478,
-     "Rocky": 0.2192,
-     "Grassland": 0.1843,
-     "Mountain": 0.132,
-     "Rough-terrain": 0.1297,
-     "Prairie": 0.087
+     "Forest": 0.2508,
+     "Rocky": 0.2147,
+     "Grassland": 0.1837,
+     "Mountain": 0.1356,
+     "Rough-terrain": 0.1294,
+     "Prairie": 0.0857
     },
     "frlg": null,
     "sources": [
@@ -49456,14 +49352,14 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2786,
-     "Cave": 0.1907,
-     "Mountain": 0.1487,
-     "Bamboo": 0.0891,
-     "Ocean": 0.0874,
-     "Prairie": 0.0718,
-     "Rocky": 0.0698,
-     "Grassland": 0.064
+     "Forest": 0.2746,
+     "Cave": 0.1982,
+     "Mountain": 0.1478,
+     "Ocean": 0.0909,
+     "Bamboo": 0.079,
+     "Prairie": 0.0736,
+     "Rocky": 0.0694,
+     "Grassland": 0.0665
     },
     "frlg": null,
     "sources": [
@@ -49878,20 +49774,22 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.4579,
-     "Prairie": 0.1932,
-     "Grassland": 0.1061,
-     "Town": 0.0947,
-     "Forest": 0.0867,
-     "Bamboo": 0.0614
+     "Desert": 0.451,
+     "Prairie": 0.182,
+     "Forest": 0.1362,
+     "Grassland": 0.0934,
+     "Town": 0.0834,
+     "Bamboo": 0.054
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 2 canon area/method groups"
+     "mean habitat of co-occurring species in 2 canon area/method groups",
+     "Helioptile: home in deserts"
     ]
    },
    "methods": {
@@ -49953,20 +49851,22 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.4579,
-     "Prairie": 0.1932,
-     "Grassland": 0.1061,
-     "Town": 0.0947,
-     "Forest": 0.0867,
-     "Bamboo": 0.0614
+     "Desert": 0.451,
+     "Prairie": 0.182,
+     "Forest": 0.1362,
+     "Grassland": 0.0934,
+     "Town": 0.0834,
+     "Bamboo": 0.054
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 2 canon area/method groups"
+     "mean habitat of co-occurring species in 2 canon area/method groups",
+     "Heliolisk: desert culture"
     ]
    },
    "methods": {
@@ -50028,12 +49928,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2337,
-     "Mountain": 0.2205,
-     "Rocky": 0.1859,
-     "Prairie": 0.1665,
-     "Riverside": 0.1026,
-     "Lake": 0.0908
+     "Mountain": 0.2377,
+     "Grassland": 0.2285,
+     "Rocky": 0.1818,
+     "Prairie": 0.1628,
+     "Riverside": 0.1004,
+     "Lake": 0.0888
     },
     "frlg": null,
     "sources": [
@@ -50103,12 +50003,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2337,
-     "Mountain": 0.2205,
-     "Rocky": 0.1859,
-     "Prairie": 0.1665,
-     "Riverside": 0.1026,
-     "Lake": 0.0908
+     "Mountain": 0.2377,
+     "Grassland": 0.2285,
+     "Rocky": 0.1818,
+     "Prairie": 0.1628,
+     "Riverside": 0.1004,
+     "Lake": 0.0888
     },
     "frlg": null,
     "sources": [
@@ -50184,7 +50084,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Amaura: lived in a cold land; frozen in ice"
     ]
@@ -50254,7 +50154,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Aurorus: found frozen in a glacier; very cold body"
     ]
@@ -50935,14 +50835,17 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 1.0
+     "Forest": 0.6,
+     "Bamboo": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Trevenant: controls the trees of the forest it protects"
+    ]
    },
    "methods": {
     "grass": true,
@@ -51003,11 +50906,13 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.3075,
-     "Town": 0.2587,
-     "Forest": 0.2336,
-     "Desert": 0.108,
-     "Snowfield": 0.0922
+     "Bamboo": 0.2592,
+     "Town": 0.2118,
+     "Forest": 0.1922,
+     "Urban": 0.1018,
+     "Desert": 0.0979,
+     "Snowfield": 0.0696,
+     "Rocky": 0.0675
     },
     "frlg": null,
     "sources": [
@@ -51077,11 +50982,13 @@
    },
    "habitat": {
     "weights": {
-     "Bamboo": 0.3075,
-     "Town": 0.2587,
-     "Forest": 0.2336,
-     "Desert": 0.108,
-     "Snowfield": 0.0922
+     "Bamboo": 0.2592,
+     "Town": 0.2118,
+     "Forest": 0.1922,
+     "Urban": 0.1018,
+     "Desert": 0.0979,
+     "Snowfield": 0.0696,
+     "Rocky": 0.0675
     },
     "frlg": null,
     "sources": [
@@ -52305,15 +52212,17 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.734,
-     "Ocean": 0.266
+     "Ocean": 0.7,
+     "Beach": 0.3
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Brionne: dances on nights when the sea is calm"
+    ]
    },
    "methods": {
     "grass": false,
@@ -52374,8 +52283,9 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.734,
-     "Ocean": 0.266
+     "Ocean": 0.483,
+     "Desert": 0.367,
+     "Beach": 0.15
     },
     "frlg": null,
     "sources": [
@@ -52924,15 +52834,17 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.6645,
-     "Prairie": 0.3355
+     "Forest": 0.6,
+     "Rocky": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Vikavolt: weaves between trees shooting down birds"
+    ]
    },
    "methods": {
     "grass": true,
@@ -53628,15 +53540,17 @@
    },
    "habitat": {
     "weights": {
-     "Beach": 0.7556,
-     "Ocean": 0.2444
+     "Ocean": 0.6,
+     "Beach": 0.4
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Toxapex: crawls along the ocean floor"
+    ]
    },
    "methods": {
     "grass": false,
@@ -54118,11 +54032,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 6 canon area/method groups"
+     "mean habitat of co-occurring species in 6 canon area/method groups",
+     "Morelull: dark forests"
     ]
    },
    "methods": {
@@ -54191,11 +54107,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "mean habitat of co-occurring species in 1 canon area/method groups",
+     "Shiinotic: forests"
     ]
    },
    "methods": {
@@ -54958,7 +54876,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Wimpod: habitat varies from beaches to seabeds"
     ]
@@ -55028,7 +54946,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Golisopod: meditates in caves deep beneath the sea"
     ]
@@ -55233,11 +55151,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 2 canon area/method groups"
+     "mean habitat of co-occurring species in 2 canon area/method groups",
+     "Pyukumuku: shallow seas near beaches"
     ]
    },
    "methods": {
@@ -55563,20 +55483,16 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.4008,
-     "Rocky": 0.2066,
-     "Town": 0.1336,
-     "Desert": 0.1056,
-     "Grassland": 0.0898,
-     "Wasteland": 0.0637
+     "Mountain": 0.7,
+     "Cave": 0.3
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "Turtonator: lives in volcanoes, shelters in caves when it rains"
     ]
    },
    "methods": {
@@ -55638,12 +55554,11 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.4008,
-     "Rocky": 0.2066,
-     "Town": 0.1336,
-     "Desert": 0.1056,
-     "Grassland": 0.0898,
-     "Wasteland": 0.0637
+     "Mountain": 0.4893,
+     "Rocky": 0.197,
+     "Town": 0.1274,
+     "Desert": 0.1007,
+     "Grassland": 0.0857
     },
     "frlg": null,
     "sources": [
@@ -55851,18 +55766,15 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.5283,
-     "Mountain": 0.2223,
-     "Forest": 0.136,
-     "Snowfield": 0.1135
+     "Mountain": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "Drampa: lives deep in mountains nearly two miles high"
     ]
    },
    "methods": {
@@ -55933,11 +55845,13 @@
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "mean habitat of co-occurring species in 1 canon area/method groups",
+     "Dhelmise: seabed"
     ]
    },
    "methods": {
@@ -58802,7 +58716,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Blipbug: often found in gardens"
     ]
@@ -59003,14 +58917,15 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2194,
-     "Grassland": 0.1914,
-     "Rocky": 0.135,
-     "Prairie": 0.126,
-     "Mountain": 0.0907,
-     "Snowfield": 0.0815,
-     "Lake": 0.0782,
-     "Urban": 0.0777
+     "Forest": 0.2004,
+     "Grassland": 0.1776,
+     "Rocky": 0.1208,
+     "Prairie": 0.1141,
+     "Mountain": 0.0878,
+     "Cave": 0.0808,
+     "Snowfield": 0.0765,
+     "Lake": 0.0722,
+     "Urban": 0.0698
     },
     "frlg": null,
     "sources": [
@@ -59079,15 +58994,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.166,
-     "Ocean": 0.142,
-     "Desert": 0.1332,
-     "Beach": 0.115,
-     "Rocky": 0.1074,
-     "Forest": 0.0987,
-     "Mountain": 0.0908,
-     "Snowfield": 0.0784,
-     "Cave": 0.0686
+     "Ocean": 0.1551,
+     "Prairie": 0.154,
+     "Desert": 0.1516,
+     "Beach": 0.1128,
+     "Rocky": 0.0996,
+     "Forest": 0.0916,
+     "Mountain": 0.091,
+     "Cave": 0.0777,
+     "Snowfield": 0.0666
     },
     "frlg": null,
     "sources": [
@@ -59162,7 +59077,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Gossifleur: anchored in the ground, basks in the sun, whirls in the wind"
     ]
@@ -59298,7 +59213,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Wooloo: herded livestock (Yamper is Galar's herding dog)"
     ]
@@ -59573,7 +59488,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Yamper: popular herding dog"
     ]
@@ -59845,10 +59760,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Coalossal: mines"
+    ]
    },
    "methods": {
     "grass": true,
@@ -60188,10 +60106,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Sandaconda: sand"
+    ]
    },
    "methods": {
     "grass": true,
@@ -60601,12 +60522,12 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.3149,
-     "Mountain": 0.2161,
-     "Rocky": 0.1762,
-     "Prairie": 0.1078,
-     "Forest": 0.0958,
-     "Lake": 0.0891
+     "Grassland": 0.319,
+     "Mountain": 0.2263,
+     "Rocky": 0.1706,
+     "Prairie": 0.1077,
+     "Forest": 0.0899,
+     "Lake": 0.0865
     },
     "frlg": null,
     "sources": [
@@ -60676,13 +60597,14 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2213,
-     "Forest": 0.1843,
-     "Mountain": 0.1748,
-     "Ruins": 0.1209,
-     "Riverside": 0.1193,
-     "Lake": 0.1056,
-     "Grassland": 0.0738
+     "Rocky": 0.1904,
+     "Mountain": 0.1731,
+     "Forest": 0.1586,
+     "Ruins": 0.104,
+     "Snowfield": 0.1032,
+     "Riverside": 0.1027,
+     "Lake": 0.0908,
+     "Cave": 0.0772
     },
     "frlg": null,
     "sources": [
@@ -60758,7 +60680,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Clobbopus: comes onto land from the sea in search of food"
     ]
@@ -60828,7 +60750,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Grapploct: emerges onto land, then returns to the sea"
     ]
@@ -61166,16 +61088,16 @@
    },
    "habitat": {
     "weights": {
-     "Lake": 0.8004,
-     "Rocky": 0.1319,
-     "Prairie": 0.0677
+     "Forest": 1.0
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Hatterene: the Forest Witch"
+    ]
    },
    "methods": {
     "grass": true,
@@ -61376,10 +61298,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Grimmsnarl: deep within the forest"
+    ]
    },
    "methods": {
     "grass": true,
@@ -61777,22 +61702,15 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3641,
-     "Mountain": 0.1598,
-     "Desert": 0.1521,
-     "Rough-terrain": 0.0987,
-     "Rocky": 0.0869,
-     "Cave": 0.0783,
-     "Riverside": 0.0601
+     "Ruins": 0.85,
+     "Desert": 0.15
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "family (any source)"
     ],
     "confidence": "low",
-    "notes": [
-     "mean habitat of co-occurring species in 5 canon area/method groups"
-    ]
+    "notes": []
    },
    "methods": {
     "grass": true,
@@ -62675,7 +62593,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Dracozolt: ate plants until it exhausted its food sources"
     ]
@@ -62745,7 +62663,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Arctozolt: lived on prehistoric seashores"
     ]
@@ -62816,7 +62734,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Dracovish: can't breathe unless underwater; runs on powerful legs"
     ]
@@ -62886,7 +62804,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Arctovish: (same seashore line) captures prey by freezing its surroundings; breathes underwater"
     ]
@@ -64156,10 +64074,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Basculegion: Hisui's rivers"
+    ]
    },
    "methods": {
     "grass": false,
@@ -64292,10 +64213,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (FRLG)"
+     "family (FRLG)",
+     "Pokédex agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Overqwil: sea fiend"
+    ]
    },
    "methods": {
     "grass": false,
@@ -64428,7 +64352,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"
     ]
@@ -64634,7 +64558,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Fuecoco: lies on warm rocks"
     ]
@@ -64838,7 +64762,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Quaxly: swims in fast-flowing rivers"
     ]
@@ -64908,7 +64832,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Quaxwell: runs through shallow waters"
     ]
@@ -70801,7 +70725,7 @@
     "sources": [
      "Pokédex reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "Gimmighoul: born in an ancient treasure chest (1,500 years)"
     ]
@@ -72069,15 +71993,17 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.8697,
-     "Cave": 0.1303
+     "Mountain": 0.7,
+     "Cave": 0.3
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "Pokédex reading"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Archaludon: digs holes on mountains for food"
+    ]
    },
    "methods": {
     "grass": true,
