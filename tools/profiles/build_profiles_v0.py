@@ -288,6 +288,9 @@ def main():
     report.append(f"Prairie baseline (average share across {len(svp)} SV species): {prairie_base:.3f}")
 
     tags = json.load(open(a.tags, encoding="utf-8")) if a.tags and Path(a.tags).exists() else {}
+    if MAX_DEX > 386:   # later generations' tags live beside tags_v0.json, one file per generation (tags_gen4.json …)
+        for f in sorted(Path(a.tags).parent.glob("tags_gen*.json")):
+            tags.update({k: v for k, v in json.load(open(f, encoding="utf-8")).items() if not k.startswith("_")})
 
     # pioneer–mature inputs per family (from the base form)
     def base_of(dex):

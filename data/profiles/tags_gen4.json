@@ -1,0 +1,849 @@
+{
+"_about": "Trophic and day/night tags for Gen 4 (#387–479, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-10, same vocabulary and method as tags_v0.json (Gen 1–3). Owner to review. Apex candidates are tagged predator until the owner decides (Garchomp, Drapion, Weavile, Luxray, Staraptor).",
+"387": {
+"role": "producer",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "photosynthesizes across its body; shell of soil"
+},
+"388": {
+"role": "producer",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "leaves the forest by day to sunbathe its treed shell"
+},
+"389": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "walking forest; other Pokémon nest on its back"
+},
+"390": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "no diet stated; puts its fire out to sleep (sleeps at night)"
+},
+"391": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "no diet stated; ranked packs"
+},
+"392": {
+"role": "mesopredator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "fierce fighter; diet not stated"
+},
+"393": {
+"role": "mesopredator",
+"preyClass": "bird",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "dives for over 10 minutes to hunt along northern shores"
+},
+"394": {
+"role": "predator",
+"preyClass": "bird",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "searches for prey in icy seas"
+},
+"395": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "swims as fast as a jet boat; slices drifting ice"
+},
+"396": {
+"role": "mesopredator",
+"preyClass": "bird",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "flocks around mountains and fields chasing bug Pokémon"
+},
+"397": {
+"role": "mesopredator",
+"preyClass": "bird",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "flies forests and fields in search of bug Pokémon"
+},
+"398": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird",
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "flies off gripping small Pokémon; challenges larger foes"
+},
+"399": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "gnaws logs; nests in groups by water"
+},
+"400": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "dams streams with bark and mud; industrious beaver"
+},
+"401": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "cricket; chirps are fall hallmarks (crickets sing at night)"
+},
+"402": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "cricket that sings melodies"
+},
+"403": {
+"role": "mesopredator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "young lion; flees danger by flashing; diet not stated"
+},
+"404": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "lives in small groups; claws make foes faint"
+},
+"405": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "sees through walls to capture hiding prey"
+},
+"406": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "bud opens in the sun's warmth; lives by clear ponds"
+},
+"407": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "lures prey with sweet aroma, downs it with poison whips"
+},
+"408": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "jungle dweller that downs prey with head butts"
+},
+"409": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "tears down jungle trees while catching prey"
+},
+"410": {
+"role": "herbivore",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "eats grass and berries without having to fight"
+},
+"411": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "docile; feeds on grass and berries"
+},
+"412": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "bagworm cloaked in twigs and leaves"
+},
+"413": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "bagworm; cloak becomes its body"
+},
+"414": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "flutters at night stealing honey from Combee"
+},
+"415": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "gathers floral honey; sleeps in a cluster at night"
+},
+"416": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "raises grubs on honey collected by Combee"
+},
+"417": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "stores berries in tree holes; lives atop trees"
+},
+"418": {
+"role": "mesopredator",
+"preyClass": "smallMammal",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "floats watching for prey movement; dives after it"
+},
+"419": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "flotation sac evolved from pursuing aquatic prey; around fishing ports"
+},
+"420": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "sunlight colors it; Starly peck its ball"
+},
+"421": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "blooms and becomes active in strong sunlight"
+},
+"422": {
+"role": "detritivore",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "sea slug along bodies of water; diet not stated"
+},
+"423": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "lives in shallow tidal pools; diet not stated"
+},
+"424": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "shucks nuts with its tails; colonies in large trees"
+},
+"425": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "crepuscular",
+"confidence": "medium",
+"reason": "spirit balloon; Drifblim fly off at dusk"
+},
+"426": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "crepuscular",
+"confidence": "high",
+"reason": "drowsy by day, swarms aloft at dusk"
+},
+"427": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "rabbit; diet not stated"
+},
+"428": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "cautious rabbit; diet not stated"
+},
+"429": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "ghost; cries torment like incantations (Misdreavus line feeds on fear)"
+},
+"430": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird",
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "active at night; Murkrow bring it food"
+},
+"431": {
+"role": "mesopredator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "fickle cat; diet not stated"
+},
+"432": {
+"role": "mesopredator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "brute that takes over other Pokémon's nests"
+},
+"433": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "bell Pokémon; Chimecho plucks berries and nuts"
+},
+"434": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "skunk; diet not stated"
+},
+"435": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "skunk; diet not stated"
+},
+"436": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "bronze bell found in ancient tombs"
+},
+"437": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "ancient bell that summons rain"
+},
+"438": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "tree-mimic that prefers arid places"
+},
+"439": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "likes places where people gather; diet not stated"
+},
+"440": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "Chansey line; diet not stated"
+},
+"441": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "parrot that mimics speech"
+},
+"442": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "108 spirits bound to the Odd Keystone"
+},
+"443": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "nests in warm cave holes and pounces on prey that strays close"
+},
+"444": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "hoards gems in its cave nest"
+},
+"445": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird",
+"reptileAmphibian"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "flies at jet speed; never lets prey escape (apex candidate)"
+},
+"446": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "wolfs down its weight in food daily"
+},
+"447": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "runs all through the night; diet not stated"
+},
+"448": {
+"role": "mesopredator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "senses auras of all things; diet not stated"
+},
+"449": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "hippo of arid places; colonies of ~10; diet not stated"
+},
+"450": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "huge mouth for display; diet not stated"
+},
+"451": {
+"role": "mesopredator",
+"preyClass": "insect",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "buried in sand, ambushes prey with poison tail claws (scorpion)"
+},
+"452": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"reptileAmphibian",
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "attacks people and Pokémon crossing the desert (apex candidate)"
+},
+"453": {
+"role": "mesopredator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "jabs foes with toxic fingers; frog"
+},
+"454": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"insect",
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "lethal poison knuckle claws; frog"
+},
+"455": {
+"role": "predator",
+"preyClass": "plant",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "carnivorous plant that lures and gulps prey in marshes"
+},
+"456": {
+"role": "omnivore",
+"preyClass": "fish",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "tail fins shine at night"
+},
+"457": {
+"role": "mesopredator",
+"preyClass": "fish",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "deep-sea floor; lures prey with glowing fins"
+},
+"458": {
+"role": "detritivore",
+"preyClass": "fish",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "baby ray; Mantine eats what swims into its mouth (filter feeder)"
+},
+"459": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "grows berries on snowy mountains"
+},
+"460": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "tree-like snowman of perpetually snowy mountains"
+},
+"461": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "hunts in coordinated groups of four or five (apex candidate)"
+},
+"462": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "magnetic units; evolves in special magnetic fields"
+},
+"463": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"insect"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "long tongue like Lickitung; saliva decomposes anything"
+},
+"464": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "bores rock like Rhydon (tags_v0); carapace withstands eruptions"
+},
+"465": {
+"role": "predator",
+"preyClass": "plant",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "ensnares prey that wanders near with its vines"
+},
+"466": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "electric; feeds on electricity like Electabuzz"
+},
+"467": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "lives in volcanic craters (Magmar line)"
+},
+"468": {
+"role": "herbivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "visits peaceful regions; diet not stated (Togetic tagged herbivore)"
+},
+"469": {
+"role": "predator",
+"preyClass": "insect",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "bites foes apart while flying at high speed"
+},
+"470": {
+"role": "producer",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "photosynthesizes asleep in patches of sunshine"
+},
+"471": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "diet not stated"
+},
+"472": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird",
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "watches prey hanging from branches, swoops silently"
+},
+"473": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "ice-age mammoth; Piloswine digs food from under ice"
+},
+"474": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "program; no diet"
+},
+"475": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "psychic protector (as Gardevoir in tags_v0)"
+},
+"476": {
+"role": "mesopredator",
+"preyClass": "none",
+"prey": [
+"any"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "magnetic rock (Nosepass pulls in prey with magnetism)"
+},
+"477": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "takes lost spirits away"
+},
+"478": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "freezes prey with icy breath and displays it"
+},
+"479": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "plasma that enters machines"
+}
+}

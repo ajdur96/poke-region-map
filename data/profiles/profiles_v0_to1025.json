@@ -28105,20 +28105,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "reptileAmphibian",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "photosynthesizes across its body; shell of soil",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "388": {
@@ -28173,20 +28173,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "reptileAmphibian",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "leaves the forest by day to sunbathe its treed shell",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "389": {
@@ -28242,20 +28242,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "walking forest; other Pokémon nest on its back",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "390": {
@@ -28309,20 +28309,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "no diet stated; puts its fire out to sleep (sleeps at night)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "391": {
@@ -28377,20 +28377,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "no diet stated; ranked packs",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "392": {
@@ -28445,20 +28445,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "fierce fighter; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "393": {
@@ -28513,20 +28515,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "bird",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "dives for over 10 minutes to hunt along northern shores",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "394": {
@@ -28581,20 +28586,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "bird",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "searches for prey in icy seas",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "395": {
@@ -28650,20 +28658,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "swims as fast as a jet boat; slices drifting ice",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "396": {
@@ -28722,24 +28733,26 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.467,
      "day": 0.467,
      "evening": 0.067
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "bird",
+    "prey": [
+     "insect"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "flocks around mountains and fields chasing bug Pokémon",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "397": {
@@ -28797,24 +28810,26 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.402,
      "day": 0.402,
      "evening": 0.195
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "bird",
+    "prey": [
+     "insect"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "flies forests and fields in search of bug Pokémon",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "398": {
@@ -28872,24 +28887,28 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.458,
      "day": 0.458,
      "evening": 0.083
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird",
+     "insect"
+    ],
+    "generalist": true,
+    "confidence": "high",
+    "reason": "flies off gripping small Pokémon; challenges larger foes",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "399": {
@@ -28952,24 +28971,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "night": 0.562,
      "morning": 0.125,
      "day": 0.312
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "gnaws logs; nests in groups by water",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "400": {
@@ -29033,23 +29052,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.444,
      "day": 0.556
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "dams streams with bark and mud; industrious beaver",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "401": {
@@ -29104,23 +29123,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "night": 0.5,
      "morning": 0.5
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "cricket; chirps are fall hallmarks (crickets sing at night)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "402": {
@@ -29175,23 +29194,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "night": 0.872,
      "morning": 0.128
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "cricket that sings melodies",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "403": {
@@ -29246,24 +29265,26 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "night": 0.333
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "smallMammal",
+    "prey": [
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "young lion; flees danger by flashing; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "404": {
@@ -29319,24 +29340,27 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "night": 0.333
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "lives in small groups; claws make foes faint",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "405": {
@@ -29391,20 +29415,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "sees through walls to capture hiding prey",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "406": {
@@ -29459,23 +29486,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.452,
      "day": 0.548
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "bud opens in the sun's warmth; lives by clear ponds",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "407": {
@@ -29530,20 +29557,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "lures prey with sweet aroma, downs it with poison whips",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "408": {
@@ -29597,20 +29627,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "reptileAmphibian",
+    "prey": [
+     "smallMammal",
+     "reptileAmphibian"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "jungle dweller that downs prey with head butts",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "409": {
@@ -29664,20 +29697,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "reptileAmphibian"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "tears down jungle trees while catching prey",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "410": {
@@ -29732,20 +29768,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "reptileAmphibian",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "eats grass and berries without having to fight",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "411": {
@@ -29800,20 +29836,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "docile; feeds on grass and berries",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "412": {
@@ -29875,20 +29911,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "bagworm cloaked in twigs and leaves",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "413": {
@@ -29951,20 +29987,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "bagworm; cloak becomes its body",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "414": {
@@ -30024,20 +30060,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "flutters at night stealing honey from Combee",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "415": {
@@ -30093,20 +30129,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "gathers floral honey; sleeps in a cluster at night",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "416": {
@@ -30161,20 +30197,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "insect",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "raises grubs on honey collected by Combee",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "417": {
@@ -30229,20 +30265,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "stores berries in tree holes; lives atop trees",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "418": {
@@ -30298,24 +30334,26 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "night": 0.429,
      "morning": 0.286,
      "day": 0.286
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "smallMammal",
+    "prey": [
+     "fish"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "floats watching for prey movement; dives after it",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "419": {
@@ -30371,22 +30409,25 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "night": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "flotation sac evolved from pursuing aquatic prey; around fishing ports",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "420": {
@@ -30445,20 +30486,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "sunlight colors it; Starly peck its ball",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "421": {
@@ -30517,20 +30558,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "blooms and becomes active in strong sunlight",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "422": {
@@ -30584,22 +30625,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "night": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "aquaticInvert",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "sea slug along bodies of water; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "423": {
@@ -30654,22 +30695,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "night": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "lives in shallow tidal pools; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "424": {
@@ -30723,20 +30764,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "shucks nuts with its tails; colonies in large trees",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "425": {
@@ -30792,23 +30833,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "crepuscular",
     "canonShares": {
      "evening": 0.5,
      "night": 0.5
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "spirit balloon; Drifblim fly off at dusk",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "426": {
@@ -30864,23 +30905,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "crepuscular",
     "canonShares": {
      "evening": 0.5,
      "night": 0.5
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "drowsy by day, swarms aloft at dusk",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "427": {
@@ -30940,20 +30981,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "rabbit; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "428": {
@@ -31014,20 +31055,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "cautious rabbit; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "429": {
@@ -31081,22 +31122,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "night": 1.0
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "ghost; cries torment like incantations (Misdreavus line feeds on fear)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "430": {
@@ -31153,23 +31194,27 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "evening": 0.5,
      "night": 0.5
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird",
+     "insect"
+    ],
+    "generalist": true,
+    "confidence": "high",
+    "reason": "active at night; Murkrow bring it food",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "431": {
@@ -31229,20 +31274,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "smallMammal",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "fickle cat; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "432": {
@@ -31302,20 +31350,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "brute that takes over other Pokémon's nests",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "433": {
@@ -31369,20 +31420,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "bell Pokémon; Chimecho plucks berries and nuts",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "434": {
@@ -31438,20 +31489,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "skunk; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "435": {
@@ -31507,20 +31558,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "skunk; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "436": {
@@ -31578,24 +31629,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "night": 0.333
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "bronze bell found in ancient tombs",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "437": {
@@ -31653,24 +31704,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "night": 0.333
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "ancient bell that summons rain",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "438": {
@@ -31727,22 +31778,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "tree-mimic that prefers arid places",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "439": {
@@ -31797,22 +31848,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "likes places where people gather; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "440": {
@@ -31869,20 +31920,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "Chansey line; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "441": {
@@ -31945,23 +31996,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.5,
      "day": 0.5
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "bird",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "parrot that mimics speech",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "442": {
@@ -32024,20 +32075,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "108 spirits bound to the Odd Keystone",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "443": {
@@ -32092,20 +32143,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "reptileAmphibian",
+    "prey": [
+     "smallMammal",
+     "reptileAmphibian"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "nests in warm cave holes and pounces on prey that strays close",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "444": {
@@ -32160,20 +32214,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "reptileAmphibian"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "hoards gems in its cave nest",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "445": {
@@ -32228,20 +32285,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird",
+     "reptileAmphibian"
+    ],
+    "generalist": true,
+    "confidence": "high",
+    "reason": "flies at jet speed; never lets prey escape (apex candidate)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "446": {
@@ -32296,20 +32357,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "wolfs down its weight in food daily",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "447": {
@@ -32365,24 +32426,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "evening": 0.333
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "runs all through the night; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "448": {
@@ -32438,20 +32499,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "senses auras of all things; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "449": {
@@ -32505,20 +32568,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "hippo of arid places; colonies of ~10; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "450": {
@@ -32572,23 +32635,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.5,
      "day": 0.5
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "huge mouth for display; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "451": {
@@ -32649,24 +32712,27 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "night": 0.333
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "insect",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "buried in sand, ambushes prey with poison tail claws (scorpion)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "452": {
@@ -32729,20 +32795,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "reptileAmphibian",
+     "insect"
+    ],
+    "generalist": true,
+    "confidence": "medium",
+    "reason": "attacks people and Pokémon crossing the desert (apex candidate)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "453": {
@@ -32799,20 +32869,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "reptileAmphibian",
+    "prey": [
+     "insect"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "jabs foes with toxic fingers; frog",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "454": {
@@ -32868,20 +32940,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "insect",
+     "smallMammal",
+     "reptileAmphibian"
+    ],
+    "generalist": true,
+    "confidence": "low",
+    "reason": "lethal poison knuckle claws; frog",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "455": {
@@ -32944,20 +33020,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "plant",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "carnivorous plant that lures and gulps prey in marshes",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "456": {
@@ -33011,20 +33090,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "fish",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "tail fins shine at night",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "457": {
@@ -33078,20 +33157,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "fish",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "deep-sea floor; lures prey with glowing fins",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "458": {
@@ -33146,20 +33228,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "fish",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "baby ray; Mantine eats what swims into its mouth (filter feeder)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "459": {
@@ -33215,23 +33297,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": {
      "morning": 0.5,
      "day": 0.5
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "grows berries on snowy mountains",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "460": {
@@ -33286,23 +33368,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.5,
      "day": 0.5
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "tree-like snowman of perpetually snowy mountains",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "461": {
@@ -33359,20 +33441,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "hunts in coordinated groups of four or five (apex candidate)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "462": {
@@ -33427,20 +33512,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "magnetic units; evolves in special magnetic fields",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "463": {
@@ -33494,20 +33579,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
+    "prey": [
+     "insect"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "long tongue like Lickitung; saliva decomposes anything",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "464": {
@@ -33562,20 +33649,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "bores rock like Rhydon (tags_v0); carapace withstands eruptions",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "465": {
@@ -33629,20 +33716,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "plant",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "ensnares prey that wanders near with its vines",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "466": {
@@ -33696,20 +33786,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "electric; feeds on electricity like Electabuzz",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "467": {
@@ -33763,20 +33853,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "lives in volcanic craters (Magmar line)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "468": {
@@ -33831,20 +33921,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "bird",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "visits peaceful regions; diet not stated (Togetic tagged herbivore)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "469": {
@@ -33899,20 +33989,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "insect",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "bites foes apart while flying at high speed",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "470": {
@@ -33966,20 +34059,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "diurnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "producer",
+    "level": 0,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "photosynthesizes asleep in patches of sunshine",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "471": {
@@ -34033,20 +34126,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "low",
+    "reason": "diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "472": {
@@ -34101,20 +34194,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird",
+     "insect"
+    ],
+    "generalist": true,
+    "confidence": "high",
+    "reason": "watches prey hanging from branches, swoops silently",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "473": {
@@ -34169,20 +34266,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "ice-age mammoth; Piloswine digs food from under ice",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "474": {
@@ -34236,20 +34333,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "program; no diet",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "475": {
@@ -34304,24 +34401,24 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "morning": 0.333,
      "day": 0.333,
      "evening": 0.333
     },
     "canonSource": "SV time weights",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "psychic protector (as Gardevoir in tags_v0)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "476": {
@@ -34376,20 +34473,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
-    "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "none",
+    "prey": [
+     "any"
+    ],
+    "generalist": true,
+    "confidence": "low",
+    "reason": "magnetic rock (Nosepass pulls in prey with magnetism)",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "477": {
@@ -34443,20 +34542,20 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "takes lost spirits away",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "478": {
@@ -34511,20 +34610,23 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "nocturnal",
     "canonShares": null,
     "canonSource": null,
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
-    "prey": [],
+    "role": "predator",
+    "level": 2,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "medium",
+    "reason": "freezes prey with icy breath and displays it",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "479": {
@@ -34581,22 +34683,22 @@
     "source": "growth rate, egg cycles, log height, log weight (expansion)"
    },
    "diel": {
-    "cls": null,
+    "cls": "cathemeral",
     "canonShares": {
      "night": 1.0
     },
     "canonSource": "canon time-of-day (PokeAPI)",
-    "clsSource": null
+    "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": null,
-    "level": null,
-    "preyClass": null,
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
     "prey": [],
     "generalist": false,
-    "confidence": null,
-    "reason": null,
-    "source": null
+    "confidence": "high",
+    "reason": "plasma that enters machines",
+    "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
   "480": {
