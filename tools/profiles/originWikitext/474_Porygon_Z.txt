@@ -1,0 +1,5 @@
+===Origin===
+Porygon-Z seems to be based on a {{wp|bird}} or {{wp|Orizuru|paper crane}} that has been {{wp|rendering (computer graphics)|rendered}} using computer software. The head-tipping motion it displays in some games is reminiscent of a {{wp|drinking bird}} toy. It also bears resemblance to a {{wp|Balloon modelling|balloon animal}}. Because it resembles a deformed version of {{p|Porygon2}}, evolves using a [[Dubious Disc]], and displays unpredictable behavior, it may be based on a {{wp|computer virus}} or an unauthorized {{wp|software patch}} that causes {{wp|software bug|bugs}} in a program. Its Pokédex entries imply a connection to {{wp|artificial intelligence}} and {{wp|robotic spacecraft}}.
+
+====Name origin====
+Porygon-Z is a combination of ''{{p|Porygon}}'' and the letter ''Z''. The latter may refer to the {{wp|Z axis}} in a {{wp|three-dimensional space|3D}} coordinate system, or the fact that it is the final stage in its evolutionary line, with Z being the final letter of the Latin alphabet. Z could also be a corruption of the number ''2'', referring to its status as a glitched Evolution of {{p|Porygon2}}.
