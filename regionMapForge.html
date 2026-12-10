@@ -98,6 +98,18 @@
   #owView canvas{position:absolute;left:0;top:0;transform-origin:0 0}
   #pOwInfo{overflow:auto}
   #pDex{overflow:hidden} #dexFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
+  /* Safari Zone view (2026-12-09) */
+  #pDex .dexSwitch{margin-bottom:6px} #safariView{display:none;flex:1;min-height:0;overflow:auto;font-size:13px}
+  #pDex[data-v=safari] #safariView{display:block} #pDex[data-v=safari] #dexFrame{display:none}
+  #safariView .sfArea{background:#202a4c;border:2px solid var(--edge);border-radius:8px;padding:6px 8px;margin:8px 0}
+  #safariView .sfArea h4{margin:0 0 2px;font-size:13px;color:var(--accent)}
+  #safariView .sfMons{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  #safariView .sfMon{width:76px;text-align:center;font-size:11px;border:2px solid #58a858;border-radius:6px;background:#1f3a2a;cursor:pointer;padding:2px}
+  #safariView .sfMon img{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto}
+  #safariView .sfMon small{display:block;opacity:.75;font-size:10px}
+  #safariView .sfMon.common{border-color:#8890a8;background:#2c3458}
+  #safariView .sfMon.later{opacity:.35;border-style:dashed}
+  #safariView .sfKnobs{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
   #pPyramid{overflow:hidden;padding:8px} #pyrFrame{flex:1;min-height:0;width:100%;border:0;background:var(--panel)}
   .tabs button.cur{background:var(--accent);color:var(--ink)}
   #statusWrap{flex-basis:100%;min-height:0}
@@ -348,9 +360,10 @@
   </section>
 
   <section class="panel" id="pDex">
-    <div class="label pixel">REGIONAL POKÉDEX &amp; STARTERS</div>
+    <nav class="tabs dexSwitch" id="dexSwitch"><button data-v="dex" class="cur">POKÉDEX &amp; STARTERS</button><button data-v="safari">SAFARI ZONE</button></nav>
     <div class="hint" id="dexEmpty">Forge a region: its Pokédex is the Pokémon found in its wild encounters.</div>
     <iframe id="dexFrame" title="Regional Pokédex and starters"></iframe>
+    <div id="safariView"></div>
   </section>
 
   <section class="panel" id="pSources">
@@ -368,6 +381,7 @@
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/profilesData.js"></script>
 <script src="encounters/encounterGen.js"></script>
+<script src="encounters/safariGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
 <script src="overworld/validate.js"></script>
@@ -4239,8 +4253,68 @@ function dexSync(){
   const d = dexOpts();
   w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed });
   if (w.selectSpecies) w.selectSpecies(dexPick);
+  safariSync();
 }
 window.onStartersReady = () => dexSync();
+// ===== Safari Zone (story decision, 2026-12-09; encounters/safariGen.js) =====
+// Rare biomes of this region, restored by the player. Starters are picked first (the embedded starter generator
+// reports their families here); Safari families come from outside the region's wild tables and the starters.
+var safariStarters = null, safariCache = null, safariStage = 0;
+var safariOpts = { target:35, zones:6 };
+try { const o = JSON.parse(localStorage.getItem('rmfSafari')); if (o) safariOpts = { target:+o.target || 35, zones:+o.zones || 6 }; } catch (e) {}
+window.onStartersPicked = ids => { const k = (ids || []).join(); if (safariStarters && safariStarters.join() === k) return; safariStarters = ids || []; safariCache = null; safariSync(); };
+function safariPlan(){
+  if (typeof SafariGen === 'undefined') return null;
+  const er = encounterTables(); if (!er) return null;
+  const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.target + '|' + safariOpts.zones;
+  if (!safariCache || safariCache.key !== key)
+    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, zoneProfiles(), er,
+      { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], target:safariOpts.target, zones:safariOpts.zones }) };
+  return safariCache.plan;
+}
+function safariSync(){
+  const st = frameApi('dexFrame', 'STARTERS'), pl = state.terrain && !state.forging ? safariPlan() : null;
+  if (st && st.setSafari) st.setSafari(pl ? pl.dex : []);
+  renderSafari(pl);
+}
+function renderSafari(pl){
+  const v = $('safariView'); if (!v) return;
+  if (!pl){ v.innerHTML = '<div class="hint">Forge a region to plan its Safari Zone.</div>'; return; }
+  safariStage = Math.min(safariStage, pl.stages);
+  const sprite = d => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${d}.png`;
+  const pct = x => x < 0.001 && x > 0 ? '<0.1%' : Math.round(x*1000)/10 + '%';
+  const mon = (cls, m, note, tip) => `<div class="sfMon ${cls}" data-d="${m.dex}" data-fam="${m.members.join(',')}" data-n="${esc(pokeName(m.name))}" title="${esc(tip)}"><img loading="lazy" alt="" src="${sprite(m.dex)}">${esc(pokeName(m.name))}<small>${note}</small></div>`;
+  const axTip = e => `${pokeName(e.name)} — ${e.role}, pioneer–mature ${e.pm}\nfit to this biome ${e.fit} · rarity here ${e.novelty}\n` +
+    Object.entries(e.axes).map(([a, x]) => `${{ sv:'SV biome', frlg:'FRLG habitat', type:'type', heat:'heat', moist:'moisture' }[a]} ${x == null ? '—' : x}`).join(' · ');
+  const stageName = k => k === 0 ? 'degraded (regional Pokémon only)' : k === pl.stages ? 'fully restored' : `restoration stage ${k}`;
+  let h = `<div class="sfKnobs">
+    <label title="An estimate, not a fixed number">Safari families <input type="number" id="sfTarget" min="5" max="120" value="${safariOpts.target}" style="width:52px"></label>
+    <label title="Placeholder: Emerald's Safari Zone has 6 areas">Areas <input type="number" id="sfZones" min="1" max="12" value="${safariOpts.zones}" style="width:44px"></label>
+    <button id="sfExport" type="button">SAFARI JSON</button></div>
+    <div class="sfKnobs" style="margin-top:6px">Stage <input type="range" id="sfStage" min="0" max="${pl.stages}" value="${safariStage}"> <b>${safariStage}</b> · ${stageName(safariStage)}</div>
+    <div class="hint">${pl.families} Safari families (${pl.dex.length} species with their evolutions), from ${pl.region.poolFamilies} families not found in this region's wild tables${pl.region.starterFamiliesExcluded ? ' or among the starters' : ''}.
+    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open POKÉDEX &amp; STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the area recovers; faded = returns later. Tap one to find it in the Pokédex.</div>`;
+  for (const a of pl.areas){
+    const r = SafariGen.residents(a, safariStage);
+    h += `<div class="sfArea"><h4>${a.biome.toUpperCase()}${a.water ? ' (water)' : ''}</h4>
+      <div class="hint" style="margin:0">${a.umbrella} · ${pct(a.regionShare)} of the region</div><div class="sfMons">` +
+      r.commons.map(c => mon('common', c, `leaves at ${c.leaveStage}`, `${pokeName(c.name)} — common in this region; leaves at stage ${c.leaveStage}`)).join('') +
+      a.exotics.map(e => mon(e.stage <= safariStage ? '' : 'later', e, `stage ${e.stage}`, axTip(e))).join('') + '</div></div>';
+  }
+  if (pl.notes.length) h += `<div class="hint">${pl.notes.map(esc).join('<br>')}</div>`;
+  v.innerHTML = h;
+  const knob = () => { safariOpts = { target:Math.max(5, +$('sfTarget').value || 35), zones:Math.max(1, +$('sfZones').value || 6) };
+    try { localStorage.setItem('rmfSafari', JSON.stringify(safariOpts)); } catch (e) {} safariSync(); };
+  $('sfTarget').onchange = knob; $('sfZones').onchange = knob;
+  $('sfStage').oninput = e => { safariStage = +e.target.value; renderSafari(pl); };
+  $('sfExport').onclick = () => download(`${(state.regionName || 'Region').replace(/[^\w-]+/g, '_')}_safari.json`,
+    new Blob([JSON.stringify({ format:'safari-zone', regionName:state.regionName || 'Region', seed:state.seed, starterDex:safariStarters, ...pl }, null, 1)], { type:'application/json' }));
+}
+$('safariView').onclick = e => { const m = e.target.closest('.sfMon'); if (!m) return;
+  const d = +m.dataset.d; shareDexPick(dexPick === d ? null : d, 'safari', m.dataset.fam.split(',').map(Number), m.dataset.n); };
+$('dexSwitch').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  $('pDex').dataset.v = b.dataset.v; for (const x of $('dexSwitch').children) x.classList.toggle('cur', x === b);
+  if (b.dataset.v === 'safari') safariSync(); };
 function setDexUI(d){                                         // apply saved Pokédex settings (a region's, a link's, an undo step's)
   if (!d) return;
   if (Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
@@ -4455,7 +4529,7 @@ function setLayout(l, v){
     placeFrame(); map.invalidateSize(); if (k) setKps(k); updateScaleReadout(); lastKps = frameSizePx().fw > 0 ? currentKps() : lastKps;
     fitRegion();
     if (layout === 'ecology') showOverworldPanel();
-    if (layout === 'dex'){ dexSync(); pyramidSync(); render(); }
+    if (layout === 'dex'){ dexSync(); pyramidSync(); render(); if ($('pDex').dataset.v === 'safari') safariSync(); }
   });
 }
 function showOverworldPanel(){

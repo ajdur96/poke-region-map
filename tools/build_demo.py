@@ -67,6 +67,8 @@ _pd = open(os.path.join(ROOT, 'encounters', 'profilesData.js'), encoding='utf-8'
 rep('<script src="encounters/profilesData.js"></script>', '<script>\n' + _pd + '\n</script>')
 _eg = open(os.path.join(ROOT, 'encounters', 'encounterGen.js'), encoding='utf-8').read()
 rep('<script src="encounters/encounterGen.js"></script>', '<script>\n' + _eg + '\n</script>')
+_sg = open(os.path.join(ROOT, 'encounters', 'safariGen.js'), encoding='utf-8').read()
+rep('<script src="encounters/safariGen.js"></script>', '<script>\n' + _sg + '\n</script>')
 rep('<script src="encounters/zoneProfiles.js"></script>', '<script>\n' + _zp + '\n</script>')
 _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').read()
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
