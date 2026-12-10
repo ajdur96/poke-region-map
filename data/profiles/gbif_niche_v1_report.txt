@@ -1,60 +1,45 @@
-350 taxa, 317 usable
-81 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, zubat, golbat, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, ditto, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, sudowoodo, aipom, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, wailmer, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum
+347 taxa, 331 usable
+75 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum
 
-NO MATCH  Acentropinae (GBIF answered HIGHERRANK)
 SPARSE    Ambystoma andersoni: 1 cells
-NO MATCH  Amoebozoa (GBIF answered EXACT)
-NO MATCH  Cebinae (GBIF answered FUZZY)
-NO MATCH  Coccoidea (GBIF answered EXACT)
-NO MATCH  Desmodontinae (GBIF answered HIGHERRANK)
 SPARSE    Hippocampus coronatus: 9 cells
 SPARSE    Hynobius kimurae: 4 cells
-NO MATCH  Hystricomorpha (GBIF answered FUZZY)
 SPARSE    Megalodicopia hians: 19 cells
-NO MATCH  Melinae (GBIF answered HIGHERRANK)
-NO MATCH  Mysticeti (GBIF answered HIGHERRANK)
 SPARSE    Nasalis larvatus: 14 cells
 SPARSE    Okapia johnstoni: 12 cells
-NO MATCH  Ophiocordyceps sinensis (GBIF answered EXACT)
 SPARSE    Ouroborus cataphractus: 9 cells
-NO MATCH  Oxudercinae (GBIF answered FUZZY)
-NO MATCH  Paguroidea (GBIF answered FUZZY)
-NO MATCH  Phasmatodea (GBIF answered FUZZY)
-NO MATCH  Physarum polycephalum (GBIF answered EXACT)
 SPARSE    Platymma tweediei: 0 cells
-NO MATCH  Platyrrhini (GBIF answered FUZZY)
 SPARSE    Protobothrops elegans: 15 cells
 SPARSE    Protopterus amphibius: 10 cells
 SPARSE    Pteromys momonga: 6 cells
-NO MATCH  Rafflesia arnoldii (GBIF answered FUZZY)
+SPARSE    Rafflesia arnoldi: 6 cells
 SPARSE    Rafflesia keithii: 16 cells
 SPARSE    Rhinopithecus: 16 cells
-NO MATCH  Scolecophidia (GBIF answered HIGHERRANK)
-NO MATCH  Syngnathinae (GBIF answered FUZZY)
-NO MATCH  Teuthida (GBIF answered FUZZY)
 SPARSE    Theridion grallator: 11 cells
 SPARSE    Vini ultramarina: 10 cells
-MOSTLY SEA Balaenoptera musculus (Linnaeus, 1758): 27/488 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Brachyura: 178/601 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Carcharodon carcharias (Linnaeus, 1758): 178/378 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Chauliodus Bloch & Schneider, 1801: 8/907 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Corallium Cuvier, 1798: 64/220 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Cottoidei: 17/59 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Delphinapterus leucas (Pallas, 1776): 97/552 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Diomedeidae: 211/712 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Echeneidae: 304/759 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Eudyptes chrysocome (J.R.Forster, 1781): 99/231 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Eurypharynx pelecanoides Vaillant, 1882: 5/657 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Heikeopsis japonica (von Siebold, 1824): 39/109 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Himantolophidae: 13/513 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Histriophoca fasciata (Zimmermann, 1783): 7/689 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Megalodicopia hians Oka, 1918: 1/19 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Megaptera novaeangliae (Borowski, 1781): 136/338 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Mobula Rafinesque, 1810: 77/376 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Mola mola (Linnaeus, 1758): 118/592 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Nemichthyidae: 17/507 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Nephropidae: 22/92 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Odobenus rosmarus (Linnaeus, 1758): 124/311 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Prionace glauca (Linnaeus, 1758): 69/267 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Regalecus glesne Ascanius, 1772: 85/251 cells on land (no land climate; sea temperature comes later)
-MOSTLY SEA Sternoptychidae: 47/687 cells on land (no land climate; sea temperature comes later)
+MOSTLY SEA Balaenoptera musculus (Linnaeus, 1758): 27/488 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Balaenopteridae: 89/263 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Brachyura: 178/601 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Carcharodon carcharias (Linnaeus, 1758): 178/378 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Chauliodus Bloch & Schneider, 1801: 8/907 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Corallium Cuvier, 1798: 64/220 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Cottoidei: 17/59 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Delphinapterus leucas (Pallas, 1776): 97/552 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Diomedeidae: 211/712 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Echeneidae: 304/759 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Eudyptes chrysocome (J.R.Forster, 1781): 99/231 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Eurypharynx pelecanoides Vaillant, 1882: 5/657 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Heikeopsis japonica (von Siebold, 1824): 39/109 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Himantolophidae: 13/513 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Histriophoca fasciata (Zimmermann, 1783): 7/689 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Loliginidae: 146/630 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Megalodicopia hians Oka, 1918: 1/19 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Megaptera novaeangliae (Borowski, 1781): 136/338 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Mobula Rafinesque, 1810: 77/376 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Mola mola (Linnaeus, 1758): 118/592 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Nemichthyidae: 17/507 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Nephropidae: 22/92 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Odobenus rosmarus (Linnaeus, 1758): 124/311 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Prionace glauca (Linnaeus, 1758): 69/267 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Regalecus glesne Ascanius, 1772: 85/251 cells on land (land climate not used for this organism; sea temperature comes later)
+MOSTLY SEA Sternoptychidae: 47/687 cells on land (land climate not used for this organism; sea temperature comes later)
