@@ -365,7 +365,7 @@
   </section>
 
   <section class="panel" id="pDex">
-    <nav class="tabs dexSwitch" id="dexSwitch"><button data-v="dex" class="cur">POKÉDEX &amp; STARTERS</button><button data-v="safari">SAFARI ZONE</button></nav>
+    <nav class="tabs dexSwitch" id="dexSwitch"><button data-v="dex" class="cur">POKÉDEX</button><button data-v="starters">STARTERS</button><button data-v="safari">SAFARI ZONE</button></nav>
     <div class="hint" id="dexEmpty">Forge a region: its Pokédex is the Pokémon found in its wild encounters.</div>
     <div class="hint">The regional Pokédex and starters need Pokémon data from the internet, so they're only in the <a href="https://ajdur96.github.io/poke-region-map/" style="color:var(--accent)">full version</a>. The Pokédex settings in the rail still shape this demo's wild encounters.</div>
     <div id="safariView"></div>
@@ -4116,8 +4116,8 @@ else root.EncounterGen = api;
  *   - Return order: pioneer → mature (the profiles' pioneer–mature score); prey before their predators.
  *
  * Measured vs placeholder: region label shares (zone profiles), type representation (the region's tables) and
- * climate (Köppen shares of each Pokémon's real organisms' GBIF sightings vs the region's Köppen mix) are measured.
- * The weights, caps, umbrella weight, stage count and the Köppen → heat/moisture bands are Claude's starting values.
+ * climate (each family's CHELSA heat and moisture ranges vs the region's squares; Köppen bands only when the zones
+ * have no CHELSA values) are measured. The weights, caps, umbrella weight and stage count are Claude's starting values.
  *
  * Pure functions, no DOM: window.SafariGen in the browser, module.exports in Node.
  */
@@ -4198,6 +4198,7 @@ function regionSummary(EG, profiles, zoneRes, genRes, fams){
     for (const byT of Object.values(z.tables || {})) for (const l of Object.values(byT || {})) for (const nm of l || []){ const f = famByRep.get(nm); if (f) seen.add(f.id); }
     seen.forEach(id => appear.set(id, (appear.get(id) || 0) + 1)); }
   return { sv, frlg, svRarity:rarity(sv), frlgRarity:rarity(frlg), typeRep, typeRarity:rarity(typeRep),
+           climZones:zs.map(z => z.climateWC).filter(c => c && c.annualMeanTempC != null && c.annualPrecipMm != null),
            koppen:kmix, heat:bands(kmix, heatBand), moist:bands(kmix, moistBand), present, appear, zones:zs.length };
 }
 
@@ -4210,9 +4211,20 @@ function familyKoppen(f, byDex){
   return out;
 }
 
+/* One climate axis of the family fit (encounterGen's familyClimateFit, axis by axis; clash flags soften as there). */
+function familyAxisFit(EG, f, zc, axis){
+  const G = EG.SET, x = axis === 'heat' ? zc.annualMeanTempC : zc.annualPrecipMm;
+  const fit = cl => { const a = EG.axisFit(x, cl[axis], axis === 'moist', axis === 'heat' ? G.heatWidth : G.rainWidth);
+    return cl.clash && cl.clash.includes(axis) ? 1 - G.clashStrength*(1 - a) : a; };
+  const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
+  let support = 0;
+  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*fit(cl));
+  return 1 - S + support;
+}
+
 /* Rarity of one family in this region, per axis (0 = as common as it gets here, 1 = absent here). Axes without
    data (no organism → no climate) are left out of the mean. */
-function familyNovelty(f, R, byDex){
+function familyNovelty(f, R, byDex, EG){
   const ax = {}, hab = f.rep.habitat || {};
   const labelMean = (labels, rar) => { let w = 0, s = 0;
     for (const [l, v] of Object.entries(hab)) if (labels.includes(l) && !UNMEASURED.has(l)){ w += v; s += v*rar[l]; }
@@ -4220,9 +4232,18 @@ function familyNovelty(f, R, byDex){
   ax.sv = labelMean(SV_LABELS, R.svRarity); ax.frlg = labelMean(FRLG_LABELS, R.frlgRarity);
   const ts = (f.rep.types || []).map(t => R.typeRarity[t]).filter(v => v != null);
   ax.type = ts.length ? ts.reduce((a, b) => a + b, 0)/ts.length : null;
-  const k = familyKoppen(f, byDex);
-  if (k && Object.keys(R.koppen).length){ ax.heat = 1 - overlap(bands(k, heatBand), R.heat); ax.moist = 1 - overlap(bands(k, moistBand), R.moist); }
-  else { ax.heat = null; ax.moist = null; }
+  const cz = R.climZones, k = familyKoppen(f, byDex);
+  ax.heat = ax.moist = null;
+  if (cz.length){
+    // CHELSA ranges (owner, 2026-12-10): 1 − the family's mean heat (moisture) fit over the region's squares, with
+    // the wild tables' own curves and family rule. Families without an organism have no climate axis.
+    if (f.climates && f.climates.length){
+      ax.heat = 1 - cz.reduce((a, zc) => a + familyAxisFit(EG, f, zc, 'heat'), 0)/cz.length;
+      ax.moist = 1 - cz.reduce((a, zc) => a + familyAxisFit(EG, f, zc, 'moist'), 0)/cz.length;
+    }
+  } else if (k && Object.keys(R.koppen).length){   // zones without CHELSA values: Köppen bands (earlier rule)
+    ax.heat = 1 - overlap(bands(k, heatBand), R.heat); ax.moist = 1 - overlap(bands(k, moistBand), R.moist);
+  }
   let w = 0, s = 0; for (const [a, v] of Object.entries(ax)) if (v != null){ w += SET.axes[a]; s += SET.axes[a]*v; }
   return { axes:Object.fromEntries(Object.entries(ax).map(([a, v]) => [a, v == null ? null : r3(v)])), N:w > 0 ? s/w : 0 };
 }
@@ -4254,7 +4275,7 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const R = regionSummary(EG, profiles, zoneRes, genRes, fams);
   const starterFams = new Set(fams.filter(f => f.members.some(d => starterDex.has(d))).map(f => f.id));
   const pool = fams.filter(f => !R.present.has(f.id) && !starterFams.has(f.id));
-  const nov = new Map(pool.map(f => [f.id, familyNovelty(f, R, byDex)]));
+  const nov = new Map(pool.map(f => [f.id, familyNovelty(f, R, byDex, EG)]));
   // 1. areas: rare biomes that have Safari candidates; spread over the FRLG umbrellas
   const biomeInfo = Object.keys(BIOMES).map(B => {
     const cands = pool.filter(f => methodOK(f, B) && areaFit(f.rep, B) >= S.minFit);
@@ -4323,8 +4344,9 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const exDex = [...new Set(out.flatMap(a => a.exotics.flatMap(e => e.members)))].sort((a, b) => a - b);
   const notes = [];
   if (all.length < S.target) notes.push(`Only ${all.length} Safari families fit (target ${S.target}): the Gen 1–3 roster left after the region's own families and the starters is small. More generations will raise this.`);
-  if (!Object.keys(R.koppen).length) notes.push('No Köppen climate in the zones: heat and moisture rarity skipped.');
-  notes.push('Weights, caps, stage count, the FRLG umbrella weight and the Köppen → heat/moisture bands are placeholders.');
+  if (R.climZones.length) notes.push(`Heat and moisture rarity from CHELSA: how poorly each family's climate range fits the region's ${R.climZones.length} squares.`);
+  else if (!Object.keys(R.koppen).length) notes.push('No Köppen climate in the zones: heat and moisture rarity skipped.');
+  notes.push('Weights, caps, stage count and the FRLG umbrella weight are placeholders' + (R.climZones.length ? '.' : '; so are the Köppen → heat/moisture bands.'));
   return { version:VERSION, settings:S, stages:S.stages,
     region:{ svShares:Object.fromEntries(Object.entries(R.sv).map(([k, v]) => [k, r3(v)])), heat:R.heat, moisture:R.moist,
              typeRepresentation:Object.fromEntries(Object.entries(R.typeRep).map(([k, v]) => [k, r3(v)])),
@@ -4978,6 +5000,46 @@ async function buildClimate(b){
     if (!left) break;
   }
   state.climate = cl;
+}
+// ---- continuous climate (decided 2026-12-10): coarse CHELSA v2.1 copy, CC0, bundled in data/chelsa/ ----
+// (tools/build_chelsa_data.py). Two 8-bit tile sets: bio1 (annual mean temperature, v → (v−1)/2 − 55 °C) and
+// bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm); 0 = no data. Each square gets the mean of its land
+// sub-cells; squares with none borrow the nearest square that has values. Fills zone.climateWC like add_climate.py.
+const CHELSA_VER = 'chelsa-bundle-1';
+let chelsaJob = null;
+async function buildChelsa(){
+  state.chelsa = null; if (!state.gen || !state.terrain) return;
+  const c = [toLatLng(-.5, -.5), toLatLng(MW - .5, -.5), toLatLng(-.5, MH - .5), toLatLng(MW - .5, MH - .5)];
+  const b = { s:Math.min(...c.map(q => q.lat)), n:Math.max(...c.map(q => q.lat)), w:Math.min(...c.map(q => q.lng)), e:Math.max(...c.map(q => q.lng)) };
+  const [tT, tP] = await Promise.all([loadBundleTiles('chelsa/bio1', b), loadBundleTiles('chelsa/bio12', b)]);
+  if (!tT || !tP) return;
+  const tA = new Float32Array(MW*MH).fill(NaN), pA = new Float32Array(MW*MH).fill(NaN);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
+    let st = 0, sp = 0, n = 0;
+    for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++){
+      const sx = x*SUB + i, sy = y*SUB + j; if (state.terrain[sy*SW + sx] === T.SEA) continue;
+      const vt = bundleAt(tT, sx, sy), vp = bundleAt(tP, sx, sy); if (!vt || !vp) continue;
+      st += (vt - 1)/2 - 55; sp += Math.pow(10, (vp - 1)/254*4.2) - 1; n++;
+    }
+    if (n){ tA[y*MW + x] = st/n; pA[y*MW + x] = sp/n; }
+  }
+  for (let pass = 0; pass < 3; pass++){                    // coasts the ~5 km grid calls ocean: borrow a neighbour
+    const t0 = tA.slice(), p0 = pA.slice();
+    for (let i = 0; i < MW*MH; i++) if (isNaN(t0[i])){
+      const x = i % MW, y = (i/MW) | 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+        const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(t0[v*MW + u])) continue;
+        tA[i] = t0[v*MW + u]; pA[i] = p0[v*MW + u]; break; }
+    }
+  }
+  state.chelsa = { T:tA, P:pA };
+}
+function chelsaSync(){                                     // (re)load for the current region, then refresh what uses it
+  if (!state.terrain || state.forging) return;
+  const key = idOf(state.terrain); if (chelsaJob && chelsaJob.key === key) return;
+  chelsaJob = { key }; state.chelsa = null; zoneCache = null;
+  buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
+    pyrKey = ''; render(); if (layout === 'dex'){ pyramidSync(); dexSync(); } }).catch(() => {});
 }
 // Most common climate in a square (land sub-cells only)
 function sqClimate(x, y){
@@ -6682,6 +6744,7 @@ function bracket(b){
 }
 
 function render(){
+  if (state.terrain && !state.forging && (!chelsaJob || chelsaJob.key !== idOf(state.terrain))) chelsaSync();
   if (!state.terrain){ drawPlaceholder(); applyTheme(); return; }
   const sk = [state.ver, state.seed, idOf(state.terrain), idOf(state.cover), idOf(state.coast), idOf(state.river), idOf(state.roadEdges),
               $('showGrid').checked, $('showRivers').checked, mapStyle(), exportMode, $('showCover').checked, state.coverVer || 0].join('|');
@@ -8061,8 +8124,13 @@ function zoneInput(){
 }
 let zoneCache = null;
 function zoneProfiles(){
-  const key = [state.ver, idOf(state.terrain), !!state.zoneLc, state.towns.map(t => `${t.id}:${t.x},${t.y}:${t.name}`).join(';'), state.routes.map(r => `${r.a}-${r.b}:${r.name}`).join(';')].join('|');
-  if (!zoneCache || zoneCache.key !== key) zoneCache = { key, res:ZoneProfiles.buildZoneProfiles(zoneInput()) };
+  const key = [state.ver, idOf(state.terrain), !!state.zoneLc, !!state.chelsa, state.towns.map(t => `${t.id}:${t.x},${t.y}:${t.name}`).join(';'), state.routes.map(r => `${r.a}-${r.b}:${r.name}`).join(';'), routeStyle().t].join('|');
+  if (!zoneCache || zoneCache.key !== key){
+    const res = ZoneProfiles.buildZoneProfiles(zoneInput()), ch = state.chelsa;
+    if (ch) for (const z of res.zones){ const i = z.square.y*MW + z.square.x;
+      if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER }; }
+    zoneCache = { key, res };
+  }
   return zoneCache.res;
 }
 function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x && z.square.y === y) || null; }
@@ -8429,6 +8497,7 @@ function dexSync(){
   const d = dexOpts();
   w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed });
   if (w.selectSpecies) w.selectSpecies(dexPick);
+  if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
   safariSync();
 }
 window.onStartersReady = () => dexSync();
@@ -8469,7 +8538,7 @@ function renderSafari(pl){
     <button id="sfExport" type="button">SAFARI JSON</button></div>
     <div class="sfKnobs" style="margin-top:6px">Stage <input type="range" id="sfStage" min="0" max="${pl.stages}" value="${safariStage}"> <b>${safariStage}</b> · ${stageName(safariStage)}</div>
     <div class="hint">${pl.families} Safari families (${pl.dex.length} species with their evolutions), from ${pl.region.poolFamilies} families not found in this region's wild tables${pl.region.starterFamiliesExcluded ? ' or among the starters' : ''}.
-    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open POKÉDEX &amp; STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the area recovers; faded = returns later. Tap one to find it in the Pokédex.</div>`;
+    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the area recovers; faded = returns later. Tap one to find it in the Pokédex.</div>`;
   for (const a of pl.areas){
     const r = SafariGen.residents(a, safariStage);
     h += `<div class="sfArea"><h4>${a.biome.toUpperCase()}${a.water ? ' (water)' : ''}</h4>
@@ -8490,7 +8559,8 @@ $('safariView').onclick = e => { const m = e.target.closest('.sfMon'); if (!m) r
   const d = +m.dataset.d; shareDexPick(dexPick === d ? null : d, 'safari', m.dataset.fam.split(',').map(Number), m.dataset.n); };
 $('dexSwitch').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   $('pDex').dataset.v = b.dataset.v; for (const x of $('dexSwitch').children) x.classList.toggle('cur', x === b);
-  if (b.dataset.v === 'safari') safariSync(); };
+  if (b.dataset.v === 'safari') safariSync();
+  else { const w = frameApi('dexFrame', 'STARTERS'); if (w && w.setView) w.setView(b.dataset.v); } };
 function setDexUI(d){                                         // apply saved Pokédex settings (a region's, a link's, an undo step's)
   if (!d) return;
   if (Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);

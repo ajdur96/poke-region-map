@@ -160,7 +160,9 @@ no	591	379	unova	chargestone-cave	b1f	cave	high		black black-2 white white-2	cav
 no	592	379	unova	chargestone-cave	b2f	cave	high		black black-2 white white-2	cave-spots walk	7	boldore drilbur ferroseed joltik klink nosepass tynamo
 no	615	403	unova	giant-chasm	-	cave	high		black black-2 white white-2	cave-spots super-rod super-rod-spots surf surf-spots walk	17	basculin boldore clefairy delibird dewgong excadrill golbat jynx lunatone piloswine poliwag poliwhirl poliwrath seel sneasel solrock vanillish
 no	617	403	unova	giant-chasm	forest-cave	cave	high	area override	black black-2 white white-2	cave-spots dark-grass grass-spots static super-rod super-rod-spots surf surf-spots walk	23	audino basculin boldore clefable clefairy delibird dewgong ditto excadrill golbat jynx kyurem lunatone mamoswine metagross metang piloswine poliwag poliwhirl poliwrath seel sneasel solrock
+no	631	416	unova	guidance-chamber	-	cave	high	owner, 2026-12-10: Unova caves	black black-2 white white-2	cave-spots walk	5	aron axew boldore drilbur woobat
 no	630	396	unova	mistralton-cave	-	cave	high		black black-2 white white-2	cave-spots static walk	6	aron axew boldore cobalion drilbur woobat
+no	613	415	unova	trial-chamber	-	cave	high	owner, 2026-12-10: Unova caves	black white	grass-spots walk	5	boldore durant excadrill mienfoo woobat
 no	593	380	unova	twist-mountain	b1f-3f	cave	high		black black-2 white white-2	cave-spots walk	12	beartic boldore cryogonal cubchoo drilbur durant excadrill gurdurr heatmor onix steelix woobat
 no	1173	380	unova	twist-mountain	b4f	cave	high		black-2 white-2	static	1	regigigas
 no	604	382	unova	unova-victory-road	1f-unknown-room	cave	high		black white	cave-spots super-rod super-rod-spots surf surf-spots walk	10	basculin boldore deino durant excadrill mienfoo poliwag poliwhirl poliwrath woobat
@@ -1293,8 +1295,6 @@ no	598	382	unova	unova-victory-road	outside	outdoor	high	area override	black whi
 no	621	409	unova	village-bridge	-	outdoor	high		black black-2 white white-2	dark-grass grass-spots super-rod super-rod-spots surf surf-spots walk	17	audino azumarill basculin bibarel braviary carvanha dunsparce emolga golduck lapras mandibuzz marill rufflet seviper sharpedo vullaby zangoose
 no	658	532	unova	virbank-city	-	outdoor	high		black-2 white-2	super-rod super-rod-spots surf surf-spots	8	alomomola finneon frillish jellicent kingler krabby lumineon qwilfish
 no	675	545	unova	virbank-complex	outer	outdoor	high	area override	black-2 white-2	grass-spots super-rod super-rod-spots surf surf-spots walk	14	alomomola audino elekid finneon frillish jellicent kingler krabby lumineon magby magnemite patrat pidove qwilfish
-no	631	416	unova	guidance-chamber	-	review	low	Claude unsure what this place is	black black-2 white white-2	cave-spots walk	5	aron axew boldore drilbur woobat
-no	613	415	unova	trial-chamber	-	review	low	Claude unsure what this place is	black white	grass-spots walk	5	boldore durant excadrill mienfoo woobat
 no	897	910	galar	galar-iceberg-ruins	-	ruins	high		the-crown-tundra-shield the-crown-tundra-sword	static	1	regice
 no	899	912	galar	galar-iron-ruins	-	ruins	high		the-crown-tundra-shield the-crown-tundra-sword	static	1	registeel
 no	915	927	galar	galar-rock-peak-ruins	-	ruins	high		the-crown-tundra-shield the-crown-tundra-sword	static	1	regirock

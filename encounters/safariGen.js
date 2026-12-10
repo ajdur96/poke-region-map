@@ -12,8 +12,8 @@
  *   - Return order: pioneer → mature (the profiles' pioneer–mature score); prey before their predators.
  *
  * Measured vs placeholder: region label shares (zone profiles), type representation (the region's tables) and
- * climate (Köppen shares of each Pokémon's real organisms' GBIF sightings vs the region's Köppen mix) are measured.
- * The weights, caps, umbrella weight, stage count and the Köppen → heat/moisture bands are Claude's starting values.
+ * climate (each family's CHELSA heat and moisture ranges vs the region's squares; Köppen bands only when the zones
+ * have no CHELSA values) are measured. The weights, caps, umbrella weight and stage count are Claude's starting values.
  *
  * Pure functions, no DOM: window.SafariGen in the browser, module.exports in Node.
  */
@@ -94,6 +94,7 @@ function regionSummary(EG, profiles, zoneRes, genRes, fams){
     for (const byT of Object.values(z.tables || {})) for (const l of Object.values(byT || {})) for (const nm of l || []){ const f = famByRep.get(nm); if (f) seen.add(f.id); }
     seen.forEach(id => appear.set(id, (appear.get(id) || 0) + 1)); }
   return { sv, frlg, svRarity:rarity(sv), frlgRarity:rarity(frlg), typeRep, typeRarity:rarity(typeRep),
+           climZones:zs.map(z => z.climateWC).filter(c => c && c.annualMeanTempC != null && c.annualPrecipMm != null),
            koppen:kmix, heat:bands(kmix, heatBand), moist:bands(kmix, moistBand), present, appear, zones:zs.length };
 }
 
@@ -106,9 +107,20 @@ function familyKoppen(f, byDex){
   return out;
 }
 
+/* One climate axis of the family fit (encounterGen's familyClimateFit, axis by axis; clash flags soften as there). */
+function familyAxisFit(EG, f, zc, axis){
+  const G = EG.SET, x = axis === 'heat' ? zc.annualMeanTempC : zc.annualPrecipMm;
+  const fit = cl => { const a = EG.axisFit(x, cl[axis], axis === 'moist', axis === 'heat' ? G.heatWidth : G.rainWidth);
+    return cl.clash && cl.clash.includes(axis) ? 1 - G.clashStrength*(1 - a) : a; };
+  const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
+  let support = 0;
+  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*fit(cl));
+  return 1 - S + support;
+}
+
 /* Rarity of one family in this region, per axis (0 = as common as it gets here, 1 = absent here). Axes without
    data (no organism → no climate) are left out of the mean. */
-function familyNovelty(f, R, byDex){
+function familyNovelty(f, R, byDex, EG){
   const ax = {}, hab = f.rep.habitat || {};
   const labelMean = (labels, rar) => { let w = 0, s = 0;
     for (const [l, v] of Object.entries(hab)) if (labels.includes(l) && !UNMEASURED.has(l)){ w += v; s += v*rar[l]; }
@@ -116,9 +128,18 @@ function familyNovelty(f, R, byDex){
   ax.sv = labelMean(SV_LABELS, R.svRarity); ax.frlg = labelMean(FRLG_LABELS, R.frlgRarity);
   const ts = (f.rep.types || []).map(t => R.typeRarity[t]).filter(v => v != null);
   ax.type = ts.length ? ts.reduce((a, b) => a + b, 0)/ts.length : null;
-  const k = familyKoppen(f, byDex);
-  if (k && Object.keys(R.koppen).length){ ax.heat = 1 - overlap(bands(k, heatBand), R.heat); ax.moist = 1 - overlap(bands(k, moistBand), R.moist); }
-  else { ax.heat = null; ax.moist = null; }
+  const cz = R.climZones, k = familyKoppen(f, byDex);
+  ax.heat = ax.moist = null;
+  if (cz.length){
+    // CHELSA ranges (owner, 2026-12-10): 1 − the family's mean heat (moisture) fit over the region's squares, with
+    // the wild tables' own curves and family rule. Families without an organism have no climate axis.
+    if (f.climates && f.climates.length){
+      ax.heat = 1 - cz.reduce((a, zc) => a + familyAxisFit(EG, f, zc, 'heat'), 0)/cz.length;
+      ax.moist = 1 - cz.reduce((a, zc) => a + familyAxisFit(EG, f, zc, 'moist'), 0)/cz.length;
+    }
+  } else if (k && Object.keys(R.koppen).length){   // zones without CHELSA values: Köppen bands (earlier rule)
+    ax.heat = 1 - overlap(bands(k, heatBand), R.heat); ax.moist = 1 - overlap(bands(k, moistBand), R.moist);
+  }
   let w = 0, s = 0; for (const [a, v] of Object.entries(ax)) if (v != null){ w += SET.axes[a]; s += SET.axes[a]*v; }
   return { axes:Object.fromEntries(Object.entries(ax).map(([a, v]) => [a, v == null ? null : r3(v)])), N:w > 0 ? s/w : 0 };
 }
@@ -150,7 +171,7 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const R = regionSummary(EG, profiles, zoneRes, genRes, fams);
   const starterFams = new Set(fams.filter(f => f.members.some(d => starterDex.has(d))).map(f => f.id));
   const pool = fams.filter(f => !R.present.has(f.id) && !starterFams.has(f.id));
-  const nov = new Map(pool.map(f => [f.id, familyNovelty(f, R, byDex)]));
+  const nov = new Map(pool.map(f => [f.id, familyNovelty(f, R, byDex, EG)]));
   // 1. areas: rare biomes that have Safari candidates; spread over the FRLG umbrellas
   const biomeInfo = Object.keys(BIOMES).map(B => {
     const cands = pool.filter(f => methodOK(f, B) && areaFit(f.rep, B) >= S.minFit);
@@ -219,8 +240,9 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const exDex = [...new Set(out.flatMap(a => a.exotics.flatMap(e => e.members)))].sort((a, b) => a - b);
   const notes = [];
   if (all.length < S.target) notes.push(`Only ${all.length} Safari families fit (target ${S.target}): the Gen 1–3 roster left after the region's own families and the starters is small. More generations will raise this.`);
-  if (!Object.keys(R.koppen).length) notes.push('No Köppen climate in the zones: heat and moisture rarity skipped.');
-  notes.push('Weights, caps, stage count, the FRLG umbrella weight and the Köppen → heat/moisture bands are placeholders.');
+  if (R.climZones.length) notes.push(`Heat and moisture rarity from CHELSA: how poorly each family's climate range fits the region's ${R.climZones.length} squares.`);
+  else if (!Object.keys(R.koppen).length) notes.push('No Köppen climate in the zones: heat and moisture rarity skipped.');
+  notes.push('Weights, caps, stage count and the FRLG umbrella weight are placeholders' + (R.climZones.length ? '.' : '; so are the Köppen → heat/moisture bands.'));
   return { version:VERSION, settings:S, stages:S.stages,
     region:{ svShares:Object.fromEntries(Object.entries(R.sv).map(([k, v]) => [k, r3(v)])), heat:R.heat, moisture:R.moist,
              typeRepresentation:Object.fromEntries(Object.entries(R.typeRep).map(([k, v]) => [k, r3(v)])),

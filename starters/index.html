@@ -14,6 +14,8 @@
 .embed h2,.embed h3{font-family:"Press Start 2P",monospace;font-weight:400;font-size:11px;line-height:1.6}
 .embed button{font-family:"Press Start 2P",monospace;font-size:9px}
 #secDexGrid{display:none}.embed #secDexGrid{display:block}
+.embed[data-view=dex] #secStarters,.embed[data-view=dex] #secTypes,.embed[data-view=dex] #status{display:none!important}
+.embed[data-view=starters] #secDexGrid{display:none!important}
 .dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:420px;overflow:auto;padding:2px}
 .dexmon{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:4px;text-align:center;cursor:pointer;font-size:12px;color:var(--text)}
 .dexmon img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto}
@@ -42,7 +44,7 @@
 <div class="row">
 <div class="field"><label for="method">Selection method</label><select id="method"><option value="best">Most homogeneous trio</option><option value="random">Random compatible trio</option></select></div>
 <div class="field"><label for="starterSeed">Starter seed</label><input id="starterSeed" value="starter-001"></div>
-<div class="field"><label for="stageCount">Evolutionary line length</label><select id="stageCount"><option value="2">2 stages</option><option value="3" selected>3 stages</option><option value="both">Compare both</option></select></div>
+<div class="field"><label for="stageCount">Evolutionary line length</label><select id="stageCount"><option value="2">2 stages</option><option value="3">3 stages</option><option value="both" selected>Compare both</option></select></div>
 <div class="field"><label for="firstWeight">First-stage BST importance: <output id="fw">50%</output></label><input id="firstWeight" type="range" min="0" max="100" value="50"></div>
 <div class="field"><label for="finalWeight">Final-stage BST importance: <output id="lw">50%</output></label><input id="finalWeight" type="range" min="0" max="100" value="50"></div>
 </div>
@@ -65,7 +67,7 @@ if(EMBED)document.documentElement.classList.add('embed');
 let db=null,region=null,results=[],rerollCount=0;
 const typeById={1:'normal',2:'fighting',3:'flying',4:'poison',5:'ground',6:'rock',7:'bug',8:'ghost',9:'steel',10:'fire',11:'water',12:'grass',13:'electric',14:'psychic',15:'ice',16:'dragon',17:'dark',18:'fairy'};const types=Object.values(typeById);
 // National Pokédex IDs of evolutionary-family roots for the three optional starter filters.
-const pseudoLegendaryRoots=new Set([147,246,371,374,443,633,704,782,885]);
+const pseudoLegendaryRoots=new Set([147,246,371,374,443,633,704,782,885,996]);
 const officialStarterRoots=new Set([1,4,7,152,155,158,252,255,258,387,390,393,495,498,501,650,653,656,722,725,728,810,813,816,906,909,912,25,133]);
 const fossilRoots=new Set([138,140,142,345,347,408,410,564,566,696,698,880,881,882,883]);
 function parseCSV(s){let rows=[],row=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(q){if(c==='"'&&s[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(v.length||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}let h=rows.shift();return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));}
@@ -137,6 +139,7 @@ loadData().then(()=>{if(!EMBED||!db)return;
     $('status').textContent=`This region's wild encounters: ${o.wildDex.length} species in ${fams.length} families. Starters come from families not found in the wild.`;
     wildSet=new Set(o.wildDex);renderDexGrid();
     rerollCount=0;renderTypes();renderFamilies();findStarters()},
+    setView(v){document.documentElement.dataset.view=v},
     setSafari(ids){ids=(ids||[]).filter(id=>db.speciesMap.has(id));if(ids.join()===safariIds.join())return;safariIds=ids;if(region)renderDexGrid()},
     selectSpecies(d){pickDex=d||null;for(const b of document.querySelectorAll('.dexmon'))b.classList.toggle('sel',+b.dataset.d===pickDex);
       const b=pickDex&&document.querySelector('.dexmon[data-d="'+pickDex+'"]');if(b)b.scrollIntoView({block:'nearest'})}};

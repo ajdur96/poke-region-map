@@ -4,7 +4,7 @@ Decisions this follows are in the project's wild encounters log (claude/wild-enc
 and the habitat crosswalk (claude/habitat-landcover-crosswalk.md).
 
 Usage:
-  python build_profiles_v0.py --sv-wikitext DIR --pokeapi-csv DIR --expansion DIR
+  python build_profiles_v0.py --sv-wikitext DIR --pokeapi-csv DIR --expansion DIR [--max-dex 1025]
                               [--tags data/profiles/tags_v0.json] [--out data/profiles]
 
 Inputs:
@@ -98,8 +98,8 @@ def load_expansion(root):
     """Base-form species blocks: natDex -> fields. Takes the first (modern) value of P_UPDATED_* ternaries."""
     out, defines = {}, {}
     info = Path(root) / "src/data/pokemon/species_info"
-    for fn in ["gen_1_families.h", "gen_2_families.h", "gen_3_families.h"]:
-        text = (info / fn).read_text(encoding="utf-8")
+    for f in sorted(info.glob("gen_*_families.h"), key=lambda q: int(re.search(r"gen_(\d+)", q.name).group(1))):
+        text = f.read_text(encoding="utf-8")
         # simple #defines (the first one wins: expansion lists the modern branch of an #if first)
         for d in re.finditer(r"#define\s+(\w+)\s+([^\n\\]+)\n", text):
             defines.setdefault(d.group(1), d.group(2).strip())
@@ -191,7 +191,11 @@ def main():
     ap.add_argument("--sv-crosswalk", default=str(Path(__file__).with_name("sv_frlg_crosswalk.csv")))
     ap.add_argument("--tags", default=str(Path(__file__).resolve().parents[2] / "data/profiles/tags_v0.json"))
     ap.add_argument("--out", default="data/profiles")
+    ap.add_argument("--max-dex", type=int, default=386, help="386 = Gen 1–3 (live file); 1025 = all generations")
     a = ap.parse_args()
+    global MAX_DEX
+    MAX_DEX = a.max_dex
+    stem = "profiles_v0" if MAX_DEX == 386 else f"profiles_v0_to{MAX_DEX}"   # all-generation runs go to their own file
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     report = []
 
@@ -378,7 +382,9 @@ def main():
             dex=dex, name=sp["identifier"], generation=int(sp["generation_id"]),
             constant=e["constant"] if e else None, types=e["types"] if e else [],
             excluded=dict(legendary=bool(e and e["legendary"]) or sp["is_legendary"] == "1",
-                          mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1"),
+                          mythical=bool(e and e["mythical"]) or sp["is_mythical"] == "1",
+                          **({} if MAX_DEX == 386 else dict(ultraBeast=bool(e and e["ultraBeast"]),   # decided 2026-11-24
+                                                            paradox=bool(e and e["paradox"])))),
             family=int(sp["evolution_chain_id"]), baseForm=b, isBaby=sp["is_baby"] == "1",
             evolvesFrom=int(sp["evolves_from_species_id"]) if sp["evolves_from_species_id"] else None,
             bodyShape=shape_names.get(sp["shape_id"]),   # PokeAPI body shape (used for encounter-method rules)
@@ -396,12 +402,30 @@ def main():
                          source="Pokédex reading (Claude, 2026-12-01)" if t.get("role") else None),
         )
 
-    meta = dict(version="profiles-v0", roster="Gen 1–3 base forms (#1–386)",
+    # Gen 4+ only (all-generation runs): a species with no habitat of its own inherits the mean habitat of its
+    # evolution family members that have one, from any source (inference chain step 1). Gen 1–3 is left as built.
+    for dex, pr in profiles.items():
+        if dex <= 386 or pr["habitat"]["weights"]:
+            continue
+        fam = [profiles[d] for d in chain_members[species[dex]["evolution_chain_id"]] if d != dex and d in profiles
+               and profiles[d]["habitat"]["weights"] and "family" not in " ".join(profiles[d]["habitat"]["sources"])]
+        if fam:
+            h = Counter()
+            for q in fam:
+                for k, v in q["habitat"]["weights"].items():
+                    h[k] += v / len(fam)
+            pr["habitat"].update(weights={k: round(v, 4) for k, v in sorted(renorm(h).items(), key=lambda kv: -kv[1])},
+                                 sources=["family (any source)"], confidence="low")
+            issues["no habitat"] -= 1
+            issues["habitat from family (Gen 4+)"] += 1
+
+    roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"
+    meta = dict(version="profiles-v0", roster=roster,
                 licence="Habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5; credit Bulbapedia). "
                         "This file is shared under CC BY-NC-SA 2.5. PokeAPI data BSD-3; game data from pokeemerald-expansion.",
                 engine="pokeemerald-expansion expansion/1.17.2", prairieBaseline=round(prairie_base, 4),
                 svTrust=SV_TRUST)
-    (out / "profiles_v0.json").write_text(json.dumps(dict(meta=meta, species=profiles), indent=1, ensure_ascii=False),
+    (out / f"{stem}.json").write_text(json.dumps(dict(meta=meta, species=profiles), indent=1, ensure_ascii=False),
                                           encoding="utf-8")
     # report
     n = len(profiles)
@@ -414,7 +438,7 @@ def main():
                f"Tags read: {sum(1 for p in profiles.values() if p['trophic']['role'])}",
                f"Excluded (legendary/mythical): {sum(1 for p in profiles.values() if any(p['excluded'].values()))}",
                f"Issues: {dict(issues)}"]
-    (out / "profiles_v0_report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+    (out / f"{stem}_report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report))
 
 

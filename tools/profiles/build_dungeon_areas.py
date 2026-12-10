@@ -63,7 +63,7 @@ put('base', 'team-rocket-hq team-aqua-hideout team-magma-hideout p2-laboratory t
 L['team-magma-hideout'] = ('base', 'high', 'inside a volcano; also volcanic')
 put('deep-forest', 'berry-forest pattern-bush viridian-forest ilex-forest mirage-spot-forest petalburg-woods eterna-forest lostlorn-forest pinwheel-forest santalune-forest lush-jungle forest-of-focus glimwood-tangle slumbering-weald')
 put('swamp', 'great-marsh moor-of-icirrus soothing-wetlands')
-put('review', 'guidance-chamber trial-chamber', 'low', 'Claude unsure what this place is')
+put('cave', 'guidance-chamber trial-chamber', 'high', 'owner, 2026-12-10: Unova caves')
 put('exclude', '''birth-island kanto-pokecenter roaming-kanto trainer-tower johto-pokemart roaming-johto sinjoh-ruins safari-zone-gate unknown-all-bugs unknown-all-poliwag unknown-all-rattata
  battle-resort crescent-isle fabled-cave faraway-island gnarled-den hoenn-battle-frontier hoenn-pokecenter mossdeep-space-center nameless-cavern pathless-plain roaming-hoenn soaring-in-the-sky southern-island trackless-forest
  distortion-world flower-paradise newmoon-island roaming-sinnoh sinnoh-hall-of-origin-1 sinnoh-pokemart sinnoh-pokemon-league spear-pillar trainers-school

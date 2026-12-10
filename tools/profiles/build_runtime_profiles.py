@@ -94,7 +94,7 @@ def evo_level(o, seen=()):
     prev = by_dex.get(o["evolvesFrom"])
     if prev and prev.get("baby"):
         e["virtual"] = True
-        return BABY_LEVEL                     # babies grow up early (placeholder, owner to confirm)
+        return BABY_LEVEL                     # babies grow up at Lv 12 (owner, 2026-12-10)
     base = evo_level(prev) if prev and prev["dex"] not in seen else 0
     return max(VIRTUAL.get(e.get("growth"), 30), base + 5)
 for o in out:
