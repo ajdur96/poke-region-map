@@ -1,11 +1,11 @@
 SV rows: 3407 ({'entries missing biome, dex or weight': 2})
 Prairie baseline (average share across 506 SV species): 0.168
 Species: 1025
-Habitat confidence: {'medium': 567, 'high': 95, 'none': 145, 'low': 218}
-Habitat sources: {'SV (Bulbapedia) + FRLG (PokeAPI)': 199, 'FRLG (PokeAPI)': 177, 'none — needs Pokédex reading': 145, 'Pokédex reading': 1, 'SV (Bulbapedia)': 286, 'family (any source)': 74, 'canon neighbours (PokeAPI)': 115, 'family (FRLG)': 28}
+Habitat confidence: {'medium': 567, 'high': 95, 'none': 108, 'low': 255}
+Habitat sources: {'SV (Bulbapedia) + FRLG (PokeAPI)': 199, 'FRLG (PokeAPI)': 177, 'none — needs Pokédex reading': 108, 'Pokédex reading': 22, 'SV (Bulbapedia)': 286, 'family (any source)': 84, 'canon neighbours (PokeAPI)': 115, 'family (FRLG)': 28, 'canon neighbours, Sword/Shield (PokeAPI)': 6}
 SV Cave shares dropped (no second source): 104
 Methods: grass 937, surf 138, oldRod 13, goodRod 35, superRod 71, rockSmash 18
 Day/night from canon: 224
 Tags read: 365
 Excluded (legendary/mythical): 125
-Issues: {'methods extrapolated': 201, 'no habitat': 145, 'no expansion record': 6, 'habitat from family (Gen 4+)': 74, 'habitat from canon neighbours (Gen 4+)': 115}
+Issues: {'methods extrapolated': 201, 'no habitat': 108, 'no expansion record': 6, 'habitat from family (Gen 4+)': 84, 'habitat from canon neighbours (Gen 4+)': 121}

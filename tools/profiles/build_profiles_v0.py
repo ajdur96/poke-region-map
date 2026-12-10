@@ -62,7 +62,31 @@ METHODS = ["grass", "surf", "oldRod", "goodRod", "superRod", "rockSmash"]
 TROPHIC_LEVEL = {"producer": 0, "herbivore": 0, "detritivore": 0, "energy": 0, "parasite": 0.5,
                  "omnivore": 0.5, "mesopredator": 1, "predator": 2, "apex": 3}
 # Species with no habitat from SV or FRLG, read from Pokédex text (dex -> (weights, note)).
-HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)")}
+HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)"),
+    # Gen 4+ read by Claude from PokeAPI's English Pokédex entries (2026-12-10; owner to review). Only species whose
+    # entries say where they live; the rest fall back to their family, then to canon neighbours.
+    564: ({"Ocean": 0.6, "Beach": 0.4}, "Tirtouga: swam in oceans, also went on land to attack prey"),
+    565: ({"Ocean": 0.5, "Beach": 0.5}, "Carracosta: lives both in the ocean and on land"),
+    566: ({"Forest": 1.0}, "Archen: lived in treetops, hopping from branch to branch"),
+    698: ({"Snowfield": 1.0}, "Amaura: lived in a cold land; frozen in ice"),
+    699: ({"Snowfield": 1.0}, "Aurorus: found frozen in a glacier; very cold body"),
+    767: ({"Beach": 0.6, "Ocean": 0.4}, "Wimpod: habitat varies from beaches to seabeds"),
+    768: ({"Ocean": 1.0}, "Golisopod: meditates in caves deep beneath the sea"),
+    824: ({"Flower": 0.6, "Urban": 0.4}, "Blipbug: often found in gardens"),
+    829: ({"Grassland": 1.0}, "Gossifleur: anchored in the ground, basks in the sun, whirls in the wind"),
+    831: ({"Grassland": 1.0}, "Wooloo: herded livestock (Yamper is Galar's herding dog)"),
+    835: ({"Grassland": 1.0}, "Yamper: popular herding dog"),
+    852: ({"Beach": 0.6, "Ocean": 0.4}, "Clobbopus: comes onto land from the sea in search of food"),
+    853: ({"Ocean": 0.6, "Beach": 0.4}, "Grapploct: emerges onto land, then returns to the sea"),
+    881: ({"Beach": 1.0}, "Arctozolt: lived on prehistoric seashores"),
+    883: ({"Ocean": 1.0}, "Arctovish: (same seashore line) captures prey by freezing its surroundings; breathes underwater"),
+    882: ({"Ocean": 0.5, "Riverside": 0.5}, "Dracovish: can't breathe unless underwater; runs on powerful legs"),
+    880: ({"Prairie": 1.0}, "Dracozolt: ate plants until it exhausted its food sources"),
+    909: ({"Rocky": 1.0}, "Fuecoco: lies on warm rocks"),
+    912: ({"Riverside": 1.0}, "Quaxly: swims in fast-flowing rivers"),
+    913: ({"Riverside": 0.5, "Lake": 0.5}, "Quaxwell: runs through shallow waters"),
+    999: ({"Ruins": 1.0}, "Gimmighoul: born in an ancient treasure chest (1,500 years)"),
+}
 
 # Total EXP to reach level 100 per growth group (Gen 3 tables) — pioneer species level faster.
 GROWTH_EXP = {"GROWTH_ERRATIC": 600000, "GROWTH_FAST": 800000, "GROWTH_MEDIUM_FAST": 1000000,
@@ -426,37 +450,44 @@ def main():
     # radio encounters, and Let's Go / Sword-Shield, are left out (as for encounter methods). Labels under 5% dropped.
     if MAX_DEX > 386:
         quirk = {"swarm-yes", "radar-on", "radio-hoenn", "radio-sinnoh"} | {c for c in cond_name.values() if c.startswith("slot2-")}
-        area_sp = defaultdict(lambda: defaultdict(set))      # area -> group -> species
-        sp_areas = defaultdict(set)                          # species -> {(area, group)}
-        for r in read_csv(a.pokeapi_csv, "encounters.csv"):
+        # second round (owner, 2026-12-10): Sword/Shield (and its DLC) records count for habitat only, for species
+        # still without habitat — their wandering encounters don't separate grass from water well enough for methods
+        swsh = {r["id"] for r in read_csv(a.pokeapi_csv, "versions.csv")
+                if re.match(r"(sword|shield|the-isle-of-armor|the-crown-tundra)", r["identifier"])}
+        enc_rows = read_csv(a.pokeapi_csv, "encounters.csv")
+        own = lambda q: q["habitat"]["weights"] and not any(("family" in x or "neighbour" in x) for x in q["habitat"]["sources"])
+        filled = {}
+        for rnd, label in ((0, "canon neighbours (PokeAPI)"), (1, "canon neighbours, Sword/Shield (PokeAPI)")):
+          area_sp = defaultdict(lambda: defaultdict(set))      # area -> group -> species
+          sp_areas = defaultdict(set)                          # species -> {(area, group)}
+          for r in enc_rows:
             sp_ = pokemon_species.get(r["pokemon_id"])
             m = method_id.get(slot[r["encounter_slot_id"]]["encounter_method_id"])
-            if not sp_ or sp_ > MAX_DEX or not m or r["version_id"] in skip_versions or enc_conds.get(r["id"], set()) & quirk:
+            ok_ver = r["version_id"] not in skip_versions or (rnd == 1 and r["version_id"] in swsh)
+            if not sp_ or sp_ > MAX_DEX or not m or not ok_ver or enc_conds.get(r["id"], set()) & quirk:
                 continue
             g = "land" if m in ("grass", "rockSmash") else "water"
             area_sp[r["location_area_id"]][g].add(sp_)
             sp_areas[sp_].add((r["location_area_id"], g))
-        own = lambda q: q["habitat"]["weights"] and not any(("family" in x or "neighbour" in x) for x in q["habitat"]["sources"])
-        filled = {}
-        for dex, pr in profiles.items():
-            if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()):
-                continue
-            keys = sp_areas.get(dex) or {k for d in chain_members[species[dex]["evolution_chain_id"]] for k in sp_areas.get(d, ())}
-            h, n = Counter(), 0
-            for area, g in keys:
-                nb = [profiles[d] for d in area_sp[area][g] if d in profiles and d not in chain_members[species[dex]["evolution_chain_id"]] and own(profiles[d])]
-                if not nb:
-                    continue
-                n += 1
-                for q in nb:
-                    for k, v in q["habitat"]["weights"].items():
-                        h[k] += v / len(nb)
-            if n:
-                h = renorm(Counter({k: v for k, v in renorm(h).items() if v >= 0.05}))
-                filled[dex] = (h, n)
-        for dex, (h, n) in filled.items():
+          for dex, pr in profiles.items():
+              if dex <= 386 or pr["habitat"]["weights"] or any(pr["excluded"].values()) or dex in filled:
+                  continue
+              keys = sp_areas.get(dex) or {k for d in chain_members[species[dex]["evolution_chain_id"]] for k in sp_areas.get(d, ())}
+              h, n = Counter(), 0
+              for area, g in keys:
+                  nb = [profiles[d] for d in area_sp[area][g] if d in profiles and d not in chain_members[species[dex]["evolution_chain_id"]] and own(profiles[d])]
+                  if not nb:
+                      continue
+                  n += 1
+                  for q in nb:
+                      for k, v in q["habitat"]["weights"].items():
+                          h[k] += v / len(nb)
+              if n:
+                  h = renorm(Counter({k: v for k, v in renorm(h).items() if v >= 0.05}))
+                  filled[dex] = (h, n, label)
+        for dex, (h, n, label) in filled.items():
             profiles[dex]["habitat"].update(weights={k: round(v, 4) for k, v in sorted(h.items(), key=lambda kv: -kv[1])},
-                                            sources=["canon neighbours (PokeAPI)"], confidence="low")
+                                            sources=[label], confidence="low")
             profiles[dex]["habitat"]["notes"].append(f"mean habitat of co-occurring species in {n} canon area/method groups")
             issues["no habitat"] -= 1
             issues["habitat from canon neighbours (Gen 4+)"] += 1

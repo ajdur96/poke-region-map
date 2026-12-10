@@ -40577,13 +40577,18 @@
     "weightKg": 16.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 0.6,
+     "Beach": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Tirtouga: swam in oceans, also went on land to attack prey"
+    ]
    },
    "methods": {
     "grass": false,
@@ -40643,13 +40648,18 @@
     "weightKg": 81.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 0.5,
+     "Beach": 0.5
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Carracosta: lives both in the ocean and on land"
+    ]
    },
    "methods": {
     "grass": false,
@@ -40709,13 +40719,17 @@
     "weightKg": 9.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Archen: lived in treetops, hopping from branch to branch"
+    ]
    },
    "methods": {
     "grass": true,
@@ -40775,12 +40789,14 @@
     "weightKg": 32.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -49917,13 +49933,22 @@
     "weightKg": 26.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 0.2337,
+     "Mountain": 0.2205,
+     "Rocky": 0.1859,
+     "Prairie": 0.1665,
+     "Riverside": 0.1026,
+     "Lake": 0.0908
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 1 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -49983,13 +50008,22 @@
     "weightKg": 270.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 0.2337,
+     "Mountain": 0.2205,
+     "Rocky": 0.1859,
+     "Prairie": 0.1665,
+     "Riverside": 0.1026,
+     "Lake": 0.0908
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 1 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -50049,13 +50083,17 @@
     "weightKg": 25.2
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Snowfield": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Amaura: lived in a cold land; frozen in ice"
+    ]
    },
    "methods": {
     "grass": true,
@@ -50115,13 +50153,17 @@
     "weightKg": 225.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Snowfield": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Aurorus: found frozen in a glacier; very cold body"
+    ]
    },
    "methods": {
     "grass": true,
@@ -54812,13 +54854,18 @@
     "weightKg": 12.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Beach": 0.6,
+     "Ocean": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Wimpod: habitat varies from beaches to seabeds"
+    ]
    },
    "methods": {
     "grass": false,
@@ -54878,13 +54925,17 @@
     "weightKg": 108.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Golisopod: meditates in caves deep beneath the sea"
+    ]
    },
    "methods": {
     "grass": false,
@@ -58647,13 +58698,18 @@
     "weightKg": 8.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Flower": 0.6,
+     "Urban": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Blipbug: often found in gardens"
+    ]
    },
    "methods": {
     "grass": true,
@@ -58713,12 +58769,15 @@
     "weightKg": 19.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Flower": 0.6,
+     "Urban": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -58779,12 +58838,15 @@
     "weightKg": 40.8
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Flower": 0.6,
+     "Urban": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -58844,13 +58906,24 @@
     "weightKg": 8.9
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Forest": 0.2195,
+     "Grassland": 0.1915,
+     "Rocky": 0.1349,
+     "Prairie": 0.1258,
+     "Mountain": 0.0909,
+     "Snowfield": 0.0817,
+     "Lake": 0.0781,
+     "Urban": 0.0776
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 9 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -58909,13 +58982,25 @@
     "weightKg": 19.9
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Prairie": 0.166,
+     "Ocean": 0.142,
+     "Desert": 0.1332,
+     "Beach": 0.115,
+     "Rocky": 0.1074,
+     "Forest": 0.0987,
+     "Mountain": 0.0908,
+     "Snowfield": 0.0784,
+     "Cave": 0.0686
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 5 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -58974,13 +59059,17 @@
     "weightKg": 2.2
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Gossifleur: anchored in the ground, basks in the sun, whirls in the wind"
+    ]
    },
    "methods": {
     "grass": true,
@@ -59039,12 +59128,14 @@
     "weightKg": 2.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -59104,13 +59195,17 @@
     "weightKg": 6.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Wooloo: herded livestock (Yamper is Galar's herding dog)"
+    ]
    },
    "methods": {
     "grass": true,
@@ -59169,12 +59264,14 @@
     "weightKg": 43.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -59373,13 +59470,17 @@
     "weightKg": 13.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Yamper: popular herding dog"
+    ]
    },
    "methods": {
     "grass": true,
@@ -59438,12 +59539,14 @@
     "weightKg": 34.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -60401,13 +60504,22 @@
     "weightKg": 1.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Grassland": 0.3149,
+     "Mountain": 0.2161,
+     "Rocky": 0.1762,
+     "Prairie": 0.1078,
+     "Forest": 0.0958,
+     "Lake": 0.0891
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 2 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -60467,13 +60579,23 @@
     "weightKg": 120.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Rocky": 0.2213,
+     "Forest": 0.1843,
+     "Mountain": 0.1748,
+     "Ruins": 0.1209,
+     "Riverside": 0.1193,
+     "Lake": 0.1056,
+     "Grassland": 0.0738
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "canon neighbours, Sword/Shield (PokeAPI)"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "mean habitat of co-occurring species in 1 canon area/method groups"
+    ]
    },
    "methods": {
     "grass": true,
@@ -60532,13 +60654,18 @@
     "weightKg": 4.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Beach": 0.6,
+     "Ocean": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Clobbopus: comes onto land from the sea in search of food"
+    ]
    },
    "methods": {
     "grass": true,
@@ -60597,13 +60724,18 @@
     "weightKg": 39.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 0.6,
+     "Beach": 0.4
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Grapploct: emerges onto land, then returns to the sea"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62440,13 +62572,17 @@
     "weightKg": 190.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Prairie": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Dracozolt: ate plants until it exhausted its food sources"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62506,13 +62642,17 @@
     "weightKg": 150.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Beach": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Arctozolt: lived on prehistoric seashores"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62572,13 +62712,18 @@
     "weightKg": 215.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 0.5,
+     "Riverside": 0.5
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Dracovish: can't breathe unless underwater; runs on powerful legs"
+    ]
    },
    "methods": {
     "grass": false,
@@ -62638,13 +62783,17 @@
     "weightKg": 175.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ocean": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Arctovish: (same seashore line) captures prey by freezing its surroundings; breathes underwater"
+    ]
    },
    "methods": {
     "grass": false,
@@ -64371,13 +64520,17 @@
     "weightKg": 9.8
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Rocky": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Fuecoco: lies on warm rocks"
+    ]
    },
    "methods": {
     "grass": true,
@@ -64436,12 +64589,14 @@
     "weightKg": 30.7
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Rocky": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -64502,12 +64657,14 @@
     "weightKg": 326.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Rocky": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -64567,13 +64724,17 @@
     "weightKg": 6.1
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Riverside": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Quaxly: swims in fast-flowing rivers"
+    ]
    },
    "methods": {
     "grass": false,
@@ -64632,13 +64793,18 @@
     "weightKg": 21.5
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Riverside": 0.5,
+     "Lake": 0.5
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Quaxwell: runs through shallow waters"
+    ]
    },
    "methods": {
     "grass": false,
@@ -64698,12 +64864,15 @@
     "weightKg": 61.9
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Riverside": 0.75,
+     "Lake": 0.25
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
@@ -70518,13 +70687,17 @@
     "weightKg": 5.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ruins": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "Pokédex reading"
     ],
-    "confidence": "none",
-    "notes": []
+    "confidence": "low",
+    "notes": [
+     "Gimmighoul: born in an ancient treasure chest (1,500 years)"
+    ]
    },
    "methods": {
     "grass": true,
@@ -70584,12 +70757,14 @@
     "weightKg": 30.0
    },
    "habitat": {
-    "weights": {},
+    "weights": {
+     "Ruins": 1.0
+    },
     "frlg": null,
     "sources": [
-     "none — needs Pokédex reading"
+     "family (any source)"
     ],
-    "confidence": "none",
+    "confidence": "low",
     "notes": []
    },
    "methods": {
