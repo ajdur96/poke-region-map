@@ -4075,7 +4075,7 @@ function familyStages(profiles, repName, range, zone){
     return fitCache.get(c.dex);
   };
   const split = (ch, t) => {                  // child -> fraction of the evolving mass, at time of day t
-    if (ch.length < 2) return ch.map(c => [c, 1]);
+    if (ch.length < 2) return ch.filter(c => !(TIME_SINGLE.has(c.name) && !c.evo.times.includes(t))).map(c => [c, 1]);
     if (ch.some(c => c.evo && c.evo.individual)) return ch.map(c => [c, 1/ch.length]);
     const live = ch.filter(c => !(c.evo && c.evo.times) || c.evo.times.includes(t));
     if (!live.length) return ch.map(c => [c, 1/ch.length]);
@@ -4090,9 +4090,9 @@ function familyStages(profiles, repName, range, zone){
     const ch = kids.get(p.dex) || [];
     let stay = w;
     if (ch.length){
-      const T = ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, on = w*ramp(L, T);
+      const T = ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, sp = split(ch, t), on = sp.length ? w*ramp(L, T) : 0;
       stay = w - on;
-      if (on > 0) for (const [c, fr] of split(ch, t)) if (fr > 0) walk(c, L, on*fr, t);
+      if (on > 0) for (const [c, fr] of sp) if (fr > 0) walk(c, L, on*fr, t);
     }
     if (stay > 1e-9){
       const a = acc.get(p.dex) || { p, share:0, byTime:{}, min:Infinity, max:-Infinity };
@@ -4109,6 +4109,10 @@ function familyStages(profiles, repName, range, zone){
       return o;
     });
 }
+/* Single (unbranched) evolutions held to the game's time-of-day condition (owner, 2026-12-11: where the Pokédex
+   gives at least moderate evidence or the real organism agrees). Others with a condition appear at all times
+   (Chansey, Chimecho; Lucario, whose entries contradict a day-only rule). Later generations: Gumshoos, Frosmoth. */
+const TIME_SINGLE = new Set(['weavile', 'gliscor', 'roselia', 'gumshoos', 'frosmoth']);
 /* A stage's share of its family's encounters in one time-of-day table. */
 const stageShare = (s, t) => s.byTime && t in s.byTime ? s.byTime[t] : s.share;
 /* Every zone's level range and, per family in its tables, the stages a player meets at this badge state. */

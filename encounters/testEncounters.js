@@ -41,6 +41,10 @@ for (const n of ['horsea', 'seadra', 'shellder']){
   ok(by('espeon') && by('espeon').byTime.Night === 0 && by('espeon').byTime.Day > 0, 'Espeon only by day');
   const ty = EG.familyStages(PR, 'tyrogue', [25, 30], z).filter(s => s.name !== 'tyrogue');
   ok(ty.length === 3 && ty.every(s => Math.abs(s.share - ty[0].share) < 1e-3), 'Hitmons split evenly'); }
+{ const st = EG.familyStages(PR, 'sneasel', [35, 50], zr.zones[0]), wv = st.find(s => s.name === 'weavile');
+  ok(wv && wv.byTime.Day === 0 && wv.byTime.Night > 0, 'Weavile only at night');
+  const ch = EG.familyStages(PR, 'happiny', [20, 30], zr.zones[0]).find(s => s.name === 'chansey');
+  ok(ch && !ch.byTime, 'Chansey at all times'); }
 // fishing: Old Rod ⊂ Good Rod ⊂ Super Rod
 let nested = true;
 for (const e of enc) if (e.fishing_mons){
