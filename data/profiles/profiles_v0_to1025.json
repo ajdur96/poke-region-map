@@ -28080,15 +28080,19 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.6112,
-     "Prairie": 0.3888
+     "Lake": 0.5,
+     "Rocky": 0.3056,
+     "Prairie": 0.1944
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Turtwig: lives along lakes"
+    ]
    },
    "methods": {
     "grass": true,
@@ -28289,14 +28293,19 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 1.0
+     "Snowfield": 0.5,
+     "Mountain": 0.3,
+     "Rocky": 0.2
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Chimchar: craggy mountains"
+    ]
    },
    "methods": {
     "grass": true,
@@ -29603,14 +29612,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Cranidos: lived in jungles"
+    ]
    },
    "methods": {
     "grass": true,
@@ -29746,14 +29759,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Shieldon: lived in primeval jungles"
+    ]
    },
    "methods": {
     "grass": true,
@@ -31740,17 +31757,20 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.6009,
-     "Rocky": 0.2441,
-     "Desert": 0.1403,
-     "Prairie": 0.0148
+     "Desert": 0.3701,
+     "Rocky": 0.3221,
+     "Forest": 0.3004,
+     "Prairie": 0.0074
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Bonsly: prefers arid places"
+    ]
    },
    "methods": {
     "grass": true,
@@ -38984,14 +39004,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Swadloon: eats leaves in forests"
+    ]
    },
    "methods": {
     "grass": true,
@@ -39052,14 +39076,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Forest": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Leavanny: Swadloon line, forests"
+    ]
    },
    "methods": {
     "grass": true,
@@ -39755,15 +39783,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Desert": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
     "notes": [
-     "SV Cave share 0.56 dropped (no FRLG Cave or Pokédex cave mention)"
+     "SV Cave share 0.56 dropped (no FRLG Cave or Pokédex cave mention)",
+     "Krokorok: desert sands"
     ]
    },
    "methods": {
@@ -39825,15 +39856,18 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 1.0
+     "Desert": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
     "notes": [
-     "SV Cave share 0.57 dropped (no FRLG Cave or Pokédex cave mention)"
+     "SV Cave share 0.57 dropped (no FRLG Cave or Pokédex cave mention)",
+     "Krookodile: swims through desert sands"
     ]
    },
    "methods": {
@@ -45713,14 +45747,18 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 1.0
+     "Desert": 0.5,
+     "Mountain": 0.5
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Larvesta: base of volcanoes"
+    ]
    },
    "methods": {
     "grass": true,
@@ -47353,8 +47391,8 @@
      "Water's-edge": 0.0897,
      "Rocky": 0.0837,
      "Lake": 0.0691,
-     "Grassland": 0.0623,
-     "Beach": 0.0623
+     "Beach": 0.0623,
+     "Grassland": 0.0623
     },
     "frlg": null,
     "sources": [
@@ -52353,15 +52391,19 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.9812,
-     "Prairie": 0.0188
+     "Forest": 0.5,
+     "Desert": 0.4906,
+     "Prairie": 0.0094
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Pikipek: pecks holes in trees"
+    ]
    },
    "methods": {
     "grass": true,
@@ -52696,15 +52738,19 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.6645,
-     "Prairie": 0.3355
+     "Forest": 0.5,
+     "Rocky": 0.3322,
+     "Prairie": 0.1678
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Grubbin: nests in the forest floor"
+    ]
    },
    "methods": {
     "grass": true,
@@ -55912,15 +55958,19 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.8957,
-     "Rocky": 0.1043
+     "Mountain": 0.5,
+     "Desert": 0.4479,
+     "Rocky": 0.0522
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Jangmo-o: tall mountains"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62178,15 +62228,19 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5513,
-     "Ruins": 0.4487
+     "Grassland": 0.5,
+     "Desert": 0.2757,
+     "Ruins": 0.2243
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Stonjourner: strides across grassy plains"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62868,15 +62922,18 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.8697,
-     "Cave": 0.1303
+     "Cave": 0.5652,
+     "Snowfield": 0.4349
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Duraludon: lives in caves"
+    ]
    },
    "methods": {
     "grass": true,
@@ -62937,16 +62994,20 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5962,
-     "Lake": 0.2855,
-     "Riverside": 0.1183
+     "Ocean": 0.5,
+     "Swamp": 0.2981,
+     "Lake": 0.1427,
+     "Riverside": 0.0592
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Dreepy: haunts the prehistoric seas it lived in"
+    ]
    },
    "methods": {
     "grass": true,
@@ -67162,15 +67223,19 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5551,
-     "Mountain": 0.4449
+     "Desert": 0.5,
+     "Forest": 0.2776,
+     "Mountain": 0.2225
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
-    "notes": []
+    "notes": [
+     "Brambleghast: arid regions"
+    ]
    },
    "methods": {
     "grass": true,
@@ -70514,15 +70579,19 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 1.0
+     "Snowfield": 0.5,
+     "Rocky": 0.25,
+     "Forest": 0.25
     },
     "frlg": null,
     "sources": [
-     "SV (Bulbapedia)"
+     "SV (Bulbapedia)",
+     "Pokédex reading (blended half)"
     ],
     "confidence": "medium",
     "notes": [
-     "SV Cave share 0.69 dropped (no FRLG Cave or Pokédex cave mention)"
+     "SV Cave share 0.69 dropped (no FRLG Cave or Pokédex cave mention)",
+     "Frigibax: forests and craggy areas"
     ]
    },
    "methods": {

@@ -136,6 +136,28 @@ HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyp
     906: ({"Forest": 0.7, "Grassland": 0.3}, "Sprigatito: owner, 2026-12-10 — forest with some grassland (Pokédex silent; other cats don't share a habitat)"),
 }
 
+# Medium habitats whose Pokédex entries point elsewhere: blended 50/50 with the reading (owner approved, 2026-12-11)
+DEX_BLENDS = {
+    387: ({"Lake": 1.0}, "Turtwig: lives along lakes"),
+    408: ({"Forest": 1.0}, "Cranidos: lived in jungles"),
+    410: ({"Forest": 1.0}, "Shieldon: lived in primeval jungles"),
+    438: ({"Desert": 0.6, "Rocky": 0.4}, "Bonsly: prefers arid places"),
+    541: ({"Forest": 1.0}, "Swadloon: eats leaves in forests"),
+    542: ({"Forest": 1.0}, "Leavanny: Swadloon line, forests"),
+    552: ({"Desert": 1.0}, "Krokorok: desert sands"),
+    553: ({"Desert": 1.0}, "Krookodile: swims through desert sands"),
+    636: ({"Mountain": 1.0}, "Larvesta: base of volcanoes"),
+    731: ({"Forest": 1.0}, "Pikipek: pecks holes in trees"),
+    736: ({"Forest": 1.0}, "Grubbin: nests in the forest floor"),
+    782: ({"Mountain": 1.0}, "Jangmo-o: tall mountains"),
+    884: ({"Cave": 1.0}, "Duraludon: lives in caves"),
+    885: ({"Ocean": 1.0}, "Dreepy: haunts the prehistoric seas it lived in"),
+    947: ({"Desert": 1.0}, "Brambleghast: arid regions"),
+    874: ({"Grassland": 1.0}, "Stonjourner: strides across grassy plains"),
+    390: ({"Mountain": 0.6, "Rocky": 0.4}, "Chimchar: craggy mountains"),
+    996: ({"Forest": 0.5, "Rocky": 0.5}, "Frigibax: forests and craggy areas"),
+}
+
 # Low-confidence Gen 4+ habitats whose Pokédex entries agree with them (2026-12-10)
 DEX_CONFIRMS = {424: "Ambipom: lives on large trees", 450: "Hippowdon: sand", 458: "Mantyke: ocean surface",
     467: "Magmortar: volcanic craters", 525: "Boldore: explores caves", 582: "Vanillite: sleeps buried in snow",
@@ -566,6 +588,17 @@ def main():
                                      sources=["family (canon neighbours)"], confidence="low")
                 issues["no habitat"] -= 1
                 issues["habitat from family (Gen 4+)"] += 1
+
+    # Pokédex readings that contradict a medium (Scarlet/Violet) habitat are blended in half and half (owner, 2026-12-11)
+    for dex, (rd, note) in DEX_BLENDS.items():
+        pr = profiles.get(dex)
+        if not pr or MAX_DEX <= 386 or not pr["habitat"]["weights"]:
+            continue
+        w = pr["habitat"]["weights"]
+        b = {k: 0.5 * w.get(k, 0) + 0.5 * rd.get(k, 0) for k in set(w) | set(rd)}
+        pr["habitat"]["weights"] = {k: round(v, 4) for k, v in sorted(b.items(), key=lambda kv: -kv[1]) if v > 0}
+        pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex reading (blended half)"]
+        pr["habitat"]["notes"].append(note)
 
     # Pokédex agrees with an inferred (low) habitat: raised to medium (owner approved, 2026-12-10)
     for dex in DEX_CONFIRMS:
