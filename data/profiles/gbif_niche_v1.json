@@ -1,6 +1,6 @@
 {
  "version": "gbif_niche_v1",
- "queried": "2026-12-10",
+ "queried": "2026-12-11",
  "credit": "Occurrence data: GBIF.org, occurrence search API (queried on the date above); records licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. Köppen: Rubel et al. 2017 via kgcpy (same map as the zone profiles). Climate: CHELSA v2.1 bioclim, 1981–2010 (Karger et al. 2017, 2021; CC0), sampled locally; only percentiles are stored.",
  "method": {
   "minOriginConfidence": 0.1,
@@ -31,6 +31,62 @@
   "speciesMix": "organism Köppen shares weighted by origin confidence; halved for sparse/problem taxa"
  },
  "taxa": {
+  "Abies": {
+   "gbifKey": 2684876,
+   "matchType": "EXACT",
+   "matchedName": "Abies Mill.",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 463373,
+   "climateCells": 871,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.25,
+     "p25": 5.95,
+     "p50": 7.55,
+     "p75": 9.85,
+     "p90": 10.85
+    },
+    "annualPrecipMm": {
+     "p10": 624.2,
+     "p25": 820.9,
+     "p50": 1019.9,
+     "p75": 1389.6,
+     "p90": 1737.2
+    }
+   },
+   "records": 1463,
+   "cells": 871,
+   "koppen": {
+    "Dfb": 0.366,
+    "Cfb": 0.336,
+    "Csb": 0.195,
+    "Dfc": 0.022,
+    "Dsb": 0.017,
+    "Csa": 0.011,
+    "Cwb": 0.01,
+    "ET": 0.006,
+    "Cfc": 0.006,
+    "Dwb": 0.006,
+    "Dfa": 0.005,
+    "Dsc": 0.005,
+    "Aw": 0.005,
+    "BSk": 0.003,
+    "Csc": 0.002,
+    "Am": 0.002,
+    "Cfa": 0.002
+   },
+   "absLat": {
+    "p10": 39.0,
+    "p50": 47.06,
+    "p90": 55.71
+   },
+   "licences": {
+    "CC BY-NC": 613,
+    "CC BY": 154,
+    "CC0": 104
+   }
+  },
   "Accipitridae": {
    "gbifKey": 2877,
    "matchType": "EXACT",
@@ -89,6 +145,61 @@
     "CC BY": 395,
     "CC BY-NC": 467,
     "CC0": 226
+   }
+  },
+  "Acherontia styx": {
+   "gbifKey": 1861494,
+   "matchType": "EXACT",
+   "matchedName": "Acherontia styx Westwood, 1847",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1071,
+   "climateCells": 556,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.6,
+     "p25": 22.85,
+     "p50": 25.8,
+     "p75": 27.05,
+     "p90": 27.8
+    },
+    "annualPrecipMm": {
+     "p10": 154.6,
+     "p25": 869.17,
+     "p50": 1308.65,
+     "p75": 1836.5,
+     "p90": 2465.85
+    }
+   },
+   "records": 1296,
+   "cells": 556,
+   "koppen": {
+    "Aw": 0.39,
+    "BWh": 0.121,
+    "Cfa": 0.112,
+    "Cwa": 0.104,
+    "BSh": 0.103,
+    "Am": 0.077,
+    "Af": 0.032,
+    "As": 0.029,
+    "Cwb": 0.007,
+    "Csa": 0.005,
+    "Dwb": 0.005,
+    "Dwa": 0.005,
+    "BSk": 0.004,
+    "ocean": 0.002,
+    "Dfb": 0.002,
+    "Cfb": 0.002
+   },
+   "absLat": {
+    "p10": 10.81,
+    "p50": 21.25,
+    "p90": 31.66
+   },
+   "licences": {
+    "CC BY-NC": 448,
+    "CC BY": 100,
+    "CC0": 8
    }
   },
   "Acinonyx jubatus": {
@@ -237,6 +348,59 @@
     "CC BY-NC": 395,
     "CC BY": 135,
     "CC0": 24
+   }
+  },
+  "Agapornis personatus": {
+   "gbifKey": 2479553,
+   "matchType": "EXACT",
+   "matchedName": "Agapornis personatus Reichenow, 1887",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 6839,
+   "climateCells": 199,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 13.01,
+     "p25": 17.55,
+     "p50": 20.65,
+     "p75": 22.95,
+     "p90": 24.17
+    },
+    "annualPrecipMm": {
+     "p10": 423.88,
+     "p25": 607.9,
+     "p50": 789.4,
+     "p75": 923.05,
+     "p90": 1375.26
+    }
+   },
+   "records": 1483,
+   "cells": 199,
+   "koppen": {
+    "Aw": 0.327,
+    "BSh": 0.166,
+    "Cfb": 0.131,
+    "BWh": 0.065,
+    "Cwa": 0.055,
+    "Cwb": 0.055,
+    "Cfa": 0.05,
+    "BSk": 0.04,
+    "Csa": 0.04,
+    "Am": 0.025,
+    "Csb": 0.025,
+    "Af": 0.01,
+    "Dfb": 0.005,
+    "ocean": 0.005
+   },
+   "absLat": {
+    "p10": 3.17,
+    "p50": 7.62,
+    "p90": 43.32
+   },
+   "licences": {
+    "CC BY-NC": 64,
+    "CC BY": 129,
+    "CC0": 6
    }
   },
   "Agaricales": {
@@ -720,6 +884,55 @@
     "CC0": 25
    }
   },
+  "Anotogaster sieboldii": {
+   "gbifKey": 1421222,
+   "matchType": "EXACT",
+   "matchedName": "Anotogaster sieboldii (Selys, 1854)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1476,
+   "climateCells": 565,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.55,
+     "p25": 11.55,
+     "p50": 13.45,
+     "p75": 15.35,
+     "p90": 16.75
+    },
+    "annualPrecipMm": {
+     "p10": 1280.64,
+     "p25": 1471.7,
+     "p50": 1782.1,
+     "p75": 2280.5,
+     "p90": 2807.16
+    }
+   },
+   "records": 1392,
+   "cells": 565,
+   "koppen": {
+    "Cfa": 0.717,
+    "Dfb": 0.087,
+    "Dwa": 0.071,
+    "Cwa": 0.067,
+    "Cfb": 0.028,
+    "Dfc": 0.012,
+    "Dfa": 0.007,
+    "Dwb": 0.007,
+    "ocean": 0.002,
+    "BWk": 0.002
+   },
+   "absLat": {
+    "p10": 33.3,
+    "p50": 36.03,
+    "p90": 39.1
+   },
+   "licences": {
+    "CC BY-NC": 305,
+    "CC BY": 241,
+    "CC0": 19
+   }
+  },
   "Antheraea yamamai": {
    "gbifKey": 1866568,
    "matchType": "EXACT",
@@ -878,6 +1091,66 @@
     "CC0": 16
    }
   },
+  "Apis": {
+   "gbifKey": 1334757,
+   "matchType": "EXACT",
+   "matchedName": "Apis Linnaeus, 1758",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 1367992,
+   "climateCells": 1120,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.05,
+     "p25": 10.05,
+     "p50": 12.85,
+     "p75": 17.95,
+     "p90": 22.65
+    },
+    "annualPrecipMm": {
+     "p10": 525.4,
+     "p25": 702.58,
+     "p50": 890.75,
+     "p75": 1199.85,
+     "p90": 1550.3
+    }
+   },
+   "records": 1417,
+   "cells": 1120,
+   "koppen": {
+    "Cfb": 0.393,
+    "Cfa": 0.221,
+    "Csb": 0.072,
+    "Csa": 0.058,
+    "Dfb": 0.044,
+    "BSk": 0.041,
+    "Aw": 0.037,
+    "BSh": 0.022,
+    "Cwa": 0.018,
+    "BWh": 0.017,
+    "Af": 0.015,
+    "Cwb": 0.014,
+    "ocean": 0.012,
+    "Am": 0.011,
+    "Dfa": 0.011,
+    "As": 0.005,
+    "Dwa": 0.003,
+    "Dfc": 0.002,
+    "ET": 0.002,
+    "BWk": 0.001,
+    "Dsb": 0.001
+   },
+   "absLat": {
+    "p10": 21.29,
+    "p50": 39.97,
+    "p90": 52.35
+   },
+   "licences": {
+    "CC BY-NC": 1012,
+    "CC BY": 78,
+    "CC0": 30
+   }
+  },
   "Apis cerana japonica": {
    "gbifKey": 1341979,
    "matchType": "EXACT",
@@ -931,6 +1204,113 @@
     "CC0": 15
    }
   },
+  "Apis mellifera": {
+   "gbifKey": 1341976,
+   "matchType": "EXACT",
+   "matchedName": "Apis mellifera Linnaeus, 1758",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1318908,
+   "climateCells": 1043,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 9.55,
+     "p50": 10.35,
+     "p75": 16.55,
+     "p90": 21.03
+    },
+    "annualPrecipMm": {
+     "p10": 576.34,
+     "p25": 726.0,
+     "p50": 866.0,
+     "p75": 1016.85,
+     "p90": 1348.3
+    }
+   },
+   "records": 1459,
+   "cells": 1043,
+   "koppen": {
+    "Cfb": 0.595,
+    "Cfa": 0.135,
+    "Csa": 0.048,
+    "Csb": 0.042,
+    "BSk": 0.032,
+    "Cwb": 0.028,
+    "BWh": 0.021,
+    "Aw": 0.019,
+    "BSh": 0.016,
+    "Dfb": 0.014,
+    "Am": 0.013,
+    "ocean": 0.009,
+    "Dfa": 0.007,
+    "Cwa": 0.006,
+    "Af": 0.005,
+    "As": 0.004,
+    "BWk": 0.003,
+    "Dfc": 0.002,
+    "Cwc": 0.001
+   },
+   "absLat": {
+    "p10": 25.9,
+    "p50": 48.46,
+    "p90": 52.66
+   },
+   "licences": {
+    "CC BY-NC": 962,
+    "CC BY": 64,
+    "CC0": 17
+   }
+  },
+  "Aplodontia rufa": {
+   "gbifKey": 2439690,
+   "matchType": "EXACT",
+   "matchedName": "Aplodontia rufa (Rafinesque, 1817)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1793,
+   "climateCells": 344,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.85,
+     "p25": 7.83,
+     "p50": 10.05,
+     "p75": 10.95,
+     "p90": 11.55
+    },
+    "annualPrecipMm": {
+     "p10": 1032.31,
+     "p25": 1317.85,
+     "p50": 1770.45,
+     "p75": 2335.82,
+     "p90": 2734.86
+    }
+   },
+   "records": 1304,
+   "cells": 344,
+   "koppen": {
+    "Csb": 0.849,
+    "Cfb": 0.073,
+    "Dsc": 0.029,
+    "Csc": 0.012,
+    "Cfc": 0.012,
+    "Dfc": 0.012,
+    "Dfb": 0.006,
+    "ET": 0.003,
+    "Dsb": 0.003,
+    "Csa": 0.003
+   },
+   "absLat": {
+    "p10": 39.36,
+    "p50": 46.08,
+    "p90": 48.17
+   },
+   "licences": {
+    "CC BY-NC": 149,
+    "CC0": 160,
+    "CC BY": 35
+   }
+  },
   "Aporia crataegi": {
    "gbifKey": 1920218,
    "matchType": "EXACT",
@@ -979,6 +1359,47 @@
     "CC BY-NC": 234,
     "CC BY": 347,
     "CC0": 70
+   }
+  },
+  "Aptenodytes forsteri": {
+   "gbifKey": 2481661,
+   "matchType": "EXACT",
+   "matchedName": "Aptenodytes forsteri G.R.Gray, 1844",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 131564,
+   "climateCells": 1076,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -10.45,
+     "p25": -8.85,
+     "p50": -5.35,
+     "p75": -2.65,
+     "p90": -1.15
+    },
+    "annualPrecipMm": {
+     "p10": 581.5,
+     "p25": 721.45,
+     "p50": 937.1,
+     "p75": 1177.43,
+     "p90": 1368.15
+    }
+   },
+   "records": 1318,
+   "cells": 1076,
+   "koppen": {
+    "ocean": 0.963,
+    "EF": 0.037
+   },
+   "absLat": {
+    "p10": 58.95,
+    "p50": 63.62,
+    "p90": 66.91
+   },
+   "licences": {
+    "CC BY-NC": 2,
+    "CC0": 1,
+    "CC BY": 1073
    }
   },
   "Apteryx": {
@@ -1082,6 +1503,55 @@
     "CC BY-NC": 96,
     "CC0": 135,
     "CC BY": 954
+   }
+  },
+  "Ara ararauna": {
+   "gbifKey": 5959231,
+   "matchType": "EXACT",
+   "matchedName": "Ara ararauna (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 117336,
+   "climateCells": 380,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.35,
+     "p25": 23.75,
+     "p50": 25.15,
+     "p75": 26.15,
+     "p90": 26.85
+    },
+    "annualPrecipMm": {
+     "p10": 1344.69,
+     "p25": 1505.28,
+     "p50": 1899.85,
+     "p75": 2681.3,
+     "p90": 3220.44
+    }
+   },
+   "records": 1189,
+   "cells": 380,
+   "koppen": {
+    "Aw": 0.418,
+    "Af": 0.363,
+    "Am": 0.158,
+    "Cfb": 0.026,
+    "Cfa": 0.018,
+    "Csa": 0.003,
+    "ocean": 0.003,
+    "Dwa": 0.003,
+    "Cwb": 0.003,
+    "BSh": 0.003,
+    "As": 0.003
+   },
+   "absLat": {
+    "p10": 2.41,
+    "p50": 10.43,
+    "p90": 20.34
+   },
+   "licences": {
+    "CC BY-NC": 39,
+    "CC BY": 341
    }
   },
   "Araneae": {
@@ -1797,6 +2267,54 @@
     "CC0": 16
    }
   },
+  "Betta splendens": {
+   "gbifKey": 2393998,
+   "matchType": "EXACT",
+   "matchedName": "Betta splendens Regan, 1910",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 473,
+   "climateCells": 90,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 24.03,
+     "p25": 25.95,
+     "p50": 27.05,
+     "p75": 27.63,
+     "p90": 28.26
+    },
+    "annualPrecipMm": {
+     "p10": 1185.28,
+     "p25": 1367.35,
+     "p50": 1619.35,
+     "p75": 2240.23,
+     "p90": 2687.58
+    }
+   },
+   "records": 1139,
+   "cells": 90,
+   "koppen": {
+    "Aw": 0.589,
+    "Am": 0.144,
+    "Af": 0.133,
+    "ocean": 0.044,
+    "As": 0.033,
+    "Cfa": 0.022,
+    "Csb": 0.011,
+    "Cfb": 0.011,
+    "Cwa": 0.011
+   },
+   "absLat": {
+    "p10": 3.05,
+    "p50": 13.04,
+    "p90": 19.39
+   },
+   "licences": {
+    "CC BY": 71,
+    "CC BY-NC": 14,
+    "CC0": 5
+   }
+  },
   "Bison": {
    "gbifKey": 2441175,
    "matchType": "EXACT",
@@ -2125,6 +2643,59 @@
     "CC0": 1
    }
   },
+  "Brachygastra": {
+   "gbifKey": 1310045,
+   "matchType": "EXACT",
+   "matchedName": "Brachygastra Perty, 1833",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 6368,
+   "climateCells": 594,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 16.35,
+     "p25": 18.35,
+     "p50": 21.15,
+     "p75": 24.33,
+     "p90": 26.05
+    },
+    "annualPrecipMm": {
+     "p10": 544.55,
+     "p25": 739.8,
+     "p50": 988.15,
+     "p75": 1343.58,
+     "p90": 1783.07
+    }
+   },
+   "records": 1437,
+   "cells": 594,
+   "koppen": {
+    "Cfa": 0.293,
+    "Aw": 0.18,
+    "BSh": 0.15,
+    "Cwb": 0.069,
+    "Cwa": 0.057,
+    "As": 0.042,
+    "BSk": 0.04,
+    "Am": 0.037,
+    "BWh": 0.034,
+    "Cfb": 0.032,
+    "Af": 0.025,
+    "ocean": 0.02,
+    "Csa": 0.012,
+    "Csb": 0.008
+   },
+   "absLat": {
+    "p10": 10.49,
+    "p50": 22.43,
+    "p90": 32.35
+   },
+   "licences": {
+    "CC BY-NC": 441,
+    "CC0": 32,
+    "CC BY": 121
+   }
+  },
   "Brachyura": {
    "gbifKey": 11132538,
    "matchType": "EXACT",
@@ -2383,6 +2954,54 @@
     "CC BY": 391,
     "CC BY-NC": 138,
     "CC0": 88
+   }
+  },
+  "Bubo scandiacus": {
+   "gbifKey": 5959143,
+   "matchType": "EXACT",
+   "matchedName": "Bubo scandiacus (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 264519,
+   "climateCells": 544,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.25,
+     "p25": 4.35,
+     "p50": 6.75,
+     "p75": 8.75,
+     "p90": 10.15
+    },
+    "annualPrecipMm": {
+     "p10": 402.71,
+     "p25": 548.08,
+     "p50": 928.0,
+     "p75": 1065.03,
+     "p90": 1196.1
+    }
+   },
+   "records": 1414,
+   "cells": 544,
+   "koppen": {
+    "Dfb": 0.75,
+    "Cfa": 0.086,
+    "Dfa": 0.077,
+    "BSk": 0.053,
+    "Cfb": 0.009,
+    "Csb": 0.009,
+    "Dfc": 0.007,
+    "Dwb": 0.004,
+    "ocean": 0.004
+   },
+   "absLat": {
+    "p10": 41.82,
+    "p50": 45.4,
+    "p90": 51.2
+   },
+   "licences": {
+    "CC BY-NC": 87,
+    "CC BY": 452,
+    "CC0": 5
    }
   },
   "Cactaceae": {
@@ -2668,6 +3287,58 @@
     "CC BY-NC": 998,
     "CC BY": 149,
     "CC0": 85
+   }
+  },
+  "Canis aureus": {
+   "gbifKey": 5219219,
+   "matchType": "EXACT",
+   "matchedName": "Canis aureus Linnaeus, 1758",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 66745,
+   "climateCells": 265,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.99,
+     "p25": 16.65,
+     "p50": 19.75,
+     "p75": 21.05,
+     "p90": 25.35
+    },
+    "annualPrecipMm": {
+     "p10": 163.16,
+     "p25": 418.7,
+     "p50": 602.4,
+     "p75": 801.2,
+     "p90": 1334.06
+    }
+   },
+   "records": 1460,
+   "cells": 265,
+   "koppen": {
+    "Csa": 0.381,
+    "BSh": 0.223,
+    "Cfa": 0.098,
+    "BWh": 0.094,
+    "Cfb": 0.045,
+    "Aw": 0.038,
+    "As": 0.026,
+    "Cwa": 0.026,
+    "BSk": 0.026,
+    "Dfb": 0.019,
+    "Am": 0.015,
+    "Dfa": 0.004,
+    "Dsa": 0.004
+   },
+   "absLat": {
+    "p10": 23.68,
+    "p50": 31.99,
+    "p90": 45.25
+   },
+   "licences": {
+    "CC BY-NC": 243,
+    "CC BY": 21,
+    "CC0": 1
    }
   },
   "Canis familiaris": {
@@ -2993,6 +3664,59 @@
     "CC BY-NC": 129,
     "CC0": 16,
     "CC BY": 22
+   }
+  },
+  "Castor": {
+   "gbifKey": 3240758,
+   "matchType": "EXACT",
+   "matchedName": "Castor Linnaeus, 1758",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 524372,
+   "climateCells": 889,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.63,
+     "p25": 6.75,
+     "p50": 9.55,
+     "p75": 10.55,
+     "p90": 13.25
+    },
+    "annualPrecipMm": {
+     "p10": 587.46,
+     "p25": 721.8,
+     "p50": 857.9,
+     "p75": 1076.7,
+     "p90": 1331.16
+    }
+   },
+   "records": 1455,
+   "cells": 889,
+   "koppen": {
+    "Cfb": 0.517,
+    "Dfb": 0.172,
+    "Cfa": 0.125,
+    "Dfc": 0.064,
+    "Csb": 0.044,
+    "Dfa": 0.031,
+    "BSk": 0.012,
+    "Csa": 0.01,
+    "Cfc": 0.008,
+    "Dsc": 0.004,
+    "ET": 0.004,
+    "BWh": 0.002,
+    "Dsb": 0.002,
+    "BSh": 0.002
+   },
+   "absLat": {
+    "p10": 39.17,
+    "p50": 50.03,
+    "p90": 59.35
+   },
+   "licences": {
+    "CC BY": 163,
+    "CC BY-NC": 551,
+    "CC0": 175
    }
   },
   "Casuarius": {
@@ -3652,6 +4376,57 @@
     "CC0": 11
    }
   },
+  "Chelydridae": {
+   "gbifKey": 5462,
+   "matchType": "EXACT",
+   "matchedName": "Chelydridae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 97648,
+   "climateCells": 996,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.35,
+     "p25": 7.65,
+     "p50": 10.55,
+     "p75": 14.48,
+     "p90": 18.75
+    },
+    "annualPrecipMm": {
+     "p10": 868.25,
+     "p25": 957.8,
+     "p50": 1110.55,
+     "p75": 1262.83,
+     "p90": 1400.8
+    }
+   },
+   "records": 1315,
+   "cells": 996,
+   "koppen": {
+    "Cfa": 0.486,
+    "Dfb": 0.37,
+    "Dfa": 0.085,
+    "Cfb": 0.02,
+    "BSk": 0.018,
+    "Am": 0.006,
+    "Aw": 0.006,
+    "BWk": 0.004,
+    "Af": 0.001,
+    "Csb": 0.001,
+    "Csa": 0.001,
+    "Dwa": 0.001
+   },
+   "absLat": {
+    "p10": 32.63,
+    "p50": 41.14,
+    "p90": 45.15
+   },
+   "licences": {
+    "CC BY-NC": 918,
+    "CC BY": 47,
+    "CC0": 31
+   }
+  },
   "Chiroptera": {
    "gbifKey": 734,
    "matchType": "EXACT",
@@ -4299,6 +5074,63 @@
     "CC BY-NC": 536
    }
   },
+  "Conepatus": {
+   "gbifKey": 2434869,
+   "matchType": "EXACT",
+   "matchedName": "Conepatus Gray, 1837",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 8789,
+   "climateCells": 555,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.13,
+     "p25": 14.75,
+     "p50": 18.45,
+     "p75": 23.1,
+     "p90": 26.15
+    },
+    "annualPrecipMm": {
+     "p10": 473.04,
+     "p25": 634.45,
+     "p50": 1098.5,
+     "p75": 1566.45,
+     "p90": 2190.82
+    }
+   },
+   "records": 1323,
+   "cells": 555,
+   "koppen": {
+    "Cfa": 0.276,
+    "Aw": 0.164,
+    "Cfb": 0.124,
+    "BSh": 0.097,
+    "BSk": 0.068,
+    "Csb": 0.043,
+    "Af": 0.041,
+    "Am": 0.04,
+    "ET": 0.032,
+    "Cwa": 0.027,
+    "Cfc": 0.025,
+    "Cwb": 0.018,
+    "BWk": 0.014,
+    "As": 0.009,
+    "BWh": 0.009,
+    "Csa": 0.007,
+    "Csc": 0.002,
+    "Cwc": 0.002
+   },
+   "absLat": {
+    "p10": 9.39,
+    "p50": 28.76,
+    "p90": 41.78
+   },
+   "licences": {
+    "CC BY-NC": 334,
+    "CC BY": 141,
+    "CC0": 80
+   }
+  },
   "Corallium": {
    "gbifKey": 2261760,
    "matchType": "EXACT",
@@ -4396,6 +5228,54 @@
     "CC BY": 490,
     "CC BY-NC": 476,
     "CC0": 10
+   }
+  },
+  "Corvus cornix": {
+   "gbifKey": 2482515,
+   "matchType": "EXACT",
+   "matchedName": "Corvus cornix Linnaeus, 1758",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 4508194,
+   "climateCells": 693,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.07,
+     "p25": 5.75,
+     "p50": 6.75,
+     "p75": 8.05,
+     "p90": 8.83
+    },
+    "annualPrecipMm": {
+     "p10": 582.42,
+     "p25": 635.1,
+     "p50": 733.2,
+     "p75": 973.6,
+     "p90": 1601.8
+    }
+   },
+   "records": 1495,
+   "cells": 693,
+   "koppen": {
+    "Cfb": 0.612,
+    "Dfb": 0.196,
+    "Dfc": 0.107,
+    "Cfa": 0.029,
+    "Csa": 0.023,
+    "Cfc": 0.014,
+    "BSk": 0.014,
+    "ocean": 0.003,
+    "ET": 0.001
+   },
+   "absLat": {
+    "p10": 52.56,
+    "p50": 58.58,
+    "p90": 62.96
+   },
+   "licences": {
+    "CC BY": 210,
+    "CC0": 319,
+    "CC BY-NC": 164
    }
   },
   "Corvus corone": {
@@ -4703,6 +5583,61 @@
     "CC0": 126
    }
   },
+  "Ctenophora": {
+   "gbifKey": 51,
+   "matchType": "EXACT",
+   "matchedName": "Ctenophora",
+   "matchedRank": "PHYLUM",
+   "matchConfidence": 95,
+   "gbifCount": 87226,
+   "climateCells": 358,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.15,
+     "p25": 10.28,
+     "p50": 13.05,
+     "p75": 18.25,
+     "p90": 24.55
+    },
+    "annualPrecipMm": {
+     "p10": 510.57,
+     "p25": 705.93,
+     "p50": 880.0,
+     "p75": 1335.75,
+     "p90": 1881.18
+    }
+   },
+   "records": 1395,
+   "cells": 358,
+   "koppen": {
+    "Cfb": 0.274,
+    "ocean": 0.237,
+    "Cfa": 0.162,
+    "Csa": 0.084,
+    "Csb": 0.067,
+    "Am": 0.045,
+    "Dfb": 0.036,
+    "Aw": 0.022,
+    "Af": 0.02,
+    "ET": 0.014,
+    "Dfc": 0.014,
+    "BSk": 0.008,
+    "BWh": 0.006,
+    "Cfc": 0.006,
+    "EF": 0.003,
+    "Cwa": 0.003
+   },
+   "absLat": {
+    "p10": 16.88,
+    "p50": 43.57,
+    "p90": 57.06
+   },
+   "licences": {
+    "CC BY-NC": 173,
+    "CC BY": 137,
+    "CC0": 48
+   }
+  },
   "Cubozoa": {
    "gbifKey": 176,
    "matchType": "EXACT",
@@ -4756,6 +5691,55 @@
     "CC BY-NC": 276,
     "CC0": 109,
     "CC BY": 94
+   }
+  },
+  "Cuora": {
+   "gbifKey": 2443496,
+   "matchType": "EXACT",
+   "matchedName": "Cuora Gray, 1856",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 2089,
+   "climateCells": 374,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.38,
+     "p25": 25.38,
+     "p50": 26.65,
+     "p75": 27.05,
+     "p90": 27.55
+    },
+    "annualPrecipMm": {
+     "p10": 1559.19,
+     "p25": 2041.7,
+     "p50": 2538.45,
+     "p75": 3031.83,
+     "p90": 3564.14
+    }
+   },
+   "records": 875,
+   "cells": 374,
+   "koppen": {
+    "Af": 0.492,
+    "Am": 0.171,
+    "Aw": 0.163,
+    "Cwa": 0.094,
+    "Cfa": 0.029,
+    "ocean": 0.027,
+    "Cwb": 0.011,
+    "Cfb": 0.008,
+    "Csb": 0.003,
+    "BSk": 0.003
+   },
+   "absLat": {
+    "p10": 1.84,
+    "p50": 9.5,
+    "p90": 23.45
+   },
+   "licences": {
+    "CC BY-NC": 234,
+    "CC0": 47,
+    "CC BY": 93
    }
   },
   "Cyprinidae": {
@@ -5086,6 +6070,55 @@
     "CC BY": 88
    }
   },
+  "Dendrobatidae": {
+   "gbifKey": 6732,
+   "matchType": "EXACT",
+   "matchedName": "Dendrobatidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 83361,
+   "climateCells": 297,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.27,
+     "p25": 22.95,
+     "p50": 24.85,
+     "p75": 25.65,
+     "p90": 26.05
+    },
+    "annualPrecipMm": {
+     "p10": 1716.4,
+     "p25": 2323.4,
+     "p50": 3230.3,
+     "p75": 3830.7,
+     "p90": 4661.28
+    }
+   },
+   "records": 1368,
+   "cells": 297,
+   "koppen": {
+    "Af": 0.569,
+    "Am": 0.199,
+    "Aw": 0.114,
+    "Cfb": 0.061,
+    "As": 0.02,
+    "BSh": 0.017,
+    "ocean": 0.007,
+    "Cwb": 0.007,
+    "Cwa": 0.003,
+    "ET": 0.003
+   },
+   "absLat": {
+    "p10": 0.88,
+    "p50": 6.48,
+    "p90": 10.55
+   },
+   "licences": {
+    "CC BY-NC": 235,
+    "CC0": 18,
+    "CC BY": 44
+   }
+  },
   "Dendrolagus": {
    "gbifKey": 2440205,
    "matchType": "EXACT",
@@ -5348,6 +6381,50 @@
     "CC BY-NC": 76,
     "CC0": 1
    }
+  },
+  "Dionaea muscipula": {
+   "gbifKey": 5421410,
+   "matchType": "EXACT",
+   "matchedName": "Dionaea muscipula Ellis",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 99,
+   "gbifCount": 2672,
+   "climateCells": 18,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.13,
+     "p25": 9.68,
+     "p50": 11.8,
+     "p75": 17.2,
+     "p90": 19.63
+    },
+    "annualPrecipMm": {
+     "p10": 761.98,
+     "p25": 841.53,
+     "p50": 1200.75,
+     "p75": 1395.28,
+     "p90": 1565.82
+    }
+   },
+   "records": 27,
+   "cells": 18,
+   "koppen": {
+    "Cfb": 0.444,
+    "Cfa": 0.389,
+    "Csb": 0.056,
+    "Dfb": 0.056,
+    "Am": 0.056
+   },
+   "absLat": {
+    "p10": 30.33,
+    "p50": 42.09,
+    "p90": 51.78
+   },
+   "licences": {
+    "CC BY-NC": 3,
+    "CC BY": 15
+   },
+   "problem": "only 18 cells"
   },
   "Dipodidae": {
    "gbifKey": 9435,
@@ -6040,6 +7117,51 @@
     "CC0": 28
    }
   },
+  "Eudyptes": {
+   "gbifKey": 2481633,
+   "matchType": "EXACT",
+   "matchedName": "Eudyptes Vieillot, 1816",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 99845,
+   "climateCells": 703,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -0.63,
+     "p25": 1.45,
+     "p50": 2.25,
+     "p75": 4.5,
+     "p90": 5.95
+    },
+    "annualPrecipMm": {
+     "p10": 703.86,
+     "p25": 832.4,
+     "p50": 933.3,
+     "p75": 1047.75,
+     "p90": 1470.54
+    }
+   },
+   "records": 1375,
+   "cells": 703,
+   "koppen": {
+    "ocean": 0.915,
+    "ET": 0.038,
+    "Cfb": 0.024,
+    "Cfc": 0.016,
+    "Csb": 0.004,
+    "BSk": 0.003
+   },
+   "absLat": {
+    "p10": 48.92,
+    "p50": 53.05,
+    "p90": 58.08
+   },
+   "licences": {
+    "CC BY-NC": 48,
+    "CC BY": 653,
+    "CC0": 2
+   }
+  },
   "Eudyptes chrysocome": {
    "gbifKey": 2481635,
    "matchType": "EXACT",
@@ -6087,6 +7209,49 @@
     "CC0": 2
    }
   },
+  "Eudyptes schlegeli": {
+   "gbifKey": 2481641,
+   "matchType": "EXACT",
+   "matchedName": "Eudyptes schlegeli Finsch, 1876",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 4558,
+   "climateCells": 737,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 1.85,
+     "p25": 2.75,
+     "p50": 3.55,
+     "p75": 4.35,
+     "p90": 4.95
+    },
+    "annualPrecipMm": {
+     "p10": 976.12,
+     "p25": 995.8,
+     "p50": 1039.6,
+     "p75": 1134.7,
+     "p90": 1260.64
+    }
+   },
+   "records": 1497,
+   "cells": 737,
+   "koppen": {
+    "ocean": 0.988,
+    "Cfb": 0.005,
+    "EF": 0.004,
+    "Cfc": 0.001,
+    "Csb": 0.001
+   },
+   "absLat": {
+    "p10": 54.67,
+    "p50": 56.98,
+    "p90": 59.84
+   },
+   "licences": {
+    "CC BY-NC": 9,
+    "CC BY": 728
+   }
+  },
   "Eurypharynx pelecanoides": {
    "gbifKey": 2415381,
    "matchType": "EXACT",
@@ -6131,6 +7296,120 @@
     "CC BY-NC": 119,
     "CC BY": 269,
     "CC0": 269
+   }
+  },
+  "Exocoetidae": {
+   "gbifKey": 2968,
+   "matchType": "EXACT",
+   "matchedName": "Exocoetidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 26497,
+   "climateCells": 718,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 16.85,
+     "p25": 19.88,
+     "p50": 23.95,
+     "p75": 25.95,
+     "p90": 26.55
+    },
+    "annualPrecipMm": {
+     "p10": 270.19,
+     "p25": 895.48,
+     "p50": 1220.1,
+     "p75": 1475.55,
+     "p90": 1914.28
+    }
+   },
+   "records": 1438,
+   "cells": 718,
+   "koppen": {
+    "ocean": 0.837,
+    "Cfa": 0.031,
+    "Aw": 0.029,
+    "BWh": 0.017,
+    "BSk": 0.017,
+    "Csa": 0.014,
+    "Csb": 0.011,
+    "Af": 0.01,
+    "Am": 0.01,
+    "As": 0.008,
+    "BSh": 0.007,
+    "Cfb": 0.004,
+    "Dfb": 0.004,
+    "ET": 0.001
+   },
+   "absLat": {
+    "p10": 10.49,
+    "p50": 23.97,
+    "p90": 34.03
+   },
+   "licences": {
+    "CC BY-NC": 334,
+    "CC BY": 213,
+    "CC0": 171
+   }
+  },
+  "Falco": {
+   "gbifKey": 2480996,
+   "matchType": "EXACT",
+   "matchedName": "Falco Linnaeus, 1758",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 18909877,
+   "climateCells": 1116,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.15,
+     "p25": 8.05,
+     "p50": 10.15,
+     "p75": 14.65,
+     "p90": 20.5
+    },
+    "annualPrecipMm": {
+     "p10": 494.45,
+     "p25": 630.1,
+     "p50": 778.55,
+     "p75": 903.73,
+     "p90": 1222.6
+    }
+   },
+   "records": 1462,
+   "cells": 1116,
+   "koppen": {
+    "Cfb": 0.542,
+    "Cfa": 0.099,
+    "Csa": 0.058,
+    "Dfb": 0.055,
+    "Dfc": 0.05,
+    "BSk": 0.033,
+    "Csb": 0.028,
+    "BWh": 0.023,
+    "Aw": 0.022,
+    "BSh": 0.021,
+    "Am": 0.012,
+    "Af": 0.011,
+    "Dfa": 0.01,
+    "Cwb": 0.009,
+    "ocean": 0.008,
+    "BWk": 0.007,
+    "As": 0.004,
+    "Cwa": 0.004,
+    "Cfc": 0.002,
+    "Dsb": 0.002,
+    "Dwa": 0.001,
+    "Csc": 0.001
+   },
+   "absLat": {
+    "p10": 28.15,
+    "p50": 51.1,
+    "p90": 59.26
+   },
+   "licences": {
+    "CC BY-NC": 742,
+    "CC0": 261,
+    "CC BY": 113
    }
   },
   "Felis catus": {
@@ -6283,6 +7562,62 @@
     "CC BY-NC": 196,
     "CC BY": 124,
     "CC0": 34
+   }
+  },
+  "Fuchsia": {
+   "gbifKey": 5938221,
+   "matchType": "EXACT",
+   "matchedName": "Fuchsia L.",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 64749,
+   "climateCells": 719,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.25,
+     "p25": 9.4,
+     "p50": 11.05,
+     "p75": 13.75,
+     "p90": 15.95
+    },
+    "annualPrecipMm": {
+     "p10": 962.36,
+     "p25": 1221.2,
+     "p50": 1630.2,
+     "p75": 2459.4,
+     "p90": 3867.36
+    }
+   },
+   "records": 1488,
+   "cells": 719,
+   "koppen": {
+    "Cfb": 0.648,
+    "Csb": 0.088,
+    "Cfc": 0.064,
+    "Cwb": 0.057,
+    "ET": 0.032,
+    "ocean": 0.029,
+    "Cfa": 0.017,
+    "BSk": 0.011,
+    "Aw": 0.011,
+    "As": 0.008,
+    "Am": 0.008,
+    "Af": 0.007,
+    "BWk": 0.006,
+    "Csa": 0.006,
+    "Cwa": 0.004,
+    "Csc": 0.003,
+    "Cwc": 0.001
+   },
+   "absLat": {
+    "p10": 9.4,
+    "p50": 40.65,
+    "p90": 54.21
+   },
+   "licences": {
+    "CC BY-NC": 463,
+    "CC BY": 225,
+    "CC0": 31
    }
   },
   "Furcifer pardalis": {
@@ -6507,6 +7842,65 @@
     "CC BY": 68
    }
   },
+  "Geomyidae": {
+   "gbifKey": 9437,
+   "matchType": "EXACT",
+   "matchedName": "Geomyidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 97703,
+   "climateCells": 430,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.05,
+     "p25": 11.75,
+     "p50": 15.8,
+     "p75": 18.13,
+     "p90": 21.45
+    },
+    "annualPrecipMm": {
+     "p10": 273.04,
+     "p25": 380.95,
+     "p50": 545.55,
+     "p75": 932.53,
+     "p90": 1290.76
+    }
+   },
+   "records": 1412,
+   "cells": 430,
+   "koppen": {
+    "Csb": 0.265,
+    "BSk": 0.207,
+    "Cfa": 0.186,
+    "Csa": 0.06,
+    "BWh": 0.049,
+    "Dfb": 0.042,
+    "BSh": 0.04,
+    "Cfb": 0.033,
+    "Cwb": 0.023,
+    "Dsb": 0.023,
+    "BWk": 0.019,
+    "Dfc": 0.009,
+    "Dfa": 0.009,
+    "Aw": 0.009,
+    "Cwa": 0.007,
+    "Dsc": 0.007,
+    "Am": 0.005,
+    "ET": 0.002,
+    "Dwa": 0.002,
+    "As": 0.002
+   },
+   "absLat": {
+    "p10": 27.6,
+    "p50": 34.3,
+    "p90": 42.21
+   },
+   "licences": {
+    "CC BY": 67,
+    "CC BY-NC": 195,
+    "CC0": 168
+   }
+  },
   "Gerridae": {
    "gbifKey": 7881,
    "matchType": "EXACT",
@@ -6725,6 +8119,66 @@
     "CC0": 406
    }
   },
+  "Gryllidae": {
+   "gbifKey": 5925,
+   "matchType": "EXACT",
+   "matchedName": "Gryllidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 452464,
+   "climateCells": 1057,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.35,
+     "p25": 9.55,
+     "p50": 12.25,
+     "p75": 16.95,
+     "p90": 22.25
+    },
+    "annualPrecipMm": {
+     "p10": 520.04,
+     "p25": 692.1,
+     "p50": 949.6,
+     "p75": 1249.6,
+     "p90": 1652.52
+    }
+   },
+   "records": 1401,
+   "cells": 1057,
+   "koppen": {
+    "Cfb": 0.287,
+    "Cfa": 0.25,
+    "Dfb": 0.098,
+    "Csa": 0.097,
+    "BSk": 0.048,
+    "Csb": 0.038,
+    "Af": 0.029,
+    "Aw": 0.026,
+    "Dfa": 0.026,
+    "BSh": 0.021,
+    "Cwa": 0.017,
+    "Am": 0.014,
+    "BWh": 0.014,
+    "ocean": 0.011,
+    "Cwb": 0.005,
+    "Dwa": 0.005,
+    "BWk": 0.004,
+    "Cfc": 0.003,
+    "Dfc": 0.003,
+    "ET": 0.002,
+    "As": 0.001
+   },
+   "absLat": {
+    "p10": 26.07,
+    "p50": 41.2,
+    "p90": 49.98
+   },
+   "licences": {
+    "CC BY-NC": 859,
+    "CC BY": 170,
+    "CC0": 28
+   }
+  },
   "Gulo gulo": {
    "gbifKey": 5219073,
    "matchType": "EXACT",
@@ -6917,6 +8371,50 @@
     "CC0": 32
    }
   },
+  "Harpia harpyja": {
+   "gbifKey": 2480516,
+   "matchType": "EXACT",
+   "matchedName": "Harpia harpyja (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 6003,
+   "climateCells": 319,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 23.35,
+     "p25": 24.55,
+     "p50": 25.45,
+     "p75": 25.95,
+     "p90": 26.35
+    },
+    "annualPrecipMm": {
+     "p10": 1507.86,
+     "p25": 1852.15,
+     "p50": 2306.2,
+     "p75": 2873.05,
+     "p90": 3360.46
+    }
+   },
+   "records": 1307,
+   "cells": 319,
+   "koppen": {
+    "Af": 0.495,
+    "Am": 0.251,
+    "Aw": 0.226,
+    "Cfa": 0.019,
+    "Cwa": 0.006,
+    "As": 0.003
+   },
+   "absLat": {
+    "p10": 1.03,
+    "p50": 6.07,
+    "p90": 15.2
+   },
+   "licences": {
+    "CC BY-NC": 17,
+    "CC BY": 302
+   }
+  },
   "Heikeopsis japonica": {
    "gbifKey": 5863590,
    "matchType": "EXACT",
@@ -7069,6 +8567,53 @@
     "CC BY-NC": 576,
     "CC BY": 300,
     "CC0": 107
+   }
+  },
+  "Helleborus": {
+   "gbifKey": 2741682,
+   "matchType": "EXACT",
+   "matchedName": "Helleborus L.",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 328230,
+   "climateCells": 1062,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.05,
+     "p25": 9.35,
+     "p50": 10.35,
+     "p75": 11.85,
+     "p90": 13.15
+    },
+    "annualPrecipMm": {
+     "p10": 662.52,
+     "p25": 800.0,
+     "p50": 966.4,
+     "p75": 1231.8,
+     "p90": 1497.11
+    }
+   },
+   "records": 1486,
+   "cells": 1062,
+   "koppen": {
+    "Cfb": 0.75,
+    "Cfa": 0.089,
+    "Csa": 0.067,
+    "Csb": 0.065,
+    "Dfb": 0.018,
+    "Dfc": 0.008,
+    "Cfc": 0.003,
+    "Dfa": 0.001
+   },
+   "absLat": {
+    "p10": 42.5,
+    "p50": 46.04,
+    "p90": 52.21
+   },
+   "licences": {
+    "CC BY": 617,
+    "CC BY-NC": 410,
+    "CC0": 35
    }
   },
   "Helostoma temminckii": {
@@ -8231,6 +9776,54 @@
     "CC0": 12
    }
   },
+  "Ipnopidae": {
+   "gbifKey": 7184,
+   "matchType": "EXACT",
+   "matchedName": "Ipnopidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 3401,
+   "climateCells": 699,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 14.43,
+     "p25": 18.65,
+     "p50": 23.65,
+     "p75": 25.35,
+     "p90": 26.55
+    },
+    "annualPrecipMm": {
+     "p10": 285.24,
+     "p25": 725.9,
+     "p50": 1199.6,
+     "p75": 1523.45,
+     "p90": 1884.86
+    }
+   },
+   "records": 1473,
+   "cells": 699,
+   "koppen": {
+    "ocean": 0.979,
+    "Aw": 0.006,
+    "Am": 0.003,
+    "Af": 0.003,
+    "BSh": 0.003,
+    "Cfa": 0.003,
+    "BWh": 0.001,
+    "Cfb": 0.001,
+    "Csb": 0.001
+   },
+   "absLat": {
+    "p10": 11.05,
+    "p50": 24.2,
+    "p90": 41.97
+   },
+   "licences": {
+    "CC BY-NC": 193,
+    "CC BY": 275,
+    "CC0": 231
+   }
+  },
   "Ithonidae": {
    "gbifKey": 5012,
    "matchType": "EXACT",
@@ -8720,6 +10313,52 @@
     "CC BY": 102,
     "CC BY-NC": 745,
     "CC0": 106
+   }
+  },
+  "Lepus timidus": {
+   "gbifKey": 2436756,
+   "matchType": "EXACT",
+   "matchedName": "Lepus timidus Linnaeus, 1758",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 100834,
+   "climateCells": 891,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 0.45,
+     "p25": 1.75,
+     "p50": 3.75,
+     "p75": 6.25,
+     "p90": 9.15
+    },
+    "annualPrecipMm": {
+     "p10": 682.0,
+     "p25": 799.15,
+     "p50": 1131.5,
+     "p75": 1552.05,
+     "p90": 2111.7
+    }
+   },
+   "records": 1429,
+   "cells": 891,
+   "koppen": {
+    "Dfc": 0.494,
+    "Cfb": 0.29,
+    "Dfb": 0.099,
+    "Cfc": 0.061,
+    "ET": 0.049,
+    "ocean": 0.007,
+    "Dwb": 0.001
+   },
+   "absLat": {
+    "p10": 46.75,
+    "p50": 60.34,
+    "p90": 68.8
+   },
+   "licences": {
+    "CC BY": 582,
+    "CC BY-NC": 198,
+    "CC0": 111
    }
   },
   "Limulidae": {
@@ -9284,6 +10923,54 @@
     "CC0": 10
    }
   },
+  "Mandrillus sphinx": {
+   "gbifKey": 5219556,
+   "matchType": "EXACT",
+   "matchedName": "Mandrillus sphinx (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 183,
+   "climateCells": 25,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.79,
+     "p25": 18.55,
+     "p50": 22.95,
+     "p75": 23.55,
+     "p90": 25.51
+    },
+    "annualPrecipMm": {
+     "p10": 651.82,
+     "p25": 838.9,
+     "p50": 1464.3,
+     "p75": 1873.5,
+     "p90": 2819.9
+    }
+   },
+   "records": 40,
+   "cells": 25,
+   "koppen": {
+    "Aw": 0.36,
+    "Cfa": 0.16,
+    "Am": 0.16,
+    "Cfb": 0.12,
+    "Csb": 0.04,
+    "Dfb": 0.04,
+    "As": 0.04,
+    "BWh": 0.04,
+    "BWk": 0.04
+   },
+   "absLat": {
+    "p10": 1.0,
+    "p50": 7.0,
+    "p90": 45.16
+   },
+   "licences": {
+    "CC0": 9,
+    "CC BY": 9,
+    "CC BY-NC": 7
+   }
+  },
   "Mantis religiosa": {
    "gbifKey": 6258028,
    "matchType": "EXACT",
@@ -9632,6 +11319,60 @@
     "CC BY-NC": 131,
     "CC BY": 125,
     "CC0": 4
+   }
+  },
+  "Mellivora capensis": {
+   "gbifKey": 2433695,
+   "matchType": "EXACT",
+   "matchedName": "Mellivora capensis (Schreber, 1776)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1977,
+   "climateCells": 605,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 16.05,
+     "p25": 17.65,
+     "p50": 21.95,
+     "p75": 23.55,
+     "p90": 27.51
+    },
+    "annualPrecipMm": {
+     "p10": 256.44,
+     "p25": 419.0,
+     "p50": 574.5,
+     "p75": 838.2,
+     "p90": 1256.82
+    }
+   },
+   "records": 1396,
+   "cells": 605,
+   "koppen": {
+    "BSh": 0.397,
+    "Aw": 0.142,
+    "BWh": 0.136,
+    "Csb": 0.073,
+    "Csa": 0.058,
+    "BSk": 0.051,
+    "Cwa": 0.043,
+    "Cwb": 0.031,
+    "Cfb": 0.023,
+    "Cfa": 0.017,
+    "BWk": 0.017,
+    "As": 0.005,
+    "Af": 0.003,
+    "Am": 0.003,
+    "ET": 0.002
+   },
+   "absLat": {
+    "p10": 5.57,
+    "p50": 24.05,
+    "p90": 33.91
+   },
+   "licences": {
+    "CC BY-NC": 494,
+    "CC0": 24,
+    "CC BY": 87
    }
   },
   "Melogale": {
@@ -9988,6 +11729,48 @@
     "CC0": 26
    }
   },
+  "Mormolyce": {
+   "gbifKey": 4753271,
+   "matchType": "EXACT",
+   "matchedName": "Mormolyce Hagenbach, 1825",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 187,
+   "climateCells": 62,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.63,
+     "p25": 23.98,
+     "p50": 25.65,
+     "p75": 26.25,
+     "p90": 26.65
+    },
+    "annualPrecipMm": {
+     "p10": 2078.95,
+     "p25": 2428.95,
+     "p50": 2744.3,
+     "p75": 3453.18,
+     "p90": 4277.95
+    }
+   },
+   "records": 151,
+   "cells": 62,
+   "koppen": {
+    "Af": 0.79,
+    "Am": 0.113,
+    "Aw": 0.097
+   },
+   "absLat": {
+    "p10": 1.62,
+    "p50": 4.46,
+    "p90": 9.14
+   },
+   "licences": {
+    "CC BY-NC": 49,
+    "CC BY": 10,
+    "CC0": 3
+   }
+  },
   "Muraenidae": {
    "gbifKey": 2953,
    "matchType": "EXACT",
@@ -10149,6 +11932,62 @@
     "CC BY": 164,
     "CC BY-NC": 426,
     "CC0": 53
+   }
+  },
+  "Mustela": {
+   "gbifKey": 2433922,
+   "matchType": "EXACT",
+   "matchedName": "Mustela Linnaeus, 1758",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 457811,
+   "climateCells": 1079,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.45,
+     "p25": 5.65,
+     "p50": 8.35,
+     "p75": 10.15,
+     "p90": 10.55
+    },
+    "annualPrecipMm": {
+     "p10": 616.64,
+     "p25": 703.25,
+     "p50": 868.9,
+     "p75": 1080.65,
+     "p90": 1604.58
+    }
+   },
+   "records": 1467,
+   "cells": 1079,
+   "koppen": {
+    "Cfb": 0.583,
+    "Dfc": 0.153,
+    "Dfb": 0.144,
+    "Csb": 0.029,
+    "Cfa": 0.021,
+    "Dfa": 0.017,
+    "Cfc": 0.014,
+    "ET": 0.013,
+    "Csa": 0.009,
+    "ocean": 0.006,
+    "BSk": 0.006,
+    "Cwa": 0.002,
+    "Cwb": 0.001,
+    "BSh": 0.001,
+    "Aw": 0.001,
+    "Dwc": 0.001,
+    "Dsc": 0.001
+   },
+   "absLat": {
+    "p10": 43.6,
+    "p50": 52.85,
+    "p90": 62.2
+   },
+   "licences": {
+    "CC BY": 294,
+    "CC BY-NC": 576,
+    "CC0": 209
    }
   },
   "Mustela erminea": {
@@ -10928,6 +12767,62 @@
     "CC BY-NC": 2
    }
   },
+  "Nudibranchia": {
+   "gbifKey": 980,
+   "matchType": "EXACT",
+   "matchedName": "Nudibranchia",
+   "matchedRank": "ORDER",
+   "matchConfidence": 96,
+   "gbifCount": 773701,
+   "climateCells": 322,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.16,
+     "p25": 11.58,
+     "p50": 15.85,
+     "p75": 22.85,
+     "p90": 26.54
+    },
+    "annualPrecipMm": {
+     "p10": 537.26,
+     "p25": 733.03,
+     "p50": 1127.45,
+     "p75": 1750.93,
+     "p90": 2373.18
+    }
+   },
+   "records": 1188,
+   "cells": 322,
+   "koppen": {
+    "Csb": 0.273,
+    "Cfb": 0.193,
+    "ocean": 0.134,
+    "Csa": 0.087,
+    "Cfa": 0.056,
+    "Am": 0.05,
+    "Af": 0.043,
+    "Aw": 0.034,
+    "BSk": 0.028,
+    "As": 0.022,
+    "BWh": 0.022,
+    "Dfb": 0.019,
+    "BSh": 0.016,
+    "Cwa": 0.012,
+    "Cfc": 0.006,
+    "Dfc": 0.003,
+    "Dsc": 0.003
+   },
+   "absLat": {
+    "p10": 13.54,
+    "p50": 37.22,
+    "p90": 49.3
+   },
+   "licences": {
+    "CC BY-NC": 279,
+    "CC BY": 34,
+    "CC0": 9
+   }
+  },
   "Nyctereutes procyonoides": {
    "gbifKey": 2434552,
    "matchType": "EXACT",
@@ -11481,6 +13376,55 @@
     "CC0": 5
    }
   },
+  "Oryctolagus cuniculus": {
+   "gbifKey": 2436940,
+   "matchType": "EXACT",
+   "matchedName": "Oryctolagus cuniculus (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 833842,
+   "climateCells": 539,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 9.85,
+     "p50": 10.55,
+     "p75": 13.25,
+     "p90": 16.35
+    },
+    "annualPrecipMm": {
+     "p10": 558.48,
+     "p25": 681.5,
+     "p50": 836.5,
+     "p75": 898.1,
+     "p90": 1076.98
+    }
+   },
+   "records": 1422,
+   "cells": 539,
+   "koppen": {
+    "Cfb": 0.788,
+    "Csa": 0.054,
+    "Cfa": 0.054,
+    "BSk": 0.046,
+    "Csb": 0.033,
+    "Dfb": 0.011,
+    "BWh": 0.006,
+    "ocean": 0.004,
+    "BWk": 0.002,
+    "BSh": 0.002
+   },
+   "absLat": {
+    "p10": 34.75,
+    "p50": 51.06,
+    "p90": 54.89
+   },
+   "licences": {
+    "CC BY-NC": 466,
+    "CC0": 39,
+    "CC BY": 34
+   }
+  },
   "Ostreidae": {
    "gbifKey": 6871,
    "matchType": "EXACT",
@@ -11836,6 +13780,53 @@
     "CC0": 17
    }
   },
+  "Pan troglodytes": {
+   "gbifKey": 5219534,
+   "matchType": "EXACT",
+   "matchedName": "Pan troglodytes (Blumenbach, 1775)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 99,
+   "gbifCount": 4474,
+   "climateCells": 63,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 19.75,
+     "p25": 23.1,
+     "p50": 24.65,
+     "p75": 25.75,
+     "p90": 26.31
+    },
+    "annualPrecipMm": {
+     "p10": 913.52,
+     "p25": 1266.2,
+     "p50": 1730.9,
+     "p75": 2381.75,
+     "p90": 2697.58
+    }
+   },
+   "records": 1043,
+   "cells": 63,
+   "koppen": {
+    "Aw": 0.587,
+    "Am": 0.27,
+    "Cfb": 0.032,
+    "Cfa": 0.032,
+    "ocean": 0.032,
+    "BSh": 0.016,
+    "Csb": 0.016,
+    "BSk": 0.016
+   },
+   "absLat": {
+    "p10": 0.4,
+    "p50": 5.51,
+    "p90": 19.75
+   },
+   "licences": {
+    "CC BY": 31,
+    "CC BY-NC": 15,
+    "CC0": 17
+   }
+  },
   "Pandion haliaetus": {
    "gbifKey": 2480726,
    "matchType": "EXACT",
@@ -12046,6 +14037,50 @@
     "CC BY": 18,
     "CC0": 23,
     "CC BY-NC": 5
+   }
+  },
+  "Pantodon buchholzi": {
+   "gbifKey": 2402307,
+   "matchType": "EXACT",
+   "matchedName": "Pantodon buchholzi Peters, 1876",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 376,
+   "climateCells": 120,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 24.44,
+     "p25": 24.83,
+     "p50": 25.45,
+     "p75": 26.05,
+     "p90": 26.66
+    },
+    "annualPrecipMm": {
+     "p10": 1070.12,
+     "p25": 1365.42,
+     "p50": 1651.5,
+     "p75": 1827.83,
+     "p90": 2253.34
+    }
+   },
+   "records": 1040,
+   "cells": 120,
+   "koppen": {
+    "Aw": 0.558,
+    "Af": 0.225,
+    "Am": 0.175,
+    "BSh": 0.033,
+    "Dfb": 0.008
+   },
+   "absLat": {
+    "p10": 0.32,
+    "p50": 3.25,
+    "p90": 6.6
+   },
+   "licences": {
+    "CC BY-NC": 25,
+    "CC BY": 74,
+    "CC0": 21
    }
   },
   "Papilio glaucus": {
@@ -12298,6 +14333,48 @@
     "CC BY-NC": 438,
     "CC BY": 100,
     "CC0": 18
+   }
+  },
+  "Paracheirodon innesi": {
+   "gbifKey": 2353909,
+   "matchType": "EXACT",
+   "matchedName": "Paracheirodon innesi (Myers, 1936)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 69,
+   "climateCells": 42,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 25.35,
+     "p25": 25.55,
+     "p50": 25.7,
+     "p75": 26.03,
+     "p90": 26.83
+    },
+    "annualPrecipMm": {
+     "p10": 2437.29,
+     "p25": 2572.3,
+     "p50": 3115.45,
+     "p75": 3345.33,
+     "p90": 3415.21
+    }
+   },
+   "records": 68,
+   "cells": 42,
+   "koppen": {
+    "Af": 0.786,
+    "Am": 0.19,
+    "Cfa": 0.024
+   },
+   "absLat": {
+    "p10": 3.5,
+    "p50": 4.18,
+    "p90": 6.1
+   },
+   "licences": {
+    "CC BY-NC": 16,
+    "CC0": 6,
+    "CC BY": 20
    }
   },
   "Parahyaena brunnea": {
@@ -13512,6 +15589,66 @@
     "CC BY": 264
    }
   },
+  "Polistes": {
+   "gbifKey": 1310500,
+   "matchType": "EXACT",
+   "matchedName": "Polistes Latreille, 1802",
+   "matchedRank": "GENUS",
+   "matchConfidence": 95,
+   "gbifCount": 353340,
+   "climateCells": 1100,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.45,
+     "p25": 9.75,
+     "p50": 14.4,
+     "p75": 18.85,
+     "p90": 23.15
+    },
+    "annualPrecipMm": {
+     "p10": 553.57,
+     "p25": 811.2,
+     "p50": 1046.6,
+     "p75": 1327.33,
+     "p90": 1667.02
+    }
+   },
+   "records": 1390,
+   "cells": 1100,
+   "koppen": {
+    "Cfa": 0.315,
+    "Cfb": 0.212,
+    "Dfb": 0.135,
+    "Csb": 0.066,
+    "Csa": 0.053,
+    "Aw": 0.033,
+    "Dfa": 0.028,
+    "Af": 0.025,
+    "BSk": 0.024,
+    "Am": 0.021,
+    "BSh": 0.02,
+    "ocean": 0.017,
+    "Cwa": 0.015,
+    "BWh": 0.014,
+    "Cwb": 0.007,
+    "As": 0.005,
+    "BWk": 0.004,
+    "Dfc": 0.004,
+    "Dwa": 0.002,
+    "Cfc": 0.002,
+    "ET": 0.001
+   },
+   "absLat": {
+    "p10": 22.4,
+    "p50": 37.71,
+    "p90": 48.94
+   },
+   "licences": {
+    "CC BY": 119,
+    "CC BY-NC": 903,
+    "CC0": 78
+   }
+  },
   "Prionace glauca": {
    "gbifKey": 2417940,
    "matchType": "EXACT",
@@ -13839,6 +15976,159 @@
     "CC BY-NC": 1
    },
    "problem": "only 10 cells"
+  },
+  "Prunus avium": {
+   "gbifKey": 3020791,
+   "matchType": "EXACT",
+   "matchedName": "Prunus avium (L.) L.",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 99,
+   "gbifCount": 635382,
+   "climateCells": 1013,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.55,
+     "p25": 8.55,
+     "p50": 9.95,
+     "p75": 10.75,
+     "p90": 12.05
+    },
+    "annualPrecipMm": {
+     "p10": 656.12,
+     "p25": 728.7,
+     "p50": 859.3,
+     "p75": 1015.4,
+     "p90": 1381.3
+    }
+   },
+   "records": 1496,
+   "cells": 1013,
+   "koppen": {
+    "Cfb": 0.872,
+    "Dfb": 0.053,
+    "Cfa": 0.038,
+    "Csb": 0.011,
+    "Dfc": 0.008,
+    "Csa": 0.007,
+    "ET": 0.007,
+    "Cfc": 0.003,
+    "Dfa": 0.002
+   },
+   "absLat": {
+    "p10": 44.94,
+    "p50": 48.9,
+    "p90": 55.66
+   },
+   "licences": {
+    "CC BY": 672,
+    "CC0": 86,
+    "CC BY-NC": 255
+   }
+  },
+  "Prunus serrulata": {
+   "gbifKey": 3022609,
+   "matchType": "EXACT",
+   "matchedName": "Prunus serrulata Lindl.",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 99,
+   "gbifCount": 13059,
+   "climateCells": 342,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.85,
+     "p25": 9.55,
+     "p50": 10.45,
+     "p75": 13.85,
+     "p90": 16.25
+    },
+    "annualPrecipMm": {
+     "p10": 686.89,
+     "p25": 825.62,
+     "p50": 968.2,
+     "p75": 1330.73,
+     "p90": 1679.49
+    }
+   },
+   "records": 696,
+   "cells": 342,
+   "koppen": {
+    "Cfb": 0.719,
+    "Cfa": 0.202,
+    "Cwa": 0.023,
+    "Dfb": 0.02,
+    "Csa": 0.009,
+    "BSk": 0.009,
+    "Dwa": 0.006,
+    "Csb": 0.006,
+    "Cwb": 0.003,
+    "ocean": 0.003
+   },
+   "absLat": {
+    "p10": 33.71,
+    "p50": 50.27,
+    "p90": 54.31
+   },
+   "licences": {
+    "CC BY-NC": 187,
+    "CC BY": 125,
+    "CC0": 30
+   }
+  },
+  "Psittacidae": {
+   "gbifKey": 9340,
+   "matchType": "EXACT",
+   "matchedName": "Psittacidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 19533499,
+   "climateCells": 709,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.55,
+     "p25": 13.15,
+     "p50": 15.65,
+     "p75": 18.35,
+     "p90": 22.97
+    },
+    "annualPrecipMm": {
+     "p10": 492.38,
+     "p25": 657.1,
+     "p50": 833.8,
+     "p75": 1118.8,
+     "p90": 1609.34
+    }
+   },
+   "records": 1406,
+   "cells": 709,
+   "koppen": {
+    "Cfb": 0.386,
+    "Cfa": 0.234,
+    "Csb": 0.09,
+    "Csa": 0.078,
+    "BSk": 0.051,
+    "Aw": 0.037,
+    "Af": 0.031,
+    "BSh": 0.028,
+    "Am": 0.027,
+    "BWh": 0.01,
+    "As": 0.007,
+    "Cwa": 0.006,
+    "Cfc": 0.006,
+    "BWk": 0.003,
+    "ET": 0.003,
+    "Cwb": 0.003,
+    "ocean": 0.001
+   },
+   "absLat": {
+    "p10": 21.1,
+    "p50": 34.86,
+    "p90": 50.79
+   },
+   "licences": {
+    "CC BY-NC": 608,
+    "CC BY": 89,
+    "CC0": 12
+   }
   },
   "Psychidae": {
    "gbifKey": 8861,
@@ -14729,6 +17019,49 @@
    },
    "problem": "only 16 cells"
   },
+  "Rhinopithecus roxellana": {
+   "gbifKey": 7262005,
+   "matchType": "EXACT",
+   "matchedName": "Rhinopithecus roxellana (A.Milne-Edwards, 1870)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 130,
+   "climateCells": 7,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.97,
+     "p25": 8.6,
+     "p50": 9.25,
+     "p75": 10.5,
+     "p90": 12.59
+    },
+    "annualPrecipMm": {
+     "p10": 922.6,
+     "p25": 935.05,
+     "p50": 969.1,
+     "p75": 1661.2,
+     "p90": 1844.2
+    }
+   },
+   "records": 23,
+   "cells": 7,
+   "koppen": {
+    "Dwb": 0.429,
+    "Cwb": 0.429,
+    "Cfa": 0.143
+   },
+   "absLat": {
+    "p10": 30.02,
+    "p50": 31.53,
+    "p90": 33.73
+   },
+   "licences": {
+    "CC BY": 3,
+    "CC0": 3,
+    "CC BY-NC": 1
+   },
+   "problem": "only 7 cells"
+  },
   "Rodentia": {
    "gbifKey": 1459,
    "matchType": "EXACT",
@@ -14940,6 +17273,62 @@
     "CC BY": 315,
     "CC BY-NC": 558,
     "CC0": 35
+   }
+  },
+  "Sciurus vulgaris": {
+   "gbifKey": 8211070,
+   "matchType": "EXACT",
+   "matchedName": "Sciurus vulgaris Linnaeus, 1758",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 1027178,
+   "climateCells": 1014,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 2.45,
+     "p25": 4.65,
+     "p50": 7.0,
+     "p75": 9.33,
+     "p90": 10.35
+    },
+    "annualPrecipMm": {
+     "p10": 596.75,
+     "p25": 672.62,
+     "p50": 775.7,
+     "p75": 942.68,
+     "p90": 1287.43
+    }
+   },
+   "records": 1489,
+   "cells": 1014,
+   "koppen": {
+    "Cfb": 0.512,
+    "Dfb": 0.221,
+    "Dfc": 0.197,
+    "Cfc": 0.017,
+    "Csa": 0.015,
+    "Cfa": 0.009,
+    "ET": 0.007,
+    "Dwa": 0.005,
+    "Csb": 0.005,
+    "Dfa": 0.003,
+    "BSh": 0.002,
+    "ocean": 0.002,
+    "Cwa": 0.002,
+    "BSk": 0.001,
+    "Dwc": 0.001,
+    "BWk": 0.001,
+    "Dwb": 0.001
+   },
+   "absLat": {
+    "p10": 48.05,
+    "p50": 55.96,
+    "p90": 63.2
+   },
+   "licences": {
+    "CC BY": 294,
+    "CC BY-NC": 639,
+    "CC0": 81
    }
   },
   "Scleractinia": {
@@ -15546,6 +17935,108 @@
     "CC BY": 279
    }
   },
+  "Sphyrna": {
+   "gbifKey": 2418788,
+   "matchType": "EXACT",
+   "matchedName": "Sphyrna Rafinesque, 1810",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 28029,
+   "climateCells": 332,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.76,
+     "p25": 18.35,
+     "p50": 22.1,
+     "p75": 24.25,
+     "p90": 25.55
+    },
+    "annualPrecipMm": {
+     "p10": 394.42,
+     "p25": 1075.03,
+     "p50": 1267.05,
+     "p75": 1462.97,
+     "p90": 1736.79
+    }
+   },
+   "records": 1286,
+   "cells": 332,
+   "koppen": {
+    "ocean": 0.395,
+    "Cfa": 0.223,
+    "Cfb": 0.154,
+    "Aw": 0.102,
+    "BWh": 0.045,
+    "Am": 0.03,
+    "BSh": 0.018,
+    "Af": 0.012,
+    "BSk": 0.006,
+    "Csb": 0.006,
+    "As": 0.003,
+    "Cwa": 0.003,
+    "Csa": 0.003
+   },
+   "absLat": {
+    "p10": 12.21,
+    "p50": 27.83,
+    "p90": 36.83
+   },
+   "licences": {
+    "CC BY-NC": 184,
+    "CC0": 18,
+    "CC BY": 130
+   }
+  },
+  "Spodiopsar cineraceus": {
+   "gbifKey": 6100944,
+   "matchType": "EXACT",
+   "matchedName": "Spodiopsar cineraceus (Temminck, 1835)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 155850,
+   "climateCells": 479,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.15,
+     "p25": 13.25,
+     "p50": 15.55,
+     "p75": 16.55,
+     "p90": 17.45
+    },
+    "annualPrecipMm": {
+     "p10": 571.7,
+     "p25": 1113.25,
+     "p50": 1390.0,
+     "p75": 1637.0,
+     "p90": 2029.86
+    }
+   },
+   "records": 1485,
+   "cells": 479,
+   "koppen": {
+    "Cfa": 0.666,
+    "BSk": 0.117,
+    "Cwa": 0.115,
+    "Dwa": 0.029,
+    "ocean": 0.019,
+    "Dfb": 0.017,
+    "Dwb": 0.013,
+    "Cfb": 0.008,
+    "BWk": 0.006,
+    "Cwb": 0.006,
+    "Dfa": 0.002,
+    "Dwc": 0.002
+   },
+   "absLat": {
+    "p10": 30.69,
+    "p50": 35.14,
+    "p90": 39.92
+   },
+   "licences": {
+    "CC BY-NC": 96,
+    "CC BY": 383
+   }
+  },
   "Spondylus": {
    "gbifKey": 2285804,
    "matchType": "EXACT",
@@ -15798,6 +18289,114 @@
    "licences": {
     "CC BY-NC": 58,
     "CC BY": 621
+   }
+  },
+  "Sturnidae": {
+   "gbifKey": 9350,
+   "matchType": "EXACT",
+   "matchedName": "Sturnidae",
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 36937443,
+   "climateCells": 926,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.95,
+     "p25": 8.25,
+     "p50": 9.75,
+     "p75": 12.03,
+     "p90": 21.05
+    },
+    "annualPrecipMm": {
+     "p10": 597.15,
+     "p25": 662.52,
+     "p50": 820.0,
+     "p75": 924.98,
+     "p90": 1308.15
+    }
+   },
+   "records": 1473,
+   "cells": 926,
+   "koppen": {
+    "Cfb": 0.708,
+    "Cfa": 0.096,
+    "Dfb": 0.032,
+    "Csa": 0.019,
+    "Csb": 0.019,
+    "Aw": 0.018,
+    "BSh": 0.017,
+    "BSk": 0.016,
+    "Cwa": 0.015,
+    "ocean": 0.013,
+    "Af": 0.012,
+    "Am": 0.009,
+    "As": 0.009,
+    "BWh": 0.005,
+    "Dfa": 0.003,
+    "Cwb": 0.003,
+    "Dfc": 0.003
+   },
+   "absLat": {
+    "p10": 26.87,
+    "p50": 52.32,
+    "p90": 57.83
+   },
+   "licences": {
+    "CC BY": 74,
+    "CC BY-NC": 642,
+    "CC0": 210
+   }
+  },
+  "Sula": {
+   "gbifKey": 2480966,
+   "matchType": "EXACT",
+   "matchedName": "Sula Brisson, 1760",
+   "matchedRank": "GENUS",
+   "matchConfidence": 96,
+   "gbifCount": 893539,
+   "climateCells": 646,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 17.9,
+     "p25": 22.75,
+     "p50": 24.1,
+     "p75": 26.15,
+     "p90": 26.65
+    },
+    "annualPrecipMm": {
+     "p10": 159.8,
+     "p25": 807.78,
+     "p50": 1227.15,
+     "p75": 1890.05,
+     "p90": 2734.65
+    }
+   },
+   "records": 1486,
+   "cells": 646,
+   "koppen": {
+    "ocean": 0.54,
+    "BWh": 0.094,
+    "Aw": 0.068,
+    "Am": 0.057,
+    "Cfa": 0.057,
+    "Af": 0.039,
+    "Csb": 0.037,
+    "As": 0.036,
+    "BSh": 0.036,
+    "BWk": 0.015,
+    "BSk": 0.009,
+    "Cfb": 0.009,
+    "Cwa": 0.002
+   },
+   "absLat": {
+    "p10": 1.71,
+    "p50": 18.01,
+    "p90": 29.07
+   },
+   "licences": {
+    "CC BY-NC": 88,
+    "CC BY": 551,
+    "CC0": 7
    }
   },
   "Sulidae": {
@@ -16891,6 +19490,14 @@
     "CC0": 49
    }
   },
+  "Thelyphonida": {
+   "gbifKey": null,
+   "matchType": "NONE",
+   "matchedName": "Thelyphonidae",
+   "matchedRank": null,
+   "matchConfidence": null,
+   "problem": "no exact GBIF match"
+  },
   "Theridion grallator": {
    "gbifKey": 2156819,
    "matchType": "EXACT",
@@ -16977,6 +19584,48 @@
     "CC BY": 218,
     "CC BY-NC": 240,
     "CC0": 37
+   }
+  },
+  "Trichobatrachus robustus": {
+   "gbifKey": 2429660,
+   "matchType": "EXACT",
+   "matchedName": "Trichobatrachus robustus Boulenger, 1900",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 163,
+   "climateCells": 49,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 21.23,
+     "p25": 22.45,
+     "p50": 23.45,
+     "p75": 24.65,
+     "p90": 25.67
+    },
+    "annualPrecipMm": {
+     "p10": 1884.56,
+     "p25": 2570.6,
+     "p50": 3228.8,
+     "p75": 3661.3,
+     "p90": 4360.0
+    }
+   },
+   "records": 158,
+   "cells": 49,
+   "koppen": {
+    "Am": 0.714,
+    "Aw": 0.265,
+    "Af": 0.02
+   },
+   "absLat": {
+    "p10": 2.07,
+    "p50": 4.73,
+    "p90": 5.64
+   },
+   "licences": {
+    "CC BY-NC": 19,
+    "CC0": 28,
+    "CC BY": 2
    }
   },
   "Trichonephila clavata": {
@@ -17501,6 +20150,56 @@
     "CC0": 43
    }
   },
+  "Vanellus vanellus": {
+   "gbifKey": 2480242,
+   "matchType": "EXACT",
+   "matchedName": "Vanellus vanellus (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 4655860,
+   "climateCells": 741,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 5.15,
+     "p25": 8.55,
+     "p50": 9.95,
+     "p75": 10.35,
+     "p90": 10.85
+    },
+    "annualPrecipMm": {
+     "p10": 608.0,
+     "p25": 666.4,
+     "p50": 819.0,
+     "p75": 884.5,
+     "p90": 936.9
+    }
+   },
+   "records": 1471,
+   "cells": 741,
+   "koppen": {
+    "Cfb": 0.767,
+    "Dfb": 0.159,
+    "Csa": 0.026,
+    "Cfa": 0.022,
+    "Cwa": 0.008,
+    "Dfc": 0.008,
+    "BSk": 0.004,
+    "Csb": 0.003,
+    "BWh": 0.001,
+    "Dfa": 0.001,
+    "ocean": 0.001
+   },
+   "absLat": {
+    "p10": 48.49,
+    "p50": 52.52,
+    "p90": 56.91
+   },
+   "licences": {
+    "CC BY": 128,
+    "CC BY-NC": 562,
+    "CC0": 51
+   }
+  },
   "Vespa mandarinia": {
    "gbifKey": 5871429,
    "matchType": "EXACT",
@@ -17746,6 +20445,53 @@
     "CC BY": 221,
     "CC BY-NC": 455,
     "CC0": 112
+   }
+  },
+  "Vulpes lagopus": {
+   "gbifKey": 5219303,
+   "matchType": "EXACT",
+   "matchedName": "Vulpes lagopus (Linnaeus, 1758)",
+   "matchedRank": "SPECIES",
+   "matchConfidence": 100,
+   "gbifCount": 11060,
+   "climateCells": 302,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -12.23,
+     "p25": -10.22,
+     "p50": -6.1,
+     "p75": 0.0,
+     "p90": 3.15
+    },
+    "annualPrecipMm": {
+     "p10": 237.22,
+     "p25": 339.65,
+     "p50": 577.4,
+     "p75": 907.65,
+     "p90": 1424.43
+    }
+   },
+   "records": 1247,
+   "cells": 302,
+   "koppen": {
+    "ET": 0.609,
+    "Dfc": 0.199,
+    "ocean": 0.096,
+    "Cfc": 0.046,
+    "BSk": 0.036,
+    "Dsc": 0.007,
+    "Csc": 0.003,
+    "Cfb": 0.003
+   },
+   "absLat": {
+    "p10": 58.94,
+    "p50": 68.37,
+    "p90": 78.5
+   },
+   "licences": {
+    "CC BY-NC": 204,
+    "CC BY": 41,
+    "CC0": 57
    }
   },
   "Vulpes vulpes": {
@@ -41525,6 +44271,5697 @@
     }
    },
    "evidence": 0.2
+  },
+  {
+   "dex": 387,
+   "name": "turtwig",
+   "organisms": [
+    {
+     "taxon": "Cuora",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Af": 0.492,
+    "Am": 0.171,
+    "Aw": 0.163,
+    "Cwa": 0.094,
+    "Cfa": 0.029,
+    "ocean": 0.027,
+    "Cwb": 0.011,
+    "Cfb": 0.008,
+    "Csb": 0.003,
+    "BSk": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.35,
+     "p25": 25.35,
+     "p50": 26.65,
+     "p75": 27.05,
+     "p90": 27.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1557.0,
+     "p25": 2040.5,
+     "p50": 2536.6,
+     "p75": 3032.2,
+     "p90": 3567.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 388,
+   "name": "grotle",
+   "organisms": [
+    {
+     "taxon": "Chelydridae",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.486,
+    "Dfb": 0.37,
+    "Dfa": 0.085,
+    "Cfb": 0.02,
+    "BSk": 0.018,
+    "Am": 0.006,
+    "Aw": 0.006,
+    "BWk": 0.004,
+    "Af": 0.001,
+    "Csb": 0.001,
+    "Csa": 0.001,
+    "Dwa": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.35,
+     "p25": 7.65,
+     "p50": 10.55,
+     "p75": 14.45,
+     "p90": 18.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 867.6,
+     "p25": 957.8,
+     "p50": 1110.0,
+     "p75": 1262.7,
+     "p90": 1402.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 389,
+   "name": "torterra",
+   "organisms": [
+    {
+     "taxon": "Chelydridae",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.486,
+    "Dfb": 0.37,
+    "Dfa": 0.085,
+    "Cfb": 0.02,
+    "BSk": 0.018,
+    "Am": 0.006,
+    "Aw": 0.006,
+    "BWk": 0.004,
+    "Af": 0.001,
+    "Csb": 0.001,
+    "Csa": 0.001,
+    "Dwa": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.35,
+     "p25": 7.65,
+     "p50": 10.55,
+     "p75": 14.45,
+     "p90": 18.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 867.6,
+     "p25": 957.8,
+     "p50": 1110.0,
+     "p75": 1262.7,
+     "p90": 1402.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 390,
+   "name": "chimchar",
+   "organisms": [
+    {
+     "taxon": "Pan troglodytes",
+     "confidence": 0.7,
+     "weight": 0.7
+    },
+    {
+     "taxon": "Papio",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Aw": 0.47,
+    "Am": 0.19,
+    "BSh": 0.109,
+    "Cfb": 0.047,
+    "Csb": 0.036,
+    "Cfa": 0.029,
+    "BSk": 0.026,
+    "ocean": 0.022,
+    "Cwb": 0.02,
+    "BWh": 0.019,
+    "Csa": 0.01,
+    "Cwa": 0.009,
+    "As": 0.007,
+    "BWk": 0.005,
+    "Af": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 16.65,
+     "p25": 20.75,
+     "p50": 24.15,
+     "p75": 25.65,
+     "p90": 26.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 526.7,
+     "p25": 835.9,
+     "p50": 1354.4,
+     "p75": 2162.4,
+     "p90": 2635.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.0
+  },
+  {
+   "dex": 391,
+   "name": "monferno",
+   "organisms": [
+    {
+     "taxon": "Rhinopithecus roxellana",
+     "confidence": 0.4,
+     "weight": 0.2
+    },
+    {
+     "taxon": "Mandrillus sphinx",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Pan troglodytes",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Aw": 0.356,
+    "Am": 0.161,
+    "Cfa": 0.114,
+    "Dwb": 0.095,
+    "Cwb": 0.095,
+    "Cfb": 0.064,
+    "Csb": 0.023,
+    "Dfb": 0.018,
+    "As": 0.018,
+    "BWh": 0.018,
+    "BWk": 0.018,
+    "ocean": 0.011,
+    "BSh": 0.005,
+    "BSk": 0.005
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 10.05,
+     "p50": 22.25,
+     "p75": 24.55,
+     "p90": 25.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 785.7,
+     "p25": 945.1,
+     "p50": 1578.6,
+     "p75": 2039.2,
+     "p90": 2685.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.9
+  },
+  {
+   "dex": 392,
+   "name": "infernape",
+   "organisms": [
+    {
+     "taxon": "Pan troglodytes",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Aw": 0.587,
+    "Am": 0.27,
+    "Cfb": 0.032,
+    "Cfa": 0.032,
+    "ocean": 0.032,
+    "BSh": 0.016,
+    "Csb": 0.016,
+    "BSk": 0.016
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 19.65,
+     "p25": 22.85,
+     "p50": 24.65,
+     "p75": 25.75,
+     "p90": 26.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 894.2,
+     "p25": 1264.0,
+     "p50": 1730.9,
+     "p75": 2392.4,
+     "p90": 2702.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.4
+  },
+  {
+   "dex": 393,
+   "name": "piplup",
+   "organisms": [
+    {
+     "taxon": "Aptenodytes forsteri",
+     "confidence": 0.7,
+     "weight": 0.7
+    }
+   ],
+   "koppen": {
+    "ocean": 0.963,
+    "EF": 0.037
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -10.45,
+     "p25": -8.85,
+     "p50": -5.35,
+     "p75": -2.65,
+     "p90": -1.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 579.5,
+     "p25": 721.5,
+     "p50": 937.3,
+     "p75": 1177.5,
+     "p90": 1372.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 394,
+   "name": "prinplup",
+   "organisms": [
+    {
+     "taxon": "Eudyptes",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "ocean": 0.915,
+    "ET": 0.038,
+    "Cfb": 0.024,
+    "Cfc": 0.016,
+    "Csb": 0.004,
+    "BSk": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -0.65,
+     "p25": 1.45,
+     "p50": 2.25,
+     "p75": 4.55,
+     "p90": 5.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 703.6,
+     "p25": 832.0,
+     "p50": 933.3,
+     "p75": 1048.2,
+     "p90": 1477.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 395,
+   "name": "empoleon",
+   "organisms": [
+    {
+     "taxon": "Aptenodytes forsteri",
+     "confidence": 0.8,
+     "weight": 0.8
+    },
+    {
+     "taxon": "Eudyptes schlegeli",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "ocean": 0.97,
+    "EF": 0.028,
+    "Cfb": 0.001,
+    "Cfc": 0.0,
+    "Csb": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -9.75,
+     "p25": -7.85,
+     "p50": -3.35,
+     "p75": 1.55,
+     "p90": 3.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 619.7,
+     "p25": 798.6,
+     "p50": 1000.1,
+     "p75": 1168.4,
+     "p90": 1319.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 396,
+   "name": "starly",
+   "organisms": [
+    {
+     "taxon": "Spodiopsar cineraceus",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.666,
+    "BSk": 0.117,
+    "Cwa": 0.115,
+    "Dwa": 0.029,
+    "ocean": 0.019,
+    "Dfb": 0.017,
+    "Dwb": 0.013,
+    "Cfb": 0.008,
+    "BWk": 0.006,
+    "Cwb": 0.006,
+    "Dfa": 0.002,
+    "Dwc": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.15,
+     "p25": 13.25,
+     "p50": 15.55,
+     "p75": 16.55,
+     "p90": 17.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 571.3,
+     "p25": 1110.4,
+     "p50": 1390.0,
+     "p75": 1638.6,
+     "p90": 2031.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 397,
+   "name": "staravia",
+   "organisms": [
+    {
+     "taxon": "Sturnidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Vanellus vanellus",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.735,
+    "Dfb": 0.09,
+    "Cfa": 0.062,
+    "Csa": 0.022,
+    "Cwa": 0.012,
+    "Csb": 0.012,
+    "BSk": 0.011,
+    "Aw": 0.01,
+    "BSh": 0.009,
+    "ocean": 0.008,
+    "Af": 0.007,
+    "Dfc": 0.005,
+    "Am": 0.005,
+    "As": 0.005,
+    "BWh": 0.003,
+    "Dfa": 0.002,
+    "Cwb": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.55,
+     "p25": 8.35,
+     "p50": 9.85,
+     "p75": 10.55,
+     "p90": 15.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 600.6,
+     "p25": 663.6,
+     "p50": 819.5,
+     "p75": 898.6,
+     "p90": 1139.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 398,
+   "name": "staraptor",
+   "organisms": [
+    {
+     "taxon": "Spodiopsar cineraceus",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Accipitridae",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Falco",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Harpia harpyja",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.273,
+    "Cfb": 0.25,
+    "Af": 0.087,
+    "BSk": 0.06,
+    "Aw": 0.047,
+    "Am": 0.046,
+    "Cwa": 0.045,
+    "Dfb": 0.04,
+    "BSh": 0.029,
+    "Csa": 0.026,
+    "Csb": 0.02,
+    "Dfc": 0.016,
+    "Cwb": 0.014,
+    "BWh": 0.01,
+    "Dwa": 0.01,
+    "ocean": 0.008,
+    "BWk": 0.005,
+    "Dwb": 0.005,
+    "Dfa": 0.004,
+    "As": 0.003,
+    "Dwc": 0.001,
+    "Cfc": 0.0,
+    "Dsb": 0.0,
+    "ET": 0.0,
+    "Cwc": 0.0,
+    "Csc": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.95,
+     "p25": 10.05,
+     "p50": 15.25,
+     "p75": 19.35,
+     "p90": 25.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 553.3,
+     "p25": 692.4,
+     "p50": 1020.4,
+     "p75": 1601.3,
+     "p90": 2364.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.8
+  },
+  {
+   "dex": 399,
+   "name": "bidoof",
+   "organisms": [
+    {
+     "taxon": "Aplodontia rufa",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Castor",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Geomyidae",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Csb": 0.425,
+    "Cfb": 0.21,
+    "Cfa": 0.091,
+    "Dfb": 0.071,
+    "BSk": 0.059,
+    "Dfc": 0.029,
+    "Csa": 0.021,
+    "Dsc": 0.015,
+    "BWh": 0.014,
+    "Dfa": 0.013,
+    "BSh": 0.011,
+    "Dsb": 0.008,
+    "Cfc": 0.007,
+    "Cwb": 0.006,
+    "BWk": 0.005,
+    "Csc": 0.005,
+    "ET": 0.003,
+    "Aw": 0.002,
+    "Cwa": 0.002,
+    "Am": 0.001,
+    "Dwa": 0.001,
+    "As": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 5.05,
+     "p25": 8.15,
+     "p50": 10.35,
+     "p75": 12.35,
+     "p90": 17.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 435.5,
+     "p25": 690.7,
+     "p50": 1039.8,
+     "p75": 1585.4,
+     "p90": 2360.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.5
+  },
+  {
+   "dex": 400,
+   "name": "bibarel",
+   "organisms": [
+    {
+     "taxon": "Castor",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.517,
+    "Dfb": 0.172,
+    "Cfa": 0.125,
+    "Dfc": 0.064,
+    "Csb": 0.044,
+    "Dfa": 0.031,
+    "BSk": 0.012,
+    "Csa": 0.01,
+    "Cfc": 0.008,
+    "Dsc": 0.004,
+    "ET": 0.004,
+    "BWh": 0.002,
+    "Dsb": 0.002,
+    "BSh": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.55,
+     "p25": 6.75,
+     "p50": 9.55,
+     "p75": 10.55,
+     "p90": 13.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 586.9,
+     "p25": 721.8,
+     "p50": 857.9,
+     "p75": 1076.7,
+     "p90": 1341.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 401,
+   "name": "kricketot",
+   "organisms": [
+    {
+     "taxon": "Gryllidae",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.287,
+    "Cfa": 0.25,
+    "Dfb": 0.098,
+    "Csa": 0.097,
+    "BSk": 0.048,
+    "Csb": 0.038,
+    "Af": 0.029,
+    "Aw": 0.026,
+    "Dfa": 0.026,
+    "BSh": 0.021,
+    "Cwa": 0.017,
+    "Am": 0.014,
+    "BWh": 0.014,
+    "ocean": 0.011,
+    "Cwb": 0.005,
+    "Dwa": 0.005,
+    "BWk": 0.004,
+    "Cfc": 0.003,
+    "Dfc": 0.003,
+    "ET": 0.002,
+    "As": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.35,
+     "p25": 9.55,
+     "p50": 12.25,
+     "p75": 16.95,
+     "p90": 22.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 518.6,
+     "p25": 692.1,
+     "p50": 949.6,
+     "p75": 1249.6,
+     "p90": 1660.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 402,
+   "name": "kricketune",
+   "organisms": [
+    {
+     "taxon": "Gryllidae",
+     "confidence": 0.8,
+     "weight": 0.8
+    },
+    {
+     "taxon": "Mormolyce",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Af": 0.283,
+    "Cfb": 0.191,
+    "Cfa": 0.167,
+    "Dfb": 0.065,
+    "Csa": 0.065,
+    "Aw": 0.05,
+    "Am": 0.047,
+    "BSk": 0.032,
+    "Csb": 0.025,
+    "Dfa": 0.017,
+    "BSh": 0.014,
+    "Cwa": 0.011,
+    "BWh": 0.009,
+    "ocean": 0.007,
+    "Cwb": 0.003,
+    "Dwa": 0.003,
+    "BWk": 0.003,
+    "Cfc": 0.002,
+    "Dfc": 0.002,
+    "ET": 0.001,
+    "As": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 10.45,
+     "p50": 16.85,
+     "p75": 24.55,
+     "p90": 26.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 585.5,
+     "p25": 838.8,
+     "p50": 1236.5,
+     "p75": 2558.1,
+     "p90": 3288.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.2
+  },
+  {
+   "dex": 403,
+   "name": "shinx",
+   "organisms": [
+    {
+     "taxon": "Panthera leo",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Lynx",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Aw": 0.25,
+    "Dfc": 0.223,
+    "BSh": 0.217,
+    "Cfb": 0.056,
+    "Cfa": 0.053,
+    "Dfb": 0.046,
+    "Csb": 0.039,
+    "BWh": 0.039,
+    "BSk": 0.018,
+    "Cfc": 0.017,
+    "Cwb": 0.011,
+    "ET": 0.011,
+    "Csa": 0.01,
+    "Dfa": 0.002,
+    "Dsb": 0.002,
+    "As": 0.002,
+    "Am": 0.001,
+    "Dsc": 0.001,
+    "Dwc": 0.001,
+    "Af": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 2.65,
+     "p25": 5.15,
+     "p50": 20.85,
+     "p75": 27.55,
+     "p90": 29.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 454.4,
+     "p25": 718.5,
+     "p50": 868.6,
+     "p75": 1143.5,
+     "p90": 1685.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 404,
+   "name": "luxio",
+   "organisms": [
+    {
+     "taxon": "Panthera leo",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Lynx",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Aw": 0.25,
+    "Dfc": 0.223,
+    "BSh": 0.217,
+    "Cfb": 0.056,
+    "Cfa": 0.053,
+    "Dfb": 0.046,
+    "Csb": 0.039,
+    "BWh": 0.039,
+    "BSk": 0.018,
+    "Cfc": 0.017,
+    "Cwb": 0.011,
+    "ET": 0.011,
+    "Csa": 0.01,
+    "Dfa": 0.002,
+    "Dsb": 0.002,
+    "As": 0.002,
+    "Am": 0.001,
+    "Dsc": 0.001,
+    "Dwc": 0.001,
+    "Af": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 2.65,
+     "p25": 5.15,
+     "p50": 20.85,
+     "p75": 27.55,
+     "p90": 29.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 454.4,
+     "p25": 718.5,
+     "p50": 868.6,
+     "p75": 1143.5,
+     "p90": 1685.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 405,
+   "name": "luxray",
+   "organisms": [
+    {
+     "taxon": "Panthera leo",
+     "confidence": 0.7,
+     "weight": 0.7
+    },
+    {
+     "taxon": "Lynx",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Aw": 0.268,
+    "BSh": 0.232,
+    "Dfc": 0.205,
+    "Cfb": 0.053,
+    "Cfa": 0.051,
+    "Dfb": 0.042,
+    "BWh": 0.041,
+    "Csb": 0.036,
+    "BSk": 0.018,
+    "Cfc": 0.015,
+    "Cwb": 0.012,
+    "ET": 0.01,
+    "Csa": 0.009,
+    "Dfa": 0.002,
+    "Dsb": 0.002,
+    "As": 0.002,
+    "Am": 0.001,
+    "Dsc": 0.001,
+    "Dwc": 0.001,
+    "Af": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 2.95,
+     "p25": 5.65,
+     "p50": 21.45,
+     "p75": 27.65,
+     "p90": 29.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 454.4,
+     "p25": 710.0,
+     "p50": 859.5,
+     "p75": 1115.1,
+     "p90": 1649.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.2
+  },
+  {
+   "dex": 406,
+   "name": "budew",
+   "organisms": [
+    {
+     "taxon": "Rosa",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.417,
+    "Cfa": 0.264,
+    "Dfb": 0.105,
+    "Csb": 0.066,
+    "Dfc": 0.041,
+    "BSk": 0.026,
+    "Csa": 0.026,
+    "Dfa": 0.017,
+    "Dsc": 0.009,
+    "Cfc": 0.006,
+    "ocean": 0.004,
+    "Dwb": 0.004,
+    "ET": 0.003,
+    "Dwa": 0.003,
+    "Cwa": 0.003,
+    "Dwc": 0.003,
+    "BSh": 0.001,
+    "Cwb": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.75,
+     "p25": 8.35,
+     "p50": 10.15,
+     "p75": 12.35,
+     "p90": 15.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 497.3,
+     "p25": 697.4,
+     "p50": 911.2,
+     "p75": 1184.1,
+     "p90": 1437.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 407,
+   "name": "roserade",
+   "organisms": [
+    {
+     "taxon": "Rosa",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Helleborus",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Hydrangea",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.467,
+    "Cfa": 0.257,
+    "Dfb": 0.062,
+    "Csb": 0.056,
+    "Csa": 0.035,
+    "Cwa": 0.023,
+    "Dfc": 0.022,
+    "BSk": 0.016,
+    "Dfa": 0.012,
+    "ocean": 0.011,
+    "Cwb": 0.007,
+    "Af": 0.006,
+    "Dwb": 0.005,
+    "Dsc": 0.004,
+    "Cfc": 0.004,
+    "Dwa": 0.003,
+    "Aw": 0.003,
+    "ET": 0.002,
+    "Dwc": 0.001,
+    "Am": 0.001,
+    "BSh": 0.001,
+    "As": 0.001,
+    "Csc": 0.0,
+    "Cwc": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.15,
+     "p25": 9.25,
+     "p50": 10.75,
+     "p75": 13.35,
+     "p90": 16.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 620.4,
+     "p25": 789.7,
+     "p50": 1043.9,
+     "p75": 1380.3,
+     "p90": 1930.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.3
+  },
+  {
+   "dex": 408,
+   "name": "cranidos",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 409,
+   "name": "rampardos",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 410,
+   "name": "shieldon",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 411,
+   "name": "bastiodon",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 412,
+   "name": "burmy",
+   "organisms": [
+    {
+     "taxon": "Psychidae",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.456,
+    "Cfa": 0.299,
+    "Dfb": 0.064,
+    "Am": 0.026,
+    "Dfc": 0.023,
+    "Aw": 0.022,
+    "Cwa": 0.019,
+    "Dfa": 0.015,
+    "Csb": 0.012,
+    "Af": 0.012,
+    "Csa": 0.01,
+    "BSh": 0.01,
+    "ocean": 0.009,
+    "BSk": 0.006,
+    "Cwb": 0.006,
+    "As": 0.003,
+    "Cfc": 0.003,
+    "BWk": 0.001,
+    "BWh": 0.001,
+    "ET": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.65,
+     "p25": 9.95,
+     "p50": 12.65,
+     "p75": 17.55,
+     "p90": 21.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 666.6,
+     "p25": 811.0,
+     "p50": 944.8,
+     "p75": 1247.9,
+     "p90": 1607.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 413,
+   "name": "wormadam",
+   "organisms": [
+    {
+     "taxon": "Psychidae",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.456,
+    "Cfa": 0.299,
+    "Dfb": 0.064,
+    "Am": 0.026,
+    "Dfc": 0.023,
+    "Aw": 0.022,
+    "Cwa": 0.019,
+    "Dfa": 0.015,
+    "Csb": 0.012,
+    "Af": 0.012,
+    "Csa": 0.01,
+    "BSh": 0.01,
+    "ocean": 0.009,
+    "BSk": 0.006,
+    "Cwb": 0.006,
+    "As": 0.003,
+    "Cfc": 0.003,
+    "BWk": 0.001,
+    "BWh": 0.001,
+    "ET": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.65,
+     "p25": 9.95,
+     "p50": 12.65,
+     "p75": 17.55,
+     "p90": 21.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 666.6,
+     "p25": 811.0,
+     "p50": 944.8,
+     "p75": 1247.9,
+     "p90": 1607.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 414,
+   "name": "mothim",
+   "organisms": [
+    {
+     "taxon": "Psychidae",
+     "confidence": 0.7,
+     "weight": 0.7
+    },
+    {
+     "taxon": "Acherontia styx",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.291,
+    "Cfa": 0.231,
+    "Aw": 0.156,
+    "Cwa": 0.05,
+    "BWh": 0.045,
+    "Am": 0.045,
+    "BSh": 0.044,
+    "Dfb": 0.041,
+    "Af": 0.019,
+    "Dfc": 0.015,
+    "As": 0.012,
+    "Dfa": 0.01,
+    "Csa": 0.008,
+    "Csb": 0.008,
+    "ocean": 0.006,
+    "Cwb": 0.006,
+    "BSk": 0.005,
+    "Cfc": 0.002,
+    "Dwb": 0.002,
+    "Dwa": 0.002,
+    "BWk": 0.001,
+    "ET": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.05,
+     "p25": 10.35,
+     "p50": 16.45,
+     "p75": 24.45,
+     "p90": 27.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 631.5,
+     "p25": 826.9,
+     "p50": 1036.4,
+     "p75": 1414.1,
+     "p90": 2204.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 415,
+   "name": "combee",
+   "organisms": [
+    {
+     "taxon": "Apis mellifera",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.595,
+    "Cfa": 0.135,
+    "Csa": 0.048,
+    "Csb": 0.042,
+    "BSk": 0.032,
+    "Cwb": 0.028,
+    "BWh": 0.021,
+    "Aw": 0.019,
+    "BSh": 0.016,
+    "Dfb": 0.014,
+    "Am": 0.013,
+    "ocean": 0.009,
+    "Dfa": 0.007,
+    "Cwa": 0.006,
+    "Af": 0.005,
+    "As": 0.004,
+    "BWk": 0.003,
+    "Dfc": 0.002,
+    "Cwc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 9.55,
+     "p50": 10.35,
+     "p75": 16.55,
+     "p90": 21.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 576.1,
+     "p25": 726.0,
+     "p50": 866.0,
+     "p75": 1018.3,
+     "p90": 1348.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 416,
+   "name": "vespiquen",
+   "organisms": [
+    {
+     "taxon": "Apis",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Polistes",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Brachygastra",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.272,
+    "Cfb": 0.236,
+    "Aw": 0.074,
+    "Dfb": 0.063,
+    "BSh": 0.055,
+    "Csb": 0.053,
+    "Csa": 0.044,
+    "BSk": 0.035,
+    "Cwa": 0.027,
+    "Cwb": 0.026,
+    "Am": 0.021,
+    "Af": 0.021,
+    "BWh": 0.021,
+    "ocean": 0.016,
+    "As": 0.015,
+    "Dfa": 0.014,
+    "Dfc": 0.002,
+    "Dwa": 0.002,
+    "BWk": 0.002,
+    "ET": 0.001,
+    "Cfc": 0.001,
+    "Dsb": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.05,
+     "p25": 10.45,
+     "p50": 16.35,
+     "p75": 20.95,
+     "p90": 24.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 541.1,
+     "p25": 739.0,
+     "p50": 948.5,
+     "p75": 1275.1,
+     "p90": 1655.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.5
+  },
+  {
+   "dex": 417,
+   "name": "pachirisu",
+   "organisms": [
+    {
+     "taxon": "Sciurus vulgaris",
+     "confidence": 0.7,
+     "weight": 0.7
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.512,
+    "Dfb": 0.221,
+    "Dfc": 0.197,
+    "Cfc": 0.017,
+    "Csa": 0.015,
+    "Cfa": 0.009,
+    "ET": 0.007,
+    "Dwa": 0.005,
+    "Csb": 0.005,
+    "Dfa": 0.003,
+    "BSh": 0.002,
+    "ocean": 0.002,
+    "Cwa": 0.002,
+    "BSk": 0.001,
+    "Dwc": 0.001,
+    "BWk": 0.001,
+    "Dwb": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 2.45,
+     "p25": 4.65,
+     "p50": 7.05,
+     "p75": 9.35,
+     "p90": 10.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 596.6,
+     "p25": 672.5,
+     "p50": 777.0,
+     "p75": 943.1,
+     "p90": 1290.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 418,
+   "name": "buizel",
+   "organisms": [
+    {
+     "taxon": "Mustela",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Enhydra lutris",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.425,
+    "Dfc": 0.227,
+    "Csb": 0.121,
+    "Dfb": 0.082,
+    "ocean": 0.057,
+    "Dsc": 0.024,
+    "Cfc": 0.02,
+    "ET": 0.013,
+    "Cfa": 0.011,
+    "Dfa": 0.009,
+    "BSk": 0.006,
+    "Csa": 0.004,
+    "Cwa": 0.001,
+    "Cwb": 0.001,
+    "BSh": 0.001,
+    "Aw": 0.001,
+    "Dwc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.55,
+     "p25": 4.85,
+     "p50": 8.35,
+     "p75": 10.15,
+     "p90": 13.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 593.3,
+     "p25": 746.1,
+     "p50": 1049.7,
+     "p75": 2614.1,
+     "p90": 3827.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.2
+  },
+  {
+   "dex": 419,
+   "name": "floatzel",
+   "organisms": [
+    {
+     "taxon": "Mustela",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Enhydra lutris",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.425,
+    "Dfc": 0.227,
+    "Csb": 0.121,
+    "Dfb": 0.082,
+    "ocean": 0.057,
+    "Dsc": 0.024,
+    "Cfc": 0.02,
+    "ET": 0.013,
+    "Cfa": 0.011,
+    "Dfa": 0.009,
+    "BSk": 0.006,
+    "Csa": 0.004,
+    "Cwa": 0.001,
+    "Cwb": 0.001,
+    "BSh": 0.001,
+    "Aw": 0.001,
+    "Dwc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.55,
+     "p25": 4.85,
+     "p50": 8.35,
+     "p75": 10.15,
+     "p90": 13.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 593.3,
+     "p25": 746.1,
+     "p50": 1049.7,
+     "p75": 2614.1,
+     "p90": 3827.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.2
+  },
+  {
+   "dex": 420,
+   "name": "cherubi",
+   "organisms": [
+    {
+     "taxon": "Prunus avium",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.872,
+    "Dfb": 0.053,
+    "Cfa": 0.038,
+    "Csb": 0.011,
+    "Dfc": 0.008,
+    "Csa": 0.007,
+    "ET": 0.007,
+    "Cfc": 0.003,
+    "Dfa": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.55,
+     "p25": 8.55,
+     "p50": 9.95,
+     "p75": 10.75,
+     "p90": 12.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 656.1,
+     "p25": 728.7,
+     "p50": 859.3,
+     "p75": 1015.4,
+     "p90": 1381.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 421,
+   "name": "cherrim",
+   "organisms": [
+    {
+     "taxon": "Prunus serrulata",
+     "confidence": 0.8,
+     "weight": 0.8
+    },
+    {
+     "taxon": "Fuchsia",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.7,
+    "Cfa": 0.152,
+    "Csb": 0.028,
+    "Cwa": 0.018,
+    "Cwb": 0.018,
+    "Cfc": 0.017,
+    "Dfb": 0.015,
+    "ocean": 0.01,
+    "BSk": 0.01,
+    "ET": 0.009,
+    "Csa": 0.008,
+    "Dwa": 0.004,
+    "Aw": 0.003,
+    "As": 0.002,
+    "Am": 0.002,
+    "Af": 0.002,
+    "BWk": 0.002,
+    "Csc": 0.001,
+    "Cwc": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.65,
+     "p25": 9.55,
+     "p50": 10.55,
+     "p75": 13.85,
+     "p90": 16.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 718.7,
+     "p25": 851.2,
+     "p50": 1155.7,
+     "p75": 1552.5,
+     "p90": 2269.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 422,
+   "name": "shellos",
+   "organisms": [
+    {
+     "taxon": "Nudibranchia",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Csb": 0.273,
+    "Cfb": 0.193,
+    "ocean": 0.134,
+    "Csa": 0.087,
+    "Cfa": 0.056,
+    "Am": 0.05,
+    "Af": 0.043,
+    "Aw": 0.034,
+    "BSk": 0.028,
+    "As": 0.022,
+    "BWh": 0.022,
+    "Dfb": 0.019,
+    "BSh": 0.016,
+    "Cwa": 0.012,
+    "Cfc": 0.006,
+    "Dfc": 0.003,
+    "Dsc": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.15,
+     "p25": 11.55,
+     "p50": 15.85,
+     "p75": 22.85,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 536.6,
+     "p25": 732.3,
+     "p50": 1127.8,
+     "p75": 1752.9,
+     "p90": 2374.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 423,
+   "name": "gastrodon",
+   "organisms": [
+    {
+     "taxon": "Nudibranchia",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Csb": 0.273,
+    "Cfb": 0.193,
+    "ocean": 0.134,
+    "Csa": 0.087,
+    "Cfa": 0.056,
+    "Am": 0.05,
+    "Af": 0.043,
+    "Aw": 0.034,
+    "BSk": 0.028,
+    "As": 0.022,
+    "BWh": 0.022,
+    "Dfb": 0.019,
+    "BSh": 0.016,
+    "Cwa": 0.012,
+    "Cfc": 0.006,
+    "Dfc": 0.003,
+    "Dsc": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.15,
+     "p25": 11.55,
+     "p50": 15.85,
+     "p75": 22.85,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 536.6,
+     "p25": 732.3,
+     "p50": 1127.8,
+     "p75": 1752.9,
+     "p90": 2374.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 424,
+   "name": "ambipom",
+   "organisms": [
+    {
+     "taxon": "Cebidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Af": 0.389,
+    "Am": 0.316,
+    "Aw": 0.204,
+    "Cfa": 0.035,
+    "BSh": 0.019,
+    "Cfb": 0.016,
+    "As": 0.016,
+    "ocean": 0.003,
+    "Cwa": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.25,
+     "p25": 24.85,
+     "p50": 25.55,
+     "p75": 26.15,
+     "p90": 26.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1451.3,
+     "p25": 1896.9,
+     "p50": 2747.5,
+     "p75": 3294.6,
+     "p90": 4210.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 425,
+   "name": "drifloon",
+   "organisms": [
+    {
+     "taxon": "Ctenophora",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.274,
+    "ocean": 0.237,
+    "Cfa": 0.162,
+    "Csa": 0.084,
+    "Csb": 0.067,
+    "Am": 0.045,
+    "Dfb": 0.036,
+    "Aw": 0.022,
+    "Af": 0.02,
+    "ET": 0.014,
+    "Dfc": 0.014,
+    "BSk": 0.008,
+    "BWh": 0.006,
+    "Cfc": 0.006,
+    "EF": 0.003,
+    "Cwa": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.15,
+     "p25": 10.25,
+     "p50": 13.05,
+     "p75": 18.25,
+     "p90": 24.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 510.5,
+     "p25": 705.4,
+     "p50": 878.0,
+     "p75": 1336.1,
+     "p90": 1918.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.3
+  },
+  {
+   "dex": 426,
+   "name": "drifblim",
+   "organisms": [
+    {
+     "taxon": "Cubozoa",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.294,
+    "ocean": 0.228,
+    "Aw": 0.142,
+    "Csa": 0.109,
+    "Csb": 0.065,
+    "Am": 0.044,
+    "Af": 0.029,
+    "BSk": 0.021,
+    "Cfb": 0.015,
+    "BWh": 0.015,
+    "BSh": 0.013,
+    "Cwa": 0.01,
+    "As": 0.008,
+    "ET": 0.004,
+    "BWk": 0.002,
+    "Dsc": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.65,
+     "p25": 16.75,
+     "p50": 20.45,
+     "p75": 24.15,
+     "p90": 26.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 554.7,
+     "p25": 737.5,
+     "p50": 1265.6,
+     "p75": 1567.3,
+     "p90": 2206.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.3
+  },
+  {
+   "dex": 427,
+   "name": "buneary",
+   "organisms": [
+    {
+     "taxon": "Oryctolagus cuniculus",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.788,
+    "Csa": 0.054,
+    "Cfa": 0.054,
+    "BSk": 0.046,
+    "Csb": 0.033,
+    "Dfb": 0.011,
+    "BWh": 0.006,
+    "ocean": 0.004,
+    "BWk": 0.002,
+    "BSh": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 9.85,
+     "p50": 10.55,
+     "p75": 13.25,
+     "p90": 16.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 556.4,
+     "p25": 681.2,
+     "p50": 836.5,
+     "p75": 899.0,
+     "p90": 1082.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 428,
+   "name": "lopunny",
+   "organisms": [
+    {
+     "taxon": "Oryctolagus cuniculus",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Lepus timidus",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.539,
+    "Dfc": 0.247,
+    "Dfb": 0.055,
+    "Cfc": 0.031,
+    "Csa": 0.027,
+    "Cfa": 0.027,
+    "ET": 0.025,
+    "BSk": 0.023,
+    "Csb": 0.017,
+    "ocean": 0.006,
+    "BWh": 0.003,
+    "BWk": 0.001,
+    "BSh": 0.001,
+    "Dwb": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 1.25,
+     "p25": 3.75,
+     "p50": 8.95,
+     "p75": 10.55,
+     "p90": 14.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 609.6,
+     "p25": 737.0,
+     "p50": 869.5,
+     "p75": 1205.3,
+     "p90": 1701.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.2
+  },
+  {
+   "dex": 429,
+   "name": "mismagius",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 430,
+   "name": "honchkrow",
+   "organisms": [
+    {
+     "taxon": "Corvus corax",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Corvus cornix",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.603,
+    "Dfb": 0.197,
+    "Dfc": 0.098,
+    "Csa": 0.025,
+    "Cfa": 0.018,
+    "Cfc": 0.016,
+    "Csb": 0.013,
+    "BSk": 0.011,
+    "ET": 0.007,
+    "BWh": 0.006,
+    "ocean": 0.002,
+    "BSh": 0.002,
+    "Dwb": 0.001,
+    "Dsc": 0.001,
+    "Dfa": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.85,
+     "p25": 5.45,
+     "p50": 7.55,
+     "p75": 8.65,
+     "p90": 10.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 587.6,
+     "p25": 653.4,
+     "p50": 750.0,
+     "p75": 973.6,
+     "p90": 1537.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 431,
+   "name": "glameow",
+   "organisms": [
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.7,
+     "weight": 0.7
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.307,
+    "Cfa": 0.215,
+    "Csa": 0.11,
+    "Dfb": 0.064,
+    "Aw": 0.046,
+    "Csb": 0.04,
+    "BSh": 0.036,
+    "BSk": 0.036,
+    "Af": 0.031,
+    "Am": 0.026,
+    "Cwa": 0.019,
+    "ocean": 0.019,
+    "BWh": 0.017,
+    "Dfa": 0.014,
+    "Dwa": 0.007,
+    "As": 0.006,
+    "Cfc": 0.004,
+    "Dsa": 0.001,
+    "Dfc": 0.001,
+    "ET": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.65,
+     "p25": 10.35,
+     "p50": 14.65,
+     "p75": 18.45,
+     "p90": 24.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 476.2,
+     "p25": 677.3,
+     "p50": 884.2,
+     "p75": 1244.4,
+     "p90": 1753.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 432,
+   "name": "purugly",
+   "organisms": [
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.7,
+     "weight": 0.7
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.307,
+    "Cfa": 0.215,
+    "Csa": 0.11,
+    "Dfb": 0.064,
+    "Aw": 0.046,
+    "Csb": 0.04,
+    "BSh": 0.036,
+    "BSk": 0.036,
+    "Af": 0.031,
+    "Am": 0.026,
+    "Cwa": 0.019,
+    "ocean": 0.019,
+    "BWh": 0.017,
+    "Dfa": 0.014,
+    "Dwa": 0.007,
+    "As": 0.006,
+    "Cfc": 0.004,
+    "Dsa": 0.001,
+    "Dfc": 0.001,
+    "ET": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.65,
+     "p25": 10.35,
+     "p50": 14.65,
+     "p75": 18.45,
+     "p90": 24.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 476.2,
+     "p25": 677.3,
+     "p50": 884.2,
+     "p75": 1244.4,
+     "p90": 1753.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 433,
+   "name": "chingling",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 434,
+   "name": "stunky",
+   "organisms": [
+    {
+     "taxon": "Conepatus",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.276,
+    "Aw": 0.164,
+    "Cfb": 0.124,
+    "BSh": 0.097,
+    "BSk": 0.068,
+    "Csb": 0.043,
+    "Af": 0.041,
+    "Am": 0.04,
+    "ET": 0.032,
+    "Cwa": 0.027,
+    "Cfc": 0.025,
+    "Cwb": 0.018,
+    "BWk": 0.014,
+    "As": 0.009,
+    "BWh": 0.009,
+    "Csa": 0.007,
+    "Csc": 0.002,
+    "Cwc": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.05,
+     "p25": 14.75,
+     "p50": 18.45,
+     "p75": 23.25,
+     "p90": 26.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 472.4,
+     "p25": 634.4,
+     "p50": 1098.5,
+     "p75": 1568.1,
+     "p90": 2204.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 435,
+   "name": "skuntank",
+   "organisms": [
+    {
+     "taxon": "Conepatus",
+     "confidence": 0.8,
+     "weight": 0.8
+    },
+    {
+     "taxon": "Mellivora capensis",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.205,
+    "BSh": 0.179,
+    "Aw": 0.158,
+    "Cfb": 0.096,
+    "BSk": 0.063,
+    "Csb": 0.051,
+    "BWh": 0.044,
+    "Cwa": 0.031,
+    "Af": 0.031,
+    "Am": 0.03,
+    "ET": 0.024,
+    "Cwb": 0.022,
+    "Csa": 0.021,
+    "Cfc": 0.018,
+    "BWk": 0.015,
+    "As": 0.008,
+    "Csc": 0.001,
+    "Cwc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.85,
+     "p25": 15.85,
+     "p50": 18.85,
+     "p75": 23.45,
+     "p90": 26.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 371.1,
+     "p25": 558.7,
+     "p50": 900.7,
+     "p75": 1411.2,
+     "p90": 1993.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.1
+  },
+  {
+   "dex": 436,
+   "name": "bronzor",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 437,
+   "name": "bronzong",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 438,
+   "name": "bonsly",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 439,
+   "name": "mime-jr",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 440,
+   "name": "happiny",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 441,
+   "name": "chatot",
+   "organisms": [
+    {
+     "taxon": "Psittacidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Ara ararauna",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Agapornis personatus",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Aw": 0.229,
+    "Cfb": 0.21,
+    "Af": 0.12,
+    "Cfa": 0.12,
+    "Am": 0.064,
+    "BSh": 0.06,
+    "Csb": 0.046,
+    "Csa": 0.046,
+    "BSk": 0.033,
+    "BWh": 0.023,
+    "Cwa": 0.018,
+    "Cwb": 0.018,
+    "As": 0.004,
+    "ocean": 0.003,
+    "Cfc": 0.003,
+    "Dfb": 0.001,
+    "BWk": 0.001,
+    "ET": 0.001,
+    "Dwa": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.55,
+     "p25": 15.45,
+     "p50": 20.25,
+     "p75": 24.35,
+     "p90": 26.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 520.2,
+     "p25": 709.2,
+     "p50": 930.1,
+     "p75": 1611.2,
+     "p90": 2502.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.4
+  },
+  {
+   "dex": 442,
+   "name": "spiritomb",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 443,
+   "name": "gible",
+   "organisms": [
+    {
+     "taxon": "Sphyrna",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Pygocentrus nattereri",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "ocean": 0.248,
+    "Aw": 0.197,
+    "Cfa": 0.181,
+    "Af": 0.119,
+    "Cfb": 0.098,
+    "Am": 0.095,
+    "BWh": 0.028,
+    "BSh": 0.012,
+    "As": 0.006,
+    "Csb": 0.004,
+    "BSk": 0.004,
+    "Cwa": 0.004,
+    "Dfa": 0.003,
+    "Csa": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.95,
+     "p25": 19.75,
+     "p50": 24.05,
+     "p75": 25.85,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 760.7,
+     "p25": 1167.8,
+     "p50": 1342.3,
+     "p75": 1847.9,
+     "p90": 2566.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 444,
+   "name": "gabite",
+   "organisms": [
+    {
+     "taxon": "Sphyrna",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "ocean": 0.395,
+    "Cfa": 0.223,
+    "Cfb": 0.154,
+    "Aw": 0.102,
+    "BWh": 0.045,
+    "Am": 0.03,
+    "BSh": 0.018,
+    "Af": 0.012,
+    "BSk": 0.006,
+    "Csb": 0.006,
+    "As": 0.003,
+    "Cwa": 0.003,
+    "Csa": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.75,
+     "p25": 18.35,
+     "p50": 22.05,
+     "p75": 24.25,
+     "p90": 25.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 393.4,
+     "p25": 1075.1,
+     "p50": 1266.0,
+     "p75": 1462.5,
+     "p90": 1737.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.4
+  },
+  {
+   "dex": 445,
+   "name": "garchomp",
+   "organisms": [
+    {
+     "taxon": "Sphyrna",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "ocean": 0.395,
+    "Cfa": 0.223,
+    "Cfb": 0.154,
+    "Aw": 0.102,
+    "BWh": 0.045,
+    "Am": 0.03,
+    "BSh": 0.018,
+    "Af": 0.012,
+    "BSk": 0.006,
+    "Csb": 0.006,
+    "As": 0.003,
+    "Cwa": 0.003,
+    "Csa": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.75,
+     "p25": 18.35,
+     "p50": 22.05,
+     "p75": 24.25,
+     "p90": 25.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 393.4,
+     "p25": 1075.1,
+     "p50": 1266.0,
+     "p75": 1462.5,
+     "p90": 1737.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.4
+  },
+  {
+   "dex": 446,
+   "name": "munchlax",
+   "organisms": [
+    {
+     "taxon": "Ursidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Dfb": 0.28,
+    "Dfc": 0.244,
+    "Csb": 0.122,
+    "Cfa": 0.107,
+    "Cfb": 0.087,
+    "Dsc": 0.034,
+    "ET": 0.032,
+    "Csa": 0.027,
+    "BSk": 0.019,
+    "Cfc": 0.014,
+    "Aw": 0.013,
+    "Dfa": 0.006,
+    "Dsb": 0.005,
+    "Am": 0.003,
+    "ocean": 0.003,
+    "Cwb": 0.001,
+    "Csc": 0.001,
+    "BSh": 0.001,
+    "Af": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 0.95,
+     "p25": 2.85,
+     "p50": 5.75,
+     "p75": 10.15,
+     "p90": 14.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 514.3,
+     "p25": 733.4,
+     "p50": 1084.0,
+     "p75": 1450.9,
+     "p90": 2120.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 447,
+   "name": "riolu",
+   "organisms": [
+    {
+     "taxon": "Canis aureus",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Nyctereutes procyonoides",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Csa": 0.238,
+    "Cfb": 0.228,
+    "BSh": 0.139,
+    "Cfa": 0.093,
+    "Dfb": 0.091,
+    "BWh": 0.059,
+    "Cwa": 0.039,
+    "Aw": 0.024,
+    "BSk": 0.017,
+    "Dfc": 0.016,
+    "As": 0.016,
+    "Dwa": 0.013,
+    "Am": 0.009,
+    "Dwb": 0.007,
+    "Dfa": 0.005,
+    "Dsa": 0.003,
+    "ocean": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.25,
+     "p25": 8.95,
+     "p50": 15.85,
+     "p75": 20.15,
+     "p90": 24.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 278.6,
+     "p25": 529.3,
+     "p50": 670.7,
+     "p75": 870.9,
+     "p90": 1349.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 448,
+   "name": "lucario",
+   "organisms": [
+    {
+     "taxon": "Canis aureus",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Csa": 0.381,
+    "BSh": 0.223,
+    "Cfa": 0.098,
+    "BWh": 0.094,
+    "Cfb": 0.045,
+    "Aw": 0.038,
+    "As": 0.026,
+    "Cwa": 0.026,
+    "BSk": 0.026,
+    "Dfb": 0.019,
+    "Am": 0.015,
+    "Dfa": 0.004,
+    "Dsa": 0.004
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.95,
+     "p25": 16.65,
+     "p50": 19.75,
+     "p75": 21.05,
+     "p90": 25.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 159.2,
+     "p25": 418.7,
+     "p50": 602.4,
+     "p75": 801.2,
+     "p90": 1338.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 449,
+   "name": "hippopotas",
+   "organisms": [
+    {
+     "taxon": "Hippopotamus amphibius",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "BSh": 0.59,
+    "Aw": 0.149,
+    "Cwa": 0.05,
+    "Cfa": 0.043,
+    "Af": 0.037,
+    "BSk": 0.025,
+    "BWh": 0.025,
+    "Cwb": 0.025,
+    "Cfb": 0.025,
+    "Csb": 0.019,
+    "Am": 0.012
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 18.25,
+     "p25": 21.15,
+     "p50": 22.45,
+     "p75": 23.15,
+     "p90": 24.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 461.9,
+     "p25": 538.8,
+     "p50": 623.1,
+     "p75": 790.4,
+     "p90": 1092.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 450,
+   "name": "hippowdon",
+   "organisms": [
+    {
+     "taxon": "Hippopotamus amphibius",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "BSh": 0.59,
+    "Aw": 0.149,
+    "Cwa": 0.05,
+    "Cfa": 0.043,
+    "Af": 0.037,
+    "BSk": 0.025,
+    "BWh": 0.025,
+    "Cwb": 0.025,
+    "Cfb": 0.025,
+    "Csb": 0.019,
+    "Am": 0.012
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 18.25,
+     "p25": 21.15,
+     "p50": 22.45,
+     "p75": 23.15,
+     "p90": 24.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 461.9,
+     "p25": 538.8,
+     "p50": 623.1,
+     "p75": 790.4,
+     "p90": 1092.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 451,
+   "name": "skorupi",
+   "organisms": [
+    {
+     "taxon": "Scorpiones",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.126,
+    "BSh": 0.116,
+    "Csb": 0.115,
+    "BWh": 0.111,
+    "Aw": 0.084,
+    "BSk": 0.078,
+    "Csa": 0.073,
+    "Cfb": 0.071,
+    "Af": 0.049,
+    "Am": 0.048,
+    "Cwa": 0.045,
+    "Cwb": 0.028,
+    "As": 0.023,
+    "ocean": 0.015,
+    "BWk": 0.015,
+    "Dfb": 0.002,
+    "Csc": 0.001,
+    "Cfc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 13.25,
+     "p25": 15.95,
+     "p50": 18.95,
+     "p75": 22.95,
+     "p90": 25.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 218.7,
+     "p25": 451.4,
+     "p50": 774.8,
+     "p75": 1235.8,
+     "p90": 2128.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 452,
+   "name": "drapion",
+   "organisms": [
+    {
+     "taxon": "Scorpiones",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.126,
+    "BSh": 0.116,
+    "Csb": 0.115,
+    "BWh": 0.111,
+    "Aw": 0.084,
+    "BSk": 0.078,
+    "Csa": 0.073,
+    "Cfb": 0.071,
+    "Af": 0.049,
+    "Am": 0.048,
+    "Cwa": 0.045,
+    "Cwb": 0.028,
+    "As": 0.023,
+    "ocean": 0.015,
+    "BWk": 0.015,
+    "Dfb": 0.002,
+    "Csc": 0.001,
+    "Cfc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 13.25,
+     "p25": 15.95,
+     "p50": 18.95,
+     "p75": 22.95,
+     "p90": 25.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 218.7,
+     "p25": 451.4,
+     "p50": 774.8,
+     "p75": 1235.8,
+     "p90": 2128.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 453,
+   "name": "croagunk",
+   "organisms": [
+    {
+     "taxon": "Dendrobatidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    }
+   ],
+   "koppen": {
+    "Af": 0.569,
+    "Am": 0.199,
+    "Aw": 0.114,
+    "Cfb": 0.061,
+    "As": 0.02,
+    "BSh": 0.017,
+    "ocean": 0.007,
+    "Cwb": 0.007,
+    "Cwa": 0.003,
+    "ET": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.15,
+     "p25": 22.95,
+     "p50": 24.85,
+     "p75": 25.65,
+     "p90": 26.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1708.0,
+     "p25": 2323.4,
+     "p50": 3230.3,
+     "p75": 3830.7,
+     "p90": 4665.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 454,
+   "name": "toxicroak",
+   "organisms": [
+    {
+     "taxon": "Dendrobatidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Trichobatrachus robustus",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Af": 0.386,
+    "Am": 0.371,
+    "Aw": 0.164,
+    "Cfb": 0.041,
+    "As": 0.013,
+    "BSh": 0.011,
+    "ocean": 0.005,
+    "Cwb": 0.005,
+    "Cwa": 0.002,
+    "ET": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.55,
+     "p25": 22.75,
+     "p50": 24.35,
+     "p75": 25.45,
+     "p90": 25.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1771.0,
+     "p25": 2501.3,
+     "p50": 3228.8,
+     "p75": 3829.6,
+     "p90": 4555.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.9
+  },
+  {
+   "dex": 455,
+   "name": "carnivine",
+   "organisms": [
+    {
+     "taxon": "Dionaea muscipula",
+     "confidence": 0.9,
+     "weight": 0.45
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.444,
+    "Cfa": 0.389,
+    "Csb": 0.056,
+    "Dfb": 0.056,
+    "Am": 0.056
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.85,
+     "p25": 9.65,
+     "p50": 12.55,
+     "p75": 17.65,
+     "p90": 20.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 722.5,
+     "p25": 829.8,
+     "p50": 1208.0,
+     "p75": 1442.6,
+     "p90": 1568.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.45
+  },
+  {
+   "dex": 456,
+   "name": "finneon",
+   "organisms": [
+    {
+     "taxon": "Pantodon buchholzi",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Paracheirodon innesi",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Exocoetidae",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Af": 0.348,
+    "Aw": 0.264,
+    "ocean": 0.193,
+    "Am": 0.142,
+    "BSh": 0.017,
+    "Cfa": 0.015,
+    "Dfb": 0.005,
+    "BWh": 0.004,
+    "BSk": 0.004,
+    "Csa": 0.003,
+    "Csb": 0.003,
+    "As": 0.002,
+    "Cfb": 0.001,
+    "ET": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.55,
+     "p25": 24.75,
+     "p50": 25.65,
+     "p75": 26.05,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 957.8,
+     "p25": 1350.5,
+     "p50": 1738.5,
+     "p75": 2665.7,
+     "p90": 3304.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.3
+  },
+  {
+   "dex": 457,
+   "name": "lumineon",
+   "organisms": [
+    {
+     "taxon": "Pantodon buchholzi",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Ipnopidae",
+     "confidence": 0.3,
+     "weight": 0.3
+    },
+    {
+     "taxon": "Sternoptychidae",
+     "confidence": 0.3,
+     "weight": 0.3
+    },
+    {
+     "taxon": "Betta splendens",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "ocean": 0.41,
+    "Aw": 0.327,
+    "Af": 0.109,
+    "Am": 0.094,
+    "Cfb": 0.015,
+    "BSh": 0.013,
+    "As": 0.007,
+    "Cfa": 0.006,
+    "Dfb": 0.004,
+    "Csb": 0.003,
+    "Dfc": 0.003,
+    "Cwa": 0.003,
+    "Cfc": 0.002,
+    "BSk": 0.001,
+    "ET": 0.001,
+    "BWh": 0.0,
+    "Csa": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.95,
+     "p25": 20.75,
+     "p50": 25.05,
+     "p75": 26.25,
+     "p90": 27.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 506.5,
+     "p25": 1064.2,
+     "p50": 1435.0,
+     "p75": 1747.9,
+     "p90": 2388.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.4
+  },
+  {
+   "dex": 458,
+   "name": "mantyke",
+   "organisms": [
+    {
+     "taxon": "Mobula",
+     "confidence": 0.8,
+     "weight": 0.8
+    }
+   ],
+   "koppen": {
+    "ocean": 0.715,
+    "Cfa": 0.064,
+    "Csa": 0.053,
+    "Am": 0.04,
+    "Af": 0.032,
+    "BWh": 0.029,
+    "Aw": 0.027,
+    "BSh": 0.024,
+    "Cfb": 0.005,
+    "ET": 0.005,
+    "Cwa": 0.003,
+    "As": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 16.25,
+     "p25": 17.15,
+     "p50": 23.05,
+     "p75": 26.45,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 419.9,
+     "p25": 678.8,
+     "p50": 1316.7,
+     "p75": 1629.8,
+     "p90": 2145.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 459,
+   "name": "snover",
+   "organisms": [
+    {
+     "taxon": "Abies",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Dfb": 0.366,
+    "Cfb": 0.336,
+    "Csb": 0.195,
+    "Dfc": 0.022,
+    "Dsb": 0.017,
+    "Csa": 0.011,
+    "Cwb": 0.01,
+    "ET": 0.006,
+    "Cfc": 0.006,
+    "Dwb": 0.006,
+    "Dfa": 0.005,
+    "Dsc": 0.005,
+    "Aw": 0.005,
+    "BSk": 0.003,
+    "Csc": 0.002,
+    "Am": 0.002,
+    "Cfa": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.25,
+     "p25": 5.95,
+     "p50": 7.55,
+     "p75": 9.85,
+     "p90": 10.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 624.2,
+     "p25": 820.5,
+     "p50": 1019.9,
+     "p75": 1389.6,
+     "p90": 1737.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 460,
+   "name": "abomasnow",
+   "organisms": [
+    {
+     "taxon": "Abies",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Bubo scandiacus",
+     "confidence": 0.2,
+     "weight": 0.2
+    }
+   ],
+   "koppen": {
+    "Dfb": 0.476,
+    "Cfb": 0.243,
+    "Csb": 0.142,
+    "Cfa": 0.026,
+    "Dfa": 0.026,
+    "Dfc": 0.018,
+    "BSk": 0.017,
+    "Dsb": 0.012,
+    "Csa": 0.008,
+    "Cwb": 0.007,
+    "Dwb": 0.005,
+    "ET": 0.004,
+    "Cfc": 0.004,
+    "Dsc": 0.004,
+    "Aw": 0.004,
+    "Csc": 0.001,
+    "Am": 0.001,
+    "ocean": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.55,
+     "p25": 5.55,
+     "p50": 7.25,
+     "p75": 9.55,
+     "p90": 10.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 545.3,
+     "p25": 782.5,
+     "p50": 975.2,
+     "p75": 1279.0,
+     "p90": 1656.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 461,
+   "name": "weavile",
+   "organisms": [
+    {
+     "taxon": "Mustela erminea",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Gulo gulo",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Dfc": 0.489,
+    "Cfb": 0.365,
+    "ET": 0.088,
+    "Dfb": 0.032,
+    "Cfc": 0.013,
+    "Dsc": 0.005,
+    "Csb": 0.003,
+    "ocean": 0.002,
+    "Cfa": 0.001,
+    "Dsb": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -1.25,
+     "p25": 0.45,
+     "p50": 3.25,
+     "p75": 8.55,
+     "p90": 10.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 672.8,
+     "p25": 829.6,
+     "p50": 1136.9,
+     "p75": 1676.8,
+     "p90": 2134.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 1.0
+  },
+  {
+   "dex": 462,
+   "name": "magnezone",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 463,
+   "name": "lickilicky",
+   "organisms": [
+    {
+     "taxon": "Plethodontidae",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Chamaeleonidae",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.241,
+    "Dfb": 0.171,
+    "Csb": 0.097,
+    "Cfb": 0.083,
+    "BSh": 0.075,
+    "Csa": 0.073,
+    "Aw": 0.062,
+    "Cwa": 0.048,
+    "Cwb": 0.046,
+    "Dfa": 0.022,
+    "ocean": 0.022,
+    "BWh": 0.018,
+    "BSk": 0.013,
+    "Am": 0.01,
+    "As": 0.009,
+    "Af": 0.008,
+    "BWk": 0.003,
+    "Dfc": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.05,
+     "p25": 10.35,
+     "p50": 14.45,
+     "p75": 18.75,
+     "p90": 22.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 550.5,
+     "p25": 841.6,
+     "p50": 1123.7,
+     "p75": 1363.3,
+     "p90": 1680.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 464,
+   "name": "rhyperior",
+   "organisms": [
+    {
+     "taxon": "Rhinocerotidae",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "BSk": 0.443,
+    "BSh": 0.107,
+    "Cfa": 0.076,
+    "Dfb": 0.053,
+    "Dfa": 0.053,
+    "Aw": 0.038,
+    "Cfb": 0.038,
+    "Dwa": 0.038,
+    "BWh": 0.031,
+    "Cwa": 0.031,
+    "Dwb": 0.023,
+    "Csb": 0.015,
+    "As": 0.015,
+    "Csa": 0.015,
+    "Cwb": 0.008,
+    "Dsb": 0.008,
+    "BWk": 0.008
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 5.45,
+     "p25": 8.65,
+     "p50": 10.55,
+     "p75": 19.15,
+     "p90": 23.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 263.4,
+     "p25": 366.7,
+     "p50": 458.4,
+     "p75": 653.1,
+     "p90": 1000.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 465,
+   "name": "tangrowth",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 466,
+   "name": "electivire",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 467,
+   "name": "magmortar",
+   "organisms": [
+    {
+     "taxon": "Sula",
+     "confidence": 0.2,
+     "weight": 0.2
+    },
+    {
+     "taxon": "Iguanidae",
+     "confidence": 0.2,
+     "weight": 0.2
+    }
+   ],
+   "koppen": {
+    "ocean": 0.296,
+    "Aw": 0.206,
+    "Am": 0.144,
+    "BWh": 0.081,
+    "Af": 0.077,
+    "BSh": 0.062,
+    "As": 0.049,
+    "Cfa": 0.032,
+    "Csb": 0.019,
+    "BWk": 0.009,
+    "BSk": 0.008,
+    "Cfb": 0.007,
+    "Cwa": 0.007,
+    "Csa": 0.004,
+    "Cwb": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.45,
+     "p25": 23.35,
+     "p50": 25.25,
+     "p75": 26.25,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 321.6,
+     "p25": 883.2,
+     "p50": 1329.7,
+     "p75": 1929.9,
+     "p90": 2795.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.4
+  },
+  {
+   "dex": 468,
+   "name": "togekiss",
+   "organisms": [
+    {
+     "taxon": "Columbidae",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Bubo scandiacus",
+     "confidence": 0.2,
+     "weight": 0.2
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.383,
+    "Dfb": 0.316,
+    "Cfa": 0.089,
+    "BSk": 0.036,
+    "Dfa": 0.028,
+    "Dfc": 0.024,
+    "Csb": 0.021,
+    "Aw": 0.018,
+    "Csa": 0.015,
+    "BSh": 0.015,
+    "Am": 0.009,
+    "BWh": 0.008,
+    "Af": 0.007,
+    "ocean": 0.007,
+    "Cwb": 0.007,
+    "Cwa": 0.006,
+    "Cfc": 0.003,
+    "As": 0.003,
+    "Dwb": 0.002,
+    "Dwa": 0.001,
+    "BWk": 0.001
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 4.15,
+     "p25": 6.45,
+     "p50": 9.45,
+     "p75": 10.75,
+     "p90": 17.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 447.6,
+     "p25": 660.3,
+     "p50": 862.0,
+     "p75": 1044.9,
+     "p90": 1305.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.6
+  },
+  {
+   "dex": 469,
+   "name": "yanmega",
+   "organisms": [
+    {
+     "taxon": "Anotogaster sieboldii",
+     "confidence": 0.7,
+     "weight": 0.7
+    }
+   ],
+   "koppen": {
+    "Cfa": 0.717,
+    "Dfb": 0.087,
+    "Dwa": 0.071,
+    "Cwa": 0.067,
+    "Cfb": 0.028,
+    "Dfc": 0.012,
+    "Dfa": 0.007,
+    "Dwb": 0.007,
+    "ocean": 0.002,
+    "BWk": 0.002
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.55,
+     "p25": 11.55,
+     "p50": 13.45,
+     "p75": 15.35,
+     "p90": 16.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1280.4,
+     "p25": 1471.7,
+     "p50": 1782.1,
+     "p75": 2280.5,
+     "p90": 2809.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 470,
+   "name": "leafeon",
+   "organisms": [
+    {
+     "taxon": "Vulpes vulpes",
+     "confidence": 0.4,
+     "weight": 0.4
+    },
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.3,
+     "weight": 0.3
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.4,
+    "Cfa": 0.177,
+    "Dfb": 0.117,
+    "Csa": 0.092,
+    "Csb": 0.04,
+    "BSk": 0.031,
+    "Dfc": 0.022,
+    "Aw": 0.02,
+    "BSh": 0.019,
+    "Dfa": 0.014,
+    "Af": 0.013,
+    "BWh": 0.013,
+    "Am": 0.011,
+    "ocean": 0.01,
+    "Cwa": 0.008,
+    "ET": 0.003,
+    "Dwa": 0.003,
+    "As": 0.003,
+    "Dsc": 0.002,
+    "Cfc": 0.002,
+    "Dwc": 0.001,
+    "Dsa": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.05,
+     "p25": 9.15,
+     "p50": 11.05,
+     "p75": 15.75,
+     "p90": 19.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 492.4,
+     "p25": 654.7,
+     "p50": 844.9,
+     "p75": 1142.7,
+     "p90": 1442.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.7
+  },
+  {
+   "dex": 471,
+   "name": "glaceon",
+   "organisms": [
+    {
+     "taxon": "Vulpes lagopus",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.2,
+     "weight": 0.2
+    }
+   ],
+   "koppen": {
+    "ET": 0.457,
+    "Dfc": 0.149,
+    "Cfb": 0.079,
+    "ocean": 0.077,
+    "Cfa": 0.054,
+    "BSk": 0.036,
+    "Cfc": 0.035,
+    "Csa": 0.028,
+    "Dfb": 0.016,
+    "Aw": 0.011,
+    "Csb": 0.01,
+    "BSh": 0.009,
+    "Af": 0.008,
+    "Am": 0.006,
+    "Dsc": 0.005,
+    "Cwa": 0.005,
+    "BWh": 0.004,
+    "Dfa": 0.004,
+    "Csc": 0.002,
+    "Dwa": 0.002,
+    "As": 0.002,
+    "Dsa": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -11.05,
+     "p25": -9.05,
+     "p50": -3.05,
+     "p75": 5.95,
+     "p90": 15.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 254.3,
+     "p25": 394.1,
+     "p50": 652.3,
+     "p75": 1034.0,
+     "p90": 1517.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.8
+  },
+  {
+   "dex": 472,
+   "name": "gliscor",
+   "organisms": [
+    {
+     "taxon": "Chiroptera",
+     "confidence": 0.5,
+     "weight": 0.5
+    },
+    {
+     "taxon": "Scorpiones",
+     "confidence": 0.4,
+     "weight": 0.4
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.393,
+    "Cfa": 0.1,
+    "Aw": 0.065,
+    "Csb": 0.056,
+    "BWh": 0.056,
+    "BSh": 0.055,
+    "Csa": 0.046,
+    "Am": 0.044,
+    "Af": 0.042,
+    "BSk": 0.036,
+    "Cwa": 0.027,
+    "Dfb": 0.026,
+    "ocean": 0.015,
+    "Cwb": 0.012,
+    "As": 0.012,
+    "BWk": 0.007,
+    "Dfc": 0.005,
+    "Dwb": 0.002,
+    "Csc": 0.0,
+    "Cfc": 0.0
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.95,
+     "p25": 10.05,
+     "p50": 14.85,
+     "p75": 21.55,
+     "p90": 25.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 370.2,
+     "p25": 649.1,
+     "p50": 856.4,
+     "p75": 1154.4,
+     "p90": 1813.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.9
+  },
+  {
+   "dex": 473,
+   "name": "mamoswine",
+   "organisms": [
+    {
+     "taxon": "Sus scrofa",
+     "confidence": 0.5,
+     "weight": 0.5
+    }
+   ],
+   "koppen": {
+    "Cfb": 0.501,
+    "Csa": 0.158,
+    "Cfa": 0.145,
+    "Csb": 0.043,
+    "Dfb": 0.035,
+    "Aw": 0.026,
+    "Cwa": 0.019,
+    "BSk": 0.017,
+    "BSh": 0.016,
+    "ocean": 0.008,
+    "Am": 0.006,
+    "Af": 0.006,
+    "Dfc": 0.006,
+    "As": 0.005,
+    "Cfc": 0.004,
+    "Dfa": 0.003,
+    "BWh": 0.003
+   },
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.85,
+     "p25": 8.95,
+     "p50": 11.05,
+     "p75": 16.75,
+     "p90": 21.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 569.3,
+     "p25": 667.8,
+     "p50": 812.0,
+     "p75": 1054.7,
+     "p90": 1425.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
+   "evidence": 0.5
+  },
+  {
+   "dex": 474,
+   "name": "porygon-z",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 475,
+   "name": "gallade",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 476,
+   "name": "probopass",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 477,
+   "name": "dusknoir",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 478,
+   "name": "froslass",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
+  },
+  {
+   "dex": 479,
+   "name": "rotom",
+   "organisms": [],
+   "koppen": null,
+   "climate": null,
+   "evidence": 0.0
   }
  ]
 }
