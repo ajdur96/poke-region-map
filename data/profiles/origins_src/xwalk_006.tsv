@@ -1,0 +1,145 @@
+# dex	name	origins (common|taxon|rank|conf ; ...)	archetype
+# Gen 5 (#495–637), read by Claude from the owner-fetched Bulbapedia Origin sections, 2026-12-11. Owner to review.
+495	snivy	vine snake|Ahaetulla|genus|0.5;green snake|Opheodrys|genus|0.5;bird of paradise flower (plant)|Strelitzia|genus|0.3	queen
+496	servine	vine snake|Ahaetulla|genus|0.5;green snake|Opheodrys|genus|0.5;grass lizard|Chamaesaura|genus|0.3
+497	serperior	vine snake|Ahaetulla|genus|0.5;green snake|Opheodrys|genus|0.5	royalty; cobra hood
+498	tepig	domestic pig|Sus scrofa domesticus|subspecies|0.6	Zhu Bajie; war pig
+499	pignite	domestic pig|Sus scrofa domesticus|subspecies|0.5;wild boar|Sus scrofa|species|0.3	Zhu Bajie; wrestler
+500	emboar	wild boar|Sus scrofa|species|0.6	Zhang Fei; Zhu Bajie; wrestler
+501	oshawott	sea otter|Enhydra lutris|species|0.8	samurai
+502	dewott	sea otter|Enhydra lutris|species|0.7	samurai
+503	samurott	Eurasian otter|Lutra lutra|species|0.6;giant otter|Pteronura brasiliensis|species|0.3;sea otter|Enhydra lutris|species|0.3	samurai
+504	patrat	prairie dog|Cynomys|genus|0.5;chipmunk|Tamias|genus|0.4;meerkat|Suricata suricatta|species|0.4	scout
+505	watchog	groundhog|Marmota monax|species|0.5;meerkat|Suricata suricatta|species|0.4;prairie dog|Cynomys|genus|0.4	road worker
+506	lillipup	domestic dog|Canis familiaris|species|0.6	Yorkshire Terrier
+507	herdier	domestic dog|Canis familiaris|species|0.6	terriers
+508	stoutland	domestic dog|Canis familiaris|species|0.6	Shih Tzu; St. Bernard
+509	purrloin	domestic cat|Felis catus|species|0.7	cat burglar
+510	liepard	leopard|Panthera pardus|species|0.5;leopard cat|Prionailurus bengalensis|species|0.4;serval|Leptailurus serval|species|0.4;domestic cat|Felis catus|species|0.4	cat burglar
+511	pansage	colobus monkeys|Colobinae|subfamily|0.4	three wise monkeys
+512	simisage	colobus monkeys|Colobinae|subfamily|0.4	three wise monkeys; greaser
+513	pansear	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys
+514	simisear	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys; volcano
+515	panpour	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys; fountain
+516	simipour	Old World monkeys|Cercopithecidae|family|0.4	kappa; Ahuizotl; hippie
+517	munna	none	baku; koro incense burner
+518	musharna	tapir|Tapirus|genus|0.5	baku; koro incense burner
+519	pidove	rock dove|Columba livia|species|0.6	heart motif
+520	tranquill	oriental turtle dove|Streptopelia orientalis|species|0.7	homing pigeon
+521	unfezant	green pheasant|Phasianus versicolor|species|0.7;tragopan|Tragopan|genus|0.3
+522	blitzle	zebra|Equus quagga|species|0.7	horses of Helios
+523	zebstrika	zebra|Equus quagga|species|0.8	horses of Helios
+524	roggenrola	none	geode; earth elemental
+525	boldore	none	geode; earth elemental
+526	gigalith	none	crystal formation; earth elemental
+527	woobat	Honduran white bat|Ectophylla alba|species|0.8;leaf-nosed bats|Phyllostomidae|family|0.3
+528	swoobat	leaf-nosed bats|Phyllostomidae|family|0.5;Honduran white bat|Ectophylla alba|species|0.5;horseshoe bats|Rhinolophus|genus|0.3
+529	drilbur	moles|Talpidae|family|0.8	burr cutter
+530	excadrill	moles|Talpidae|family|0.7	drill; roadheader
+531	audino	rabbits|Leporidae|family|0.4	nurse; physician
+532	timburr	none	construction worker; carny
+533	gurdurr	none	construction worker; carny
+534	conkeldurr	none	ogre; construction worker
+535	tympole	true toads|Bufonidae|family|0.6	loudspeaker
+536	palpitoad	true toads|Bufonidae|family|0.6;Surinam toad|Pipa pipa|species|0.4	loudspeaker
+537	seismitoad	true toads|Bufonidae|family|0.6;Surinam toad|Pipa pipa|species|0.3	loudspeaker
+538	throh	none	judoka; ushi-oni
+539	sawk	none	karateka; namahage
+540	sewaddle	silver-spotted skipper|Epargyreus clarus|species|0.7;weaver ant|Oecophylla|genus|0.4;leaf insect|Phylliidae|family|0.3	baby in bonnet
+541	swadloon	silver-spotted skipper|Epargyreus clarus|species|0.6;web-spinning sawfly|Pamphilius|genus|0.5;leaf insect|Phylliidae|family|0.3
+542	leavanny	leaf insect|Phylliidae|family|0.6;silver-spotted skipper|Epargyreus clarus|species|0.4;European mantis|Mantis religiosa|species|0.4;weaver ant|Oecophylla|genus|0.3	tailor
+543	venipede	centipedes|Chilopoda|class|0.6;millipedes|Diplopoda|class|0.5;woodlouse|Ligidium|genus|0.3
+544	whirlipede	pill bugs|Armadillidiidae|family|0.5;centipedes|Chilopoda|class|0.5	tire
+545	scolipede	Amazonian giant centipede|Scolopendra gigantea|species|0.7;Mediterranean banded centipede|Scolopendra cingulata|species|0.5;giant African millipede|Archispirostreptus gigas|species|0.3	Arthropleura (extinct)
+546	cottonee	cotton (plant)|Gossypium|genus|0.6;dandelion (plant)|Taraxacum|genus|0.3	sheep
+547	whimsicott	cotton (plant)|Gossypium|genus|0.6;domestic sheep|Ovis aries|species|0.4	Vegetable Lamb of Tartary; tumbleweed
+548	petilil	tulip (plant)|Tulipa|genus|0.6
+549	lilligant	lily (plant)|Lilium|genus|0.7	ballroom dancer
+550	basculin	largemouth bass|Micropterus salmoides|species|0.6;peacock bass|Cichla|genus|0.5;piranha|Pygocentrus|genus|0.4	Siamese fighting fish rivalry
+551	sandile	slender-snouted crocodile|Mecistops|genus|0.5;Nile crocodile|Crocodylus niloticus|species|0.5;spectacled caiman|Caiman crocodilus|species|0.4;sandfish skink|Scincus scincus|species|0.3
+552	krokorok	slender-snouted crocodile|Mecistops|genus|0.6;Nile crocodile|Crocodylus niloticus|species|0.6	Baryonyx (extinct)
+553	krookodile	slender-snouted crocodile|Mecistops|genus|0.5;Nile crocodile|Crocodylus niloticus|species|0.5;gharial|Gavialis gangeticus|species|0.3	Baryonyx, Quinkana (extinct); gang leader
+554	darumaka	none	daruma doll; roly-poly toy
+555	darmanitan	none	daruma doll; Bodhidharma; three wise monkeys
+556	maractus	prickly pear cactus (plant)|Opuntia|genus|0.8	maraca; Mexican dancer
+557	dwebble	hermit crabs|Paguroidea|superfamily|0.8
+558	crustle	hermit crabs|Paguroidea|superfamily|0.8	rock strata
+559	scraggy	lizards|Squamata|order|0.3	hip-hop/punk youth
+560	scrafty	iguanas|Iguanidae|family|0.4	urban youth gang
+561	sigilyph	none	Nazca lines; kachina; totem pole
+562	yamask	none	ba soul; death mask; deildegast
+563	cofagrigus	none	sarcophagus; curse of the pharaohs
+564	tirtouga	leatherback sea turtle|Dermochelys coriacea|species|0.3	Protostega, Archelon (extinct)
+565	carracosta	leatherback sea turtle|Dermochelys coriacea|species|0.3	Protostega, Archelon (extinct)
+566	archen	none	Archaeopteryx (extinct)
+567	archeops	none	Archaeopteryx, Microraptor (extinct); feathered serpent
+568	trubbish	none	trash bag
+569	garbodor	none	garbage; tsukumogami; landfill
+570	zorua	red fox|Vulpes vulpes|species|0.4	kitsune; changeling
+571	zoroark	red fox|Vulpes vulpes|species|0.4	kitsune; werewolf
+572	minccino	chinchilla|Chinchilla|genus|0.8	feather duster
+573	cinccino	chinchilla|Chinchilla|genus|0.8	ruff collar
+574	gothita	none	gothic Lolita; witch
+575	gothorita	none	gothic Lolita; witch
+576	gothitelle	none	goth; Flatwoods monster; astrologer
+577	solosis	none	cell; mitosis
+578	duosion	none	cell; mitosis
+579	reuniclus	none	cell; embryo
+580	ducklett	mute swan|Cygnus olor|species|0.5;ducks|Anatidae|family|0.4	The Ugly Duckling
+581	swanna	mute swan|Cygnus olor|species|0.8	Swan Lake
+582	vanillite	none	soft-serve ice cream
+583	vanillish	none	ice cream cone; icicle
+584	vanilluxe	none	ice cream cone
+585	deerling	sika deer|Cervus nippon|species|0.7	four seasons
+586	sawsbuck	Père David's deer|Elaphurus davidianus|species|0.6;sika deer|Cervus nippon|species|0.3	four seasons; stags of Yggdrasil
+587	emolga	Japanese dwarf flying squirrel|Pteromys momonga|species|0.6;sugar glider|Petaurus breviceps|species|0.3
+588	karrablast	ground beetle|Carabus|genus|0.6	escargot fork
+589	escavalier	snail-eating beetle|Scaphinotus|genus|0.5;snail-eating beetle|Drilus|genus|0.4	jousting knight
+590	foongus	fly agaric (fungus)|Amanita muscaria|species|0.6;mushroom (fungus)|Agaricus|genus|0.3	mimic
+591	amoonguss	fly agaric (fungus)|Amanita muscaria|species|0.6;mushroom (fungus)|Agaricus|genus|0.3	mimic
+592	frillish	giant phantom jelly|Stygiomedusa|genus|0.4	nurarihyon
+593	jellicent	giant phantom jelly|Stygiomedusa|genus|0.5;crown jellyfish|Coronatae|order|0.3	king/queen; nurarihyon
+594	alomomola	ocean sunfish|Mola mola|species|0.8	Claddagh ring
+595	joltik	ticks|Ixodida|order|0.5;jumping spiders|Salticidae|family|0.4
+596	galvantula	tarantulas|Theraphosidae|family|0.8	electric fence
+597	ferroseed	cocklebur (plant)|Xanthium|genus|0.5;burdock (plant)|Arctium|genus|0.4;cleavers (plant)|Galium aparine|species|0.4	mace
+598	ferrothorn	cocklebur (plant)|Xanthium|genus|0.4;puncturevine (plant)|Tribulus|genus|0.4	flail; caltrop
+599	klink	none	gears; perpetual motion
+600	klang	none	sun and planet gears
+601	klinklang	none	gears; balance wheel
+602	tynamo	electric eel|Electrophorus|genus|0.5;lampreys|Petromyzontidae|family|0.4
+603	eelektrik	electric eel|Electrophorus|genus|0.5;lampreys|Petromyzontidae|family|0.5
+604	eelektross	electric eel|Electrophorus|genus|0.5;lampreys|Petromyzontidae|family|0.5;ribbon eel|Rhinomuraena quaesita|species|0.3
+605	elgyem	none	grey alien; Roswell
+606	beheeyem	none	grey alien; Men in Black
+607	litwick	none	candle; onibi will-o'-the-wisp
+608	lampent	none	street lamp; will-o'-the-wisp
+609	chandelure	none	chandelier; spirit flames
+610	axew	brown basilisk|Basiliscus vittatus|species|0.3	Saurolophus (extinct); battle axe
+611	fraxure	brown basilisk|Basiliscus vittatus|species|0.3	Saurolophus (extinct); pickaxe
+612	haxorus	none	Heterodontosaurus (extinct); battle axe
+613	cubchoo	polar bear|Ursus maritimus|species|0.8	runny nose
+614	beartic	polar bear|Ursus maritimus|species|0.8;grizzly bear|Ursus arctos|species|0.3	snow-capped mountain
+615	cryogonal	none	snowflake; ice crystal; jötunn
+616	shelmet	scaly-foot snail|Chrysomallon squamiferum|species|0.4;snails|Gastropoda|class|0.4	close helmet
+617	accelgor	slugs and snails|Gastropoda|class|0.4	ninja; drag racer
+618	stunfisk	righteye flounders|Pleuronectidae|family|0.6;electric rays|Torpediniformes|order|0.4;stargazers|Uranoscopidae|family|0.4
+619	mienfoo	least weasel|Mustela nivalis|species|0.2	kamaitachi; kung fu
+620	mienshao	least weasel|Mustela nivalis|species|0.2	kamaitachi; whip fighter; Chinese opera
+621	druddigon	red-headed rock agama|Agama agama|species|0.7	European dragon; gargoyle
+622	golett	none	golem; haniwa
+623	golurk	none	Golem of Prague
+624	pawniard	Japanese rhinoceros beetle|Trypoxylus dichotomus|species|0.2	bandit lackey; pawn
+625	bisharp	Japanese rhinoceros beetle|Trypoxylus dichotomus|species|0.2	bandit leader; samurai
+626	bouffalant	American bison|Bison bison|species|0.7;African buffalo|Syncerus caffer|species|0.4	afro
+627	rufflet	bald eagle|Haliaeetus leucocephalus|species|0.8	American flag
+628	braviary	bald eagle|Haliaeetus leucocephalus|species|0.9	American flag; warrior
+629	vullaby	Old World vultures|Aegypiinae|subfamily|0.6	baby in a diaper
+630	mandibuzz	bearded vulture|Gypaetus barbatus|species|0.6;lappet-faced vulture|Torgos tracheliotos|species|0.5;white-rumped vulture|Gyps bengalensis|species|0.3
+631	heatmor	anteaters|Myrmecophagidae|family|0.8	ironworks; muffler
+632	durant	ants|Formicidae|family|0.8
+633	deino	cave salamanders|Proteidae|family|0.3	juvenile dragon; sauropod
+634	zweilous	cave salamanders|Proteidae|family|0.3	Orochi; Lernaean Hydra
+635	hydreigon	none	Hydra; Zmei; tank
+636	larvesta	tiger moth|Arctiinae|subfamily|0.6	Tower of the Sun; Valais Blacknose sheep
+637	volcarona	garden tiger moth|Arctia caja|species|0.7	solar deities
