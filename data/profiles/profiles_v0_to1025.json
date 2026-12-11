@@ -39932,8 +39932,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -39941,7 +39941,7 @@
     ],
     "generalist": false,
     "confidence": "high",
-    "reason": "never lets prey escape",
+    "reason": "never lets prey escape (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -44167,7 +44167,7 @@
     ],
     "generalist": false,
     "confidence": "low",
-    "reason": "relentless territorial dragon (apex candidate)",
+    "reason": "relentless territorial dragon; kind otherwise (predator, not apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -45824,8 +45824,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -45834,7 +45834,7 @@
     ],
     "generalist": true,
     "confidence": "high",
-    "reason": "devours everything in its path (apex candidate)",
+    "reason": "devours everything in its path (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -47510,8 +47510,8 @@
      "Water's-edge": 0.0897,
      "Rocky": 0.0837,
      "Lake": 0.0691,
-     "Beach": 0.0623,
-     "Grassland": 0.0623
+     "Grassland": 0.0623,
+     "Beach": 0.0623
     },
     "frlg": null,
     "sources": [
@@ -70699,8 +70699,8 @@
    "habitat": {
     "weights": {
      "Snowfield": 0.5,
-     "Rocky": 0.25,
-     "Forest": 0.25
+     "Forest": 0.25,
+     "Rocky": 0.25
     },
     "frlg": null,
     "sources": [

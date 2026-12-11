@@ -9586,30 +9586,14 @@
   {
    "dex": 624,
    "name": "pawniard",
-   "origins": [
-    {
-     "common": "Japanese rhinoceros beetle",
-     "taxon": "Trypoxylus dichotomus",
-     "rank": "species",
-     "kingdom": "Animalia",
-     "confidence": 0.2
-    }
-   ],
-   "archetype": "bandit lackey; pawn"
+   "origins": [],
+   "archetype": "bandit lackey; pawn; kabuto-helmet pun (beetle link removed by owner)"
   },
   {
    "dex": 625,
    "name": "bisharp",
-   "origins": [
-    {
-     "common": "Japanese rhinoceros beetle",
-     "taxon": "Trypoxylus dichotomus",
-     "rank": "species",
-     "kingdom": "Animalia",
-     "confidence": 0.2
-    }
-   ],
-   "archetype": "bandit leader; samurai"
+   "origins": [],
+   "archetype": "bandit leader; samurai; kabuto-helmet pun (beetle link removed by owner)"
   },
   {
    "dex": 626,
