@@ -35,6 +35,12 @@ for (const n of ['horsea', 'seadra', 'shellder']){
   const m = EG.methodsOf(PR.species.find(p => p.name === n));
   ok(!m.grass && m.superRod, `${n}: no grass, fishable`);
 }
+// branched evolutions (owner, 2026-12-11): fit-weighted branches, Espeon by day / Umbreon at night, gender/random even
+{ const z = zr.zones[0], st = EG.familyStages(PR, 'eevee', [30, 45], z), by = n => st.find(s => s.name === n);
+  ok(by('umbreon') && by('umbreon').byTime.Day === 0 && by('umbreon').byTime.Night > 0, 'Umbreon only at night');
+  ok(by('espeon') && by('espeon').byTime.Night === 0 && by('espeon').byTime.Day > 0, 'Espeon only by day');
+  const ty = EG.familyStages(PR, 'tyrogue', [25, 30], z).filter(s => s.name !== 'tyrogue');
+  ok(ty.length === 3 && ty.every(s => Math.abs(s.share - ty[0].share) < 1e-3), 'Hitmons split evenly'); }
 // fishing: Old Rod ⊂ Good Rod ⊂ Super Rod
 let nested = true;
 for (const e of enc) if (e.fishing_mons){

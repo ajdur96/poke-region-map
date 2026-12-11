@@ -54,16 +54,28 @@ VIRTUAL = {"GROWTH_FAST": 25, "GROWTH_MEDIUM_FAST": 30, "GROWTH_ERRATIC": 30, "G
            "GROWTH_FLUCTUATING": 35, "GROWTH_SLOW": 37}
 EXP = Path(os.environ.get("EXPANSION", "/home/claude/src/pe"))
 evo_to = {}                                   # SPECIES_CHILD -> (method, level or None)
+evo_cond = {}                                 # SPECIES_CHILD -> branch conditions
 for f in sorted((EXP / "src/data/pokemon/species_info").glob("gen_*_families.h")):
     cur = None
     for line in f.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*\[(SPECIES_[A-Z0-9_]+)\]\s*=", line)
         if m:
             cur = m.group(1)
-        for meth, arg, child in re.findall(r"\{(EVO_[A-Z_]+),\s*([^,]+),\s*(SPECIES_[A-Z0-9_]+)", line):
+        for meth, arg, child, rest in re.findall(r"\{(EVO_[A-Z_]+),\s*([^,]+),\s*(SPECIES_[A-Z0-9_]+)(.*?)(?=\{EVO_|$)", line):
             lvl = int(arg) if meth == "EVO_LEVEL" and arg.strip().isdigit() else None
             if child not in evo_to or (lvl and not evo_to[child][1]):
                 evo_to[child] = (meth, lvl)
+            # branch conditions (owner, 2026-12-11): time of day, or traits of the individual (gender, personality,
+            # stats, nature); a child with any route free of a time condition can evolve at any time
+            t = None
+            if "IF_NOT_TIME, TIME_NIGHT" in rest: t = ["Morning", "Day", "Evening"]
+            elif "IF_TIME, TIME_NIGHT" in rest: t = ["Night"]
+            elif "IF_TIME, TIME_EVENING" in rest: t = ["Evening"]
+            elif "IF_TIME, TIME_DAY" in rest: t = ["Morning", "Day"]
+            c = evo_cond.setdefault(child, {"times": set(), "anyTime": False, "individual": False})
+            if t: c["times"].update(t)
+            else: c["anyTime"] = True
+            if re.search(r"IF_GENDER|IF_PID_|IF_ATK_|NATURE", rest): c["individual"] = True
 
 out = []
 for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
@@ -81,6 +93,11 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
     if p.get("evolvesFrom"):
         meth, lvl = evo_to.get(p["constant"], (None, None))
         out[-1]["evo"] = dict(level=lvl, method=meth, virtual=lvl is None, growth=p.get("growthRate"))
+        c = evo_cond.get(p["constant"])
+        if c and c["times"] and not c["anyTime"]:
+            out[-1]["evo"]["times"] = sorted(c["times"], key=["Morning", "Day", "Evening", "Night"].index)
+        if c and c["individual"]:
+            out[-1]["evo"]["individual"] = True
     if p["dex"] in niche:
         cl = niche[p["dex"]]
         out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(p["habitat"]["weights"], cl)))

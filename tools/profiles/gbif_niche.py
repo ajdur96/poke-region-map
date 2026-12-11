@@ -334,7 +334,18 @@ def main():
                 entry.update({'gbifKey': key, 'matchType': 'SPECIES_FOR_SPARSE_SUBSPECIES'})
                 count, recs, missing = occurrences(key, a)
             entry['gbifCount'] = count
-            entry.update(summarise(recs, kg, wc))
+            # climate sampling is the slow part (random reads in the global rasters), so each organism's summary is
+            # cached per climate source and reused while its GBIF records are unchanged (added 2026-12-11)
+            sc_path = os.path.join(a.cache, f'summary_{a.climate_source if wc else "koppen"}', f'{key}.json')
+            sig = [len(recs), round(sum(r[0] + r[1] for r in recs), 4)]
+            cached = json.load(open(sc_path, encoding='utf-8')) if os.path.exists(sc_path) else None
+            if cached and cached.get('sig') == sig:
+                summ = cached['summary']
+            else:
+                summ = summarise(recs, kg, wc)
+                os.makedirs(os.path.dirname(sc_path), exist_ok=True)
+                json.dump({'sig': sig, 'summary': summ}, open(sc_path, 'w', encoding='utf-8'))
+            entry.update(summ)
             if missing:
                 entry['pagesMissing'] = missing
                 report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
