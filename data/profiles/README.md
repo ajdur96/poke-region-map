@@ -40,3 +40,15 @@ outdoor / exclude / review. The location → archetype table is hand-written in 
 Swarm, Poké Radar, GBA-slot and HGSS radio encounters are dropped. `symbol_games_only` marks areas whose
 encounters come only from Let's Go or Sword/Shield. Legendaries still appear in the species lists; the
 generator's existing exclusion removes them. Summary per archetype in `dungeon_areas_v1_report.txt`.
+
+## dungeon_affinity_v1.json (how well each family fits each dungeon type; Gen 1–4)
+Built by `tools/profiles/build_dungeon_affinity.py --pokeapi-csv DIR [--max-dex 493]`.
+Per evolution family (keyed by basic stage; legendary/mythical families left out), per dungeon type:
+a weighted blend of **canon** places of that type (`dungeon_areas_v1.tsv`, split by land / water / Rock Smash),
+the game **habitat** label (Cave, Cave Water, Mine, Ruins, Swamp, Forest from `profiles_v0_to1025.json`),
+**Pokédex** entries naming the place (Gen 1–4 English), and **object** mappings
+(`dungeon_src/object_map.tsv`, hand-written — owner to review). Real cave-animal tags are parked and join
+the blend when built. Weights are starting values (`WEIGHTS` in the script).
+Also per family: **cave dependence** (none / trogloxene / troglophile / troglobite, from the share of canon
+places that are underground; two places needed for the upper two classes) and **depth** (where in multi-floor
+canon places the family appears: entrance / transition / deep shares). Summary in `dungeon_affinity_v1_report.txt`.

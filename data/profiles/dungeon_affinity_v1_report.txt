@@ -1,0 +1,39 @@
+Dungeon affinity v1: 212 families (#1-493)
+
+Cave dependence: {'none': 91, 'trogloxene': 85, 'troglophile': 33, 'troglobite': 3}
+Families with depth evidence: 99
+
+cave: 98 families with any evidence, 52 at blend >= 0.3
+  top: zubat 0.97, onix 0.93, sableye 0.89, diglett 0.85, wynaut 0.79, gible 0.79, mawile 0.71, whismur 0.67, dunsparce 0.64, sandshrew 0.62, solrock 0.61, nosepass 0.61, lunatone 0.61, gastly 0.58, snorunt 0.55
+sea-cave: 40 families with any evidence, 9 at blend >= 0.3
+  top: zubat 0.69, swinub 0.47, snorunt 0.46, magikarp 0.44, diglett 0.44, barboach 0.35, tentacool 0.32, seel 0.32, psyduck 0.32, wynaut 0.29, whismur 0.29, solrock 0.29, sableye 0.29, onix 0.29, nosepass 0.29
+ice-cave: 40 families with any evidence, 7 at blend >= 0.3
+  top: zubat 0.65, swinub 0.61, snorunt 0.46, gastly 0.40, sneasel 0.32, smoochum 0.32, poliwag 0.32, wynaut 0.29, whismur 0.29, solrock 0.29, sableye 0.29, onix 0.29, nosepass 0.29, mawile 0.29, lunatone 0.29
+volcanic: 37 families with any evidence, 8 at blend >= 0.3
+  top: slugma 0.49, numel 0.49, zubat 0.47, onix 0.47, rhyhorn 0.35, magby 0.35, geodude 0.35, machop 0.32, wynaut 0.29, whismur 0.29, swinub 0.29, solrock 0.29, sableye 0.29, nosepass 0.29, mawile 0.29
+mine: 28 families with any evidence, 1 at blend >= 0.3
+  top: aron 0.38, onix 0.27, geodude 0.27, zubat 0.23, shuckle 0.23, diglett 0.19, larvitar 0.17, wingull 0.15, tentacool 0.15, spinarak 0.15, shellos 0.15, sandshrew 0.15, qwilfish 0.15, poliwag 0.15, nosepass 0.15
+ruins: 16 families with any evidence, 6 at blend >= 0.3
+  top: unown 0.75, baltoy 0.43, nosepass 0.39, bronzor 0.38, onix 0.34, aron 0.30, sandshrew 0.23, trapinch 0.15, rattata 0.15, poliwag 0.15, magikarp 0.15, azurill 0.15, drowzee 0.14, natu 0.07, abra 0.07
+sacred: 20 families with any evidence, 3 at blend >= 0.3
+  top: zubat 0.30, rattata 0.30, gastly 0.30, swablu 0.20, spinarak 0.20, sneasel 0.20, smoochum 0.20, shuppet 0.20, sableye 0.20, onix 0.20, mawile 0.20, geodude 0.20, duskull 0.20, baltoy 0.20, spiritomb 0.14
+haunted: 28 families with any evidence, 15 at blend >= 0.3
+  top: gastly 0.83, shuppet 0.72, duskull 0.58, cubone 0.50, zubat 0.48, misdreavus 0.46, vulpix 0.40, murkrow 0.40, rattata 0.36, magby 0.36, rotom 0.34, drifloon 0.32, ponyta 0.30, koffing 0.30, happiny 0.30
+ship: 13 families with any evidence, 5 at blend >= 0.3
+  top: tentacool 0.30, staryu 0.30, psyduck 0.30, magikarp 0.30, horsea 0.30, slowpoke 0.20, shellder 0.20, krabby 0.20, dratini 0.20, mudkip 0.10, mantyke 0.10, chinchou 0.10, carvanha 0.10
+industrial: 10 families with any evidence, 5 at blend >= 0.3
+  top: voltorb 0.66, magnemite 0.56, grimer 0.50, elekid 0.50, koffing 0.32, rotom 0.22, pichu 0.20, happiny 0.20, drifloon 0.10, abra 0.10
+sewer: 13 families with any evidence, 2 at blend >= 0.3
+  top: grimer 0.58, koffing 0.30, zubat 0.20, shuppet 0.20, rattata 0.20, corsola 0.20, phanpy 0.10, magikarp 0.10, machop 0.10, feebas 0.10, corphish 0.10, aron 0.10, burmy 0.06
+base: 12 families with any evidence, 0 at blend >= 0.3
+  top: porygon 0.24, qwilfish 0.20, magnemite 0.20, koffing 0.20, horsea 0.20, finneon 0.20, castform 0.14, slowpoke 0.10, mantyke 0.10, magikarp 0.10, kricketot 0.10, illumise 0.10
+deep-forest: 88 families with any evidence, 29 at blend >= 0.3
+  top: pinsir 0.79, caterpie 0.69, weedle 0.65, seedot 0.65, pidgey 0.61, hoothoot 0.58, wurmple 0.56, shroomish 0.56, pineco 0.56, paras 0.56, ledyba 0.56, bellsprout 0.56, pichu 0.55, slakoth 0.52, heracross 0.52
+swamp: 35 families with any evidence, 4 at blend >= 0.3
+  top: croagunk 0.59, barboach 0.49, carnivine 0.47, wooper 0.37, corphish 0.29, skorupi 0.27, magikarp 0.27, igglybuff 0.27, azurill 0.27, yanma 0.23, psyduck 0.22, tropius 0.18, tangela 0.18, starly 0.18, shroomish 0.18
+
+troglobite: aron, unown, whismur
+troglophile: bagon, chingling, cleffa, cubone, diglett, geodude, gible, kangaskhan, larvitar, lickitung, lunatone, machop, makuhita, mawile, meditite, misdreavus, nosepass, numel, onix, paras, rhyhorn, riolu, sableye, sandshrew, seel, shuckle, slugma, smeargle, smoochum, solrock, swinub, teddiursa, zubat
+
+Deepest (mean relative depth, 3+ floor observations): snorunt 1.00 (11), lapras 1.00 (9), igglybuff 1.00 (4), diglett 1.00 (10), corsola 1.00 (20), buizel 1.00 (21), bagon 1.00 (11), gible 0.91 (22), slugma 0.84 (70), voltorb 0.80 (20), swablu 0.80 (15), riolu 0.80 (10), solrock 0.77 (52), lunatone 0.77 (26), magby 0.77 (43)
+Shallowest: chingling 0.34 (77), charmander 0.25 (4), feebas 0.20 (3), numel 0.18 (11), mankey 0.18 (17), makuhita 0.17 (43), whismur 0.08 (13), wingull 0.00 (9), spearow 0.00 (17), skarmory 0.00 (3), qwilfish 0.00 (3), meowth 0.00 (3), luvdisc 0.00 (10), finneon 0.00 (18), drowzee 0.00 (4)

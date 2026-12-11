@@ -727,10 +727,6 @@ yes	1370	1114	galar	energy-plant	tower-summit	industrial	high		shield sword	stat
 no	388	446	hoenn	new-mauville	-	industrial	high		alpha-sapphire emerald omega-ruby ruby sapphire sun	horde static walk	4	electrode magnemite magneton voltorb
 no	387	446	hoenn	new-mauville	entrance	industrial	high		emerald ruby sapphire	walk	2	magnemite voltorb
 no	330	158	kanto	kanto-power-plant	-	industrial	high		blue crystal firered green-japan heartgold leafgreen lets-go-eevee lets-go-pikachu red red-japan soulsilver yellow	npc-trade overworld overworld-special static walk	13	chansey electabuzz electrode grimer koffing magnemite magneton muk pikachu raichu voltorb weezing zapdos
-no	10	9	sinnoh	fuego-ironworks	-	industrial	high		diamond pearl platinum	good-rod honey-tree old-rod super-rod surf walk	26	aipom burmy cascoon cherubi combee finneon floatzel gastrodon gyarados heracross lumineon luxio magikarp magmar magnemite munchlax pachirisu pelipper shellder shellos shinx silcoon tentacool tentacruel wingull wurmple
-no	8	7	sinnoh	valley-windworks	-	industrial	high		diamond pearl platinum	good-rod honey-tree old-rod static super-rod surf walk	25	aipom bidoof buizel burmy cascoon cherubi combee drifloon finneon gastrodon gyarados heracross lumineon magikarp munchlax pachirisu pelipper shellder shellos shinx silcoon tentacool tentacruel wingull wurmple
-no	589	378	unova	cold-storage	-	industrial	high		black white	dark-grass grass-spots walk	7	audino cinccino herdier minccino stoutland timburr vanillite
-no	676	545	unova	virbank-complex	inner	industrial	high		black-2 white-2	dark-grass grass-spots walk	7	audino elekid growlithe koffing magby magnemite patrat
 yes	882	898	galar	galar-mine	-	mine	high		shield sword	overworld wanderer	7	carkol diglett drilbur roggenrola rolycoly timburr woobat
 yes	883	899	galar	galar-mine-no-2	-	mine	high		shield sword	bubbling-spots overworld static wanderer	13	barboach binacle chewtle corphish croagunk drednaw gastrodon noibat scraggy shellos shuckle stunfisk wimpod
 no	754	676	kalos	terminus-cave	1f	mine	medium	former mine; mostly a cave now	x y	ceiling-ambush horde rock-smash walk	11	ariados aron durant geodude graveler lairon larvitar noibat pupitar sandslash shuckle
@@ -1166,6 +1162,7 @@ no	2	2	sinnoh	eterna-city	-	outdoor	high		diamond pearl platinum	good-rod old-ro
 no	1661	2	sinnoh	eterna-city	eterna-condominiums	outdoor	high		diamond pearl platinum	npc-trade	1	chatot
 no	788	2	sinnoh	eterna-city	west-gate	outdoor	high		platinum	gift-egg	1	togepi
 no	1362	175	sinnoh	floaroma-meadow	-	outdoor	high		diamond pearl platinum	honey-tree	9	aipom burmy cascoon cherubi combee heracross munchlax silcoon wurmple
+no	10	9	sinnoh	fuego-ironworks	-	outdoor	high	outdoor grounds of an industrial site	diamond pearl platinum	good-rod honey-tree old-rod super-rod surf walk	26	aipom burmy cascoon cherubi combee finneon floatzel gastrodon gyarados heracross lumineon luxio magikarp magmar magnemite munchlax pachirisu pelipper shellder shellos shinx silcoon tentacool tentacruel wingull wurmple
 no	771	169	sinnoh	hearthome-city	-	outdoor	high		diamond pearl platinum	gift	1	eevee
 no	789	169	sinnoh	hearthome-city	west-gate	outdoor	high		diamond pearl	gift-egg	1	happiny
 no	138	28	sinnoh	lake-acuity	-	outdoor	high		diamond pearl platinum	good-rod old-rod super-rod surf walk	12	bibarel chingling goldeen golduck gyarados magikarp noctowl psyduck seaking sneasel snorunt snover
@@ -1216,6 +1213,7 @@ no	58	16	sinnoh	stark-mountain	entrance	outdoor	high	area override	diamond pearl
 no	4	4	sinnoh	sunyshore-city	-	outdoor	high		diamond pearl platinum	good-rod old-rod super-rod surf	10	gyarados magikarp mantyke octillery pelipper remoraid staryu tentacool tentacruel wingull
 no	118	23	sinnoh	trophy-garden	-	outdoor	high		diamond pearl platinum	walk	22	azurill bonsly castform chansey clefairy cleffa ditto eevee happiny igglybuff jigglypuff kricketune marill meowth mime-jr minun pichu pikachu plusle porygon roselia staravia
 no	177	58	sinnoh	twinleaf-town	-	outdoor	high		diamond pearl platinum	good-rod old-rod super-rod surf	6	goldeen golduck gyarados magikarp psyduck seaking
+no	8	7	sinnoh	valley-windworks	-	outdoor	high	outdoor grounds of an industrial site	diamond pearl platinum	good-rod honey-tree old-rod static super-rod surf walk	25	aipom bidoof buizel burmy cascoon cherubi combee drifloon finneon gastrodon gyarados heracross lumineon magikarp munchlax pachirisu pelipper shellder shellos shinx silcoon tentacool tentacruel wingull wurmple
 no	139	29	sinnoh	valor-lakefront	-	outdoor	high		diamond pearl platinum	walk	7	bibarel geodude girafarig graveler houndour kricketune staravia
 no	772	170	sinnoh	veilstone-city	-	outdoor	high		platinum	gift	1	porygon
 no	649	412	unova	abundant-shrine	-	outdoor	high		black black-2 white white-2	dark-grass grass-spots static super-rod super-rod-spots surf surf-spots walk	29	altaria audino azumarill basculin bronzong bronzor chimecho cottonee emolga goldeen golduck honchkrow landorus lilligant marill misdreavus mismagius murkrow ninetales noctowl petilil seaking slowbro slowking slowpoke stantler swablu vulpix whimsicott
@@ -1225,6 +1223,7 @@ no	1364	347	unova	accumula-town	-	outdoor	high		black-2 white-2	npc-trade	2	alak
 no	657	531	unova	aspertia-city	-	outdoor	high		black-2 white-2	gift super-rod super-rod-spots surf surf-spots	6	basculin goldeen oshawott seaking snivy tepig
 no	656	350	unova	castelia-city	-	outdoor	high		black-2 white-2	dark-grass gift grass-spots walk	12	audino buneary cottonee delcatty eevee lilligant lopunny petilil pidove rattata skitty whimsicott
 no	775	350	unova	castelia-city	game-freak-hq-1f	outdoor	high		black white	gift	1	zorua
+no	589	378	unova	cold-storage	-	outdoor	high	outdoor grounds of an industrial site	black white	dark-grass grass-spots walk	7	audino cinccino herdier minccino stoutland timburr vanillite
 no	584	376	unova	desert-resort	-	outdoor	high		black black-2 white white-2	walk	7	darumaka dwebble maractus sandile sandshrew sigilyph trapinch
 no	583	376	unova	desert-resort	entrance	outdoor	high		black black-2 white white-2	walk	6	darumaka dwebble maractus sandile sandshrew scraggy
 no	595	381	unova	dragonspiral-tower	outside	outdoor	high	area override	black black-2 white white-2	dark-grass grass-spots super-rod super-rod-spots surf surf-spots walk	18	audino basculin beartic cubchoo deerling dragonair dragonite dratini druddigon emolga mienfoo mienshao sawsbuck tranquill unfezant vanillish vanillite vanilluxe
@@ -1294,6 +1293,7 @@ no	1347	364	unova	unova-route-9	hidden-grotto	outdoor	low	route/city area with a
 no	598	382	unova	unova-victory-road	outside	outdoor	high	area override	black white	walk	5	fraxure heatmor mienfoo rufflet vullaby
 no	621	409	unova	village-bridge	-	outdoor	high		black black-2 white white-2	dark-grass grass-spots super-rod super-rod-spots surf surf-spots walk	17	audino azumarill basculin bibarel braviary carvanha dunsparce emolga golduck lapras mandibuzz marill rufflet seviper sharpedo vullaby zangoose
 no	658	532	unova	virbank-city	-	outdoor	high		black-2 white-2	super-rod super-rod-spots surf surf-spots	8	alomomola finneon frillish jellicent kingler krabby lumineon qwilfish
+no	676	545	unova	virbank-complex	inner	outdoor	high	outdoor grounds of an industrial site	black-2 white-2	dark-grass grass-spots walk	7	audino elekid growlithe koffing magby magnemite patrat
 no	675	545	unova	virbank-complex	outer	outdoor	high	area override	black-2 white-2	grass-spots super-rod super-rod-spots surf surf-spots walk	14	alomomola audino elekid finneon frillish jellicent kingler krabby lumineon magby magnemite patrat pidove qwilfish
 no	897	910	galar	galar-iceberg-ruins	-	ruins	high		the-crown-tundra-shield the-crown-tundra-sword	static	1	regice
 no	899	912	galar	galar-iron-ruins	-	ruins	high		the-crown-tundra-shield the-crown-tundra-sword	static	1	registeel

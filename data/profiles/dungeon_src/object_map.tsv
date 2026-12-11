@@ -1,0 +1,38 @@
+# Object mappings: Pokémon whose origin is an object, a place-bound spirit or a human-made thing -> the built dungeon type it belongs in.
+# Hand-written by Claude (2026-12-10) from the origins crosswalk, Pokédex entries and canon locations; owner to review.
+# confidence: 0.8-0.9 the origin itself is that place's thing; 0.6-0.7 strong association; 0.3-0.5 a single trait.
+# One row per species and archetype; the generator uses the family's highest value per archetype.
+dex	name	archetype	confidence	reason
+81	magnemite	industrial	0.8	magnet and screws; lives off electricity (power plants)
+100	voltorb	industrial	0.8	Poké Ball look-alike found at power plants
+125	electabuzz	industrial	0.5	feeds on electricity; gathers at power plants
+88	grimer	sewer	0.9	living sludge born from polluted sewer and factory waste
+88	grimer	industrial	0.5	factory waste
+109	koffing	sewer	0.5	poison gas from garbage dumps
+109	koffing	industrial	0.6	smog and industrial pollution
+412	burmy	sewer	0.3	trash cloak made of refuse in buildings
+353	shuppet	haunted	0.8	ghost that feeds on grudges
+354	banette	sewer	0.5	discarded doll come to life (landfill)
+92	gastly	haunted	0.9	ghost; hitodama will-o'-the-wisp
+200	misdreavus	haunted	0.8	nukekubi / banshee spirit
+198	murkrow	haunted	0.5	witch's familiar; bad-luck omen
+355	duskull	haunted	0.9	grim reaper of graveyards
+104	cubone	haunted	0.5	wears its mother's skull; canon ghost of Pokémon Tower
+425	drifloon	haunted	0.6	balloon that carries away spirits
+425	drifloon	industrial	0.5	gathers at wind farms (Valley Windworks)
+479	rotom	haunted	0.7	poltergeist in an old house's TV (Old Chateau)
+479	rotom	industrial	0.6	possesses electrical appliances
+442	spiritomb	sacred	0.7	108 spirits bound to an odd keystone in a shrine tower
+442	spiritomb	haunted	0.6	bound spirits
+201	unown	ruins	0.9	ancient glyphs; lives in ruins
+343	baltoy	ruins	0.9	ancient clay figure (dogū) dug from ruins
+436	bronzor	ruins	0.9	bronze mirror found in ancient tombs
+436	bronzor	sacred	0.5	ritual object
+299	nosepass	ruins	0.6	moai stone statue
+358	chimecho	sacred	0.6	wind chime at a mountain shrine (Mt. Pyre summit)
+433	chingling	sacred	0.6	bell; bell towers and temples
+177	natu	sacred	0.6	totem pole (Xatu)
+177	natu	ruins	0.5	ancient-ruins bird; stands still all day
+207	gligar	sacred	0.4	gargoyle on temple and tower walls
+137	porygon	base	0.7	program made in a laboratory
+351	castform	base	0.7	made at the Weather Institute
