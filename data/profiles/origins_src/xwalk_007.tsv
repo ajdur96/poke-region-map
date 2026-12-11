@@ -1,8 +1,8 @@
 # dex	name	origins (common|taxon|rank|conf ; ...)	archetype
 # Gens 6–7 (#650–715, #722–784 minus Type: Null/Silvally), read by Claude from the owner-fetched Bulbapedia Origin sections, 2026-12-11. Owner to review.
-650	chespin	hedgehogs|Erinaceinae|subfamily|0.7;sweet chestnut (plant)|Castanea|genus|0.5
-651	quilladin	hedgehogs|Erinaceinae|subfamily|0.6;sweet chestnut (plant)|Castanea|genus|0.5;armadillos|Dasypodidae|family|0.3	glyptodont (extinct)
-652	chesnaught	hedgehogs|Erinaceinae|subfamily|0.5;sweet chestnut (plant)|Castanea|genus|0.5;three-banded armadillo|Tolypeutes|genus|0.4;pangolins|Manidae|family|0.3	glyptodont (extinct)
+650	chespin	hedgehogs|Erinaceus|genus|0.7;sweet chestnut (plant)|Castanea|genus|0.5
+651	quilladin	hedgehogs|Erinaceus|genus|0.6;sweet chestnut (plant)|Castanea|genus|0.5;armadillos|Dasypodidae|family|0.3	glyptodont (extinct)
+652	chesnaught	hedgehogs|Erinaceus|genus|0.5;sweet chestnut (plant)|Castanea|genus|0.5;three-banded armadillo|Tolypeutes|genus|0.4;pangolins|Manidae|family|0.3	glyptodont (extinct)
 653	fennekin	fennec fox|Vulpes zerda|species|0.8	kitsune
 654	braixen	fennec fox|Vulpes zerda|species|0.8	kitsune; witch
 655	delphox	fennec fox|Vulpes zerda|species|0.7	kitsune; witch; oracle
@@ -34,7 +34,7 @@
 681	aegislash	none	sword and shield; Excalibur
 682	spritzee	none	sprite; perfume bottle; powder puff
 683	aromatisse	none	masquerade noblewoman; perfume
-684	swirlix	domestic dog|Canis familiaris|species|0.2	cotton candy; fairy food
+684	swirlix	none	cotton candy; fairy food
 685	slurpuff	none	meringue; cupcake
 686	inkay	squids|Teuthida|order|0.6;vampire squid|Vampyroteuthis infernalis|species|0.4;Humboldt squid|Dosidicus gigas|species|0.4;cuttlefish|Sepiida|order|0.3	alien supervillain
 687	malamar	squids|Teuthida|order|0.6;cuttlefish|Sepiida|order|0.5;vampire squid|Vampyroteuthis infernalis|species|0.4	gorgon
@@ -50,9 +50,9 @@
 697	tyrantrum	none	Tyrannosaurus (extinct); king
 698	amaura	none	Amargasaurus (extinct); aurora
 699	aurorus	none	Amargasaurus (extinct); aurora
-700	sylveon	European rabbit|Oryctolagus cuniculus|species|0.2	fairy; moon rabbit
+700	sylveon	none	fairy; moon rabbit
 701	hawlucha	hawks|Accipitridae|family|0.4;hoatzin|Opisthocomus hoazin|species|0.3;resplendent quetzal|Pharomachrus mocinno|species|0.3	luchador; eagle warrior
-702	dedenne	dormice|Gliridae|family|0.6;gerbils|Gerbillinae|subfamily|0.3;hamsters|Cricetinae|subfamily|0.3	TV antenna; tooth mouse
+702	dedenne	dormice|Gliridae|family|0.6;gerbils|Gerbillus|genus|0.3;hamsters|Cricetus|genus|0.3	TV antenna; tooth mouse
 703	carbink	none	carbuncle; gemstone ore
 704	goomy	nudibranchs|Nudibranchia|order|0.5;slugs|Stylommatophora|order|0.4;blue dragon sea slug|Glaucus atlanticus|species|0.3	living slime; Wiwaxia (extinct)
 705	sliggoo	slugs|Stylommatophora|order|0.5;nudibranchs|Nudibranchia|order|0.4	Lou Carcolh; living slime
@@ -72,8 +72,8 @@
 725	litten	domestic cat|Felis catus|species|0.6;tiger|Panthera tigris|species|0.3	bakeneko
 726	torracat	domestic cat|Felis catus|species|0.5;tiger|Panthera tigris|species|0.4;caracal|Caracal caracal|species|0.2;serval|Leptailurus serval|species|0.2
 727	incineroar	tiger|Panthera tigris|species|0.7;domestic cat|Felis catus|species|0.3	heel wrestler
-728	popplio	sea lions|Otariinae|subfamily|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.5;hooded seal|Cystophora cristata|species|0.2	circus clown
-729	brionne	sea lions|Otariinae|subfamily|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.4	idol; ballerina
+728	popplio	sea lions|Otariidae|family|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.5;hooded seal|Cystophora cristata|species|0.2	circus clown
+729	brionne	sea lions|Otariidae|family|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.4	idol; ballerina
 730	primarina	California sea lion|Zalophus californianus|species|0.4;Hawaiian monk seal|Neomonachus schauinslandi|species|0.4	Japanese sea lion (extinct); mermaid
 731	pikipek	pileated woodpecker|Dryocopus pileatus|species|0.7;toco toucan|Ramphastos toco|species|0.3
 732	trumbeak	pileated woodpecker|Dryocopus pileatus|species|0.5;toco toucan|Ramphastos toco|species|0.4;honeyguides|Indicatoridae|family|0.3	trumpet
@@ -85,7 +85,7 @@
 738	vikavolt	stag beetles|Lucanidae|family|0.6;Cyclommatus|Cyclommatus|genus|0.4	railgun
 739	crabrawler	coconut crab|Birgus latro|species|0.7;boxer crab|Lybia tessellata|species|0.4	boxer
 740	crabominable	coconut crab|Birgus latro|species|0.4;yeti crabs|Kiwa|genus|0.4	yeti
-741	oricorio	ʻiʻiwi|Drepanis coccinea|species|0.6;Hawaiian honeycreepers|Drepanidinae|subfamily|0.5	dancer
+741	oricorio	ʻiʻiwi|Drepanis coccinea|species|0.6	dancer
 742	cutiefly	bee flies|Bombyliidae|family|0.7	fairy
 743	ribombee	bee flies|Bombyliidae|family|0.7	fairy dust; changeling
 744	rockruff	domestic dog|Canis familiaris|species|0.5	spitz; Japanese wolf (extinct); Hawaiian poi dog (extinct)
@@ -119,11 +119,11 @@
 774	minior	none	meteor; konpeitō
 775	komala	koala|Phascolarctos cinereus|species|0.9
 776	turtonator	mata mata|Chelus fimbriata|species|0.5	land mine; Tarasque
-777	togedemaru	hedgehogs|Erinaceinae|subfamily|0.5;New World porcupines|Erethizontidae|family|0.3;Ryukyu spiny rat|Tokudaia|genus|0.3	lightning rod
+777	togedemaru	hedgehogs|Erinaceus|genus|0.5;New World porcupines|Erethizontidae|family|0.3;Ryukyu spiny rat|Tokudaia|genus|0.3	lightning rod
 778	mimikyu	none	Pikachu costume; bedsheet ghost
 779	bruxish	reef triggerfish|Rhinecanthus rectangulus|species|0.7;clown triggerfish|Balistoides conspicillum|species|0.5	psychedelic art
 780	drampa	none	Zhulong; Chinese dragon; grandparent
 781	dhelmise	none	shipwreck anchor; ghost ship
-782	jangmo-o	pangolins|Manidae|family|0.2	ankylosaur (extinct)
+782	jangmo-o	none	ankylosaur (extinct)
 783	hakamo-o	none	theropod, ankylosaur (extinct); haka
 784	kommo-o	pangolins|Manidae|family|0.4;armadillos|Dasypodidae|family|0.3	theropod, ankylosaur (extinct)

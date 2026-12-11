@@ -1,0 +1,759 @@
+{
+"_about": "Trophic and day/night tags for Gen 8 (#810–905, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Ursaluna apex (owner, 2026-12-01). Apex candidates tagged predator: Corviknight, Dracovish, Sneasler.",
+"810": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "monkey; stick revitalizes plants"
+},
+"811": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "drummer troop; follows Grookey"
+},
+"812": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "troop boss; gentle"
+},
+"813": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "rabbit; no diet named"
+},
+"814": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "kicks berries off trees"
+},
+"815": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Raboot"
+},
+"816": {
+"role": "herbivore",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "shoots down berries to eat"
+},
+"817": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "finishes off prey with its tongue"
+},
+"818": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "sniper; senses body heat of targets"
+},
+"819": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "eats berries nonstop; raids farms"
+},
+"820": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "gathers and chews berries"
+},
+"821": {
+"role": "mesopredator",
+"preyClass": "bird",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "brave small corvid"
+},
+"822": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "clever tool-using corvid"
+},
+"823": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "reigns supreme in the skies of Galar (apex candidate)"
+},
+"824": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "garden bug; no diet named"
+},
+"825": {
+"role": "energy",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "survives in its shell without food or water"
+},
+"826": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "psychic beetle; no diet named"
+},
+"827": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "silently raids other Pokémon's food stores"
+},
+"828": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"bird"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "steals food and eggs; Boltund is its enemy"
+},
+"829": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "anchors in the ground and basks in the sun"
+},
+"830": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "spreads nutrient-rich seeds"
+},
+"831": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "sheep; no diet named"
+},
+"832": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "ram; no diet named"
+},
+"833": {
+"role": "mesopredator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"aquaticInvert",
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "snaps at anything in front of it"
+},
+"834": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert",
+"reptileAmphibian"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "chomps down on unfortunate prey"
+},
+"835": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "gluttonous herding dog"
+},
+"836": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "runs nonstop; enemy of Thievul"
+},
+"837": {
+"role": "detritivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "burning coal sustains it; eats grass tangled in its wheel"
+},
+"838": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "coal; follows Rolycoly"
+},
+"839": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "coal mountain; guards mines"
+},
+"840": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "lives inside an apple and eats it"
+},
+"841": {
+"role": "herbivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "ate a sour apple; acid spitter"
+},
+"842": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "eats sweet apples and small bug Pokémon lured by nectar"
+},
+"843": {
+"role": "detritivore",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "swallows sand as it digs"
+},
+"844": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "sand sac; follows Silicobra"
+},
+"845": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "swallows Arrokuda whole"
+},
+"846": {
+"role": "predator",
+"preyClass": "fish",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "charges at movement; eaten when sluggish"
+},
+"847": {
+"role": "predator",
+"preyClass": "fish",
+"prey": [
+"fish",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "rams and spears prey; bites Wingull"
+},
+"848": {
+"role": "detritivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "drinks dirty water and filters it"
+},
+"849": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "chugs stagnant water for its toxins"
+},
+"850": {
+"role": "predator",
+"preyClass": "insect",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "cooks prey in its coils then nibbles it"
+},
+"851": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "excessively hostile; sharp fangs"
+},
+"852": {
+"role": "mesopredator",
+"preyClass": "aquaticInvert",
+"prey": [
+"aquaticInvert",
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "comes onto land searching for food"
+},
+"853": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"aquaticInvert",
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "grappler; returns to the sea"
+},
+"854": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "spirit in a teacup"
+},
+"855": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "spirit in a teapot"
+},
+"856": {
+"role": "energy",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "senses emotions; prefers places without people"
+},
+"857": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "silences strong emotions"
+},
+"858": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"any"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "the Forest Witch; tears apart intruders"
+},
+"859": {
+"role": "energy",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "thrives off negative energy"
+},
+"860": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "lures people into the woods"
+},
+"861": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "follows Impidimp"
+},
+"862": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "follows Linoone; shouting fighter"
+},
+"863": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "battle-hardened Meowth; dagger claws"
+},
+"864": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "ghost coral"
+},
+"865": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "its leek is both weapon and food"
+},
+"866": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "tap-dancing psychic"
+},
+"867": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "cursed painting"
+},
+"868": {
+"role": "energy",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "absorbs sweet aromas"
+},
+"869": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "decorates berries with cream"
+},
+"870": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "marching troop; no diet named"
+},
+"871": {
+"role": "herbivore",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "scrapes seaweed off rocks"
+},
+"872": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "eats snow; sleeps disguised as an icicle"
+},
+"873": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "guards fields and mountains with snow scales"
+},
+"874": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "stands in grasslands watching the sun"
+},
+"875": {
+"role": "predator",
+"preyClass": "bird",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "fishes for food with its hair"
+},
+"876": {
+"role": "energy",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "fuels itself with positive emotions"
+},
+"877": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "eats seeds constantly"
+},
+"878": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "carves off chunks of rock to eat"
+},
+"879": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "herds; crushes giant rocks"
+},
+"880": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "ate all its plant food sources"
+},
+"881": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "prehistoric seashores; preserved food in ice"
+},
+"882": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"smallMammal",
+"reptileAmphibian"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "apex predator of its time; overhunted its prey (apex candidate)"
+},
+"883": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "freezes prey"
+},
+"884": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "lightweight metal; lives in caves"
+},
+"885": {
+"role": "energy",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "crepuscular",
+"confidence": "medium",
+"reason": "ghost of prehistoric seas; flies over the ocean in the evening"
+},
+"886": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"smallMammal"
+],
+"diel": "crepuscular",
+"confidence": "low",
+"reason": "follows Dreepy"
+},
+"887": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"smallMammal",
+"bird"
+],
+"diel": "crepuscular",
+"confidence": "low",
+"reason": "launches Dreepy like missiles"
+},
+"899": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "deer; follows Stantler"
+},
+"900": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "violent; finishes off prey with stone axes"
+},
+"901": {
+"role": "apex",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"fish"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "swamp bear; sees in the dark (apex: owner, 2026-12-01)"
+},
+"902": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "no other species in Hisui's rivers is its equal"
+},
+"903": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "no species can best it on the frozen highlands (apex candidate)"
+},
+"904": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "\"sea fiend\"; slurps up poison"
+}
+}

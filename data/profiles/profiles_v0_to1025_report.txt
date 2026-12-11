@@ -6,6 +6,6 @@ Habitat sources: {'SV (Bulbapedia) + FRLG (PokeAPI)': 199, 'FRLG (PokeAPI)': 177
 SV Cave shares dropped (no second source): 104
 Methods: grass 939, surf 136, oldRod 13, goodRod 35, superRod 71, rockSmash 18
 Day/night from canon: 224
-Tags read: 728
+Tags read: 900
 Excluded (legendary/mythical): 125
 Issues: {'methods extrapolated': 201, 'no habitat': 105, 'no expansion record': 6, 'habitat from family (Gen 4+)': 83, 'habitat from canon neighbours (Gen 4+)': 80}

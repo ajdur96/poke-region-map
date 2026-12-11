@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 6 (#650–721, legendaries, mythicals and Ultra Beasts excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex candidates tagged predator: Pyroar, Tyrantrum, Noivern.",
+"_about": "Trophic and day/night tags for Gen 6 (#650–721, legendaries, mythicals and Ultra Beasts excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex: Tyrantrum (owner, 2026-12-11); Pyroar and Noivern stay predator.",
 "650": {
 "role": "herbivore",
 "preyClass": "smallMammal",
@@ -174,7 +174,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "pride leader; prefers raw meat (apex candidate)"
+"reason": "pride leader; prefers raw meat"
 },
 "669": {
 "role": "energy",
@@ -424,7 +424,7 @@
 "reason": "jaws can chew up a car"
 },
 "697": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -433,7 +433,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "invincible king of the ancient world (apex candidate)"
+"reason": "invincible king of the ancient world (apex: owner, 2026-12-11)"
 },
 "698": {
 "role": "herbivore",
@@ -594,6 +594,6 @@
 ],
 "diel": "nocturnal",
 "confidence": "high",
-"reason": "attacks careless prey on moonless nights; loves fruit (apex candidate)"
+"reason": "attacks careless prey on moonless nights; loves fruit"
 }
 }

@@ -16,8 +16,8 @@
 508	stoutland	domestic dog|Canis familiaris|species|0.6	Shih Tzu; St. Bernard
 509	purrloin	domestic cat|Felis catus|species|0.7	cat burglar
 510	liepard	leopard|Panthera pardus|species|0.5;leopard cat|Prionailurus bengalensis|species|0.4;serval|Leptailurus serval|species|0.4;domestic cat|Felis catus|species|0.4	cat burglar
-511	pansage	colobus monkeys|Colobinae|subfamily|0.4	three wise monkeys
-512	simisage	colobus monkeys|Colobinae|subfamily|0.4	three wise monkeys; greaser
+511	pansage	colobus monkeys|Colobus|genus|0.4	three wise monkeys
+512	simisage	colobus monkeys|Colobus|genus|0.4	three wise monkeys; greaser
 513	pansear	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys
 514	simisear	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys; volcano
 515	panpour	Old World monkeys|Cercopithecidae|family|0.4	three wise monkeys; fountain
@@ -62,8 +62,8 @@
 554	darumaka	none	daruma doll; roly-poly toy
 555	darmanitan	none	daruma doll; Bodhidharma; three wise monkeys
 556	maractus	prickly pear cactus (plant)|Opuntia|genus|0.8	maraca; Mexican dancer
-557	dwebble	hermit crabs|Paguroidea|superfamily|0.8
-558	crustle	hermit crabs|Paguroidea|superfamily|0.8	rock strata
+557	dwebble	hermit crabs|Paguridae|family|0.8
+558	crustle	hermit crabs|Paguridae|family|0.8	rock strata
 559	scraggy	lizards|Squamata|order|0.3	hip-hop/punk youth
 560	scrafty	iguanas|Iguanidae|family|0.4	urban youth gang
 561	sigilyph	none	Nazca lines; kachina; totem pole
@@ -134,12 +134,12 @@
 626	bouffalant	American bison|Bison bison|species|0.7;African buffalo|Syncerus caffer|species|0.4	afro
 627	rufflet	bald eagle|Haliaeetus leucocephalus|species|0.8	American flag
 628	braviary	bald eagle|Haliaeetus leucocephalus|species|0.9	American flag; warrior
-629	vullaby	Old World vultures|Aegypiinae|subfamily|0.6	baby in a diaper
+629	vullaby	griffon vultures|Gyps|genus|0.6	baby in a diaper
 630	mandibuzz	bearded vulture|Gypaetus barbatus|species|0.6;lappet-faced vulture|Torgos tracheliotos|species|0.5;white-rumped vulture|Gyps bengalensis|species|0.3
 631	heatmor	anteaters|Myrmecophagidae|family|0.8	ironworks; muffler
 632	durant	ants|Formicidae|family|0.8
 633	deino	cave salamanders|Proteidae|family|0.3	juvenile dragon; sauropod
 634	zweilous	cave salamanders|Proteidae|family|0.3	Orochi; Lernaean Hydra
 635	hydreigon	none	Hydra; Zmei; tank
-636	larvesta	tiger moth|Arctiinae|subfamily|0.6	Tower of the Sun; Valais Blacknose sheep
+636	larvesta	tiger moths|Arctia|genus|0.6	Tower of the Sun; Valais Blacknose sheep
 637	volcarona	garden tiger moth|Arctia caja|species|0.7	solar deities

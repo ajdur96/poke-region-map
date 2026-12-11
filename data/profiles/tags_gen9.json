@@ -1,0 +1,776 @@
+{
+"_about": "Trophic and day/night tags for Gen 9 (#906–1025, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex candidates tagged predator: Kingambit.",
+"906": {
+"role": "producer",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "plant-like fur; scent strengthens in the sun"
+},
+"907": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Sprigatito"
+},
+"908": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "flower-bomb trickster"
+},
+"909": {
+"role": "omnivore",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "lies on warm rocks to absorb heat"
+},
+"910": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Fuecoco"
+},
+"911": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "gentle singer"
+},
+"912": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [
+"insect",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "duck in fast-flowing rivers"
+},
+"913": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [
+"insect",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "runs through shallow waters"
+},
+"914": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "dancer slicing foes"
+},
+"915": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "searches for food all day"
+},
+"916": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "follows Lechonk"
+},
+"917": {
+"role": "predator",
+"preyClass": "insect",
+"prey": [
+"insect"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "spider; Scyther is its natural enemy"
+},
+"918": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "takes out prey before it notices"
+},
+"919": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "grasshopper; no diet named"
+},
+"920": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "Showdown Mode fighter"
+},
+"921": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "mouse; no diet named"
+},
+"922": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "group defender"
+},
+"923": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Pawmo"
+},
+"924": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "pair splits any food they find"
+},
+"925": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "family in big nests"
+},
+"926": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "yeast dog; protected by people"
+},
+"927": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "treasured by farming villages"
+},
+"928": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "converts nutrients to oil; goes a week without food"
+},
+"929": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "basks in the sun until its fruit ripens"
+},
+"930": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "shares nutrient-rich oil"
+},
+"931": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "crepuscular",
+"confidence": "high",
+"reason": "city flocks forage mornings and evenings"
+},
+"932": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "rock salt born underground"
+},
+"933": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "dry-cures its prey with salt"
+},
+"934": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "salt giant; follows Nacli"
+},
+"935": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "likes berries rich in fat"
+},
+"936": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "armor of a distinguished warrior"
+},
+"937": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"any"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "cuts enemies to pieces without mercy"
+},
+"938": {
+"role": "energy",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "electric tadpole; floats on stored electricity"
+},
+"939": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "belly-button dynamo"
+},
+"940": {
+"role": "predator",
+"preyClass": "bird",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "dives into the ocean, electrocutes prey; nests on coastal cliffs"
+},
+"941": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "follows Wattrel"
+},
+"942": {
+"role": "predator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "strong jaws; no prey named"
+},
+"943": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "gentle guard dog"
+},
+"944": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "poison painter"
+},
+"945": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "saliva colour depends on what it eats"
+},
+"946": {
+"role": "energy",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "soul tangled with dried grass"
+},
+"947": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "absorbs the life energy of prey"
+},
+"948": {
+"role": "parasite",
+"preyClass": "plant",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "fungus of muggy forests"
+},
+"949": {
+"role": "predator",
+"preyClass": "plant",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "sucks nutrients from prey with tentacles"
+},
+"950": {
+"role": "predator",
+"preyClass": "aquaticInvert",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "hangs from cliffs waiting for prey"
+},
+"951": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "spicier the more sunlight it bathes in"
+},
+"952": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Capsakid"
+},
+"953": {
+"role": "detritivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "dung beetle with a mud ball"
+},
+"954": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Rellor"
+},
+"955": {
+"role": "herbivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "runs around wastelands; loves berries"
+},
+"956": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "vicious; immobilizes opponents"
+},
+"957": {
+"role": "detritivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "forges scrap metal into hammers"
+},
+"958": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "gathers metal from Pawniard"
+},
+"959": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"bird"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "swats Corviknight from the sky; steals"
+},
+"960": {
+"role": "predator",
+"preyClass": "fish",
+"prey": [
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "garden eel; hides from Veluza"
+},
+"961": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "drags prey into its den"
+},
+"962": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "carries food to its nest in an apron"
+},
+"963": {
+"role": "omnivore",
+"preyClass": "fish",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "playful dolphin"
+},
+"964": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "hero dolphin"
+},
+"965": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "converts minerals in rocks to energy"
+},
+"966": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "makes fuel from poison and rock minerals"
+},
+"967": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "rideable lizard"
+},
+"968": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "desert worm that eats iron from the soil"
+},
+"969": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "absorbs nutrients from cave walls"
+},
+"970": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "follows Glimmet"
+},
+"971": {
+"role": "energy",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "ghost dog"
+},
+"972": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "sleeps in graveyards"
+},
+"973": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"aquaticInvert",
+"fish"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "flamingo flock"
+},
+"974": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "loves minerals in snow and ice"
+},
+"975": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "wanders snowy areas"
+},
+"976": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "charges at its prey"
+},
+"977": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "glutton; teams with Tatsugiri to catch prey"
+},
+"978": {
+"role": "predator",
+"preyClass": "fish",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "lures prey for Dondozo"
+},
+"979": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "rage spirit; follows Primeape"
+},
+"980": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "lives at the bottom of ponds and swamps"
+},
+"981": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Girafarig"
+},
+"982": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "bores nests in bedrock"
+},
+"983": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "commands a massive army of Bisharp (apex candidate)"
+},
+"996": {
+"role": "omnivore",
+"preyClass": "reptileAmphibian",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "lives in forests and craggy areas"
+},
+"997": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "ice blade fin"
+},
+"998": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "freezes and finishes off opponents"
+},
+"999": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "drains life-force from thieves"
+},
+"1000": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "coin body"
+},
+"1011": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "two wyrms share one apple"
+},
+"1012": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "spirit in matcha"
+},
+"1013": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "drains life-force; wanders for prey after sunset"
+},
+"1018": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "digs on mountains for food; gathers static"
+},
+"1019": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "syrup apple colony"
+}
+}

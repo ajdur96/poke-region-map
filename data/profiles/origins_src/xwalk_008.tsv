@@ -1,0 +1,174 @@
+# dex	name	origins (common|taxon|rank|conf ; ...)	archetype
+# Gens 8–9 (#810–1019 minus legendaries, mythicals and Paradox Pokémon), read by Claude from the owner-fetched Bulbapedia Origin sections, 2026-12-11. Owner to review.
+810	grookey	squirrel monkeys|Saimiri|genus|0.5;macaques|Macaca|genus|0.5	drummer; caveman
+811	thwackey	macaques|Macaca|genus|0.5;capuchin monkeys|Cebus|genus|0.4;pygmy marmoset|Cebuella pygmaea|species|0.3	war drummer
+812	rillaboom	gorillas|Gorilla|genus|0.8	taiko drummer
+813	scorbunny	European rabbit|Oryctolagus cuniculus|species|0.6	Jataka rabbit
+814	raboot	rabbits|Leporidae|family|0.6	athlete
+815	cinderace	rabbits|Leporidae|family|0.5;hares|Lepus|genus|0.4	footballer
+816	sobble	veiled chameleon|Chamaeleo calyptratus|species|0.8
+817	drizzile	veiled chameleon|Chamaeleo calyptratus|species|0.7	spy
+818	inteleon	veiled chameleon|Chamaeleo calyptratus|species|0.5;basilisks|Basiliscus|genus|0.5	secret agent
+819	skwovet	eastern gray squirrel|Sciurus carolinensis|species|0.8
+820	greedent	Eurasian red squirrel|Sciurus vulgaris|species|0.6	hoarder
+821	rookidee	Eurasian blue tit|Cyanistes caeruleus|species|0.5;great tit|Parus major|species|0.5
+822	corvisquire	western jackdaw|Coloeus monedula|species|0.4;hooded crow|Corvus cornix|species|0.4;blue jay|Cyanocitta cristata|species|0.3
+823	corviknight	common raven|Corvus corax|species|0.5;carrion crow|Corvus corone|species|0.5;western jackdaw|Coloeus monedula|species|0.4	black knight; Tower ravens
+824	blipbug	ladybirds|Coccinellidae|family|0.6	nerd; bookworm
+825	dottler	ladybirds|Coccinellidae|family|0.6	radome
+826	orbeetle	seven-spot ladybird|Coccinella septempunctata|species|0.7	alien; mad scientist
+827	nickit	red fox|Vulpes vulpes|species|0.8	burglar
+828	thievul	red fox|Vulpes vulpes|species|0.8	gentleman thief
+829	gossifleur	cotton (plant)|Gossypium|genus|0.6;wood anemone (plant)|Anemonoides nemorosa|species|0.4	folk singer
+830	eldegoss	wood anemone (plant)|Anemonoides nemorosa|species|0.5;dandelion (plant)|Taraxacum|genus|0.4;cotton (plant)|Gossypium|genus|0.4	old woman
+831	wooloo	domestic sheep|Ovis aries|species|0.7
+832	dubwool	domestic sheep|Ovis aries|species|0.7	Jacob sheep
+833	chewtle	common snapping turtle|Chelydra serpentina|species|0.8;big-headed turtle|Platysternon megacephalum|species|0.3
+834	drednaw	common snapping turtle|Chelydra serpentina|species|0.7;alligator snapping turtle|Macrochelys temminckii|species|0.4	dreadnought
+835	yamper	domestic dog|Canis familiaris|species|0.7	Welsh corgi
+836	boltund	domestic dog|Canis familiaris|species|0.7	greyhound; foxhound
+837	rolycoly	none	coal; wheel
+838	carkol	none	mine cart
+839	coalossal	none	coal heap; kaiju
+840	applin	codling moth|Cydia pomonella|species|0.4;geometer moths|Geometridae|family|0.3;apple (plant)|Malus domestica|species|0.5	wyrm in an apple
+841	flapple	apple (plant)|Malus domestica|species|0.4;geckos|Gekkonidae|family|0.2	wyvern
+842	appletun	apple (plant)|Malus domestica|species|0.4	apple pie
+843	silicobra	false cobra|Malpolon moilensis|species|0.6	cobra hood
+844	sandaconda	sidewinder|Crotalus cerastes|species|0.5;anacondas|Eunectes|genus|0.4;ball python|Python regius|species|0.3	double-barrelled gun
+845	cramorant	great cormorant|Phalacrocorax carbo|species|0.6;northern fulmar|Fulmarus glacialis|species|0.5
+846	arrokuda	barracudas|Sphyraena|genus|0.6;northern pike|Esox lucius|species|0.5	dart
+847	barraskewda	barracudas|Sphyraena|genus|0.6;northern pike|Esox lucius|species|0.5	spear; torpedo
+848	toxel	poison dart frogs|Dendrobatidae|family|0.5	baby
+849	toxtricity	rock agamas|Agama|genus|0.5;newts|Salamandridae|family|0.3	punk rocker
+850	sizzlipede	fire centipede|Orphnaeus brevilabiatus|species|0.6;luminous millipedes|Motyxia|genus|0.3	radiator
+851	centiskorch	fire centipede|Orphnaeus brevilabiatus|species|0.6;luminous millipedes|Motyxia|genus|0.3	cooktop; kabuto
+852	clobbopus	octopuses|Octopoda|order|0.7	boxer
+853	grapploct	octopuses|Octopoda|order|0.7	jujutsu fighter
+854	sinistea	none	poltergeist; teacup
+855	polteageist	none	poltergeist; teapot
+856	hatenna	none	baby witch
+857	hattrem	none	witch
+858	hatterene	none	hag; Forest Witch
+859	impidimp	none	imp; goblin
+860	morgrem	none	redcap goblin
+861	grimmsnarl	none	ogre; troll
+862	obstagoon	European badger|Meles meles|species|0.7	glam rocker; thug
+863	perrserker	domestic cat|Felis catus|species|0.5	Viking berserker
+864	cursola	stony corals|Scleractinia|order|0.6	bleached coral
+865	sirfetchd	domestic duck|Anas platyrhynchos domesticus|subspecies|0.5	knight
+866	mr-rime	none	mime; Charlie Chaplin
+867	runerigus	none	runestone
+868	milcery	none	cream
+869	alcremie	none	whipped cream; Eton mess
+870	falinks	none	phalanx
+871	pincurchin	burrowing urchin|Echinometra mathaei|species|0.7
+872	snom	Dalceridae moths|Dalceridae|family|0.5;Arctic woolly bear moth|Gynaephora groenlandica|species|0.4
+873	frosmoth	giant silk moths|Saturniidae|family|0.5;swallowtailed moths|Ourapteryx|genus|0.5
+874	stonjourner	none	Stonehenge megalith
+875	eiscue	penguins|Spheniscidae|family|0.6	great auk (extinct); ice cube
+876	indeedee	none	lares; brownie
+877	morpeko	golden hamster|Mesocricetus auratus|species|0.6;Norway lemming|Lemmus lemmus|species|0.3;guinea pig|Cavia porcellus|species|0.3
+878	cufant	Indian elephant|Elephas maximus indicus|subspecies|0.8	spade
+879	copperajah	Indian elephant|Elephas maximus indicus|subspecies|0.8	backhoe
+880	dracozolt	none	fossil chimera: dromaeosaur, Stegosaurus (extinct)
+881	arctozolt	none	fossil chimera: dromaeosaur, plesiosaur (extinct)
+882	dracovish	none	fossil chimera: Stegosaurus, Dunkleosteus (extinct)
+883	arctovish	none	fossil chimera: Dunkleosteus, plesiosaur (extinct)
+884	duraludon	none	The Shard; duralumin
+885	dreepy	olm|Proteus anguinus|species|0.2	Diplocaulus (extinct); dart
+886	drakloak	none	Diplocaulus, Gerrothorax (extinct); crossbow
+887	dragapult	none	Diplocaulus (extinct); stealth bomber
+899	wyrdeer	sika deer|Cervus nippon|species|0.6;reindeer|Rangifer tarandus|species|0.5
+900	kleavor	dead leaf mantis|Deroplatys|genus|0.5;mantises|Mantodea|order|0.5	obsidian axe; samurai
+901	ursaluna	brown bear|Ursus arctos|species|0.8	Kim-un-kamuy
+902	basculegion	Sakhalin taimen|Parahucho perryi|species|0.6;salmon|Salmonidae|family|0.5	fallen comrades
+903	sneasler	weasels|Mustela|genus|0.4	kamaitachi; ōnyūdō
+904	overqwil	pufferfishes|Tetraodontidae|family|0.6;porcupinefishes|Diodontidae|family|0.5	fugu
+906	sprigatito	domestic cat|Felis catus|species|0.5;Iberian lynx|Lynx pardinus|species|0.4	heraldic leopard
+907	floragato	Iberian lynx|Lynx pardinus|species|0.5;domestic cat|Felis catus|species|0.4	picaresque rogue
+908	meowscarada	Iberian lynx|Lynx pardinus|species|0.6	magician; jester
+909	fuecoco	crocodiles|Crocodylidae|family|0.6
+910	crocalor	crocodiles|Crocodylidae|family|0.6	calavera
+911	skeledirge	crocodiles|Crocodylidae|family|0.6	singer; calavera
+912	quaxly	crested duck|Lophonetta specularioides|species|0.4;domestic duck|Anas platyrhynchos domesticus|subspecies|0.4
+913	quaxwell	domestic duck|Anas platyrhynchos domesticus|subspecies|0.4;domestic goose|Anser anser domesticus|subspecies|0.3	ballet; carnival dancer
+914	quaquaval	Indian peafowl|Pavo cristatus|species|0.5;red-knobbed coot|Fulica cristata|species|0.4	samba dancer
+915	lechonk	domestic pig|Sus scrofa domesticus|subspecies|0.8	truffle hog
+916	oinkologne	domestic pig|Sus scrofa domesticus|subspecies|0.8
+917	tarountula	orb-weaver spiders|Araneidae|family|0.5;cribellate orb weavers|Uloboridae|family|0.4	yarn ball
+918	spidops	ogre-faced spiders|Deinopis|genus|0.7	marionette
+919	nymble	grasshoppers|Acrididae|family|0.6;meadow grasshopper|Pseudochorthippus parallelus|species|0.3
+920	lokix	locusts|Acrididae|family|0.6;wētā|Anostostomatidae|family|0.3
+921	pawmi	alpine marmot|Marmota marmota|species|0.6;chinchillas|Chinchilla|genus|0.3;viscachas|Lagidium|genus|0.3
+922	pawmo	alpine marmot|Marmota marmota|species|0.6	defibrillator
+923	pawmot	alpine marmot|Marmota marmota|species|0.6
+924	tandemaus	house mouse|Mus musculus|species|0.6	dollhouse figurines
+925	maushold	house mouse|Mus musculus|species|0.6	lab mice; nuclear family
+926	fidough	domestic dog|Canis familiaris|species|0.6	dachshund; dough
+927	dachsbun	domestic dog|Canis familiaris|species|0.6	dachshund; bread
+928	smoliv	olive (plant)|Olea europaea|species|0.9
+929	dolliv	olive (plant)|Olea europaea|species|0.8	dryad
+930	arboliva	olive (plant)|Olea europaea|species|0.8	dryad; peace
+931	squawkabilly	monk parakeet|Myiopsitta monachus|species|0.8	mafia
+932	nacli	none	halite; mushroom rock
+933	naclstack	none	halite strata; Iberian sculpture
+934	garganacl	none	halite golem
+935	charcadet	none	burning charcoal; squire
+936	armarouge	none	possessed armor; knight
+937	ceruledge	none	possessed armor; El Cid
+938	tadbulb	frogs|Anura|order|0.4	light bulb
+939	bellibolt	Cuyaba dwarf frog|Physalaemus nattereri|species|0.5;horned frogs|Ceratophrys|genus|0.3
+940	wattrel	storm petrels|Hydrobatidae|family|0.7	aviator
+941	kilowattrel	frigatebirds|Fregata|genus|0.8
+942	maschiff	domestic dog|Canis familiaris|species|0.6	Spanish mastiff; punk
+943	mabosstiff	domestic dog|Canis familiaris|species|0.6	mafia boss
+944	shroodle	Iberian shrew|Sorex granarius|species|0.5;Pyrenean desman|Galemys pyrenaicus|species|0.4
+945	grafaiai	aye-aye|Daubentonia madagascariensis|species|0.7;slow lorises|Nycticebus|genus|0.4	graffiti artist
+946	bramblin	tumbleweed (plant)|Salsola|genus|0.5	ghost town
+947	brambleghast	tumbleweed (plant)|Salsola|genus|0.5	ghost town
+948	toedscool	wood ear (fungus)|Auricularia|genus|0.7
+949	toedscruel	wood ear (fungus)|Auricularia|genus|0.7
+950	klawf	velvet crab|Necora puber|species|0.4;horsehair crab|Erimacrus isenbeckii|species|0.4;Chinese mitten crab|Eriocheir sinensis|species|0.3	rock climber
+951	capsakid	chili pepper (plant)|Capsicum chinense|species|0.7
+952	scovillain	chili pepper (plant)|Capsicum chinense|species|0.7
+953	rellor	dung beetles|Scarabaeus|genus|0.7	dorodango
+954	rabsca	sacred scarab|Scarabaeus sacer|species|0.7	Khepri
+955	flittle	common ostrich|Struthio camelus|species|0.3	frilled gown
+956	espathra	common ostrich|Struthio camelus|species|0.7	Cleopatra; Maat
+957	tinkatink	none	duende; dwarf smith
+958	tinkatuff	none	duende; dwarf smith
+959	tinkaton	none	dwarf smith; gremlin
+960	wiglett	garden eels|Heteroconger|genus|0.7;Pacific razor clam|Siliqua patula|species|0.2
+961	wugtrio	garden eels|Heteroconger|genus|0.6;moray eels|Muraenidae|family|0.3
+962	bombirdier	white stork|Ciconia ciconia|species|0.8	stork delivery; nanny
+963	finizen	common bottlenose dolphin|Tursiops truncatus|species|0.6;striped dolphin|Stenella coeruleoalba|species|0.5
+964	palafin	common bottlenose dolphin|Tursiops truncatus|species|0.6;striped dolphin|Stenella coeruleoalba|species|0.5	superhero
+965	varoom	none	engine; tsukumogami
+966	revavroom	none	car engine; tsukumogami
+967	cyclizar	fan-throated lizards|Sitana|genus|0.4;anoles|Dactyloidae|family|0.4	motorbike
+968	orthworm	earthworms|Lumbricidae|family|0.6;Iberian worm lizard|Blanus cinereus|species|0.3	subway train
+969	glimmet	sea sponges|Porifera|phylum|0.4;sea anemones|Actiniaria|order|0.3	toxic crystal
+970	glimmora	blue passionflower (plant)|Passiflora caerulea|species|0.5;sea sponges|Porifera|phylum|0.3	Tera jewel
+971	greavard	domestic dog|Canis familiaris|species|0.6	Catalan sheepdog; undead
+972	houndstone	domestic dog|Canis familiaris|species|0.5	undead; headstone
+973	flamigo	greater flamingo|Phoenicopterus roseus|species|0.8	balloon animal
+974	cetoddle	bowhead whale|Balaena mysticetus|species|0.5;beluga|Delphinapterus leucas|species|0.4;narwhal|Monodon monoceros|species|0.3	toddler
+975	cetitan	right whales|Eubalaena|genus|0.6;bowhead whale|Balaena mysticetus|species|0.3
+976	veluza	hakes|Merlucciidae|family|0.7
+977	dondozo	wels catfish|Silurus glanis|species|0.8
+978	tatsugiri	none	nigiri sushi
+979	annihilape	Barbary macaque|Macaca sylvanus|species|0.5;baboons|Papio|genus|0.3;snub-nosed monkeys|Rhinopithecus|genus|0.3	rage spirit
+980	clodsire	Iberian ribbed newt|Pleurodeles waltl|species|0.7;giant salamanders|Cryptobranchidae|family|0.3
+981	farigiraf	giraffe|Giraffa camelopardalis|species|0.8	Sivatherium (extinct); mascot costume
+982	dudunsparce	none	tsuchinoko; nozuchi
+983	kingambit	none	shogun; daimyo
+996	frigibax	none	Concavenator (extinct); kaiju
+997	arctibax	none	Concavenator, Spinosaurus (extinct)
+998	baxcalibur	none	kaiju; Concavenator (extinct)
+999	gimmighoul	none	ghoul; treasure chest
+1000	gholdengo	none	golden statuette; surfer
+1011	dipplin	apple (plant)|Malus domestica|species|0.4	wyrm in an apple; candy apple
+1012	poltchageist	none	matcha; tsukumogami
+1013	sinistcha	none	matcha tea bowl; tsukumogami
+1018	archaludon	none	cable-stayed bridge; dragon bridge
+1019	hydrapple	apple (plant)|Malus domestica|species|0.3	Orochi; Hydra

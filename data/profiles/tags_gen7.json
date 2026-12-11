@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 7 (#722–809, legendaries, mythicals and Ultra Beasts excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex candidates tagged predator: Bewear.",
+"_about": "Trophic and day/night tags for Gen 7 (#722–809, legendaries, mythicals and Ultra Beasts excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex: Bewear (owner, 2026-12-11).",
 "722": {
 "role": "predator",
 "preyClass": "bird",
@@ -367,14 +367,14 @@
 "reason": "bear cub; no diet named"
 },
 "760": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "any"
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "most dangerous Pokémon in Alola; habitat off-limits (apex candidate)"
+"reason": "most dangerous Pokémon in Alola; habitat off-limits (apex: owner, 2026-12-11)"
 },
 "761": {
 "role": "producer",
