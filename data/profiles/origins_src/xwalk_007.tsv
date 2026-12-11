@@ -1,0 +1,129 @@
+# dex	name	origins (common|taxon|rank|conf ; ...)	archetype
+# Gens 6–7 (#650–715, #722–784 minus Type: Null/Silvally), read by Claude from the owner-fetched Bulbapedia Origin sections, 2026-12-11. Owner to review.
+650	chespin	hedgehogs|Erinaceinae|subfamily|0.7;sweet chestnut (plant)|Castanea|genus|0.5
+651	quilladin	hedgehogs|Erinaceinae|subfamily|0.6;sweet chestnut (plant)|Castanea|genus|0.5;armadillos|Dasypodidae|family|0.3	glyptodont (extinct)
+652	chesnaught	hedgehogs|Erinaceinae|subfamily|0.5;sweet chestnut (plant)|Castanea|genus|0.5;three-banded armadillo|Tolypeutes|genus|0.4;pangolins|Manidae|family|0.3	glyptodont (extinct)
+653	fennekin	fennec fox|Vulpes zerda|species|0.8	kitsune
+654	braixen	fennec fox|Vulpes zerda|species|0.8	kitsune; witch
+655	delphox	fennec fox|Vulpes zerda|species|0.7	kitsune; witch; oracle
+656	froakie	frogs|Anura|order|0.5;túngara frog|Engystomops pustulosus|species|0.3;grey foam-nest tree frog|Chiromantis xerampelina|species|0.3	thief with furoshiki
+657	frogadier	horned frogs|Ceratophrys|genus|0.4;Asian horned frogs|Megophrys|genus|0.4	ninja
+658	greninja	horned frogs|Ceratophrys|genus|0.4;Asian horned frogs|Megophrys|genus|0.4;splendid leaf frog|Cruziohyla calcarifer|species|0.4	ninja
+659	bunnelby	rabbits|Leporidae|family|0.7	shovel
+660	diggersby	rabbits|Leporidae|family|0.6	excavator
+661	fletchling	Japanese robin|Larvivora akahige|species|0.7	arrow
+662	fletchinder	Japanese robin|Larvivora akahige|species|0.5;waxwings|Bombycilla|genus|0.5;flame robin|Petroica phoenicea|species|0.3
+663	talonflame	peregrine falcon|Falco peregrinus|species|0.7;red kite|Milvus milvus|species|0.3;northern goshawk|Accipiter gentilis|species|0.3;whistling kite|Haliastur sphenurus|species|0.3	fire hawk
+664	scatterbug	carpet moth|Trichophaga tapetzella|species|0.4;domestic silk moth|Bombyx mori|species|0.4
+665	spewpa	clothes moths|Tineidae|family|0.5;domestic silk moth|Bombyx mori|species|0.3
+666	vivillon	mocker swallowtail|Papilio dardanus|species|0.6	pixel art
+667	litleo	lion|Panthera leo|species|0.8
+668	pyroar	lion|Panthera leo|species|0.8	heraldic lion
+669	flabebe	none	flower fairy; pollinator
+670	floette	none	flower fairy
+671	florges	none	flower fairy; pouf hairstyle
+672	skiddo	bharal|Pseudois nayaur|species|0.5;goats|Capra|genus|0.5	bicycle; Pan; yule goat
+673	gogoat	goats|Capra|genus|0.6;bharal|Pseudois nayaur|species|0.4;ibex|Capra ibex|species|0.4	motorcycle; Pan
+674	pancham	giant panda|Ailuropoda melanoleuca|species|0.8	delinquent
+675	pangoro	giant panda|Ailuropoda melanoleuca|species|0.8	banchō gang leader
+676	furfrou	domestic dog|Canis familiaris|species|0.7	poodle; groomed royalty
+677	espurr	domestic cat|Felis catus|species|0.7	Scottish Fold; nekomata
+678	meowstic	domestic cat|Felis catus|species|0.5	nekomata
+679	honedge	none	possessed sword; tsukumogami
+680	doublade	none	possessed swords; coat of arms
+681	aegislash	none	sword and shield; Excalibur
+682	spritzee	none	sprite; perfume bottle; powder puff
+683	aromatisse	none	masquerade noblewoman; perfume
+684	swirlix	domestic dog|Canis familiaris|species|0.2	cotton candy; fairy food
+685	slurpuff	none	meringue; cupcake
+686	inkay	squids|Teuthida|order|0.6;vampire squid|Vampyroteuthis infernalis|species|0.4;Humboldt squid|Dosidicus gigas|species|0.4;cuttlefish|Sepiida|order|0.3	alien supervillain
+687	malamar	squids|Teuthida|order|0.6;cuttlefish|Sepiida|order|0.5;vampire squid|Vampyroteuthis infernalis|species|0.4	gorgon
+688	binacle	goose barnacles|Pollicipes|genus|0.7	hamsa
+689	barbaracle	goose barnacles|Pollicipes|genus|0.7	hamsa
+690	skrelp	weedy seadragon|Phyllopteryx taeniolatus|species|0.8	water pollution
+691	dragalge	leafy seadragon|Phycodurus eques|species|0.7;weedy seadragon|Phyllopteryx taeniolatus|species|0.5
+692	clauncher	snapping shrimps|Alpheidae|family|0.7;American lobster|Homarus americanus|species|0.3	pistol
+693	clawitzer	snapping shrimps|Alpheidae|family|0.7;Florida crayfish|Procambarus alleni|species|0.4;American lobster|Homarus americanus|species|0.3	howitzer
+694	helioptile	frilled lizard|Chlamydosaurus kingii|species|0.6;secret toad-headed agama|Phrynocephalus mystaceus|species|0.4;spotted salamander|Ambystoma maculatum|species|0.3;leopard gecko|Eublepharis macularius|species|0.2	sun
+695	heliolisk	frilled lizard|Chlamydosaurus kingii|species|0.7;spotted salamander|Ambystoma maculatum|species|0.3;common basilisk|Basiliscus basiliscus|species|0.3	sun; eclipse
+696	tyrunt	none	Tyrannosaurus (extinct)
+697	tyrantrum	none	Tyrannosaurus (extinct); king
+698	amaura	none	Amargasaurus (extinct); aurora
+699	aurorus	none	Amargasaurus (extinct); aurora
+700	sylveon	European rabbit|Oryctolagus cuniculus|species|0.2	fairy; moon rabbit
+701	hawlucha	hawks|Accipitridae|family|0.4;hoatzin|Opisthocomus hoazin|species|0.3;resplendent quetzal|Pharomachrus mocinno|species|0.3	luchador; eagle warrior
+702	dedenne	dormice|Gliridae|family|0.6;gerbils|Gerbillinae|subfamily|0.3;hamsters|Cricetinae|subfamily|0.3	TV antenna; tooth mouse
+703	carbink	none	carbuncle; gemstone ore
+704	goomy	nudibranchs|Nudibranchia|order|0.5;slugs|Stylommatophora|order|0.4;blue dragon sea slug|Glaucus atlanticus|species|0.3	living slime; Wiwaxia (extinct)
+705	sliggoo	slugs|Stylommatophora|order|0.5;nudibranchs|Nudibranchia|order|0.4	Lou Carcolh; living slime
+706	goodra	nudibranchs|Nudibranchia|order|0.4;slugs|Stylommatophora|order|0.4;blue dragon sea slug|Glaucus atlanticus|species|0.3	Lou Carcolh
+707	klefki	none	keyring; fairy thief
+708	phantump	quaking aspen (plant)|Populus tremuloides|species|0.2	kodama tree spirit; dryad
+709	trevenant	none	kodama tree spirit; sacred grove
+710	pumpkaboo	pumpkin (plant)|Cucurbita pepo|species|0.6	jack-o'-lantern; Stingy Jack
+711	gourgeist	pumpkin (plant)|Cucurbita pepo|species|0.5;calabash (plant)|Lagenaria siceraria|species|0.4	jack-o'-lantern; trick-or-treat
+712	bergmite	none	iceberg tip; stalagmite
+713	avalugg	none	tabular iceberg; aircraft carrier; aetosaur (extinct)
+714	noibat	fruit bats|Pteropodidae|family|0.5;microbats|Vespertilionidae|family|0.4	wyvern; speaker
+715	noivern	long-eared bats|Plecotus|genus|0.4;flying foxes|Pteropus|genus|0.4;leaf-nosed bats|Phyllostomidae|family|0.3	wyvern; loudspeaker; Dracula
+722	rowlet	barn owl|Tyto alba|species|0.8;short-eared owl|Asio flammeus|species|0.4
+723	dartrix	barn owl|Tyto alba|species|0.7;short-eared owl|Asio flammeus|species|0.4	dandy
+724	decidueye	short-eared owl|Asio flammeus|species|0.6;barn owl|Tyto alba|species|0.4	archer; ʻaumakua spirit
+725	litten	domestic cat|Felis catus|species|0.6;tiger|Panthera tigris|species|0.3	bakeneko
+726	torracat	domestic cat|Felis catus|species|0.5;tiger|Panthera tigris|species|0.4;caracal|Caracal caracal|species|0.2;serval|Leptailurus serval|species|0.2
+727	incineroar	tiger|Panthera tigris|species|0.7;domestic cat|Felis catus|species|0.3	heel wrestler
+728	popplio	sea lions|Otariinae|subfamily|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.5;hooded seal|Cystophora cristata|species|0.2	circus clown
+729	brionne	sea lions|Otariinae|subfamily|0.6;Hawaiian monk seal|Neomonachus schauinslandi|species|0.4	idol; ballerina
+730	primarina	California sea lion|Zalophus californianus|species|0.4;Hawaiian monk seal|Neomonachus schauinslandi|species|0.4	Japanese sea lion (extinct); mermaid
+731	pikipek	pileated woodpecker|Dryocopus pileatus|species|0.7;toco toucan|Ramphastos toco|species|0.3
+732	trumbeak	pileated woodpecker|Dryocopus pileatus|species|0.5;toco toucan|Ramphastos toco|species|0.4;honeyguides|Indicatoridae|family|0.3	trumpet
+733	toucannon	toco toucan|Ramphastos toco|species|0.8	cannon
+734	yungoos	small Indian mongoose|Urva auropunctata|species|0.8
+735	gumshoos	small Indian mongoose|Urva auropunctata|species|0.6;honey badger|Mellivora capensis|species|0.3	detective
+736	grubbin	stag beetles|Lucanidae|family|0.5	electrical plug
+737	charjabug	stag beetles|Lucanidae|family|0.4;oriental moth|Monema flavescens|species|0.4	battery; train car
+738	vikavolt	stag beetles|Lucanidae|family|0.6;Cyclommatus|Cyclommatus|genus|0.4	railgun
+739	crabrawler	coconut crab|Birgus latro|species|0.7;boxer crab|Lybia tessellata|species|0.4	boxer
+740	crabominable	coconut crab|Birgus latro|species|0.4;yeti crabs|Kiwa|genus|0.4	yeti
+741	oricorio	ʻiʻiwi|Drepanis coccinea|species|0.6;Hawaiian honeycreepers|Drepanidinae|subfamily|0.5	dancer
+742	cutiefly	bee flies|Bombyliidae|family|0.7	fairy
+743	ribombee	bee flies|Bombyliidae|family|0.7	fairy dust; changeling
+744	rockruff	domestic dog|Canis familiaris|species|0.5	spitz; Japanese wolf (extinct); Hawaiian poi dog (extinct)
+745	lycanroc	gray wolf|Canis lupus|species|0.6	Japanese and Hokkaido wolves (extinct); werewolf; okuri-inu
+746	wishiwashi	South American pilchard|Sardinops sagax|species|0.5;flashlight fishes|Anomalopidae|family|0.4;lanternfishes|Myctophidae|family|0.4	submarine; Dunkleosteus (extinct)
+747	mareanie	crown-of-thorns starfish|Acanthaster planci|species|0.8
+748	toxapex	crown-of-thorns starfish|Acanthaster planci|species|0.6;shingle urchin|Colobocentrotus atratus|species|0.5
+749	mudbray	donkey|Equus asinus|species|0.9
+750	mudsdale	horse|Equus caballus|species|0.8	Clydesdale
+751	dewpider	diving bell spider|Argyroneta aquatica|species|0.8	diving helmet
+752	araquanid	diving bell spider|Argyroneta aquatica|species|0.8;sea spiders|Pycnogonida|class|0.3
+753	fomantis	orchid mantis|Hymenopus coronatus|species|0.7;orchids (plant)|Orchidaceae|family|0.5
+754	lurantis	orchid mantis|Hymenopus coronatus|species|0.6;orchids (plant)|Orchidaceae|family|0.6	Obon dancer
+755	morelull	bonnet mushrooms (fungus)|Mycena|genus|0.6;morels (fungus)|Morchella|genus|0.4	nightlight; fairy ring
+756	shiinotic	bonnet mushrooms (fungus)|Mycena|genus|0.5;Amanita (fungus)|Amanita|genus|0.4;shiitake (fungus)|Lentinula edodes|species|0.3	lamp
+757	salandit	Japanese fire belly newt|Cynops pyrrhogaster|species|0.6;salamanders|Caudata|order|0.5	fire salamander myth; bandit
+758	salazzle	whiptail lizards|Teiidae|family|0.5;New Mexico whiptail|Aspidoscelis neomexicanus|species|0.4;Japanese fire belly newt|Cynops pyrrhogaster|species|0.3	moʻo
+759	stufful	red panda|Ailurus fulgens|species|0.7	teddy bear
+760	bewear	red panda|Ailurus fulgens|species|0.5	stuffed bear; mascot; wrestling bear
+761	bounsweet	mangosteen (plant)|Garcinia mangostana|species|0.8
+762	steenee	mangosteen (plant)|Garcinia mangostana|species|0.7	young girl
+763	tsareena	mangosteen (plant)|Garcinia mangostana|species|0.7	queen
+764	comfey	none	lei garland
+765	oranguru	orangutans|Pongo|genus|0.8	guru; satori
+766	passimian	black-and-white ruffed lemur|Varecia variegata|species|0.8	quarterback
+767	wimpod	sea slaters|Ligia|genus|0.5;silverfish|Lepisma saccharinum|species|0.2	trilobite (extinct)
+768	golisopod	giant isopods|Bathynomus|genus|0.8	samurai armor
+769	sandygast	none	sandcastle
+770	palossand	none	haunted sandcastle; quicksand
+771	pyukumuku	sea cucumbers|Holothuroidea|class|0.8;sea bunny|Jorunna parva|species|0.3	Wiwaxia (extinct)
+774	minior	none	meteor; konpeitō
+775	komala	koala|Phascolarctos cinereus|species|0.9
+776	turtonator	mata mata|Chelus fimbriata|species|0.5	land mine; Tarasque
+777	togedemaru	hedgehogs|Erinaceinae|subfamily|0.5;New World porcupines|Erethizontidae|family|0.3;Ryukyu spiny rat|Tokudaia|genus|0.3	lightning rod
+778	mimikyu	none	Pikachu costume; bedsheet ghost
+779	bruxish	reef triggerfish|Rhinecanthus rectangulus|species|0.7;clown triggerfish|Balistoides conspicillum|species|0.5	psychedelic art
+780	drampa	none	Zhulong; Chinese dragon; grandparent
+781	dhelmise	none	shipwreck anchor; ghost ship
+782	jangmo-o	pangolins|Manidae|family|0.2	ankylosaur (extinct)
+783	hakamo-o	none	theropod, ankylosaur (extinct); haka
+784	kommo-o	pangolins|Manidae|family|0.4;armadillos|Dasypodidae|family|0.3	theropod, ankylosaur (extinct)
