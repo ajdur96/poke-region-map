@@ -46,6 +46,7 @@ const SET = {
   repeatR:0.75,                 // decided default of the Familiar ↔ Diverse slider (×0.5–×1.0)
   powerP:2,                     // placeholder: power-mean exponent for the pressures
   offTime:0.25,                 // placeholder: a species is left out of a time table when its day/night factor is below this
+  branchCutoff:0.3,             // placeholder: a branched evolution drops out below this share of the best branch's fit
   climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
   clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
   heatWidth:[1.5, 4], rainWidth:[0.1, 0.3],   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
@@ -480,39 +481,74 @@ function zoneLevelRange(danger, badges){
 const ramp = (L, T) => Math.max(0, Math.min(1, (L - T)/10));
 /* Stages of one family at a level range: [{ name, dex, share (of the family's encounters), min, max }]. Branching
    evolutions split evenly. Only stages with a share > 0 are returned. */
-function familyStages(profiles, repName, range){
+function familyStages(profiles, repName, range, zone){
   const sp = profiles.species || profiles, rep = sp.find(p => p.name === repName);
   if (!rep) return [{ name:repName, dex:null, share:1, min:range[0], max:range[1] }];
   const fam = sp.filter(p => p.family === rep.family), kids = new Map();
   for (const p of fam) if (p.evolvesFrom && fam.some(q => q.dex === p.evolvesFrom)){
     if (!kids.has(p.evolvesFrom)) kids.set(p.evolvesFrom, []); kids.get(p.evolvesFrom).push(p);
   }
-  const acc = new Map();                      // dex -> { share, min, max }
+  // Branched evolutions (owner, 2026-12-11): branches split by an individual's traits (gender, personality, stats)
+  // share evenly; otherwise each branch's share follows its own fit to the zone (habitat × climate, like the wild
+  // tables), branches below BRANCH_CUTOFF of the best branch's fit drop out, and branches tied to a time of day
+  // (Espeon by day, Umbreon at night) appear only at those times. Single evolutions are unchanged.
+  const fitCache = new Map();
+  const fitOf = c => {
+    if (!zone) return 1;
+    if (!fitCache.has(c.dex)){
+      let h = Math.max(habitatFit(c, zone), habitatFit(c, zone, true));
+      if (!Object.keys(c.habitat || {}).length) h = 1;
+      const zc = zone.climateWC, cl = c.climate;
+      const k = cl && zc && zc.annualMeanTempC != null && zc.annualPrecipMm != null
+        ? 1 - Math.min(1, cl.ev || 0) + Math.min(1, cl.ev || 0)*memberClimateFit(cl, zc) : 1;
+      fitCache.set(c.dex, h*k);
+    }
+    return fitCache.get(c.dex);
+  };
+  const split = (ch, t) => {                  // child -> fraction of the evolving mass, at time of day t
+    if (ch.length < 2) return ch.map(c => [c, 1]);
+    if (ch.some(c => c.evo && c.evo.individual)) return ch.map(c => [c, 1/ch.length]);
+    const live = ch.filter(c => !(c.evo && c.evo.times) || c.evo.times.includes(t));
+    if (!live.length) return ch.map(c => [c, 1/ch.length]);
+    const f = live.map(c => fitOf(c)), top = Math.max(...f);
+    if (!(top > 0)) return live.map(c => [c, 1/live.length]);
+    const w = f.map(x => x >= SET.branchCutoff*top ? x : 0), sum = w.reduce((a, b) => a + b, 0);
+    return live.map((c, i) => [c, w[i]/sum]);
+  };
+  const acc = new Map();                      // dex -> { share, byTime, min, max }
   const levels = []; for (let L = range[0]; L <= range[1]; L++) levels.push(L);
-  const walk = (p, L, w) => {                 // probability mass w at level L sits at stage p or flows on to its children
+  const walk = (p, L, w, t) => {              // probability mass w at level L sits at stage p or flows on to its children
     const ch = kids.get(p.dex) || [];
     let stay = w;
     if (ch.length){
       const T = ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, on = w*ramp(L, T);
       stay = w - on;
-      if (on > 0) for (const c of ch) walk(c, L, on/ch.length);
+      if (on > 0) for (const [c, fr] of split(ch, t)) if (fr > 0) walk(c, L, on*fr, t);
     }
     if (stay > 1e-9){
-      const a = acc.get(p.dex) || { p, share:0, min:Infinity, max:-Infinity };
-      a.share += stay/levels.length; a.min = Math.min(a.min, L); a.max = Math.max(a.max, L); acc.set(p.dex, a);
+      const a = acc.get(p.dex) || { p, share:0, byTime:{}, min:Infinity, max:-Infinity };
+      a.byTime[t] = (a.byTime[t] || 0) + stay/levels.length; a.share += stay/levels.length/TIMES.length;
+      a.min = Math.min(a.min, L); a.max = Math.max(a.max, L); acc.set(p.dex, a);
     }
   };
-  for (const L of levels) walk(rep, L, 1);
+  for (const t of TIMES) for (const L of levels) walk(rep, L, 1, t);
   return [...acc.values()].filter(a => a.share > 0.0005).sort((a, b) => a.p.dex - b.p.dex)
-    .map(a => ({ name:a.p.name, dex:a.p.dex, share:+a.share.toFixed(4), min:a.min, max:a.max }));
+    .map(a => {
+      const o = { name:a.p.name, dex:a.p.dex, share:+a.share.toFixed(4), min:a.min, max:a.max };
+      const bt = TIMES.map(t => +(a.byTime[t] || 0).toFixed(4));
+      if (bt.some(v => Math.abs(v - o.share) > 0.0005)) o.byTime = Object.fromEntries(TIMES.map((t, i) => [t, bt[i]]));
+      return o;
+    });
 }
+/* A stage's share of its family's encounters in one time-of-day table. */
+const stageShare = (s, t) => s.byTime && t in s.byTime ? s.byTime[t] : s.share;
 /* Every zone's level range and, per family in its tables, the stages a player meets at this badge state. */
 function levelPlan(profiles, zoneRes, genRes, badges){
-  const dang = zoneDangers(zoneRes), out = {};
+  const dang = zoneDangers(zoneRes), out = {}, zById = new Map((zoneRes.zones || []).map(z => [z.id, z]));
   for (const z of genRes.zones){
-    const dz = dang[z.id] || { danger:0 }, range = zoneLevelRange(dz.danger, badges), stages = {};
+    const dz = dang[z.id] || { danger:0 }, range = zoneLevelRange(dz.danger, badges), stages = {}, zp = zById.get(z.id);
     for (const byT of Object.values(z.tables || {})) for (const list of Object.values(byT || {}))
-      for (const n of list || []) if (!stages[n]) stages[n] = familyStages(profiles, n, range);
+      for (const n of list || []) if (!stages[n]) stages[n] = familyStages(profiles, n, range, zp);
     out[z.id] = { ...dz, range, stages };
   }
   return { cap:badgeCap(badges), remoteKm:+remoteScaleKm(zoneRes).toFixed(1), zones:out };
@@ -526,7 +562,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

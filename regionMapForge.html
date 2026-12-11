@@ -4481,7 +4481,7 @@ function spawnsFor(d){
         if (!fam.has(n)) continue;
         // the share of this family's encounters that are the chosen stage at the chosen badges (whole family if not in Gen 1–3)
         const stg = pz && pz.stages[n], me = stg ? stg.find(s => s.dex === d) : null;
-        const sh = stg && famIds.size && PokemonProfiles.species.some(p => p.dex === d) ? (me ? sh0*me.share : 0) : sh0;
+        const sh = stg && famIds.size && PokemonProfiles.species.some(p => p.dex === d) ? (me ? sh0*EncounterGen.stageShare(me, t) : 0) : sh0;
         if (sh > best){ best = sh; how = `${m === 'rockSmash' ? 'Rock Smash' : m} · ${t}`; lv = me ? [me.min, me.max] : (pz ? pz.range : null); }
       }
     }

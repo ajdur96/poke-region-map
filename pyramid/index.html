@@ -139,11 +139,11 @@ const canEat=(a,b)=>{const e=eatsOf(a);return b.d!==a.d&&b.as!=='none'&&(e.inclu
 
 /* slot list -> {dex: pct} for one table */
 /* stages (from the Forge, by badges): a family's slots are split among the stages met at that level range */
-function addMon(out,raw,rate,unknown,stages){const sg=stages&&stages[raw];
-  if(sg&&sg.length){for(const s of sg){const m=monOf(s.name);if(!m){unknown.add(s.name);continue}out[m.d]=(out[m.d]||0)+rate*s.share}return}
+function addMon(out,raw,rate,unknown,stages,per){const sg=stages&&stages[raw];
+  if(sg&&sg.length){for(const s of sg){const m=monOf(s.name);if(!m){unknown.add(s.name);continue}const sh=s.byTime&&per in s.byTime?s.byTime[per]:s.share;if(sh>0)out[m.d]=(out[m.d]||0)+rate*sh}return}
   const m=monOf(raw);if(!m){unknown.add(String(raw));return}out[m.d]=(out[m.d]||0)+rate}
-function addSlots(out,list,rates,unknown,stages){list.forEach((raw,i)=>addMon(out,raw,rates[i]||0,unknown,stages))}
-function fishInto(enc,per,list,unknown,stages){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;addMon(o,list[i],FISH[i],unknown,stages)});((enc[r]=enc[r]||{})[per]=o)}}
+function addSlots(out,list,rates,unknown,stages,per){list.forEach((raw,i)=>addMon(out,raw,rates[i]||0,unknown,stages,per))}
+function fishInto(enc,per,list,unknown,stages){for(const r in RODS){const o={};RODS[r].forEach(i=>{if(list[i]==null)return;addMon(o,list[i],FISH[i],unknown,stages,per)});((enc[r]=enc[r]||{})[per]=o)}}
 const r1=v=>Math.round(v*10)/10;
 /* encounters file (log or pokeemerald) -> {zoneMatchKey: {enc, why, prey}} */
 function parseEnc(e,unknown){
@@ -152,7 +152,7 @@ function parseEnc(e,unknown){
     for(const z of e.zones){if(!z.tables)continue;const enc={},why={},lv={};
       for(const [meth,byPer] of Object.entries(z.tables))for(const [per,list] of Object.entries(byPer||{})){
         if(meth==='fish')fishInto(enc,per,list,unknown,z.stages);
-        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown,z.stages);(enc[meth]=enc[meth]||{})[per]=o}}
+        else if(RATE[meth]){const o={};addSlots(o,list,RATE[meth],unknown,z.stages,per);(enc[meth]=enc[meth]||{})[per]=o}}
       for(const sm in enc)for(const per in enc[sm])for(const d in enc[sm][per])enc[sm][per][d]=r1(enc[sm][per][d]);
       for(const sg of Object.values(z.stages||{}))for(const s of sg){const m=monOf(s.name);if(m)lv[m.d]=[s.min,s.max]}
       for(const [k,t] of Object.entries(z.log?.tables||{})){const [meth,per]=k.split(' ');for(const c of t.chosen||[]){const m=monOf(c.name);if(m)((why[meth]=why[meth]||{})[per]=why[meth][per]||{})[m.d]=c}}
