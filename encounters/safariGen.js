@@ -157,8 +157,8 @@ function areaFit(p, B){
 }
 const methodOK = (f, B) => { const m = f.rep.methods || {}; return WATER_BIOMES.has(B) ? !!(m.surf || m.oldRod || m.goodRod || m.superRod) : !!m.grass; };
 const needsPrey = p => (p.prey || []).length > 0;
-const preyOK = (p, chosen) => { const any = p.prey.includes('any');
-  return chosen.some(c => any ? c.fam.rep.preyClass && c.fam.rep.preyClass !== 'none' : p.prey.includes(c.fam.rep.preyClass)); };
+const preyOK = (p, chosen, famKey) => { const any = p.prey.includes('any');   // never its own family (owner, 2026-12-11)
+  return chosen.some(c => (famKey == null || c.fam.id !== famKey) && (any ? c.fam.rep.preyClass && c.fam.rep.preyClass !== 'none' : p.prey.includes(c.fam.rep.preyClass))); };
 
 /* ---------- main ----------
    opt: { excludeFamilies:[family ids] (generation toggle), starterDex:[national dex numbers of the starters' families],
@@ -201,7 +201,7 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
       const a = areas.find(x => x.biome === c.area), here = chosen.get(c.area);
       if (here.length >= cap(a)) continue;
       const p = c.fam.rep;
-      if (needsPrey(p) && !preyOK(p, here)) continue;
+      if (needsPrey(p) && !preyOK(p, here, c.fam.id)) continue;
       if (p.role === 'apex' && here.some(x => x.fam.rep.role === 'apex')) continue;
       let adj = c.s;
       for (const o of here){ const sim = cosine(p.habitat, o.fam.rep.habitat)*(p.diel === o.fam.rep.diel ? 1 : .8);
@@ -220,7 +220,7 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   for (let pass = 0; pass < 3; pass++) for (const c of all){
     const p = c.fam.rep; if (!needsPrey(p)) continue;
     const any = p.prey.includes('any');
-    const prey = chosen.get(c.area).filter(o => o !== c && (any ? o.fam.rep.preyClass && o.fam.rep.preyClass !== 'none' : p.prey.includes(o.fam.rep.preyClass)));
+    const prey = chosen.get(c.area).filter(o => o !== c && o.fam.id !== c.fam.id && (any ? o.fam.rep.preyClass && o.fam.rep.preyClass !== 'none' : p.prey.includes(o.fam.rep.preyClass)));
     if (prey.length){ const first = Math.min(...prey.map(o => o.stage)); if (c.stage < first) c.stage = first; }
   }
   // 4. stage 0: common regional Pokémon in each area (widespread here, best fit first); they leave as the area recovers,

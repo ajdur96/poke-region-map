@@ -135,7 +135,7 @@ let D,M,byDex={},byKey={},byName={},DEF,st={area:null,mon:null,per:'any',meth:'a
 const V=()=>D.sets[st.mode];
 const monOf=raw=>{const k=norm(raw);return byKey[k]||byKey[k.replace(/normal$/,'')]||null};
 const eatsOf=m=>m.role==='herbivore'?['plant']:m.eats;
-const canEat=(a,b)=>{const e=eatsOf(a);return b.d!==a.d&&b.as!=='none'&&(e.includes('any')||e.includes(b.as))};
+const canEat=(a,b)=>{const e=eatsOf(a);return b.d!==a.d&&(a.f==null||a.f!==b.f)&&b.as!=='none'&&(e.includes('any')||e.includes(b.as))};   // never its own family (owner, 2026-12-11)
 
 /* slot list -> {dex: pct} for one table */
 /* stages (from the Forge, by badges): a family's slots are split among the stages met at that level range */

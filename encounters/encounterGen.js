@@ -242,9 +242,10 @@ function greedy(cands, n){
 }
 
 const needsPrey = p => (p.prey || []).length > 0;
-function preyShareFor(p, base){
+function preyShareFor(p, base, famKey){
   const any = p.prey.includes('any');
-  return base.reduce((a, c) => a + ((any ? c.fam.rep.preyClass && c.fam.rep.preyClass !== 'none' : p.prey.includes(c.fam.rep.preyClass)) ? c.prelim : 0), 0);
+  // a family never counts as its own prey (owner, 2026-12-11)
+  return base.reduce((a, c) => a + (c.key !== famKey && (any ? c.fam.rep.preyClass && c.fam.rep.preyClass !== 'none' : p.prey.includes(c.fam.rep.preyClass)) ? c.prelim : 0), 0);
 }
 
 /* ---------- main ---------- */
@@ -301,7 +302,7 @@ function generate(profiles, zoneRes, opt = {}){
         const cand = candidates(m), rejected = [];
         const ok = cand.filter(c => {
           const p = c.fam.rep; if (!needsPrey(p)) return true;
-          const ps = preyShareFor(p, preyPool); c.preyShare = ps;
+          const ps = preyShareFor(p, preyPool, c.key); c.preyShare = ps;
           c.mPrey = Math.max(SET.preyFloor, clamp((ps - SET.preyAdmit)/(SET.preyFull - SET.preyAdmit), 0, 1));
           predInfo.set(p.name, r3(ps));
           if (ps < SET.preyAdmit){ rejected.push(`${p.name}: prey share ${Math.round(ps*100)}% < ${SET.preyAdmit*100}%`); return false; }

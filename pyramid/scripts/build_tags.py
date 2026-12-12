@@ -93,6 +93,37 @@ def buildTags():
             "labs": labels,
         })
 
+    # Gen 4+ (and every family id): from the all-generation profiles, whose tags come from data/profiles/tags_gen*.json
+    profiles = json.loads((repoRoot.parent / "data" / "profiles" / "profiles_v0_to1025.json").read_text(encoding="utf-8"))
+    species = profiles["species"] if isinstance(profiles, dict) and "species" in profiles else profiles
+    species = species if isinstance(species, list) else list(species.values())
+    byDex = {s["dex"]: s for s in species}
+    have = {t["d"] for t in tags}
+    for t in tags:
+        if t["d"] in byDex:
+            t["f"] = byDex[t["d"]]["family"]
+    added = 0
+    for s in sorted(species, key=lambda s: s["dex"]):
+        tr = s.get("trophic")
+        if s["dex"] in have or not isinstance(tr, dict) or any((s.get("excluded") or {}).values()):
+            continue
+        w = (s.get("habitat") or {}).get("weights") or {}
+        tags.append({
+            "d": s["dex"],
+            "n": " ".join(part.capitalize() for part in s["name"].split("-")),
+            "t": "/".join(s.get("types") or []),
+            "role": tr["role"],
+            "k": roleLevels[tr["role"]],
+            "as": tr.get("preyClass") or "none",
+            "eats": tr.get("prey") or [],
+            "dn": (s.get("diel") or {}).get("cls"),
+            "conf": tr.get("confidence"),
+            "labs": [[k, round(v, 2)] for k, v in sorted(w.items(), key=lambda kv: -kv[1])[:3]],
+            "f": s["family"],
+        })
+        added += 1
+    print(f"Added {added} Gen 4+ Pokémon from the all-generation profiles.")
+
     outputPath.write_text(json.dumps(tags, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {len(tags)} Pokémon to {outputPath} ({overrideCount} with reviewer overrides).")
 
