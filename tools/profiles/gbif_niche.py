@@ -206,6 +206,17 @@ def match(taxon, rank, kingdom, a):
     return {'matchType': 'NONE', 'scientificName': m.get('scientificName'), 'note': f'GBIF answered {m.get("matchType")}'}
 
 
+def marine_flag(key, a):
+    """GBIF species profiles (from WoRMS and other checklists) say whether a taxon is marine, freshwater or terrestrial.
+    True = marine (more checklists say marine than terrestrial), False = not, None = no profile (genus/family keys
+    often have none). Added 2026-12-12: CHELSA has values on coastal land pixels, so the land share alone missed
+    sea animals that are mostly seen near coasts (ocean sunfish: 542 of 593 cells read as land)."""
+    d = get(API + f'species/{key}/speciesProfiles?limit=100', os.path.join(a.cache, 'profiles', f'{key}.json'), a.sleep)
+    rs = (d or {}).get('results') or []
+    m = sum(1 for r in rs if r.get('marine')); te = sum(1 for r in rs if r.get('terrestrial'))
+    return None if not (m or te) else m > te
+
+
 def occurrences(key, a):
     base = {'taxonKey': key, 'hasCoordinate': 'true', 'hasGeospatialIssue': 'false',
             'occurrenceStatus': 'PRESENT', 'limit': 300}
@@ -393,6 +404,10 @@ def main():
                     os.makedirs(os.path.dirname(ss_path), exist_ok=True)
                     json.dump({'sig': sig, 'summary': ss}, open(ss_path, 'w', encoding='utf-8'))
                 entry.update(ss)
+            mf = marine_flag(key, a)
+            share = entry.get('seaCells', 0) / entry['cells'] if entry.get('cells') else 0
+            entry['marine'] = mf if mf is not None else share >= 0.5
+            entry['marineSource'] = 'GBIF species profiles' if mf is not None else 'sea-cell share'
             if missing:
                 entry['pagesMissing'] = missing
                 report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
@@ -414,10 +429,11 @@ def main():
             for k, v in t['koppen'].items():
                 mix[k] += w * v
             land = t.get('climateCells', 0) / t['cells'] if t.get('cells') else 0
-            for name, xs in (t.get('_values', {}) if land >= 0.5 else {}).items():   # mostly-sea organisms: coastal land climate would mislead, so skip
+            sea_animal = t.get('marine', land < 0.5)
+            for name, xs in (t.get('_values', {}) if not sea_animal else {}).items():   # mostly-sea organisms: coastal land climate would mislead, so skip
                 # each organism contributes its weight, spread over its cells
                 pooled.setdefault(name, []).extend((x, w / len(xs)) for x in xs)
-            if t.get('seaCells') and land < 0.5:   # mostly-sea organisms give the Pokémon a sea temperature range
+            if t.get('seaCells') and sea_animal:   # sea animals give the Pokémon a sea temperature range
                 xs = t.get('_sst') or []
                 sea_pool.extend((x, w / len(xs)) for x in xs)
                 sea_w += w
@@ -432,8 +448,8 @@ def main():
 
     for t in per_taxon.values():
         t.pop('_values', None); t.pop('_sst', None)
-        if wc and t.get('cells') and t.get('climateCells', 0) < 0.5 * t['cells']:
-            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (land climate not used; sea temperature used instead)')
+        if t.get('marine'):
+            report.append(f'SEA       {t.get("matchedName")} ({t.get("marineSource")}): sea temperature from {t.get("seaCells", 0)} of {t["cells"]} cells; land climate not used')
     out = {'version': 'gbif_niche_v1', 'queried': time.strftime('%Y-%m-%d'),
            'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
                      'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '
