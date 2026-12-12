@@ -1,14 +1,20 @@
-402 taxa, 383 usable
-96 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum, cranidos, rampardos, shieldon, bastiodon, mismagius, chingling, bronzor, bronzong, bonsly, mime-jr, happiny, spiritomb, magnezone, tangrowth, electivire, porygon-z, gallade, probopass, dusknoir, froslass, rotom
+487 taxa, 462 usable
+141 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum, cranidos, rampardos, shieldon, bastiodon, mismagius, chingling, bronzor, bronzong, bonsly, mime-jr, happiny, spiritomb, magnezone, tangrowth, electivire, porygon-z, gallade, probopass, dusknoir, froslass, rotom, pansage, simisage, munna, roggenrola, boldore, gigalith, timburr, gurdurr, conkeldurr, throh, sawk, darumaka, darmanitan, dwebble, crustle, sigilyph, yamask, cofagrigus, archen, archeops, trubbish, garbodor, gothita, gothorita, gothitelle, solosis, duosion, reuniclus, vanillite, vanillish, vanilluxe, klink, klang, klinklang, elgyem, beheeyem, litwick, lampent, chandelure, haxorus, cryogonal, golett, golurk, vullaby, hydreigon
 
+NO MATCH  Aegypiinae (GBIF answered HIGHERRANK)
 SPARSE    Ambystoma andersoni: 1 cells
+SPARSE    Chrysomallon squamiferum: 3 cells
+NO MATCH  Colobinae (GBIF answered HIGHERRANK)
 SPARSE    Dionaea muscipula: 18 cells
+SPARSE    Ectophylla alba: 19 cells
+SPARSE    Elaphurus davidianus: 10 cells
 SPARSE    Hippocampus coronatus: 9 cells
 SPARSE    Hynobius kimurae: 4 cells
 SPARSE    Megalodicopia hians: 19 cells
 SPARSE    Nasalis larvatus: 14 cells
 SPARSE    Okapia johnstoni: 12 cells
 SPARSE    Ouroborus cataphractus: 9 cells
+NO MATCH  Paguroidea (GBIF answered FUZZY)
 SPARSE    Platymma tweediei: 0 cells
 SPARSE    Protobothrops elegans: 15 cells
 SPARSE    Protopterus amphibius: 10 cells
