@@ -1,5 +1,6 @@
 # Object mappings: Pokémon whose origin is an object, a place-bound spirit or a human-made thing -> the built dungeon type it belongs in.
-# Hand-written by Claude (2026-12-10) from the origins crosswalk, Pokédex entries and canon locations; owner to review.
+# Hand-written by Claude (Gen 1-4 2026-12-10, Gen 5-9 2026-12-12) from the origins crosswalk, Pokédex entries and canon locations.
+# Owner review 2026-12-12: Castform and Gligar removed.
 # confidence: 0.8-0.9 the origin itself is that place's thing; 0.6-0.7 strong association; 0.3-0.5 a single trait.
 # One row per species and archetype; the generator uses the family's highest value per archetype.
 dex	name	archetype	confidence	reason
@@ -33,6 +34,32 @@ dex	name	archetype	confidence	reason
 433	chingling	sacred	0.6	bell; bell towers and temples
 177	natu	sacred	0.6	totem pole (Xatu)
 177	natu	ruins	0.5	ancient-ruins bird; stands still all day
-207	gligar	sacred	0.4	gargoyle on temple and tower walls
 137	porygon	base	0.7	program made in a laboratory
-351	castform	base	0.7	made at the Weather Institute
+568	trubbish	sewer	0.9	garbage bag come to life (landfills, dumps)
+562	yamask	haunted	0.8	spirit carrying the mask of its former self
+562	yamask	ruins	0.7	ancient tombs; Cofagrigus is a sarcophagus (Relic Castle)
+622	golett	ruins	0.8	ancient clay golem made to guard ruins
+607	litwick	haunted	0.9	candle ghost (Celestial Tower, Strange House)
+599	klink	industrial	0.9	living gears
+592	frillish	ship	0.5	drags ships down; lives in sunken wrecks
+561	sigilyph	ruins	0.6	guardian of an ancient city (Desert Resort ruins)
+679	honedge	haunted	0.6	cursed sword
+679	honedge	ruins	0.7	old weapon from forts and battlefields
+708	phantump	haunted	0.6	tree stump possessed by a lost spirit
+710	pumpkaboo	haunted	0.7	jack-o'-lantern that guides spirits
+703	carbink	mine	0.6	jewel formed deep underground
+769	sandygast	haunted	0.4	sandcastle possessed by a spirit
+778	mimikyu	haunted	0.8	ghost under a rag disguise (Thrifty Megamart)
+781	dhelmise	ship	0.9	anchor and seaweed; harbors and wrecks
+854	sinistea	haunted	0.8	ghost living in an antique teacup
+837	rolycoly	mine	0.9	living lump of coal (Galar Mine)
+874	stonjourner	sacred	0.6	Stonehenge standing stones
+874	stonjourner	ruins	0.5	ancient stone circle
+884	duraludon	industrial	0.4	skyscraper-like alloy body
+999	gimmighoul	haunted	0.5	spirit in a treasure chest
+999	gimmighoul	ruins	0.6	ancient coins and chests in ruins
+965	varoom	industrial	0.8	engine come to life
+1012	poltchageist	haunted	0.7	ghost living in a tea caddy
+970	glimmet	mine	0.7	toxic crystals in caves and mines
+971	greavard	haunted	0.8	ghost dog of graveyards
+932	nacli	mine	0.8	rock salt from salt mines
