@@ -64,8 +64,8 @@
 448	lucario	golden jackal|Canis aureus|species|0.5	Anubis; Okuchi-no-Magami
 449	hippopotas	hippopotamus|Hippopotamus amphibius|species|0.8	Bahamut
 450	hippowdon	hippopotamus|Hippopotamus amphibius|species|0.8	Bahamut
-451	skorupi	scorpions|Scorpiones|order|0.8;whip scorpion|Thelyphonida|order|0.3
-452	drapion	scorpions|Scorpiones|order|0.8;whip scorpion|Thelyphonida|order|0.3
+451	skorupi	scorpions|Scorpiones|order|0.8;whip scorpions|Thelyphonidae|family|0.3
+452	drapion	scorpions|Scorpiones|order|0.8;whip scorpions|Thelyphonidae|family|0.3
 453	croagunk	poison dart frog|Dendrobatidae|family|0.6	sarashi
 454	toxicroak	poison dart frog|Dendrobatidae|family|0.6;hairy frog|Trichobatrachus robustus|species|0.3	ninja
 455	carnivine	Venus flytrap (plant)|Dionaea muscipula|species|0.9

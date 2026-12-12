@@ -7221,9 +7221,9 @@
      "confidence": 0.8
     },
     {
-     "common": "whip scorpion",
-     "taxon": "Thelyphonida",
-     "rank": "order",
+     "common": "whip scorpions",
+     "taxon": "Thelyphonidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     }
@@ -7242,9 +7242,9 @@
      "confidence": 0.8
     },
     {
-     "common": "whip scorpion",
-     "taxon": "Thelyphonida",
-     "rank": "order",
+     "common": "whip scorpions",
+     "taxon": "Thelyphonidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.3
     }

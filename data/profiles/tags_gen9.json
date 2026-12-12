@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 9 (#906–1025, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex candidates tagged predator: Kingambit.",
+"_about": "Trophic and day/night tags for Gen 9 (#906–1025, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex: Kingambit (owner, 2026-12-11).",
 "906": {
 "role": "producer",
 "preyClass": "smallMammal",
@@ -678,7 +678,7 @@
 "reason": "bores nests in bedrock"
 },
 "983": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -686,7 +686,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "commands a massive army of Bisharp (apex candidate)"
+"reason": "commands a massive army of Bisharp (apex: owner, 2026-12-11)"
 },
 "996": {
 "role": "omnivore",
