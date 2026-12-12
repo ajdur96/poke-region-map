@@ -239,6 +239,36 @@ def occurrences(key, a):
     return count, recs, missing
 
 
+class SeaTemp:
+    """Annual mean sea surface temperature from the forge's data/sst/ tiles (NOAA World Ocean Atlas 2023, 1991–2020;
+    built by tools/build_sst_data.py). A point on a land pixel (coasts at 0.25°) takes the mean of the sea pixels
+    within one pixel; None if there are none. Added 2026-12-12 for the sea pass."""
+    def __init__(self, folder):
+        from PIL import Image
+        self.Image, self.folder, self.tiles = Image, folder, {}
+        self.ok = os.path.isdir(folder) and any(f.endswith('.png') for f in os.listdir(folder))
+
+    def _tile(self, tx, ty):
+        k = (tx, ty)
+        if k not in self.tiles:
+            path = os.path.join(self.folder, f'{tx}_{ty}.png')
+            self.tiles[k] = self.Image.open(path).load() if os.path.exists(path) else None
+            if self.tiles[k] is not None:
+                self.tiles[k] = (self.tiles[k], self.Image.open(path).size[0])
+        return self.tiles[k]
+
+    def at(self, lat, lon):
+        tx, ty = math.floor(lon / 10), math.floor(lat / 10)
+        got = self._tile(tx, ty)
+        if not got:
+            return None
+        px, n = got
+        c = min(n - 1, int((lon - tx * 10) / 10 * n)); r = min(n - 1, int((ty * 10 + 10 - lat) / 10 * n))
+        vals = [px[cc, rr] for rr in (r - 1, r, r + 1) for cc in (c - 1, c, c + 1)
+                if 0 <= rr < n and 0 <= cc < n and px[cc, rr]] if not px[c, r] else [px[c, r]]
+        return round(sum((v - 1) / 7 - 3 for v in vals) / len(vals), 2) if vals else None
+
+
 def pct(xs, p):
     if not xs:
         return None
@@ -295,6 +325,7 @@ def main():
     ap.add_argument('--chelsa', default=os.path.join(ROOT, 'chelsa'), help='folder with CHELSA_bio<n>_1981-2010_V.2.1.tif')
     ap.add_argument('--worldclim', default=os.path.join(ROOT, 'worldclim'),
                     help='folder with the WorldClim 2.1 bioclimatic GeoTIFFs (wc2.1_<res>_bio_<n>.tif)')
+    ap.add_argument('--sst', default=os.path.join(ROOT, 'data', 'sst'), help='forge sea temperature tiles (tools/build_sst_data.py)')
     ap.add_argument('--pages', type=int, default=5)
     ap.add_argument('--sleep', type=float, default=0.2)
     ap.add_argument('--min-cells', type=int, default=20, help='fewer thinned cells than this = low confidence')
@@ -308,6 +339,8 @@ def main():
     else:
         wc = WorldClim(a.worldclim) if os.path.isdir(a.worldclim) else None
         print('Climate: ' + (f'WorldClim from {a.worldclim}' if wc else 'WorldClim not found, climate values skipped (Köppen only)'))
+    sea = SeaTemp(a.sst)
+    print('Sea temperature: ' + (f'World Ocean Atlas 2023 tiles from {a.sst}' if sea.ok else 'data/sst not found, sea pass skipped'))
     taxa = {}
     for sp in origins['species']:
         for o in sp['origins']:
@@ -346,6 +379,20 @@ def main():
                 os.makedirs(os.path.dirname(sc_path), exist_ok=True)
                 json.dump({'sig': sig, 'summary': summ}, open(sc_path, 'w', encoding='utf-8'))
             entry.update(summ)
+            if sea.ok:   # sea pass (2026-12-12): sea temperature at each thinned cell, cached like the climate summary
+                ss_path = os.path.join(a.cache, 'summary_sst', f'{key}.json')
+                cached = json.load(open(ss_path, encoding='utf-8')) if os.path.exists(ss_path) else None
+                if cached and cached.get('sig') == sig:
+                    ss = cached['summary']
+                else:
+                    cells = {}
+                    for lat, lon, _ in recs:
+                        cells.setdefault((math.floor(lat / CELL), math.floor(lon / CELL)), (lat, lon))
+                    xs = [v for v in (sea.at(lat, lon) for lat, lon in cells.values()) if v is not None]
+                    ss = {'seaCells': len(xs), '_sst': xs, 'seaTempC': {k: pct(xs, q) for k, q in QS} if xs else None}
+                    os.makedirs(os.path.dirname(ss_path), exist_ok=True)
+                    json.dump({'sig': sig, 'summary': ss}, open(ss_path, 'w', encoding='utf-8'))
+                entry.update(ss)
             if missing:
                 entry['pagesMissing'] = missing
                 report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
@@ -358,6 +405,7 @@ def main():
     species = []
     for sp in origins['species']:
         mix, wsum, used, pooled = Counter(), 0.0, [], {}
+        sea_pool, sea_w = [], 0.0
         for o in sp['origins']:
             t = per_taxon.get(o['taxon'])
             if o['confidence'] < a.min_conf or not t or 'koppen' not in t or not t['koppen']:
@@ -369,17 +417,23 @@ def main():
             for name, xs in (t.get('_values', {}) if land >= 0.5 else {}).items():   # mostly-sea organisms: coastal land climate would mislead, so skip
                 # each organism contributes its weight, spread over its cells
                 pooled.setdefault(name, []).extend((x, w / len(xs)) for x in xs)
+            if t.get('seaCells') and land < 0.5:   # mostly-sea organisms give the Pokémon a sea temperature range
+                xs = t.get('_sst') or []
+                sea_pool.extend((x, w / len(xs)) for x in xs)
+                sea_w += w
             wsum += w
             used.append({'taxon': o['taxon'], 'confidence': o['confidence'], 'weight': round(w, 2)})
         species.append({'dex': sp['dex'], 'name': sp['name'], 'organisms': used,
                         'koppen': {k: round(v / wsum, 3) for k, v in mix.most_common()} if wsum else None,
                         'climate': {name: {k: wquant(pr, q) for k, q in QS} for name, pr in pooled.items()} or None,
-                        'evidence': round(wsum, 2)})
+                        'evidence': round(wsum, 2),
+                        'seaTempC': {k: wquant(sea_pool, q) for k, q in QS} if sea_pool else None,
+                        'seaEvidence': round(sea_w, 2)})
 
     for t in per_taxon.values():
-        t.pop('_values', None)
+        t.pop('_values', None); t.pop('_sst', None)
         if wc and t.get('cells') and t.get('climateCells', 0) < 0.5 * t['cells']:
-            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (land climate not used for this organism; sea temperature comes later)')
+            report.append(f'MOSTLY SEA {t.get("matchedName")}: {t.get("climateCells", 0)}/{t["cells"]} cells on land (land climate not used; sea temperature used instead)')
     out = {'version': 'gbif_niche_v1', 'queried': time.strftime('%Y-%m-%d'),
            'credit': 'Occurrence data: GBIF.org, occurrence search API (queried on the date above); records '
                      'licensed CC0 / CC BY / CC BY-NC by their publishers. Only derived summaries are stored. '

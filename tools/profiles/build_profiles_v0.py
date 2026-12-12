@@ -608,6 +608,42 @@ def main():
             pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex agrees"]
             pr["habitat"]["notes"].append(DEX_CONFIRMS[dex])
 
+    # Food-chain level from diet (owner, 2026-12-12: options 6 + 3). Proposed only until the owner approves the numbers;
+    # "level" (what the generator uses) is unchanged.
+    #   6: level follows what is eaten, not how it is obtained: a detritivore with animal prey (a carrion eater) ranks
+    #      like the smallest hunter of that prey (1). Rock, garbage and plant-litter eaters stay 0.
+    #   3: for birds and mammals, EltonTraits diet shares of the real organisms give a diet-weighted level:
+    #      animal share x hunting level (the tag's level when it hunts, else 1). The organisms' evidence (confidence
+    #      sum, capped at 1) counts at most half, because the Pokédex outranks the real animal (decided evidence order).
+    #   Levels the owner set by role are kept: producer, energy, parasite, and detritivores without animal prey.
+    root = Path(__file__).resolve().parents[2]
+    o_path, d_path = root / "data/profiles/origins_v1.json", root / "data/profiles/diet_elton_v1.json"
+    if o_path.exists() and d_path.exists():
+        origins = {s["dex"]: s["origins"] for s in json.loads(o_path.read_text(encoding="utf-8"))["species"]}
+        diet = json.loads(d_path.read_text(encoding="utf-8"))["taxa"]
+        for dex, pr in profiles.items():
+            tr = pr["trophic"]; role = tr["role"]
+            if not role:
+                continue
+            k_tag = TROPHIC_LEVEL[role]
+            carrion = role == "detritivore" and bool(tr["prey"])
+            k_food = 1 if carrion else k_tag
+            detail = dict(tagLevel=k_tag, foodLevel=k_food)
+            level = k_food
+            if role in ("herbivore", "omnivore", "mesopredator", "predator", "apex") or carrion:
+                hits = [(o["confidence"], diet[o["taxon"]]) for o in origins.get(dex, []) if o["taxon"] in diet]
+                if hits:
+                    c = sum(h[0] for h in hits)
+                    animal = sum(h[0] * h[1]["animalShare"] for h in hits) / c
+                    k_hunt = k_food if k_food >= 1 else 1
+                    k_elton = animal * k_hunt
+                    w = 0.5 * min(1.0, c)
+                    level = w * k_elton + (1 - w) * k_food
+                    detail.update(eltonAnimalShare=round(animal, 3), eltonLevel=round(k_elton, 3), eltonWeight=round(w, 3),
+                                  organisms=[o["taxon"] for o in origins.get(dex, []) if o["taxon"] in diet])
+            tr["levelProposed"] = round(level, 2)
+            tr["levelDetail"] = detail
+
     roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"
     meta = dict(version="profiles-v0", roster=roster,
                 licence="Habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5; credit Bulbapedia). "

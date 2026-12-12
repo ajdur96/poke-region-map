@@ -1,0 +1,5135 @@
+{
+ "source": "EltonTraits 1.0 (Wilman et al. 2014, Ecology 95:2027), via the traitdata R package; only per-taxon mean diet shares are stored",
+ "taxa": {
+  "Passer domesticus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 60.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Columbidae": {
+   "class": "bird",
+   "n": 337,
+   "diet": {
+    "Inv": 6.5,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.1,
+    "Scav": 0.0,
+    "Fruit": 54.6,
+    "Nect": 0.1,
+    "Seed": 33.7,
+    "PlantO": 5.0
+   },
+   "animalShare": 0.066,
+   "scavShare": 0.0
+  },
+  "Pandion haliaetus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 100.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Accipitridae": {
+   "class": "bird",
+   "n": 244,
+   "diet": {
+    "Inv": 15.9,
+    "Vend": 45.1,
+    "Vect": 23.9,
+    "Vfish": 4.8,
+    "Vunk": 1.1,
+    "Scav": 8.7,
+    "Fruit": 0.5,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.995,
+   "scavShare": 0.087
+  },
+  "Aquila chrysaetos": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 80.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.1
+  },
+  "Rattus": {
+   "class": "mammal",
+   "n": 66,
+   "diet": {
+    "Inv": 30.6,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 18.8,
+    "Nect": 0.0,
+    "Seed": 39.4,
+    "PlantO": 11.2
+   },
+   "animalShare": 0.306,
+   "scavShare": 0.0
+  },
+  "Neotoma cinerea": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 70.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Ondatra zibethicus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Myocastor coypus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Passeridae": {
+   "class": "bird",
+   "n": 49,
+   "diet": {
+    "Inv": 24.5,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.8,
+    "Fruit": 3.3,
+    "Nect": 1.2,
+    "Seed": 66.3,
+    "PlantO": 3.9
+   },
+   "animalShare": 0.253,
+   "scavShare": 0.008
+  },
+  "Laniidae": {
+   "class": "bird",
+   "n": 31,
+   "diet": {
+    "Inv": 73.5,
+    "Vend": 11.9,
+    "Vect": 9.7,
+    "Vfish": 0.3,
+    "Vunk": 0.3,
+    "Scav": 0.6,
+    "Fruit": 2.3,
+    "Nect": 0.0,
+    "Seed": 1.3,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.963,
+   "scavShare": 0.006
+  },
+  "Cathartidae": {
+   "class": "bird",
+   "n": 7,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 1.4,
+    "Vect": 1.4,
+    "Vfish": 1.4,
+    "Vunk": 0.0,
+    "Scav": 95.7,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.999,
+   "scavShare": 0.957
+  },
+  "Gymnogyps californianus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Ardeidae": {
+   "class": "bird",
+   "n": 62,
+   "diet": {
+    "Inv": 38.1,
+    "Vend": 2.4,
+    "Vect": 17.1,
+    "Vfish": 38.4,
+    "Vunk": 3.1,
+    "Scav": 0.6,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.3
+   },
+   "animalShare": 0.997,
+   "scavShare": 0.006
+  },
+  "Muridae": {
+   "class": "mammal",
+   "n": 730,
+   "diet": {
+    "Inv": 21.5,
+    "Vend": 0.1,
+    "Vect": 0.5,
+    "Vfish": 0.2,
+    "Vunk": 1.3,
+    "Scav": 0.0,
+    "Fruit": 14.0,
+    "Nect": 0.7,
+    "Seed": 18.3,
+    "PlantO": 43.5
+   },
+   "animalShare": 0.236,
+   "scavShare": 0.0
+  },
+  "Dipodomys": {
+   "class": "mammal",
+   "n": 19,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Dipodidae": {
+   "class": "mammal",
+   "n": 51,
+   "diet": {
+    "Inv": 24.7,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.4,
+    "Seed": 35.5,
+    "PlantO": 29.4
+   },
+   "animalShare": 0.247,
+   "scavShare": 0.0
+  },
+  "Tachyglossidae": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Erethizontidae": {
+   "class": "mammal",
+   "n": 16,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 29.4,
+    "Nect": 0.0,
+    "Seed": 5.0,
+    "PlantO": 65.6
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Leporidae": {
+   "class": "mammal",
+   "n": 61,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.5,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.8,
+    "PlantO": 98.7
+   },
+   "animalShare": 0.005,
+   "scavShare": 0.005
+  },
+  "Rhinocerotidae": {
+   "class": "mammal",
+   "n": 5,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Gorilla": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Vulpes vulpes": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 70.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Desmodus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Talpidae": {
+   "class": "mammal",
+   "n": 39,
+   "diet": {
+    "Inv": 97.9,
+    "Vend": 0.0,
+    "Vect": 0.5,
+    "Vfish": 1.3,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.3
+   },
+   "animalShare": 0.997,
+   "scavShare": 0.0
+  },
+  "Heterocephalus glaber": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Felis catus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Panthera pardus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Puma concolor": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Anatidae": {
+   "class": "bird",
+   "n": 156,
+   "diet": {
+    "Inv": 29.7,
+    "Vend": 0.1,
+    "Vect": 1.3,
+    "Vfish": 4.3,
+    "Vunk": 0.4,
+    "Scav": 0.1,
+    "Fruit": 1.9,
+    "Nect": 0.1,
+    "Seed": 15.0,
+    "PlantO": 47.1
+   },
+   "animalShare": 0.359,
+   "scavShare": 0.001
+  },
+  "Ornithorhynchus anatinus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Macaca nemestrina": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 70.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Papio": {
+   "class": "mammal",
+   "n": 5,
+   "diet": {
+    "Inv": 12.0,
+    "Vend": 8.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 6.0,
+    "PlantO": 44.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Rhinopithecus": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 12.5,
+    "Nect": 0.0,
+    "Seed": 7.5,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Canis familiaris": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Panthera leo": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 90.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.1
+  },
+  "Panthera tigris": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Trichosurus vulpecula": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Vulpes": {
+   "class": "mammal",
+   "n": 12,
+   "diet": {
+    "Inv": 17.5,
+    "Vend": 46.7,
+    "Vect": 6.7,
+    "Vfish": 0.8,
+    "Vunk": 13.3,
+    "Scav": 0.8,
+    "Fruit": 5.8,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 8.3
+   },
+   "animalShare": 0.858,
+   "scavShare": 0.008
+  },
+  "Equus caballus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Hippopotamus amphibius": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Enhydra lutris": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 50.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 50.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Pteronura brasiliensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Struthio camelus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 50.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Dromaius novaehollandiae": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Apteryx": {
+   "class": "bird",
+   "n": 4,
+   "diet": {
+    "Inv": 85.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 7.5,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 7.5
+   },
+   "animalShare": 0.85,
+   "scavShare": 0.0
+  },
+  "Casuarius": {
+   "class": "bird",
+   "n": 3,
+   "diet": {
+    "Inv": 13.3,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 73.3,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 3.3
+   },
+   "animalShare": 0.233,
+   "scavShare": 0.0
+  },
+  "Pagophilus groenlandicus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Delphinapterus leucas": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Monodon monoceros": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Odobenus rosmarus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Tapirus indicus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Tapirus": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Nasalis larvatus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Rhinoceros unicornis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Macropus": {
+   "class": "mammal",
+   "n": 14,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Dendrolagus": {
+   "class": "mammal",
+   "n": 12,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 50.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 50.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Sulidae": {
+   "class": "bird",
+   "n": 10,
+   "diet": {
+    "Inv": 13.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 84.0,
+    "Vunk": 0.0,
+    "Scav": 3.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.03
+  },
+  "Bos taurus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Bison": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Megaptera novaeangliae": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Balaenoptera musculus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Acinonyx jubatus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Ursidae": {
+   "class": "mammal",
+   "n": 8,
+   "diet": {
+    "Inv": 17.5,
+    "Vend": 18.8,
+    "Vect": 0.0,
+    "Vfish": 2.5,
+    "Vunk": 0.0,
+    "Scav": 1.2,
+    "Fruit": 27.5,
+    "Nect": 0.0,
+    "Seed": 1.2,
+    "PlantO": 31.2
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.012
+  },
+  "Tenrecidae": {
+   "class": "mammal",
+   "n": 30,
+   "diet": {
+    "Inv": 90.3,
+    "Vend": 1.0,
+    "Vect": 2.3,
+    "Vfish": 2.7,
+    "Vunk": 0.0,
+    "Scav": 2.0,
+    "Fruit": 1.3,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.3
+   },
+   "animalShare": 0.983,
+   "scavShare": 0.02
+  },
+  "Mustela erminea": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 70.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Hystrix cristata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Hemicentetes semispinosus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Meles": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 43.3,
+    "Vend": 16.7,
+    "Vect": 6.7,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 3.3,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.667,
+   "scavShare": 0.0
+  },
+  "Gulo gulo": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 20.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 20.0,
+    "Scav": 40.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.4
+  },
+  "Suricata suricatta": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 20.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Nyctereutes procyonoides": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 10.0,
+    "Vect": 30.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Petaurista leucogenys": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Mustela furo": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 50.0,
+    "Vect": 20.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Mustela putorius": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 50.0,
+    "Vect": 20.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Bassariscus astutus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 70.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Bubo bubo": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 80.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Bubo": {
+   "class": "bird",
+   "n": 18,
+   "diet": {
+    "Inv": 25.0,
+    "Vend": 60.6,
+    "Vect": 11.7,
+    "Vfish": 2.8,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.001,
+   "scavShare": 0.0
+  },
+  "Tadarida brasiliensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Delphinidae": {
+   "class": "mammal",
+   "n": 34,
+   "diet": {
+    "Inv": 43.4,
+    "Vend": 1.8,
+    "Vect": 0.0,
+    "Vfish": 54.9,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.001,
+   "scavShare": 0.0
+  },
+  "Sciuridae": {
+   "class": "mammal",
+   "n": 278,
+   "diet": {
+    "Inv": 9.7,
+    "Vend": 0.2,
+    "Vect": 1.1,
+    "Vfish": 0.0,
+    "Vunk": 1.5,
+    "Scav": 0.2,
+    "Fruit": 24.9,
+    "Nect": 0.4,
+    "Seed": 33.5,
+    "PlantO": 28.6
+   },
+   "animalShare": 0.127,
+   "scavShare": 0.002
+  },
+  "Trogonidae": {
+   "class": "bird",
+   "n": 43,
+   "diet": {
+    "Inv": 56.3,
+    "Vend": 0.0,
+    "Vect": 2.1,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 40.5,
+    "Nect": 0.0,
+    "Seed": 0.5,
+    "PlantO": 0.7
+   },
+   "animalShare": 0.584,
+   "scavShare": 0.0
+  },
+  "Strigops habroptila": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 50.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Phasianidae": {
+   "class": "bird",
+   "n": 179,
+   "diet": {
+    "Inv": 24.5,
+    "Vend": 0.0,
+    "Vect": 0.2,
+    "Vfish": 0.0,
+    "Vunk": 0.1,
+    "Scav": 0.0,
+    "Fruit": 16.1,
+    "Nect": 0.2,
+    "Seed": 20.8,
+    "PlantO": 38.2
+   },
+   "animalShare": 0.248,
+   "scavShare": 0.0
+  },
+  "Pharomachrus mocinno": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 70.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Ovis aries": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Arvicola amphibius": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Hydromys chrysogaster": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 50.0,
+    "Vend": 10.0,
+    "Vect": 10.0,
+    "Vfish": 30.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Sylvilagus aquaticus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Cebidae": {
+   "class": "mammal",
+   "n": 56,
+   "diet": {
+    "Inv": 27.3,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 7.7,
+    "Scav": 0.0,
+    "Fruit": 32.0,
+    "Nect": 24.5,
+    "Seed": 3.6,
+    "PlantO": 5.0
+   },
+   "animalShare": 0.35,
+   "scavShare": 0.0
+  },
+  "Lynx": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 95.0,
+    "Vect": 0.0,
+    "Vfish": 5.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Corvus corone": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 20.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 20.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.2
+  },
+  "Corvus corax": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 20.0,
+    "Vect": 10.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 20.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.2
+  },
+  "Giraffa camelopardalis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Okapia johnstoni": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Pteromys momonga": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Mustelidae": {
+   "class": "mammal",
+   "n": 59,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 47.1,
+    "Vect": 8.5,
+    "Vfish": 11.4,
+    "Vunk": 2.4,
+    "Scav": 1.5,
+    "Fruit": 7.3,
+    "Nect": 0.3,
+    "Seed": 0.3,
+    "PlantO": 1.2
+   },
+   "animalShare": 0.909,
+   "scavShare": 0.015
+  },
+  "Ursus thibetanus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 40.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.1
+  },
+  "Helarctos malayanus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 50.0,
+    "Vend": 20.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.0
+  },
+  "Melursus ursinus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.0
+  },
+  "Ursus arctos": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Sus scrofa": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.1
+  },
+  "Cavia porcellus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Marmota monax": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 40.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Notoryctes": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 90.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Ovibos moschatus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Bos grunniens": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Eudyptes chrysocome": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 30.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Ciconia ciconia": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 20.0,
+    "Vect": 40.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Vultur gryphus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Gruidae": {
+   "class": "bird",
+   "n": 15,
+   "diet": {
+    "Inv": 18.0,
+    "Vend": 6.7,
+    "Vect": 12.0,
+    "Vfish": 5.3,
+    "Vunk": 4.0,
+    "Scav": 0.0,
+    "Fruit": 3.3,
+    "Nect": 0.0,
+    "Seed": 20.7,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.46,
+   "scavShare": 0.0
+  },
+  "Elephantidae": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 3.3,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 96.7
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Elephas maximus borneensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Cervus nippon": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Rangifer tarandus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Gallus gallus domesticus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Hyaenidae": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 30.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 35.0,
+    "Fruit": 5.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.95,
+   "scavShare": 0.35
+  },
+  "Canis lupus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Sarcophilus harrisii": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Parahyaena brunnea": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 70.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.7
+  },
+  "Hyaena hyaena": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 70.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.7
+  },
+  "Procyon lotor": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Meles anakuma": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 60.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 40.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Melogale": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 30.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.0
+  },
+  "Ictonyx striatus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 40.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Hirundo rustica": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.0
+  },
+  "Hirundo neoxena": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Elanoides forficatus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Laridae": {
+   "class": "bird",
+   "n": 100,
+   "diet": {
+    "Inv": 31.2,
+    "Vend": 5.0,
+    "Vect": 1.9,
+    "Vfish": 50.5,
+    "Vunk": 0.0,
+    "Scav": 8.1,
+    "Fruit": 1.0,
+    "Nect": 0.0,
+    "Seed": 1.4,
+    "PlantO": 0.9
+   },
+   "animalShare": 0.967,
+   "scavShare": 0.081
+  },
+  "Larus crassirostris": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 40.0,
+    "Vunk": 0.0,
+    "Scav": 30.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.3
+  },
+  "Diomedeidae": {
+   "class": "bird",
+   "n": 22,
+   "diet": {
+    "Inv": 66.8,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 32.7,
+    "Vunk": 0.0,
+    "Scav": 0.5,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.005
+  },
+  "Pelecanus": {
+   "class": "bird",
+   "n": 8,
+   "diet": {
+    "Inv": 5.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 91.2,
+    "Vunk": 1.2,
+    "Scav": 2.5,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.999,
+   "scavShare": 0.025
+  },
+  "Choloepus": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 70.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Bradypus": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Sminthopsis crassicaudata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 10.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Chrysocyon brachyurus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 50.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.0
+  },
+  "Tamias": {
+   "class": "mammal",
+   "n": 25,
+   "diet": {
+    "Inv": 1.2,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 47.2,
+    "Nect": 0.0,
+    "Seed": 49.6,
+    "PlantO": 2.0
+   },
+   "animalShare": 0.012,
+   "scavShare": 0.0
+  },
+  "Balaenopteridae": {
+   "class": "mammal",
+   "n": 7,
+   "diet": {
+    "Inv": 75.7,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 24.3,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Camelus dromedarius": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Camelus bactrianus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Sus scrofa domesticus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.1
+  },
+  "Ailuropoda melanoleuca qinlingensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Sialia": {
+   "class": "bird",
+   "n": 3,
+   "diet": {
+    "Inv": 66.7,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 26.7,
+    "Nect": 0.0,
+    "Seed": 6.7,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.667,
+   "scavShare": 0.0
+  },
+  "Vini ultramarina": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 70.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Perisoreus canadensis": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 10.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Pica serica": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 20.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 20.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.2
+  },
+  "Herpestidae": {
+   "class": "mammal",
+   "n": 33,
+   "diet": {
+    "Inv": 54.2,
+    "Vend": 10.3,
+    "Vect": 13.3,
+    "Vfish": 3.0,
+    "Vunk": 10.9,
+    "Scav": 0.0,
+    "Fruit": 6.7,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 1.5
+   },
+   "animalShare": 0.917,
+   "scavShare": 0.0
+  },
+  "Otariidae": {
+   "class": "mammal",
+   "n": 16,
+   "diet": {
+    "Inv": 40.6,
+    "Vend": 0.6,
+    "Vect": 0.0,
+    "Vfish": 58.8,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Phocidae": {
+   "class": "mammal",
+   "n": 19,
+   "diet": {
+    "Inv": 39.5,
+    "Vend": 1.1,
+    "Vect": 0.0,
+    "Vfish": 59.5,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.001,
+   "scavShare": 0.0
+  },
+  "Histriophoca fasciata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 60.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 40.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Pan troglodytes": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 60.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Rhinopithecus roxellana": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Mandrillus sphinx": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 40.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Aptenodytes forsteri": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 90.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Eudyptes": {
+   "class": "bird",
+   "n": 7,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 20.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Eudyptes schlegeli": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 90.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Sturnidae": {
+   "class": "bird",
+   "n": 110,
+   "diet": {
+    "Inv": 33.8,
+    "Vend": 0.5,
+    "Vect": 1.5,
+    "Vfish": 0.2,
+    "Vunk": 1.5,
+    "Scav": 0.6,
+    "Fruit": 51.3,
+    "Nect": 5.4,
+    "Seed": 4.5,
+    "PlantO": 0.8
+   },
+   "animalShare": 0.381,
+   "scavShare": 0.006
+  },
+  "Vanellus vanellus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Falco": {
+   "class": "bird",
+   "n": 38,
+   "diet": {
+    "Inv": 31.1,
+    "Vend": 52.6,
+    "Vect": 15.0,
+    "Vfish": 0.0,
+    "Vunk": 0.3,
+    "Scav": 1.1,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.001,
+   "scavShare": 0.011
+  },
+  "Harpia harpyja": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 80.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Aplodontia rufa": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Castor": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Geomyidae": {
+   "class": "mammal",
+   "n": 40,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Sciurus vulgaris": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 50.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Mustela": {
+   "class": "mammal",
+   "n": 17,
+   "diet": {
+    "Inv": 5.9,
+    "Vend": 83.5,
+    "Vect": 4.1,
+    "Vfish": 2.9,
+    "Vunk": 1.8,
+    "Scav": 0.0,
+    "Fruit": 1.8,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.982,
+   "scavShare": 0.0
+  },
+  "Oryctolagus cuniculus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Lepus timidus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Corvus cornix": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 20.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 20.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.2
+  },
+  "Conepatus": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Mellivora capensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 40.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.1
+  },
+  "Psittacidae": {
+   "class": "bird",
+   "n": 353,
+   "diet": {
+    "Inv": 2.2,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.1,
+    "Fruit": 40.4,
+    "Nect": 11.8,
+    "Seed": 29.7,
+    "PlantO": 15.9
+   },
+   "animalShare": 0.023,
+   "scavShare": 0.001
+  },
+  "Ara ararauna": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 10.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Agapornis personatus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 100.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Canis aureus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 50.0,
+    "Vect": 10.0,
+    "Vfish": 10.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Bubo scandiacus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 90.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Sula": {
+   "class": "bird",
+   "n": 6,
+   "diet": {
+    "Inv": 13.3,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 86.7,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Vulpes lagopus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 70.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.1
+  },
+  "Lutra lutra": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 10.0,
+    "Vect": 30.0,
+    "Vfish": 30.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Cynomys": {
+   "class": "mammal",
+   "n": 5,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Prionailurus bengalensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 70.0,
+    "Vect": 20.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Leptailurus serval": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Colobus": {
+   "class": "mammal",
+   "n": 5,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 70.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Cercopithecidae": {
+   "class": "mammal",
+   "n": 132,
+   "diet": {
+    "Inv": 7.9,
+    "Vend": 0.3,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 3.0,
+    "Scav": 0.0,
+    "Fruit": 37.0,
+    "Nect": 0.3,
+    "Seed": 11.0,
+    "PlantO": 40.5
+   },
+   "animalShare": 0.112,
+   "scavShare": 0.0
+  },
+  "Columba livia": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 60.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Streptopelia orientalis": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 40.0,
+    "PlantO": 40.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Phasianus versicolor": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 40.0,
+    "Nect": 0.0,
+    "Seed": 40.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Tragopan": {
+   "class": "bird",
+   "n": 5,
+   "diet": {
+    "Inv": 8.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 12.0,
+    "Nect": 0.0,
+    "Seed": 18.0,
+    "PlantO": 62.0
+   },
+   "animalShare": 0.08,
+   "scavShare": 0.0
+  },
+  "Equus quagga": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Ectophylla alba": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 100.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Phyllostomidae": {
+   "class": "mammal",
+   "n": 160,
+   "diet": {
+    "Inv": 28.7,
+    "Vend": 2.5,
+    "Vect": 0.9,
+    "Vfish": 0.2,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 56.8,
+    "Nect": 10.3,
+    "Seed": 0.4,
+    "PlantO": 0.1
+   },
+   "animalShare": 0.323,
+   "scavShare": 0.0
+  },
+  "Rhinolophus": {
+   "class": "mammal",
+   "n": 77,
+   "diet": {
+    "Inv": 96.1,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 1.9,
+    "PlantO": 1.9
+   },
+   "animalShare": 0.961,
+   "scavShare": 0.0
+  },
+  "Chinchilla": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Cygnus olor": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Elaphurus davidianus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Petaurus breviceps": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 30.0,
+    "Seed": 20.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.5,
+   "scavShare": 0.0
+  },
+  "Ursus maritimus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 90.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Mustela nivalis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Bison bison": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Syncerus caffer": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Haliaeetus leucocephalus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 30.0,
+    "Vect": 20.0,
+    "Vfish": 30.0,
+    "Vunk": 0.0,
+    "Scav": 20.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.2
+  },
+  "Gyps": {
+   "class": "bird",
+   "n": 8,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Gypaetus barbatus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Torgos tracheliotos": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 90.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.9
+  },
+  "Gyps bengalensis": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 100.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 1.0
+  },
+  "Myrmecophagidae": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Erinaceus": {
+   "class": "mammal",
+   "n": 4,
+   "diet": {
+    "Inv": 77.5,
+    "Vend": 12.5,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Dasypodidae": {
+   "class": "mammal",
+   "n": 21,
+   "diet": {
+    "Inv": 88.1,
+    "Vend": 1.4,
+    "Vect": 1.4,
+    "Vfish": 0.0,
+    "Vunk": 0.5,
+    "Scav": 0.0,
+    "Fruit": 1.9,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 6.7
+   },
+   "animalShare": 0.914,
+   "scavShare": 0.0
+  },
+  "Tolypeutes": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 80.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.0
+  },
+  "Manidae": {
+   "class": "mammal",
+   "n": 8,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Vulpes zerda": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 30.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.0
+  },
+  "Larvivora akahige": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.1
+  },
+  "Bombycilla": {
+   "class": "bird",
+   "n": 3,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 60.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Petroica phoenicea": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Falco peregrinus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 80.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Milvus milvus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 30.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 70.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.7
+  },
+  "Accipiter gentilis": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 90.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Haliastur sphenurus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 10.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 60.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.6
+  },
+  "Pseudois nayaur": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Capra": {
+   "class": "mammal",
+   "n": 8,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Capra ibex": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Ailuropoda melanoleuca": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Opisthocomus hoazin": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Gliridae": {
+   "class": "mammal",
+   "n": 28,
+   "diet": {
+    "Inv": 20.7,
+    "Vend": 16.8,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 13.2,
+    "Scav": 0.0,
+    "Fruit": 21.1,
+    "Nect": 2.5,
+    "Seed": 22.5,
+    "PlantO": 3.2
+   },
+   "animalShare": 0.507,
+   "scavShare": 0.0
+  },
+  "Gerbillus": {
+   "class": "mammal",
+   "n": 38,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 50.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Cricetus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Pteropodidae": {
+   "class": "mammal",
+   "n": 186,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.1,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 86.8,
+    "Nect": 12.6,
+    "Seed": 0.5,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.001,
+   "scavShare": 0.0
+  },
+  "Vespertilionidae": {
+   "class": "mammal",
+   "n": 408,
+   "diet": {
+    "Inv": 99.8,
+    "Vend": 0.0,
+    "Vect": 0.1,
+    "Vfish": 0.1,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Plecotus": {
+   "class": "mammal",
+   "n": 8,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Pteropus": {
+   "class": "mammal",
+   "n": 65,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 100.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Tyto alba": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 80.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Asio flammeus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Caracal caracal": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Neomonachus schauinslandi": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 70.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Cystophora cristata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 80.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Zalophus californianus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Dryocopus pileatus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.7,
+   "scavShare": 0.0
+  },
+  "Ramphastos toco": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 70.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.0
+  },
+  "Indicatoridae": {
+   "class": "bird",
+   "n": 17,
+   "diet": {
+    "Inv": 57.1,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.6,
+    "Nect": 29.4,
+    "Seed": 2.4,
+    "PlantO": 0.6
+   },
+   "animalShare": 0.571,
+   "scavShare": 0.0
+  },
+  "Urva auropunctata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 20.0,
+    "Vect": 30.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Drepanis coccinea": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 80.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Equus asinus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Ailurus fulgens": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Pongo": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 80.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Varecia variegata": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 100.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Phascolarctos cinereus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Tokudaia": {
+   "class": "mammal",
+   "n": 2,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Saimiri": {
+   "class": "mammal",
+   "n": 5,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 20.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Macaca": {
+   "class": "mammal",
+   "n": 21,
+   "diet": {
+    "Inv": 11.9,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 43.3,
+    "Nect": 0.0,
+    "Seed": 14.8,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.119,
+   "scavShare": 0.0
+  },
+  "Cebus": {
+   "class": "mammal",
+   "n": 8,
+   "diet": {
+    "Inv": 18.8,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 8.8,
+    "Scav": 0.0,
+    "Fruit": 33.8,
+    "Nect": 12.5,
+    "Seed": 11.2,
+    "PlantO": 15.0
+   },
+   "animalShare": 0.276,
+   "scavShare": 0.0
+  },
+  "Cebuella pygmaea": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 20.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 60.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Lepus": {
+   "class": "mammal",
+   "n": 32,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.9,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 99.1
+   },
+   "animalShare": 0.009,
+   "scavShare": 0.009
+  },
+  "Sciurus carolinensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 50.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Cyanistes caeruleus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 50.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 10.0,
+    "Seed": 20.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.5,
+   "scavShare": 0.0
+  },
+  "Parus major": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 20.0,
+    "Nect": 10.0,
+    "Seed": 20.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.5,
+   "scavShare": 0.1
+  },
+  "Coloeus monedula": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Cyanocitta cristata": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 10.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 40.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Phalacrocorax carbo": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 80.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Fulmarus glacialis": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 60.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Meles meles": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 20.0,
+    "Vect": 20.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Anas platyrhynchos domesticus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 10.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Spheniscidae": {
+   "class": "bird",
+   "n": 18,
+   "diet": {
+    "Inv": 47.2,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 52.8,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Mesocricetus auratus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 10.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Lemmus lemmus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 90.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Elephas maximus indicus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Lynx pardinus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 100.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Lophonetta specularioides": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 90.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 10.0
+   },
+   "animalShare": 0.9,
+   "scavShare": 0.0
+  },
+  "Anser anser domesticus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 10.0,
+    "Nect": 0.0,
+    "Seed": 10.0,
+    "PlantO": 80.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Pavo cristatus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 30.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 10.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 40.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Fulica cristata": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 10.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 40.0
+   },
+   "animalShare": 0.3,
+   "scavShare": 0.1
+  },
+  "Marmota marmota": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 40.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Lagidium": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 0.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 100.0
+   },
+   "animalShare": 0.0,
+   "scavShare": 0.0
+  },
+  "Mus musculus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 60.0
+   },
+   "animalShare": 0.2,
+   "scavShare": 0.0
+  },
+  "Myiopsitta monachus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 30.0,
+    "PlantO": 30.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  },
+  "Hydrobatidae": {
+   "class": "bird",
+   "n": 22,
+   "diet": {
+    "Inv": 61.8,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 31.4,
+    "Vunk": 0.0,
+    "Scav": 6.8,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.068
+  },
+  "Fregata": {
+   "class": "bird",
+   "n": 5,
+   "diet": {
+    "Inv": 22.0,
+    "Vend": 8.0,
+    "Vect": 4.0,
+    "Vfish": 56.0,
+    "Vunk": 2.0,
+    "Scav": 8.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.08
+  },
+  "Sorex granarius": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 70.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 30.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.3
+  },
+  "Galemys pyrenaicus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 90.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Daubentonia madagascariensis": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 20.0,
+    "Seed": 40.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.4,
+   "scavShare": 0.0
+  },
+  "Nycticebus": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 40.0,
+    "Vend": 30.0,
+    "Vect": 10.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 20.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 0.8,
+   "scavShare": 0.0
+  },
+  "Tursiops truncatus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 20.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 80.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Stenella coeruleoalba": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 60.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 40.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Phoenicopterus roseus": {
+   "class": "bird",
+   "n": 1,
+   "diet": {
+    "Inv": 50.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 10.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 20.0
+   },
+   "animalShare": 0.6,
+   "scavShare": 0.0
+  },
+  "Balaena mysticetus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Eubalaena": {
+   "class": "mammal",
+   "n": 3,
+   "diet": {
+    "Inv": 100.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 0.0,
+    "Nect": 0.0,
+    "Seed": 0.0,
+    "PlantO": 0.0
+   },
+   "animalShare": 1.0,
+   "scavShare": 0.0
+  },
+  "Macaca sylvanus": {
+   "class": "mammal",
+   "n": 1,
+   "diet": {
+    "Inv": 10.0,
+    "Vend": 0.0,
+    "Vect": 0.0,
+    "Vfish": 0.0,
+    "Vunk": 0.0,
+    "Scav": 0.0,
+    "Fruit": 30.0,
+    "Nect": 0.0,
+    "Seed": 20.0,
+    "PlantO": 40.0
+   },
+   "animalShare": 0.1,
+   "scavShare": 0.0
+  }
+ }
+}
