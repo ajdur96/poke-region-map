@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 8 (#810–905, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Ursaluna apex (owner, 2026-12-01). Apex candidates tagged predator: Corviknight, Dracovish, Sneasler.",
+"_about": "Trophic and day/night tags for Gen 8 (#810–905, legendaries, mythicals and Paradox Pokémon excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Ursaluna apex (owner, 2026-12-01). Apex: Dracovish, Sneasler (owner, 2026-12-11); Corviknight stays predator.",
 "810": {
 "role": "herbivore",
 "preyClass": "smallMammal",
@@ -124,7 +124,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "reigns supreme in the skies of Galar (apex candidate)"
+"reason": "reigns supreme in the skies of Galar"
 },
 "824": {
 "role": "herbivore",
@@ -632,7 +632,7 @@
 "reason": "prehistoric seashores; preserved food in ice"
 },
 "882": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "fish",
@@ -641,7 +641,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "apex predator of its time; overhunted its prey (apex candidate)"
+"reason": "apex predator of its time; overhunted its prey (apex: owner, 2026-12-11)"
 },
 "883": {
 "role": "predator",
@@ -735,7 +735,7 @@
 "reason": "no other species in Hisui's rivers is its equal"
 },
 "903": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -743,7 +743,7 @@
 ],
 "diel": "diurnal",
 "confidence": "high",
-"reason": "no species can best it on the frozen highlands (apex candidate)"
+"reason": "no species can best it on the frozen highlands (apex: owner, 2026-12-11)"
 },
 "904": {
 "role": "predator",

@@ -39821,8 +39821,8 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.5,
-     "Desert": 0.5
+     "Desert": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
@@ -39897,8 +39897,8 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.5,
-     "Desert": 0.5
+     "Desert": 0.5,
+     "Prairie": 0.5
     },
     "frlg": null,
     "sources": [
@@ -45866,8 +45866,8 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.5,
-     "Desert": 0.5
+     "Desert": 0.5,
+     "Mountain": 0.5
     },
     "frlg": null,
     "sources": [
@@ -47520,8 +47520,8 @@
      "Water's-edge": 0.0897,
      "Rocky": 0.0837,
      "Lake": 0.0691,
-     "Beach": 0.0623,
-     "Grassland": 0.0623
+     "Grassland": 0.0623,
+     "Beach": 0.0623
     },
     "frlg": null,
     "sources": [
@@ -59009,7 +59009,7 @@
     ],
     "generalist": false,
     "confidence": "high",
-    "reason": "reigns supreme in the skies of Galar (apex candidate)",
+    "reason": "reigns supreme in the skies of Galar",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -63136,8 +63136,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "fish",
@@ -63146,7 +63146,7 @@
     ],
     "generalist": true,
     "confidence": "high",
-    "reason": "apex predator of its time; overhunted its prey (apex candidate)",
+    "reason": "apex predator of its time; overhunted its prey (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -64577,8 +64577,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -64586,7 +64586,7 @@
     ],
     "generalist": false,
     "confidence": "high",
-    "reason": "no species can best it on the frozen highlands (apex candidate)",
+    "reason": "no species can best it on the frozen highlands (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
@@ -70141,8 +70141,8 @@
     "clsSource": "Pokédex reading (+ canon times where given)"
    },
    "trophic": {
-    "role": "predator",
-    "level": 2,
+    "role": "apex",
+    "level": 3,
     "preyClass": "none",
     "prey": [
      "smallMammal",
@@ -70150,7 +70150,7 @@
     ],
     "generalist": false,
     "confidence": "high",
-    "reason": "commands a massive army of Bisharp (apex candidate)",
+    "reason": "commands a massive army of Bisharp (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)"
    }
   },
