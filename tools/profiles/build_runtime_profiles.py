@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 import argparse as _ap
-_args = _ap.ArgumentParser(); _args.add_argument("--max-dex", type=int, default=493,
+_args = _ap.ArgumentParser(); _args.add_argument("--max-dex", type=int, default=649,
     help="last national dex number in the Forge (386 = Gen 1–3 from profiles_v0.json; more reads profiles_v0_to1025.json)")
 MAX_DEX = _args.parse_args().max_dex
 if MAX_DEX <= 386:

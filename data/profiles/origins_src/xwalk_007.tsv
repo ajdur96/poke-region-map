@@ -36,8 +36,8 @@
 683	aromatisse	none	masquerade noblewoman; perfume
 684	swirlix	none	cotton candy; fairy food
 685	slurpuff	none	meringue; cupcake
-686	inkay	squids|Teuthida|order|0.6;vampire squid|Vampyroteuthis infernalis|species|0.4;Humboldt squid|Dosidicus gigas|species|0.4;cuttlefish|Sepiida|order|0.3	alien supervillain
-687	malamar	squids|Teuthida|order|0.6;cuttlefish|Sepiida|order|0.5;vampire squid|Vampyroteuthis infernalis|species|0.4	gorgon
+686	inkay	squids|Loliginidae|family|0.6;vampire squid|Vampyroteuthis infernalis|species|0.4;Humboldt squid|Dosidicus gigas|species|0.4;cuttlefish|Sepiida|order|0.3	alien supervillain
+687	malamar	squids|Loliginidae|family|0.6;cuttlefish|Sepiida|order|0.5;vampire squid|Vampyroteuthis infernalis|species|0.4	gorgon
 688	binacle	goose barnacles|Pollicipes|genus|0.7	hamsa
 689	barbaracle	goose barnacles|Pollicipes|genus|0.7	hamsa
 690	skrelp	weedy seadragon|Phyllopteryx taeniolatus|species|0.8	water pollution

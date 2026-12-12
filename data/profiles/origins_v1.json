@@ -10353,8 +10353,8 @@
    "origins": [
     {
      "common": "squids",
-     "taxon": "Teuthida",
-     "rank": "order",
+     "taxon": "Loliginidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.6
     },
@@ -10388,8 +10388,8 @@
    "origins": [
     {
      "common": "squids",
-     "taxon": "Teuthida",
-     "rank": "order",
+     "taxon": "Loliginidae",
+     "rank": "family",
      "kingdom": "Animalia",
      "confidence": 0.6
     },

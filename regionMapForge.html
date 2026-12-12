@@ -293,7 +293,7 @@
     <details class="sec" id="secDex"><summary class="pixel">POKÉDEX</summary>
       <div class="row" title="Base-species generation of the families allowed in the wild">Wild generations</div>
       <div class="row" id="dexGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
-      <div class="hint" style="margin-top:0">Wild encounters use Gen 1–4 data so far.</div>
+      <div class="hint" style="margin-top:0">Wild encounters use Gen 1–5 data so far.</div>
       <div class="row" title="Base-species generation of the families the starters may come from">Starter generations</div>
       <div class="row" id="dexStarterGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
       <div class="row" title="Badges the player has earned: they raise each table's top level and let evolved forms appear">Badges <span id="badgeCap" class="hint" style="margin:0 0 0 6px"></span></div>
@@ -4264,7 +4264,7 @@ function pyramidSync(){
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
 // ===== Pokédex settings (rail) and the Dex layout =====
-// Generations and region variety are shared: the wild encounters use them (Gen 1–4 data so far), and the starter generator
+// Generations and region variety are shared: the wild encounters use them (Gen 1–5 data so far), and the starter generator
 // (starters/index.html, embedded) takes the region's wild species as its regional Pokédex and picks starters outside it.
 function genOfDex(n){ return n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= 493 ? 4 : n <= 649 ? 5 : n <= 721 ? 6 : n <= 809 ? 7 : n <= 905 ? 8 : 9; }
 function dexOpts(){
