@@ -155,6 +155,24 @@ function familyClimateFit(f, z){
   return 1 - S + support;
 }
 
+/* Fit of one family in one zone, factor by factor (owner, 2026-12-12: "show how well they fit"). Same numbers the
+   generator uses: habitat (land and water labels), climate (family fit, plus the basic stage's own heat and rainfall
+   against its organisms' 10th–90th percentiles), time of day (mean over the four times), apex-family boost.
+   The repeat penalty, food chain and prey factors depend on the whole region and are read from the zone's log. */
+function fitDetail(fams, repName, z){
+  const f = fams.find(x => x.rep.name === repName); if (!f) return null;
+  const zc = z.climateWC, cl = f.repClimate, r = v => v == null ? null : r3(v);
+  const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)),
+    time:r(TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length), apexBoost:f.apexFamily ? APEX_FAMILY_BOOST : 1,
+    zoneTempC:zc ? zc.annualMeanTempC : null, zoneRainMm:zc ? zc.annualPrecipMm : null, evidence:cl ? r(Math.min(1, cl.ev || 0)) : 0 };
+  if (cl && zc && zc.annualMeanTempC != null){
+    out.heat = r(axisFit(zc.annualMeanTempC, cl.heat, false, SET.heatWidth)); out.heatRange = [cl.heat[0], cl.heat[4]];
+    out.rain = r(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth)); out.rainRange = [cl.moist[0], cl.moist[4]];
+    out.clash = cl.clash || [];
+  }
+  return out;
+}
+
 function dielFactor(p, t){
   const sh = p.dielShares;
   if (sh && Object.keys(sh).length){
@@ -567,7 +585,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);
