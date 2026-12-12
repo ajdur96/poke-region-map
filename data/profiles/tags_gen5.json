@@ -1,5 +1,5 @@
 {
-"_about": "Trophic and day/night tags for Gen 5 (#495–637, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex candidates tagged predator: Hydreigon, Haxorus.",
+"_about": "Trophic and day/night tags for Gen 5 (#495–637, legendaries/mythicals excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex: Hydreigon, Krookodile (owner, 2026-12-11); Haxorus stays predator.",
 "495": {
 "role": "producer",
 "preyClass": "reptileAmphibian",
@@ -506,7 +506,7 @@
 "reason": "sees even in the dead of night; small groups"
 },
 "553": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -514,7 +514,7 @@
 ],
 "diel": "cathemeral",
 "confidence": "high",
-"reason": "never lets prey escape"
+"reason": "never lets prey escape (apex: owner, 2026-12-11)"
 },
 "554": {
 "role": "omnivore",
@@ -1026,7 +1026,7 @@
 ],
 "diel": "diurnal",
 "confidence": "low",
-"reason": "relentless territorial dragon (apex candidate)"
+"reason": "relentless territorial dragon; kind otherwise (predator, not apex: owner, 2026-12-11)"
 },
 "613": {
 "role": "omnivore",
@@ -1236,7 +1236,7 @@
 "reason": "eats everything in its territory, then moves on"
 },
 "635": {
-"role": "predator",
+"role": "apex",
 "preyClass": "none",
 "prey": [
 "smallMammal",
@@ -1245,7 +1245,7 @@
 ],
 "diel": "cathemeral",
 "confidence": "high",
-"reason": "devours everything in its path (apex candidate)"
+"reason": "devours everything in its path (apex: owner, 2026-12-11)"
 },
 "636": {
 "role": "herbivore",

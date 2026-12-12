@@ -1,0 +1,571 @@
+{
+"_about": "Trophic and day/night tags for Gen 7 (#722–809, legendaries, mythicals and Ultra Beasts excluded), read by Claude from PokeAPI's English Pokédex entries on 2026-12-11, same vocabulary and method as tags_v0.json. Owner to review. Apex: Bewear (owner, 2026-12-11).",
+"722": {
+"role": "predator",
+"preyClass": "bird",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "photosynthesizes by day, active at night; silent glide attacks"
+},
+"723": {
+"role": "predator",
+"preyClass": "bird",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "throws blade quills at prey"
+},
+"724": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "archer owl"
+},
+"725": {
+"role": "predator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "solitary cat; no diet named"
+},
+"726": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "follows Litten"
+},
+"727": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "follows Litten"
+},
+"728": {
+"role": "mesopredator",
+"preyClass": "smallMammal",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "sea lion; no diet named"
+},
+"729": {
+"role": "mesopredator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "follows Popplio"
+},
+"730": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "crepuscular",
+"confidence": "medium",
+"reason": "takes down prey with song; leads colony on moonlit nights"
+},
+"731": {
+"role": "omnivore",
+"preyClass": "bird",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "feeds on berries; pecks trees"
+},
+"732": {
+"role": "herbivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "eats berries, fires the seeds"
+},
+"733": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "swallows Bounsweet; seed cannon"
+},
+"734": {
+"role": "predator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "prefers fresh living prey; asleep at dusk"
+},
+"735": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "hunts Rattata; diurnal, snoozing by nightfall"
+},
+"736": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "scrapes trees and slurps sap; lives underground"
+},
+"737": {
+"role": "detritivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "buried in fallen leaves munching humus"
+},
+"738": {
+"role": "predator",
+"preyClass": "insect",
+"prey": [
+"bird",
+"insect"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "zaps bird Pokémon; no diet named"
+},
+"739": {
+"role": "omnivore",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "crab boxer; eaten for its claw meat"
+},
+"740": {
+"role": "omnivore",
+"preyClass": "none",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "crab on snowy mountains"
+},
+"741": {
+"role": "herbivore",
+"preyClass": "bird",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "sips nectar"
+},
+"742": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "feeds on nectar and pollen"
+},
+"743": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "makes pollen puffs; out only on clear days"
+},
+"744": {
+"role": "predator",
+"preyClass": "smallMammal",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "puppy; no diet named"
+},
+"745": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "wears prey down then finishes it"
+},
+"746": {
+"role": "omnivore",
+"preyClass": "fish",
+"prey": [
+"insect",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "weak and tasty; schools"
+},
+"747": {
+"role": "predator",
+"preyClass": "aquaticInvert",
+"prey": [
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "eats Corsola coral; spikes prey"
+},
+"748": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "crawls the seafloor eating Corsola"
+},
+"749": {
+"role": "detritivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "eats dirt and plays in mud"
+},
+"750": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "pack animal on mountain roads"
+},
+"751": {
+"role": "predator",
+"preyClass": "aquaticInvert",
+"prey": [
+"insect",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "crawls onto land in search of food"
+},
+"752": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"insect"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "drowns small Pokémon, stores subdued prey"
+},
+"753": {
+"role": "producer",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "sleeps and soaks up light during the day"
+},
+"754": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "flower mantis; sun-loving like Fomantis"
+},
+"755": {
+"role": "parasite",
+"preyClass": "plant",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "sucks from tree roots; wakes at night"
+},
+"756": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "puts prey to sleep and siphons their vitality"
+},
+"757": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"insect"
+],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "lures bug Pokémon with gas and attacks them"
+},
+"758": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"insect",
+"smallMammal"
+],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "lives deep in caves; fed by its Salandit"
+},
+"759": {
+"role": "omnivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "bear cub; no diet named"
+},
+"760": {
+"role": "apex",
+"preyClass": "none",
+"prey": [
+"any"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "most dangerous Pokémon in Alola; habitat off-limits (apex: owner, 2026-12-11)"
+},
+"761": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "fruit; swallowed whole by Toucannon"
+},
+"762": {
+"role": "producer",
+"preyClass": "plant",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "fruit; pecked by birds"
+},
+"763": {
+"role": "producer",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "fruit queen; follows Bounsweet"
+},
+"764": {
+"role": "herbivore",
+"preyClass": "insect",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "picks flowers"
+},
+"765": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "meditates in the jungle canopy"
+},
+"766": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "berries are the staple of its diet"
+},
+"767": {
+"role": "detritivore",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "natural scavenger; eats anything edible however rotten"
+},
+"768": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish",
+"aquaticInvert"
+],
+"diel": "cathemeral",
+"confidence": "low",
+"reason": "slashing claws; meditates in deep-sea caves"
+},
+"769": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "medium",
+"reason": "takes control of anyone who touches it"
+},
+"770": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "high",
+"reason": "eats small Pokémon by draining their vitality"
+},
+"771": {
+"role": "detritivore",
+"preyClass": "aquaticInvert",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "medium",
+"reason": "sea cucumber; engulfs prey with its organs"
+},
+"774": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "born from nanoparticles in the ozone layer; food for stronger Pokémon"
+},
+"775": {
+"role": "herbivore",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "eats sedative leaves; asleep for life"
+},
+"776": {
+"role": "detritivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "lives in volcanoes, eats sulfur and minerals"
+},
+"777": {
+"role": "energy",
+"preyClass": "smallMammal",
+"prey": [],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "charges up by letting lightning strike it"
+},
+"778": {
+"role": "energy",
+"preyClass": "none",
+"prey": [],
+"diel": "nocturnal",
+"confidence": "low",
+"reason": "lonely ghost under a rag"
+},
+"779": {
+"role": "predator",
+"preyClass": "fish",
+"prey": [
+"aquaticInvert",
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "stuns prey and grinds it up; eats Shellder and Mareanie"
+},
+"780": {
+"role": "herbivore",
+"preyClass": "none",
+"prey": [],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "kind mountain dragon; no diet named"
+},
+"781": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"fish"
+],
+"diel": "cathemeral",
+"confidence": "high",
+"reason": "drains vitality from big prey like Wailord; also seabed detritus"
+},
+"782": {
+"role": "mesopredator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"smallMammal"
+],
+"diel": "diurnal",
+"confidence": "low",
+"reason": "mountain dragon; battles its own kind"
+},
+"783": {
+"role": "predator",
+"preyClass": "reptileAmphibian",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "medium",
+"reason": "leaps at its prey"
+},
+"784": {
+"role": "predator",
+"preyClass": "none",
+"prey": [
+"smallMammal",
+"bird"
+],
+"diel": "diurnal",
+"confidence": "high",
+"reason": "howls after finishing off its prey"
+}
+}
