@@ -4474,7 +4474,7 @@ function spawnsFor(d){
   const sp = PokemonProfiles.species.find(p => p.dex === d);
   const zr = zoneProfiles(), sqOf = new Map(zr.zones.map(z => [z.id, z.square])), squares = new Map(), methods = new Set();
   for (const z of er.zones){
-    let best = 0, how = '', lv = null;
+    let best = 0, how = '', lv = null, rep = '', mt = null;
     const pz = plan && plan.zones[z.id];
     for (const [m, byT] of Object.entries(z.tables || {})) for (const [t, list] of Object.entries(byT || {})){
       for (const [n, sh0] of EncounterGen.tableShares(list, m)){
@@ -4482,13 +4482,34 @@ function spawnsFor(d){
         // the share of this family's encounters that are the chosen stage at the chosen badges (whole family if not in Gen 1–3)
         const stg = pz && pz.stages[n], me = stg ? stg.find(s => s.dex === d) : null;
         const sh = stg && famIds.size && PokemonProfiles.species.some(p => p.dex === d) ? (me ? sh0*EncounterGen.stageShare(me, t) : 0) : sh0;
-        if (sh > best){ best = sh; how = `${m === 'rockSmash' ? 'Rock Smash' : m} · ${t}`; lv = me ? [me.min, me.max] : (pz ? pz.range : null); }
+        if (sh > best){ best = sh; how = `${m === 'rockSmash' ? 'Rock Smash' : m} · ${t}`; lv = me ? [me.min, me.max] : (pz ? pz.range : null); rep = n; mt = [m, t]; }
       }
     }
     const q = sqOf.get(z.id);
-    if (best > 0 && q){ squares.set(q.y*MW + q.x, { share:best, how, lv }); methods.add(how.split(' · ')[0]); }
+    if (best > 0 && q){ squares.set(q.y*MW + q.x, { share:best, how, lv, rep, mt, zid:z.id, log:z.log }); methods.add(how.split(' · ')[0]); }
   }
   return spawnCache = { key, name:dexPickName || (sp ? sp.name : ''), squares, methods:[...methods], max:Math.max(0, ...[...squares.values()].map(v => v.share)) };
+}
+// How well the family fits the cursor square, factor by factor (owner, 2026-12-12). 1 = perfect, 0 = no fit.
+// Habitat × climate × time of day × repeat × apex boost ranks the candidates; food chain and prey then set its share.
+var fitFams = null;
+function fitText(here){
+  if (typeof EncounterGen === 'undefined' || !EncounterGen.fitDetail) return '';
+  if (!fitFams || fitFams.src !== PokemonProfiles){ fitFams = EncounterGen.buildFamilies(PokemonProfiles); fitFams.src = PokemonProfiles; }
+  const z = zoneProfiles().zones.find(x => x.id === here.zid), d = z && EncounterGen.fitDetail(fitFams, here.rep, z);
+  if (!d) return '';
+  const water = here.mt && (here.mt[0] === 'surf' || here.mt[0] === 'fish'), f2 = v => v == null ? '–' : v.toFixed(2);
+  const lt = here.log && here.log.tables && Object.entries(here.log.tables).find(([k]) => k.startsWith(here.mt[0] === 'fish' ? 'superRod' : here.mt[0]) && k.endsWith(here.mt[1]));
+  const c = lt && lt[1].chosen.find(x => x.name === here.rep);
+  const nm = here.rep.replace(/\b\w/g, ch => ch.toUpperCase());
+  let s = `\nFit here (${nm}'s family, ${here.how}): habitat ${f2(water ? d.habitatWater : d.habitat)} · climate ${f2(d.climate)} · time of day ${f2(d.time)}`;
+  if (c) s += ` · repeat ${f2(c.repeat)} · food chain ${f2(c.foodChain)}${c.prey != null ? ` · prey ${f2(c.prey)}` : ''}`;
+  if (d.apexBoost > 1) s += ` · apex family ×${d.apexBoost}`;
+  if (d.heat != null) s += `\n  Temperature ${d.zoneTempC.toFixed(1)} °C (its animals live at ${d.heatRange[0].toFixed(1)}–${d.heatRange[1].toFixed(1)} °C): ${f2(d.heat)}` +
+    ` · rainfall ${Math.round(d.zoneRainMm)} mm (${Math.round(d.rainRange[0])}–${Math.round(d.rainRange[1])} mm): ${f2(d.rain)}` +
+    (d.evidence < 1 ? ` · evidence ${f2(d.evidence)} (weaker evidence pulls less)` : '') + (d.clash.length ? ` · ${d.clash.join(', ')} softened (habitat clash)` : '');
+  else s += '\n  No climate limit (no real animal behind this family, or no climate for this square).';
+  return s;
 }
 function drawSpawns(){
   if (exportMode || layout !== 'dex') return;
@@ -4518,6 +4539,7 @@ function drawSpawns(){
       (sc.methods.length ? ` (${sc.methods.join(', ')})` : '');
     const here = sc.squares.get(state.cursor.y*MW + state.cursor.x);
     if (here) text += `\nCursor square: ${SPAWN_LABELS[spawnStep(here.share)].replace(/ [^ ]+$/, '').toLowerCase()}, up to ${Math.round(here.share*100)}% (${here.how})${here.lv ? `, Lv ${here.lv[0]}–${here.lv[1]}` : ''}.`;
+    if (here) text += fitText(here);
   } else if (dexPick) text = `#${dexPick}: 0 squares`;
   const pl = levelPlan(), cz = pl && state.terrain ? zoneAt(state.cursor.x, state.cursor.y) : null, cp = cz && pl.zones[cz.id];
   if (cp) text += `${text ? '\n' : ''}Cursor square levels: ${cp.range[0]}–${cp.range[1]} (danger ${cp.danger.toFixed(2)}: harsh ${cp.harsh.toFixed(2)}, ${cp.kmToTown} km from a town).`;

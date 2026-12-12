@@ -1,6 +1,6 @@
-"""Dungeon affinity per evolution family (Gen 1-4 by default): how well each family fits each dungeon type.
+"""Dungeon affinity per evolution family (all generations by default): how well each family fits each dungeon type.
 
-  python build_dungeon_affinity.py --pokeapi-csv DIR [--max-dex 493]
+  python build_dungeon_affinity.py --pokeapi-csv DIR [--max-dex 1025]
 
   --pokeapi-csv  PokeAPI's CSV dump (github.com/PokeAPI/pokeapi, data/v2/csv)
 
@@ -14,7 +14,7 @@ Evidence per family and dungeon type (dungeon decisions log, 2026-12-09/10):
              Sword/Shield count); score = places / (places + CANON_K). Split by method group.
   habitat  - the family's game habitat weight for the matching label (Cave, Cave Water, Mine, Ruins,
              Swamp, Forest).
-  pokedex  - Gen 1-4 English Pokédex entries naming the place: 1 entry 0.5, 2+ entries 1.0.
+  pokedex  - English Pokédex entries (all games in PokeAPI) naming the place: 1 entry 0.5, 2+ entries 1.0.
   object   - object mapping confidence (built dungeons, ruins, sacred sites, mines).
   organism - real cave-dwelling animal tags: parked; joins the blend when built.
 Blend (owner: weighted blend, not strongest single source): sum(w * value) over the sources that
@@ -28,7 +28,9 @@ specialist). One underground place is never enough for more than trogloxene (sma
 Depth: within each multi-floor canon place, floors are ranked by distance from the ground floor
 (1F = 0, B1F/2F = 1, ...; "entrance" 0; "inside"/"back"/"lower" 1) and scaled 0-1; the family's
 appearances are summarised as entrance (< 1/3), transition, deep (>= 2/3) shares.
-Legendary and mythical families are left out. PokeAPI data is BSD-3.
+Legendary, mythical, Ultra Beast and Paradox families are left out (flags from profiles_v0_to1025.json).
+PokeAPI has no Scarlet/Violet or Legends: Arceus encounters, so most Gen 9 families have no canon
+evidence; they lean on habitat labels (SV biomes), Pokédex text and object mappings. PokeAPI data is BSD-3.
 """
 import argparse, collections, csv, json, math, os, re
 
@@ -68,8 +70,6 @@ WATER = {'old-rod', 'good-rod', 'super-rod', 'surf', 'super-rod-spots', 'surf-sp
 SKIP = {'gift', 'gift-egg', 'static', 'pokeflute', 'squirt-bottle', 'wailmer-pail', 'devon-scope', 'island-scan', 'npc-trade',
         'roaming-grass', 'pokemon-channel-pal', 'pokemon-ranger', 'pokemon-battle-revolution', 'new-york-pokecenter-wish-eggs',
         'snag', 'snag-rematch', 'pokespot', 'dynamax-adventure', 'max-raid', 'colosseum-bonus-disc-us', 'colosseum-bonus-disc-jpn'}
-GEN1TO4_VERSIONS = {'red', 'blue', 'yellow', 'gold', 'silver', 'crystal', 'ruby', 'sapphire', 'emerald', 'firered', 'leafgreen',
-                    'diamond', 'pearl', 'platinum', 'heartgold', 'soulsilver'}
 
 
 def floor_depth(area):
@@ -88,10 +88,11 @@ def floor_depth(area):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pokeapi-csv', required=True)
-    ap.add_argument('--max-dex', type=int, default=493)
+    ap.add_argument('--max-dex', type=int, default=1025)
     a = ap.parse_args()
     R = lambda f: list(csv.DictReader(open(os.path.join(a.pokeapi_csv, f), encoding='utf-8')))
 
+    prof = json.load(open(os.path.join(PROF, 'profiles_v0_to1025.json'), encoding='utf-8'))['species']
     species = {int(r['id']): r for r in R('pokemon_species.csv')}
     roster = {d: r for d, r in species.items() if d <= a.max_dex}
     chain = collections.defaultdict(list)
@@ -100,7 +101,8 @@ def main():
     fam_of, families = {}, {}
     for cid, ds in chain.items():
         ds.sort()
-        if any(roster[d]['is_legendary'] == '1' or roster[d]['is_mythical'] == '1' for d in ds):
+        if any(roster[d]['is_legendary'] == '1' or roster[d]['is_mythical'] == '1' or
+               any((prof.get(str(d), {}).get('excluded') or {}).values()) for d in ds):
             continue
         # basic stage: the member with no pre-evolution (babies included, as decided)
         base = min((d for d in ds if not roster[d]['evolves_from_species_id']), default=ds[0])
@@ -146,7 +148,6 @@ def main():
                 depth_obs[f].append((ar['location'], ar['area'], dpt / mx))
 
     # --- habitat labels (game habitat weights, best member) ---
-    prof = json.load(open(os.path.join(PROF, 'profiles_v0_to1025.json'), encoding='utf-8'))['species']
     def habitat(f, arch):
         best = 0.0
         for d in families[f]:
@@ -156,11 +157,10 @@ def main():
 
     # --- Pokédex text (Gen 1-4 English entries) ---
     langs = {r['id'] for r in R('languages.csv') if r['iso639'] == 'en'}
-    gen4v = {r['id'] for r in R('versions.csv') if r['identifier'] in GEN1TO4_VERSIONS}
     entries = collections.defaultdict(set)
     for r in R('pokemon_species_flavor_text.csv'):
         d = int(r['species_id'])
-        if d in fam_of and r['language_id'] in langs and r['version_id'] in gen4v:
+        if d in fam_of and r['language_id'] in langs:
             entries[fam_of[d]].add(' '.join(r['flavor_text'].split()).lower())
     dex_rx = {k: re.compile(v) for k, v in DEX_WORDS.items()}
     def pokedex(f, arch):
@@ -215,7 +215,7 @@ def main():
                                           'undergroundPlaces': len(ug), 'allPlaces': len(all_places)},
                        'depth': depth, 'affinity': aff}
 
-    meta = {'version': 'dungeon-affinity-v1', 'roster': f'Gen 1-{ {151: 1, 251: 2, 386: 3, 493: 4}.get(a.max_dex, "?") } (#1-{a.max_dex}), legendary/mythical families excluded',
+    meta = {'version': 'dungeon-affinity-v1', 'roster': f'#1-{a.max_dex}, legendary/mythical/Ultra Beast/Paradox families excluded',
             'weights': WEIGHTS, 'canonK': CANON_K, 'sources': SOURCES, 'notBuiltYet': ['organism'],
             'licence': 'PokeAPI data BSD-3; habitat weights derived from Bulbapedia (CC BY-NC-SA 2.5) via profiles_v0_to1025.json'}
     json.dump({'meta': meta, 'families': out}, open(os.path.join(PROF, 'dungeon_affinity_v1.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

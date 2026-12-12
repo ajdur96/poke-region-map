@@ -5,6 +5,8 @@ Run on your own computer (Bulbapedia can't be reached from Claude's workspace), 
     python pokeOriginScraper.py             Gen 1–3 (#1–386), as before
     python pokeOriginScraper.py --gen 4     one generation (Gen 4 = #387–493: 107 pages, about 8 minutes)
     python pokeOriginScraper.py --from 387 --to 493
+    python pokeOriginScraper.py --section Biology --dex 201,412,...   another section, for listed species
+                                (written to biologyWikitext/, etc.)
 It writes one text file per species to originWikitext/ (e.g. 016_Pidgey.txt, 387_Turtwig.txt), skips files that
 already exist (so you can stop and rerun it), and waits between requests to be polite to Bulbapedia. When it
 finishes, zip the originWikitext folder (or just the new files) and upload it to the chat.
@@ -47,16 +49,23 @@ def main():
     ap.add_argument("--gen", type=int, choices=range(1, 10), help="one generation (1–9)")
     ap.add_argument("--from", dest="lo", type=int, default=1)
     ap.add_argument("--to", dest="hi", type=int, default=386)
+    ap.add_argument("--section", default="Origin", help='page section to fetch (default "Origin"; e.g. "Biology")')
+    ap.add_argument("--dex", help="comma-separated national dex numbers (instead of a range)")
     a = ap.parse_args()
     lo, hi = GEN_RANGE[a.gen] if a.gen else (a.lo, a.hi)
-    OUT.mkdir(exist_ok=True)
+    only = {int(x) for x in a.dex.split(",")} if a.dex else None
+    if only:
+        lo, hi = min(only), max(only)
+    want = a.section.strip().lower()
+    out = OUT if want == "origin" else Path(f"{want}Wikitext")
+    out.mkdir(exist_ok=True)
     missing = []
     print(f"Species #{lo}–{hi}")
     for dex, name in enumerate(NAMES, start=1):
-        if dex < lo or dex > hi:
+        if dex < lo or dex > hi or (only and dex not in only):
             continue
         safe = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_")
-        path = OUT / f"{dex:03d}_{safe}.txt"
+        path = out / f"{dex:03d}_{safe}.txt"
         if path.exists():
             continue
         title = f"{name} (Pokémon)"
@@ -64,16 +73,16 @@ def main():
         time.sleep(DELAY)
         if not sec or "parse" not in sec:
             print(f"{dex:03d} {name}: page not found"); missing.append(name); continue
-        idx = next((s["index"] for s in sec["parse"]["sections"] if s["line"].strip().lower() == "origin"), None)
+        idx = next((s["index"] for s in sec["parse"]["sections"] if s["line"].strip().lower() == want), None)
         if idx is None:
-            print(f"{dex:03d} {name}: no Origin section"); missing.append(name); continue
+            print(f"{dex:03d} {name}: no {a.section} section"); missing.append(name); continue
         txt = api({"action": "parse", "page": title, "prop": "wikitext", "section": idx, "redirects": 1})
         time.sleep(DELAY)
         if not txt or "parse" not in txt:
-            print(f"{dex:03d} {name}: could not read the Origin section"); missing.append(name); continue
+            print(f"{dex:03d} {name}: could not read the {a.section} section"); missing.append(name); continue
         path.write_text(txt["parse"]["wikitext"], encoding="utf-8")
         print(f"{dex:03d} {name}: ok")
-    print(f"\nDone. {len(list(OUT.glob('*.txt')))} files in {OUT}/." + (f" Missing: {', '.join(missing)}" if missing else ""))
+    print(f"\nDone. {len(list(out.glob('*.txt')))} files in {out}/." + (f" Missing: {', '.join(missing)}" if missing else ""))
 
 
 if __name__ == "__main__":
