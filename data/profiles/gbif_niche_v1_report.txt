@@ -1,4 +1,4 @@
-681 taxa, 654 usable
+680 taxa, 655 usable
 214 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum, cranidos, rampardos, shieldon, bastiodon, mismagius, chingling, bronzor, bronzong, bonsly, mime-jr, happiny, spiritomb, magnezone, tangrowth, electivire, porygon-z, gallade, probopass, dusknoir, froslass, rotom, munna, roggenrola, boldore, gigalith, timburr, gurdurr, conkeldurr, throh, sawk, darumaka, darmanitan, sigilyph, yamask, cofagrigus, archen, archeops, trubbish, garbodor, gothita, gothorita, gothitelle, solosis, duosion, reuniclus, vanillite, vanillish, vanilluxe, klink, klang, klinklang, elgyem, beheeyem, litwick, lampent, chandelure, haxorus, cryogonal, golett, golurk, pawniard, bisharp, hydreigon, flabebe, floette, florges, honedge, doublade, aegislash, spritzee, aromatisse, swirlix, slurpuff, tyrunt, tyrantrum, amaura, aurorus, sylveon, carbink, klefki, trevenant, bergmite, avalugg, comfey, sandygast, palossand, minior, mimikyu, drampa, dhelmise, jangmo-o, hakamo-o, rolycoly, carkol, coalossal, sinistea, polteageist, hatenna, hattrem, hatterene, impidimp, morgrem, grimmsnarl, mr-rime, runerigus, milcery, alcremie, falinks, stonjourner, indeedee, dracozolt, arctozolt, dracovish, arctovish, duraludon, drakloak, dragapult, nacli, naclstack, garganacl, charcadet, armarouge, ceruledge, tinkatink, tinkatuff, tinkaton, varoom, revavroom, tatsugiri, dudunsparce, kingambit, frigibax, arctibax, baxcalibur, gimmighoul, gholdengo, poltchageist, sinistcha, archaludon
 
 SPARSE    Ambystoma andersoni: 1 cells
@@ -23,8 +23,6 @@ SPARSE    Rafflesia arnoldi: 6 cells
 SPARSE    Rafflesia keithii: 16 cells
 SPARSE    Rhinopithecus: 16 cells
 SPARSE    Rhinopithecus roxellana: 7 cells
-NO MATCH  Teuthida (GBIF answered FUZZY)
-NO MATCH  Thelyphonida (GBIF answered FUZZY)
 SPARSE    Theridion grallator: 11 cells
 SPARSE    Tokudaia: 1 cells
 SPARSE    Vini ultramarina: 10 cells

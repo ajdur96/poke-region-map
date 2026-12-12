@@ -32343,21 +32343,59 @@
     "CC0": 49
    }
   },
-  "Teuthida": {
-   "gbifKey": null,
-   "matchType": "NONE",
-   "matchedName": "Teuthidae",
-   "matchedRank": null,
-   "matchConfidence": null,
-   "problem": "no exact GBIF match"
-  },
-  "Thelyphonida": {
-   "gbifKey": null,
-   "matchType": "NONE",
+  "Thelyphonidae": {
+   "gbifKey": 7764,
+   "matchType": "EXACT",
    "matchedName": "Thelyphonidae",
-   "matchedRank": null,
-   "matchConfidence": null,
-   "problem": "no exact GBIF match"
+   "matchedRank": "FAMILY",
+   "matchConfidence": 96,
+   "gbifCount": 3868,
+   "climateCells": 445,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.49,
+     "p25": 17.85,
+     "p50": 21.65,
+     "p75": 23.65,
+     "p90": 25.35
+    },
+    "annualPrecipMm": {
+     "p10": 472.44,
+     "p25": 936.0,
+     "p50": 1836.2,
+     "p75": 2782.8,
+     "p90": 3683.12
+    }
+   },
+   "records": 1298,
+   "cells": 445,
+   "koppen": {
+    "Cfa": 0.236,
+    "Aw": 0.148,
+    "Cwa": 0.121,
+    "Am": 0.106,
+    "BSk": 0.097,
+    "Af": 0.056,
+    "ocean": 0.043,
+    "Cfb": 0.043,
+    "BSh": 0.036,
+    "Csa": 0.034,
+    "Cwb": 0.031,
+    "Csb": 0.027,
+    "As": 0.011,
+    "BWk": 0.007,
+    "BWh": 0.004
+   },
+   "absLat": {
+    "p10": 12.94,
+    "p50": 23.6,
+    "p90": 31.85
+   },
+   "licences": {
+    "CC BY-NC": 361,
+    "CC BY": 74,
+    "CC0": 10
+   }
   },
   "Theraphosidae": {
    "gbifKey": 5650,
@@ -62358,35 +62396,40 @@
      "taxon": "Scorpiones",
      "confidence": 0.8,
      "weight": 0.8
+    },
+    {
+     "taxon": "Thelyphonidae",
+     "confidence": 0.3,
+     "weight": 0.3
     }
    ],
    "koppen": {
-    "Cfa": 0.126,
-    "BSh": 0.116,
-    "Csb": 0.115,
-    "BWh": 0.111,
-    "Aw": 0.084,
-    "BSk": 0.078,
-    "Csa": 0.073,
-    "Cfb": 0.071,
-    "Af": 0.049,
-    "Am": 0.048,
-    "Cwa": 0.045,
-    "Cwb": 0.028,
-    "As": 0.023,
-    "ocean": 0.015,
-    "BWk": 0.015,
-    "Dfb": 0.002,
+    "Cfa": 0.156,
+    "Aw": 0.101,
+    "BSh": 0.094,
+    "Csb": 0.091,
+    "BSk": 0.083,
+    "BWh": 0.082,
+    "Cwa": 0.066,
+    "Am": 0.064,
+    "Cfb": 0.063,
+    "Csa": 0.062,
+    "Af": 0.051,
+    "Cwb": 0.029,
+    "ocean": 0.023,
+    "As": 0.02,
+    "BWk": 0.013,
+    "Dfb": 0.001,
     "Csc": 0.001,
     "Cfc": 0.001
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 13.25,
-     "p25": 15.95,
-     "p50": 18.95,
-     "p75": 22.95,
-     "p90": 25.85
+     "p10": 13.55,
+     "p25": 16.35,
+     "p50": 19.75,
+     "p75": 23.35,
+     "p90": 25.75
     },
     "tempSeasonality": {
      "p10": null,
@@ -62410,11 +62453,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 218.7,
-     "p25": 451.4,
-     "p50": 774.8,
-     "p75": 1235.8,
-     "p90": 2128.3
+     "p10": 278.0,
+     "p25": 519.7,
+     "p50": 906.5,
+     "p75": 1676.9,
+     "p90": 2862.6
     },
     "precipSeasonality": {
      "p10": null,
@@ -62424,7 +62467,7 @@
      "p90": null
     }
    },
-   "evidence": 0.8
+   "evidence": 1.1
   },
   {
    "dex": 452,
@@ -62434,35 +62477,40 @@
      "taxon": "Scorpiones",
      "confidence": 0.8,
      "weight": 0.8
+    },
+    {
+     "taxon": "Thelyphonidae",
+     "confidence": 0.3,
+     "weight": 0.3
     }
    ],
    "koppen": {
-    "Cfa": 0.126,
-    "BSh": 0.116,
-    "Csb": 0.115,
-    "BWh": 0.111,
-    "Aw": 0.084,
-    "BSk": 0.078,
-    "Csa": 0.073,
-    "Cfb": 0.071,
-    "Af": 0.049,
-    "Am": 0.048,
-    "Cwa": 0.045,
-    "Cwb": 0.028,
-    "As": 0.023,
-    "ocean": 0.015,
-    "BWk": 0.015,
-    "Dfb": 0.002,
+    "Cfa": 0.156,
+    "Aw": 0.101,
+    "BSh": 0.094,
+    "Csb": 0.091,
+    "BSk": 0.083,
+    "BWh": 0.082,
+    "Cwa": 0.066,
+    "Am": 0.064,
+    "Cfb": 0.063,
+    "Csa": 0.062,
+    "Af": 0.051,
+    "Cwb": 0.029,
+    "ocean": 0.023,
+    "As": 0.02,
+    "BWk": 0.013,
+    "Dfb": 0.001,
     "Csc": 0.001,
     "Cfc": 0.001
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 13.25,
-     "p25": 15.95,
-     "p50": 18.95,
-     "p75": 22.95,
-     "p90": 25.85
+     "p10": 13.55,
+     "p25": 16.35,
+     "p50": 19.75,
+     "p75": 23.35,
+     "p90": 25.75
     },
     "tempSeasonality": {
      "p10": null,
@@ -62486,11 +62534,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 218.7,
-     "p25": 451.4,
-     "p50": 774.8,
-     "p75": 1235.8,
-     "p90": 2128.3
+     "p10": 278.0,
+     "p25": 519.7,
+     "p50": 906.5,
+     "p75": 1676.9,
+     "p90": 2862.6
     },
     "precipSeasonality": {
      "p10": null,
@@ -62500,7 +62548,7 @@
      "p90": null
     }
    },
-   "evidence": 0.8
+   "evidence": 1.1
   },
   {
    "dex": 453,
@@ -74208,6 +74256,11 @@
    "name": "inkay",
    "organisms": [
     {
+     "taxon": "Loliginidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
+    {
      "taxon": "Vampyroteuthis infernalis",
      "confidence": 0.4,
      "weight": 0.4
@@ -74224,30 +74277,32 @@
     }
    ],
    "koppen": {
-    "ocean": 0.715,
-    "Cfb": 0.108,
-    "Csb": 0.064,
-    "Csa": 0.025,
-    "BWh": 0.024,
-    "BSk": 0.013,
-    "BWk": 0.012,
-    "Cfa": 0.011,
-    "Am": 0.008,
-    "Aw": 0.006,
-    "Af": 0.004,
-    "BSh": 0.004,
-    "Cfc": 0.002,
+    "ocean": 0.729,
+    "Cfb": 0.103,
+    "Csb": 0.053,
+    "Csa": 0.021,
+    "BWh": 0.017,
+    "Cfa": 0.017,
+    "Am": 0.011,
+    "BSk": 0.01,
+    "Aw": 0.009,
+    "Af": 0.008,
+    "BWk": 0.008,
+    "Dfb": 0.006,
+    "BSh": 0.002,
     "As": 0.002,
-    "Dfb": 0.001,
-    "Dfc": 0.001
+    "Cwa": 0.002,
+    "Cfc": 0.002,
+    "ET": 0.001,
+    "Dfc": 0.0
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 10.75,
-     "p25": 12.25,
-     "p50": 13.75,
-     "p75": 16.65,
-     "p90": 24.35
+     "p10": 8.95,
+     "p25": 10.05,
+     "p50": 12.85,
+     "p75": 16.05,
+     "p90": 23.55
     },
     "tempSeasonality": {
      "p10": null,
@@ -74271,11 +74326,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 166.0,
-     "p25": 464.0,
-     "p50": 905.3,
-     "p75": 1365.2,
-     "p90": 1677.8
+     "p10": 241.0,
+     "p25": 678.1,
+     "p50": 881.3,
+     "p75": 1288.3,
+     "p90": 1599.7
     },
     "precipSeasonality": {
      "p10": null,
@@ -74285,12 +74340,17 @@
      "p90": null
     }
    },
-   "evidence": 1.1
+   "evidence": 1.7
   },
   {
    "dex": 687,
    "name": "malamar",
    "organisms": [
+    {
+     "taxon": "Loliginidae",
+     "confidence": 0.6,
+     "weight": 0.6
+    },
     {
      "taxon": "Sepiida",
      "confidence": 0.5,
@@ -74303,29 +74363,31 @@
     }
    ],
    "koppen": {
-    "ocean": 0.637,
-    "Cfb": 0.204,
-    "Csa": 0.05,
-    "Csb": 0.037,
-    "Cfa": 0.022,
-    "Aw": 0.011,
-    "Am": 0.009,
-    "Af": 0.008,
-    "BSh": 0.007,
-    "BWh": 0.007,
-    "BSk": 0.004,
-    "Dfb": 0.001,
+    "ocean": 0.684,
+    "Cfb": 0.16,
+    "Csa": 0.035,
+    "Csb": 0.035,
+    "Cfa": 0.024,
+    "Aw": 0.012,
+    "Am": 0.012,
+    "Af": 0.011,
+    "Dfb": 0.007,
+    "BWh": 0.005,
+    "BSk": 0.005,
+    "BSh": 0.004,
+    "Cwa": 0.002,
+    "As": 0.001,
+    "ET": 0.001,
     "Cfc": 0.001,
-    "Dfc": 0.001,
-    "As": 0.001
+    "Dfc": 0.001
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 10.25,
-     "p25": 11.45,
-     "p50": 14.75,
-     "p75": 17.65,
-     "p90": 25.35
+     "p10": 8.85,
+     "p25": 9.85,
+     "p50": 11.65,
+     "p75": 16.35,
+     "p90": 24.65
     },
     "tempSeasonality": {
      "p10": null,
@@ -74349,11 +74411,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 192.6,
-     "p25": 649.7,
-     "p50": 888.0,
-     "p75": 1305.7,
-     "p90": 1620.4
+     "p10": 310.6,
+     "p25": 718.8,
+     "p50": 871.3,
+     "p75": 1216.1,
+     "p90": 1555.6
     },
     "precipSeasonality": {
      "p10": null,
@@ -74363,7 +74425,7 @@
      "p90": null
     }
    },
-   "evidence": 0.9
+   "evidence": 1.5
   },
   {
    "dex": 688,
