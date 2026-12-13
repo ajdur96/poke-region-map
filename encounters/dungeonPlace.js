@@ -61,6 +61,8 @@ const KINDS = {
 };
 const FEATURE_SCORE = 1.0, PEAK_SCORE = 0.7, PARK_SCORE = 0.75;   // real features beat terrain (terrain tops out ~0.9)
 const EXTRA_MIN = 0.35;          // extras need at least this score
+// kinds that can stand anywhere when a route has nothing that fits (built or human-made places)
+const ANYWHERE = ['cemetery', 'mansion', 'ruins', 'power-plant', 'sewer', 'landfill', 'mine'];
 const ROUTE_MIN = 0.05;          // anything above this can serve a route that has nothing better
 const TRAILHEAD_BONUS = 0.15;    // a dungeon where a route's path meets a wild square doubles as its trailhead
 const REPEAT_FACTOR = 0.8;       // extras: each earlier dungeon of the same kind lowers the score
@@ -189,14 +191,30 @@ function placeDungeons(inp){
   const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))];
   const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
   const unmet = [];
-  for (const { r } of order){
+  const later = [];
+  for (const { r } of order){                      // pass 1: routes with a good fit
     const keys = routeKeys(r);
     if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;   // already has one on its squares
-    let opts = options(keys, EXTRA_MIN);
-    if (!opts.length) opts = options(keys, ROUTE_MIN);
-    if (!opts.length){ unmet.push({ id:r.id, name:r.name }); continue; }
+    const opts = options(keys, EXTRA_MIN);
+    if (!opts.length){ later.push({ r }); continue; }
     opts.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a)));
     take(opts[0], `route ${r.name}`);
+  }
+  for (const { r } of later){                      // pass 2, once the region's kinds are known
+    const keys = routeKeys(r);
+    if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;
+    // Nothing fits well (owner, 2026-12-12): it needn't be the best fit — give the route something the region
+    // doesn't have yet. First a weak candidate of a new kind, then a built kind the region lacks (it can stand
+    // anywhere: a cemetery, a manor, a power plant…) on the route's most built-up land square, then any weak one.
+    const weak = options(keys, ROUTE_MIN), fresh = weak.filter(o => !kindCount[o.kind]);
+    if (fresh.length){ fresh.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a))); take(fresh[0], `route ${r.name} (new kind)`); continue; }
+    const land = keys.filter(k => sq.has(k) && !used.has(k) && !reserved.has(k) && (sq.get(k).terrain.sea || 0) < 0.6)
+      .sort((a, b) => (sq.get(b).landcover.builtUp || 0) - (sq.get(a).landcover.builtUp || 0));
+    const novel = ANYWHERE.filter(kind => !kindCount[kind] && freeLook(kind))
+      .sort((a, b) => hashSeed(seed, keys[0], ANYWHERE.indexOf(a)) - hashSeed(seed, keys[0], ANYWHERE.indexOf(b)));
+    if (land.length && novel.length){ take({ k:land[0], kind:novel[0], c:{ score:ROUTE_MIN, name:null, source:'terrain', real:false } }, `route ${r.name} (new kind, no data)`); continue; }
+    if (weak.length){ weak.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a))); take(weak[0], `route ${r.name} (weak)`); continue; }
+    unmet.push({ id:r.id, name:r.name });
   }
   if (placed.length > cap) notes.push(`${placed.length} routes needed a dungeon, more than the cap of ${cap}: every route kept its dungeon.`);
 
@@ -236,7 +254,7 @@ function placeDungeons(inp){
     if (name) taken.add(name);
   }
   placed.forEach((d, i) => { d.id = `dg${i}`; });
-  return { version:VERSION, cap, dungeons:placed, unmetRoutes:unmet, notes,
+  return { version:VERSION, cap, dungeons:placed, unmetRoutes:unmet, notes, looksUsed:[...lookUsed],
            kinds:Object.fromEntries(Object.entries(kindCount).sort((a, b) => b[1] - a[1])) };
 }
 
@@ -285,7 +303,7 @@ function landmarkKind(l){
 }
 const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
 
-const api = { VERSION, LOOKS, KINDS, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+const api = { VERSION, LOOKS, KINDS, ANYWHERE, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
               EXTRA_MIN, ROUTE_MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DungeonPlace = api;

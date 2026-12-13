@@ -3622,6 +3622,8 @@ const KINDS = {
 };
 const FEATURE_SCORE = 1.0, PEAK_SCORE = 0.7, PARK_SCORE = 0.75;   // real features beat terrain (terrain tops out ~0.9)
 const EXTRA_MIN = 0.35;          // extras need at least this score
+// kinds that can stand anywhere when a route has nothing that fits (built or human-made places)
+const ANYWHERE = ['cemetery', 'mansion', 'ruins', 'power-plant', 'sewer', 'landfill', 'mine'];
 const ROUTE_MIN = 0.05;          // anything above this can serve a route that has nothing better
 const TRAILHEAD_BONUS = 0.15;    // a dungeon where a route's path meets a wild square doubles as its trailhead
 const REPEAT_FACTOR = 0.8;       // extras: each earlier dungeon of the same kind lowers the score
@@ -3750,14 +3752,30 @@ function placeDungeons(inp){
   const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))];
   const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
   const unmet = [];
-  for (const { r } of order){
+  const later = [];
+  for (const { r } of order){                      // pass 1: routes with a good fit
     const keys = routeKeys(r);
     if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;   // already has one on its squares
-    let opts = options(keys, EXTRA_MIN);
-    if (!opts.length) opts = options(keys, ROUTE_MIN);
-    if (!opts.length){ unmet.push({ id:r.id, name:r.name }); continue; }
+    const opts = options(keys, EXTRA_MIN);
+    if (!opts.length){ later.push({ r }); continue; }
     opts.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a)));
     take(opts[0], `route ${r.name}`);
+  }
+  for (const { r } of later){                      // pass 2, once the region's kinds are known
+    const keys = routeKeys(r);
+    if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;
+    // Nothing fits well (owner, 2026-12-12): it needn't be the best fit — give the route something the region
+    // doesn't have yet. First a weak candidate of a new kind, then a built kind the region lacks (it can stand
+    // anywhere: a cemetery, a manor, a power plant…) on the route's most built-up land square, then any weak one.
+    const weak = options(keys, ROUTE_MIN), fresh = weak.filter(o => !kindCount[o.kind]);
+    if (fresh.length){ fresh.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a))); take(fresh[0], `route ${r.name} (new kind)`); continue; }
+    const land = keys.filter(k => sq.has(k) && !used.has(k) && !reserved.has(k) && (sq.get(k).terrain.sea || 0) < 0.6)
+      .sort((a, b) => (sq.get(b).landcover.builtUp || 0) - (sq.get(a).landcover.builtUp || 0));
+    const novel = ANYWHERE.filter(kind => !kindCount[kind] && freeLook(kind))
+      .sort((a, b) => hashSeed(seed, keys[0], ANYWHERE.indexOf(a)) - hashSeed(seed, keys[0], ANYWHERE.indexOf(b)));
+    if (land.length && novel.length){ take({ k:land[0], kind:novel[0], c:{ score:ROUTE_MIN, name:null, source:'terrain', real:false } }, `route ${r.name} (new kind, no data)`); continue; }
+    if (weak.length){ weak.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a))); take(weak[0], `route ${r.name} (weak)`); continue; }
+    unmet.push({ id:r.id, name:r.name });
   }
   if (placed.length > cap) notes.push(`${placed.length} routes needed a dungeon, more than the cap of ${cap}: every route kept its dungeon.`);
 
@@ -3797,7 +3815,7 @@ function placeDungeons(inp){
     if (name) taken.add(name);
   }
   placed.forEach((d, i) => { d.id = `dg${i}`; });
-  return { version:VERSION, cap, dungeons:placed, unmetRoutes:unmet, notes,
+  return { version:VERSION, cap, dungeons:placed, unmetRoutes:unmet, notes, looksUsed:[...lookUsed],
            kinds:Object.fromEntries(Object.entries(kindCount).sort((a, b) => b[1] - a[1])) };
 }
 
@@ -3846,7 +3864,7 @@ function landmarkKind(l){
 }
 const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
 
-const api = { VERSION, LOOKS, KINDS, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+const api = { VERSION, LOOKS, KINDS, ANYWHERE, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
               EXTRA_MIN, ROUTE_MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DungeonPlace = api;
@@ -6489,6 +6507,7 @@ function trailheadPairs(prof, wild){
   }
   return out;
 }
+const LANDMARK_SLOTS = 24;    // 16 spare landmark map-name slots plus borrowed unused Kanto ones (dungeon decisions log)
 function placeDungeonSites(){
   if (!state.source || !state.terrain) return;                 // loaded regions keep the dungeons they were saved with
   state.towns = state.towns.filter(t => !t.auto || t.locked);   // drop the previous automatic dungeons and trailheads
@@ -6503,7 +6522,12 @@ function placeDungeonSites(){
   const namers = [...(state.source.landmarks || []).filter(l => l.name && l.lat != null).map(l => ({ name:l.name, natural:!!l.natural, ...toSq(l) })),
                   ...state.towns.filter(t => t.kind !== 'landmark').map(t => ({ name:t.name, x:t.x, y:t.y, natural:false }))];
   const paths = routePaths();
-  const res = DungeonPlace.placeDungeons({ gridW:MW, gridH:MH, seed:(state.seed*31 + (state.variant || 0)) >>> 0,
+  // map-name budget (owner, 2026-12-12): dungeons, trailheads and lakes together share LANDMARK_SLOTS;
+  // dungeons get routes × 1.5 of them, minus what the lakes and the expected trailheads will need
+  const nRoutes = paths.filter(Boolean).length, nLakes = state.towns.filter(t => t.kind === 'landmark').length;
+  const trailEst = trailheadPairs(prof, wild).length;
+  const cap = Math.max(0, Math.min(Math.round(nRoutes*1.5), LANDMARK_SLOTS - nLakes - Math.ceil(trailEst/2)));
+  const res = DungeonPlace.placeDungeons({ gridW:MW, gridH:MH, seed:(state.seed*31 + (state.variant || 0)) >>> 0, cap,
     squares:[...prof.values()],
     routes:paths.map((p, k) => p && { id:k, name:(state.routes[k] && state.routes[k].name) || `Route ${k + 1}`, squares:p.squares }).filter(Boolean),
     towns:state.towns.filter(t => t.kind !== 'landmark').map(t => ({ id:t.id, name:t.name, squares:footprint(t) })),
@@ -6525,22 +6549,39 @@ function placeTrailheads(){
   const prof = allSquareProfiles(), wild = wildSquares(prof);
   const lms = () => state.towns.filter(t => t.kind === 'landmark');
   const taken = new Set(state.towns.map(t => t.name));
-  const namers = (state.source.landmarks || []).filter(l => l.name && l.natural && l.lat != null).map(l => { const q = toSqF(l.lat, l.lon); return { name:l.name, x:q.x, y:q.y }; })
+  const namers = (state.source.landmarks || []).filter(l => l.name && l.natural && l.lat != null && !/\b(cave|caves|cavern|ruins|woods|marsh|mine|cemetery|wreck)\b/i.test(l.name))
+    .map(l => { const q = toSqF(l.lat, l.lon); return { name:l.name, x:q.x, y:q.y }; })
     .concat(state.towns.filter(t => t.kind !== 'landmark').map(t => ({ name:t.name, x:t.x + .5, y:t.y + .5 })));
-  let n = 0;
+  const nameFor = (b, word) => { const near = namers.map(m => ({ m, d:Math.hypot(m.x - (b.x + .5), m.y - (b.y + .5)) })).sort((p, q) => p.d - q.d);
+    for (const { m } of near){ const nm = `${m.name} ${word}`; if (!taken.has(nm)) return nm; } return null; };
+  const looksUsed = new Set(lms().filter(t => t.dungeon).map(t => t.dungeon.look));
+  const caveNear = q => lms().some(t => t.dungeon && DungeonPlace.KINDS[t.dungeon.kind]?.caveLike && cheb(t, q) <= 1);
+  let n = 0, nd = 0, skipped = 0;
   for (const { a, b } of trailheadPairs(prof, wild)){
     if (lms().some(t => cheb(t, a) <= 1 || cheb(t, b) <= 0)) continue;
+    if (lms().length >= LANDMARK_SLOTS){ skipped++; continue; }          // no map-name slot left
     const z = prof.get(a.y*MW + a.x), lc = z.landcover, rel = z.terrain.mountain + z.terrain.peak + 0.5*z.terrain.hill;
-    const feature = rel >= 0.5 ? 'cave mouth' : lc.bare >= 0.3 ? 'ruins' : lc.tree >= 0.4 ? 'great tree' : 'big rock with a sign';
-    const near = namers.map(m => ({ m, d:Math.hypot(m.x - (b.x + .5), m.y - (b.y + .5)) })).sort((p, q) => p.d - q.d);
-    let name = null; for (const { m } of near){ const nm = `${m.name} Trailhead`; if (!taken.has(nm)){ name = nm; break; } }
-    if (!name) continue;
-    taken.add(name); n++;
+    let feature = rel >= 0.5 ? 'cave mouth' : lc.bare >= 0.3 ? 'ruins' : lc.tree >= 0.4 ? 'great tree' : 'big rock with a sign';
     const ll = toLatLng(a.x, a.y);
+    // a cave mouth or ruins at a trailhead is a real dungeon (owner, 2026-12-12), when a look is still free
+    if (feature === 'cave mouth' || feature === 'ruins'){
+      const kind = feature === 'ruins' ? 'ruins' : DungeonPlace.refineCave(z), look = DungeonPlace.LOOKS[kind].find(l => !looksUsed.has(l));
+      const name = look && !(DungeonPlace.KINDS[kind].caveLike && caveNear(a)) ? nameFor(b, DungeonPlace.KINDS[kind].word) : null;
+      if (name){
+        looksUsed.add(look); taken.add(name); nd++;
+        state.towns.push({ id:newId(), name, x:a.x, y:a.y, kind:'landmark', size:1, score:0, fixed:true, auto:true, lmKind:kind, lat:ll.lat, lon:ll.lng,
+          dungeon:{ kind, archetype:DungeonPlace.KINDS[kind].archetype, look, floors:3, source:'terrain', weak:false, trailhead:true, why:'trailhead' } });
+        continue;
+      }
+      feature = lc.tree >= 0.4 ? 'great tree' : 'big rock with a sign';       // no look left: an ordinary marker instead
+    }
+    const name = nameFor(b, 'Trailhead'); if (!name) continue;
+    taken.add(name); n++;
     state.towns.push({ id:newId(), name, x:a.x, y:a.y, kind:'landmark', size:1, score:0, fixed:true, auto:true, lmKind:'trailhead',
       lat:ll.lat, lon:ll.lng, trailhead:{ feature, into:{ x:b.x, y:b.y } } });
   }
-  if (state.dungeonReport) state.dungeonReport.trailheads = n;
+  if (state.dungeonReport){ state.dungeonReport.trailheads = n; state.dungeonReport.count += nd; state.dungeonReport.trailheadDungeons = nd;
+    if (skipped) state.dungeonReport.notes.push(`${skipped} trailhead${skipped > 1 ? 's' : ''} left unmarked: all ${LANDMARK_SLOTS} landmark name slots are used.`); }
 }
 
 function snapLandmarks(){
@@ -7327,7 +7368,7 @@ function showInfo(){
   const avgRoad = state.routes.length ? Math.round(routePaths().reduce((s, p) => s + p.roadFrac, 0)/state.routes.length*100) : 0;
   const load = Object.entries(state.timings || {}).map(([k, v]) => `${k} ${v.s.toFixed(1)} s (${v.mb.toFixed(1)} MB)`).join(' · ');
   const nLocked = state.towns.filter(t => t.locked).length;
-  box.innerHTML = `Region forged!<small>${nT} towns · ${state.routes.length} routes · Layout #${state.variant || 0}${state.variant ? '' : ' (best picks)'}${nLocked ? ` · ${nLocked} locked` : ''} · ${avgRoad}% of route steps follow real roads${state.dungeonReport ? `<br>${state.dungeonReport.count} dungeons (cap ${state.dungeonReport.cap})${state.dungeonReport.trailheads ? ` · ${state.dungeonReport.trailheads} trailheads` : ''}${state.dungeonReport.notes.length ? ' · ⚠ ' + esc(state.dungeonReport.notes.join(' ')) : ''}` : ''}${load ? '<br>Load: ' + load : ''}${state.notes.length ? '<br>⚠ ' + state.notes.join(' ') : ''}</small>`;
+  box.innerHTML = `Region forged!<small>${nT} towns · ${state.routes.length} routes · Layout #${state.variant || 0}${state.variant ? '' : ' (best picks)'}${nLocked ? ` · ${nLocked} locked` : ''} · ${avgRoad}% of route steps follow real roads${state.dungeonReport ? `<br>${state.dungeonReport.count} dungeons${state.dungeonReport.trailheadDungeons ? ` (${state.dungeonReport.trailheadDungeons} at trailheads)` : ''} · ${state.dungeonReport.trailheads || 0} trailheads · ${state.towns.filter(t => t.kind === 'landmark').length}/${LANDMARK_SLOTS} landmark slots${state.dungeonReport.notes.length ? ' · ⚠ ' + esc(state.dungeonReport.notes.join(' ')) : ''}` : ''}${load ? '<br>Load: ' + load : ''}${state.notes.length ? '<br>⚠ ' + state.notes.join(' ') : ''}</small>`;
 }
 
 // ===== Canvas interaction =====

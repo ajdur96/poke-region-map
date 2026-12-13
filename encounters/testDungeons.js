@@ -53,7 +53,13 @@ assert(res.dungeons.every(d => d.floors === 3));
 // a route with nothing that fits is reported, not forced
 const bare = D.placeDungeons({ gridW:W, gridH:H, seed:7, squares:squares.map(z => ({ ...z, landcover:{ ...z.landcover, tree:0, wetland:0, bare:0 }, terrain:{ sea:0, land:1, hill:0, mountain:0, peak:0 } })),
   routes:[routes[3]], towns:[], features:[], namers });
-assert.strictEqual(bare.dungeons.length, 0); assert.strictEqual(bare.unmetRoutes.length, 1);
+// a route with nothing that fits gets a kind the region doesn't have yet (owner, 2026-12-12)
+assert.strictEqual(bare.dungeons.length, 1); assert.strictEqual(bare.unmetRoutes.length, 0);
+assert(D.ANYWHERE.includes(bare.dungeons[0].kind) && bare.dungeons[0].weak);
+// …and a second such route gets a different kind
+const two = D.placeDungeons({ gridW:W, gridH:H, seed:7, squares:bare.dungeons.length ? squares.map(z => ({ ...z, landcover:{ ...z.landcover, tree:0, wetland:0, bare:0 }, terrain:{ sea:0, land:1, hill:0, mountain:0, peak:0 } })) : [],
+  routes:[routes[3], { id:9, name:'Route 109', squares:[{ x:3, y:0 }, { x:4, y:0 }] }], towns:[], features:[], namers });
+assert.strictEqual(two.dungeons.length, 2); assert.notStrictEqual(two.dungeons[0].kind, two.dungeons[1].kind);
 // OSM tag mapping
 assert.strictEqual(D.osmKind({ natural:'cave_entrance' }), 'cave');
 assert.strictEqual(D.osmKind({ landuse:'landfill' }), 'landfill');
