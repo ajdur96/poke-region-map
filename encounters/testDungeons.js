@@ -1,0 +1,62 @@
+// Node tests for dungeon placement (plan B). Run: node encounters/testDungeons.js
+const assert = require('assert');
+const D = require('./dungeonPlace.js');
+
+const W = 10, H = 6;
+const mk = (x, y, o = {}) => ({ square:{ x, y },
+  landcover:Object.assign({ tree:0, shrub:0, grass:0.8, crop:0, builtUp:0.1, bare:0, snowIce:0, water:0, wetland:0, mangrove:0, mossLichen:0 }, o.lc || {}),
+  terrain:Object.assign({ sea:0, land:1, hill:0, mountain:0, peak:0 }, o.t || {}),
+  water:Object.assign({ sea:0, lake:0, fresh:0, total:0 }, o.w || {}), shores:{ riverside:0, beach:0, waterEdge:0 },
+  climate:{ koppen:o.kg || 'Cfa' }, seaAround:o.seaAround || 0 });
+const squares = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+  let o = {};
+  if (x >= 7) o = { t:{ land:0.2, hill:0.3, mountain:0.4, peak:0.1 }, lc:{ grass:0.2, bare:0.5 } };      // mountains in the east
+  if (x <= 1 && y <= 2) o = { lc:{ tree:0.9, grass:0.1 } };                                        // forest in the north-west
+  if (x <= 1 && y >= 4) o = { lc:{ wetland:0.5, grass:0.4 } };                                      // marsh in the south-west
+  squares.push(mk(x, y, o));
+}
+const routes = [
+  { id:0, name:'Route 101', squares:[0, 1, 2, 3, 4].map(x => ({ x, y:1 })) },
+  { id:1, name:'Route 102', squares:[4, 5, 6, 7, 8].map(x => ({ x, y:1 })) },
+  { id:2, name:'Route 103', squares:[0, 1, 2, 3].map(x => ({ x, y:5 })) },
+  { id:3, name:'Route 104', squares:[4, 5].map(x => ({ x, y:3 })) },                               // flat grass only
+];
+const features = [
+  { kind:'cemetery', name:'Oak Hill Cemetery', x:5, y:3, real:true },
+  { kind:'cemetery', name:'Pine Cemetery', x:2, y:3, real:true },
+  { kind:'cemetery', name:'Third Cemetery', x:3, y:4, real:true },                              // only 2 cemetery looks
+  { kind:'peak', name:'Mt. Example', x:8, y:2 },
+  { kind:'power-plant', name:'North Anna Power Station', x:6, y:4, real:true },
+];
+const namers = [{ name:'Mt. Example', x:8, y:2, natural:true }, { name:'Pine Barrens', x:0, y:0, natural:true }, { name:'Springfield', x:3, y:2 }];
+const res = D.placeDungeons({ gridW:W, gridH:H, seed:7, squares, routes, towns:[], features, namers, trailheadSquares:[], reserved:[] });
+
+// every route has a dungeon on its own squares
+for (const r of routes) assert(res.dungeons.some(d => r.squares.some(q => q.x === d.square.x && q.y === d.square.y)), `${r.name} has a dungeon`);
+// cap = routes × 1.5
+assert.strictEqual(res.cap, 6);
+assert(res.dungeons.length <= 6);
+// at most one per square
+assert.strictEqual(new Set(res.dungeons.map(d => d.square.x + ',' + d.square.y)).size, res.dungeons.length);
+// a kind never exceeds its looks; looks never reused
+for (const k in D.LOOKS) assert(res.dungeons.filter(d => d.kind === k).length <= D.LOOKS[k].length, `${k} within looks`);
+assert.strictEqual(new Set(res.dungeons.map(d => d.look)).size, res.dungeons.length);
+// no two cave-type dungeons next to each other
+const caves = res.dungeons.filter(d => D.KINDS[d.kind].caveLike);
+for (const a of caves) for (const b of caves) if (a !== b) assert(Math.max(Math.abs(a.square.x - b.square.x), Math.abs(a.square.y - b.square.y)) > 1);
+// real features keep their names; terrain sites borrow a name plus the type
+const cem = res.dungeons.find(d => d.name === 'Oak Hill Cemetery'); assert(cem && cem.source !== 'terrain', 'real cemetery placed with its name');
+const forest = res.dungeons.find(d => d.kind === 'deep-forest'); assert(forest && /Woods$/.test(forest.name), 'terrain forest named "<feature> Woods"');
+const peak = res.dungeons.find(d => d.realName === 'Mt. Example'); assert(peak && peak.kind === 'cave' && peak.name === 'Mt. Example Cave', 'peak became a cave named after it');
+assert(res.dungeons.every(d => d.floors === 3));
+// a route with nothing that fits is reported, not forced
+const bare = D.placeDungeons({ gridW:W, gridH:H, seed:7, squares:squares.map(z => ({ ...z, landcover:{ ...z.landcover, tree:0, wetland:0, bare:0 }, terrain:{ sea:0, land:1, hill:0, mountain:0, peak:0 } })),
+  routes:[routes[3]], towns:[], features:[], namers });
+assert.strictEqual(bare.dungeons.length, 0); assert.strictEqual(bare.unmetRoutes.length, 1);
+// OSM tag mapping
+assert.strictEqual(D.osmKind({ natural:'cave_entrance' }), 'cave');
+assert.strictEqual(D.osmKind({ landuse:'landfill' }), 'landfill');
+assert.strictEqual(D.osmKind({ man_made:'wastewater_plant' }), 'sewer');
+assert.strictEqual(D.landmarkKind({ kind:'peak', name:'Mt. X' }), 'peak');
+console.log('dungeon placement tests passed:', res.dungeons.map(d => `${d.name} (${d.kind}, ${d.why})`).join('; '));

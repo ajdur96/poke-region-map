@@ -1,0 +1,292 @@
+/*
+ * Dungeon placement, plan B (dungeon decisions log, 2026-12-12).
+ *
+ * Real features first (OpenStreetMap / Wikidata points: cave entrances, mines, ruins, cemeteries, power plants,
+ * wastewater plants, landfills, wrecks, volcanoes, glaciers; peaks become caves; forested parks can become deep
+ * forests), terrain detectors filling the gaps (cave, sea cave, ice cave, deep forest, swamp).
+ *
+ * Rules (owner):
+ *   - at least one dungeon per route (on one of its own squares), at most one per square, regional cap
+ *     = routes × 1.5, at most 24;
+ *   - any dungeon type may sit in a town square;
+ *   - a kind of dungeon repeats only up to its number of distinct looks (LOOKS below; e.g. two cemeteries
+ *     because Mt. Pyre and Pokémon Tower look different, one swamp); looks shared by two kinds (a mine dug like
+ *     Rusturf Tunnel) are used up once;
+ *   - names: the real feature's name; terrain sites take the nearest real feature's name plus the type.
+ * Claude's choices (starting values, to tune): detector formulas and weights below; caves are treated as
+ * non-karst until karst data is in, so no two cave-type dungeons sit next to each other; extras need a score of
+ * at least EXTRA_MIN; a route with no candidate at all is reported, never given an implausible dungeon.
+ *
+ * Pure functions, no DOM: runs in the browser (window.DungeonPlace) and in Node (module.exports) for tests.
+ */
+(function (root) {
+'use strict';
+
+const VERSION = 'dungeons-b1';
+
+// Distinct looks per kind (provisional, from the tileset inventory; to confirm with the rendered contact sheet).
+// A look id used by two kinds is one look: whichever kind takes it first uses it up.
+const LOOKS = {
+  cave:        ['granite', 'rusturf', 'meteor-falls', 'victory-road-e', 'mt-moon', 'rock-tunnel', 'diglett', 'navel-e', 'navel-silver', 'navel-gold'],
+  'sea-cave':  ['shoal', 'seafloor', 'cerulean'],
+  'ice-cave':  ['seafoam', 'shoal-ice'],
+  volcanic:    ['fiery-path', 'ruby-path'],
+  mine:        ['rusturf', 'diglett', 'rock-tunnel'],
+  ruins:       ['regi', 'tanoby', 'mirage-tower', 'dotted-hole'],
+  'deep-forest': ['petalburg-woods', 'viridian-forest', 'berry-forest', 'pattern-bush'],
+  swamp:       ['swamp'],
+  cemetery:    ['mt-pyre', 'pokemon-tower'],
+  mansion:     ['pokemon-mansion'],
+  'power-plant': ['power-plant', 'new-mauville'],
+  sewer:       ['sewer'],
+  landfill:    ['landfill'],
+  wreck:       ['abandoned-ship'],
+};
+// kind → encounter archetype (dungeon_affinity_v1.json) and the word added to a borrowed name
+const KINDS = {
+  cave:        { archetype:'cave',        word:'Cave',        caveLike:true },
+  'sea-cave':  { archetype:'sea-cave',    word:'Sea Cave',    caveLike:true },
+  'ice-cave':  { archetype:'ice-cave',    word:'Ice Cave',    caveLike:true },
+  volcanic:    { archetype:'volcanic',    word:'Lava Cave',   caveLike:true },
+  mine:        { archetype:'mine',        word:'Mine' },
+  ruins:       { archetype:'ruins',       word:'Ruins' },
+  'deep-forest': { archetype:'deep-forest', word:'Woods' },
+  swamp:       { archetype:'swamp',       word:'Marsh' },
+  cemetery:    { archetype:'haunted',     word:'Cemetery' },
+  mansion:     { archetype:'haunted',     word:'Manor' },
+  'power-plant': { archetype:'industrial', word:'Power Plant' },
+  sewer:       { archetype:'sewer',       word:'Sewers' },
+  landfill:    { archetype:'sewer',       word:'Landfill' },
+  wreck:       { archetype:'ship',        word:'Wreck' },
+};
+const FEATURE_SCORE = 1.0, PEAK_SCORE = 0.7, PARK_SCORE = 0.75;   // real features beat terrain (terrain tops out ~0.9)
+const EXTRA_MIN = 0.35;          // extras need at least this score
+const ROUTE_MIN = 0.05;          // anything above this can serve a route that has nothing better
+const TRAILHEAD_BONUS = 0.15;    // a dungeon where a route's path meets a wild square doubles as its trailhead
+const REPEAT_FACTOR = 0.8;       // extras: each earlier dungeon of the same kind lowers the score
+const NEW_KIND_BONUS = 1.25;     // extras: kinds the region doesn't have yet
+const OFF_ROUTE_FACTOR = 0.85;   // extras off the routes need a short dead-end route, so they rank a little lower
+const MAX_SPUR = 3;              // …and stay within this many squares of a route
+
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const r3 = v => Math.round(v*1000)/1000;
+const isPolar = k => /^E/.test(k || '');
+
+/* Terrain detector scores for one square profile (ZoneProfiles zone shape). */
+function terrainScores(z){
+  const lc = z.landcover || {}, t = z.terrain || {}, w = z.water || {}, sh = z.shores || {};
+  const relief = clamp01(0.5*(t.hill || 0) + (t.mountain || 0) + (t.peak || 0));
+  const bare = lc.bare || 0, land = 1 - (t.sea || 0);
+  const out = {};
+  if (land < 0.1) return out;
+  out.cave = clamp01(0.85*relief + 0.3*bare*(0.4 + relief));
+  const coastal = (w.sea || 0) > 0.05 && (z.seaAround || 0) > 0.12 && (z.seaAround || 0) < 0.9;
+  if (coastal) out['sea-cave'] = clamp01((0.6*relief + 0.6*bare + 0.15)*(0.5 + (sh.beach || 0)));
+  const ice = (lc.snowIce || 0) + (isPolar(z.climate && z.climate.koppen) ? 0.3 : 0);
+  if (ice > 0.1 && relief > 0.15) out['ice-cave'] = clamp01(ice*(0.5 + relief));
+  if ((lc.tree || 0) >= 0.55 && (lc.builtUp || 0) <= 0.15) out['deep-forest'] = clamp01((lc.tree - 0.5)*1.8);
+  const wet = (lc.wetland || 0) + (lc.mangrove || 0);
+  if (wet >= 0.12) out.swamp = clamp01(wet*2);
+  for (const k in out) out[k] = r3(out[k]);
+  return out;
+}
+
+/* A cave feature becomes a sea cave on the coast or an ice cave in snow, when that terrain says so. */
+function refineCave(z){
+  const lc = z.landcover || {}, w = z.water || {};
+  if ((lc.snowIce || 0) > 0.2 || isPolar(z.climate && z.climate.koppen)) return 'ice-cave';
+  if ((w.sea || 0) > 0.15 && (z.seaAround || 0) > 0.2) return 'sea-cave';
+  return 'cave';
+}
+
+function hashSeed(seed, a, b){ let h = (seed*2654435761 + a*40503 + b*69069) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h/4294967296; }
+
+/* inp: {
+     gridW, gridH, seed,
+     squares: [zone profile per square] (ZoneProfiles shape: square{x,y}, landcover, terrain, water, shores, climate, seaAround),
+     routes:  [{ id, name, squares:[{x,y}] }],
+     towns:   [{ id, name, squares:[{x,y}] }]   (any kind may go in a town square),
+     features:[{ kind, name, x, y, real:true, source }]  kind in KINDS, or 'peak' / 'park'; x,y = square,
+     namers:  [{ name, x, y, natural }]          real names to borrow (peaks, lakes, parks, towns…),
+     trailheadSquares: [{x,y}]                    squares where a route's path meets a wild square,
+     reserved: [{x,y}]                            squares that already hold a landmark (lakes, locked ones),
+     cap }                                        default: routes × 1.5, at most 24
+   Returns { version, cap, dungeons:[…], unmetRoutes:[…], notes:[…] } */
+function placeDungeons(inp){
+  const W = inp.gridW, key = (x, y) => y*W + x, seed = inp.seed || 1;
+  const sq = new Map((inp.squares || []).map(z => [key(z.square.x, z.square.y), z]));
+  const routes = (inp.routes || []).filter(r => r && r.squares && r.squares.length);
+  const cap = inp.cap != null ? inp.cap : Math.min(24, Math.round(routes.length*1.5));
+  const notes = [];
+  const trail = new Set((inp.trailheadSquares || []).map(q => key(q.x, q.y)));
+  const reserved = new Set((inp.reserved || []).map(q => key(q.x, q.y)));
+
+  // --- candidates: best score per square and kind ---
+  const cand = new Map();          // square key → Map(kind → { score, name, source, real })
+  const put = (x, y, kind, score, name, source, real, borrow = false) => {
+    if (!KINDS[kind] || x < 0 || y < 0 || x >= W || y >= inp.gridH) return;
+    const k = key(x, y); if (!cand.has(k)) cand.set(k, new Map());
+    const m = cand.get(k), old = m.get(kind);
+    if (!old || score > old.score || (score === old.score && real && !old.real)) m.set(kind, { score, name, source, real, borrow });
+  };
+  for (const z of sq.values()){
+    const s = terrainScores(z);
+    for (const kind in s) if (s[kind] > 0) put(z.square.x, z.square.y, kind, s[kind], null, 'terrain', false);
+  }
+  for (const f of inp.features || []){
+    const z = sq.get(key(f.x, f.y)); if (!z) continue;
+    if (f.kind === 'peak' || f.kind === 'park'){
+      // a mountain or a park is bigger than a point: its cave mouth or woods may open in a neighbouring square too
+      // (scored a little lower), so a route passing at its foot can use it
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+        const zz = sq.get(key(f.x + dx, f.y + dy)); if (!zz) continue;
+        const near = dx || dy ? 0.9 : 1;
+        if (f.kind === 'peak'){
+          const relief = clamp01(0.5*(zz.terrain.hill || 0) + (zz.terrain.mountain || 0) + (zz.terrain.peak || 0));
+          if (relief > 0.1 || !(dx || dy)) put(f.x + dx, f.y + dy, refineCave(zz), r3((PEAK_SCORE + 0.3*relief)*near), f.name, f.source || 'peak', true, true);
+        } else if ((zz.landcover.tree || 0) >= 0.5) put(f.x + dx, f.y + dy, 'deep-forest', r3((PARK_SCORE + 0.2*(zz.landcover.tree - 0.5))*near), f.name, f.source || 'park', true, true);
+      }
+    } else {
+      const kind = f.kind === 'cave' ? refineCave(z) : f.kind;
+      put(f.x, f.y, kind, FEATURE_SCORE + (f.wikidata ? 0.1 : 0), f.name, f.source || 'osm', true);
+    }
+  }
+  // a terrain-only cave never crowds out a real one next to it (non-karst spacing would block the real one)
+  const realCave = [...cand].filter(([, m]) => [...m].some(([kind, c]) => c.real && KINDS[kind].caveLike)).map(([k]) => k);
+  for (const [k, m] of cand) for (const [kind, c] of [...m]) if (!c.real && KINDS[kind].caveLike &&
+      realCave.some(r => r !== k && Math.max(Math.abs(r % W - k % W), Math.abs(Math.floor(r/W) - Math.floor(k/W))) <= 1)) m.delete(kind);
+  for (const k of trail) if (cand.has(k)) for (const c of cand.get(k).values()) c.score = r3(c.score + TRAILHEAD_BONUS);
+
+  // --- placement state ---
+  const used = new Set(), lookUsed = new Set(), placed = [], kindCount = {};
+  const freeLook = kind => LOOKS[kind].find(l => !lookUsed.has(l));
+  const caveNear = (x, y) => placed.some(d => KINDS[d.kind].caveLike && Math.max(Math.abs(d.square.x - x), Math.abs(d.square.y - y)) <= 1);
+  const allowed = (k, kind) => {
+    if (used.has(k) || reserved.has(k) || !freeLook(kind)) return false;
+    const x = k % W, y = (k - x)/W;
+    return !(KINDS[kind].caveLike && caveNear(x, y));
+  };
+  const routeOf = new Map();
+  routes.forEach(r => r.squares.forEach(q => { const k = key(q.x, q.y); if (!routeOf.has(k)) routeOf.set(k, []); routeOf.get(k).push(r.id); }));
+  const townSq = new Set((inp.towns || []).flatMap(t => (t.squares || []).map(q => key(q.x, q.y))));
+  const options = (keys, min) => {
+    const out = [];
+    for (const k of keys){ const m = cand.get(k); if (!m) continue;
+      for (const [kind, c] of m) if (c.score >= min && allowed(k, kind)) out.push({ k, kind, c }); }
+    return out;
+  };
+  const take = (o, why) => {
+    const look = freeLook(o.kind), x = o.k % W, y = (o.k - x)/W;
+    used.add(o.k); lookUsed.add(look); kindCount[o.kind] = (kindCount[o.kind] || 0) + 1;
+    placed.push({ square:{ x, y }, kind:o.kind, archetype:KINDS[o.kind].archetype, look, score:r3(o.c.score),
+                  source:o.c.real ? o.c.source : 'terrain', realName:o.c.name || null, borrowName:!!o.c.borrow, why,
+                  routeIds:routeOf.get(o.k) || [], onRoute:routeOf.has(o.k), inTown:townSq.has(o.k), trailhead:trail.has(o.k),
+                  weak:o.c.score < EXTRA_MIN, floors:3 });
+  };
+  const tieBreak = o => hashSeed(seed, o.k, o.kind.length)*1e-3;
+
+  // --- 1) one per route, most constrained routes first ---
+  const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))];
+  const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
+  const unmet = [];
+  for (const { r } of order){
+    const keys = routeKeys(r);
+    if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;   // already has one on its squares
+    let opts = options(keys, EXTRA_MIN);
+    if (!opts.length) opts = options(keys, ROUTE_MIN);
+    if (!opts.length){ unmet.push({ id:r.id, name:r.name }); continue; }
+    opts.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a)));
+    take(opts[0], `route ${r.name}`);
+  }
+  if (placed.length > cap) notes.push(`${placed.length} routes needed a dungeon, more than the cap of ${cap}: every route kept its dungeon.`);
+
+  // --- 2) extras by score, with variety ---
+  const routeSq = [...routeOf.keys()].map(k => ({ x:k % W, y:Math.floor(k/W) }));
+  const spur = k => { const x = k % W, y = Math.floor(k/W); let best = Infinity;
+    for (const q of routeSq) best = Math.min(best, Math.max(Math.abs(q.x - x), Math.abs(q.y - y))); return best; };
+  const spurOf = new Map([...cand.keys()].map(k => [k, routeOf.has(k) ? 0 : spur(k)]));
+  while (placed.length < cap){
+    const opts = options([...cand.keys()].filter(k => spurOf.get(k) <= MAX_SPUR), EXTRA_MIN);
+    if (!opts.length) break;
+    const val = o => o.c.score*(kindCount[o.kind] ? REPEAT_FACTOR ** kindCount[o.kind] : NEW_KIND_BONUS)*(spurOf.get(o.k) ? OFF_ROUTE_FACTOR : 1) + tieBreak(o);
+    opts.sort((a, b) => val(b) - val(a));
+    take(opts[0], 'extra');
+  }
+  if (unmet.length) notes.push(`${unmet.length} route${unmet.length > 1 ? 's have' : ' has'} no square that fits any dungeon: ${unmet.map(u => u.name).join(', ')}.`);
+  const weak = placed.filter(d => d.weak).length;
+  if (weak) notes.push(`${weak} dungeon${weak > 1 ? 's are' : ' is'} a weak fit, placed only because a route had nothing better.`);
+
+  // --- names ---
+  // a name that already says what kind of place it is ("Echo Cave", "Starfall Ruins") isn't lent to another kind
+  const typeWord = new RegExp(`\\b(${[...new Set(Object.values(KINDS).map(k => k.word.split(' ').pop()))].join('|')}|Caves|Cavern|Mines)\\b`, 'i');
+  const namers = (inp.namers || []).filter(n => n.name && !typeWord.test(n.name));
+  const taken = new Set((inp.takenNames || []));
+  for (const d of placed){
+    const word = KINDS[d.kind].word;
+    if (d.realName){      // the feature's own name; a peak or park lends its name plus the type ("Mt. Rogers Cave")
+      const nm = d.borrowName && !new RegExp(`\\b${word}\\b`, 'i').test(d.realName) ? `${d.realName} ${word}` : d.realName;
+      if (!taken.has(nm)){ d.name = nm; if (d.borrowName) d.namedAfter = d.realName; taken.add(nm); continue; }
+    }
+    const near = namers.map(n => ({ n, d:Math.hypot(n.x - d.square.x, n.y - d.square.y) - (n.natural ? 0.5 : 0) }))
+      .sort((a, b) => a.d - b.d);
+    let name = null;
+    for (const { n } of near){ const cand2 = new RegExp(`\\b${word}\\b`, 'i').test(n.name) ? n.name : `${n.name} ${word}`;
+      if (!taken.has(cand2)){ name = cand2; break; } }
+    d.name = name || null; d.namedAfter = name ? name.replace(new RegExp(`\\s*${word}$`), '') : null;
+    if (name) taken.add(name);
+  }
+  placed.forEach((d, i) => { d.id = `dg${i}`; });
+  return { version:VERSION, cap, dungeons:placed, unmetRoutes:unmet, notes,
+           kinds:Object.fromEntries(Object.entries(kindCount).sort((a, b) => b[1] - a[1])) };
+}
+
+/* OpenStreetMap tags → dungeon feature kind (or 'peak' / 'park'), or null. */
+function osmKind(t){
+  if (!t) return null;
+  if (t.natural === 'cave_entrance') return 'cave';
+  if (t.natural === 'volcano') return 'volcanic';
+  if (t.natural === 'glacier') return 'ice-cave';
+  if (t.natural === 'peak') return 'peak';
+  if (t.landuse === 'quarry' || t.man_made === 'adit' || t.man_made === 'mineshaft' || t.historic === 'mine') return 'mine';
+  if (t.historic === 'wreck' || t['seamark:type'] === 'wreck') return 'wreck';
+  if (/^(ruins|archaeological_site|castle|fort)$/.test(t.historic || '')) return 'ruins';
+  if (t.landuse === 'cemetery' || t.amenity === 'grave_yard') return 'cemetery';
+  if (t.historic === 'manor' || t['abandoned:building'] || t['disused:building'] === 'house') return 'mansion';
+  if (t.power === 'plant') return 'power-plant';
+  if (t.man_made === 'wastewater_plant') return 'sewer';
+  if (t.landuse === 'landfill') return 'landfill';
+  return null;
+}
+/* Overpass query for the dungeon features inside a "s,w,n,e" box. Named features only where unnamed ones are
+   common and useless (cemeteries, quarries); cave entrances and wrecks are kept even without a name. */
+function overpassQuery(bb){
+  return `[out:json][timeout:40];(
+    nwr["natural"="cave_entrance"](${bb});
+    nwr["natural"~"^(volcano|glacier)$"]["name"](${bb});
+    nwr["landuse"="quarry"]["name"](${bb}); nwr["man_made"~"^(adit|mineshaft)$"](${bb}); nwr["historic"="mine"](${bb});
+    nwr["historic"~"^(ruins|archaeological_site|castle|fort|manor)$"]["name"](${bb});
+    nwr["historic"="wreck"](${bb}); nwr["seamark:type"="wreck"]["name"](${bb});
+    nwr["landuse"="cemetery"]["name"](${bb}); nwr["amenity"="grave_yard"]["name"](${bb});
+    nwr["abandoned:building"]["name"](${bb});
+    nwr["power"="plant"]["name"](${bb}); nwr["man_made"="wastewater_plant"](${bb}); nwr["landuse"="landfill"](${bb});
+  );out center tags 600;`;
+}
+/* Existing landmark records (bundled data, OSM landmarks, Wikidata) → features: peaks become caves,
+   parks may become deep forests, caves / ruins / volcanoes / glaciers count directly. */
+function landmarkKind(l){
+  const k = ((l.kind || '') + ' ' + (l.name || '')).toLowerCase();
+  if (/\bvolcano\b/.test(k)) return 'volcanic';
+  if (/\bglacier\b/.test(k)) return 'ice-cave';
+  if (/\bcave\b|cavern/.test(k)) return 'cave';
+  if (/\b(peak|mountain|summit|massif|hill)\b/.test(l.kind || '') || l.kind === 'peak') return 'peak';
+  if (/\b(ruins|archaeological site|castle|fort|fortress)\b/.test(l.kind || '')) return 'ruins';
+  if (/national park|nature reserve|protected area|forest|park/.test(l.kind || '')) return 'park';
+  return null;
+}
+const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
+
+const api = { VERSION, LOOKS, KINDS, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+              EXTRA_MIN, ROUTE_MIN };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.DungeonPlace = api;
+})(typeof self !== 'undefined' ? self : this);
