@@ -1,6 +1,6 @@
 Dungeon affinity v1: 423 families (#1-1025)
 
-Cave dependence: {'none': 257, 'trogloxene': 117, 'troglophile': 41, 'troglobite': 8}
+Cave dependence: {'none': 320, 'trogloxene': 54, 'troglophile': 41, 'troglobite': 8}
 Families with depth evidence: 128
 
 cave: 158 families with any evidence, 70 at blend >= 0.3

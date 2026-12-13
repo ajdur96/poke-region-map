@@ -303,7 +303,31 @@ function landmarkKind(l){
 }
 const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
 
-const api = { VERSION, LOOKS, KINDS, ANYWHERE, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+/* The three encounter zones of one dungeon (one per floor), built on the profile of the square it stands in.
+   surface: that square's zone profile (with climateWC if the Forge has climate); dg: { kind, archetype };
+   owner: { id, name } (the landmark). Deep floors of caves and buildings are sheltered: only the yearly mean
+   temperature counts, no rainfall (dungeon decisions log). Caves and indoor dungeons are Night-only (decided);
+   deep forests and swamps keep all four times. */
+const UNDER = new Set(['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins']), OPEN_K = new Set(['deep-forest', 'swamp']);
+const BELOW = new Set(['sewer', 'landfill', 'wreck', 'mine']);
+function dungeonZones(surface, dg, owner){
+  const arch = dg.archetype, group = UNDER.has(arch) ? 'underground' : OPEN_K.has(arch) ? 'open' : 'built';
+  const names = group === 'open' ? ['Edge', 'Interior', 'Heart'] : group === 'underground' || BELOW.has(dg.kind) ? ['1F', 'B1F', 'B2F'] : ['1F', '2F', '3F'];
+  const water = (surface.water && surface.water.total) || 0;
+  const wet = ['sea-cave', 'swamp'].includes(arch) || ['sewer', 'wreck'].includes(dg.kind) || (group !== 'built' && water > 0.1);
+  const methods = { grass:true, surf:wet, fish:wet, rockSmash:group === 'underground' };
+  return [0, 1, 2].map(f => {
+    const z = JSON.parse(JSON.stringify(surface));
+    Object.assign(z, { id:`dungeon-${owner.id}-${f}`, kind:'dungeon', ownerId:owner.id, owner:owner.name,
+      name:`${owner.name} ${names[f]}`, methods,
+      dungeon:{ kind:dg.kind, archetype:arch, floor:f, floorName:names[f], group, nightOnly:group !== 'open' } });
+    if (f >= 1 && group !== 'open' && surface.climateWC && surface.climateWC.annualMeanTempC != null)
+      z.climateWC = { annualMeanTempC:surface.climateWC.annualMeanTempC, annualPrecipMm:null, sheltered:true, source:surface.climateWC.source };
+    return z;
+  });
+}
+
+const api = { VERSION, LOOKS, KINDS, ANYWHERE, dungeonZones, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
               EXTRA_MIN, ROUTE_MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DungeonPlace = api;

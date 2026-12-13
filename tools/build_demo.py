@@ -72,6 +72,8 @@ rep('<script src="encounters/safariGen.js"></script>', '<script>\n' + _sg + '\n<
 rep('<script src="encounters/zoneProfiles.js"></script>', '<script>\n' + _zp + '\n</script>')
 _dp = open(os.path.join(ROOT, 'encounters', 'dungeonPlace.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonPlace.js"></script>', '<script>\n' + _dp + '\n</script>')
+_dd = open(os.path.join(ROOT, 'encounters', 'dungeonData.js'), encoding='utf-8').read()
+rep('<script src="encounters/dungeonData.js"></script>', '<script>\n' + _dd + '\n</script>')
 _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').read()
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
 _ta = open(os.path.join(ROOT, 'overworld', 'templateAtlas.js'), encoding='utf-8').read()

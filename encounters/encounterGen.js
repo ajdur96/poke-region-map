@@ -52,6 +52,34 @@ const SET = {
   heatWidth:[1.5, 4], rainWidth:[0.1, 0.3],   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
+
+/* Dungeon floors (dungeon decisions log, 2026-12-09/12). Each dungeon has three floors, each its own zone (kind
+   'dungeon', z.dungeon = { kind, archetype, floor 0–2, group, nightOnly }). Fit = λ · surface fit + (1 − λ) · the
+   family's dungeon affinity (encounters/dungeonData.js), with a gate per floor: underground floors admit families by
+   cave dependence (entrance: any cave use; transition: lives in or out of caves; deep: cave specialists) or by a strong
+   affinity for that kind of dungeon; built and open dungeons by affinity alone (open ones let surface species in at the
+   edge). No producers below an underground entrance (no light). Darkness lowers richness with depth; depth raises danger.
+   All numbers are Claude's starting values except the floor count, Night-only, and the gate idea (owner). */
+const DUNGEON = {
+  lambda:{ underground:[0.5, 0.2, 0], built:[0.3, 0.1, 0], open:[0.7, 0.5, 0.3] },
+  gateClass:[1, 2, 3], gateAff:{ underground:[0.4, 0.5, 0.6], built:[0.05, 0.15, 0.25], open:[0, 0.05, 0.1] },
+  darkness:{ underground:0.15, built:0.08, open:0.05 },     // added to the richness pressure per floor down
+};
+const DG_UNDERGROUND = new Set(['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins']);
+const DG_OPEN = new Set(['deep-forest', 'swamp']);
+const DG_CLASS = { n:0, x:1, p:2, b:3 };
+const dungeonGroup = arch => DG_UNDERGROUND.has(arch) ? 'underground' : DG_OPEN.has(arch) ? 'open' : 'built';
+function dungeonFit(f, z, aff, water = false){
+  const d = z.dungeon, g = d.group || dungeonGroup(d.archetype), fl = d.floor;
+  const A = aff && aff.fam ? aff.fam[f.rep.dex] : null;
+  const a = A ? (A.a[d.archetype] || 0) : 0, cls = A ? DG_CLASS[A.c] || 0 : 0;
+  if (g === 'underground'){
+    if (!(cls >= DUNGEON.gateClass[fl] || a >= DUNGEON.gateAff.underground[fl])) return 0;
+    if (fl >= 1 && f.rep.role === 'producer') return 0;
+  } else if (a < DUNGEON.gateAff[g][fl]) return 0;
+  const lam = DUNGEON.lambda[g][fl];
+  return lam*habitatFit(f.rep, z, water) + (1 - lam)*a;
+}
 const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
 
 /* Encounter-method rules from body shape (PokeAPI) and type, on top of canon (decided 2026-12-01).
@@ -142,12 +170,13 @@ function axisFit(x, q, logScale, wr){
 function memberClimateFit(cl, zc){
   const soften = (a, axis) => cl.clash && cl.clash.includes(axis) ? 1 - SET.clashStrength*(1 - a) : a;
   const h = soften(axisFit(zc.annualMeanTempC, cl.heat, false, SET.heatWidth), 'heat');
-  const m = soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
+  // deep dungeon floors carry no rainfall (humid, sheltered): heat alone decides (dungeon decisions log)
+  const m = zc.annualPrecipMm == null ? 1 : soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
   return h*m;
 }
 function familyClimateFit(f, z){
   const zc = z.climateWC;
-  if (!zc || zc.annualMeanTempC == null || zc.annualPrecipMm == null || !f.climates.length) return 1;
+  if (!zc || zc.annualMeanTempC == null || (zc.annualPrecipMm == null && !zc.sheltered) || !f.climates.length) return 1;
   // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
   const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
   let support = 0;
@@ -271,22 +300,30 @@ function generate(profiles, zoneRes, opt = {}){
   const seed = String(opt.seed ?? 1), repeatR = opt.repeatR ?? SET.repeatR;
   const excludeFamilies = new Set(opt.excludeFamilies || []);
   const fams = buildFamilies(profiles).filter(f => !f.excluded && !excludeFamilies.has(f.id) && f.rep.constant);
-  const zones = zoneRes.zones;
+  const zones = zoneRes.zones, aff = opt.dungeonAffinity || null;
+  const isDg = zones.map(z => !!z.dungeon && !!aff);
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
   const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
-  const fit = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z)*clim[i][j]));
-  const fitW = zones.map((z, i) => fams.map((f, j) => habitatFit(f.rep, z, true)*clim[i][j]));
-  const suitZ = fams.map((f, j) => zones.filter((z, i) => fit[i][j] >= SET.minFit).length);
-  const prs = zones.map(pressures);
+  const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : habitatFit(f.rep, z))*clim[i][j]));
+  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : habitatFit(f.rep, z, true))*clim[i][j]));
+  const outdoor = zones.map((z, i) => i).filter(i => !isDg[i]), dgIdx = zones.map((z, i) => i).filter(i => isDg[i]);
+  const suitZ = fams.map((f, j) => outdoor.filter(i => fit[i][j] >= SET.minFit).length);
+  const suitD = fams.map((f, j) => dgIdx.filter(i => fit[i][j] >= SET.minFit).length/3);     // per dungeon (3 floors)
+  const prs = zones.map((z, i) => { const P = pressures(z); if (!isDg[i]) return P;
+    const g = z.dungeon.group || dungeonGroup(z.dungeon.archetype);
+    return { ...P, dark:r3(DUNGEON.darkness[g]*z.dungeon.floor), P:r3(clamp(P.P + DUNGEON.darkness[g]*z.dungeon.floor, 0, 1)) }; });
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
-  const q = (zones.reduce((a, z, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, grassN.reduce((a, b) => a + b, 0));
-  const appear = new Map();
-  const repeatFactor = j => { const exp = Math.max(1, suitZ[j]*q), a = appear.get(fams[j].id) || 0; return Math.pow(repeatR, a/exp); };
-  // most constrained zones first (fewest grass candidates)
-  const order = zones.map((z, i) => i).sort((a, b) => grassN[a] - grassN[b] || a - b);
+  const q = (outdoor.reduce((a, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, outdoor.reduce((a, i) => a + grassN[i], 0));
+  const appear = new Map(), appearD = new Map();   // dungeons keep their own tally: no penalty against the map they sit in (decided)
+  const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0; return Math.pow(repeatR, a/exp); };
+  // outdoor zones, most constrained first (fewest grass candidates); then the dungeons, floor by floor
+  const order = [...outdoor.sort((a, b) => grassN[a] - grassN[b] || a - b), ...dgIdx];
+  const dgFams = new Map();                      // dungeon owner -> families seen on any of its floors
   const out = new Array(zones.length);
   for (const zi of order){
-    const z = zones[zi], P = prs[zi], rnd = mulberry32(hashStr(seed + '|' + z.id));
+    const z = zones[zi], P = prs[zi], rnd = mulberry32(hashStr(seed + '|' + z.id)), dg = isDg[zi];
+    const night = dg && z.dungeon.nightOnly, zTimes = night ? ['Night'] : TIMES;
+    const dFac = (p, t) => night ? 1 : dielFactor(p, t);      // Night-only dungeons: dark all day, no day/night shift
     const alphaGrass = clamp(SET.grassAlphaBase + SET.alphaK*((P.C + P.I)/2 - 0.5), SET.grassAlphaMin, SET.grassAlphaMax);
     const methodsHere = [['grass', 'grass'], ['surf', 'surf'], ['rockSmash', 'rockSmash'], ['fish', 'fish']].filter(([m]) => z.methods[m]);
     const zoneLog = { zone:z.name, pressures:P, alphaGrass:r3(alphaGrass), tables:{} };
@@ -294,12 +331,12 @@ function generate(profiles, zoneRes, opt = {}){
     // Selection is made once per zone and method, on the time-averaged suitability, so the same community is
     // present all day; time of day then shifts abundance, and species far off their active time drop out
     // (decided: non-diel species stay stable across the time tables; diel in abundance, 2026-12-03 fix).
-    const dielMean = p => TIMES.reduce((a, t) => a + dielFactor(p, t), 0)/TIMES.length;
+    const dielMean = p => night ? 1 : TIMES.reduce((a, t) => a + dielFactor(p, t), 0)/TIMES.length;
     const candidates = (method) => fams.map((f, j) => {
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
       if (!ok) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
-      const D = dielMean(p), R = repeatFactor(j), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
+      const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
       return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, B, s } : null;
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
@@ -335,10 +372,10 @@ function generate(profiles, zoneRes, opt = {}){
         let apexSeen = false;
         picked = picked.filter(c => { if (c.fam.rep.role !== 'apex') return true; if (apexSeen) return false; apexSeen = true; return true; });
         picked.sort((a, b) => b.adj - a.adj);
-        for (const t of TIMES){
+        for (const t of zTimes){
         // this time of day: same community; abundance × day/night factor; species far off their active time drop out
-        const withMod = picked.filter(c => dielFactor(c.fam.rep, t) >= SET.offTime)
-          .map(c => ({ ...c, D:dielFactor(c.fam.rep, t), apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1)*dielFactor(c.fam.rep, t) }));
+        const withMod = picked.filter(c => dFac(c.fam.rep, t) >= SET.offTime)
+          .map(c => ({ ...c, D:dFac(c.fam.rep, t), apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1)*dFac(c.fam.rep, t) }));
         // re-rank after the food-chain modifiers so shares follow rank
         const fin = (list, alpha, cap) => {
           const sh = shares(list, alpha, cap);
@@ -375,7 +412,12 @@ function generate(profiles, zoneRes, opt = {}){
       }
     }
     zoneLog.predatorPreyShares = Object.fromEntries(predInfo);
-    zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
+    if (dg){                                      // one appearance per dungeon, counted after its last floor
+      zoneLog.dungeon = { ...z.dungeon, darkness:P.dark };
+      const k = z.ownerId; if (!dgFams.has(k)) dgFams.set(k, new Set()); zoneFams.forEach(f => dgFams.get(k).add(f));
+      const next = order[order.indexOf(zi) + 1];
+      if (next == null || zones[next].ownerId !== k){ dgFams.get(k).forEach(f => appearD.set(f, (appearD.get(f) || 0) + 1)); }
+    } else zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
     out[zi] = { zone:z, tables, log:zoneLog };
   }
   return finish(out, fams, opt);
@@ -397,15 +439,16 @@ function finish(out, fams, opt){
   const encounters = [], used = new Map(), empty = [];
   for (const o of out){
     if (!o) continue;
-    const z = o.zone, label = labelOf(z.name);
-    for (const t of TIMES){
-      const e = { map:mapConst(z.name), base_label:`${label}_${t}` };
+    const z = o.zone, label = labelOf(z.name), night = z.dungeon && z.dungeon.nightOnly;
+    for (const t0 of TIMES){
+      const t = night ? 'Night' : t0;     // Night-only dungeons: the Night table under every time label (no Morning fallback)
+      const e = { map:mapConst(z.name), base_label:`${label}_${t0}` };
       const mons = list => list.map(f => ({ min_level:PLACEHOLDER_LEVEL, max_level:PLACEHOLDER_LEVEL, species:f.rep.constant }));
       if (o.tables.grass && o.tables.grass[t]) e.land_mons = { encounter_rate:RATE.land_mons, mons:mons(o.tables.grass[t]) };
       if (o.tables.surf && o.tables.surf[t]) e.water_mons = { encounter_rate:RATE.water_mons, mons:mons(o.tables.surf[t]) };
       if (o.tables.rockSmash && o.tables.rockSmash[t]) e.rock_smash_mons = { encounter_rate:RATE.rock_smash_mons, mons:mons(o.tables.rockSmash[t]) };
       if (o.tables.fish && o.tables.fish[t]) e.fishing_mons = { encounter_rate:RATE.fishing_mons, mons:mons(o.tables.fish[t]) };
-      if (Object.keys(e).length > 2) encounters.push(e); else if (t === 'Day') empty.push(z.name);
+      if (Object.keys(e).length > 2) encounters.push(e); else if (t0 === 'Day') empty.push(z.name);
       for (const k of ['land_mons', 'water_mons', 'rock_smash_mons', 'fishing_mons']) if (e[k]) e[k].mons.forEach(m => used.set(m.species, (used.get(m.species) || 0) + 1));
     }
   }
@@ -426,7 +469,9 @@ function finish(out, fams, opt){
       `Levels are a placeholder (${PLACEHOLDER_LEVEL}); badge scaling comes later.`,
       'Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).',
       'No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults.'] };
-  return { json, summary, zones:out.filter(Boolean).map(o => ({ id:o.zone.id, name:o.zone.name, map:mapConst(o.zone.name),
+  summary.dungeonFloors = out.filter(o => o && o.zone.dungeon).length;
+  return { json, summary, zones:out.filter(Boolean).map(o => ({ id:o.zone.id, name:o.zone.name, map:mapConst(o.zone.name), kind:o.zone.kind,
+    ownerId:o.zone.ownerId, dungeon:o.zone.dungeon || undefined,
     tables:Object.fromEntries(Object.entries(o.tables).map(([m, byT]) => [m, Object.fromEntries(Object.entries(byT).map(([t, l]) => [t, l.map(f => f.rep.name)]))])),
     log:o.log })) };
 }
@@ -445,6 +490,7 @@ const LEVELS = {
   wHarsh:0.4, wRemote:0.6, curve:1.5,                                   // owner, 2026-12-09
   relativeHarsh:true,                     // owner 2026-12-09: terrain harshness relative to the region's roughest square
   remoteKm:'auto', remoteFallbackKm:25,   // 'auto' (owner): half the mean distance from each town to its nearest other town
+  depthStep:0.1,                          // placeholder: each dungeon floor down adds this to the danger score
 };
 function badgeCap(badges){                    // badges = { gyms:[8 booleans], champion:bool }
   if (badges && badges.champion) return LEVELS.champion;
@@ -480,7 +526,7 @@ function remoteScaleKm(zoneRes){
 function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, kmToTown, remoteKm }
   const kps = zoneRes.kmPerSquare || 1, zs = zoneRes.zones || [], scale = remoteScaleKm(zoneRes);
   const raw = new Map(zs.map(z => [z.id, zoneHarshness(z)]));
-  const maxH = Math.max(0, ...raw.values()), hk = LEVELS.relativeHarsh && maxH > 0 ? 1/maxH : 1;   // roughest square = 1
+  const maxH = Math.max(0, ...zs.filter(z => !z.dungeon).map(z => raw.get(z.id))), hk = LEVELS.relativeHarsh && maxH > 0 ? 1/maxH : 1;   // roughest square = 1
   const towns = zs.filter(z => z.kind === 'town' && z.square).map(z => z.square);
   const out = {};
   for (const z of zs){
@@ -488,7 +534,8 @@ function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, 
     if (z.square) for (const t of towns) d = Math.min(d, Math.hypot(t.x - z.square.x, t.y - z.square.y));
     const km = Number.isFinite(d) ? d*kps : scale;
     const harsh = raw.get(z.id)*hk, remote = Math.min(1, km/scale);
-    out[z.id] = { danger:Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve), harsh, remote, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
+    const depth = z.dungeon ? LEVELS.depthStep*z.dungeon.floor : 0;
+    out[z.id] = { danger:Math.min(1, Math.pow(LEVELS.wHarsh*harsh + LEVELS.wRemote*remote, LEVELS.curve) + depth), harsh, remote, depth, kmToTown:+km.toFixed(1), remoteKm:+scale.toFixed(1) };
   }
   return out;
 }
@@ -585,7 +632,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

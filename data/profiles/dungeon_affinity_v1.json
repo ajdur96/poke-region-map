@@ -122,7 +122,7 @@
     6
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.04,
     "undergroundPlaces": 1,
     "allPlaces": 25
@@ -152,7 +152,7 @@
     9
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 1,
     "allPlaces": 3
@@ -394,8 +394,8 @@
      "habitat": 0.167,
      "pokedex": 1.0,
      "pokedexText": [
-      "burrows deep underground in arid locations far from water. it only emerges to hunt for prey.",
-      "it burrows and lives underground. if threatened, it curls itself up into a ball for protection."
+      "it burrows and lives underground. if threatened, it curls itself up into a ball for protection.",
+      "burrows deep underground in arid locations far from water. it only emerges to hunt for prey."
      ]
     },
     "sea-cave": {
@@ -518,7 +518,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "legend has it that ninetales came into being when nine wizards possessing sacred powers merged into one. this pokémon is highly intelligent—it can understand human speech.",
-      "the coat of gleaming golden fur is quite magnificent. this species is said to store sacred power in its nine long tails and to live for a millennium."
+      "legend has it that ninetales came into being when nine wizards possessing sacred powers merged into one. this pokémon is highly intelligent - it can understand human speech."
      ]
     },
     "haunted": {
@@ -529,7 +529,7 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "very smart and very vengeful. grabbing one of its many tails could result in a 1000-year curse.",
+      "it is vindictive and relentless by nature. those who cross it even once will be cursed for a thousand years, along with their descendants.",
       "very smart and very vengeful. grabbing one of its many tails could result in a 1,000-year curse."
      ]
     },
@@ -573,7 +573,7 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it sleeps in caves during the day. it has no eyes, so to check its surroundings while flying, it emits ultrasonic waves.",
+      "during the day, it gathers with others and hangs from the ceilings of old buildings and caves.",
       "while living in pitch-black caverns, their eyes gradually grew shut and deprived them of vision. they use ultrasonic waves to detect obstacles."
      ]
     },
@@ -652,7 +652,7 @@
     182
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.024,
     "undergroundPlaces": 1,
     "allPlaces": 42
@@ -673,8 +673,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "during the day, it stays in the cold underground to avoid the sun. it grows by bathing in moonlight.",
-      "awakened by moonlight, it roams actively at night. in the day, it stays quietly underground."
+      "awakened by moonlight, it roams actively at night. in the day, it stays quietly underground.",
+      "during the day, it stays in the cold underground to avoid the sun. it grows by bathing in moonlight."
      ]
     },
     "deep-forest": {
@@ -797,8 +797,8 @@
      "habitat": 0.9,
      "pokedex": 1.0,
      "pokedexText": [
-      "these diglett triplets dig over 60 miles below sea level. no one knows what it’s like underground.",
-      "despite the closeness between this pokémon and farmers and other people, no one has ever seen the parts of it concealed underground."
+      "it travels through tunnels that it digs underground. it hates sunlight, so it comes out only after the sun goes down.",
+      "lives about one yard underground where it feeds on plant roots. it sometimes appears aboveground."
      ]
     },
     "sea-cave": {
@@ -839,7 +839,7 @@
     863
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.032,
     "undergroundPlaces": 1,
     "allPlaces": 31
@@ -1141,8 +1141,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "when it uses its psychic power, it emits strong alpha waves that can ruin precision instruments.",
-      "when it uses its psychic power, it emits strong alpha waves that can ruin precision devices."
+      "when it uses its psychic power, it emits strong alpha waves that can ruin precision devices.",
+      "when it uses its psychic power, it emits strong alpha waves that can ruin precision instruments."
      ]
     },
     "industrial": {
@@ -1204,8 +1204,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "it can lift a dump truck with one hand. using that kind of strength, it helps people do heavy jobs.",
-      "it can lift heavy loads with the greatest of ease. it can even heft dump trucks. but its clumsy fingers prevent it from doing any precision work."
+      "it can lift heavy loads with the greatest of ease. it can even heft dump trucks. but its clumsy fingers prevent it from doing any precision work.",
+      "it can lift a dump truck with one hand. using that kind of strength, it helps people do heavy jobs."
      ]
     }
    }
@@ -1218,7 +1218,7 @@
     71
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.034,
     "undergroundPlaces": 1,
     "allPlaces": 29
@@ -1382,7 +1382,7 @@
     78
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -1468,8 +1468,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "being bitten by shellder gave it intelligence comparable to that of internationally recognized scientists.",
-      "being bitten by shellder gave it intelligence comparable to that of award-winning scientists."
+      "being bitten by shellder gave it intelligence comparable to that of award-winning scientists.",
+      "being bitten by shellder gave it intelligence comparable to that of internationally recognized scientists."
      ]
     },
     "deep-forest": {
@@ -1527,7 +1527,7 @@
      "object": 0.8,
      "pokedexText": [
       "it’s frequently the cause of power outages, which is why some power plants send out electrical signals that it can’t stand.",
-      "magnemite attaches itself to power lines to feed on electricity. if your house has a power outage, check your circuit breakers. you may find a large number of this pokémon clinging to the breaker box."
+      "perhaps because electrical lines are often buried these days, the number of magnemite attacks on power plants has increased."
      ]
     },
     "base": {
@@ -1561,7 +1561,7 @@
     85
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -1636,7 +1636,7 @@
     89
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -1686,8 +1686,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "it was born from sludge transformed by exposure to x-rays from the moon. when its internal load of germs decreases, it dies.",
-      "it prefers warm and humid habitats. in the summertime, the toxic substances in its body intensify, making muk reek like putrid kitchen garbage."
+      "grimer emerged from the sludge that settled on a polluted seabed. this pokémon loves anything filthy. it constantly leaks a horribly germ- infested fluid from all over its body.",
+      "born from sludge, these pokémon now gather in polluted places and increase the bacteria in their bodies."
      ]
     }
    }
@@ -1829,8 +1829,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "haunter is a dangerous pokémon. if one beckons you while floating in darkness, you must never approach it. this pokémon will try to lick you with its tongue and steal your life away.",
-      "it’s said that gas emanating from a graveyard was possessed by the grievances of the deceased and thus became a pokémon."
+      "if you get the feeling of being watched in darkness when nobody is around, haunter is there.",
+      "haunter is a dangerous pokémon. if one beckons you while floating in darkness, you must never approach it. this pokémon will try to lick you with its tongue and steal your life away."
      ]
     },
     "deep-forest": {
@@ -1872,7 +1872,7 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "burrows at high speed in search of food. the tunnels it leaves are used as homes by digletts.",
+      "it usually lives underground. it searches for food while boring its way through the ground at 50 miles per hour.",
       "opening its large mouth, it ingests massive amounts of soil and creates long tunnels."
      ]
     },
@@ -1926,7 +1926,7 @@
     97
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -2022,7 +2022,7 @@
     101
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -2064,8 +2064,8 @@
      "pokedex": 1.0,
      "object": 0.8,
      "pokedexText": [
-      "it’s usually found in power plants. easily mistaken for a poké ball, it has zapped many people.",
-      "one of electrode’s characteristics is its attraction to electricity. it is a problematical pokémon that congregates mostly at electrical power plants to feed on electricity that has just been generated."
+      "they appear in great numbers at electric power plants. because they feed on electricity, they cause massive and chaotic blackouts in nearby cities.",
+      "it’s usually found in power plants. easily mistaken for a poké ball, it has zapped many people."
      ]
     }
    }
@@ -2137,7 +2137,7 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "somewhere in the world is a ceme­ tery just for marowak. it gets its bones from those graves.",
+      "it collects bones from an unknown place. a marowak graveyard exists somewhere in the world, rumors say.",
       "it collects bones from an unknown place. some whisper that a marowak graveyard exists somewhere in the world."
      ]
     },
@@ -2235,8 +2235,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "koffing embodies toxic substances. it mixes the toxins with raw garbage to set off a chemical reaction that results in a terribly powerful poison gas. the higher the temperature, the more gas is concocted by this pokémon.",
-      "it adores polluted air. some claim that koffing used to be more plentiful in the galar region than they are now."
+      "it grows by feeding on gases released by garbage. though very rare, triplets have been found.",
+      "its body is full of poisonous gas. it floats into garbage dumps, seeking out the fumes of raw, rotting trash."
      ]
     },
     "base": {
@@ -2295,8 +2295,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "its rugged hide protects it from even the heat of lava. however, the hide also makes it insensitive.",
-      "its brain devel­ oped when it began walking on hind legs. its thick hide protects it even in magma."
+      "rhydon has a horn that serves as a drill. it is used for destroying rocks and boulders. this pokémon occasionally rams into streams of magma, but the armor-like hide prevents it from feeling the heat.",
+      "its rugged hide protects it from even the heat of lava. however, the hide also makes it insensitive."
      ]
     }
    }
@@ -2588,7 +2588,7 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "swings its long antlers wildly to attack. during cold periods, it hides deep in forests.",
+      "it swings its long pincers wildly to attack. during cold periods, it hides deep in forests.",
       "it swings its long pincer horns wildly to attack. during cold periods, it hides deep in forests."
      ]
     }
@@ -2843,8 +2843,8 @@
      "pokedex": 1.0,
      "object": 0.7,
      "pokedexText": [
-      "it was built 20 years ago by scientists who dreamed of exploring space. their dreams have yet to come true.",
-      "using the most advanced technologies, scientists finally succeeded in making the first artificial pokémon."
+      "using the most advanced technologies, scientists finally succeeded in making the first artificial pokémon.",
+      "it was built 20 years ago by scientists who dreamed of exploring space. their dreams have yet to come true."
      ]
     }
    }
@@ -2856,7 +2856,7 @@
     139
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -2880,7 +2880,7 @@
     141
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -2945,7 +2945,7 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "it can circle the globe in just 16 hours. it is a kindhearted pokémon that leads lost and foundering ships in a storm to the safety of land.",
+      "it is said to make its home somewhere in the sea. it guides wrecked ships to shore.",
       "it is said to make its home somewhere in the sea. it guides crews of shipwrecks to shore."
      ]
     }
@@ -3163,7 +3163,7 @@
     172
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -3258,7 +3258,7 @@
     174
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.037,
     "undergroundPlaces": 1,
     "allPlaces": 27
@@ -3364,7 +3364,7 @@
     181
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -3403,7 +3403,7 @@
     424
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.029,
     "undergroundPlaces": 1,
     "allPlaces": 34
@@ -3544,7 +3544,7 @@
     430
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -3709,7 +3709,7 @@
     205
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.024,
     "undergroundPlaces": 1,
     "allPlaces": 41
@@ -3758,7 +3758,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "it hides deep inside caves where no light ever reaches it and remains virtually motionless there.",
-      "it travels by digging through the ground. diglett and dunsparce share one another’s tunnels happily."
+      "the nests dunsparce live in are mazes of tunnels. they never get lost in their own nests—they can tell where they are by the scent of the dirt."
      ]
     },
     "sea-cave": {
@@ -3840,7 +3840,7 @@
     904
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.043,
     "undergroundPlaces": 1,
     "allPlaces": 23
@@ -4065,8 +4065,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "molten magma courses throughout slugma’s circulatory system. if this pokémon is chilled, the magma cools and hardens. its body turns brittle and chunks fall off, reducing its size.",
-      "magcargo’s shell is actually its skin that hardened as a result of cooling. its shell is very brittle and fragile - just touching it causes it to crumble apart. this pokémon returns to its original size by dipping itself in magma."
+      "this pokémon lives near the craters of volcanoes. it stores fire energy in its shell of cooled and hardened magma.",
+      "magcargo’s shell is actually its skin that hardened as a result of cooling. its shell is very brittle and fragile—just touching it causes it to crumble apart. this pokémon returns to its original size by dipping itself in magma."
      ]
     }
    }
@@ -4131,7 +4131,7 @@
     864
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -4157,8 +4157,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "the points on its head absorb nutrients from clean water. they cannot survive in polluted water.",
-      "corsola live in warm southern seas. if the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters."
+      "corsola live in warm southern seas. if the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters.",
+      "the points on its head absorb nutrients from clean water. they cannot survive in polluted water."
      ]
     }
    }
@@ -4266,7 +4266,7 @@
     229
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.125,
     "undergroundPlaces": 1,
     "allPlaces": 8
@@ -4327,7 +4327,7 @@
     899
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -4380,7 +4380,7 @@
     237
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.091,
     "undergroundPlaces": 1,
     "allPlaces": 11
@@ -4483,7 +4483,7 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "half of all sudden blackouts are caused by electabuzz gathering at electric power plants and gobbling up electricity.",
+      "many power plants keep ground-type pokémon around as a defense against electabuzz that come seeking electricity.",
       "normally found near power plants, they can wander away and cause major blackouts in cities."
      ]
     }
@@ -4525,7 +4525,7 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "when flames drip from its nose, that means it has a cold. have it lie down for a nice rest in some magma.",
+      "it is found in volcanic craters. its body temp. is over 1100 degrees, so don't under­ estimate it.",
       "its magma-like blood circulates throughout its body. its body’s heat can top 1,100 degrees fahrenheit."
      ]
     },
@@ -4592,7 +4592,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "it is born deep underground. it can't emerge until it has entirely consumed the soil around it.",
-      "born deep underground, it comes aboveground and becomes a pupa once it has finished eating the surrounding soil."
+      "born underground, it eats its way through dirt to the surface, where its parents are. it doesn’t deal well with the bright light it finds there."
      ]
     },
     "sea-cave": {
@@ -4694,8 +4694,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "marshtomp is much faster at traveling through mud than it is at swimming. this pokémon’s hindquarters exhibit obvious development, giving it the ability to walk on just its hind legs.",
-      "the surface of marshtomp’s body is enveloped by a thin, sticky film that enables it to live on land. this pokémon plays in mud on beaches when the ocean tide is low."
+      "the surface of marshtomp’s body is enveloped by a thin, sticky film that enables it to live on land. this pokémon plays in mud on beaches when the ocean tide is low.",
+      "marshtomp is much faster at traveling through mud than it is at swimming. this pokémon’s hindquarters exhibit obvious development, giving it the ability to walk on just its hind legs."
      ]
     }
    }
@@ -4814,8 +4814,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "shiftry’s large fans generate awesome gusts of wind at a speed close to 100 feet per second. the whipped-up wind blows anything away. this pokémon chooses to live quietly deep in forests.",
-      "the sound of its grass flute makes its listeners uneasy. it lives deep in the forest."
+      "the sound of its grass flute makes its listeners uneasy. it lives deep in forests.",
+      "it lives quietly in the deep forest. it is said to create chilly winter winds with the fans it holds."
      ]
     }
    }
@@ -4850,7 +4850,7 @@
     279
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.01,
     "undergroundPlaces": 1,
     "allPlaces": 98
@@ -4999,8 +4999,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "it grows underground, sensing its surroundings using antennae instead of its virtually blind eyes.",
-      "nincada lives underground for many years in complete darkness. this pokémon absorbs nutrients from the roots of trees. it stays motionless as it waits for evolution."
+      "nincada lives underground for many years in complete darkness. this pokémon absorbs nutrients from the roots of trees. it stays motionless as it waits for evolution.",
+      "because it lived almost entirely underground, it is nearly blind. it uses its antennae instead."
      ]
     },
     "deep-forest": {
@@ -5303,8 +5303,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it digs branching holes in caves using its sharp claws in search of food--raw gems. a sableye lurks in darkness and is seen only rarely.",
-      "it dwells in the darkness of caves. it uses its sharp claws to dig up gems to nourish itself."
+      "it dwells in the darkness of caves. it uses its sharp claws to dig up gems to nourish itself.",
+      "it digs branching holes in caves using its sharp claws in search of food--raw gems. a sableye lurks in darkness and is seen only rarely."
      ]
     },
     "sea-cave": {
@@ -5428,8 +5428,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "lairon feeds on iron contained in rocks and water. it makes its nest on mountains where iron ore is buried. as a result, the pokémon often clashes with humans mining the iron ore.",
-      "it eats iron ore—and sometimes railroad tracks— to build up the steel armor that protects its body."
+      "it eats iron ore—and sometimes railroad tracks— to build up the steel armor that protects its body.",
+      "it loves iron ore. groups of them fight for territory by bashing one another with their steel bodies."
      ]
     },
     "ruins": {
@@ -5692,7 +5692,7 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "the volcanoes on its back have a major eruption every 10 years--or whenever it becomes really angry.",
+      "the magma in its body reaches 2,200 degrees fahrenheit. its hump gets smaller when it uses fire-type moves.",
       "numel stores magma of almost 2,200 degrees f within its body. if it gets wet, the magma cools and hardens. in that event, the pokémon’s body grows heavy and its movements become sluggish."
      ]
     }
@@ -5753,7 +5753,7 @@
     326
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 1,
     "allPlaces": 3
@@ -5845,7 +5845,7 @@
     334
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -6062,8 +6062,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "a glutton that devours anything that moves, it quietly lurks at the bottom of swamps, lying in wait for prey.",
-      "it makes its nest at the bottom of swamps. it will eat anything - if it is alive, whiscash will eat it."
+      "whiscash shakes the ground at high intensities to intimidate its opponents. it swallows its prey whole—along with mud from the swamp floor.",
+      "it claims a large swamp to itself. if a foe comes near it, it sets off tremors by thrashing around."
      ]
     }
    }
@@ -6075,7 +6075,7 @@
     342
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -6123,7 +6123,7 @@
     344
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -6155,7 +6155,7 @@
      "object": 0.9,
      "pokedexText": [
       "baltoy moves while spinning around on its one foot. primitive wall paintings depicting this pokémon living among people were discovered in some ancient ruins.",
-      "discovered in ancient ruins, it moves by spinning around and forms a group when it finds others."
+      "it was discovered in ancient ruins. while moving, it constantly spins. it stands on one foot even when asleep."
      ]
     },
     "sacred": {
@@ -6290,7 +6290,7 @@
     352
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -6370,7 +6370,7 @@
      "object": 0.8,
      "pokedexText": [
       "an abandoned plush doll became this pokémon. they are said to live in garbage dumps and wander about in search of the children that threw them away.",
-      "this pokémon developed from an abandoned doll that amassed a grudge. it is seen in dark alleys."
+      "a cursed energy permeated the stuffing of a discarded and forgotten plush doll, giving it new life as banette. the pokémon’s energy would escape if it were to ever open its mouth."
      ]
     },
     "sewer": {
@@ -6393,7 +6393,7 @@
     477
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -6475,7 +6475,7 @@
     359
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -6527,8 +6527,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it tends to move in a pack with others. they cluster in a tight group to sleep in a cave.",
-      "usually docile, a wobbuffet strikes back ferociously if its black tail is attacked. it makes its lair in caves where it waits for nightfall."
+      "usually docile, a wobbuffet strikes back ferociously if its black tail is attacked. it makes its lair in caves where it waits for nightfall.",
+      "in order to con­ ceal its black tail, it lives in a dark cave and only moves about at night."
      ]
     },
     "sea-cave": {
@@ -6632,7 +6632,7 @@
     365
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -6691,7 +6691,7 @@
     370
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.05,
     "undergroundPlaces": 1,
     "allPlaces": 20
@@ -6743,8 +6743,8 @@
      "habitat": 0.2,
      "pokedex": 1.0,
      "pokedexText": [
-      "they lurk deep within caves—motionless, neither eating nor drinking. why they don’t die is not known.",
-      "covering shelgon’s body are outgrowths much like bones. the shell is very hard and bounces off enemy attacks. when awaiting evolution, this pokémon hides away in a cavern."
+      "shelgon lives deep within caves. it stays shut up in its hard shell, dreaming of the day it will be able to fly.",
+      "they lurk deep within caves—motionless, neither eating nor drinking. why they don’t die is not known."
      ]
     },
     "sea-cave": {
@@ -6781,7 +6781,7 @@
     376
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 1,
     "allPlaces": 4
@@ -6987,7 +6987,7 @@
     407
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.032,
     "undergroundPlaces": 1,
     "allPlaces": 31
@@ -7210,7 +7210,7 @@
     423
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.042,
     "undergroundPlaces": 1,
     "allPlaces": 24
@@ -7233,7 +7233,7 @@
     426
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.048,
     "undergroundPlaces": 1,
     "allPlaces": 21
@@ -7410,7 +7410,7 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "they are found in ancient tombs. the patterns on their backs are said to be imbued with mysterious power.",
+      "implements shaped like bronzor were discovered in ancient tombs. it is unknown whether they are related.",
       "implements shaped like it were discovered in ancient tombs. it is unknown if they are related."
      ]
     },
@@ -7476,7 +7476,7 @@
     866
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.045,
     "undergroundPlaces": 1,
     "allPlaces": 22
@@ -7657,8 +7657,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it once lived in the tropics. to avoid the cold, it lives in caves warmed by geothermal heat.",
-      "this pokémon emits ultrasonic waves from a protrusion on either side of its head to probe pitch-dark caves."
+      "garchomp is fast both underground and above. it can bring down prey and return to its den before its body has chilled from being outside.",
+      "it skulks in caves, and when prey or an enemy passes by, it leaps out and chomps them. the force of its attack sometimes chips its teeth."
      ]
     },
     "sea-cave": {
@@ -7692,7 +7692,7 @@
     446
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.04,
     "undergroundPlaces": 1,
     "allPlaces": 25
@@ -7787,7 +7787,7 @@
     452
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -7817,7 +7817,7 @@
     454
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -7876,8 +7876,8 @@
      "habitat": 0.7,
      "pokedex": 1.0,
      "pokedexText": [
-      "it binds itself to trees in marshes. it attracts prey with its sweet-smelling drool and gulps them down.",
-      "it binds itself to trees in marshes. it attracts prey with its sweet- smelling drool and gulps them down."
+      "it binds itself to trees in marshes. it attracts prey with its sweet- smelling drool and gulps them down.",
+      "it binds itself to trees in marshes. it attracts prey with its sweet-smelling drool and gulps them down."
      ]
     }
    }
@@ -7889,7 +7889,7 @@
     457
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.036,
     "undergroundPlaces": 1,
     "allPlaces": 28
@@ -7995,8 +7995,8 @@
      "pokedex": 1.0,
      "object": 0.6,
      "pokedexText": [
-      "its electric-like body can enter some kinds of machines and take control in order to make mischief.",
-      "its electricity-like body can enter some kinds of machines and take control in order to make mischief."
+      "its electricity-like body can enter some kinds of machines and take control in order to make mischief.",
+      "its electric-like body can enter some kinds of machines and take control in order to make mischief."
      ]
     }
    }
@@ -8262,8 +8262,8 @@
      "habitat": 0.5,
      "pokedex": 1.0,
      "pokedexText": [
-      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600 degrees fahrenheit.",
-      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600° f."
+      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600° f.",
+      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600 degrees fahrenheit."
      ]
     },
     "sea-cave": {
@@ -8285,8 +8285,8 @@
      "habitat": 0.5,
      "pokedex": 1.0,
      "pokedexText": [
-      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600 degrees fahrenheit.",
-      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600° f."
+      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600° f.",
+      "this pokémon lives in caves in volcanoes. the fire within the tuft on its head can reach 600 degrees fahrenheit."
      ]
     },
     "deep-forest": {
@@ -8378,7 +8378,7 @@
     521
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.045,
     "undergroundPlaces": 1,
     "allPlaces": 22
@@ -8516,8 +8516,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "although its energy blasts can blow away a dump truck, they have a limitation— they can only be fired when the sun is out.",
-      "its orange crystal is a mass of energy. just one crystal fragment would provide enough fuel for a hundred dump trucks."
+      "its orange crystal is a mass of energy. just one crystal fragment would provide enough fuel for a hundred dump trucks.",
+      "although its energy blasts can blow away a dump truck, they have a limitation— they can only be fired when the sun is out."
      ]
     }
    }
@@ -8552,7 +8552,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "suction from its nostrils enables it to stick to cave walls during sleep. it leaves a heart-shaped mark behind.",
-      "its habitat is dark forests and caves. it emits ultrasonic waves from its nose to learn about its surroundings."
+      "while inside a cave, if you look up and see lots of heart-shaped marks lining the walls, it’s evidence that woobat live there."
      ]
     },
     "sea-cave": {
@@ -8633,7 +8633,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "more than 300 feet below the surface, they build mazelike nests. their activity can be destructive to subway tunnels.",
-      "known as the drill king, this pokémon can tunnel through the terrain at speeds of over 90 mph."
+      "it can help in tunnel construction. its drill has evolved into steel strong enough to bore through iron plates."
      ]
     },
     "sea-cave": {
@@ -8842,7 +8842,7 @@
     538
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -8870,7 +8870,7 @@
     539
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -8973,7 +8973,7 @@
     547
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -9003,7 +9003,7 @@
     549
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.067,
     "undergroundPlaces": 1,
     "allPlaces": 15
@@ -9105,7 +9105,7 @@
     553
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.167,
     "undergroundPlaces": 1,
     "allPlaces": 6
@@ -9198,7 +9198,7 @@
     560
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.05,
     "undergroundPlaces": 1,
     "allPlaces": 20
@@ -9286,8 +9286,8 @@
      "pokedex": 1.0,
      "object": 0.7,
      "pokedexText": [
-      "there are many depictions of cofagrigus decorating ancient tombs. they’re symbols of the wealth that kings of bygone eras had.",
-      "it wanders through ruins by night, carrying a mask that’s said to have been the face it had when it was still human."
+      "the spirit of a person from a bygone age became this pokémon. it rambles through ruins, searching for someone who knows its face.",
+      "there are many depictions of cofagrigus decorating ancient tombs. they’re symbols of the wealth that kings of bygone eras had."
      ]
     },
     "haunted": {
@@ -9297,8 +9297,8 @@
      "pokedex": 1.0,
      "object": 0.8,
      "pokedexText": [
-      "grave robbers who mistake them for real coffins and get too close end up trapped inside their bodies.",
-      "these pokémon arose from the spirits of people interred in graves in past ages. each retains memories of its former life."
+      "these pokémon arose from the spirits of people interred in graves in past ages. each retains memories of its former life.",
+      "they pretend to be elaborate coffins to teach lessons to grave robbers. their bodies are covered in pure gold."
      ]
     }
    }
@@ -9368,8 +9368,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "the combination of garbage bags and industrial waste caused the chemical reaction that created this pokémon.",
-      "wanting more garbage, they follow people who litter. they always belch poison gas."
+      "this pokémon was born from a bag stuffed with trash. galarian weezing relish the fumes belched by trubbish.",
+      "consuming garbage makes new kinds of poison gases and liquids inside their bodies."
      ]
     },
     "deep-forest": {
@@ -9472,7 +9472,7 @@
     579
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.091,
     "undergroundPlaces": 1,
     "allPlaces": 11
@@ -9749,7 +9749,7 @@
     593
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.033,
     "undergroundPlaces": 1,
     "allPlaces": 30
@@ -9776,8 +9776,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "legend has it that the residents of a sunken ancient city changed into these pokémon.",
-      "its body is mostly seawater. it’s said there’s a castle of ships jellicent have sunk on the seafloor."
+      "its body is mostly seawater. it’s said there’s a castle of ships jellicent have sunk on the seafloor.",
+      "most of this pokémon’s body composition is identical to sea water. it makes sunken ships its lair."
      ]
     },
     "base": {
@@ -9818,7 +9818,7 @@
     596
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -9901,7 +9901,7 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "mossy caves are their preferred dwellings. enzymes contained in mosses help ferroseed’s spikes grow big and strong.",
+      "they stick their spikes into cave walls and absorb the minerals they find in the rock.",
       "they attach themselves to cave ceilings, firing steel spikes at targets passing beneath them."
      ]
     },
@@ -10328,7 +10328,7 @@
     618
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -10431,8 +10431,8 @@
      "habitat": 0.7,
      "pokedex": 1.0,
      "pokedexText": [
-      "it infiltrates tunnels that pokémon like diglett and dugtrio have dug and quietly waits for prey to pass through.",
-      "it runs through the narrow tunnels formed by excadrill and onix. it uses its sharp claws to catch prey."
+      "druddigon lives in caves, but it never skips sunbathing—it won’t be able to move if its body gets too cold.",
+      "it infiltrates tunnels that pokémon like diglett and dugtrio have dug and quietly waits for prey to pass through."
      ]
     },
     "sea-cave": {
@@ -10469,7 +10469,7 @@
     623
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.067,
     "undergroundPlaces": 1,
     "allPlaces": 15
@@ -10622,7 +10622,7 @@
     631
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -10785,7 +10785,7 @@
     637
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.125,
     "undergroundPlaces": 1,
     "allPlaces": 8
@@ -11045,8 +11045,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "pangoro is the type to talk with its fists. it doesn’t say much as it pummels opponents with enough force to send a dump truck flying.",
-      "using its leaf, pangoro can predict the moves of its opponents. it strikes with punches that can turn a dump truck into scrap with just one hit."
+      "using its leaf, pangoro can predict the moves of its opponents. it strikes with punches that can turn a dump truck into scrap with just one hit.",
+      "pangoro is the type to talk with its fists. it doesn’t say much as it pummels opponents with enough force to send a dump truck flying."
      ]
     },
     "deep-forest": {
@@ -11266,7 +11266,7 @@
     689
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -11470,7 +11470,7 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "born from the high temperatures and pressures deep underground, it releases energy from the stone in its head.",
+      "born from the high temperatures and pressures deep underground, it defends itself by firing beams from the jewel part of its body.",
       "it has slept underground for hundreds of millions of years since its birth. it’s occasionally found during the excavation of caves."
      ]
     },
@@ -11597,8 +11597,8 @@
      "pokedex": 1.0,
      "object": 0.6,
      "pokedexText": [
-      "these pokémon are created when spirits possess rotten tree stumps. they prefer to live in abandoned forests.",
-      "through its roots, it exerts control over other trees. a deadly curse falls upon anyone cutting down trees in forests where trevenant dwell."
+      "through its roots, it exerts control over other trees. a deadly curse falls upon anyone cutting down trees in forests where trevenant dwell.",
+      "these pokémon are created when spirits possess rotten tree stumps. they prefer to live in abandoned forests."
      ]
     },
     "deep-forest": {
@@ -11654,7 +11654,7 @@
     713
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 1,
     "allPlaces": 5
@@ -11699,8 +11699,8 @@
      "habitat": 0.619,
      "pokedex": 1.0,
      "pokedexText": [
-      "after nightfall, they emerge from the caves they nest in during the day. using their ultrasonic waves, they go on the hunt for ripened fruit.",
-      "they live in pitch-black caves. their enormous ears can emit ultrasonic waves of 200,000 hertz."
+      "they live in pitch-black caves. their enormous ears can emit ultrasonic waves of 200,000 hertz.",
+      "after nightfall, they emerge from the caves they nest in during the day. using their ultrasonic waves, they go on the hunt for ripened fruit."
      ]
     },
     "sea-cave": {
@@ -11811,7 +11811,7 @@
     735
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.042,
     "undergroundPlaces": 1,
     "allPlaces": 24
@@ -12075,7 +12075,7 @@
     758
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -12520,7 +12520,7 @@
     780
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -12901,8 +12901,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "most of its body has the same composition as coal. fittingly, this pokémon was first discovered in coal mines about 400 years ago.",
-      "it’s usually peaceful, but the vandalism of mines enrages it. offenders will be incinerated with flames that reach 2,700 degrees fahrenheit."
+      "it’s usually peaceful, but the vandalism of mines enrages it. offenders will be incinerated with flames that reach 2,700 degrees fahrenheit.",
+      "most of its body has the same composition as coal. fittingly, this pokémon was first discovered in coal mines about 400 years ago."
      ]
     }
    }
@@ -13105,7 +13105,7 @@
     853
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 1,
     "allPlaces": 5
@@ -13261,7 +13261,7 @@
     871
    ],
    "caveDependence": {
-    "class": "trogloxene",
+    "class": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 1,
     "allPlaces": 4
@@ -13482,8 +13482,8 @@
      "habitat": 0.565,
      "pokedex": 1.0,
      "pokedexText": [
-      "it digs holes on mountains, searching for food. it’s so durable that being caught in a cave-in won’t faze it.",
-      "the special metal that composes its body is very light, so this pokémon has considerable agility. it lives in caves because it dislikes the rain."
+      "the special metal that composes its body is very light, so this pokémon has considerable agility. it lives in caves because it dislikes the rain.",
+      "it digs holes on mountains, searching for food. it’s so durable that being caught in a cave-in won’t faze it."
      ]
     },
     "sea-cave": {

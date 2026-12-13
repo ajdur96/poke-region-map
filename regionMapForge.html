@@ -380,6 +380,7 @@
 <script src="overworld/overworldGen.js"></script>
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/dungeonPlace.js"></script>
+<script src="encounters/dungeonData.js"></script>
 <script src="encounters/profilesData.js"></script>
 <script src="encounters/encounterGen.js"></script>
 <script src="encounters/safariGen.js"></script>
@@ -2771,6 +2772,7 @@ function showInfo(){
       if (!makeBig(t, state.towns, false, t.dir === 'v' ? 'h' : 'v')){ Object.assign(t, keep); setStatus('No room to rotate here.'); }
     });
     if (t.kind !== 'landmark' && t.id !== state.startId) actionBtn('MAKE START', () => { state.startId = t.id; });
+    if (t.dungeon) box.querySelector('small').insertAdjacentHTML('beforeend', dungeonLines(t));
     showWiki(t, box);
     return;
   }
@@ -4066,16 +4068,29 @@ function zoneProfiles(){
     const res = ZoneProfiles.buildZoneProfiles(zoneInput()), ch = state.chelsa;
     if (ch) for (const z of res.zones){ const i = z.square.y*MW + z.square.x;
       if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER }; }
+    // every dungeon adds three zones, one per floor, built on its square's profile (dungeon decisions log, 2026-12-12)
+    if (typeof DungeonPlace !== 'undefined'){
+      const dgs = state.towns.filter(t => t.kind === 'landmark' && t.dungeon);
+      const prof = dgs.length ? allSquareProfiles() : null;
+      for (const t of dgs){
+        const base = res.zones.find(z => z.square.x === t.x && z.square.y === t.y) || prof.get(t.y*MW + t.x); if (!base) continue;
+        const surf = { ...base }, i = t.y*MW + t.x;
+        if (!surf.climateWC && ch && !isNaN(ch.T[i])) surf.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER };
+        DungeonPlace.dungeonZones(surf, t.dungeon, { id:t.id, name:t.name }).forEach(z => { z.index = res.zones.length; res.zones.push(z); });
+      }
+    }
     zoneCache = { key, res };
   }
   return zoneCache.res;
 }
-function zoneAt(x, y){ return zoneProfiles().zones.find(z => z.square.x === x && z.square.y === y) || null; }
+function zoneAt(x, y){ return zoneProfiles().zones.find(z => !z.dungeon && z.square.x === x && z.square.y === y) || null; }
+const outdoorZones = () => { const zr = zoneProfiles(); return { ...zr, zones:zr.zones.filter(z => !z.dungeon) }; };
 let encCache = null;
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
   const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
-  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200 }) };
+  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200,
+    dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null }) };
   return encCache.res;
 }
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
@@ -4087,6 +4102,20 @@ function encounterLines(z){
     return `<br>${label}: ${sh.map(([n, v]) => pokeName(n) + (v != null ? ' ' + Math.round(v*100) + '%' : '')).join(', ')}`; };
   const out = fmt('grass', 'Grass (day)') + fmt('surf', 'Surf (day)') + fmt('fish', 'Fishing (day)') + fmt('rockSmash', 'Rock Smash (day)');
   return out || '<br>Wild Pokémon: none here (no eligible species or no green space)';
+}
+// A dungeon's three floors: each table (Night for caves and buildings, Day for forests and swamps) with level ranges
+function dungeonLines(t){
+  const er = encounterTables(); if (!er) return '';
+  const plan = levelPlan(), floors = er.zones.filter(z => z.ownerId === t.id && z.dungeon).sort((a, b) => a.dungeon.floor - b.dungeon.floor);
+  if (!floors.length) return '<br>Wild Pokémon: none yet';
+  return floors.map(z => {
+    const tm = z.dungeon.nightOnly ? 'Night' : 'Day', pz = plan && plan.zones[z.id];
+    const parts = [['grass', 'walking'], ['surf', 'Surf'], ['rockSmash', 'Rock Smash'], ['fish', 'fishing']].map(([m, lab]) => {
+      const l = z.tables[m] && z.tables[m][tm]; if (!l) return '';
+      const sh = m === 'fish' ? [...new Set(l)].map(n => [n, null]) : EncounterGen.tableShares(l, m);
+      return `${lab}: ${sh.map(([n, v]) => pokeName(n) + (v != null ? ' ' + Math.round(v*100) + '%' : '')).join(', ')}`; }).filter(Boolean);
+    return `<br><b>${esc(z.dungeon.floorName)}</b>${pz ? ` · Lv ${pz.range[0]}–${pz.range[1]}` : ''}${z.dungeon.nightOnly ? ' · night' : ''}: ${parts.join(' · ') || 'no wild Pokémon'}`;
+  }).join('');
 }
 function zoneLine(x, y){
   if (typeof ZoneProfiles === 'undefined' || !state.terrain) return '';
@@ -4450,7 +4479,7 @@ function safariPlan(){
   const er = encounterTables(); if (!er) return null;
   const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.target + '|' + safariOpts.zones;
   if (!safariCache || safariCache.key !== key)
-    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, zoneProfiles(), er,
+    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, outdoorZones(), er,
       { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], target:safariOpts.target, zones:safariOpts.zones }) };
   return safariCache.plan;
 }
@@ -4607,7 +4636,7 @@ function spawnsFor(d){
   const famIds = new Set(PokemonProfiles.species.filter(p => famDex.has(p.dex)).map(p => p.family));
   const fam = new Set(PokemonProfiles.species.filter(p => famIds.has(p.family)).map(p => p.name));
   const sp = PokemonProfiles.species.find(p => p.dex === d);
-  const zr = zoneProfiles(), sqOf = new Map(zr.zones.map(z => [z.id, z.square])), squares = new Map(), methods = new Set();
+  const zr = zoneProfiles(), sqOf = new Map(zr.zones.map(z => [z.id, z.square])), squares = new Map(), methods = new Set(), dungeons = [];
   for (const z of er.zones){
     let best = 0, how = '', lv = null, rep = '', mt = null;
     const pz = plan && plan.zones[z.id];
@@ -4621,9 +4650,13 @@ function spawnsFor(d){
       }
     }
     const q = sqOf.get(z.id);
-    if (best > 0 && q){ squares.set(q.y*MW + q.x, { share:best, how, lv, rep, mt, zid:z.id, log:z.log }); methods.add(how.split(' · ')[0]); }
+    if (best > 0 && z.dungeon) dungeons.push({ name:z.name, share:best, lv });
+    if (best > 0 && q){ const k = q.y*MW + q.x, old = squares.get(k);
+      if (!old || best > old.share) squares.set(k, { share:best, how:z.dungeon ? `${how} · ${z.name}` : how, lv, rep, mt, zid:z.id, log:z.log });
+      methods.add(z.dungeon ? 'dungeons' : how.split(' · ')[0]); }
   }
-  return spawnCache = { key, name:dexPickName || (sp ? sp.name : ''), squares, methods:[...methods], max:Math.max(0, ...[...squares.values()].map(v => v.share)) };
+  dungeons.sort((a, b) => b.share - a.share);
+  return spawnCache = { key, name:dexPickName || (sp ? sp.name : ''), squares, dungeons, methods:[...methods], max:Math.max(0, ...[...squares.values()].map(v => v.share)) };
 }
 // How well the family fits the cursor square, factor by factor (owner, 2026-12-12). 1 = perfect, 0 = no fit.
 // Habitat × climate × time of day × repeat × apex boost ranks the candidates; food chain and prey then set its share.
@@ -4655,7 +4688,7 @@ function drawSpawns(){
   if (dpl){
     const cap = dpl.cap; let n = [0, 0, 0, 0, 0];
     for (const z of zoneProfiles().zones){
-      const d = dpl.zones[z.id]; if (!d || !z.square) continue;
+      const d = dpl.zones[z.id]; if (!d || !z.square || z.dungeon) continue;
       const step = Math.min(4, Math.floor(d.danger*5)); n[step]++;
       const X = z.square.x*TILE, Y = z.square.y*TILE;
       px(X, Y, TILE, TILE, DANGER_STEPS[step]);
@@ -4670,8 +4703,9 @@ function drawSpawns(){
       px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
     }
     const nm = s => s.replace(/\b\w/g, c => c.toUpperCase());
-    text = `#${dexPick} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.length} squares` +
+    text = `#${dexPick} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.filter(z => !z.dungeon).length} squares` +
       (sc.methods.length ? ` (${sc.methods.join(', ')})` : '');
+    if (sc.dungeons.length) text += `\nIn dungeons: ${sc.dungeons.slice(0, 6).map(d => `${d.name} ${Math.round(d.share*100)}%${d.lv ? ` (Lv ${d.lv[0]}–${d.lv[1]})` : ''}`).join(', ')}${sc.dungeons.length > 6 ? ` +${sc.dungeons.length - 6} more` : ''}`;
     const here = sc.squares.get(state.cursor.y*MW + state.cursor.x);
     if (here) text += `\nCursor square: ${SPAWN_LABELS[spawnStep(here.share)].replace(/ [^ ]+$/, '').toLowerCase()}, up to ${Math.round(here.share*100)}% (${here.how})${here.lv ? `, Lv ${here.lv[0]}–${here.lv[1]}` : ''}.`;
     if (here) text += fitText(here);

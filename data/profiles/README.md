@@ -52,3 +52,9 @@ the blend when built. Weights are starting values (`WEIGHTS` in the script).
 Also per family: **cave dependence** (none / trogloxene / troglophile / troglobite, from the share of canon
 places that are underground; two places needed for the upper two classes) and **depth** (where in multi-floor
 canon places the family appears: entrance / transition / deep shares). Summary in `dungeon_affinity_v1_report.txt`. PokeAPI has no Scarlet/Violet or Legends: Arceus encounters, so Gen 9 families have almost no canon evidence.
+
+## Runtime copy: encounters/dungeonData.js
+`python3 tools/profiles/build_dungeon_runtime.py` turns `dungeon_affinity_v1.json` into the compact
+`window.DungeonAffinity` the Forge and `encounters/encounterGen.js` read (per basic stage: cave-dependence class,
+mean canon depth, blend per dungeon type ≥ 0.02). Rebuild it after rerunning the affinity build.
+Cave dependence now needs **two** canon underground places for any class (one was too noisy).

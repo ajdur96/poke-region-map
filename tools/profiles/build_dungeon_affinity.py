@@ -22,7 +22,8 @@ apply to that dungeon type, divided by the sum of their weights; a missing sourc
 Weights are starting values to tune (WEIGHTS below).
 
 Cave dependence (for the floor gates): share of a family's canon places that are underground
-(cave, sea-cave, ice-cave, volcanic, mine, ruins): 0 none, < 0.25 trogloxene (visits caves),
+(cave, sea-cave, ice-cave, volcanic, mine, ruins); fewer than 2 underground places = none (one canon cave is too
+noisy: it put Oddish and Budew at cave entrances); otherwise < 0.25 trogloxene (visits caves),
 0.25-0.75 and 2+ places troglophile (lives in or out), >= 0.75 and 2+ places troglobite (cave
 specialist). One underground place is never enough for more than trogloxene (small samples are noisy).
 Depth: within each multi-floor canon place, floors are ranked by distance from the ground floor
@@ -183,8 +184,8 @@ def main():
         all_places = set().union(*[s for arch in places[f].values() for s in arch.values()]) if places[f] else set()
         ug = set().union(*[s for arch, gs in places[f].items() if arch in UNDERGROUND for s in gs.values()]) if places[f] else set()
         spec = len(ug) / len(all_places) if all_places else 0.0
-        cls = ('none' if not ug else 'troglobite' if spec >= 0.75 and len(ug) >= 2 else
-               'troglophile' if spec >= 0.25 and len(ug) >= 2 else 'trogloxene')
+        cls = ('none' if len(ug) < 2 else 'troglobite' if spec >= 0.75 else
+               'troglophile' if spec >= 0.25 else 'trogloxene')
         obs = depth_obs[f]
         depth = None
         if obs:
