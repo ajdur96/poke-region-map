@@ -304,8 +304,10 @@ function generate(profiles, zoneRes, opt = {}){
   const isDg = zones.map(z => !!z.dungeon && !!aff);
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
   const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
-  const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : habitatFit(f.rep, z))*clim[i][j]));
-  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : habitatFit(f.rep, z, true))*clim[i][j]));
+  // cave specialists (troglobites) live only in caves (owner, 2026-12-13): no outdoor tables for them
+  const caveOnly = fams.map(f => !!(aff && aff.fam && aff.fam[f.rep.dex] && aff.fam[f.rep.dex].c === 'b'));
+  const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : caveOnly[j] ? 0 : habitatFit(f.rep, z))*clim[i][j]));
+  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*clim[i][j]));
   const outdoor = zones.map((z, i) => i).filter(i => !isDg[i]), dgIdx = zones.map((z, i) => i).filter(i => isDg[i]);
   const suitZ = fams.map((f, j) => outdoor.filter(i => fit[i][j] >= SET.minFit).length);
   const suitD = fams.map((f, j) => dgIdx.filter(i => fit[i][j] >= SET.minFit).length/3);     // per dungeon (3 floors)

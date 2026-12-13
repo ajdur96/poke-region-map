@@ -1,0 +1,32 @@
+# Cave use of the real organisms behind Pokémon (dungeon decisions log: Claude tags, owner reviews).
+# Gen 6-9 organisms tagged 2026-12-13 by Claude from what is known of each organism's ecology. Every other Gen 6-9
+# organism in the origins crosswalk was reviewed and has no cave use (listed in dungeon_affinity_v1_report.txt).
+# class: trogloxene = uses caves (roosts, dens, shelters) but lives and feeds outside; troglophile = can complete its
+#        life in caves or outside; troglobite = cave-only.
+# use: 0-1, how strongly the organism is tied to caves (what the affinity blend reads, times the Pokémon's link confidence).
+# where: cave = land caves; sea-cave = marine caves, reef caverns and crevices.
+# confidence: how sure the tag is (0.8-0.9 well known; 0.5-0.6 some species of the group; 0.3-0.4 occasional).
+taxon	common	class	use	where	confidence	reason
+Proteus anguinus	olm	troglobite	1.0	cave	0.9	blind cave salamander; lives only in flooded karst caves
+Phyllostomidae	leaf-nosed bats	trogloxene	0.8	cave	0.8	many species roost in caves by day and forage outside
+Vespertilionidae	microbats	trogloxene	0.7	cave	0.8	many species roost and hibernate in caves
+Plecotus	long-eared bats	trogloxene	0.7	cave	0.8	hibernate in caves and mines
+Pteropodidae	fruit bats	trogloxene	0.3	cave	0.5	most roost in trees; Rousettus roosts in caves
+Ursus arctos	brown bear	trogloxene	0.4	cave	0.6	often dens in rock caves for winter
+Erethizontidae	New World porcupines	trogloxene	0.4	cave	0.6	den in caves and rock crevices
+Ailuropoda melanoleuca	giant panda	trogloxene	0.3	cave	0.5	dens in caves and hollow trees
+Caudata	salamanders	troglophile	0.3	cave	0.4	several salamanders live in caves; most do not
+Gliridae	dormice	trogloxene	0.2	cave	0.4	some hibernate in rock crevices and caves
+Papio	baboons	trogloxene	0.2	cave	0.4	some troops sleep in caves or on cliffs
+Tyto alba	barn owl	trogloxene	0.2	cave	0.4	sometimes roosts and nests in caves
+Lynx pardinus	Iberian lynx	trogloxene	0.15	cave	0.4	dens in rock cavities
+Crocodylidae	crocodiles	trogloxene	0.15	cave	0.3	a few populations shelter in caves (Gabon's cave crocodiles)
+Anomalopidae	flashlight fishes	trogloxene	0.4	sea-cave	0.6	hide in reef caves by day, come out at night
+Muraenidae	moray eels	trogloxene	0.3	sea-cave	0.5	live in reef crevices and caves
+Homarus americanus	American lobster	trogloxene	0.3	sea-cave	0.5	shelters in rock crevices and caves
+Octopoda	octopuses	trogloxene	0.3	sea-cave	0.4	den in crevices and small caves
+Hydrobatidae	storm petrels	trogloxene	0.2	sea-cave	0.4	nest in burrows and rock crevices on sea cliffs
+Rhinecanthus rectangulus	reef triggerfish	trogloxene	0.15	sea-cave	0.4	sleeps wedged in reef crevices
+Balistoides conspicillum	clown triggerfish	trogloxene	0.15	sea-cave	0.4	shelters in reef crevices
+Otariidae	sea lions	trogloxene	0.15	sea-cave	0.4	sometimes haul out in sea caves
+Spheniscidae	penguins	trogloxene	0.15	sea-cave	0.4	some species nest in caves and crevices

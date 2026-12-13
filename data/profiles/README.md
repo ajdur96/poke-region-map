@@ -58,3 +58,10 @@ canon places the family appears: entrance / transition / deep shares). Summary i
 `window.DungeonAffinity` the Forge and `encounters/encounterGen.js` read (per basic stage: cave-dependence class,
 mean canon depth, blend per dungeon type ≥ 0.02). Rebuild it after rerunning the affinity build.
 Cave dependence now needs **two** canon underground places for any class (one was too noisy).
+
+## dungeon_src/cave_organisms.tsv (real cave use, Gen 6–9 so far)
+Claude's tags (2026-12-13) for the real organisms behind Gen 6–9 Pokémon: class (trogloxene / troglophile /
+troglobite), how strongly each is tied to caves (`use`), land or sea caves, and a confidence. Only organisms with cave
+use are listed; the rest were reviewed as none (named in `dungeon_affinity_v1_report.txt`). **Owner to review.**
+The affinity build reads them as the `organism` source for families with a Gen 6–9 member; a well-known cave user
+(confidence ≥ 0.6) can raise a family's cave-dependence class.

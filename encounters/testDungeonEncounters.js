@@ -35,6 +35,9 @@ assert(n2 <= n0, `deep floor no richer than the entrance (${n0} → ${n2})`);
 // the regional dex counts dungeon species
 const outdoorOnly = EG.generate(PR, zr, { seed:7 });
 assert(res.summary.regionalDexSpecies >= outdoorOnly.summary.regionalDexSpecies);
+// cave specialists never appear outside dungeons (owner, 2026-12-13)
+for (const z of res.zones) if (!z.dungeon) for (const bt of Object.values(z.tables)) for (const n of Object.values(bt).flat()){
+  const p = PR.species.find(q => q.name === n); assert(!(AFF.fam[p.dex] && AFF.fam[p.dex].c === 'b'), `${n} is a cave specialist outdoors`); }
 // depth raises danger
 const dz = EG.zoneDangers(all);
 assert(dz['dungeon-901-2'].danger >= dz['dungeon-901-0'].danger);

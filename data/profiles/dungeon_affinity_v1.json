@@ -14,22 +14,26 @@
    "cave": [
     "canon",
     "habitat",
-    "pokedex"
+    "pokedex",
+    "organism"
    ],
    "sea-cave": [
     "canon",
     "habitat",
-    "pokedex"
+    "pokedex",
+    "organism"
    ],
    "ice-cave": [
     "canon",
     "habitat",
-    "pokedex"
+    "pokedex",
+    "organism"
    ],
    "volcanic": [
     "canon",
     "habitat",
-    "pokedex"
+    "pokedex",
+    "organism"
    ],
    "deep-forest": [
     "canon",
@@ -75,7 +79,8 @@
     "canon",
     "habitat",
     "pokedex",
-    "object"
+    "object",
+    "organism"
    ],
    "ruins": [
     "canon",
@@ -99,6 +104,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -123,6 +130,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.04,
     "undergroundPlaces": 1,
     "allPlaces": 25
@@ -153,6 +162,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 1,
     "allPlaces": 3
@@ -183,6 +194,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 33
@@ -208,6 +221,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 24
@@ -233,6 +248,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 41
@@ -257,6 +274,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.072,
     "undergroundPlaces": 5,
     "allPlaces": 69
@@ -315,6 +334,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.043,
     "undergroundPlaces": 2,
     "allPlaces": 47
@@ -344,6 +365,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.095,
     "undergroundPlaces": 2,
     "allPlaces": 21
@@ -373,6 +396,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.31,
     "undergroundPlaces": 9,
     "allPlaces": 29
@@ -394,8 +419,8 @@
      "habitat": 0.167,
      "pokedex": 1.0,
      "pokedexText": [
-      "it burrows and lives underground. if threatened, it curls itself up into a ball for protection.",
-      "burrows deep underground in arid locations far from water. it only emerges to hunt for prey."
+      "burrows deep underground in arid locations far from water. it only emerges to hunt for prey.",
+      "it burrows and lives underground. if threatened, it curls itself up into a ball for protection."
      ]
     },
     "sea-cave": {
@@ -452,6 +477,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 19
@@ -476,6 +503,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 19
@@ -499,6 +528,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 29
@@ -517,8 +548,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "legend has it that ninetales came into being when nine wizards possessing sacred powers merged into one. this pokémon is highly intelligent—it can understand human speech.",
-      "legend has it that ninetales came into being when nine wizards possessing sacred powers merged into one. this pokémon is highly intelligent - it can understand human speech."
+      "legend has it that ninetales came into being when nine wizards possessing sacred powers merged into one. this pokémon is highly intelligent - it can understand human speech.",
+      "the coat of gleaming golden fur is quite magnificent. this species is said to store sacred power in its nine long tails and to live for a millennium."
      ]
     },
     "haunted": {
@@ -529,8 +560,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "it is vindictive and relentless by nature. those who cross it even once will be cursed for a thousand years, along with their descendants.",
-      "very smart and very vengeful. grabbing one of its many tails could result in a 1,000-year curse."
+      "very smart and very vengeful. grabbing one of its many tails could result in a 1,000-year curse.",
+      "very smart and very vengeful. grabbing one of its many tails could result in a 1000-year curse."
      ]
     },
     "deep-forest": {
@@ -551,6 +582,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.568,
     "undergroundPlaces": 50,
     "allPlaces": 88
@@ -573,8 +606,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "during the day, it gathers with others and hangs from the ceilings of old buildings and caves.",
-      "while living in pitch-black caverns, their eyes gradually grew shut and deprived them of vision. they use ultrasonic waves to detect obstacles."
+      "zubat live in caves, down where the sun’s light won’t reach. in the morning, they gather together to keep each other warm as they sleep.",
+      "this pokémon flaps its four wings skillfully. crobat can fly through cramped caves without needing to slow down."
      ]
     },
     "sea-cave": {
@@ -653,6 +686,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.024,
     "undergroundPlaces": 1,
     "allPlaces": 42
@@ -673,8 +708,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "awakened by moonlight, it roams actively at night. in the day, it stays quietly underground.",
-      "during the day, it stays in the cold underground to avoid the sun. it grows by bathing in moonlight."
+      "awakened by moon­ light, it roams actively at night. in the day, it stays quietly underground.",
+      "awakened by moonlight, it roams actively at night. in the day, it stays quietly underground."
      ]
     },
     "deep-forest": {
@@ -694,6 +729,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.273,
     "undergroundPlaces": 3,
     "allPlaces": 11
@@ -738,6 +775,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.1,
     "undergroundPlaces": 2,
     "allPlaces": 20
@@ -775,6 +814,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.346,
     "undergroundPlaces": 9,
     "allPlaces": 26
@@ -797,8 +838,8 @@
      "habitat": 0.9,
      "pokedex": 1.0,
      "pokedexText": [
-      "it travels through tunnels that it digs underground. it hates sunlight, so it comes out only after the sun goes down.",
-      "lives about one yard underground where it feeds on plant roots. it sometimes appears aboveground."
+      "a pokémon that lives underground. because of its dark habitat, it is repelled by bright sunlight.",
+      "it prefers dark places. it spends most of its time underground, though it may pop up in caves."
      ]
     },
     "sea-cave": {
@@ -840,6 +881,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.032,
     "undergroundPlaces": 1,
     "allPlaces": 31
@@ -853,14 +896,14 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
      }
     },
     "mine": {
-     "blend": 0.045,
+     "blend": 0.036,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.179
@@ -875,6 +918,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.117,
     "undergroundPlaces": 11,
     "allPlaces": 94
@@ -950,6 +995,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 3,
     "allPlaces": 15
@@ -963,21 +1010,39 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.318,
+     "blend": 0.259,
      "canonPlaces": 3,
      "canonByMethod": {
       "land": 3
-     }
+     },
+     "organism": 0.06,
+     "organismWhy": "baboons (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.014,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.06,
+     "organismWhy": "baboons (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.014,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.06,
+     "organismWhy": "baboons (trogloxene)"
     },
     "mine": {
-     "blend": 0.15,
+     "blend": 0.132,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 1.0,
+     "organism": 0.06,
      "pokedexText": [
       "always furious and tenacious to boot. it will not abandon chasing its quarry until it catches up.",
       "always furious and tenacious to boot. it will not abandon chasing its quarry until it is caught."
-     ]
+     ],
+     "organismWhy": "baboons (trogloxene)"
     },
     "deep-forest": {
      "blend": 0.075,
@@ -995,6 +1060,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 25
@@ -1050,6 +1117,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.184,
     "undergroundPlaces": 14,
     "allPlaces": 76
@@ -1116,6 +1185,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.136,
     "undergroundPlaces": 3,
     "allPlaces": 22
@@ -1141,8 +1212,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "when it uses its psychic power, it emits strong alpha waves that can ruin precision devices.",
-      "when it uses its psychic power, it emits strong alpha waves that can ruin precision instruments."
+      "when it uses its psychic power, it emits strong ha waves that can ruin precision devices.",
+      "when it uses its psychic power, it emits strong alpha waves that can ruin precision devices."
      ]
     },
     "industrial": {
@@ -1172,6 +1243,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.342,
     "undergroundPlaces": 13,
     "allPlaces": 38
@@ -1204,8 +1277,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "it can lift heavy loads with the greatest of ease. it can even heft dump trucks. but its clumsy fingers prevent it from doing any precision work.",
-      "it can lift a dump truck with one hand. using that kind of strength, it helps people do heavy jobs."
+      "it can lift a dump truck with one hand. using that kind of strength, it helps people do heavy jobs.",
+      "it can lift heavy loads with the greatest of ease. it can even heft dump trucks. but its clumsy fingers prevent it from doing any precision work."
      ]
     }
    }
@@ -1219,6 +1292,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.034,
     "undergroundPlaces": 1,
     "allPlaces": 29
@@ -1239,8 +1314,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "it plants its feet deep underground to replenish wa­ ter. it can't es­ cape its enemy while it's rooted.",
-      "it plants its feet deep underground to rehydrate itself. while doing so, it’s unable to run away if it’s attacked."
+      "it plants its feet deep underground to rehydrate itself. while doing so, it’s unable to run away if it’s attacked.",
+      "it plants its feet deep underground to replenish water. it can’t escape its enemy while it’s rooted."
      ]
     },
     "deep-forest": {
@@ -1261,6 +1336,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.064,
     "undergroundPlaces": 8,
     "allPlaces": 125
@@ -1319,6 +1396,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.458,
     "undergroundPlaces": 27,
     "allPlaces": 59
@@ -1383,6 +1462,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -1427,6 +1508,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.109,
     "undergroundPlaces": 6,
     "allPlaces": 55
@@ -1491,6 +1574,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 2,
     "allPlaces": 24
@@ -1527,7 +1612,7 @@
      "object": 0.8,
      "pokedexText": [
       "it’s frequently the cause of power outages, which is why some power plants send out electrical signals that it can’t stand.",
-      "perhaps because electrical lines are often buried these days, the number of magnemite attacks on power plants has increased."
+      "they gather in places where electricity is available. they can be found clinging to the steel towers used to support power lines."
      ]
     },
     "base": {
@@ -1547,6 +1632,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -1562,6 +1649,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -1591,6 +1680,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.7,
     "undergroundPlaces": 7,
     "allPlaces": 10
@@ -1637,6 +1728,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -1672,8 +1765,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "its main source of food is the slimy industrial waste of factories. this pokémon’s numbers have been decreasing in recent years.",
-      "appears in filthy areas. it thrives by sucking up polluted sludge that is pumped out of factories."
+      "appears in filthy areas. it thrives by sucking up polluted sludge that is pumped out of factories.",
+      "appears in filthy areas. thrives by sucking up polluted sludge that is pumped out of factories."
      ]
     },
     "sewer": {
@@ -1686,8 +1779,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "grimer emerged from the sludge that settled on a polluted seabed. this pokémon loves anything filthy. it constantly leaks a horribly germ- infested fluid from all over its body.",
-      "born from sludge, these pokémon now gather in polluted places and increase the bacteria in their bodies."
+      "it’s thickly covered with a filthy, vile sludge. it is so toxic, even its footprints contain poison.",
+      "made of congealed sludge. it smells too putrid to touch. even weeds won’t grow in its path."
      ]
     }
    }
@@ -1700,6 +1793,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 4,
     "allPlaces": 36
@@ -1761,6 +1856,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.172,
     "undergroundPlaces": 5,
     "allPlaces": 29
@@ -1829,8 +1926,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "if you get the feeling of being watched in darkness when nobody is around, haunter is there.",
-      "haunter is a dangerous pokémon. if one beckons you while floating in darkness, you must never approach it. this pokémon will try to lick you with its tongue and steal your life away."
+      "haunter is a dangerous pokémon. if one beckons you while floating in darkness, you must never approach it. this pokémon will try to lick you with its tongue and steal your life away.",
+      "if you get the feeling of being watched in darkness when nobody is around, haunter is there."
      ]
     },
     "deep-forest": {
@@ -1850,6 +1947,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.719,
     "undergroundPlaces": 23,
     "allPlaces": 32
@@ -1872,8 +1971,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it usually lives underground. it searches for food while boring its way through the ground at 50 miles per hour.",
-      "opening its large mouth, it ingests massive amounts of soil and creates long tunnels."
+      "burrows at high speed in search of food. the tunnels it leaves are used as homes by digletts.",
+      "steelix live even further underground than onix. this pokémon is known to dig toward the earth’s core, reaching a depth of over six-tenths of a mile underground."
      ]
     },
     "sea-cave": {
@@ -1927,6 +2026,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -1969,6 +2070,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.113,
     "undergroundPlaces": 7,
     "allPlaces": 62
@@ -2023,6 +2126,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -2065,7 +2170,7 @@
      "object": 0.8,
      "pokedexText": [
       "they appear in great numbers at electric power plants. because they feed on electricity, they cause massive and chaotic blackouts in nearby cities.",
-      "it’s usually found in power plants. easily mistaken for a poké ball, it has zapped many people."
+      "usually found in power plants. easily mistaken for a poké ball, they have zapped many people."
      ]
     }
    }
@@ -2078,6 +2183,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 35
@@ -2109,6 +2216,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 5,
     "allPlaces": 15
@@ -2137,8 +2246,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "it collects bones from an unknown place. a marowak graveyard exists somewhere in the world, rumors say.",
-      "it collects bones from an unknown place. some whisper that a marowak graveyard exists somewhere in the world."
+      "it collects bones from an unknown place. some whisper that a marowak graveyard exists somewhere in the world.",
+      "somewhere in the world is a ceme­ tery just for marowak. it gets its bones from those graves."
      ]
     },
     "deep-forest": {
@@ -2158,6 +2267,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.4,
     "undergroundPlaces": 4,
     "allPlaces": 10
@@ -2194,6 +2305,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.118,
     "undergroundPlaces": 2,
     "allPlaces": 17
@@ -2236,7 +2349,7 @@
      "object": 0.5,
      "pokedexText": [
       "it grows by feeding on gases released by garbage. though very rare, triplets have been found.",
-      "its body is full of poisonous gas. it floats into garbage dumps, seeking out the fumes of raw, rotting trash."
+      "it lives and grows by absorbing dust, germs and poison gases that are contained in toxic waste and garbage."
      ]
     },
     "base": {
@@ -2264,6 +2377,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.261,
     "undergroundPlaces": 6,
     "allPlaces": 23
@@ -2295,8 +2410,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "rhydon has a horn that serves as a drill. it is used for destroying rocks and boulders. this pokémon occasionally rams into streams of magma, but the armor-like hide prevents it from feeling the heat.",
-      "its rugged hide protects it from even the heat of lava. however, the hide also makes it insensitive."
+      "its brain devel­ oped when it began walking on hind legs. its thick hide protects it even in magma.",
+      "rapidly rotates its horn to bore through bedrock. it swaggers around volcanic regions, protected from the lava’s heat by its tough, armorlike hide."
      ]
     }
    }
@@ -2309,6 +2424,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 19
@@ -2338,6 +2455,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 3,
     "allPlaces": 9
@@ -2375,6 +2494,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.093,
     "undergroundPlaces": 4,
     "allPlaces": 43
@@ -2395,8 +2516,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "it lives in caves on the seafloor and creates giant whirlpools every time it moves.",
-      "it is said that it usually hides in underwater caves. it can create whirlpools by yawning."
+      "it is said that it usually hides in underwater caves. it can create whirlpools by yawning.",
+      "it lives in caves on the seafloor and creates giant whirlpools every time it moves."
      ]
     },
     "sea-cave": {
@@ -2442,6 +2563,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.126,
     "undergroundPlaces": 11,
     "allPlaces": 87
@@ -2485,6 +2608,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.097,
     "undergroundPlaces": 3,
     "allPlaces": 31
@@ -2534,6 +2659,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -2541,7 +2668,7 @@
    "depth": null,
    "affinity": {
     "volcanic": {
-     "blend": 0.088,
+     "blend": 0.068,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -2550,7 +2677,7 @@
      ]
     },
     "mine": {
-     "blend": 0.075,
+     "blend": 0.06,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -2573,6 +2700,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -2601,6 +2730,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -2616,6 +2747,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.106,
     "undergroundPlaces": 24,
     "allPlaces": 227
@@ -2716,6 +2849,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.125,
     "undergroundPlaces": 2,
     "allPlaces": 16
@@ -2751,6 +2886,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.211,
     "undergroundPlaces": 4,
     "allPlaces": 19
@@ -2794,6 +2931,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -2801,7 +2940,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.075,
+     "blend": 0.06,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -2830,6 +2969,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -2843,8 +2984,8 @@
      "pokedex": 1.0,
      "object": 0.7,
      "pokedexText": [
-      "using the most advanced technologies, scientists finally succeeded in making the first artificial pokémon.",
-      "it was built 20 years ago by scientists who dreamed of exploring space. their dreams have yet to come true."
+      "it was built 20 years ago by scientists who dreamed of exploring space. their dreams have yet to come true.",
+      "using the most advanced technologies, scientists finally succeeded in making the first artificial pokémon."
      ]
     }
    }
@@ -2857,6 +2998,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -2881,6 +3024,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -2904,6 +3049,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -2920,6 +3067,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 2,
     "allPlaces": 36
@@ -2945,8 +3094,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "it is said to make its home somewhere in the sea. it guides wrecked ships to shore.",
-      "it is said to make its home somewhere in the sea. it guides crews of shipwrecks to shore."
+      "it can circle the globe in just 16 hours. it is a kindhearted pokémon that leads lost and foundering ships in a storm to the safety of land.",
+      "dragonite is capable of circling the globe in just sixteen hours. it is a kindhearted pokémon that leads lost and foundering ships in a storm to the safety of land."
      ]
     }
    }
@@ -2960,6 +3109,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -2976,6 +3127,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -3002,6 +3155,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -3017,6 +3172,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -3032,6 +3189,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 70
@@ -3063,6 +3222,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 41
@@ -3087,6 +3248,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.047,
     "undergroundPlaces": 2,
     "allPlaces": 43
@@ -3138,6 +3301,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 36
@@ -3164,6 +3329,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -3220,6 +3387,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.308,
     "undergroundPlaces": 4,
     "allPlaces": 13
@@ -3259,6 +3428,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.037,
     "undergroundPlaces": 1,
     "allPlaces": 27
@@ -3293,8 +3464,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "igglybuff loves to sing. its marshmallow-like body gives off a faint sweet smell.",
-      "igglybuff has a soft and plushy body that feels very much like a marshmallow. from this body wafts a gently sweet fragrance that soothes and calms the emotions of its foes."
+      "igglybuff has a soft and plushy body that feels very much like a marshmallow. from this body wafts a gently sweet fragrance that soothes and calms the emotions of its foes.",
+      "igglybuff loves to sing. its marshmallow-like body gives off a faint sweet smell."
      ]
     }
    }
@@ -3308,6 +3479,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -3330,6 +3503,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -3365,6 +3540,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -3389,6 +3566,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 17
@@ -3404,6 +3583,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.029,
     "undergroundPlaces": 1,
     "allPlaces": 34
@@ -3435,6 +3616,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -3458,6 +3641,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -3489,6 +3674,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.148,
     "undergroundPlaces": 4,
     "allPlaces": 27
@@ -3502,25 +3689,43 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.318,
+     "blend": 0.286,
      "canonPlaces": 3,
      "canonByMethod": {
       "water": 2,
       "land": 3
-     }
+     },
+     "organism": 0.18,
+     "organismWhy": "salamanders (troglophile)"
     },
     "sea-cave": {
-     "blend": 0.047,
+     "blend": 0.036,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.159
     },
     "ice-cave": {
-     "blend": 0.176,
+     "blend": 0.177,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
-     }
+     },
+     "organism": 0.18,
+     "organismWhy": "salamanders (troglophile)"
+    },
+    "volcanic": {
+     "blend": 0.041,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.18,
+     "organismWhy": "salamanders (troglophile)"
+    },
+    "mine": {
+     "blend": 0.036,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.18,
+     "organismWhy": "salamanders (troglophile)"
     },
     "swamp": {
      "blend": 0.533,
@@ -3545,6 +3750,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.077,
     "undergroundPlaces": 1,
     "allPlaces": 13
@@ -3595,6 +3802,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 3,
     "allPlaces": 9
@@ -3657,6 +3866,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 1.0,
     "undergroundPlaces": 10,
     "allPlaces": 10
@@ -3695,6 +3906,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -3710,6 +3923,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.024,
     "undergroundPlaces": 1,
     "allPlaces": 41
@@ -3741,6 +3956,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.118,
     "undergroundPlaces": 2,
     "allPlaces": 17
@@ -3748,7 +3965,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.735,
+     "blend": 0.568,
      "canonPlaces": 2,
      "canonByMethod": {
       "land": 2,
@@ -3757,24 +3974,24 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it hides deep inside caves where no light ever reaches it and remains virtually motionless there.",
+      "it travels by digging through the ground. diglett and dunsparce share one another’s tunnels happily.",
       "the nests dunsparce live in are mazes of tunnels. they never get lost in their own nests—they can tell where they are by the scent of the dirt."
      ]
     },
     "sea-cave": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
     },
     "ice-cave": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
     },
     "volcanic": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
@@ -3811,6 +4028,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -3826,6 +4045,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 14
@@ -3841,6 +4062,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.043,
     "undergroundPlaces": 1,
     "allPlaces": 23
@@ -3854,7 +4077,7 @@
    },
    "affinity": {
     "mine": {
-     "blend": 0.15,
+     "blend": 0.12,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
@@ -3876,6 +4099,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.316,
     "undergroundPlaces": 6,
     "allPlaces": 19
@@ -3920,6 +4145,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 46
@@ -3945,6 +4172,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 5,
     "allPlaces": 25
@@ -3958,21 +4187,21 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.265,
+     "blend": 0.205,
      "canonPlaces": 2,
      "canonByMethod": {
       "land": 2
      }
     },
     "ice-cave": {
-     "blend": 0.318,
+     "blend": 0.245,
      "canonPlaces": 3,
      "canonByMethod": {
       "land": 3
      }
     },
     "mine": {
-     "blend": 0.075,
+     "blend": 0.06,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -4004,6 +4233,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "trogloxene",
     "undergroundShare": 0.5,
     "undergroundPlaces": 4,
     "allPlaces": 8
@@ -4017,16 +4248,39 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.529,
+     "blend": 0.482,
      "canonPlaces": 4,
      "canonByMethod": {
       "land": 4
      },
      "pokedex": 1.0,
+     "organism": 0.32,
      "pokedexText": [
       "with its ability to distinguish any smell, it unfailingly finds all food buried deep underground.",
-      "with its ability to distinguish any aroma, it unfailingly finds all food buried deep underground."
-     ]
+      "with its ability to distinguish any aroma, it unfail­ ingly finds all food buried deep underground."
+     ],
+     "organismWhy": "brown bear (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.073,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.32,
+     "organismWhy": "brown bear (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.073,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.32,
+     "organismWhy": "brown bear (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.064,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.32,
+     "organismWhy": "brown bear (trogloxene)"
     },
     "deep-forest": {
      "blend": 0.147,
@@ -4044,6 +4298,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.375,
     "undergroundPlaces": 3,
     "allPlaces": 8
@@ -4065,8 +4321,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "this pokémon lives near the craters of volcanoes. it stores fire energy in its shell of cooled and hardened magma.",
-      "magcargo’s shell is actually its skin that hardened as a result of cooling. its shell is very brittle and fragile—just touching it causes it to crumble apart. this pokémon returns to its original size by dipping itself in magma."
+      "slugma does not have any blood in its body. instead, intensely hot magma circulates throughout this pokémon’s body, carrying essential nutrients and oxygen to its organs.",
+      "this pokémon lives near the craters of volcanoes. it stores fire energy in its shell of cooled and hardened magma."
      ]
     }
    }
@@ -4080,6 +4336,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 5,
     "allPlaces": 15
@@ -4132,6 +4390,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -4145,7 +4405,7 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
@@ -4157,8 +4417,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "corsola live in warm southern seas. if the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters.",
-      "the points on its head absorb nutrients from clean water. they cannot survive in polluted water."
+      "many live in the clean seas of the south. they apparently can’t live in polluted waters.",
+      "corsola live in warm southern seas. if the sea becomes polluted, the beautiful coral stalks become discolored and crumble away in tatters."
      ]
     }
    }
@@ -4171,6 +4431,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 36
@@ -4195,6 +4457,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.19,
     "undergroundPlaces": 4,
     "allPlaces": 21
@@ -4238,6 +4502,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.154,
     "undergroundPlaces": 2,
     "allPlaces": 13
@@ -4267,6 +4533,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.125,
     "undergroundPlaces": 1,
     "allPlaces": 8
@@ -4290,6 +4558,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.222,
     "undergroundPlaces": 2,
     "allPlaces": 9
@@ -4328,6 +4598,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -4335,7 +4607,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -4356,6 +4628,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 2,
     "allPlaces": 6
@@ -4381,6 +4655,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.091,
     "undergroundPlaces": 1,
     "allPlaces": 11
@@ -4410,6 +4686,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.625,
     "undergroundPlaces": 5,
     "allPlaces": 8
@@ -4461,6 +4739,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -4483,8 +4763,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "many power plants keep ground-type pokémon around as a defense against electabuzz that come seeking electricity.",
-      "normally found near power plants, they can wander away and cause major blackouts in cities."
+      "it loves to feed on strong electricity. it occasionally appears around large power plants and so on.",
+      "if a major power outage occurs, it is certain that this pokémon has eaten electricity at a power plant."
      ]
     }
    }
@@ -4498,6 +4778,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.118,
     "undergroundPlaces": 2,
     "allPlaces": 17
@@ -4525,8 +4807,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "it is found in volcanic craters. its body temp. is over 1100 degrees, so don't under­ estimate it.",
-      "its magma-like blood circulates throughout its body. its body’s heat can top 1,100 degrees fahrenheit."
+      "it blasts fireballs of over 3,600 degrees fahrenheit from the ends of its arms. it lives in volcanic craters.",
+      "it naturally spits an 1100-degree flame. it is said when many appear, it heralds a volcanic eruption."
      ]
     },
     "haunted": {
@@ -4554,6 +4836,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -4570,6 +4854,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.4,
     "undergroundPlaces": 4,
     "allPlaces": 10
@@ -4592,7 +4878,7 @@
      "pokedex": 1.0,
      "pokedexText": [
       "it is born deep underground. it can't emerge until it has entirely consumed the soil around it.",
-      "born underground, it eats its way through dirt to the surface, where its parents are. it doesn’t deal well with the bright light it finds there."
+      "born deep underground, this pokémon becomes a pupa after eating enough dirt to make a mountain."
      ]
     },
     "sea-cave": {
@@ -4634,6 +4920,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -4657,6 +4945,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -4673,6 +4963,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -4694,8 +4986,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "the surface of marshtomp’s body is enveloped by a thin, sticky film that enables it to live on land. this pokémon plays in mud on beaches when the ocean tide is low.",
-      "marshtomp is much faster at traveling through mud than it is at swimming. this pokémon’s hindquarters exhibit obvious development, giving it the ability to walk on just its hind legs."
+      "marshtomp is much faster at traveling through mud than it is at swimming. this pokémon’s hindquarters exhibit obvious development, giving it the ability to walk on just its hind legs.",
+      "the surface of marshtomp’s body is enveloped by a thin, sticky film that enables it to live on land. this pokémon plays in mud on beaches when the ocean tide is low."
      ]
     }
    }
@@ -4708,6 +5000,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -4732,6 +5026,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 23
@@ -4758,6 +5054,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 42
@@ -4783,6 +5081,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -4799,6 +5099,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -4814,8 +5116,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "the sound of its grass flute makes its listeners uneasy. it lives deep in forests.",
-      "it lives quietly in the deep forest. it is said to create chilly winter winds with the fans it holds."
+      "it is said to arrive on chilly, wintry winds. feared from long ago as the guardian of forests, this pokémon lives in a deep forest where people do not venture.",
+      "it leads a quiet life deep in the forest. if anything wanders into its territory, nuzleaf will warn the intruder by sounding its grass flute."
      ]
     }
    }
@@ -4828,6 +5130,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -4851,6 +5155,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.01,
     "undergroundPlaces": 1,
     "allPlaces": 98
@@ -4882,6 +5188,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -4905,6 +5213,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 10
@@ -4930,6 +5240,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -4962,6 +5274,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -4987,6 +5301,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -4999,8 +5315,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "nincada lives underground for many years in complete darkness. this pokémon absorbs nutrients from the roots of trees. it stays motionless as it waits for evolution.",
-      "because it lived almost entirely underground, it is nearly blind. it uses its antennae instead."
+      "it can sometimes live underground for more than 10 years. it absorbs nutrients from the roots of trees.",
+      "it grows underground, sensing its surroundings using antennae instead of its virtually blind eyes."
      ]
     },
     "deep-forest": {
@@ -5020,6 +5336,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 0.833,
     "undergroundPlaces": 5,
     "allPlaces": 6
@@ -5068,6 +5386,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 2,
     "allPlaces": 6
@@ -5127,6 +5447,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.158,
     "undergroundPlaces": 6,
     "allPlaces": 38
@@ -5187,6 +5509,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.667,
     "undergroundPlaces": 8,
     "allPlaces": 12
@@ -5261,6 +5585,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -5282,6 +5608,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.727,
     "undergroundPlaces": 8,
     "allPlaces": 11
@@ -5303,8 +5631,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "it dwells in the darkness of caves. it uses its sharp claws to dig up gems to nourish itself.",
-      "it digs branching holes in caves using its sharp claws in search of food--raw gems. a sableye lurks in darkness and is seen only rarely."
+      "sableye lead quiet lives deep inside caverns. they are feared, however, because these pokémon are thought to steal the spirits of people when their eyes burn with a sinister glow in the darkness.",
+      "it dwells in the darkness of caves. it uses its sharp claws to dig up gems to nourish itself."
      ]
     },
     "sea-cave": {
@@ -5341,6 +5669,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.636,
     "undergroundPlaces": 7,
     "allPlaces": 11
@@ -5397,6 +5727,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 0.786,
     "undergroundPlaces": 11,
     "allPlaces": 14
@@ -5428,7 +5760,7 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "it eats iron ore—and sometimes railroad tracks— to build up the steel armor that protects its body.",
+      "this pokémon has a body of steel. to make its body, aron feeds on iron ore that it digs from mountains. occasionally, it causes major trouble by eating bridges and rails.",
       "it loves iron ore. groups of them fight for territory by bashing one another with their steel bodies."
      ]
     },
@@ -5458,6 +5790,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.308,
     "undergroundPlaces": 4,
     "allPlaces": 13
@@ -5487,6 +5821,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -5501,6 +5837,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -5515,6 +5853,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -5529,6 +5869,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -5556,6 +5898,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -5593,6 +5937,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -5616,6 +5962,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 28
@@ -5649,6 +5997,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.043,
     "undergroundPlaces": 2,
     "allPlaces": 47
@@ -5672,6 +6022,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 3,
     "allPlaces": 6
@@ -5692,8 +6044,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "the magma in its body reaches 2,200 degrees fahrenheit. its hump gets smaller when it uses fire-type moves.",
-      "numel stores magma of almost 2,200 degrees f within its body. if it gets wet, the magma cools and hardens. in that event, the pokémon’s body grows heavy and its movements become sluggish."
+      "camerupt has a volcano inside its body. magma of 18,000 degrees fahrenheit courses through its body. occasionally, the humps on this pokémon’s back erupt, spewing the superheated magma.",
+      "the magma in its body reaches 2,200 degrees fahrenheit. its hump gets smaller when it uses fire-type moves."
      ]
     }
    }
@@ -5705,6 +6057,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.167,
     "undergroundPlaces": 2,
     "allPlaces": 12
@@ -5754,6 +6108,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 1,
     "allPlaces": 3
@@ -5785,6 +6141,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -5801,6 +6159,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.182,
     "undergroundPlaces": 2,
     "allPlaces": 11
@@ -5831,6 +6191,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -5846,6 +6208,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -5887,6 +6251,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -5901,6 +6267,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -5915,6 +6283,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.375,
     "undergroundPlaces": 3,
     "allPlaces": 8
@@ -5963,6 +6333,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.375,
     "undergroundPlaces": 3,
     "allPlaces": 8
@@ -6012,6 +6384,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.233,
     "undergroundPlaces": 10,
     "allPlaces": 43
@@ -6062,8 +6436,8 @@
      },
      "pokedex": 1.0,
      "pokedexText": [
-      "whiscash shakes the ground at high intensities to intimidate its opponents. it swallows its prey whole—along with mud from the swamp floor.",
-      "it claims a large swamp to itself. if a foe comes near it, it sets off tremors by thrashing around."
+      "strikes its caudal fin against the swamp bed to shake the ground and startle its prey. it will then swallow the fleeing prey whole. people mistook this behavior as the cause of earthquakes.",
+      "whiscash shakes the ground at high intensities to intimidate its opponents. it swallows its prey whole—along with mud from the swamp floor."
      ]
     }
    }
@@ -6076,6 +6450,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -6124,6 +6500,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -6154,8 +6532,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "baltoy moves while spinning around on its one foot. primitive wall paintings depicting this pokémon living among people were discovered in some ancient ruins.",
-      "it was discovered in ancient ruins. while moving, it constantly spins. it stands on one foot even when asleep."
+      "discovered in ancient ruins, it moves by spinning around and forms a group when it finds others.",
+      "it moves by spinning on its foot. it is a rare pokémon that was discovered in ancient ruins."
      ]
     },
     "sacred": {
@@ -6184,6 +6562,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -6199,6 +6579,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -6224,6 +6606,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.182,
     "undergroundPlaces": 2,
     "allPlaces": 11
@@ -6269,6 +6653,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -6291,6 +6677,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -6327,6 +6715,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.154,
     "undergroundPlaces": 2,
     "allPlaces": 13
@@ -6394,6 +6784,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -6448,6 +6840,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -6476,6 +6870,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -6506,6 +6902,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 3,
     "allPlaces": 15
@@ -6527,8 +6925,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "usually docile, a wobbuffet strikes back ferociously if its black tail is attacked. it makes its lair in caves where it waits for nightfall.",
-      "in order to con­ ceal its black tail, it lives in a dark cave and only moves about at night."
+      "in order to con­ ceal its black tail, it lives in a dark cave and only moves about at night.",
+      "usually docile, a wobbuffet strikes back ferociously if its black tail is attacked. it makes its lair in caves where it waits for nightfall."
      ]
     },
     "sea-cave": {
@@ -6560,6 +6958,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 3,
     "allPlaces": 27
@@ -6633,6 +7033,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -6664,6 +7066,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 10
@@ -6678,6 +7082,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -6692,6 +7098,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.05,
     "undergroundPlaces": 1,
     "allPlaces": 20
@@ -6722,6 +7130,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 2,
     "allPlaces": 8
@@ -6743,8 +7153,8 @@
      "habitat": 0.2,
      "pokedex": 1.0,
      "pokedexText": [
-      "shelgon lives deep within caves. it stays shut up in its hard shell, dreaming of the day it will be able to fly.",
-      "they lurk deep within caves—motionless, neither eating nor drinking. why they don’t die is not known."
+      "they lurk deep within caves—motionless, neither eating nor drinking. why they don’t die is not known.",
+      "covering shelgon’s body are outgrowths much like bones. the shell is very hard and bounces off enemy attacks. when awaiting evolution, this pokémon hides away in a cavern."
      ]
     },
     "sea-cave": {
@@ -6782,6 +7192,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 1,
     "allPlaces": 4
@@ -6815,6 +7227,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -6838,6 +7252,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -6854,6 +7270,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -6870,6 +7288,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 16
@@ -6893,6 +7313,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 23
@@ -6924,6 +7346,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -6957,6 +7381,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -6988,6 +7414,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.032,
     "undergroundPlaces": 1,
     "allPlaces": 31
@@ -7025,6 +7453,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -7047,6 +7477,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -7070,6 +7502,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 20
@@ -7099,6 +7533,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 34
@@ -7121,6 +7557,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -7143,6 +7581,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.167,
     "undergroundPlaces": 4,
     "allPlaces": 24
@@ -7187,6 +7627,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 34
@@ -7211,6 +7653,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.042,
     "undergroundPlaces": 1,
     "allPlaces": 24
@@ -7234,6 +7678,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.048,
     "undergroundPlaces": 1,
     "allPlaces": 21
@@ -7271,6 +7717,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -7302,6 +7750,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -7326,6 +7776,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.273,
     "undergroundPlaces": 3,
     "allPlaces": 11
@@ -7361,6 +7813,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -7383,6 +7837,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.158,
     "undergroundPlaces": 3,
     "allPlaces": 19
@@ -7410,7 +7866,7 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "implements shaped like bronzor were discovered in ancient tombs. it is unknown whether they are related.",
+      "it appears in ancient ruins. the pattern on its body doesn’t come from any culture in the galar region, so it remains shrouded in mystery.",
       "implements shaped like it were discovered in ancient tombs. it is unknown if they are related."
      ]
     },
@@ -7452,6 +7908,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -7477,6 +7935,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.045,
     "undergroundPlaces": 1,
     "allPlaces": 22
@@ -7484,7 +7944,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -7517,6 +7977,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 8,
     "allPlaces": 56
@@ -7580,6 +8042,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -7601,6 +8065,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -7636,6 +8102,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.429,
     "undergroundPlaces": 3,
     "allPlaces": 7
@@ -7657,8 +8125,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "garchomp is fast both underground and above. it can bring down prey and return to its den before its body has chilled from being outside.",
-      "it skulks in caves, and when prey or an enemy passes by, it leaps out and chomps them. the force of its attack sometimes chips its teeth."
+      "it nests in caves untouched by sunlight. its sharp teeth may fall out when worn away or after an impact, but they regrow within a few days.",
+      "it nests in small, horizontal holes in cave walls. it pounces to catch prey that stray too close."
      ]
     },
     "sea-cave": {
@@ -7693,6 +8161,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.04,
     "undergroundPlaces": 1,
     "allPlaces": 25
@@ -7729,6 +8199,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 2,
     "allPlaces": 8
@@ -7765,6 +8237,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 2,
     "allPlaces": 10
@@ -7788,6 +8262,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.059,
     "undergroundPlaces": 1,
     "allPlaces": 17
@@ -7818,6 +8294,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.053,
     "undergroundPlaces": 1,
     "allPlaces": 19
@@ -7855,6 +8333,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -7890,6 +8370,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.036,
     "undergroundPlaces": 1,
     "allPlaces": 28
@@ -7926,6 +8408,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 22
@@ -7960,6 +8444,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 22
@@ -7974,6 +8460,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -7995,8 +8483,8 @@
      "pokedex": 1.0,
      "object": 0.6,
      "pokedexText": [
-      "its electricity-like body can enter some kinds of machines and take control in order to make mischief.",
-      "its electric-like body can enter some kinds of machines and take control in order to make mischief."
+      "with a body made of plasma, it can inhabit all sorts of machines. it loves to surprise others.",
+      "one boy’s invention led to the development of many different machines that take advantage of rotom’s unique capabilities."
      ]
     }
    }
@@ -8010,6 +8498,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -8033,6 +8523,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -8049,6 +8541,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -8064,6 +8558,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 13
@@ -8118,6 +8614,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 13
@@ -8175,6 +8673,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 22
@@ -8221,6 +8721,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -8249,6 +8751,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -8306,6 +8810,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -8330,6 +8836,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -8379,6 +8887,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.045,
     "undergroundPlaces": 1,
     "allPlaces": 22
@@ -8427,6 +8937,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -8443,6 +8955,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.727,
     "undergroundPlaces": 24,
     "allPlaces": 33
@@ -8465,8 +8979,8 @@
      "habitat": 0.5,
      "pokedex": 1.0,
      "pokedexText": [
-      "when it overflows with power, the orange crystal on its body glows. it looks for underground water in caves.",
-      "its ear is hexagonal in shape. compressed underground, its body is as hard as steel."
+      "its ear is hexagonal in shape. compressed underground, its body is as hard as steel.",
+      "it explores caves in search of underground water. it’s not comfortable around water, so this pokémon takes great care in lapping it up."
      ]
     },
     "sea-cave": {
@@ -8516,8 +9030,8 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "its orange crystal is a mass of energy. just one crystal fragment would provide enough fuel for a hundred dump trucks.",
-      "although its energy blasts can blow away a dump truck, they have a limitation— they can only be fired when the sun is out."
+      "although its energy blasts can blow away a dump truck, they have a limitation— they can only be fired when the sun is out.",
+      "its orange crystal is a mass of energy. just one crystal fragment would provide enough fuel for a hundred dump trucks."
      ]
     }
    }
@@ -8530,6 +9044,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 0.769,
     "undergroundPlaces": 20,
     "allPlaces": 26
@@ -8551,7 +9067,7 @@
      "habitat": 0.6,
      "pokedex": 1.0,
      "pokedexText": [
-      "suction from its nostrils enables it to stick to cave walls during sleep. it leaves a heart-shaped mark behind.",
+      "its habitat is dark forests and caves. it emits ultrasonic waves from its nose to learn about its surroundings.",
       "while inside a cave, if you look up and see lots of heart-shaped marks lining the walls, it’s evidence that woobat live there."
      ]
     },
@@ -8611,6 +9127,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 0.769,
     "undergroundPlaces": 20,
     "allPlaces": 26
@@ -8681,6 +9199,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.12,
     "undergroundPlaces": 6,
     "allPlaces": 50
@@ -8763,6 +9283,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.357,
     "undergroundPlaces": 5,
     "allPlaces": 14
@@ -8807,6 +9329,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -8843,6 +9367,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -8871,6 +9397,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -8901,6 +9429,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -8926,6 +9456,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -8974,6 +9506,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -9004,6 +9538,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.067,
     "undergroundPlaces": 1,
     "allPlaces": 15
@@ -9041,6 +9577,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.208,
     "undergroundPlaces": 10,
     "allPlaces": 48
@@ -9054,28 +9592,28 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.397,
+     "blend": 0.307,
      "canonPlaces": 6,
      "canonByMethod": {
       "water": 6
      }
     },
     "sea-cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
      }
     },
     "ice-cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
      }
     },
     "mine": {
-     "blend": 0.15,
+     "blend": 0.12,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
@@ -9106,6 +9644,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.167,
     "undergroundPlaces": 1,
     "allPlaces": 6
@@ -9129,6 +9669,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -9141,7 +9683,7 @@
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "the thick arms of this hot-blooded pokémon can deliver punches capable of obliterating a dump truck.",
+      "its internal fire burns at 2,500° f, making enough power that it can destroy a dump truck with one punch.",
       "its internal fire burns at 2,500 degrees fahrenheit, making enough power that it can destroy a dump truck with one punch."
      ]
     },
@@ -9160,6 +9702,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -9175,6 +9719,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.087,
     "undergroundPlaces": 2,
     "allPlaces": 23
@@ -9199,6 +9745,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.05,
     "undergroundPlaces": 1,
     "allPlaces": 20
@@ -9235,6 +9783,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -9263,6 +9813,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.667,
     "undergroundPlaces": 2,
     "allPlaces": 3
@@ -9270,7 +9822,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -9286,8 +9838,8 @@
      "pokedex": 1.0,
      "object": 0.7,
      "pokedexText": [
-      "the spirit of a person from a bygone age became this pokémon. it rambles through ruins, searching for someone who knows its face.",
-      "there are many depictions of cofagrigus decorating ancient tombs. they’re symbols of the wealth that kings of bygone eras had."
+      "there are many depictions of cofagrigus decorating ancient tombs. they’re symbols of the wealth that kings of bygone eras had.",
+      "it wanders through ruins by night, carrying a mask that’s said to have been the face it had when it was still human."
      ]
     },
     "haunted": {
@@ -9297,8 +9849,8 @@
      "pokedex": 1.0,
      "object": 0.8,
      "pokedexText": [
-      "these pokémon arose from the spirits of people interred in graves in past ages. each retains memories of its former life.",
-      "they pretend to be elaborate coffins to teach lessons to grave robbers. their bodies are covered in pure gold."
+      "a powerful curse was woven into an ancient painting. after absorbing the spirit of a yamask, the painting began to move.",
+      "these pokémon arose from the spirits of people interred in graves. each retains memories of its former life."
      ]
     }
    }
@@ -9311,6 +9863,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -9326,6 +9880,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -9348,6 +9904,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -9368,8 +9926,8 @@
      "pokedex": 1.0,
      "object": 0.9,
      "pokedexText": [
-      "this pokémon was born from a bag stuffed with trash. galarian weezing relish the fumes belched by trubbish.",
-      "consuming garbage makes new kinds of poison gases and liquids inside their bodies."
+      "consuming garbage makes new kinds of poison gases and liquids inside their bodies.",
+      "this pokémon eats trash, which turns into poison inside its body. the main component of the poison depends on what sort of trash was eaten."
      ]
     },
     "deep-forest": {
@@ -9388,6 +9946,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -9419,6 +9979,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -9443,6 +10005,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -9473,6 +10037,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.091,
     "undergroundPlaces": 1,
     "allPlaces": 11
@@ -9509,6 +10075,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -9535,6 +10103,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.094,
     "undergroundPlaces": 3,
     "allPlaces": 32
@@ -9592,6 +10162,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -9626,6 +10198,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 21
@@ -9663,6 +10237,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -9726,6 +10302,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -9750,6 +10328,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.033,
     "undergroundPlaces": 1,
     "allPlaces": 30
@@ -9776,8 +10356,8 @@
      "pokedex": 1.0,
      "object": 0.5,
      "pokedexText": [
-      "its body is mostly seawater. it’s said there’s a castle of ships jellicent have sunk on the seafloor.",
-      "most of this pokémon’s body composition is identical to sea water. it makes sunken ships its lair."
+      "legend has it that the residents of a sunken ancient city changed into these pokémon.",
+      "jellicent is always hanging around fancy cruise ships and tankers, hoping to drag away its prey."
      ]
     },
     "base": {
@@ -9796,6 +10376,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -9819,6 +10401,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.056,
     "undergroundPlaces": 1,
     "allPlaces": 18
@@ -9880,6 +10464,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.444,
     "undergroundPlaces": 4,
     "allPlaces": 9
@@ -9901,8 +10487,8 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "they stick their spikes into cave walls and absorb the minerals they find in the rock.",
-      "they attach themselves to cave ceilings, firing steel spikes at targets passing beneath them."
+      "mossy caves are their preferred dwellings. enzymes contained in mosses help ferroseed’s spikes grow big and strong.",
+      "they stick their spikes into cave walls and absorb the minerals they find in the rock."
      ]
     },
     "sea-cave": {
@@ -9934,6 +10520,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.154,
     "undergroundPlaces": 2,
     "allPlaces": 13
@@ -10008,6 +10596,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 1.0,
     "undergroundPlaces": 3,
     "allPlaces": 3
@@ -10045,6 +10635,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -10075,6 +10667,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -10110,6 +10704,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.333,
     "undergroundPlaces": 3,
     "allPlaces": 9
@@ -10175,6 +10771,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.154,
     "undergroundPlaces": 2,
     "allPlaces": 13
@@ -10217,6 +10815,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.182,
     "undergroundPlaces": 2,
     "allPlaces": 11
@@ -10274,6 +10874,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 16
@@ -10329,6 +10931,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -10375,6 +10979,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.222,
     "undergroundPlaces": 2,
     "allPlaces": 9
@@ -10410,6 +11016,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.6,
     "undergroundPlaces": 6,
     "allPlaces": 10
@@ -10431,8 +11039,8 @@
      "habitat": 0.7,
      "pokedex": 1.0,
      "pokedexText": [
-      "druddigon lives in caves, but it never skips sunbathing—it won’t be able to move if its body gets too cold.",
-      "it infiltrates tunnels that pokémon like diglett and dugtrio have dug and quietly waits for prey to pass through."
+      "it runs through the narrow tunnels formed by excadrill and onix. it uses its sharp claws to catch prey.",
+      "it races through narrow caves, using its sharp claws to catch prey. the skin on its face is harder than a rock."
      ]
     },
     "sea-cave": {
@@ -10470,6 +11078,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.067,
     "undergroundPlaces": 1,
     "allPlaces": 15
@@ -10522,6 +11132,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 18
@@ -10558,6 +11170,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -10587,6 +11201,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -10609,6 +11225,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 15
@@ -10623,6 +11241,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.111,
     "undergroundPlaces": 1,
     "allPlaces": 9
@@ -10677,6 +11297,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "none",
     "undergroundShare": 0.562,
     "undergroundPlaces": 9,
     "allPlaces": 16
@@ -10732,6 +11354,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 0.8,
     "undergroundPlaces": 4,
     "allPlaces": 5
@@ -10786,6 +11410,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.125,
     "undergroundPlaces": 1,
     "allPlaces": 8
@@ -10827,6 +11453,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -10850,6 +11478,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -10866,6 +11496,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -10881,6 +11513,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 14
@@ -10888,30 +11522,30 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.214,
+     "blend": 0.165,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.128,
      "pokedex": 1.0,
      "pokedexText": [
-      "it’s very sensitive to danger. the sound of corviknight’s flapping will have bunnelby digging a hole to hide underground in moments.",
-      "with power equal to an excavator, it can dig through dense bedrock. it’s a huge help during tunnel construction."
+      "with power equal to an excavator, it can dig through dense bedrock. it’s a huge help during tunnel construction.",
+      "it’s very sensitive to danger. the sound of corviknight’s flapping will have bunnelby digging a hole to hide underground in moments."
      ]
     },
     "sea-cave": {
-     "blend": 0.038,
+     "blend": 0.029,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.128
     },
     "ice-cave": {
-     "blend": 0.038,
+     "blend": 0.029,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.128
     },
     "volcanic": {
-     "blend": 0.038,
+     "blend": 0.029,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.128
@@ -10933,6 +11567,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 17
@@ -10964,6 +11600,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -10987,6 +11625,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -11003,6 +11643,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -11018,6 +11660,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -11033,20 +11677,50 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
    },
    "depth": null,
    "affinity": {
+    "cave": {
+     "blend": 0.055,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.24,
+     "organismWhy": "giant panda (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.055,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.24,
+     "organismWhy": "giant panda (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.055,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.24,
+     "organismWhy": "giant panda (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.048,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.24,
+     "organismWhy": "giant panda (trogloxene)"
+    },
     "sewer": {
      "blend": 0.2,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 1.0,
      "pokedexText": [
-      "using its leaf, pangoro can predict the moves of its opponents. it strikes with punches that can turn a dump truck into scrap with just one hit.",
-      "pangoro is the type to talk with its fists. it doesn’t say much as it pummels opponents with enough force to send a dump truck flying."
+      "pangoro is the type to talk with its fists. it doesn’t say much as it pummels opponents with enough force to send a dump truck flying.",
+      "using its leaf, pangoro can predict the moves of its opponents. it strikes with punches that can turn a dump truck into scrap with just one hit."
      ]
     },
     "deep-forest": {
@@ -11064,6 +11738,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -11086,6 +11762,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -11102,6 +11780,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -11136,6 +11816,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -11143,25 +11825,25 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "sea-cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "ice-cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "volcanic": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
@@ -11190,6 +11872,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -11197,25 +11881,25 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "sea-cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "ice-cave": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
     },
     "volcanic": {
-     "blend": 0.022,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.076
@@ -11244,6 +11928,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 17
@@ -11267,6 +11953,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.083,
     "undergroundPlaces": 1,
     "allPlaces": 12
@@ -11274,31 +11962,31 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.067,
+     "blend": 0.052,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.228
     },
     "sea-cave": {
-     "blend": 0.067,
+     "blend": 0.052,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.228
     },
     "ice-cave": {
-     "blend": 0.067,
+     "blend": 0.052,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.228
     },
     "volcanic": {
-     "blend": 0.067,
+     "blend": 0.052,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.228
     },
     "mine": {
-     "blend": 0.15,
+     "blend": 0.12,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -11320,6 +12008,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -11345,12 +12035,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "American lobster (trogloxene)"
+    }
+   }
   },
   "694": {
    "name": "helioptile",
@@ -11360,6 +12060,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -11382,6 +12084,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -11397,6 +12101,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -11411,6 +12117,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -11425,12 +12133,42 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
    },
    "depth": null,
    "affinity": {
+    "cave": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "dormice (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "dormice (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "dormice (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.024,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "dormice (trogloxene)"
+    },
     "industrial": {
      "blend": 0.1,
      "canonPlaces": 0,
@@ -11449,6 +12187,8 @@
    ],
    "caveDependence": {
     "class": "troglobite",
+    "canonClass": "troglobite",
+    "organismClass": "none",
     "undergroundShare": 1.0,
     "undergroundPlaces": 6,
     "allPlaces": 6
@@ -11462,7 +12202,7 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.849,
+     "blend": 0.656,
      "canonPlaces": 5,
      "canonByMethod": {
       "land": 5
@@ -11470,12 +12210,12 @@
      "habitat": 1.0,
      "pokedex": 1.0,
      "pokedexText": [
-      "born from the high temperatures and pressures deep underground, it defends itself by firing beams from the jewel part of its body.",
+      "born from the temperatures and pressures deep underground, it fires beams from the stone in its head.",
       "it has slept underground for hundreds of millions of years since its birth. it’s occasionally found during the excavation of caves."
      ]
     },
     "sea-cave": {
-     "blend": 0.471,
+     "blend": 0.364,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -11483,19 +12223,19 @@
      "habitat": 1.0
     },
     "ice-cave": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
     },
     "volcanic": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
     },
     "mine": {
-     "blend": 0.09,
+     "blend": 0.072,
      "canonPlaces": 0,
      "canonByMethod": {},
      "object": 0.6
@@ -11511,6 +12251,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -11550,6 +12292,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -11557,7 +12301,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.075,
+     "blend": 0.06,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -11582,6 +12326,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -11597,8 +12343,8 @@
      "pokedex": 1.0,
      "object": 0.6,
      "pokedexText": [
-      "through its roots, it exerts control over other trees. a deadly curse falls upon anyone cutting down trees in forests where trevenant dwell.",
-      "these pokémon are created when spirits possess rotten tree stumps. they prefer to live in abandoned forests."
+      "these pokémon are created when spirits possess rotten tree stumps. they prefer to live in abandoned forests.",
+      "through its roots, it exerts control over other trees. a deadly curse falls upon anyone cutting down trees in forests where trevenant dwell."
      ]
     },
     "deep-forest": {
@@ -11623,6 +12369,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -11655,6 +12403,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 1,
     "allPlaces": 5
@@ -11662,7 +12412,7 @@
    "depth": null,
    "affinity": {
     "ice-cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -11678,6 +12428,8 @@
    ],
    "caveDependence": {
     "class": "troglophile",
+    "canonClass": "troglophile",
+    "organismClass": "trogloxene",
     "undergroundShare": 0.6,
     "undergroundPlaces": 6,
     "allPlaces": 10
@@ -11691,42 +12443,50 @@
    },
    "affinity": {
     "cave": {
-     "blend": 0.711,
+     "blend": 0.613,
      "canonPlaces": 4,
      "canonByMethod": {
       "land": 4
      },
      "habitat": 0.619,
      "pokedex": 1.0,
+     "organism": 0.28,
      "pokedexText": [
-      "they live in pitch-black caves. their enormous ears can emit ultrasonic waves of 200,000 hertz.",
-      "after nightfall, they emerge from the caves they nest in during the day. using their ultrasonic waves, they go on the hunt for ripened fruit."
-     ]
+      "after nightfall, they emerge from the caves they nest in during the day. using their ultrasonic waves, they go on the hunt for ripened fruit.",
+      "they live in pitch-black caves. their enormous ears can emit ultrasonic waves of 200,000 hertz."
+     ],
+     "organismWhy": "microbats (trogloxene)"
     },
     "sea-cave": {
-     "blend": 0.182,
+     "blend": 0.141,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.619
     },
     "ice-cave": {
-     "blend": 0.182,
+     "blend": 0.204,
      "canonPlaces": 0,
      "canonByMethod": {},
-     "habitat": 0.619
+     "habitat": 0.619,
+     "organism": 0.28,
+     "organismWhy": "microbats (trogloxene)"
     },
     "volcanic": {
-     "blend": 0.182,
+     "blend": 0.204,
      "canonPlaces": 0,
      "canonByMethod": {},
-     "habitat": 0.619
+     "habitat": 0.619,
+     "organism": 0.28,
+     "organismWhy": "microbats (trogloxene)"
     },
     "mine": {
-     "blend": 0.225,
+     "blend": 0.236,
      "canonPlaces": 2,
      "canonByMethod": {
       "land": 2
-     }
+     },
+     "organism": 0.28,
+     "organismWhy": "microbats (trogloxene)"
     }
    }
   },
@@ -11739,12 +12499,43 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "cave": {
+     "blend": 0.036,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.16,
+     "organismWhy": "barn owl (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.036,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.16,
+     "organismWhy": "barn owl (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.036,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.16,
+     "organismWhy": "barn owl (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.032,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.16,
+     "organismWhy": "barn owl (trogloxene)"
+    }
+   }
   },
   "725": {
    "name": "litten",
@@ -11755,6 +12546,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -11771,12 +12564,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "sea lions (trogloxene)"
+    }
+   }
   },
   "731": {
    "name": "pikipek",
@@ -11787,6 +12590,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -11812,6 +12617,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.042,
     "undergroundPlaces": 1,
     "allPlaces": 24
@@ -11819,7 +12626,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
@@ -11836,6 +12643,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 16
@@ -11843,7 +12652,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 1.0,
@@ -11870,6 +12679,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 13
@@ -11884,6 +12695,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -11899,6 +12712,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 10
@@ -11914,6 +12729,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -11944,13 +12761,23 @@
     746
    ],
    "caveDependence": {
-    "class": "none",
+    "class": "trogloxene",
+    "canonClass": "none",
+    "organismClass": "trogloxene",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 23
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.036,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.16,
+     "organismWhy": "flashlight fishes (trogloxene)"
+    }
+   }
   },
   "747": {
    "name": "mareanie",
@@ -11960,6 +12787,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -11975,6 +12804,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 17
@@ -11997,6 +12828,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -12020,6 +12853,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -12052,6 +12887,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -12076,6 +12913,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.143,
     "undergroundPlaces": 1,
     "allPlaces": 7
@@ -12083,38 +12922,51 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.559,
+     "blend": 0.466,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
      },
      "habitat": 1.0,
      "pokedex": 0.5,
+     "organism": 0.15,
      "pokedexText": [
       "salazzle lives deep in caves and forces the salandit it has attracted with its pheromones to serve it."
-     ]
+     ],
+     "organismWhy": "salamanders (troglophile)"
     },
     "sea-cave": {
-     "blend": 0.294,
+     "blend": 0.227,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0
     },
     "ice-cave": {
-     "blend": 0.294,
+     "blend": 0.261,
      "canonPlaces": 0,
      "canonByMethod": {},
-     "habitat": 1.0
+     "habitat": 1.0,
+     "organism": 0.15,
+     "organismWhy": "salamanders (troglophile)"
     },
     "volcanic": {
-     "blend": 0.382,
+     "blend": 0.33,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0,
      "pokedex": 0.5,
+     "organism": 0.15,
      "pokedexText": [
       "volcanoes or dry, craggy places are its home. it emanates a sweet-smelling poisonous gas that attracts bug pokémon, then attacks them."
-     ]
+     ],
+     "organismWhy": "salamanders (troglophile)"
+    },
+    "mine": {
+     "blend": 0.03,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.15,
+     "organismWhy": "salamanders (troglophile)"
     }
    }
   },
@@ -12126,6 +12978,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -12133,25 +12987,25 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.017,
+     "blend": 0.013,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.058
     },
     "sea-cave": {
-     "blend": 0.017,
+     "blend": 0.013,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.058
     },
     "ice-cave": {
-     "blend": 0.017,
+     "blend": 0.013,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.058
     },
     "volcanic": {
-     "blend": 0.017,
+     "blend": 0.013,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.058
@@ -12173,6 +13027,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -12197,6 +13053,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -12226,6 +13084,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -12250,6 +13110,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -12275,6 +13137,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.222,
     "undergroundPlaces": 2,
     "allPlaces": 9
@@ -12282,7 +13146,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.265,
+     "blend": 0.205,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -12293,7 +13157,7 @@
      ]
     },
     "mine": {
-     "blend": 0.15,
+     "blend": 0.12,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -12327,6 +13191,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -12352,6 +13218,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -12366,6 +13234,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -12380,6 +13250,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 1
@@ -12401,6 +13273,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -12408,7 +13282,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.3,
@@ -12418,19 +13292,19 @@
      ]
     },
     "sea-cave": {
-     "blend": 0.088,
+     "blend": 0.068,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.3
     },
     "ice-cave": {
-     "blend": 0.088,
+     "blend": 0.068,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.3
     },
     "volcanic": {
-     "blend": 0.265,
+     "blend": 0.205,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.3,
@@ -12449,12 +13323,43 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "cave": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "New World porcupines (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "New World porcupines (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.027,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "New World porcupines (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.024,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.12,
+     "organismWhy": "New World porcupines (trogloxene)"
+    }
+   }
   },
   "778": {
    "name": "mimikyu",
@@ -12463,6 +13368,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 12
@@ -12507,12 +13414,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.024,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.105,
+     "organismWhy": "reef triggerfish (trogloxene)"
+    }
+   }
   },
   "780": {
    "name": "drampa",
@@ -12521,6 +13438,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.5,
     "undergroundPlaces": 1,
     "allPlaces": 2
@@ -12528,7 +13447,7 @@
    "depth": null,
    "affinity": {
     "ice-cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -12543,6 +13462,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -12550,7 +13471,7 @@
    "depth": null,
    "affinity": {
     "sea-cave": {
-     "blend": 0.016,
+     "blend": 0.012,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.054
@@ -12576,6 +13497,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -12602,6 +13525,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -12618,6 +13543,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -12634,6 +13561,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -12649,6 +13578,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 36
@@ -12681,6 +13612,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 14
@@ -12705,6 +13638,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 17
@@ -12728,6 +13663,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 10
@@ -12735,25 +13672,25 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.024,
+     "blend": 0.018,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.081
     },
     "sea-cave": {
-     "blend": 0.024,
+     "blend": 0.018,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.081
     },
     "ice-cave": {
-     "blend": 0.024,
+     "blend": 0.018,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.081
     },
     "volcanic": {
-     "blend": 0.024,
+     "blend": 0.018,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.081
@@ -12774,6 +13711,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 7
@@ -12789,6 +13728,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 11
@@ -12804,6 +13745,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.1,
     "undergroundPlaces": 2,
     "allPlaces": 20
@@ -12811,14 +13754,14 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
      }
     },
     "mine": {
-     "blend": 0.15,
+     "blend": 0.12,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1,
@@ -12843,6 +13786,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 9
@@ -12859,6 +13804,8 @@
    ],
    "caveDependence": {
     "class": "trogloxene",
+    "canonClass": "trogloxene",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 2,
     "allPlaces": 10
@@ -12866,7 +13813,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.188,
+     "blend": 0.145,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -12874,25 +13821,25 @@
      "habitat": 0.04
     },
     "sea-cave": {
-     "blend": 0.012,
+     "blend": 0.009,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.04
     },
     "ice-cave": {
-     "blend": 0.012,
+     "blend": 0.009,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.04
     },
     "volcanic": {
-     "blend": 0.012,
+     "blend": 0.009,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.04
     },
     "mine": {
-     "blend": 0.685,
+     "blend": 0.548,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -12918,6 +13865,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 13
@@ -12949,6 +13898,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -12956,7 +13907,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.066,
+     "blend": 0.053,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.265
@@ -12986,6 +13937,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -13010,6 +13963,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 8
@@ -13017,7 +13972,7 @@
    "depth": null,
    "affinity": {
     "sea-cave": {
-     "blend": 0.111,
+     "blend": 0.086,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.379
@@ -13039,6 +13994,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -13054,6 +14011,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -13061,25 +14020,25 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.023,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.077
     },
     "sea-cave": {
-     "blend": 0.023,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.077
     },
     "ice-cave": {
-     "blend": 0.023,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.077
     },
     "volcanic": {
-     "blend": 0.023,
+     "blend": 0.017,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.077
@@ -13106,6 +14065,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.2,
     "undergroundPlaces": 1,
     "allPlaces": 5
@@ -13113,11 +14074,18 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "water": 1
      }
+    },
+    "sea-cave": {
+     "blend": 0.048,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.21,
+     "organismWhy": "octopuses (trogloxene)"
     }
    }
   },
@@ -13129,6 +14097,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -13167,6 +14137,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 14
@@ -13199,6 +14171,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 10
@@ -13227,6 +14201,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -13241,6 +14217,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 2
@@ -13262,6 +14240,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.25,
     "undergroundPlaces": 1,
     "allPlaces": 4
@@ -13269,7 +14249,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.176,
+     "blend": 0.136,
      "canonPlaces": 1,
      "canonByMethod": {
       "land": 1
@@ -13285,6 +14265,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 6
@@ -13299,6 +14281,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -13327,12 +14311,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "penguins (trogloxene)"
+    }
+   }
   },
   "876": {
    "name": "indeedee",
@@ -13341,6 +14335,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -13363,6 +14359,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 5
@@ -13378,6 +14376,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 4
@@ -13385,7 +14385,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.088,
+     "blend": 0.068,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -13394,7 +14394,7 @@
      ]
     },
     "mine": {
-     "blend": 0.325,
+     "blend": 0.26,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 1.0,
@@ -13412,6 +14412,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13426,6 +14428,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13440,6 +14444,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13454,6 +14460,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13469,6 +14477,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
@@ -13476,30 +14486,30 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.343,
+     "blend": 0.265,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.565,
      "pokedex": 1.0,
      "pokedexText": [
-      "the special metal that composes its body is very light, so this pokémon has considerable agility. it lives in caves because it dislikes the rain.",
-      "it digs holes on mountains, searching for food. it’s so durable that being caught in a cave-in won’t faze it."
+      "it digs holes on mountains, searching for food. it’s so durable that being caught in a cave-in won’t faze it.",
+      "the special metal that composes its body is very light, so this pokémon has considerable agility. it lives in caves because it dislikes the rain."
      ]
     },
     "sea-cave": {
-     "blend": 0.166,
+     "blend": 0.128,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.565
     },
     "ice-cave": {
-     "blend": 0.166,
+     "blend": 0.128,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.565
     },
     "volcanic": {
-     "blend": 0.166,
+     "blend": 0.128,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.565
@@ -13521,12 +14531,42 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 3
    },
    "depth": null,
    "affinity": {
+    "cave": {
+     "blend": 0.045,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.2,
+     "organismWhy": "olm (troglobite)"
+    },
+    "ice-cave": {
+     "blend": 0.045,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.2,
+     "organismWhy": "olm (troglobite)"
+    },
+    "volcanic": {
+     "blend": 0.045,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.2,
+     "organismWhy": "olm (troglobite)"
+    },
+    "mine": {
+     "blend": 0.04,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.2,
+     "organismWhy": "olm (troglobite)"
+    },
     "haunted": {
      "blend": 0.2,
      "canonPlaces": 1,
@@ -13551,12 +14591,42 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
    "affinity": {
+    "cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "Iberian lynx (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "Iberian lynx (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "Iberian lynx (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.018,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "Iberian lynx (trogloxene)"
+    },
     "deep-forest": {
      "blend": 0.206,
      "canonPlaces": 0,
@@ -13574,12 +14644,43 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "crocodiles (trogloxene)"
+    },
+    "ice-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "crocodiles (trogloxene)"
+    },
+    "volcanic": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "crocodiles (trogloxene)"
+    },
+    "mine": {
+     "blend": 0.018,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "crocodiles (trogloxene)"
+    }
+   }
   },
   "912": {
    "name": "quaxly",
@@ -13590,6 +14691,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13605,6 +14708,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13627,6 +14732,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13649,6 +14756,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13665,6 +14774,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13680,6 +14791,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13695,6 +14808,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13711,6 +14826,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13725,6 +14842,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13741,6 +14860,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13748,7 +14869,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.12,
+     "blend": 0.096,
      "canonPlaces": 0,
      "canonByMethod": {},
      "object": 0.8
@@ -13764,6 +14885,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13786,6 +14909,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13808,12 +14933,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.032,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.14,
+     "organismWhy": "storm petrels (trogloxene)"
+    }
+   }
   },
   "942": {
    "name": "maschiff",
@@ -13823,6 +14958,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13851,6 +14988,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13873,6 +15012,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13880,7 +15021,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.171,
+     "blend": 0.137,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.684
@@ -13901,6 +15042,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13926,6 +15069,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13941,6 +15086,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13956,6 +15103,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13971,6 +15120,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -13987,6 +15138,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14009,12 +15162,22 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
    },
    "depth": null,
-   "affinity": {}
+   "affinity": {
+    "sea-cave": {
+     "blend": 0.02,
+     "canonPlaces": 0,
+     "canonByMethod": {},
+     "organism": 0.09,
+     "organismWhy": "moray eels (trogloxene)"
+    }
+   }
   },
   "962": {
    "name": "bombirdier",
@@ -14023,6 +15186,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14038,6 +15203,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14053,6 +15220,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14060,7 +15229,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.219,
+     "blend": 0.175,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.877
@@ -14084,6 +15253,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14105,6 +15276,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14112,7 +15285,7 @@
    "depth": null,
    "affinity": {
     "mine": {
-     "blend": 0.077,
+     "blend": 0.062,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.309
@@ -14127,6 +15300,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14134,7 +15309,7 @@
    "depth": null,
    "affinity": {
     "cave": {
-     "blend": 0.276,
+     "blend": 0.213,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.637,
@@ -14144,25 +15319,25 @@
      ]
     },
     "sea-cave": {
-     "blend": 0.187,
+     "blend": 0.145,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.637
     },
     "ice-cave": {
-     "blend": 0.187,
+     "blend": 0.145,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.637
     },
     "volcanic": {
-     "blend": 0.187,
+     "blend": 0.145,
      "canonPlaces": 0,
      "canonByMethod": {},
      "habitat": 0.637
     },
     "mine": {
-     "blend": 0.105,
+     "blend": 0.084,
      "canonPlaces": 0,
      "canonByMethod": {},
      "object": 0.7
@@ -14177,6 +15352,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14208,6 +15385,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14230,6 +15409,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14244,6 +15425,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14258,6 +15441,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14272,6 +15457,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14288,6 +15475,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14295,7 +15484,7 @@
    "depth": null,
    "affinity": {
     "volcanic": {
-     "blend": 0.088,
+     "blend": 0.068,
      "canonPlaces": 0,
      "canonByMethod": {},
      "pokedex": 0.5,
@@ -14319,6 +15508,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0
@@ -14348,6 +15539,8 @@
    ],
    "caveDependence": {
     "class": "none",
+    "canonClass": "none",
+    "organismClass": "none",
     "undergroundShare": 0.0,
     "undergroundPlaces": 0,
     "allPlaces": 0

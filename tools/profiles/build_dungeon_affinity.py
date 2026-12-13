@@ -16,7 +16,12 @@ Evidence per family and dungeon type (dungeon decisions log, 2026-12-09/10):
              Swamp, Forest).
   pokedex  - English Pokédex entries (all games in PokeAPI) naming the place: 1 entry 0.5, 2+ entries 1.0.
   object   - object mapping confidence (built dungeons, ruins, sacred sites, mines).
-  organism - real cave-dwelling animal tags: parked; joins the blend when built.
+  organism - real cave use of the organisms behind the family (dungeon_src/cave_organisms.tsv: use x the Pokémon's
+             link confidence, best link; land caves feed cave / ice / volcanic / mine, marine ones sea caves).
+             Tagged so far: Gen 6-9 organisms (2026-12-13). It joins the blend only for families with a Gen 6-9
+             member, so untagged generations are not pulled down; a well-known cave user (tag confidence >= 0.6,
+             link confidence >= 0.4) can
+             also raise the family's cave-dependence class above what canon alone shows.
 Blend (owner: weighted blend, not strongest single source): sum(w * value) over the sources that
 apply to that dungeon type, divided by the sum of their weights; a missing source counts as 0.
 Weights are starting values to tune (WEIGHTS below).
@@ -44,10 +49,14 @@ UNDERGROUND = {'cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins'}
 ARCHETYPES = ['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins', 'sacred', 'haunted',
               'ship', 'industrial', 'sewer', 'base', 'deep-forest', 'swamp']
 # which evidence sources apply to each dungeon type ('organism' is listed but not built yet: not counted)
-SOURCES = {a: ['canon', 'habitat', 'pokedex'] for a in ['cave', 'sea-cave', 'ice-cave', 'volcanic', 'deep-forest', 'swamp']}
+SOURCES = {a: ['canon', 'habitat', 'pokedex', 'organism'] for a in ['cave', 'sea-cave', 'ice-cave', 'volcanic']}
+SOURCES.update({a: ['canon', 'habitat', 'pokedex'] for a in ['deep-forest', 'swamp']})
 SOURCES.update({a: ['canon', 'pokedex', 'object'] for a in ['sacred', 'haunted', 'ship', 'industrial', 'sewer', 'base']})
-SOURCES.update({'mine': ['canon', 'habitat', 'pokedex', 'object'], 'ruins': ['canon', 'habitat', 'pokedex', 'object']})
-BUILT_SOURCES = {'canon', 'habitat', 'pokedex', 'object'}
+SOURCES.update({'mine': ['canon', 'habitat', 'pokedex', 'object', 'organism'], 'ruins': ['canon', 'habitat', 'pokedex', 'object']})
+BUILT_SOURCES = {'canon', 'habitat', 'pokedex', 'object', 'organism'}
+TAGGED_FROM_DEX = 650             # organisms of Pokémon from this dex number on have been tagged (Gen 6-9)
+ORG_ARCH = {'cave': ['cave', 'ice-cave', 'volcanic', 'mine'], 'sea-cave': ['sea-cave']}
+CLASS_RANK = {'none': 0, 'trogloxene': 1, 'troglophile': 2, 'troglobite': 3}
 HABITAT_LABELS = {'cave': ['Cave'], 'sea-cave': ['Cave Water', 'Cave'], 'ice-cave': ['Cave'], 'volcanic': ['Cave'],
                   'mine': ['Mine'], 'ruins': ['Ruins'], 'swamp': ['Swamp'], 'deep-forest': ['Forest']}
 DEX_WORDS = {
@@ -178,14 +187,42 @@ def main():
             f = fam_of[d]
             objects[f][r['archetype']] = max(objects[f].get(r['archetype'], 0.0), float(r['confidence']))
 
+    # --- real organisms' cave use ---
+    tags = {}
+    with open(os.path.join(PROF, 'dungeon_src', 'cave_organisms.tsv'), encoding='utf-8') as fh:
+        for r in csv.DictReader([l for l in fh if not l.startswith('#')], delimiter='\t'):
+            tags[r['taxon']] = r
+    orig = json.load(open(os.path.join(PROF, 'origins_v1.json'), encoding='utf-8'))['species']
+    orig = orig.values() if isinstance(orig, dict) else orig
+    links = collections.defaultdict(list)
+    for x in orig:
+        if x['dex'] in fam_of:
+            for g in x.get('origins') or []:
+                links[fam_of[x['dex']]].append(g)
+    def organism(f, arch):
+        best, cls, why = 0.0, 'none', None
+        for g in links[f]:
+            t = tags.get(g['taxon'])
+            if not t or arch not in ORG_ARCH[t['where']]:
+                continue
+            v = float(t['use'])*g['confidence']
+            if v > best: best, why = v, f"{t['common']} ({t['class']})"
+            if g['confidence'] >= 0.4 and float(t['confidence']) >= 0.6 and CLASS_RANK[t['class']] > CLASS_RANK[cls]: cls = t['class']
+        return round(best, 3), cls, why
+    untagged_seen = sorted({g['taxon'] for f in families if max(families[f]) >= TAGGED_FROM_DEX for g in links[f] if g['taxon'] not in tags})
+
     # --- assemble ---
     out = {}
     for f, ds in sorted(families.items()):
         all_places = set().union(*[s for arch in places[f].values() for s in arch.values()]) if places[f] else set()
         ug = set().union(*[s for arch, gs in places[f].items() if arch in UNDERGROUND for s in gs.values()]) if places[f] else set()
         spec = len(ug) / len(all_places) if all_places else 0.0
+        tagged = max(ds) >= TAGGED_FROM_DEX
+        org_cls = max((organism(f, a)[1] for a in ('cave', 'sea-cave')), key=lambda c: CLASS_RANK[c]) if tagged else 'none'
         cls = ('none' if len(ug) < 2 else 'troglobite' if spec >= 0.75 else
                'troglophile' if spec >= 0.25 else 'trogloxene')
+        canon_cls = cls
+        if CLASS_RANK[org_cls] > CLASS_RANK[cls]: cls = org_cls
         obs = depth_obs[f]
         depth = None
         if obs:
@@ -202,7 +239,9 @@ def main():
             vals = {'canon': canon, 'habitat': habitat(f, arch), 'object': objects[f].get(arch, 0.0)}
             pdx, hits = pokedex(f, arch)
             vals['pokedex'] = pdx
-            srcs = [s for s in SOURCES[arch] if s in BUILT_SOURCES]
+            ov, _, owhy = organism(f, arch) if tagged else (0.0, 'none', None)
+            vals['organism'] = ov
+            srcs = [s for s in SOURCES[arch] if s in BUILT_SOURCES and (s != 'organism' or tagged)]
             blend = sum(WEIGHTS[s] * vals[s] for s in srcs) / sum(WEIGHTS[s] for s in srcs)
             if blend <= 0:
                 continue
@@ -211,8 +250,10 @@ def main():
                          **{s: round(vals[s], 3) for s in srcs if s != 'canon' and vals[s] > 0}}
             if hits:
                 aff[arch]['pokedexText'] = hits
+            if owhy and ov > 0:
+                aff[arch]['organismWhy'] = owhy
         out[str(f)] = {'name': species[f]['identifier'], 'members': ds,
-                       'caveDependence': {'class': cls, 'undergroundShare': round(spec, 3),
+                       'caveDependence': {'class': cls, 'canonClass': canon_cls, 'organismClass': org_cls, 'undergroundShare': round(spec, 3),
                                           'undergroundPlaces': len(ug), 'allPlaces': len(all_places)},
                        'depth': depth, 'affinity': aff}
 
@@ -238,6 +279,11 @@ def main():
     L.append('')
     L.append('Deepest (mean relative depth, 3+ floor observations): ' + ', '.join(f'{n} {m:.2f} ({k})' for m, n, k in deep[:15]))
     L.append('Shallowest: ' + ', '.join(f'{n} {m:.2f} ({k})' for m, n, k in deep[-15:]))
+    L.append('')
+    L.append('Organism tags (dungeon_src/cave_organisms.tsv) raised the class of: ' + ', '.join(sorted(
+        f"{v['name']} {v['caveDependence']['canonClass']} -> {v['caveDependence']['class']}" for v in out.values()
+        if v['caveDependence']['class'] != v['caveDependence']['canonClass'])))
+    L.append(f'Gen 6-9 organisms reviewed with no cave use ({len(untagged_seen)}): ' + ', '.join(untagged_seen))
     open(os.path.join(PROF, 'dungeon_affinity_v1_report.txt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
