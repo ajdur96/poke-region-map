@@ -34,6 +34,10 @@ const res = D.placeDungeons({ gridW:W, gridH:H, seed:7, squares, routes, towns:[
 
 // every route has a dungeon on its own squares
 for (const r of routes) assert(res.dungeons.some(d => r.squares.some(q => q.x === d.square.x && q.y === d.square.y)), `${r.name} has a dungeon`);
+// one landmark per route (owner, 2026-12-13): extras never stand on a route, and no route has two dungeons
+const onRoute = d => routes.filter(r => r.squares.some(q => q.x === d.square.x && q.y === d.square.y));
+assert(res.dungeons.filter(d => d.why === 'extra').every(d => onRoute(d).length === 0), 'extras are off-route');
+for (const r of routes) assert(res.dungeons.filter(d => onRoute(d).includes(r)).length <= 1, `${r.name} has one landmark`);
 // cap = routes × 1.5
 assert.strictEqual(res.cap, 6);
 assert(res.dungeons.length <= 6);

@@ -215,7 +215,7 @@
       </select></div>
     <div class="row">Towns <input type="range" id="townCount" min="3" max="24" value="10"><output id="townOut">10</output></div>
     <div class="row">Extra routes <input type="range" id="extraCount" min="0" max="6" value="2"><output id="extraOut">2</output></div>
-    <div class="row"><label title="Blue landmarks are dungeons (caves, ruins, forests, cemeteries…), trailheads into wild squares, and a few lakes"><input type="checkbox" id="landmarks" checked> Dungeons &amp; trailheads (blue landmarks)</label></div>
+    <div class="row"><label title="Blue landmarks are dungeons (caves, ruins, forests, cemeteries…), trailheads into wild squares, and a few lakes. Unticking only hides them on the map: they stay in the region, its encounters and its export."><input type="checkbox" id="landmarks" checked> Show landmarks (hiding keeps them)</label></div>
     <button class="primary" id="forgeBtn">FORGE REGION ▶</button>
     </details>
     <details class="sec" id="secView" open><summary class="pixel">MAP DISPLAY</summary>
@@ -1641,6 +1641,9 @@ function findPath(a, b, taken = null){
     for (let d = 0; d < 4; d++){ const nx = x+DX[d], ny = y+DY[d], nk = ny*MW + nx; if (inSq(nx, ny) && !taken.has(nk)) beside.add(nk); } }
 
   const occupied = new Set(state.towns.filter(t => t.kind !== 'landmark' && t !== a && t !== b).flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
+  // a spur to a landmark keeps clear of other landmarks (owner, 2026-12-13: no more than one landmark per route)
+  const spur = a.kind === 'landmark' || b.kind === 'landmark';
+  const otherLm = spur ? new Set(state.towns.filter(t => t.kind === 'landmark' && t !== a && t !== b).map(t => t.y*MW + t.x)) : null;
   const N = MW*MH*5, g = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
   const goalSet = new Set(footprint(b).map(f => f.y*MW + f.x));
   const heap = new MinHeap();
@@ -1658,6 +1661,7 @@ function findPath(a, b, taken = null){
       if (st.wander) c += st.wander*wanderAt(nx, ny);
       if (state.roadEdges.has(edgeKey(sq, nsq))) c *= st.road;
       if (occupied.has(nsq)) c += 6;
+      if (otherLm && otherLm.has(nsq)) c += 40;
       if (taken && !nearEnd(nx, ny)){ if (taken.has(nsq)) c *= 0.8; else if (beside.has(nsq)) c += 3; }
       if (d !== 4 && d !== nd) c += st.turn;
       const ns = nsq*5 + nd, ng = g[s] + c;
@@ -1683,8 +1687,10 @@ function routePaths(){
   const townKey = state.towns.map(t => t.id + ':' + t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '')).join(',');
   const k = [state.ver, townKey, state.routes.map(r => r.a + '-' + r.b).join(','), routeStyle().t].join('|');
   if (k === routePathsKey) return routePathsVal;
+  // town-to-town routes first, then spurs to landmarks, so a spur never bends a main route away from its dungeon
+  const isSpur = o => o.a.kind === 'landmark' || o.b.kind === 'landmark';
   const order = state.routes.map((r, i) => ({ i, a:townById(r.a), b:townById(r.b) })).filter(o => o.a && o.b)
-    .sort((p, q) => dist(p.a, p.b) - dist(q.a, q.b) || p.i - q.i);
+    .sort((p, q) => isSpur(p) - isSpur(q) || dist(p.a, p.b) - dist(q.a, q.b) || p.i - q.i);
   const taken = new Set(), out = new Array(state.routes.length);
   for (const o of order){
     const p = findPath(o.a, o.b, taken.size ? new Set(taken) : null); out[o.i] = p;
@@ -1931,12 +1937,12 @@ function wildSquares(prof){
 // Squares where a route's path steps from ordinary ground into a wild square (the trailhead stands on the first).
 function trailheadPairs(prof, wild){
   const out = [], seen = new Set(), townSq = new Set(state.towns.filter(t => t.kind !== 'landmark').flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
-  for (const p of routePaths()) if (p) for (let i = 0; i < p.squares.length; i++) for (const j of [i - 1, i + 1]){
+  routePaths().forEach((p, ri) => { if (p) for (let i = 0; i < p.squares.length; i++) for (const j of [i - 1, i + 1]){
     const a = p.squares[i], b = p.squares[j]; if (!b) continue;
     const ka = a.y*MW + a.x, kb = b.y*MW + b.x;
     if (wild.has(ka) || !wild.has(kb) || townSq.has(ka) || seen.has(ka)) continue;
-    seen.add(ka); out.push({ a, b });
-  }
+    seen.add(ka); out.push({ a, b, ri });
+  } });
   return out;
 }
 const LANDMARK_SLOTS = 24;    // 16 spare landmark map-name slots plus borrowed unused Kanto ones (dungeon decisions log)
@@ -1944,7 +1950,10 @@ function placeDungeonSites(){
   if (!state.source || !state.terrain) return;                 // loaded regions keep the dungeons they were saved with
   state.towns = state.towns.filter(t => !t.auto || t.locked);   // drop the previous automatic dungeons and trailheads
   state.dungeonReport = null;
-  if (!$('landmarks').checked || typeof DungeonPlace === 'undefined') return;
+  if (typeof DungeonPlace === 'undefined') return;
+  // lakes only off the routes (owner, 2026-12-13: one landmark per route): a lake on a route square steps aside
+  const onRouteSq = new Set(routePaths().filter(Boolean).flatMap(p => p.squares.map(q => q.y*MW + q.x)));
+  state.towns = state.towns.filter(t => !(t.kind === 'landmark' && t.lake && !t.locked && onRouteSq.has(t.y*MW + t.x)));
   const prof = allSquareProfiles(), wild = wildSquares(prof);
   const toSq = f => { const q = toSqF(f.lat, f.lon); return { x:Math.floor(q.x), y:Math.floor(q.y) }; };
   const features = [];
@@ -1977,7 +1986,7 @@ function placeDungeonSites(){
 // Trailheads: where a route's path meets a wild square, unless a dungeon already stands there or next door
 // (then the dungeon is the marker). Named after the nearest real feature plus "Trailhead".
 function placeTrailheads(){
-  if (!state.source || !state.terrain || !$('landmarks').checked) return;
+  if (!state.source || !state.terrain) return;
   const prof = allSquareProfiles(), wild = wildSquares(prof);
   const lms = () => state.towns.filter(t => t.kind === 'landmark');
   const taken = new Set(state.towns.map(t => t.name));
@@ -1989,7 +1998,12 @@ function placeTrailheads(){
   const looksUsed = new Set(lms().filter(t => t.dungeon).map(t => t.dungeon.look));
   const caveNear = q => lms().some(t => t.dungeon && DungeonPlace.KINDS[t.dungeon.kind]?.caveLike && cheb(t, q) <= 1);
   let n = 0, nd = 0, skipped = 0;
-  for (const { a, b } of trailheadPairs(prof, wild)){
+  const paths = routePaths();
+  const inTown = q => state.towns.some(t => t.kind !== 'landmark' && footprint(t).some(f => f.x === q.x && f.y === q.y));
+  const routeHasLm = ri => paths[ri] && paths[ri].squares.some(q => !inTown(q) && lms().some(t => t.x === q.x && t.y === q.y));
+  for (const { a, b, ri } of trailheadPairs(prof, wild)){
+    // one landmark per route (owner, 2026-12-13): skip if any route through this square already has one
+    if (paths.some((pp, k) => pp && pp.squares.some(q => q.x === a.x && q.y === a.y) && routeHasLm(k))) continue;
     if (lms().some(t => cheb(t, a) <= 1 || cheb(t, b) <= 0)) continue;
     if (lms().length >= LANDMARK_SLOTS){ skipped++; continue; }          // no map-name slot left
     const z = prof.get(a.y*MW + a.x), lc = z.landcover, rel = z.terrain.mountain + z.terrain.peak + 0.5*z.terrain.hill;
@@ -2602,7 +2616,7 @@ function drawDecor(){
   const placed = [], put = (x, y, name) => { used.add(key(x, y)); placed.push([x, y, name]); };
   const near = (x, y) => placed.some(([a, b]) => Math.abs(a - x) <= 1 && Math.abs(b - y) <= 1);
   // one icon beside each landmark, from its kind or name
-  if (hg) for (const t of state.towns.filter(t => t.kind === 'landmark')){
+  if (hg && $('landmarks').checked) for (const t of state.towns.filter(t => t.kind === 'landmark')){
     const name = iconFor(t);
     const spot = [[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]].map(([dx, dy]) => [t.x+dx, t.y+dy]).find(([x, y]) => free(x, y) && !near(x, y));
     if (spot) put(spot[0], spot[1], name);
@@ -2676,11 +2690,11 @@ function render(){
   if (state.terrain && !state.forging && (!chelsaJob || chelsaJob.key !== idOf(state.terrain))) chelsaSync();
   if (!state.terrain){ drawPlaceholder(); applyTheme(); return; }
   const sk = [state.ver, state.seed, idOf(state.terrain), idOf(state.cover), idOf(state.coast), idOf(state.river), idOf(state.roadEdges),
-              $('showGrid').checked, $('showRivers').checked, mapStyle(), exportMode, $('showCover').checked, state.coverVer || 0].join('|');
+              $('showGrid').checked, $('showRivers').checked, mapStyle(), exportMode, $('showCover').checked, state.coverVer || 0, $('landmarks').checked].join('|');
   if (sk !== staticKey){ buildStatic(); buildWeatherAnim(); staticKey = sk; }
   const townKey = state.towns.map(t => t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '')).join(',');
   const rk = [sk, townKey, state.routes.map(r => r.a + '-' + r.b).join(','), routeStyle().t,
-              state.sel && state.sel.type === 'route' ? state.sel.idx : -1, mapStyle()].join('|');
+              state.sel && state.sel.type === 'route' ? state.sel.idx : -1, mapStyle(), $('landmarks').checked].join('|');
   if (rk !== routeKey){ buildRouteLayer(); routeKey = rk; }
   const rv = revealNow();                              // null when no reveal is playing
   if (rv && rv.terrainX != null){                     // terrain sweeping in from the left, with a bright scan line
@@ -2702,6 +2716,7 @@ function render(){
   // markers
   const boxes = {};
   for (const kind of ['landmark', 'town', 'city']) state.towns.filter(t => t.kind === kind).forEach(t => {
+    if (kind === 'landmark' && !$('landmarks').checked) return;     // hidden, not removed
     if (rv){                                          // during a reveal, towns pop in as the routes reach them
       if (rv.routeD == null) return;
       const d = rv.townD.get(t.id) ?? rv.maxD + 1;
@@ -2948,7 +2963,8 @@ $('mapStyle').onchange = () => {
 };
 $('routeOpacity').oninput = () => { $('routeOpacityOut').textContent = $('routeOpacity').value + '%'; render(); scheduleSave(); };
 $('showRivers').onchange = render;
-$('showCover').onchange = () => { render(); scheduleSave(); };   // look only: route names stay as they are
+$('showCover').onchange = () => { render(); scheduleSave(); };
+$('landmarks').onchange = () => { render(); scheduleSave(); };       // look only: landmarks stay in the region   // look only: route names stay as they are
 $('flavorNames').onchange = () => {
   if (!state.terrain) return;
   pushUndo({ flavor:!$('flavorNames').checked });  // record how it was before the click
@@ -3095,7 +3111,7 @@ async function forge(opts = {}){
     await normalizeNames([...places, ...landmarks, ...(dgFeatures || []).filter(f => f.name)]);
     computeNameMaps(app && app.named, landmarks);
     state.source = { places, landmarks, dungeonFeatures:dgFeatures || [] }; state.variant = opts.variant || 0;     // kept so REROLL needs no new downloads
-    state.towns = pickTowns(places, +$('townCount').value, $('landmarks').checked, landmarks, { variant:state.variant });
+    state.towns = pickTowns(places, +$('townCount').value, true, landmarks, { variant:state.variant });
     layRoutes();
     renumber();
     if (opts.regionName){ state.regionName = opts.regionName; state.regionNameCustom = true; } else suggestRegionName();
@@ -3144,7 +3160,7 @@ $('rerollBtn').onclick = () => {
   const locked = state.towns.filter(t => t.locked);
   state.variant = 1 + Math.floor(Math.random()*99998);
   state.notes = state.notes.filter(n => !n.startsWith('Only '));
-  state.towns = pickTowns(state.source.places, +$('townCount').value, $('landmarks').checked, state.source.landmarks,
+  state.towns = pickTowns(state.source.places, +$('townCount').value, true, state.source.landmarks,
                           { variant:state.variant, locked });
   rebuildRoutesKeepingNames();
   if (!locked.some(t => t.id === state.startId)) state.startId = null;
@@ -4410,6 +4426,7 @@ if (!openShareLink()) restoreSaved();
 var owCenterBy = 'sel', owSelSeen = '', owAt = null, owClickT = 0, pyrTimer = null, pyrKey = '';
 // The trophic pyramid (pyramid/index.html, embedded mode) reads this region's zones and wild encounter tables straight
 // from the Forge, reloads when they change, and shows the square the overworld is centred on.
+var pyrSqKey = '';
 function pyramidSync(){
   if (layout !== 'dex') return;
   const f = $('pyrFrame'); if (!f) return;
@@ -4423,7 +4440,10 @@ function pyramidSync(){
     w.load({ format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', seed:state.seed, ...zoneProfiles() },
            { regionName:state.regionName || 'Region', seed:state.seed, summary:er.summary, zones:withStages(er).zones }, 'this region');
   }
-  const c = owAt || state.cursor; w.selectSquare(c.x, c.y);       // the square last clicked on the spawn map
+  // the square last clicked on the spawn map — sent only when it changes, so a pick from the pyramid's own area
+  // list (towns, routes, dungeons and their floors) stays until the map selection moves
+  const c = owAt || state.cursor, ck = key + '|' + c.x + ',' + c.y;
+  if (ck !== pyrSqKey){ pyrSqKey = ck; w.selectSquare(c.x, c.y); }
   if (w.pickDex) w.pickDex(dexPick);
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };

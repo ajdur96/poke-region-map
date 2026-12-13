@@ -62,8 +62,14 @@ const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
    All numbers are Claude's starting values except the floor count, Night-only, and the gate idea (owner). */
 const DUNGEON = {
   lambda:{ underground:[0.5, 0.2, 0], built:[0.3, 0.1, 0], open:[0.7, 0.5, 0.3] },
-  gateClass:[1, 2, 3], gateAff:{ underground:[0.4, 0.5, 0.6], built:[0.05, 0.15, 0.25], open:[0, 0.05, 0.1] },
+  // hard gates only at the extremes (owner, 2026-12-13: cave identity): non-cave Pokémon never enter; occasional
+  // cave visitors never reach the deepest floor. In between, depth and cave dependence shift abundance instead.
+  gateClass:[1, 1, 2], gateAff:{ underground:[0.4, 0.4, 0.5], built:[0.05, 0.15, 0.25], open:[0, 0.05, 0.1] },
+  classByFloor:{ 1:[1, 0.75, 0.5], 2:[1, 1, 1], 3:[0.8, 1, 1.2] },   // trogloxene thins out, troglobites gather deep
+  depthSlope:0.7, depthFloor:0.3,           // canon depth: fit × max(0.3, 1 − 0.7·|its depth − the floor's depth|)
   darkness:{ underground:0.15, built:0.08, open:0.05 },     // added to the richness pressure per floor down
+  overlap:0.5,                              // share of species neighbouring floors have in common (owner's knob)
+  repeatPower:2,                            // dungeons repeat-penalized twice as strongly as outdoor maps
 };
 const DG_UNDERGROUND = new Set(['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins']);
 const DG_OPEN = new Set(['deep-forest', 'swamp']);
@@ -78,7 +84,12 @@ function dungeonFit(f, z, aff, water = false){
     if (fl >= 1 && f.rep.role === 'producer') return 0;
   } else if (a < DUNGEON.gateAff[g][fl]) return 0;
   const lam = DUNGEON.lambda[g][fl];
-  return lam*habitatFit(f.rep, z, water) + (1 - lam)*a;
+  let v = lam*habitatFit(f.rep, z, water) + (1 - lam)*a;
+  if (g === 'underground'){
+    if (DUNGEON.classByFloor[cls]) v *= DUNGEON.classByFloor[cls][fl];
+    if (A && A.d != null) v *= Math.max(DUNGEON.depthFloor, 1 - DUNGEON.depthSlope*Math.abs(A.d - fl/2));
+  }
+  return v;
 }
 const APEX_FAMILY_BOOST = 1.25;   // decided 2026-12-01: basic stages of apex predators' families slightly more common
 
@@ -317,7 +328,27 @@ function generate(profiles, zoneRes, opt = {}){
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
   const q = (outdoor.reduce((a, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, outdoor.reduce((a, i) => a + grassN[i], 0));
   const appear = new Map(), appearD = new Map();   // dungeons keep their own tally: no penalty against the map they sit in (decided)
-  const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0; return Math.pow(repeatR, a/exp); };
+  const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
+    return Math.pow(dg ? Math.pow(repeatR, DUNGEON.repeatPower) : repeatR, a/exp); };
+  /* One cast per dungeon (owner, 2026-12-13: a cave should feel like one place). Each floor's species count comes from
+     the richness rule (pressures + darkness); the cast is what the three floors need together when neighbouring floors
+     share DUNGEON.overlap of their species, capped by the families that qualify anywhere in the dungeon. The cast is
+     picked once (best fit on any floor × repeat × apex boost, with the niche-redundancy penalty); each floor then
+     draws only from it, depth and cave dependence deciding who is common where. */
+  const castOf = new Map();
+  const castFor = owner => {
+    if (castOf.has(owner)) return castOf.get(owner);
+    const floors = dgIdx.filter(i => zones[i].ownerId === owner).sort((a, b) => zones[a].dungeon.floor - zones[b].dungeon.floor);
+    const need = floors.map(i => sTarget('grass', prs[i].P));
+    const wantN = Math.round(need[0] + (1 - DUNGEON.overlap)*need.slice(1).reduce((a, b) => a + b, 0));
+    const pool = fams.map((f, j) => { const best = Math.max(0, ...floors.map(i => Math.max(fit[i][j], fitW[i][j])));
+      if (best < SET.minFit) return null;
+      const s = best*repeatFactor(j, true)*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
+      return s >= SET.minScore ? { key:f.id, j, fam:f, s } : null; }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
+    const cast = new Set(greedy(pool, Math.min(wantN, pool.length)).map(c => c.key));
+    castOf.set(owner, { set:cast, wanted:wantN, eligible:pool.length });
+    return castOf.get(owner);
+  };
   // outdoor zones, most constrained first (fewest grass candidates); then the dungeons, floor by floor
   const order = [...outdoor.sort((a, b) => grassN[a] - grassN[b] || a - b), ...dgIdx];
   const dgFams = new Map();                      // dungeon owner -> families seen on any of its floors
@@ -334,9 +365,10 @@ function generate(profiles, zoneRes, opt = {}){
     // present all day; time of day then shifts abundance, and species far off their active time drop out
     // (decided: non-diel species stay stable across the time tables; diel in abundance, 2026-12-03 fix).
     const dielMean = p => night ? 1 : TIMES.reduce((a, t) => a + dielFactor(p, t), 0)/TIMES.length;
+    const cast = dg ? castFor(z.ownerId) : null;
     const candidates = (method) => fams.map((f, j) => {
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
-      if (!ok) return null;
+      if (!ok || (cast && !cast.set.has(f.id))) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
       const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
       return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, B, s } : null;
@@ -415,7 +447,7 @@ function generate(profiles, zoneRes, opt = {}){
     }
     zoneLog.predatorPreyShares = Object.fromEntries(predInfo);
     if (dg){                                      // one appearance per dungeon, counted after its last floor
-      zoneLog.dungeon = { ...z.dungeon, darkness:P.dark };
+      zoneLog.dungeon = { ...z.dungeon, darkness:P.dark, castSize:cast.set.size, castWanted:cast.wanted, eligible:cast.eligible };
       const k = z.ownerId; if (!dgFams.has(k)) dgFams.set(k, new Set()); zoneFams.forEach(f => dgFams.get(k).add(f));
       const next = order[order.indexOf(zi) + 1];
       if (next == null || zones[next].ownerId !== k){ dgFams.get(k).forEach(f => appearD.set(f, (appearD.get(f) || 0) + 1)); }

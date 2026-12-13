@@ -26,9 +26,12 @@ assert(enc.every(e => JSON.stringify(e.land_mons) === JSON.stringify(enc[0].land
 const cls = n => { const p = PR.species.find(q => q.name === n); const A = AFF.fam[p.dex]; return A ? A : { c:'n', a:{} }; };
 for (const f of [0, 1, 2]) for (const n of land(`dungeon-901-${f}`)){
   const A = cls(n); assert(n !== 'caterpie');
-  const need = [1, 2, 3][f], rank = { n:0, x:1, p:2, b:3 }[A.c];
+  const need = EG.DUNGEON.gateClass[f], rank = { n:0, x:1, p:2, b:3 }[A.c];
   assert(rank >= need || (A.a.cave || 0) >= EG.DUNGEON.gateAff.underground[f], `${n} passes the floor ${f} gate`);
 }
+// one cast per dungeon: neighbouring floors share species (owner, 2026-12-13)
+for (const f of [0, 1]){ const a = new Set(land(`dungeon-901-${f}`)), b = land(`dungeon-901-${f + 1}`);
+  assert(b.some(n => a.has(n)), `floors ${f} and ${f + 1} share at least one species`); }
 // richness falls with depth (darkness)
 const n0 = land('dungeon-901-0').length, n2 = land('dungeon-901-2').length;
 assert(n2 <= n0, `deep floor no richer than the entrance (${n0} → ${n2})`);

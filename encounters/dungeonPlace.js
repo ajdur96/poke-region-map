@@ -168,9 +168,11 @@ function placeDungeons(inp){
     const x = k % W, y = (k - x)/W;
     return !(KINDS[kind].caveLike && caveNear(x, y));
   };
-  const routeOf = new Map();
-  routes.forEach(r => r.squares.forEach(q => { const k = key(q.x, q.y); if (!routeOf.has(k)) routeOf.set(k, []); routeOf.get(k).push(r.id); }));
+  // town squares belong to their town, not to the routes that end there: a dungeon in a town is the town's, and it
+  // doesn't count as a landmark of every route touching the town
   const townSq = new Set((inp.towns || []).flatMap(t => (t.squares || []).map(q => key(q.x, q.y))));
+  const routeOf = new Map();
+  routes.forEach(r => r.squares.forEach(q => { const k = key(q.x, q.y); if (townSq.has(k)) return; if (!routeOf.has(k)) routeOf.set(k, []); routeOf.get(k).push(r.id); }));
   const options = (keys, min) => {
     const out = [];
     for (const k of keys){ const m = cand.get(k); if (!m) continue;
@@ -188,21 +190,27 @@ function placeDungeons(inp){
   const tieBreak = o => hashSeed(seed, o.k, o.kind.length)*1e-3;
 
   // --- 1) one per route, most constrained routes first ---
-  const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))];
+  const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))].filter(k => !townSq.has(k));
   const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
   const unmet = [];
-  const later = [];
+  const later = [], shared = [];
+  // One landmark per route (owner, 2026-12-13): the route's dungeon goes on a square no other route uses, at the
+  // route's trailhead (where its path meets a wild square) when it has one.
+  const tiers = r => { const all = routeKeys(r), own = all.filter(k => routeOf.get(k).length === 1), th = own.filter(k => trail.has(k));
+    return [th, own].filter(t => t.length); };     // never a square another route also uses (it would be theirs too)
   for (const { r } of order){                      // pass 1: routes with a good fit
     const keys = routeKeys(r);
     if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;   // already has one on its squares
-    const opts = options(keys, EXTRA_MIN);
+    let opts = [];
+    for (const t of tiers(r)){ opts = options(t, EXTRA_MIN); if (opts.length) break; }
     if (!opts.length){ later.push({ r }); continue; }
     opts.sort((a, b) => (b.c.score + tieBreak(b)) - (a.c.score + tieBreak(a)));
     take(opts[0], `route ${r.name}`);
   }
   for (const { r } of later){                      // pass 2, once the region's kinds are known
-    const keys = routeKeys(r);
-    if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;
+    if (placed.some(d => routeKeys(r).includes(key(d.square.x, d.square.y)))) continue;
+    const keys = routeKeys(r).filter(k => routeOf.get(k).length === 1);
+    if (!keys.length){ shared.push(r.name); continue; }   // every square is shared with other routes, whose landmarks it already passes
     // Nothing fits well (owner, 2026-12-12): it needn't be the best fit — give the route something the region
     // doesn't have yet. First a weak candidate of a new kind, then a built kind the region lacks (it can stand
     // anywhere: a cemetery, a manor, a power plant…) on the route's most built-up land square, then any weak one.
@@ -224,12 +232,14 @@ function placeDungeons(inp){
     for (const q of routeSq) best = Math.min(best, Math.max(Math.abs(q.x - x), Math.abs(q.y - y))); return best; };
   const spurOf = new Map([...cand.keys()].map(k => [k, routeOf.has(k) ? 0 : spur(k)]));
   while (placed.length < cap){
-    const opts = options([...cand.keys()].filter(k => spurOf.get(k) <= MAX_SPUR), EXTRA_MIN);
+    // extras stand off the routes (one landmark per route), each on its own short dead-end route
+    const opts = options([...cand.keys()].filter(k => spurOf.get(k) >= 1 && spurOf.get(k) <= MAX_SPUR), EXTRA_MIN);
     if (!opts.length) break;
     const val = o => o.c.score*(kindCount[o.kind] ? REPEAT_FACTOR ** kindCount[o.kind] : NEW_KIND_BONUS)*(spurOf.get(o.k) ? OFF_ROUTE_FACTOR : 1) + tieBreak(o);
     opts.sort((a, b) => val(b) - val(a));
     take(opts[0], 'extra');
   }
+  if (shared.length) notes.push(`${shared.length} route${shared.length > 1 ? 's run' : ' runs'} entirely on squares other routes use, so ${shared.length > 1 ? 'they get' : 'it gets'} no landmark of ${shared.length > 1 ? 'their' : 'its'} own: ${shared.join(', ')}.`);
   if (unmet.length) notes.push(`${unmet.length} route${unmet.length > 1 ? 's have' : ' has'} no square that fits any dungeon: ${unmet.map(u => u.name).join(', ')}.`);
   const weak = placed.filter(d => d.weak).length;
   if (weak) notes.push(`${weak} dungeon${weak > 1 ? 's are' : ' is'} a weak fit, placed only because a route had nothing better.`);

@@ -66,7 +66,8 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 :root.embed{color-scheme:dark;--bg:#28345c;--ink:#e8ecf8;--mute:#b8c4f0;--line:#4a5c98;--tier:#1e2848;--red:#f8b048}
 .embed body{font-size:14px}
 .embed .top{background:none;color:var(--ink);padding:0 0 8px}
-.embed .top h1,.embed .top>p,.embed .up,.embed #reset,.embed #areaLbl,.embed .map,.embed .note{display:none}
+.embed .top h1,.embed .top>p,.embed .up,.embed #reset,.embed .map,.embed .note{display:none}
+.embed #area{max-width:16em}
 .embed .ctl{gap:6px 8px}.embed .ctl+.ctl{margin-top:6px}
 .embed .main{display:block;padding:0}
 .embed .side{margin-top:14px;gap:12px}
@@ -245,7 +246,9 @@ function renderCard(){
 }
 const all=()=>{renderPyr();renderMap();renderCard()};
 function fillSelect(){const S=V(),keys=Object.keys(S),opt=a=>`<option value="${esc(a)}">${esc(S[a].name)}</option>`;
-  $('area').innerHTML=['town','route'].map(k=>{const ks=keys.filter(a=>S[a].kind===k);return ks.length?`<optgroup label="${k==='town'?'Towns':'Routes'}">${ks.map(opt).join('')}</optgroup>`:''}).join('')+keys.filter(a=>!['town','route'].includes(S[a].kind)).map(opt).join('');
+  /* towns, routes and dungeons (each dungeon is an area, each of its floors a square) */
+  const G={town:'Towns',route:'Routes',dungeon:'Dungeons'};
+  $('area').innerHTML=Object.keys(G).map(k=>{const ks=keys.filter(a=>S[a].kind===k);return ks.length?`<optgroup label="${G[k]}">${ks.map(opt).join('')}</optgroup>`:''}).join('')+keys.filter(a=>!G[S[a].kind]).map(opt).join('');
   $('lvl').textContent=st.mode==='squares'?'Square':'Area'}
 const setArea=a=>{st.area=a;$('area').value=a;all()};
 const setMon=m=>{st.mon=m;$('q').value=m?m.n:'';all()};
