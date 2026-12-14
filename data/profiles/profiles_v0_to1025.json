@@ -33081,15 +33081,21 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.4,
-     "Mountain": 0.3,
-     "Flower": 0.3
+     "Grassland": 0.2,
+     "Mountain": 0.15,
+     "Flower": 0.15,
+     "Forest": 0.1425,
+     "Town": 0.1255,
+     "Prairie": 0.116,
+     "Lake": 0.061,
+     "Swamp": 0.055
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": []
    },
    "methods": {
@@ -33156,15 +33162,21 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.4,
-     "Mountain": 0.3,
-     "Flower": 0.3
+     "Grassland": 0.2,
+     "Mountain": 0.15,
+     "Flower": 0.15,
+     "Forest": 0.1425,
+     "Town": 0.1255,
+     "Prairie": 0.116,
+     "Lake": 0.061,
+     "Swamp": 0.055
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": []
    },
    "methods": {
@@ -34249,17 +34261,21 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5067,
-     "Rocky": 0.155,
-     "Grassland": 0.1287,
-     "Prairie": 0.121,
-     "Desert": 0.0886
+     "Forest": 0.3259,
+     "Prairie": 0.2805,
+     "Town": 0.1145,
+     "Rocky": 0.0775,
+     "Grassland": 0.0644,
+     "Lake": 0.0545,
+     "Desert": 0.0443,
+     "Swamp": 0.039
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 5 canon area/method groups"
     ]
@@ -34588,17 +34604,23 @@
    },
    "habitat": {
     "weights": {
-     "Beach": 0.3288,
-     "Grassland": 0.2582,
-     "Snowfield": 0.1464,
-     "Urban": 0.1341,
-     "Ocean": 0.1325
+     "Town": 0.199,
+     "Beach": 0.1644,
+     "Prairie": 0.1495,
+     "Grassland": 0.1291,
+     "Forest": 0.089,
+     "Snowfield": 0.0732,
+     "Urban": 0.067,
+     "Ocean": 0.0663,
+     "Lake": 0.035,
+     "Rocky": 0.028
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 3 canon area/method groups"
     ]
@@ -35394,19 +35416,24 @@
    },
    "habitat": {
     "weights": {
-     "Beach": 0.3313,
-     "Ocean": 0.1837,
-     "Forest": 0.163,
-     "Prairie": 0.0916,
-     "Grassland": 0.0893,
-     "Riverside": 0.0829,
-     "Urban": 0.0581
+     "Prairie": 0.1778,
+     "Forest": 0.1745,
+     "Beach": 0.1656,
+     "Town": 0.1245,
+     "Ocean": 0.0919,
+     "Lake": 0.0745,
+     "Swamp": 0.0475,
+     "Grassland": 0.0447,
+     "Riverside": 0.0415,
+     "Urban": 0.029,
+     "Rocky": 0.0285
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 6 canon area/method groups"
     ]
@@ -40150,19 +40177,24 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2617,
-     "Cave": 0.1868,
-     "Prairie": 0.1797,
-     "Urban": 0.1204,
-     "Mountain": 0.0998,
-     "Bamboo": 0.083,
-     "Forest": 0.0686
+     "Prairie": 0.2818,
+     "Grassland": 0.1308,
+     "Desert": 0.1275,
+     "Forest": 0.0938,
+     "Cave": 0.0934,
+     "Urban": 0.0602,
+     "Town": 0.0545,
+     "Mountain": 0.0499,
+     "Bamboo": 0.0415,
+     "Rocky": 0.035,
+     "Lake": 0.031
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 8 canon area/method groups"
     ]
@@ -40331,20 +40363,22 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2495,
-     "Forest": 0.1362,
-     "Rocky": 0.1277,
-     "Prairie": 0.1125,
-     "Desert": 0.1098,
-     "Cave": 0.1029,
-     "Urban": 0.0871,
-     "Town": 0.0742
+     "Prairie": 0.1977,
+     "Rocky": 0.1474,
+     "Forest": 0.1426,
+     "Town": 0.1421,
+     "Grassland": 0.1247,
+     "Desert": 0.0979,
+     "Lake": 0.0515,
+     "Cave": 0.0515,
+     "Urban": 0.0435
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 11 canon area/method groups"
     ]
@@ -40602,18 +40636,22 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.2602,
-     "Cave": 0.2301,
-     "Prairie": 0.1601,
-     "Bamboo": 0.136,
-     "Forest": 0.122,
-     "Urban": 0.0916
+     "Prairie": 0.2295,
+     "Town": 0.199,
+     "Forest": 0.15,
+     "Grassland": 0.1301,
+     "Cave": 0.115,
+     "Bamboo": 0.068,
+     "Urban": 0.0458,
+     "Lake": 0.035,
+     "Rocky": 0.028
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 4 canon area/method groups"
     ]
@@ -41110,17 +41148,23 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3956,
-     "Prairie": 0.2867,
-     "Water's-edge": 0.1249,
-     "Flower": 0.12,
-     "Riverside": 0.0728
+     "Forest": 0.3233,
+     "Prairie": 0.2923,
+     "Water's-edge": 0.0624,
+     "Flower": 0.06,
+     "Town": 0.0585,
+     "Swamp": 0.049,
+     "Lake": 0.0465,
+     "Rocky": 0.045,
+     "Riverside": 0.0364,
+     "Desert": 0.027
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 4 canon area/method groups"
     ]
@@ -42442,20 +42486,24 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.1989,
-     "Prairie": 0.1717,
-     "Grassland": 0.1319,
-     "Mountain": 0.129,
-     "Cave": 0.1253,
-     "Snowfield": 0.0894,
-     "Rocky": 0.0824,
-     "Flower": 0.0714
+     "Prairie": 0.3328,
+     "Forest": 0.1704,
+     "Town": 0.089,
+     "Grassland": 0.0659,
+     "Mountain": 0.0645,
+     "Cave": 0.0626,
+     "Lake": 0.0525,
+     "Snowfield": 0.0447,
+     "Rocky": 0.0412,
+     "Swamp": 0.04,
+     "Flower": 0.0357
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 47 canon area/method groups"
     ]
@@ -42751,20 +42799,23 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.2736,
-     "Riverside": 0.1373,
-     "Urban": 0.1202,
-     "Mountain": 0.1202,
-     "Forest": 0.1134,
-     "Lake": 0.1097,
-     "Desert": 0.0697,
-     "Prairie": 0.0559
+     "Forest": 0.1752,
+     "Prairie": 0.1714,
+     "Rocky": 0.1663,
+     "Lake": 0.1149,
+     "Town": 0.106,
+     "Riverside": 0.0687,
+     "Urban": 0.0601,
+     "Mountain": 0.0601,
+     "Swamp": 0.042,
+     "Desert": 0.0348
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 1 canon area/method groups"
     ]
@@ -43378,18 +43429,22 @@
    },
    "habitat": {
     "weights": {
-     "Prairie": 0.3667,
-     "Forest": 0.1912,
-     "Flower": 0.1659,
-     "Cave": 0.1147,
-     "Urban": 0.0833,
-     "Grassland": 0.0782
+     "Prairie": 0.3219,
+     "Forest": 0.2471,
+     "Town": 0.1255,
+     "Flower": 0.0829,
+     "Cave": 0.0573,
+     "Lake": 0.0455,
+     "Urban": 0.0416,
+     "Swamp": 0.0395,
+     "Grassland": 0.0391
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 3 canon area/method groups"
     ]
@@ -46879,19 +46934,21 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5266,
-     "Prairie": 0.1039,
-     "Forest": 0.0961,
-     "Lake": 0.0818,
-     "Desert": 0.0677,
-     "Riverside": 0.0653,
-     "Cave": 0.0586
+     "Swamp": 0.3168,
+     "Prairie": 0.2249,
+     "Forest": 0.1971,
+     "Lake": 0.0969,
+     "Town": 0.0685,
+     "Desert": 0.0338,
+     "Riverside": 0.0326,
+     "Cave": 0.0293
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 7 canon area/method groups"
     ]
@@ -47434,17 +47491,23 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.4275,
-     "Wasteland": 0.2355,
-     "Cave Water": 0.132,
-     "Desert": 0.1173,
-     "Ocean": 0.0877
+     "Cave": 0.2137,
+     "Town": 0.1605,
+     "Prairie": 0.145,
+     "Forest": 0.1215,
+     "Wasteland": 0.1177,
+     "Cave Water": 0.066,
+     "Desert": 0.0587,
+     "Ocean": 0.0439,
+     "Lake": 0.0405,
+     "Swamp": 0.032
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "SV Cave share 0.05 dropped (no FRLG Cave or Pokédex cave mention)",
      "mean habitat of co-occurring species in 3 canon area/method groups"
@@ -49074,19 +49137,21 @@
    },
    "habitat": {
     "weights": {
-     "Swamp": 0.5266,
-     "Prairie": 0.1039,
-     "Forest": 0.0961,
-     "Lake": 0.0818,
-     "Desert": 0.0677,
-     "Riverside": 0.0653,
-     "Cave": 0.0586
+     "Lake": 0.3229,
+     "Swamp": 0.2633,
+     "Prairie": 0.1215,
+     "Forest": 0.1066,
+     "Town": 0.09,
+     "Desert": 0.0338,
+     "Riverside": 0.0326,
+     "Cave": 0.0293
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 7 canon area/method groups"
     ]
@@ -49869,18 +49934,19 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2777,
-     "Bamboo": 0.2151,
-     "Prairie": 0.1588,
-     "Mountain": 0.1566,
-     "Desert": 0.133,
-     "Rocky": 0.0588
+     "Prairie": 0.4139,
+     "Forest": 0.2024,
+     "Bamboo": 0.1076,
+     "Desert": 0.1035,
+     "Rocky": 0.0944,
+     "Mountain": 0.0783
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 3 canon area/method groups"
     ]
@@ -50289,19 +50355,23 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.3057,
-     "Rocky": 0.2277,
-     "Cave": 0.1193,
-     "Prairie": 0.1126,
-     "Snowfield": 0.0942,
-     "Desert": 0.0848,
-     "Wasteland": 0.0557
+     "Prairie": 0.2618,
+     "Forest": 0.158,
+     "Mountain": 0.1529,
+     "Rocky": 0.1139,
+     "Swamp": 0.084,
+     "Cave": 0.0597,
+     "Town": 0.052,
+     "Snowfield": 0.0471,
+     "Desert": 0.0424,
+     "Wasteland": 0.0278
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 3 canon area/method groups"
     ]
@@ -50686,8 +50756,8 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5,
-     "Mountain": 0.5
+     "Mountain": 0.5,
+     "Desert": 0.5
     },
     "frlg": null,
     "sources": [
@@ -51626,18 +51696,20 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.3617,
-     "Prairie": 0.1561,
-     "Flower": 0.1318,
-     "Forest": 0.1251,
-     "Rocky": 0.113,
-     "Desert": 0.1123
+     "Prairie": 0.2611,
+     "Town": 0.234,
+     "Grassland": 0.1809,
+     "Forest": 0.1456,
+     "Flower": 0.0659,
+     "Rocky": 0.0565,
+     "Desert": 0.0561
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "SV Cave share 0.41 dropped (no FRLG Cave or Pokédex cave mention)",
      "mean habitat of co-occurring species in 1 canon area/method groups"
@@ -52363,18 +52435,22 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.3012,
-     "Grassland": 0.2097,
-     "Riverside": 0.1375,
-     "Rocky": 0.1309,
-     "Prairie": 0.1284,
-     "Cave": 0.0924
+     "Prairie": 0.3112,
+     "Forest": 0.2216,
+     "Grassland": 0.1048,
+     "Town": 0.089,
+     "Riverside": 0.0688,
+     "Rocky": 0.0654,
+     "Lake": 0.0525,
+     "Cave": 0.0462,
+     "Swamp": 0.04
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 4 canon area/method groups"
     ]
@@ -53574,18 +53650,23 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2508,
-     "Rocky": 0.2147,
-     "Grassland": 0.1837,
-     "Mountain": 0.1356,
-     "Rough-terrain": 0.1294,
-     "Prairie": 0.0857
+     "Forest": 0.2199,
+     "Rocky": 0.1689,
+     "Prairie": 0.1623,
+     "Town": 0.1045,
+     "Grassland": 0.0919,
+     "Mountain": 0.0678,
+     "Rough-terrain": 0.0647,
+     "Lake": 0.051,
+     "Bamboo": 0.038,
+     "Desert": 0.031
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 6 canon area/method groups"
     ]
@@ -53749,18 +53830,23 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.269,
-     "Urban": 0.2233,
-     "Rocky": 0.1923,
-     "Ocean": 0.1473,
-     "Beach": 0.0957,
-     "Forest": 0.0724
+     "Rocky": 0.1797,
+     "Prairie": 0.1415,
+     "Grassland": 0.1345,
+     "Urban": 0.1116,
+     "Forest": 0.1107,
+     "Town": 0.105,
+     "Ocean": 0.0736,
+     "Lake": 0.0515,
+     "Beach": 0.0478,
+     "Desert": 0.043
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 5 canon area/method groups"
     ]
@@ -60294,19 +60380,23 @@
    },
    "habitat": {
     "weights": {
-     "Rocky": 0.3607,
-     "Grassland": 0.1907,
-     "Desert": 0.1312,
-     "Forest": 0.104,
-     "Prairie": 0.0913,
-     "Beach": 0.0639,
-     "Cave": 0.0582
+     "Rocky": 0.1804,
+     "Forest": 0.164,
+     "Prairie": 0.1457,
+     "Town": 0.129,
+     "Snowfield": 0.112,
+     "Grassland": 0.0954,
+     "Desert": 0.0656,
+     "Lake": 0.047,
+     "Beach": 0.0319,
+     "Cave": 0.0291
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 2 canon area/method groups"
     ]
@@ -61660,17 +61750,22 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.4893,
-     "Rocky": 0.197,
-     "Town": 0.1274,
-     "Desert": 0.1007,
-     "Grassland": 0.0857
+     "Mountain": 0.2447,
+     "Town": 0.2177,
+     "Prairie": 0.1555,
+     "Forest": 0.12,
+     "Rocky": 0.0985,
+     "Desert": 0.0503,
+     "Grassland": 0.0428,
+     "Swamp": 0.0385,
+     "Lake": 0.032
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "canon neighbours (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 1 canon area/method groups"
     ]
@@ -65285,21 +65380,24 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.2004,
-     "Grassland": 0.1776,
-     "Rocky": 0.1208,
-     "Prairie": 0.1141,
-     "Mountain": 0.0878,
-     "Cave": 0.0808,
-     "Snowfield": 0.0765,
-     "Lake": 0.0722,
-     "Urban": 0.0698
+     "Prairie": 0.2545,
+     "Forest": 0.1882,
+     "Town": 0.0965,
+     "Lake": 0.0901,
+     "Grassland": 0.0888,
+     "Swamp": 0.064,
+     "Rocky": 0.0604,
+     "Mountain": 0.0439,
+     "Cave": 0.0404,
+     "Snowfield": 0.0382,
+     "Urban": 0.0349
     },
     "frlg": null,
     "sources": [
-     "canon neighbours, Sword/Shield (PokeAPI)"
+     "canon neighbours, Sword/Shield (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 9 canon area/method groups"
     ]
@@ -67082,18 +67180,21 @@
    },
    "habitat": {
     "weights": {
-     "Grassland": 0.319,
-     "Mountain": 0.2263,
-     "Rocky": 0.1706,
-     "Prairie": 0.1077,
-     "Forest": 0.0899,
-     "Lake": 0.0865
+     "Prairie": 0.2559,
+     "Forest": 0.1769,
+     "Grassland": 0.1595,
+     "Rocky": 0.1323,
+     "Mountain": 0.1132,
+     "Lake": 0.0812,
+     "Town": 0.053,
+     "Desert": 0.028
     },
     "frlg": null,
     "sources": [
-     "canon neighbours, Sword/Shield (PokeAPI)"
+     "canon neighbours, Sword/Shield (PokeAPI)",
+     "real-animal land cover (blended half)"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
      "mean habitat of co-occurring species in 2 canon area/method groups"
     ]
@@ -78135,8 +78236,8 @@
    "habitat": {
     "weights": {
      "Snowfield": 0.5,
-     "Rocky": 0.25,
-     "Forest": 0.25
+     "Forest": 0.25,
+     "Rocky": 0.25
     },
     "frlg": null,
     "sources": [
