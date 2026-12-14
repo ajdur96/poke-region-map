@@ -16352,11 +16352,13 @@
     },
     "frlg": "Rare",
     "sources": [
-     "Pokédex reading"
+     "Pokédex reading",
+     "Bulbapedia Biology agrees"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)"
+     "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)",
+     "Unown: usually in ruins, stuck to walls like engravings"
     ]
    },
    "methods": {
@@ -32775,8 +32777,8 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Forest": 0.5
     },
     "frlg": null,
     "sources": [
@@ -32932,8 +32934,8 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Forest": 0.5
     },
     "frlg": null,
     "sources": [
@@ -35515,21 +35517,17 @@
    },
    "habitat": {
     "weights": {
-     "Town": 0.1938,
-     "Urban": 0.1733,
-     "Bamboo": 0.1667,
-     "Forest": 0.1667,
-     "Snowfield": 0.1185,
-     "Rocky": 0.1148,
-     "Mountain": 0.0662
+     "Ruins": 0.6,
+     "Cave": 0.4
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Bulbapedia Biology reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "mean habitat of co-occurring species in 1 canon area/method groups",
+     "Spiritomb: sealed in Odd Keystones in the Underground; shrine at the Shrouded Ruins"
     ]
    },
    "methods": {
@@ -41918,10 +41916,13 @@
     },
     "frlg": null,
     "sources": [
-     "family (any source)"
+     "family (any source)",
+     "Bulbapedia Biology agrees"
     ],
-    "confidence": "low",
-    "notes": []
+    "confidence": "medium",
+    "notes": [
+     "Roggenrola: born deep underground, found in fissures of exposed rock"
+    ]
    },
    "methods": {
     "grass": true,
@@ -43275,8 +43276,8 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Forest": 0.5
     },
     "frlg": null,
     "sources": [
@@ -43352,8 +43353,8 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Forest": 0.5
     },
     "frlg": null,
     "sources": [
@@ -44125,8 +44126,8 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Desert": 0.5
     },
     "frlg": null,
     "sources": [
@@ -44206,8 +44207,8 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Desert": 0.5
     },
     "frlg": null,
     "sources": [
@@ -44286,19 +44287,16 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.3873,
-     "Prairie": 0.3005,
-     "Rough-terrain": 0.1333,
-     "Snowfield": 0.1188,
-     "Rocky": 0.06
+     "Desert": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Bulbapedia Biology reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 3 canon area/method groups"
+     "mean habitat of co-occurring species in 3 canon area/method groups",
+     "Darumaka: prefers to live in a desert environment"
     ]
    },
    "methods": {
@@ -45351,21 +45349,16 @@
    },
    "habitat": {
     "weights": {
-     "Snowfield": 0.4257,
-     "Town": 0.1491,
-     "Prairie": 0.1179,
-     "Forest": 0.114,
-     "Rocky": 0.0792,
-     "Desert": 0.0571,
-     "Grassland": 0.057
+     "Urban": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Bulbapedia Biology reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 4 canon area/method groups"
+     "mean habitat of co-occurring species in 4 canon area/method groups",
+     "Trubbish: prefers unsanitary places such as garbage dumps"
     ]
    },
    "methods": {
@@ -47807,22 +47800,16 @@
    },
    "habitat": {
     "weights": {
-     "Cave": 0.2658,
-     "Wasteland": 0.1526,
-     "Cave Water": 0.1279,
-     "Mountain": 0.1215,
-     "Rocky": 0.1019,
-     "Ocean": 0.085,
-     "Ruins": 0.0839,
-     "Prairie": 0.0613
+     "Cave": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Bulbapedia Biology reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 7 canon area/method groups"
+     "mean habitat of co-occurring species in 7 canon area/method groups",
+     "Klink: generally found in caves (first recorded in Chargestone Cave)"
     ]
    },
    "methods": {
@@ -50756,8 +50743,8 @@
    },
    "habitat": {
     "weights": {
-     "Mountain": 0.5,
-     "Desert": 0.5
+     "Desert": 0.5,
+     "Mountain": 0.5
     },
     "frlg": null,
     "sources": [
@@ -54087,18 +54074,16 @@
    },
    "habitat": {
     "weights": {
-     "Forest": 0.4,
-     "Grassland": 0.282,
-     "Desert": 0.2,
-     "Prairie": 0.118
+     "Grassland": 1.0
     },
     "frlg": null,
     "sources": [
-     "canon neighbours (PokeAPI)"
+     "Bulbapedia Biology reading"
     ],
-    "confidence": "low",
+    "confidence": "medium",
     "notes": [
-     "mean habitat of co-occurring species in 1 canon area/method groups"
+     "mean habitat of co-occurring species in 1 canon area/method groups",
+     "Honedge: typically resides in grassy plains"
     ]
    },
    "methods": {
@@ -78236,8 +78221,8 @@
    "habitat": {
     "weights": {
      "Snowfield": 0.5,
-     "Forest": 0.25,
-     "Rocky": 0.25
+     "Rocky": 0.25,
+     "Forest": 0.25
     },
     "frlg": null,
     "sources": [

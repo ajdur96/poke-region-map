@@ -629,6 +629,38 @@ def main():
                 pr["habitat"]["confidence"] = "medium"
                 issues["habitat blended with real-animal land cover"] += 1
 
+    # Bulbapedia Biology sections for low-confidence basic stages without an animal origin (owner, 2026-12-14). Read by
+    # Claude: where the section says where it lives, that replaces the inferred habitat (as the Pokédex pass did);
+    # where it agrees, confidence goes up. Raised to medium; family members that only inherited the habitat follow.
+    BIOLOGY_READINGS = {
+        442: ({"Ruins": 0.6, "Cave": 0.4}, "Spiritomb: sealed in Odd Keystones in the Underground; shrine at the Shrouded Ruins"),
+        554: ({"Desert": 1.0}, "Darumaka: prefers to live in a desert environment"),
+        568: ({"Urban": 1.0}, "Trubbish: prefers unsanitary places such as garbage dumps"),
+        599: ({"Cave": 1.0}, "Klink: generally found in caves (first recorded in Chargestone Cave)"),
+        679: ({"Grassland": 1.0}, "Honedge: typically resides in grassy plains"),
+    }
+    BIOLOGY_CONFIRMS = {201: "Unown: usually in ruins, stuck to walls like engravings",
+                        524: "Roggenrola: born deep underground, found in fissures of exposed rock"}
+    if MAX_DEX > 386:
+        for dex, val in list(BIOLOGY_READINGS.items()) + [(d, None) for d in BIOLOGY_CONFIRMS]:
+            base = profiles.get(dex)
+            if not base or base["habitat"]["confidence"] != "low":
+                continue
+            for pr in profiles.values():
+                if pr["family"] != base["family"] or pr["habitat"]["confidence"] != "low":
+                    continue
+                if pr is not base and not any(s.startswith("family") for s in pr["habitat"]["sources"]):
+                    continue
+                if val:
+                    pr["habitat"]["weights"] = dict(val[0])
+                    pr["habitat"]["sources"] = ["Bulbapedia Biology reading"]
+                    pr["habitat"]["notes"].append(val[1])
+                else:
+                    pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Bulbapedia Biology agrees"]
+                    pr["habitat"]["notes"].append(BIOLOGY_CONFIRMS[dex])
+                pr["habitat"]["confidence"] = "medium"
+                issues["habitat from Bulbapedia Biology"] += 1
+
     # Food-chain level from diet (owner, 2026-12-12: options 6 + 3; numbers approved 2026-12-13).
     #   6: level follows what is eaten, not how it is obtained: a detritivore with animal prey (a carrion eater) ranks
     #      like the smallest hunter of that prey (1). Rock, garbage and plant-litter eaters stay 0.
