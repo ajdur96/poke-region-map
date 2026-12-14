@@ -1,0 +1,6955 @@
+{
+ "version": "organism_landcover_v1",
+ "credit": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0). Sightings: GBIF.org (see gbif_niche_v1.json). Only per-organism summaries are stored.",
+ "method": {
+  "windowM": 510,
+  "targetCells": 200,
+  "backgroundCells": 15,
+  "smoothing": 0.02,
+  "bias": "selection ratio against the mean of every origin organism"
+ },
+ "background": {
+  "tree": 0.4502,
+  "grass": 0.2168,
+  "builtUp": 0.118,
+  "water": 0.0636,
+  "crop": 0.0546,
+  "shrub": 0.0431,
+  "bare": 0.0363,
+  "wetland": 0.0115,
+  "mossLichen": 0.0038,
+  "mangrove": 0.0015,
+  "snowIce": 0.0006
+ },
+ "taxa": {
+  "Erethizontidae": {
+   "cells": 200,
+   "shares": {
+    "grass": 0.1887,
+    "tree": 0.6456,
+    "builtUp": 0.0547,
+    "shrub": 0.0151,
+    "wetland": 0.0075,
+    "crop": 0.0253,
+    "mangrove": 0.0087,
+    "bare": 0.0078,
+    "water": 0.044,
+    "mossLichen": 0.0026
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.301,
+    "grass": 0.1747,
+    "water": 0.1154,
+    "mangrove": 0.0886,
+    "builtUp": 0.0869,
+    "crop": 0.0744,
+    "shrub": 0.0525,
+    "wetland": 0.0523,
+    "bare": 0.0304,
+    "mossLichen": 0.024
+   }
+  },
+  "Leporidae": {
+   "cells": 200,
+   "shares": {
+    "builtUp": 0.1268,
+    "tree": 0.343,
+    "grass": 0.2908,
+    "wetland": 0.013,
+    "water": 0.0454,
+    "shrub": 0.0074,
+    "bare": 0.0139,
+    "crop": 0.1596,
+    "mossLichen": 0.0001
+   },
+   "target": true,
+   "preference": {
+    "crop": 0.3375,
+    "grass": 0.1937,
+    "builtUp": 0.1449,
+    "tree": 0.1151,
+    "water": 0.0856,
+    "wetland": 0.0652,
+    "bare": 0.0389,
+    "shrub": 0.0185,
+    "mossLichen": 0.0007
+   }
+  },
+  "Vulpes vulpes": {
+   "cells": 200,
+   "shares": {
+    "grass": 0.2795,
+    "crop": 0.0849,
+    "tree": 0.4104,
+    "builtUp": 0.1316,
+    "water": 0.0448,
+    "shrub": 0.0193,
+    "bare": 0.0089,
+    "mossLichen": 0.0007,
+    "wetland": 0.0199
+   },
+   "target": true,
+   "preference": {
+    "grass": 0.2033,
+    "crop": 0.196,
+    "builtUp": 0.1642,
+    "tree": 0.1503,
+    "wetland": 0.1089,
+    "water": 0.0923,
+    "shrub": 0.0527,
+    "bare": 0.0272,
+    "mossLichen": 0.0051
+   }
+  },
+  "Felis catus": {
+   "cells": 200,
+   "shares": {
+    "builtUp": 0.2657,
+    "tree": 0.4005,
+    "grass": 0.1934,
+    "water": 0.0282,
+    "crop": 0.0659,
+    "bare": 0.0179,
+    "wetland": 0.0074,
+    "shrub": 0.0205,
+    "mangrove": 0.0003,
+    "snowIce": 0.0
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.3373,
+    "crop": 0.1548,
+    "tree": 0.1493,
+    "grass": 0.1431,
+    "water": 0.0591,
+    "shrub": 0.057,
+    "bare": 0.0557,
+    "wetland": 0.0412,
+    "mangrove": 0.0024
+   }
+  },
+  "Canis familiaris": {
+   "cells": 199,
+   "shares": {
+    "crop": 0.0788,
+    "grass": 0.2026,
+    "tree": 0.3862,
+    "bare": 0.0797,
+    "shrub": 0.0301,
+    "builtUp": 0.1673,
+    "water": 0.0498,
+    "wetland": 0.0036,
+    "mossLichen": 0.0001,
+    "mangrove": 0.0017
+   },
+   "target": true,
+   "preference": {
+    "bare": 0.2134,
+    "builtUp": 0.1828,
+    "crop": 0.1593,
+    "grass": 0.129,
+    "tree": 0.1239,
+    "water": 0.0898,
+    "shrub": 0.072,
+    "wetland": 0.0173,
+    "mangrove": 0.0119,
+    "mossLichen": 0.0006
+   }
+  },
+  "Suricata suricatta": {
+   "cells": 200,
+   "shares": {
+    "shrub": 0.257,
+    "grass": 0.4898,
+    "crop": 0.0653,
+    "builtUp": 0.0225,
+    "bare": 0.1137,
+    "tree": 0.042,
+    "water": 0.0073,
+    "wetland": 0.0025
+   },
+   "target": true,
+   "preference": {
+    "shrub": 0.4309,
+    "grass": 0.2187,
+    "bare": 0.2135,
+    "crop": 0.0926,
+    "builtUp": 0.0172,
+    "tree": 0.0094,
+    "water": 0.0092,
+    "wetland": 0.0084
+   }
+  },
+  "Psychidae": {
+   "cells": 200,
+   "shares": {
+    "water": 0.0448,
+    "bare": 0.0063,
+    "tree": 0.5708,
+    "builtUp": 0.1519,
+    "grass": 0.169,
+    "crop": 0.0311,
+    "wetland": 0.0129,
+    "shrub": 0.0116,
+    "mangrove": 0.0016
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.255,
+    "builtUp": 0.2311,
+    "grass": 0.1499,
+    "water": 0.1125,
+    "crop": 0.0876,
+    "wetland": 0.0861,
+    "shrub": 0.0386,
+    "bare": 0.0235,
+    "mangrove": 0.0156
+   }
+  },
+  "Gastropoda": {
+   "cells": 198,
+   "shares": {
+    "water": 0.3064,
+    "bare": 0.0267,
+    "grass": 0.1305,
+    "tree": 0.3163,
+    "shrub": 0.0191,
+    "wetland": 0.0032,
+    "crop": 0.0322,
+    "builtUp": 0.1617,
+    "mangrove": 0.0038
+   },
+   "target": true,
+   "preference": {
+    "water": 0.4856,
+    "builtUp": 0.1552,
+    "tree": 0.0891,
+    "grass": 0.073,
+    "bare": 0.0628,
+    "crop": 0.0572,
+    "shrub": 0.0401,
+    "mangrove": 0.0234,
+    "wetland": 0.0135
+   }
+  },
+  "Tamias": {
+   "cells": 200,
+   "shares": {
+    "builtUp": 0.1056,
+    "grass": 0.119,
+    "tree": 0.6751,
+    "water": 0.0534,
+    "crop": 0.0053,
+    "shrub": 0.019,
+    "wetland": 0.0062,
+    "bare": 0.011,
+    "mossLichen": 0.0005,
+    "snowIce": 0.0049
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.3289,
+    "builtUp": 0.1753,
+    "water": 0.1463,
+    "grass": 0.1151,
+    "shrub": 0.069,
+    "snowIce": 0.0544,
+    "wetland": 0.0451,
+    "bare": 0.0447,
+    "crop": 0.0163,
+    "mossLichen": 0.0048
+   }
+  },
+  "Oryctolagus cuniculus": {
+   "cells": 200,
+   "shares": {
+    "crop": 0.0819,
+    "grass": 0.3551,
+    "tree": 0.3368,
+    "builtUp": 0.1562,
+    "water": 0.045,
+    "bare": 0.0087,
+    "shrub": 0.0041,
+    "wetland": 0.0121
+   },
+   "target": true,
+   "preference": {
+    "grass": 0.2684,
+    "builtUp": 0.2025,
+    "crop": 0.1965,
+    "tree": 0.1282,
+    "water": 0.0963,
+    "wetland": 0.0688,
+    "bare": 0.0276,
+    "shrub": 0.0116
+   }
+  },
+  "Psittacidae": {
+   "cells": 200,
+   "shares": {
+    "grass": 0.2151,
+    "builtUp": 0.173,
+    "tree": 0.4924,
+    "bare": 0.0043,
+    "crop": 0.0239,
+    "water": 0.0555,
+    "shrub": 0.0158,
+    "wetland": 0.0199,
+    "mangrove": 0.0001
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.243,
+    "tree": 0.2031,
+    "grass": 0.1761,
+    "water": 0.1287,
+    "wetland": 0.1227,
+    "crop": 0.0621,
+    "shrub": 0.0486,
+    "bare": 0.0148,
+    "mangrove": 0.0009
+   }
+  },
+  "Ara ararauna": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.5374,
+    "builtUp": 0.1572,
+    "mangrove": 0.0014,
+    "wetland": 0.0102,
+    "grass": 0.1662,
+    "water": 0.0769,
+    "crop": 0.0152,
+    "bare": 0.0045,
+    "shrub": 0.031
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.2255,
+    "builtUp": 0.2247,
+    "water": 0.1815,
+    "grass": 0.1385,
+    "shrub": 0.097,
+    "wetland": 0.064,
+    "crop": 0.0402,
+    "bare": 0.0158,
+    "mangrove": 0.0128
+   }
+  },
+  "Agapornis personatus": {
+   "cells": 199,
+   "shares": {
+    "builtUp": 0.2164,
+    "grass": 0.305,
+    "tree": 0.1753,
+    "bare": 0.0374,
+    "crop": 0.054,
+    "water": 0.0653,
+    "shrub": 0.1376,
+    "wetland": 0.0069,
+    "mangrove": 0.0019
+   },
+   "target": true,
+   "preference": {
+    "shrub": 0.2767,
+    "builtUp": 0.1988,
+    "grass": 0.1633,
+    "water": 0.099,
+    "crop": 0.0918,
+    "bare": 0.0842,
+    "tree": 0.0473,
+    "wetland": 0.0278,
+    "mangrove": 0.0112
+   }
+  },
+  "Cynomys": {
+   "cells": 200,
+   "shares": {
+    "crop": 0.0746,
+    "grass": 0.6083,
+    "builtUp": 0.1077,
+    "shrub": 0.0544,
+    "bare": 0.0607,
+    "tree": 0.0776,
+    "water": 0.0167,
+    "mossLichen": 0.0
+   },
+   "target": true,
+   "preference": {
+    "grass": 0.386,
+    "bare": 0.162,
+    "crop": 0.1503,
+    "shrub": 0.1296,
+    "builtUp": 0.1173,
+    "water": 0.03,
+    "tree": 0.0248
+   }
+  },
+  "Cercopithecidae": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.5277,
+    "water": 0.0409,
+    "builtUp": 0.0847,
+    "bare": 0.01,
+    "grass": 0.1901,
+    "crop": 0.0378,
+    "wetland": 0.0038,
+    "shrub": 0.0965,
+    "mangrove": 0.0085,
+    "mossLichen": 0.0
+   },
+   "target": true,
+   "preference": {
+    "shrub": 0.2658,
+    "tree": 0.1949,
+    "grass": 0.1394,
+    "builtUp": 0.1066,
+    "crop": 0.088,
+    "water": 0.0849,
+    "mangrove": 0.0686,
+    "bare": 0.0308,
+    "wetland": 0.021
+   }
+  },
+  "Bufonidae": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.5139,
+    "grass": 0.2077,
+    "crop": 0.0451,
+    "bare": 0.0188,
+    "builtUp": 0.1361,
+    "water": 0.0465,
+    "shrub": 0.0199,
+    "wetland": 0.0118,
+    "mangrove": 0.0003
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.212,
+    "builtUp": 0.1913,
+    "grass": 0.1701,
+    "crop": 0.1173,
+    "water": 0.1079,
+    "wetland": 0.0728,
+    "bare": 0.0647,
+    "shrub": 0.0612,
+    "mangrove": 0.0027
+   }
+  },
+  "Chilopoda": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.532,
+    "grass": 0.169,
+    "crop": 0.0377,
+    "builtUp": 0.188,
+    "shrub": 0.0343,
+    "bare": 0.0041,
+    "wetland": 0.0105,
+    "water": 0.024,
+    "mangrove": 0.0007
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.2734,
+    "tree": 0.2271,
+    "grass": 0.1432,
+    "shrub": 0.1092,
+    "crop": 0.1014,
+    "wetland": 0.067,
+    "water": 0.0576,
+    "bare": 0.0146,
+    "mangrove": 0.0065
+   }
+  },
+  "Diplopoda": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.5896,
+    "water": 0.0426,
+    "builtUp": 0.1554,
+    "wetland": 0.0143,
+    "grass": 0.1395,
+    "bare": 0.0061,
+    "crop": 0.0365,
+    "shrub": 0.0161,
+    "mossLichen": 0.0
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.262,
+    "builtUp": 0.2352,
+    "grass": 0.1231,
+    "water": 0.1064,
+    "crop": 0.1022,
+    "wetland": 0.095,
+    "shrub": 0.0533,
+    "bare": 0.0226
+   }
+  },
+  "Ligidium": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.6667,
+    "grass": 0.1706,
+    "builtUp": 0.0543,
+    "bare": 0.0008,
+    "water": 0.0274,
+    "crop": 0.0761,
+    "wetland": 0.0024,
+    "shrub": 0.0015,
+    "mossLichen": 0.0002,
+    "snowIce": 0.0
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.3543,
+    "crop": 0.2549,
+    "grass": 0.18,
+    "builtUp": 0.0983,
+    "water": 0.0819,
+    "wetland": 0.0191,
+    "shrub": 0.0059,
+    "bare": 0.0035,
+    "mossLichen": 0.0021
+   }
+  },
+  "Carabus": {
+   "cells": 200,
+   "shares": {
+    "water": 0.0389,
+    "tree": 0.5796,
+    "crop": 0.0617,
+    "grass": 0.2199,
+    "wetland": 0.0139,
+    "builtUp": 0.0786,
+    "bare": 0.0034,
+    "mossLichen": 0.0022,
+    "shrub": 0.0016
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.2655,
+    "grass": 0.2,
+    "crop": 0.1781,
+    "builtUp": 0.1226,
+    "water": 0.1002,
+    "wetland": 0.0952,
+    "mossLichen": 0.0199,
+    "bare": 0.013,
+    "shrub": 0.0055
+   }
+  },
+  "Ixodida": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.5457,
+    "builtUp": 0.1137,
+    "bare": 0.005,
+    "grass": 0.2181,
+    "shrub": 0.0275,
+    "crop": 0.0474,
+    "water": 0.0327,
+    "wetland": 0.0099
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.2433,
+    "grass": 0.193,
+    "builtUp": 0.1726,
+    "crop": 0.1332,
+    "shrub": 0.0914,
+    "water": 0.082,
+    "wetland": 0.066,
+    "bare": 0.0186
+   }
+  },
+  "Salticidae": {
+   "cells": 200,
+   "shares": {
+    "grass": 0.182,
+    "tree": 0.4277,
+    "builtUp": 0.3071,
+    "crop": 0.03,
+    "water": 0.0262,
+    "bare": 0.0088,
+    "wetland": 0.0048,
+    "shrub": 0.0115,
+    "mangrove": 0.0019
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.428,
+    "tree": 0.175,
+    "grass": 0.1478,
+    "crop": 0.0774,
+    "water": 0.0603,
+    "shrub": 0.0351,
+    "bare": 0.0301,
+    "wetland": 0.0294,
+    "mangrove": 0.017
+   }
+  },
+  "Bison bison": {
+   "cells": 142,
+   "shares": {
+    "tree": 0.2916,
+    "builtUp": 0.0408,
+    "grass": 0.5629,
+    "bare": 0.0291,
+    "mossLichen": 0.0117,
+    "shrub": 0.0214,
+    "crop": 0.0272,
+    "water": 0.015,
+    "wetland": 0.0002
+   },
+   "target": true,
+   "preference": {
+    "grass": 0.4579,
+    "tree": 0.1195,
+    "bare": 0.0995,
+    "mossLichen": 0.0948,
+    "crop": 0.0702,
+    "shrub": 0.0654,
+    "builtUp": 0.0569,
+    "water": 0.0346,
+    "wetland": 0.0012
+   }
+  },
+  "Syncerus caffer": {
+   "cells": 200,
+   "shares": {
+    "shrub": 0.259,
+    "grass": 0.4806,
+    "tree": 0.1759,
+    "bare": 0.0038,
+    "crop": 0.0264,
+    "water": 0.0279,
+    "builtUp": 0.0089,
+    "wetland": 0.0175
+   },
+   "target": true,
+   "preference": {
+    "shrub": 0.5208,
+    "grass": 0.2573,
+    "wetland": 0.0705,
+    "tree": 0.0474,
+    "crop": 0.0449,
+    "water": 0.0423,
+    "bare": 0.0086,
+    "builtUp": 0.0082
+   }
+  },
+  "Myrmecophagidae": {
+   "cells": 200,
+   "shares": {
+    "tree": 0.543,
+    "builtUp": 0.0598,
+    "grass": 0.2764,
+    "shrub": 0.0283,
+    "crop": 0.051,
+    "bare": 0.0034,
+    "wetland": 0.0118,
+    "water": 0.0193,
+    "mangrove": 0.007
+   },
+   "target": true,
+   "preference": {
+    "grass": 0.2392,
+    "tree": 0.2367,
+    "crop": 0.1401,
+    "shrub": 0.092,
+    "builtUp": 0.0888,
+    "wetland": 0.0769,
+    "mangrove": 0.0666,
+    "water": 0.0473,
+    "bare": 0.0124
+   }
+  },
+  "Erinaceus": {
+   "cells": 200,
+   "shares": {
+    "water": 0.0108,
+    "tree": 0.3651,
+    "builtUp": 0.3025,
+    "grass": 0.2112,
+    "crop": 0.1022,
+    "bare": 0.0032,
+    "wetland": 0.0048,
+    "shrub": 0.0002
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.3933,
+    "crop": 0.2459,
+    "grass": 0.1601,
+    "tree": 0.1394,
+    "wetland": 0.0274,
+    "water": 0.0232,
+    "bare": 0.0102,
+    "shrub": 0.0006
+   }
+  },
+  "Ailuropoda melanoleuca": {
+   "cells": 23,
+   "shares": {
+    "builtUp": 0.1561,
+    "tree": 0.4802,
+    "water": 0.0461,
+    "grass": 0.1988,
+    "crop": 0.0563,
+    "bare": 0.0626
+   },
+   "target": true,
+   "preference": {
+    "builtUp": 0.2091,
+    "bare": 0.2055,
+    "tree": 0.1888,
+    "grass": 0.1552,
+    "crop": 0.1395,
+    "water": 0.1019
+   }
+  },
+  "Ailurus fulgens": {
+   "cells": 32,
+   "shares": {
+    "builtUp": 0.1709,
+    "tree": 0.5068,
+    "grass": 0.2186,
+    "water": 0.0379,
+    "wetland": 0.0035,
+    "bare": 0.0145,
+    "mossLichen": 0.011,
+    "shrub": 0.0023,
+    "crop": 0.0033,
+    "snowIce": 0.0312
+   },
+   "target": true,
+   "preference": {
+    "snowIce": 0.2472,
+    "builtUp": 0.2024,
+    "tree": 0.1762,
+    "grass": 0.1509,
+    "mossLichen": 0.0757,
+    "water": 0.0741,
+    "bare": 0.0421,
+    "wetland": 0.0182,
+    "crop": 0.0072,
+    "shrub": 0.006
+   }
+  },
+  "Orphnaeus brevilabiatus": {
+   "cells": 108,
+   "shares": {
+    "grass": 0.2794,
+    "shrub": 0.1343,
+    "bare": 0.0149,
+    "tree": 0.3658,
+    "builtUp": 0.1086,
+    "crop": 0.0356,
+    "water": 0.0527,
+    "wetland": 0.0045,
+    "mangrove": 0.0042
+   },
+   "target": true,
+   "preference": {
+    "shrub": 0.3234,
+    "grass": 0.1792,
+    "builtUp": 0.1195,
+    "tree": 0.1182,
+    "water": 0.0957,
+    "crop": 0.0725,
+    "bare": 0.0402,
+    "mangrove": 0.0296,
+    "wetland": 0.0217
+   }
+  },
+  "Motyxia": {
+   "cells": 42,
+   "shares": {
+    "grass": 0.2875,
+    "tree": 0.6594,
+    "crop": 0.0003,
+    "builtUp": 0.017,
+    "water": 0.0022,
+    "bare": 0.0012,
+    "shrub": 0.0324
+   },
+   "target": true,
+   "preference": {
+    "tree": 0.4243,
+    "grass": 0.3673,
+    "shrub": 0.1555,
+    "builtUp": 0.0373,
+    "water": 0.008,
+    "bare": 0.0064,
+    "crop": 0.0012
+   }
+  },
+  "Ceratophrys": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5712,
+    "shrub": 0.0044,
+    "bare": 0.0632,
+    "grass": 0.1312,
+    "builtUp": 0.2094,
+    "wetland": 0.0023,
+    "water": 0.0079,
+    "crop": 0.0105
+   },
+   "target": false
+  },
+  "Squamata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.139,
+    "tree": 0.4586,
+    "builtUp": 0.143,
+    "water": 0.0745,
+    "bare": 0.0208,
+    "shrub": 0.0894,
+    "mangrove": 0.0742,
+    "wetland": 0.0004,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Caudata": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0851,
+    "tree": 0.614,
+    "bare": 0.0046,
+    "grass": 0.174,
+    "crop": 0.066,
+    "water": 0.0562,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Platysternon megacephalum": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0532,
+    "grass": 0.1711,
+    "tree": 0.5735,
+    "bare": 0.0848,
+    "crop": 0.0135,
+    "builtUp": 0.1011,
+    "shrub": 0.0027
+   },
+   "target": false
+  },
+  "Emydidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1212,
+    "bare": 0.0005,
+    "tree": 0.5073,
+    "crop": 0.0359,
+    "grass": 0.1429,
+    "water": 0.1389,
+    "wetland": 0.0498,
+    "shrub": 0.0035
+   },
+   "target": false
+  },
+  "Testudines": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.0364,
+    "tree": 0.4553,
+    "grass": 0.2049,
+    "water": 0.0789,
+    "crop": 0.0471,
+    "builtUp": 0.1727,
+    "bare": 0.0047
+   },
+   "target": false
+  },
+  "Papilio glaucus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6847,
+    "builtUp": 0.093,
+    "grass": 0.1379,
+    "crop": 0.0001,
+    "water": 0.0691,
+    "wetland": 0.0142,
+    "bare": 0.001
+   },
+   "target": false
+  },
+  "Papilio troilus": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.013,
+    "water": 0.0055,
+    "tree": 0.6186,
+    "builtUp": 0.1657,
+    "grass": 0.1496,
+    "bare": 0.0031,
+    "crop": 0.0445
+   },
+   "target": false
+  },
+  "Papilio xuthus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.0504,
+    "tree": 0.6451,
+    "crop": 0.0828,
+    "builtUp": 0.1704,
+    "bare": 0.0043,
+    "water": 0.047
+   },
+   "target": false
+  },
+  "Pieris rapae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3351,
+    "grass": 0.3502,
+    "shrub": 0.0045,
+    "builtUp": 0.1741,
+    "bare": 0.0055,
+    "crop": 0.0442,
+    "water": 0.0773,
+    "wetland": 0.0091
+   },
+   "target": false
+  },
+  "Aporia crataegi": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2899,
+    "shrub": 0.0214,
+    "tree": 0.6525,
+    "crop": 0.0274,
+    "water": 0.0062,
+    "builtUp": 0.0026
+   },
+   "target": false
+  },
+  "Hymenoptera": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4884,
+    "grass": 0.2108,
+    "builtUp": 0.2495,
+    "crop": 0.0291,
+    "shrub": 0.0017,
+    "water": 0.0058,
+    "bare": 0.0053,
+    "mangrove": 0.0094,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Lepidoptera": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1752,
+    "grass": 0.1895,
+    "tree": 0.5133,
+    "bare": 0.01,
+    "wetland": 0.003,
+    "water": 0.0195,
+    "shrub": 0.0848,
+    "crop": 0.0046
+   },
+   "target": false
+  },
+  "Apis cerana japonica": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5738,
+    "grass": 0.0976,
+    "water": 0.0348,
+    "crop": 0.0345,
+    "builtUp": 0.2462,
+    "bare": 0.0131,
+    "wetland": 0.0
+   },
+   "target": false
+  },
+  "Vespa mandarinia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.759,
+    "grass": 0.0725,
+    "crop": 0.0839,
+    "builtUp": 0.0635,
+    "bare": 0.0206,
+    "water": 0.0006
+   },
+   "target": false
+  },
+  "Vespula": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3592,
+    "builtUp": 0.3016,
+    "water": 0.0263,
+    "grass": 0.2429,
+    "crop": 0.0539,
+    "bare": 0.0123,
+    "wetland": 0.0038
+   },
+   "target": false
+  },
+  "Passer domesticus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3212,
+    "builtUp": 0.193,
+    "grass": 0.2515,
+    "crop": 0.0867,
+    "bare": 0.0067,
+    "water": 0.1114,
+    "wetland": 0.0296
+   },
+   "target": false
+  },
+  "Columbidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3873,
+    "grass": 0.1706,
+    "builtUp": 0.3166,
+    "bare": 0.0188,
+    "water": 0.0045,
+    "crop": 0.1021
+   },
+   "target": false
+  },
+  "Pandion haliaetus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.135,
+    "grass": 0.2182,
+    "tree": 0.2005,
+    "bare": 0.0362,
+    "water": 0.2789,
+    "wetland": 0.0643,
+    "mangrove": 0.0073,
+    "crop": 0.059,
+    "shrub": 0.0007
+   },
+   "target": false
+  },
+  "Accipitridae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.1658,
+    "tree": 0.3179,
+    "builtUp": 0.01,
+    "wetland": 0.0342,
+    "grass": 0.3072,
+    "crop": 0.075,
+    "shrub": 0.0897,
+    "bare": 0.0001
+   },
+   "target": false
+  },
+  "Aquila chrysaetos": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4784,
+    "mossLichen": 0.0297,
+    "tree": 0.1413,
+    "crop": 0.1216,
+    "bare": 0.0486,
+    "builtUp": 0.0242,
+    "shrub": 0.066,
+    "water": 0.0901
+   },
+   "target": false
+  },
+  "Rattus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.1029,
+    "tree": 0.3076,
+    "builtUp": 0.4406,
+    "grass": 0.1131,
+    "crop": 0.0338,
+    "bare": 0.0018,
+    "wetland": 0.0002
+   },
+   "target": false
+  },
+  "Neotoma cinerea": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4295,
+    "grass": 0.4671,
+    "builtUp": 0.0447,
+    "bare": 0.0197,
+    "crop": 0.0073,
+    "water": 0.0002,
+    "shrub": 0.0314,
+    "mossLichen": 0.0002
+   },
+   "target": false
+  },
+  "Ondatra zibethicus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3555,
+    "crop": 0.1544,
+    "tree": 0.3101,
+    "builtUp": 0.0989,
+    "wetland": 0.01,
+    "water": 0.065,
+    "bare": 0.0062
+   },
+   "target": false
+  },
+  "Myocastor coypus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2273,
+    "builtUp": 0.1042,
+    "tree": 0.3093,
+    "crop": 0.1871,
+    "water": 0.0707,
+    "wetland": 0.0909,
+    "bare": 0.0013,
+    "shrub": 0.0092
+   },
+   "target": false
+  },
+  "Passeridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3917,
+    "grass": 0.1429,
+    "builtUp": 0.2834,
+    "bare": 0.0058,
+    "water": 0.1042,
+    "wetland": 0.0083,
+    "crop": 0.0636,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Laniidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3593,
+    "wetland": 0.0249,
+    "water": 0.1027,
+    "crop": 0.1702,
+    "tree": 0.2915,
+    "builtUp": 0.0503,
+    "bare": 0.0011,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Cathartidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5084,
+    "grass": 0.1746,
+    "builtUp": 0.1146,
+    "bare": 0.0322,
+    "crop": 0.0502,
+    "wetland": 0.0158,
+    "mangrove": 0.0048,
+    "shrub": 0.0269,
+    "water": 0.0725
+   },
+   "target": false
+  },
+  "Gymnogyps californianus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2393,
+    "shrub": 0.1538,
+    "bare": 0.0296,
+    "builtUp": 0.0118,
+    "tree": 0.5371,
+    "water": 0.0284
+   },
+   "target": false
+  },
+  "Ardeidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1748,
+    "tree": 0.1939,
+    "crop": 0.1293,
+    "wetland": 0.0988,
+    "water": 0.2408,
+    "builtUp": 0.1536,
+    "bare": 0.0079,
+    "shrub": 0.001
+   },
+   "target": false
+  },
+  "Crotalus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.204,
+    "tree": 0.245,
+    "shrub": 0.2449,
+    "builtUp": 0.0498,
+    "bare": 0.0803,
+    "crop": 0.1281,
+    "water": 0.0383,
+    "wetland": 0.0096
+   },
+   "target": false
+  },
+  "Dasypeltis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4534,
+    "crop": 0.0871,
+    "shrub": 0.2509,
+    "tree": 0.0905,
+    "builtUp": 0.1128,
+    "bare": 0.0053
+   },
+   "target": false
+  },
+  "Diadophis punctatus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7394,
+    "grass": 0.0751,
+    "builtUp": 0.09,
+    "bare": 0.0023,
+    "water": 0.026,
+    "wetland": 0.0025,
+    "shrub": 0.0646
+   },
+   "target": false
+  },
+  "Naja naja": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3671,
+    "tree": 0.4029,
+    "grass": 0.1322,
+    "bare": 0.0089,
+    "crop": 0.0374,
+    "water": 0.0204,
+    "shrub": 0.0312
+   },
+   "target": false
+  },
+  "Ophiophagus hannah": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6968,
+    "grass": 0.0834,
+    "bare": 0.0158,
+    "builtUp": 0.1137,
+    "water": 0.0299,
+    "crop": 0.0589,
+    "shrub": 0.0015
+   },
+   "target": false
+  },
+  "Muridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.412,
+    "grass": 0.1417,
+    "builtUp": 0.3372,
+    "bare": 0.0753,
+    "crop": 0.0058,
+    "shrub": 0.0036,
+    "water": 0.0228,
+    "wetland": 0.0015
+   },
+   "target": false
+  },
+  "Dipodomys": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.321,
+    "bare": 0.322,
+    "grass": 0.2347,
+    "builtUp": 0.0486,
+    "tree": 0.066,
+    "crop": 0.0066,
+    "water": 0.0012
+   },
+   "target": false
+  },
+  "Dipodidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5062,
+    "grass": 0.0923,
+    "crop": 0.0383,
+    "builtUp": 0.0356,
+    "bare": 0.2821,
+    "water": 0.0415,
+    "mossLichen": 0.0033,
+    "shrub": 0.0001,
+    "wetland": 0.0006
+   },
+   "target": false
+  },
+  "Cingulata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1941,
+    "builtUp": 0.0811,
+    "tree": 0.4716,
+    "water": 0.0455,
+    "bare": 0.0022,
+    "wetland": 0.0295,
+    "crop": 0.1621,
+    "shrub": 0.0139
+   },
+   "target": false
+  },
+  "Pholidota": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.0352,
+    "tree": 0.5965,
+    "grass": 0.1413,
+    "builtUp": 0.1465,
+    "crop": 0.0136,
+    "bare": 0.0003,
+    "water": 0.0244,
+    "mangrove": 0.0423
+   },
+   "target": false
+  },
+  "Tachyglossidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6307,
+    "grass": 0.2329,
+    "crop": 0.0266,
+    "water": 0.0262,
+    "builtUp": 0.0537,
+    "wetland": 0.0003,
+    "shrub": 0.0293,
+    "bare": 0.0003
+   },
+   "target": false
+  },
+  "Rodentia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3,
+    "crop": 0.0416,
+    "grass": 0.2405,
+    "builtUp": 0.3389,
+    "shrub": 0.0152,
+    "bare": 0.019,
+    "water": 0.0447
+   },
+   "target": false
+  },
+  "Rhinocerotidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2014,
+    "grass": 0.4867,
+    "crop": 0.0813,
+    "builtUp": 0.0402,
+    "water": 0.0026,
+    "shrub": 0.1228,
+    "bare": 0.0633,
+    "wetland": 0.0016
+   },
+   "target": false
+  },
+  "Gorilla": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6992,
+    "shrub": 0.0019,
+    "grass": 0.091,
+    "builtUp": 0.1541,
+    "bare": 0.0004,
+    "crop": 0.014,
+    "wetland": 0.0138,
+    "water": 0.0256
+   },
+   "target": false
+  },
+  "Desmodus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6475,
+    "grass": 0.2842,
+    "wetland": 0.0073,
+    "builtUp": 0.0338,
+    "shrub": 0.0102,
+    "crop": 0.0004,
+    "bare": 0.0002,
+    "water": 0.0164
+   },
+   "target": false
+  },
+  "Cicadidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0926,
+    "tree": 0.3948,
+    "builtUp": 0.2922,
+    "grass": 0.1609,
+    "crop": 0.0119,
+    "shrub": 0.0304,
+    "bare": 0.0172
+   },
+   "target": false
+  },
+  "Siphonaptera": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2053,
+    "builtUp": 0.2859,
+    "tree": 0.3663,
+    "bare": 0.0677,
+    "crop": 0.0049,
+    "water": 0.0683,
+    "shrub": 0.0014,
+    "wetland": 0.0002
+   },
+   "target": false
+  },
+  "Ascalaphidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5177,
+    "shrub": 0.1024,
+    "grass": 0.2796,
+    "bare": 0.0023,
+    "builtUp": 0.0471,
+    "crop": 0.0311,
+    "wetland": 0.0197
+   },
+   "target": false
+  },
+  "Ithonidae": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.0515,
+    "builtUp": 0.2331,
+    "shrub": 0.0177,
+    "grass": 0.1158,
+    "tree": 0.5668,
+    "crop": 0.0013,
+    "wetland": 0.0011,
+    "water": 0.0123,
+    "mossLichen": 0.0005
+   },
+   "target": false
+  },
+  "Talpidae": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0676,
+    "grass": 0.2725,
+    "tree": 0.4509,
+    "builtUp": 0.1861,
+    "water": 0.0226,
+    "wetland": 0.0,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Heterocephalus glaber": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.0524,
+    "shrub": 0.5133,
+    "water": 0.0237,
+    "grass": 0.2676,
+    "bare": 0.0407,
+    "crop": 0.0941,
+    "builtUp": 0.0082
+   },
+   "target": false
+  },
+  "Panthera pardus": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.2301,
+    "grass": 0.2191,
+    "tree": 0.1979,
+    "bare": 0.3316,
+    "crop": 0.0159,
+    "builtUp": 0.0037,
+    "water": 0.0016
+   },
+   "target": false
+  },
+  "Puma concolor": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5934,
+    "grass": 0.3802,
+    "shrub": 0.0214,
+    "builtUp": 0.0043,
+    "bare": 0.0003,
+    "water": 0.0004
+   },
+   "target": false
+  },
+  "Ornithorhynchus anatinus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5207,
+    "grass": 0.3353,
+    "builtUp": 0.0617,
+    "water": 0.0494,
+    "bare": 0.0019,
+    "crop": 0.0309
+   },
+   "target": false
+  },
+  "Macaca nemestrina": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8697,
+    "grass": 0.0534,
+    "builtUp": 0.0454,
+    "bare": 0.0066,
+    "crop": 0.0248
+   },
+   "target": false
+  },
+  "Papio": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2276,
+    "shrub": 0.225,
+    "grass": 0.2609,
+    "wetland": 0.0602,
+    "water": 0.0591,
+    "bare": 0.1054,
+    "builtUp": 0.0093,
+    "crop": 0.0524
+   },
+   "target": false
+  },
+  "Rhinopithecus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8028,
+    "grass": 0.0321,
+    "builtUp": 0.1428,
+    "crop": 0.0169,
+    "bare": 0.0047,
+    "water": 0.0005
+   },
+   "target": false
+  },
+  "Panthera leo": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.1888,
+    "grass": 0.6383,
+    "tree": 0.1524,
+    "crop": 0.0167,
+    "wetland": 0.0003,
+    "bare": 0.0036,
+    "builtUp": 0.0
+   },
+   "target": false
+  },
+  "Panthera tigris": {
+   "cells": 15,
+   "shares": {
+    "water": 0.1025,
+    "tree": 0.7021,
+    "shrub": 0.0513,
+    "grass": 0.0845,
+    "builtUp": 0.0502,
+    "bare": 0.0073,
+    "crop": 0.0022
+   },
+   "target": false
+  },
+  "Anura": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5771,
+    "wetland": 0.0021,
+    "crop": 0.0098,
+    "grass": 0.2693,
+    "water": 0.023,
+    "bare": 0.0101,
+    "builtUp": 0.1087
+   },
+   "target": false
+  },
+  "Centrolenidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.915,
+    "grass": 0.0751,
+    "crop": 0.0001,
+    "bare": 0.0002,
+    "builtUp": 0.0077,
+    "water": 0.0019
+   },
+   "target": false
+  },
+  "Trichosurus vulpecula": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5842,
+    "grass": 0.218,
+    "shrub": 0.0017,
+    "builtUp": 0.1274,
+    "wetland": 0.0423,
+    "water": 0.0197,
+    "crop": 0.0028,
+    "bare": 0.0039
+   },
+   "target": false
+  },
+  "Vulpes": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.46,
+    "builtUp": 0.1712,
+    "grass": 0.2506,
+    "crop": 0.0187,
+    "wetland": 0.0014,
+    "water": 0.0272,
+    "bare": 0.0545,
+    "shrub": 0.0165
+   },
+   "target": false
+  },
+  "Testudinidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0016,
+    "mangrove": 0.0183,
+    "tree": 0.3552,
+    "grass": 0.3413,
+    "wetland": 0.0021,
+    "bare": 0.0023,
+    "builtUp": 0.0883,
+    "shrub": 0.1569,
+    "crop": 0.034
+   },
+   "target": false
+  },
+  "Equus caballus": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.0104,
+    "grass": 0.3332,
+    "water": 0.0856,
+    "builtUp": 0.0452,
+    "bare": 0.0563,
+    "shrub": 0.1179,
+    "tree": 0.3175,
+    "crop": 0.034
+   },
+   "target": false
+  },
+  "Hippopotamus amphibius": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.2819,
+    "grass": 0.3399,
+    "wetland": 0.0599,
+    "tree": 0.2172,
+    "water": 0.0462,
+    "crop": 0.0062,
+    "builtUp": 0.0029,
+    "bare": 0.0458
+   },
+   "target": false
+  },
+  "Cryptobranchidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0662,
+    "builtUp": 0.1603,
+    "tree": 0.5245,
+    "bare": 0.0694,
+    "grass": 0.173,
+    "crop": 0.0063,
+    "wetland": 0.0003
+   },
+   "target": false
+  },
+  "Enhydra lutris": {
+   "cells": 14,
+   "shares": {
+    "water": 0.9087,
+    "tree": 0.0839,
+    "bare": 0.0002,
+    "wetland": 0.0001,
+    "grass": 0.0071
+   },
+   "target": false
+  },
+  "Pteronura brasiliensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.75,
+    "wetland": 0.1075,
+    "water": 0.0215,
+    "grass": 0.1191,
+    "shrub": 0.0019
+   },
+   "target": false
+  },
+  "Struthio camelus": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.1336,
+    "grass": 0.5492,
+    "crop": 0.0933,
+    "builtUp": 0.0499,
+    "bare": 0.1538,
+    "tree": 0.0202
+   },
+   "target": false
+  },
+  "Dromaius novaehollandiae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2577,
+    "grass": 0.4844,
+    "bare": 0.0643,
+    "builtUp": 0.0905,
+    "shrub": 0.0711,
+    "crop": 0.0023,
+    "water": 0.0191,
+    "wetland": 0.0106
+   },
+   "target": false
+  },
+  "Python sebae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1507,
+    "tree": 0.327,
+    "shrub": 0.1817,
+    "bare": 0.0749,
+    "crop": 0.0808,
+    "builtUp": 0.0746,
+    "wetland": 0.1067,
+    "mangrove": 0.0036
+   },
+   "target": false
+  },
+  "Lumbricidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5018,
+    "builtUp": 0.1275,
+    "grass": 0.2553,
+    "crop": 0.0961,
+    "water": 0.0044,
+    "wetland": 0.0052,
+    "shrub": 0.0098
+   },
+   "target": false
+  },
+  "Tapirus indicus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9157,
+    "builtUp": 0.0309,
+    "grass": 0.0402,
+    "crop": 0.0119,
+    "water": 0.0013
+   },
+   "target": false
+  },
+  "Tapirus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0478,
+    "tree": 0.8559,
+    "grass": 0.0827,
+    "shrub": 0.0084,
+    "wetland": 0.0024,
+    "bare": 0.0021,
+    "builtUp": 0.0008
+   },
+   "target": false
+  },
+  "Plethodontidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.0513,
+    "tree": 0.8351,
+    "builtUp": 0.1052,
+    "water": 0.0063,
+    "bare": 0.002,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Chamaeleonidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2516,
+    "shrub": 0.2063,
+    "tree": 0.4079,
+    "builtUp": 0.0827,
+    "crop": 0.0446,
+    "bare": 0.0021,
+    "water": 0.0048
+   },
+   "target": false
+  },
+  "Rhinoceros unicornis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7005,
+    "builtUp": 0.0304,
+    "crop": 0.0492,
+    "grass": 0.0856,
+    "wetland": 0.0003,
+    "water": 0.041,
+    "bare": 0.0322,
+    "shrub": 0.0609
+   },
+   "target": false
+  },
+  "Macropus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0216,
+    "grass": 0.5871,
+    "tree": 0.2484,
+    "builtUp": 0.0314,
+    "shrub": 0.0906,
+    "bare": 0.0102,
+    "water": 0.0063,
+    "wetland": 0.0045
+   },
+   "target": false
+  },
+  "Dendrolagus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7776,
+    "grass": 0.0691,
+    "shrub": 0.0003,
+    "bare": 0.0019,
+    "water": 0.0023,
+    "builtUp": 0.0838,
+    "crop": 0.0013,
+    "wetland": 0.0638
+   },
+   "target": false
+  },
+  "Carassius auratus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2993,
+    "crop": 0.1044,
+    "tree": 0.2011,
+    "wetland": 0.0021,
+    "water": 0.1298,
+    "builtUp": 0.2515,
+    "bare": 0.0117
+   },
+   "target": false
+  },
+  "Cyprinus rubrofuscus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4442,
+    "grass": 0.0625,
+    "builtUp": 0.4153,
+    "water": 0.0393,
+    "crop": 0.0146,
+    "bare": 0.0089,
+    "shrub": 0.0134,
+    "wetland": 0.0018
+   },
+   "target": false
+  },
+  "Mantis religiosa": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.418,
+    "builtUp": 0.1431,
+    "grass": 0.2558,
+    "bare": 0.0013,
+    "shrub": 0.0077,
+    "water": 0.0608,
+    "wetland": 0.0047,
+    "crop": 0.1087
+   },
+   "target": false
+  },
+  "Tenodera sinensis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1687,
+    "builtUp": 0.0449,
+    "tree": 0.6904,
+    "crop": 0.0496,
+    "wetland": 0.0013,
+    "water": 0.045,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Prosopocoilus inclinatus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6907,
+    "grass": 0.0709,
+    "crop": 0.0588,
+    "builtUp": 0.1686,
+    "bare": 0.0024,
+    "water": 0.0086
+   },
+   "target": false
+  },
+  "Lucanus maculifemoratus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.0666,
+    "builtUp": 0.2438,
+    "tree": 0.6532,
+    "bare": 0.0088,
+    "water": 0.0156,
+    "crop": 0.0121
+   },
+   "target": false
+  },
+  "Bos taurus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.116,
+    "crop": 0.0466,
+    "bare": 0.0489,
+    "tree": 0.3951,
+    "grass": 0.3401,
+    "water": 0.0072,
+    "wetland": 0.0102,
+    "shrub": 0.0359
+   },
+   "target": false
+  },
+  "Bison": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.0169,
+    "shrub": 0.0435,
+    "grass": 0.4081,
+    "builtUp": 0.0009,
+    "mossLichen": 0.0045,
+    "tree": 0.5143,
+    "crop": 0.0117
+   },
+   "target": false
+  },
+  "Acinonyx jubatus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2504,
+    "shrub": 0.5408,
+    "tree": 0.1408,
+    "builtUp": 0.0001,
+    "crop": 0.0658,
+    "wetland": 0.0019,
+    "water": 0.0,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Mammalia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4178,
+    "builtUp": 0.097,
+    "water": 0.0743,
+    "bare": 0.0578,
+    "grass": 0.1725,
+    "crop": 0.1137,
+    "wetland": 0.0626,
+    "shrub": 0.0043
+   },
+   "target": false
+  },
+  "Ursidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0675,
+    "tree": 0.7268,
+    "snowIce": 0.0667,
+    "grass": 0.1137,
+    "builtUp": 0.0148,
+    "crop": 0.0042,
+    "bare": 0.0045,
+    "shrub": 0.0018
+   },
+   "target": false
+  },
+  "Serpentes": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0788,
+    "grass": 0.2253,
+    "tree": 0.4864,
+    "crop": 0.1757,
+    "bare": 0.0197,
+    "shrub": 0.0041,
+    "water": 0.0099
+   },
+   "target": false
+  },
+  "Tenrecidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.494,
+    "shrub": 0.1616,
+    "crop": 0.0234,
+    "grass": 0.1631,
+    "builtUp": 0.0101,
+    "water": 0.1447,
+    "bare": 0.0031
+   },
+   "target": false
+  },
+  "Mustela erminea": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3468,
+    "mossLichen": 0.0378,
+    "tree": 0.3944,
+    "builtUp": 0.0082,
+    "water": 0.0792,
+    "bare": 0.0313,
+    "crop": 0.0965,
+    "wetland": 0.0058
+   },
+   "target": false
+  },
+  "Hystrix cristata": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5832,
+    "grass": 0.1835,
+    "shrub": 0.0531,
+    "builtUp": 0.0844,
+    "bare": 0.0005,
+    "crop": 0.0734,
+    "water": 0.0218
+   },
+   "target": false
+  },
+  "Hemicentetes semispinosus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5863,
+    "grass": 0.128,
+    "shrub": 0.0533,
+    "crop": 0.0735,
+    "builtUp": 0.0894,
+    "bare": 0.0395,
+    "water": 0.03
+   },
+   "target": false
+  },
+  "Meles": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3964,
+    "crop": 0.1986,
+    "bare": 0.0136,
+    "water": 0.0236,
+    "tree": 0.2305,
+    "builtUp": 0.1372
+   },
+   "target": false
+  },
+  "Gulo gulo": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.529,
+    "wetland": 0.0032,
+    "shrub": 0.0017,
+    "mossLichen": 0.1891,
+    "tree": 0.2222,
+    "water": 0.031,
+    "builtUp": 0.0009,
+    "bare": 0.0012,
+    "snowIce": 0.0217
+   },
+   "target": false
+  },
+  "Crocodylia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4265,
+    "grass": 0.0815,
+    "builtUp": 0.0826,
+    "wetland": 0.1451,
+    "water": 0.1596,
+    "crop": 0.0003,
+    "bare": 0.0423,
+    "mangrove": 0.0227,
+    "shrub": 0.0394
+   },
+   "target": false
+  },
+  "Alligator mississippiensis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1774,
+    "builtUp": 0.0451,
+    "bare": 0.0004,
+    "tree": 0.5469,
+    "water": 0.0957,
+    "wetland": 0.1263,
+    "shrub": 0.0004,
+    "crop": 0.0078
+   },
+   "target": false
+  },
+  "Nyctereutes procyonoides": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4547,
+    "water": 0.0185,
+    "grass": 0.2974,
+    "crop": 0.2105,
+    "bare": 0.0009,
+    "builtUp": 0.018,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Petaurista leucogenys": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6264,
+    "crop": 0.1423,
+    "grass": 0.0585,
+    "builtUp": 0.1097,
+    "water": 0.0585,
+    "bare": 0.0046
+   },
+   "target": false
+  },
+  "Mustela furo": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.467,
+    "tree": 0.2498,
+    "crop": 0.1757,
+    "builtUp": 0.107,
+    "water": 0.0001,
+    "bare": 0.0004,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Mustela putorius": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4432,
+    "tree": 0.3254,
+    "builtUp": 0.0847,
+    "crop": 0.1423,
+    "water": 0.004,
+    "wetland": 0.0004
+   },
+   "target": false
+  },
+  "Bassariscus astutus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.506,
+    "builtUp": 0.1353,
+    "grass": 0.209,
+    "water": 0.0865,
+    "bare": 0.0072,
+    "shrub": 0.0525,
+    "crop": 0.0034
+   },
+   "target": false
+  },
+  "Bubo bubo": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4945,
+    "grass": 0.2071,
+    "builtUp": 0.147,
+    "bare": 0.0047,
+    "crop": 0.0714,
+    "shrub": 0.0019,
+    "water": 0.0734
+   },
+   "target": false
+  },
+  "Bubo": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2255,
+    "bare": 0.0667,
+    "shrub": 0.0836,
+    "builtUp": 0.1424,
+    "tree": 0.3187,
+    "crop": 0.1075,
+    "water": 0.0527,
+    "wetland": 0.003
+   },
+   "target": false
+  },
+  "Harmonia axyridis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4771,
+    "builtUp": 0.3116,
+    "bare": 0.0017,
+    "grass": 0.167,
+    "crop": 0.0227,
+    "water": 0.0199,
+    "wetland": 0.0
+   },
+   "target": false
+  },
+  "Coccinella septempunctata": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3666,
+    "builtUp": 0.2858,
+    "grass": 0.1171,
+    "crop": 0.1725,
+    "water": 0.0375,
+    "bare": 0.0168,
+    "shrub": 0.0038
+   },
+   "target": false
+  },
+  "Lampyridae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0648,
+    "tree": 0.726,
+    "grass": 0.1555,
+    "water": 0.0253,
+    "crop": 0.028,
+    "bare": 0.0004
+   },
+   "target": false
+  },
+  "Trichonephila clavata": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0367,
+    "grass": 0.1352,
+    "builtUp": 0.0942,
+    "tree": 0.6992,
+    "bare": 0.0129,
+    "water": 0.0217
+   },
+   "target": false
+  },
+  "Araneus mitificus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1526,
+    "tree": 0.4046,
+    "bare": 0.019,
+    "builtUp": 0.3153,
+    "grass": 0.0786,
+    "shrub": 0.0017,
+    "water": 0.0002,
+    "mangrove": 0.028
+   },
+   "target": false
+  },
+  "Myrmarachne formicaria": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4258,
+    "grass": 0.1805,
+    "builtUp": 0.1638,
+    "crop": 0.0962,
+    "wetland": 0.0215,
+    "shrub": 0.0016,
+    "water": 0.1105,
+    "bare": 0.0001
+   },
+   "target": false
+  },
+  "Scytodidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.4822,
+    "tree": 0.3751,
+    "bare": 0.0013,
+    "grass": 0.1262,
+    "crop": 0.0151
+   },
+   "target": false
+  },
+  "Araneidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3779,
+    "grass": 0.2455,
+    "builtUp": 0.1792,
+    "water": 0.007,
+    "crop": 0.05,
+    "wetland": 0.0532,
+    "bare": 0.0186,
+    "shrub": 0.0687
+   },
+   "target": false
+  },
+  "Tadarida brasiliensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3986,
+    "builtUp": 0.2793,
+    "grass": 0.067,
+    "water": 0.0324,
+    "wetland": 0.001,
+    "bare": 0.1201,
+    "shrub": 0.1012,
+    "crop": 0.0003
+   },
+   "target": false
+  },
+  "Sciuridae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2547,
+    "tree": 0.4256,
+    "builtUp": 0.177,
+    "crop": 0.0688,
+    "wetland": 0.002,
+    "bare": 0.0015,
+    "water": 0.0705
+   },
+   "target": false
+  },
+  "Aves": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3639,
+    "grass": 0.2468,
+    "wetland": 0.0123,
+    "builtUp": 0.1655,
+    "water": 0.1856,
+    "bare": 0.0025,
+    "crop": 0.0235
+   },
+   "target": false
+  },
+  "Trogonidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7364,
+    "shrub": 0.0221,
+    "water": 0.0028,
+    "builtUp": 0.034,
+    "grass": 0.1379,
+    "bare": 0.0017,
+    "crop": 0.0652
+   },
+   "target": false
+  },
+  "Phasianidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4595,
+    "tree": 0.3811,
+    "bare": 0.0643,
+    "shrub": 0.0027,
+    "builtUp": 0.0278,
+    "mossLichen": 0.0,
+    "water": 0.0017,
+    "crop": 0.0431,
+    "wetland": 0.0198
+   },
+   "target": false
+  },
+  "Pharomachrus mocinno": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9026,
+    "grass": 0.0739,
+    "builtUp": 0.0015,
+    "bare": 0.0219
+   },
+   "target": false
+  },
+  "Ovis aries": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4258,
+    "grass": 0.2747,
+    "builtUp": 0.0408,
+    "shrub": 0.0382,
+    "crop": 0.1575,
+    "water": 0.0041,
+    "wetland": 0.056,
+    "bare": 0.003
+   },
+   "target": false
+  },
+  "Arvicola amphibius": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3052,
+    "builtUp": 0.0582,
+    "grass": 0.4171,
+    "crop": 0.1289,
+    "bare": 0.0014,
+    "water": 0.0629,
+    "wetland": 0.0263
+   },
+   "target": false
+  },
+  "Hydromys chrysogaster": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3747,
+    "builtUp": 0.1139,
+    "grass": 0.2651,
+    "wetland": 0.0279,
+    "water": 0.1692,
+    "bare": 0.0269,
+    "crop": 0.0224,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Sylvilagus aquaticus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6394,
+    "grass": 0.2047,
+    "builtUp": 0.1179,
+    "water": 0.0145,
+    "shrub": 0.0021,
+    "crop": 0.0011,
+    "bare": 0.0018,
+    "wetland": 0.0185
+   },
+   "target": false
+  },
+  "Phasmida": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6953,
+    "grass": 0.1052,
+    "builtUp": 0.1834,
+    "water": 0.0088,
+    "bare": 0.0058,
+    "crop": 0.0012,
+    "shrub": 0.0003
+   },
+   "target": false
+  },
+  "Cebidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.682,
+    "grass": 0.2043,
+    "builtUp": 0.0015,
+    "water": 0.0617,
+    "bare": 0.0005,
+    "wetland": 0.0254,
+    "crop": 0.0106,
+    "mangrove": 0.014
+   },
+   "target": false
+  },
+  "Sympetrum pedemontanum": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0353,
+    "grass": 0.2445,
+    "tree": 0.5121,
+    "builtUp": 0.162,
+    "bare": 0.0009,
+    "water": 0.0242,
+    "wetland": 0.001,
+    "shrub": 0.0199
+   },
+   "target": false
+  },
+  "Ambystoma mexicanum": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.176,
+    "tree": 0.3039,
+    "grass": 0.2467,
+    "shrub": 0.0808,
+    "crop": 0.0851,
+    "bare": 0.0164,
+    "water": 0.0892,
+    "wetland": 0.002
+   },
+   "target": false
+  },
+  "Lynx": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1489,
+    "tree": 0.6537,
+    "wetland": 0.0015,
+    "water": 0.0575,
+    "builtUp": 0.0186,
+    "crop": 0.0574,
+    "bare": 0.0022,
+    "mossLichen": 0.025,
+    "snowIce": 0.0002,
+    "shrub": 0.035
+   },
+   "target": false
+  },
+  "Corvus corone": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2718,
+    "builtUp": 0.3308,
+    "grass": 0.2141,
+    "crop": 0.1674,
+    "shrub": 0.0003,
+    "bare": 0.0119,
+    "water": 0.0033,
+    "wetland": 0.0004
+   },
+   "target": false
+  },
+  "Corvus corax": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5576,
+    "grass": 0.2493,
+    "crop": 0.0455,
+    "water": 0.0436,
+    "wetland": 0.0361,
+    "builtUp": 0.0614,
+    "mossLichen": 0.0,
+    "bare": 0.0011,
+    "shrub": 0.0054
+   },
+   "target": false
+  },
+  "Giraffa camelopardalis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4099,
+    "tree": 0.1018,
+    "shrub": 0.3883,
+    "crop": 0.0104,
+    "bare": 0.0002,
+    "builtUp": 0.0025,
+    "water": 0.0868
+   },
+   "target": false
+  },
+  "Okapia johnstoni": {
+   "cells": 12,
+   "shares": {
+    "tree": 0.7025,
+    "grass": 0.1785,
+    "shrub": 0.0046,
+    "builtUp": 0.1134,
+    "crop": 0.001,
+    "water": 0.0001
+   },
+   "target": false
+  },
+  "Anthophora": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3122,
+    "builtUp": 0.3564,
+    "grass": 0.1979,
+    "water": 0.0099,
+    "bare": 0.0646,
+    "crop": 0.0569,
+    "shrub": 0.002
+   },
+   "target": false
+  },
+  "Typhlopidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4874,
+    "shrub": 0.0257,
+    "grass": 0.1961,
+    "builtUp": 0.1696,
+    "wetland": 0.0019,
+    "crop": 0.0273,
+    "bare": 0.012,
+    "water": 0.0801
+   },
+   "target": false
+  },
+  "Scorpiones": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6177,
+    "shrub": 0.0744,
+    "grass": 0.1333,
+    "crop": 0.0154,
+    "builtUp": 0.0103,
+    "bare": 0.1314,
+    "water": 0.0175
+   },
+   "target": false
+  },
+  "Chiroptera": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5774,
+    "builtUp": 0.1393,
+    "grass": 0.19,
+    "water": 0.0242,
+    "mangrove": 0.0211,
+    "crop": 0.0404,
+    "bare": 0.0003,
+    "shrub": 0.0071,
+    "wetland": 0.0002
+   },
+   "target": false
+  },
+  "Pteromys momonga": {
+   "cells": 6,
+   "shares": {
+    "builtUp": 0.2053,
+    "tree": 0.783,
+    "grass": 0.0091,
+    "bare": 0.0026
+   },
+   "target": false
+  },
+  "Mantodea": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4507,
+    "shrub": 0.0155,
+    "grass": 0.0973,
+    "water": 0.0458,
+    "builtUp": 0.376,
+    "bare": 0.012,
+    "crop": 0.0027
+   },
+   "target": false
+  },
+  "Climaciella brunnea": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7322,
+    "grass": 0.1364,
+    "builtUp": 0.0501,
+    "crop": 0.0615,
+    "water": 0.0196,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Coccidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.392,
+    "grass": 0.0922,
+    "builtUp": 0.4695,
+    "water": 0.0046,
+    "crop": 0.0317,
+    "wetland": 0.006,
+    "bare": 0.0039,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Trypoxylus dichotomus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5729,
+    "grass": 0.0595,
+    "bare": 0.0098,
+    "crop": 0.2118,
+    "builtUp": 0.1457,
+    "water": 0.0002
+   },
+   "target": false
+  },
+  "Ursus thibetanus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8195,
+    "grass": 0.126,
+    "builtUp": 0.0185,
+    "crop": 0.0105,
+    "bare": 0.0225,
+    "mossLichen": 0.0005,
+    "shrub": 0.0006,
+    "snowIce": 0.0004,
+    "water": 0.0015
+   },
+   "target": false
+  },
+  "Helarctos malayanus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8695,
+    "builtUp": 0.0849,
+    "grass": 0.0397,
+    "bare": 0.0007,
+    "crop": 0.0046,
+    "water": 0.0006
+   },
+   "target": false
+  },
+  "Melursus ursinus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7196,
+    "builtUp": 0.0901,
+    "grass": 0.0932,
+    "crop": 0.0693,
+    "bare": 0.0021,
+    "shrub": 0.0003,
+    "water": 0.0253
+   },
+   "target": false
+  },
+  "Ursus arctos": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.555,
+    "grass": 0.2351,
+    "mossLichen": 0.0637,
+    "bare": 0.0255,
+    "wetland": 0.0019,
+    "water": 0.1187,
+    "snowIce": 0.0001
+   },
+   "target": false
+  },
+  "Victaphanta atramentaria": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.198,
+    "builtUp": 0.0116,
+    "tree": 0.7407,
+    "crop": 0.0,
+    "wetland": 0.0224,
+    "shrub": 0.0269,
+    "bare": 0.0003
+   },
+   "target": false
+  },
+  "Platymma tweediei": {
+   "cells": 0,
+   "shares": {},
+   "target": false
+  },
+  "Sus scrofa": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2237,
+    "tree": 0.6526,
+    "wetland": 0.0008,
+    "shrub": 0.0104,
+    "crop": 0.0645,
+    "builtUp": 0.0375,
+    "water": 0.0104,
+    "bare": 0.0
+   },
+   "target": false
+  },
+  "Cavia porcellus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0757,
+    "grass": 0.1396,
+    "builtUp": 0.3404,
+    "crop": 0.022,
+    "tree": 0.416,
+    "bare": 0.0049,
+    "wetland": 0.0005,
+    "shrub": 0.001
+   },
+   "target": false
+  },
+  "Marmota monax": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1356,
+    "grass": 0.297,
+    "builtUp": 0.1,
+    "tree": 0.4417,
+    "water": 0.021,
+    "wetland": 0.0043,
+    "bare": 0.0004
+   },
+   "target": false
+  },
+  "Notoryctes": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5406,
+    "shrub": 0.3894,
+    "builtUp": 0.0054,
+    "bare": 0.0505,
+    "tree": 0.014
+   },
+   "target": false
+  },
+  "Ovibos moschatus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4151,
+    "wetland": 0.0221,
+    "mossLichen": 0.2308,
+    "bare": 0.0728,
+    "tree": 0.1754,
+    "water": 0.0719,
+    "snowIce": 0.0022,
+    "shrub": 0.0089,
+    "builtUp": 0.0008
+   },
+   "target": false
+  },
+  "Bos grunniens": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.6026,
+    "mossLichen": 0.057,
+    "bare": 0.0977,
+    "water": 0.0826,
+    "tree": 0.1493,
+    "builtUp": 0.0107,
+    "wetland": 0.0002
+   },
+   "target": false
+  },
+  "Eudyptes chrysocome": {
+   "cells": 11,
+   "shares": {
+    "water": 0.6355,
+    "builtUp": 0.0379,
+    "bare": 0.0404,
+    "grass": 0.194,
+    "wetland": 0.0022,
+    "shrub": 0.0066,
+    "tree": 0.0833
+   },
+   "target": false
+  },
+  "Ciconia ciconia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.1708,
+    "crop": 0.3487,
+    "grass": 0.2726,
+    "builtUp": 0.1823,
+    "bare": 0.0082,
+    "shrub": 0.0004,
+    "water": 0.0154,
+    "wetland": 0.0015
+   },
+   "target": false
+  },
+  "Vultur gryphus": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.1114,
+    "grass": 0.4717,
+    "tree": 0.1214,
+    "bare": 0.1021,
+    "crop": 0.0201,
+    "builtUp": 0.0067,
+    "water": 0.1666,
+    "mossLichen": 0.0
+   },
+   "target": false
+  },
+  "Gruidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1378,
+    "tree": 0.3302,
+    "grass": 0.2369,
+    "water": 0.2057,
+    "wetland": 0.0258,
+    "crop": 0.0637
+   },
+   "target": false
+  },
+  "Elephantidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0356,
+    "bare": 0.0882,
+    "grass": 0.3163,
+    "tree": 0.2758,
+    "shrub": 0.2201,
+    "crop": 0.03,
+    "wetland": 0.0269,
+    "builtUp": 0.0071
+   },
+   "target": false
+  },
+  "Elephas maximus borneensis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1071,
+    "tree": 0.795,
+    "builtUp": 0.0278,
+    "crop": 0.0398,
+    "shrub": 0.0179,
+    "bare": 0.0001,
+    "water": 0.0123
+   },
+   "target": false
+  },
+  "Cervus nippon": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5769,
+    "grass": 0.2833,
+    "crop": 0.0031,
+    "water": 0.0557,
+    "wetland": 0.0362,
+    "builtUp": 0.038,
+    "bare": 0.0069
+   },
+   "target": false
+  },
+  "Rangifer tarandus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3185,
+    "grass": 0.2638,
+    "water": 0.0843,
+    "builtUp": 0.0221,
+    "wetland": 0.2044,
+    "mossLichen": 0.0752,
+    "crop": 0.0307,
+    "shrub": 0.0001,
+    "bare": 0.0011
+   },
+   "target": false
+  },
+  "Ouroborus cataphractus": {
+   "cells": 9,
+   "shares": {
+    "crop": 0.0056,
+    "grass": 0.3957,
+    "shrub": 0.4586,
+    "tree": 0.0232,
+    "bare": 0.0535,
+    "builtUp": 0.0633,
+    "water": 0.0001
+   },
+   "target": false
+  },
+  "Uroplatus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6012,
+    "builtUp": 0.0343,
+    "bare": 0.0004,
+    "grass": 0.1569,
+    "shrub": 0.1283,
+    "crop": 0.0789
+   },
+   "target": false
+  },
+  "Anolis carolinensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5623,
+    "water": 0.0539,
+    "builtUp": 0.1485,
+    "bare": 0.0329,
+    "grass": 0.1997,
+    "crop": 0.0016,
+    "wetland": 0.0013
+   },
+   "target": false
+  },
+  "Necturus maculosus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3834,
+    "builtUp": 0.1815,
+    "grass": 0.0922,
+    "water": 0.2406,
+    "crop": 0.1009,
+    "bare": 0.0014
+   },
+   "target": false
+  },
+  "Protopterus amphibius": {
+   "cells": 10,
+   "shares": {
+    "grass": 0.2064,
+    "shrub": 0.2508,
+    "tree": 0.1762,
+    "crop": 0.1351,
+    "builtUp": 0.017,
+    "bare": 0.0196,
+    "wetland": 0.1057,
+    "water": 0.0891
+   },
+   "target": false
+  },
+  "Hyaenidae": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.3486,
+    "shrub": 0.2038,
+    "water": 0.0959,
+    "tree": 0.0937,
+    "grass": 0.1758,
+    "crop": 0.0611,
+    "builtUp": 0.0213
+   },
+   "target": false
+  },
+  "Canis lupus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1123,
+    "crop": 0.0792,
+    "tree": 0.4777,
+    "water": 0.077,
+    "grass": 0.0918,
+    "bare": 0.1482,
+    "wetland": 0.0062,
+    "shrub": 0.0075
+   },
+   "target": false
+  },
+  "Sarcophilus harrisii": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2301,
+    "tree": 0.7521,
+    "wetland": 0.0146,
+    "shrub": 0.0006,
+    "builtUp": 0.0012,
+    "water": 0.0013
+   },
+   "target": false
+  },
+  "Parahyaena brunnea": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4493,
+    "shrub": 0.293,
+    "builtUp": 0.002,
+    "bare": 0.0422,
+    "tree": 0.1466,
+    "crop": 0.0207,
+    "water": 0.0461
+   },
+   "target": false
+  },
+  "Hyaena hyaena": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.1194,
+    "grass": 0.1363,
+    "shrub": 0.0887,
+    "bare": 0.5813,
+    "builtUp": 0.0415,
+    "crop": 0.03,
+    "water": 0.0028
+   },
+   "target": false
+  },
+  "Procyon lotor": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.568,
+    "grass": 0.1364,
+    "crop": 0.0533,
+    "builtUp": 0.1625,
+    "water": 0.0492,
+    "bare": 0.023,
+    "shrub": 0.0015,
+    "wetland": 0.0,
+    "mossLichen": 0.0062
+   },
+   "target": false
+  },
+  "Meles anakuma": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6211,
+    "builtUp": 0.1208,
+    "grass": 0.0941,
+    "bare": 0.007,
+    "crop": 0.0488,
+    "water": 0.1083
+   },
+   "target": false
+  },
+  "Melogale": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7703,
+    "grass": 0.0735,
+    "builtUp": 0.0951,
+    "water": 0.034,
+    "bare": 0.0043,
+    "crop": 0.0228
+   },
+   "target": false
+  },
+  "Ictonyx striatus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1962,
+    "grass": 0.3254,
+    "builtUp": 0.1161,
+    "shrub": 0.1878,
+    "tree": 0.0884,
+    "bare": 0.0844,
+    "water": 0.0017
+   },
+   "target": false
+  },
+  "Cerura vinula": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2845,
+    "tree": 0.4176,
+    "crop": 0.0371,
+    "builtUp": 0.1474,
+    "water": 0.1083,
+    "wetland": 0.0017,
+    "bare": 0.0032,
+    "shrub": 0.0002
+   },
+   "target": false
+  },
+  "Battus philenor": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7487,
+    "grass": 0.1263,
+    "crop": 0.0522,
+    "bare": 0.0011,
+    "builtUp": 0.0405,
+    "water": 0.0094,
+    "wetland": 0.0111,
+    "shrub": 0.0107
+   },
+   "target": false
+  },
+  "Bombyx mori": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.4407,
+    "grass": 0.1094,
+    "tree": 0.381,
+    "crop": 0.0216,
+    "bare": 0.0097,
+    "water": 0.0301,
+    "shrub": 0.0077
+   },
+   "target": false
+  },
+  "Papilio machaon": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1114,
+    "tree": 0.4257,
+    "grass": 0.27,
+    "builtUp": 0.1716,
+    "bare": 0.0011,
+    "shrub": 0.017,
+    "water": 0.0031
+   },
+   "target": false
+  },
+  "Danaus plexippus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0301,
+    "tree": 0.4166,
+    "builtUp": 0.3275,
+    "grass": 0.1657,
+    "bare": 0.003,
+    "crop": 0.055,
+    "shrub": 0.002
+   },
+   "target": false
+  },
+  "Calyptra": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7069,
+    "builtUp": 0.0762,
+    "grass": 0.0802,
+    "water": 0.0808,
+    "wetland": 0.0234,
+    "crop": 0.0324,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Actias aliena": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.889,
+    "builtUp": 0.0622,
+    "grass": 0.0331,
+    "water": 0.0147,
+    "bare": 0.001
+   },
+   "target": false
+  },
+  "Antheraea yamamai": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4513,
+    "crop": 0.1185,
+    "grass": 0.2621,
+    "builtUp": 0.1629,
+    "bare": 0.0006,
+    "water": 0.0046
+   },
+   "target": false
+  },
+  "Hirundo rustica": {
+   "cells": 15,
+   "shares": {
+    "water": 0.2056,
+    "wetland": 0.0021,
+    "grass": 0.439,
+    "tree": 0.1177,
+    "crop": 0.0761,
+    "builtUp": 0.103,
+    "shrub": 0.0535,
+    "bare": 0.003
+   },
+   "target": false
+  },
+  "Hirundo neoxena": {
+   "cells": 14,
+   "shares": {
+    "tree": 0.4234,
+    "grass": 0.2777,
+    "water": 0.1404,
+    "mangrove": 0.0003,
+    "bare": 0.0339,
+    "wetland": 0.0172,
+    "builtUp": 0.0833,
+    "crop": 0.0008,
+    "shrub": 0.0229
+   },
+   "target": false
+  },
+  "Elanoides forficatus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.111,
+    "tree": 0.5612,
+    "grass": 0.1337,
+    "water": 0.1106,
+    "wetland": 0.0117,
+    "bare": 0.0133,
+    "crop": 0.0318,
+    "mangrove": 0.0266
+   },
+   "target": false
+  },
+  "Bittacomorpha": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.634,
+    "grass": 0.1299,
+    "wetland": 0.001,
+    "crop": 0.04,
+    "builtUp": 0.1571,
+    "water": 0.0361,
+    "bare": 0.002
+   },
+   "target": false
+  },
+  "Elophila": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5299,
+    "builtUp": 0.0807,
+    "grass": 0.25,
+    "crop": 0.0379,
+    "bare": 0.0037,
+    "water": 0.0808,
+    "wetland": 0.017
+   },
+   "target": false
+  },
+  "Choloepus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1701,
+    "tree": 0.6636,
+    "builtUp": 0.1384,
+    "bare": 0.0021,
+    "water": 0.024,
+    "wetland": 0.0015,
+    "crop": 0.0003
+   },
+   "target": false
+  },
+  "Bradypus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6842,
+    "grass": 0.152,
+    "bare": 0.0049,
+    "water": 0.0231,
+    "wetland": 0.0,
+    "builtUp": 0.1328,
+    "crop": 0.001,
+    "shrub": 0.0021
+   },
+   "target": false
+  },
+  "Sminthopsis crassicaudata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5566,
+    "bare": 0.2368,
+    "shrub": 0.09,
+    "tree": 0.0133,
+    "builtUp": 0.0004,
+    "crop": 0.103
+   },
+   "target": false
+  },
+  "Chrysocyon brachyurus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2384,
+    "grass": 0.2352,
+    "shrub": 0.1521,
+    "crop": 0.3208,
+    "builtUp": 0.0484,
+    "water": 0.0039,
+    "bare": 0.0011
+   },
+   "target": false
+  },
+  "Pygocentrus nattereri": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4801,
+    "water": 0.2027,
+    "bare": 0.0071,
+    "grass": 0.1332,
+    "shrub": 0.0005,
+    "wetland": 0.1041,
+    "crop": 0.0112,
+    "builtUp": 0.0611
+   },
+   "target": false
+  },
+  "Camelus dromedarius": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.2612,
+    "bare": 0.2686,
+    "builtUp": 0.0045,
+    "tree": 0.026,
+    "grass": 0.4264,
+    "water": 0.0005,
+    "crop": 0.0128
+   },
+   "target": false
+  },
+  "Camelus bactrianus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4966,
+    "shrub": 0.0338,
+    "bare": 0.3307,
+    "water": 0.0121,
+    "tree": 0.0355,
+    "builtUp": 0.0861,
+    "wetland": 0.0049,
+    "crop": 0.0002
+   },
+   "target": false
+  },
+  "Chelonoidis carbonarius": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4482,
+    "grass": 0.3462,
+    "builtUp": 0.118,
+    "wetland": 0.003,
+    "bare": 0.0088,
+    "water": 0.0506,
+    "mangrove": 0.0001,
+    "shrub": 0.025
+   },
+   "target": false
+  },
+  "Sus scrofa domesticus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0841,
+    "tree": 0.526,
+    "bare": 0.0075,
+    "grass": 0.1647,
+    "builtUp": 0.0238,
+    "crop": 0.1265,
+    "wetland": 0.0036,
+    "mangrove": 0.041,
+    "shrub": 0.0225,
+    "mossLichen": 0.0004
+   },
+   "target": false
+  },
+  "Ailuropoda melanoleuca qinlingensis": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1473,
+    "tree": 0.4336,
+    "water": 0.0701,
+    "grass": 0.2226,
+    "crop": 0.0361,
+    "bare": 0.0903
+   },
+   "target": false
+  },
+  "Myrmeleontidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2975,
+    "tree": 0.4232,
+    "grass": 0.1831,
+    "shrub": 0.0359,
+    "crop": 0.0574,
+    "bare": 0.0024,
+    "water": 0.0005
+   },
+   "target": false
+  },
+  "Ephemeroptera": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7166,
+    "builtUp": 0.1708,
+    "grass": 0.0837,
+    "bare": 0.0018,
+    "crop": 0.0212,
+    "water": 0.0059
+   },
+   "target": false
+  },
+  "Chrysopidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2742,
+    "bare": 0.0024,
+    "tree": 0.4688,
+    "grass": 0.2028,
+    "crop": 0.0416,
+    "water": 0.0101
+   },
+   "target": false
+  },
+  "Sialia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5252,
+    "builtUp": 0.0907,
+    "grass": 0.28,
+    "crop": 0.0424,
+    "bare": 0.0025,
+    "wetland": 0.006,
+    "water": 0.0431,
+    "shrub": 0.0102
+   },
+   "target": false
+  },
+  "Perisoreus canadensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7469,
+    "grass": 0.1078,
+    "bare": 0.0308,
+    "mossLichen": 0.0226,
+    "water": 0.0864,
+    "builtUp": 0.0055,
+    "crop": 0.0002
+   },
+   "target": false
+  },
+  "Pica serica": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3143,
+    "grass": 0.0799,
+    "crop": 0.1855,
+    "water": 0.2377,
+    "wetland": 0.0006,
+    "tree": 0.1377,
+    "bare": 0.0443
+   },
+   "target": false
+  },
+  "Herpestidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0519,
+    "grass": 0.2195,
+    "crop": 0.0906,
+    "builtUp": 0.0313,
+    "tree": 0.4791,
+    "bare": 0.0008,
+    "shrub": 0.1218,
+    "wetland": 0.0049
+   },
+   "target": false
+  },
+  "Misgurnus anguillicaudatus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.2709,
+    "tree": 0.2881,
+    "builtUp": 0.2403,
+    "grass": 0.1029,
+    "water": 0.0883,
+    "bare": 0.0066,
+    "shrub": 0.0009,
+    "wetland": 0.002
+   },
+   "target": false
+  },
+  "Amphiliidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2642,
+    "shrub": 0.0822,
+    "water": 0.0559,
+    "tree": 0.3599,
+    "bare": 0.0024,
+    "builtUp": 0.0282,
+    "crop": 0.1019,
+    "wetland": 0.1053
+   },
+   "target": false
+  },
+  "Procambarus clarkii": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.226,
+    "tree": 0.3782,
+    "crop": 0.1294,
+    "builtUp": 0.1155,
+    "bare": 0.0459,
+    "wetland": 0.0196,
+    "water": 0.0434,
+    "shrub": 0.042
+   },
+   "target": false
+  },
+  "Artemia": {
+   "cells": 14,
+   "shares": {
+    "water": 0.5124,
+    "tree": 0.1229,
+    "builtUp": 0.1449,
+    "wetland": 0.0013,
+    "grass": 0.0693,
+    "bare": 0.0255,
+    "shrub": 0.0422,
+    "crop": 0.0815
+   },
+   "target": false
+  },
+  "Micropterus salmoides": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1722,
+    "tree": 0.5512,
+    "builtUp": 0.0266,
+    "water": 0.1945,
+    "bare": 0.001,
+    "crop": 0.0081,
+    "wetland": 0.0312,
+    "shrub": 0.0153
+   },
+   "target": false
+  },
+  "Furcifer pardalis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4814,
+    "builtUp": 0.085,
+    "grass": 0.1493,
+    "water": 0.1314,
+    "bare": 0.0035,
+    "crop": 0.0652,
+    "shrub": 0.0808,
+    "wetland": 0.0034
+   },
+   "target": false
+  },
+  "Otariidae": {
+   "cells": 14,
+   "shares": {
+    "water": 0.5616,
+    "grass": 0.0562,
+    "builtUp": 0.1112,
+    "bare": 0.1153,
+    "wetland": 0.0047,
+    "shrub": 0.0398,
+    "tree": 0.11,
+    "mangrove": 0.0006,
+    "crop": 0.0006
+   },
+   "target": false
+  },
+  "Phocidae": {
+   "cells": 12,
+   "shares": {
+    "tree": 0.0279,
+    "water": 0.738,
+    "grass": 0.1464,
+    "mossLichen": 0.0014,
+    "bare": 0.0597,
+    "builtUp": 0.0139,
+    "crop": 0.0076,
+    "wetland": 0.0051
+   },
+   "target": false
+  },
+  "Histriophoca fasciata": {
+   "cells": 0,
+   "shares": {},
+   "target": false
+  },
+  "Symphysodon": {
+   "cells": 15,
+   "shares": {
+    "water": 0.2597,
+    "tree": 0.537,
+    "grass": 0.0462,
+    "wetland": 0.0375,
+    "builtUp": 0.1195,
+    "bare": 0.0001
+   },
+   "target": false
+  },
+  "Helostoma temminckii": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3211,
+    "tree": 0.5012,
+    "crop": 0.0288,
+    "bare": 0.0059,
+    "water": 0.077,
+    "grass": 0.0542,
+    "wetland": 0.0113,
+    "shrub": 0.0005
+   },
+   "target": false
+  },
+  "Ambystoma andersoni": {
+   "cells": 1,
+   "shares": {
+    "builtUp": 0.1096,
+    "tree": 0.298,
+    "grass": 0.0784,
+    "water": 0.514
+   },
+   "target": false
+  },
+  "Araneae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2714,
+    "crop": 0.0034,
+    "tree": 0.3894,
+    "builtUp": 0.2676,
+    "bare": 0.0194,
+    "water": 0.0376,
+    "shrub": 0.0047,
+    "mangrove": 0.0017,
+    "wetland": 0.0047
+   },
+   "target": false
+  },
+  "Chelydridae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0834,
+    "tree": 0.5561,
+    "grass": 0.1411,
+    "crop": 0.0383,
+    "wetland": 0.052,
+    "water": 0.1242,
+    "bare": 0.0049
+   },
+   "target": false
+  },
+  "Pan troglodytes": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.0867,
+    "shrub": 0.0711,
+    "tree": 0.6946,
+    "builtUp": 0.0715,
+    "bare": 0.0053,
+    "water": 0.0676,
+    "wetland": 0.0032
+   },
+   "target": false
+  },
+  "Rhinopithecus roxellana": {
+   "cells": 7,
+   "shares": {
+    "tree": 0.9813,
+    "grass": 0.0126,
+    "crop": 0.0061
+   },
+   "target": false
+  },
+  "Mandrillus sphinx": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1156,
+    "shrub": 0.0042,
+    "tree": 0.5694,
+    "builtUp": 0.2433,
+    "water": 0.0674,
+    "crop": 0.0,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Aptenodytes forsteri": {
+   "cells": 0,
+   "shares": {},
+   "target": false
+  },
+  "Eudyptes schlegeli": {
+   "cells": 0,
+   "shares": {},
+   "target": false
+  },
+  "Spodiopsar cineraceus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.1765,
+    "builtUp": 0.2645,
+    "tree": 0.2885,
+    "bare": 0.0055,
+    "crop": 0.1522,
+    "grass": 0.0794,
+    "wetland": 0.0322,
+    "shrub": 0.0011
+   },
+   "target": false
+  },
+  "Sturnidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2942,
+    "tree": 0.2891,
+    "grass": 0.2044,
+    "wetland": 0.0228,
+    "water": 0.0777,
+    "crop": 0.1084,
+    "bare": 0.0033
+   },
+   "target": false
+  },
+  "Vanellus vanellus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.1958,
+    "builtUp": 0.0273,
+    "grass": 0.4093,
+    "crop": 0.2512,
+    "bare": 0.0014,
+    "wetland": 0.0508,
+    "water": 0.0642
+   },
+   "target": false
+  },
+  "Falco": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.482,
+    "builtUp": 0.1149,
+    "tree": 0.1419,
+    "water": 0.0884,
+    "crop": 0.1524,
+    "wetland": 0.0079,
+    "bare": 0.0034,
+    "shrub": 0.0091
+   },
+   "target": false
+  },
+  "Harpia harpyja": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7306,
+    "grass": 0.1189,
+    "wetland": 0.0166,
+    "shrub": 0.001,
+    "water": 0.1174,
+    "builtUp": 0.0155,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Aplodontia rufa": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1703,
+    "grass": 0.108,
+    "tree": 0.7042,
+    "crop": 0.0003,
+    "bare": 0.0002,
+    "water": 0.017
+   },
+   "target": false
+  },
+  "Castor": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5693,
+    "builtUp": 0.1296,
+    "grass": 0.1313,
+    "water": 0.1158,
+    "crop": 0.043,
+    "wetland": 0.01,
+    "bare": 0.0008,
+    "shrub": 0.0002
+   },
+   "target": false
+  },
+  "Geomyidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.1909,
+    "shrub": 0.1319,
+    "grass": 0.3197,
+    "crop": 0.0122,
+    "builtUp": 0.2711,
+    "mossLichen": 0.0001,
+    "bare": 0.074
+   },
+   "target": false
+  },
+  "Gryllidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5262,
+    "grass": 0.196,
+    "shrub": 0.0101,
+    "builtUp": 0.1329,
+    "bare": 0.0065,
+    "crop": 0.0906,
+    "water": 0.0377
+   },
+   "target": false
+  },
+  "Mormolyce": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9554,
+    "builtUp": 0.034,
+    "grass": 0.006,
+    "water": 0.0009,
+    "bare": 0.0021,
+    "crop": 0.0015
+   },
+   "target": false
+  },
+  "Acherontia styx": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.611,
+    "builtUp": 0.1853,
+    "crop": 0.0626,
+    "grass": 0.0594,
+    "bare": 0.0019,
+    "shrub": 0.044,
+    "water": 0.0357
+   },
+   "target": false
+  },
+  "Apis mellifera": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3253,
+    "grass": 0.2214,
+    "tree": 0.3821,
+    "bare": 0.0072,
+    "water": 0.0364,
+    "crop": 0.0245,
+    "shrub": 0.0018,
+    "wetland": 0.0012
+   },
+   "target": false
+  },
+  "Apis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4135,
+    "builtUp": 0.174,
+    "crop": 0.0665,
+    "grass": 0.243,
+    "shrub": 0.077,
+    "bare": 0.0083,
+    "wetland": 0.0176,
+    "water": 0.0001
+   },
+   "target": false
+  },
+  "Polistes": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.543,
+    "grass": 0.2145,
+    "builtUp": 0.083,
+    "bare": 0.0514,
+    "crop": 0.0362,
+    "water": 0.0531,
+    "shrub": 0.0186,
+    "wetland": 0.0003
+   },
+   "target": false
+  },
+  "Brachygastra": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2199,
+    "shrub": 0.2077,
+    "tree": 0.1455,
+    "bare": 0.0164,
+    "water": 0.0636,
+    "builtUp": 0.3005,
+    "crop": 0.0311,
+    "wetland": 0.0112,
+    "mangrove": 0.0042
+   },
+   "target": false
+  },
+  "Sciurus vulgaris": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0306,
+    "builtUp": 0.1149,
+    "grass": 0.0966,
+    "bare": 0.0145,
+    "tree": 0.724,
+    "crop": 0.0194,
+    "mossLichen": 0.0001
+   },
+   "target": false
+  },
+  "Mustela": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3138,
+    "grass": 0.3662,
+    "builtUp": 0.0367,
+    "wetland": 0.016,
+    "crop": 0.1741,
+    "water": 0.0878,
+    "bare": 0.0055
+   },
+   "target": false
+  },
+  "Lepus timidus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4323,
+    "grass": 0.499,
+    "builtUp": 0.0385,
+    "bare": 0.0034,
+    "crop": 0.0015,
+    "wetland": 0.0037,
+    "water": 0.0095,
+    "shrub": 0.0004,
+    "mossLichen": 0.0117
+   },
+   "target": false
+  },
+  "Corvus cornix": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2912,
+    "grass": 0.3107,
+    "builtUp": 0.1443,
+    "water": 0.1992,
+    "crop": 0.0356,
+    "wetland": 0.018,
+    "bare": 0.001
+   },
+   "target": false
+  },
+  "Conepatus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4723,
+    "bare": 0.0664,
+    "grass": 0.2549,
+    "shrub": 0.0599,
+    "mossLichen": 0.0,
+    "builtUp": 0.0775,
+    "water": 0.0021,
+    "crop": 0.0652,
+    "wetland": 0.0018
+   },
+   "target": false
+  },
+  "Mellivora capensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2855,
+    "grass": 0.2138,
+    "shrub": 0.359,
+    "wetland": 0.033,
+    "water": 0.0019,
+    "bare": 0.0803,
+    "builtUp": 0.0073,
+    "crop": 0.0191
+   },
+   "target": false
+  },
+  "Canis aureus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2931,
+    "crop": 0.0899,
+    "water": 0.0272,
+    "tree": 0.3498,
+    "shrub": 0.0807,
+    "bare": 0.1147,
+    "builtUp": 0.0446
+   },
+   "target": false
+  },
+  "Thelyphonidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6111,
+    "grass": 0.0622,
+    "builtUp": 0.1104,
+    "bare": 0.014,
+    "water": 0.0348,
+    "crop": 0.0047,
+    "shrub": 0.1628
+   },
+   "target": false
+  },
+  "Dendrobatidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8021,
+    "builtUp": 0.0627,
+    "grass": 0.1053,
+    "bare": 0.0041,
+    "crop": 0.0127,
+    "water": 0.0127,
+    "shrub": 0.0004
+   },
+   "target": false
+  },
+  "Trichobatrachus robustus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8631,
+    "grass": 0.0287,
+    "builtUp": 0.1063,
+    "bare": 0.001,
+    "water": 0.0004,
+    "shrub": 0.0001,
+    "crop": 0.0004
+   },
+   "target": false
+  },
+  "Pantodon buchholzi": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1233,
+    "tree": 0.5281,
+    "grass": 0.0995,
+    "water": 0.1558,
+    "bare": 0.0063,
+    "wetland": 0.0395,
+    "crop": 0.0387,
+    "shrub": 0.0089
+   },
+   "target": false
+  },
+  "Paracheirodon innesi": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0793,
+    "grass": 0.078,
+    "tree": 0.7014,
+    "water": 0.1358,
+    "shrub": 0.0054,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Betta splendens": {
+   "cells": 14,
+   "shares": {
+    "tree": 0.4355,
+    "builtUp": 0.2706,
+    "grass": 0.1786,
+    "crop": 0.1002,
+    "bare": 0.0076,
+    "water": 0.0074,
+    "wetland": 0.0002,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Bubo scandiacus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.3759,
+    "grass": 0.2901,
+    "tree": 0.0805,
+    "builtUp": 0.1524,
+    "bare": 0.0057,
+    "water": 0.0867,
+    "wetland": 0.0087
+   },
+   "target": false
+  },
+  "Anotogaster sieboldii": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0536,
+    "tree": 0.6635,
+    "grass": 0.0782,
+    "builtUp": 0.0924,
+    "crop": 0.1013,
+    "bare": 0.011
+   },
+   "target": false
+  },
+  "Vulpes lagopus": {
+   "cells": 15,
+   "shares": {
+    "mossLichen": 0.1753,
+    "grass": 0.3683,
+    "bare": 0.1985,
+    "wetland": 0.0859,
+    "water": 0.0859,
+    "builtUp": 0.0207,
+    "crop": 0.0013,
+    "snowIce": 0.0032,
+    "tree": 0.061,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Ahaetulla": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0189,
+    "tree": 0.8316,
+    "bare": 0.0021,
+    "grass": 0.0477,
+    "builtUp": 0.0466,
+    "shrub": 0.0068,
+    "crop": 0.0463
+   },
+   "target": false
+  },
+  "Opheodrys": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2966,
+    "builtUp": 0.0306,
+    "tree": 0.6034,
+    "wetland": 0.0116,
+    "water": 0.0445,
+    "bare": 0.0011,
+    "crop": 0.0123
+   },
+   "target": false
+  },
+  "Chamaesaura": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.0978,
+    "shrub": 0.1826,
+    "grass": 0.548,
+    "builtUp": 0.0025,
+    "crop": 0.0357,
+    "water": 0.1333
+   },
+   "target": false
+  },
+  "Prionailurus bengalensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8436,
+    "grass": 0.0749,
+    "crop": 0.0565,
+    "builtUp": 0.0159,
+    "water": 0.0069,
+    "bare": 0.0022
+   },
+   "target": false
+  },
+  "Leptailurus serval": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.1812,
+    "grass": 0.41,
+    "builtUp": 0.0777,
+    "bare": 0.0055,
+    "tree": 0.1867,
+    "crop": 0.1347,
+    "wetland": 0.0012,
+    "water": 0.003
+   },
+   "target": false
+  },
+  "Colobus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6751,
+    "shrub": 0.0753,
+    "grass": 0.1267,
+    "bare": 0.0191,
+    "builtUp": 0.0667,
+    "crop": 0.009,
+    "water": 0.0163,
+    "wetland": 0.0111,
+    "mangrove": 0.0006
+   },
+   "target": false
+  },
+  "Columba livia": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1525,
+    "tree": 0.2086,
+    "builtUp": 0.3753,
+    "water": 0.1459,
+    "crop": 0.0458,
+    "wetland": 0.0354,
+    "bare": 0.0271,
+    "mangrove": 0.0094
+   },
+   "target": false
+  },
+  "Streptopelia orientalis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5376,
+    "builtUp": 0.1889,
+    "grass": 0.1204,
+    "bare": 0.0137,
+    "crop": 0.1134,
+    "water": 0.0135,
+    "shrub": 0.0125
+   },
+   "target": false
+  },
+  "Phasianus versicolor": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.2608,
+    "grass": 0.1443,
+    "tree": 0.2912,
+    "builtUp": 0.1754,
+    "bare": 0.0113,
+    "water": 0.0877,
+    "wetland": 0.0293
+   },
+   "target": false
+  },
+  "Tragopan": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2113,
+    "builtUp": 0.0402,
+    "bare": 0.0184,
+    "mossLichen": 0.0,
+    "tree": 0.7085,
+    "water": 0.0006,
+    "crop": 0.021
+   },
+   "target": false
+  },
+  "Equus quagga": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0739,
+    "tree": 0.1769,
+    "grass": 0.3327,
+    "water": 0.0794,
+    "builtUp": 0.0013,
+    "shrub": 0.2017,
+    "bare": 0.0673,
+    "mangrove": 0.0667
+   },
+   "target": false
+  },
+  "Ectophylla alba": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7552,
+    "crop": 0.0461,
+    "grass": 0.1678,
+    "water": 0.0275,
+    "wetland": 0.0001,
+    "builtUp": 0.0031,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Phyllostomidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.048,
+    "wetland": 0.0004,
+    "tree": 0.5264,
+    "grass": 0.0933,
+    "builtUp": 0.0982,
+    "bare": 0.0672,
+    "shrub": 0.0755,
+    "mangrove": 0.0561,
+    "crop": 0.0349
+   },
+   "target": false
+  },
+  "Rhinolophus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5759,
+    "shrub": 0.0203,
+    "builtUp": 0.0307,
+    "water": 0.0118,
+    "grass": 0.3069,
+    "crop": 0.0544
+   },
+   "target": false
+  },
+  "Pipa pipa": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8644,
+    "grass": 0.0503,
+    "wetland": 0.0464,
+    "builtUp": 0.0051,
+    "water": 0.0336,
+    "bare": 0.0001,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Epargyreus clarus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6647,
+    "builtUp": 0.1014,
+    "grass": 0.1487,
+    "water": 0.0375,
+    "bare": 0.0002,
+    "crop": 0.0475
+   },
+   "target": false
+  },
+  "Phylliidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7233,
+    "grass": 0.1566,
+    "water": 0.0528,
+    "builtUp": 0.0661,
+    "mangrove": 0.0001,
+    "bare": 0.0001,
+    "crop": 0.0009,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Pamphilius": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0586,
+    "tree": 0.4508,
+    "grass": 0.1798,
+    "crop": 0.1937,
+    "water": 0.0988,
+    "wetland": 0.0154,
+    "bare": 0.0029
+   },
+   "target": false
+  },
+  "Armadillidiidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3824,
+    "tree": 0.3857,
+    "bare": 0.0019,
+    "grass": 0.1964,
+    "crop": 0.0109,
+    "water": 0.0134,
+    "wetland": 0.0036,
+    "shrub": 0.0058
+   },
+   "target": false
+  },
+  "Scolopendra gigantea": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4336,
+    "grass": 0.1786,
+    "bare": 0.0222,
+    "water": 0.0622,
+    "builtUp": 0.124,
+    "crop": 0.0009,
+    "shrub": 0.1778,
+    "wetland": 0.0008
+   },
+   "target": false
+  },
+  "Scolopendra cingulata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2735,
+    "tree": 0.4804,
+    "crop": 0.0869,
+    "shrub": 0.1185,
+    "builtUp": 0.0302,
+    "bare": 0.0102,
+    "water": 0.0003
+   },
+   "target": false
+  },
+  "Archispirostreptus gigas": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.2529,
+    "tree": 0.2323,
+    "builtUp": 0.1612,
+    "grass": 0.2515,
+    "bare": 0.0108,
+    "crop": 0.0526,
+    "water": 0.0373,
+    "wetland": 0.0015
+   },
+   "target": false
+  },
+  "Cichla": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1879,
+    "crop": 0.0005,
+    "tree": 0.3764,
+    "builtUp": 0.0281,
+    "water": 0.3851,
+    "wetland": 0.0153,
+    "bare": 0.0005,
+    "shrub": 0.0062
+   },
+   "target": false
+  },
+  "Pygocentrus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2237,
+    "crop": 0.0005,
+    "tree": 0.4194,
+    "shrub": 0.0043,
+    "bare": 0.0373,
+    "builtUp": 0.029,
+    "water": 0.2679,
+    "wetland": 0.0179
+   },
+   "target": false
+  },
+  "Mecistops": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6733,
+    "water": 0.0768,
+    "bare": 0.001,
+    "builtUp": 0.1151,
+    "grass": 0.077,
+    "wetland": 0.0282,
+    "shrub": 0.0099,
+    "crop": 0.0188
+   },
+   "target": false
+  },
+  "Crocodylus niloticus": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.0654,
+    "tree": 0.233,
+    "water": 0.1966,
+    "grass": 0.2472,
+    "shrub": 0.1686,
+    "crop": 0.0614,
+    "bare": 0.0115,
+    "builtUp": 0.0162
+   },
+   "target": false
+  },
+  "Caiman crocodilus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4831,
+    "water": 0.1359,
+    "builtUp": 0.012,
+    "grass": 0.3325,
+    "bare": 0.0078,
+    "wetland": 0.019,
+    "shrub": 0.0026,
+    "crop": 0.0071
+   },
+   "target": false
+  },
+  "Scincus scincus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3735,
+    "bare": 0.5251,
+    "shrub": 0.016,
+    "grass": 0.0186,
+    "tree": 0.0359,
+    "water": 0.0007,
+    "crop": 0.0302,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Gavialis gangeticus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.2216,
+    "bare": 0.0545,
+    "tree": 0.455,
+    "builtUp": 0.0882,
+    "crop": 0.0968,
+    "grass": 0.0834,
+    "shrub": 0.0004
+   },
+   "target": false
+  },
+  "Chinchilla": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.4473,
+    "crop": 0.0078,
+    "grass": 0.1468,
+    "tree": 0.2863,
+    "bare": 0.005,
+    "shrub": 0.0003,
+    "water": 0.1065
+   },
+   "target": false
+  },
+  "Cygnus olor": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1208,
+    "grass": 0.3092,
+    "tree": 0.294,
+    "water": 0.2158,
+    "bare": 0.0027,
+    "crop": 0.0149,
+    "wetland": 0.0427
+   },
+   "target": false
+  },
+  "Elaphurus davidianus": {
+   "cells": 10,
+   "shares": {
+    "bare": 0.1014,
+    "tree": 0.4238,
+    "grass": 0.1401,
+    "builtUp": 0.1575,
+    "water": 0.1271,
+    "crop": 0.0491,
+    "wetland": 0.001
+   },
+   "target": false
+  },
+  "Petaurus breviceps": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8211,
+    "grass": 0.1392,
+    "crop": 0.0116,
+    "builtUp": 0.0013,
+    "water": 0.0241,
+    "wetland": 0.0028
+   },
+   "target": false
+  },
+  "Scaphinotus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7574,
+    "grass": 0.0282,
+    "water": 0.0528,
+    "builtUp": 0.107,
+    "bare": 0.008,
+    "shrub": 0.0449,
+    "crop": 0.0006,
+    "mossLichen": 0.0011
+   },
+   "target": false
+  },
+  "Drilus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2443,
+    "tree": 0.4131,
+    "shrub": 0.0198,
+    "grass": 0.123,
+    "crop": 0.1674,
+    "water": 0.0258,
+    "bare": 0.0001,
+    "wetland": 0.0066
+   },
+   "target": false
+  },
+  "Theraphosidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5705,
+    "grass": 0.1714,
+    "builtUp": 0.0496,
+    "shrub": 0.1674,
+    "crop": 0.0158,
+    "water": 0.0015,
+    "bare": 0.0237
+   },
+   "target": false
+  },
+  "Electrophorus": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.0665,
+    "tree": 0.7501,
+    "grass": 0.0764,
+    "builtUp": 0.001,
+    "bare": 0.0024,
+    "water": 0.1033,
+    "shrub": 0.0004
+   },
+   "target": false
+  },
+  "Basiliscus vittatus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.035,
+    "wetland": 0.0757,
+    "builtUp": 0.2234,
+    "grass": 0.1912,
+    "tree": 0.4097,
+    "crop": 0.0317,
+    "bare": 0.0108,
+    "shrub": 0.0144,
+    "mangrove": 0.008
+   },
+   "target": false
+  },
+  "Mustela nivalis": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0212,
+    "builtUp": 0.0818,
+    "grass": 0.4825,
+    "wetland": 0.0164,
+    "tree": 0.2737,
+    "crop": 0.1238,
+    "bare": 0.0,
+    "mossLichen": 0.0005
+   },
+   "target": false
+  },
+  "Agama agama": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2403,
+    "tree": 0.2302,
+    "crop": 0.0737,
+    "builtUp": 0.2467,
+    "shrub": 0.1154,
+    "bare": 0.0205,
+    "water": 0.0663,
+    "wetland": 0.0069
+   },
+   "target": false
+  },
+  "Haliaeetus leucocephalus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2801,
+    "builtUp": 0.1286,
+    "wetland": 0.0262,
+    "tree": 0.4019,
+    "crop": 0.0021,
+    "water": 0.1591,
+    "bare": 0.0019
+   },
+   "target": false
+  },
+  "Gyps": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2334,
+    "grass": 0.5578,
+    "crop": 0.1049,
+    "wetland": 0.0043,
+    "shrub": 0.0337,
+    "bare": 0.0101,
+    "water": 0.0188,
+    "builtUp": 0.0371
+   },
+   "target": false
+  },
+  "Gypaetus barbatus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5256,
+    "shrub": 0.0184,
+    "water": 0.001,
+    "tree": 0.3947,
+    "bare": 0.033,
+    "builtUp": 0.0103,
+    "mossLichen": 0.0008,
+    "crop": 0.0162
+   },
+   "target": false
+  },
+  "Torgos tracheliotos": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4927,
+    "bare": 0.116,
+    "shrub": 0.226,
+    "tree": 0.0933,
+    "wetland": 0.0238,
+    "builtUp": 0.0303,
+    "crop": 0.0177,
+    "water": 0.0002
+   },
+   "target": false
+  },
+  "Gyps bengalensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3226,
+    "shrub": 0.0441,
+    "crop": 0.2386,
+    "water": 0.1202,
+    "bare": 0.0147,
+    "grass": 0.1721,
+    "builtUp": 0.0878
+   },
+   "target": false
+  },
+  "Formicidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5707,
+    "water": 0.0533,
+    "grass": 0.1113,
+    "builtUp": 0.1889,
+    "bare": 0.0019,
+    "wetland": 0.0048,
+    "crop": 0.0691
+   },
+   "target": false
+  },
+  "Proteidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6509,
+    "grass": 0.1517,
+    "builtUp": 0.0521,
+    "bare": 0.0016,
+    "water": 0.0872,
+    "wetland": 0.0,
+    "crop": 0.0564
+   },
+   "target": false
+  },
+  "Arctia": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3498,
+    "builtUp": 0.1128,
+    "grass": 0.3582,
+    "crop": 0.0428,
+    "water": 0.1128,
+    "wetland": 0.0089,
+    "bare": 0.0033,
+    "shrub": 0.0114
+   },
+   "target": false
+  },
+  "Arctia caja": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4347,
+    "builtUp": 0.0689,
+    "tree": 0.4278,
+    "crop": 0.0466,
+    "bare": 0.0005,
+    "wetland": 0.0,
+    "water": 0.0215,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Dasypodidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2402,
+    "bare": 0.0294,
+    "crop": 0.0032,
+    "builtUp": 0.0697,
+    "tree": 0.636,
+    "wetland": 0.0009,
+    "shrub": 0.0018,
+    "water": 0.0187
+   },
+   "target": false
+  },
+  "Tolypeutes": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3546,
+    "shrub": 0.2715,
+    "builtUp": 0.2574,
+    "bare": 0.0164,
+    "grass": 0.0943,
+    "crop": 0.0013,
+    "water": 0.0044
+   },
+   "target": false
+  },
+  "Manidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6243,
+    "builtUp": 0.0369,
+    "grass": 0.1184,
+    "bare": 0.0068,
+    "water": 0.0495,
+    "crop": 0.0378,
+    "mangrove": 0.0323,
+    "shrub": 0.0939
+   },
+   "target": false
+  },
+  "Vulpes zerda": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.6891,
+    "builtUp": 0.1405,
+    "tree": 0.056,
+    "crop": 0.0747,
+    "wetland": 0.0,
+    "shrub": 0.0005,
+    "grass": 0.0392
+   },
+   "target": false
+  },
+  "Engystomops pustulosus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7132,
+    "builtUp": 0.0984,
+    "grass": 0.0865,
+    "bare": 0.0333,
+    "water": 0.0466,
+    "shrub": 0.0008,
+    "crop": 0.0177,
+    "wetland": 0.0035
+   },
+   "target": false
+  },
+  "Chiromantis xerampelina": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3422,
+    "shrub": 0.3276,
+    "tree": 0.1931,
+    "crop": 0.0531,
+    "bare": 0.0024,
+    "wetland": 0.057,
+    "builtUp": 0.0183,
+    "water": 0.0063
+   },
+   "target": false
+  },
+  "Megophrys": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9613,
+    "builtUp": 0.0134,
+    "crop": 0.0057,
+    "grass": 0.0197
+   },
+   "target": false
+  },
+  "Cruziohyla calcarifer": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9444,
+    "grass": 0.0465,
+    "builtUp": 0.0003,
+    "water": 0.0072,
+    "crop": 0.0001,
+    "bare": 0.0015
+   },
+   "target": false
+  },
+  "Bombycilla": {
+   "cells": 15,
+   "shares": {
+    "wetland": 0.0686,
+    "crop": 0.0734,
+    "grass": 0.1611,
+    "tree": 0.4912,
+    "builtUp": 0.1591,
+    "water": 0.0318,
+    "bare": 0.0148,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Petroica phoenicea": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2456,
+    "builtUp": 0.1294,
+    "tree": 0.4429,
+    "water": 0.1167,
+    "wetland": 0.0532,
+    "bare": 0.0121,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Falco peregrinus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2182,
+    "builtUp": 0.1871,
+    "tree": 0.2431,
+    "wetland": 0.0532,
+    "water": 0.1375,
+    "shrub": 0.0339,
+    "bare": 0.0305,
+    "mangrove": 0.0006,
+    "crop": 0.0959
+   },
+   "target": false
+  },
+  "Milvus milvus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1301,
+    "shrub": 0.017,
+    "grass": 0.3692,
+    "builtUp": 0.1499,
+    "bare": 0.0003,
+    "tree": 0.2652,
+    "wetland": 0.0099,
+    "water": 0.0584
+   },
+   "target": false
+  },
+  "Accipiter gentilis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4588,
+    "crop": 0.2248,
+    "grass": 0.1296,
+    "builtUp": 0.0839,
+    "shrub": 0.0335,
+    "water": 0.0694
+   },
+   "target": false
+  },
+  "Haliastur sphenurus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4339,
+    "tree": 0.31,
+    "crop": 0.002,
+    "builtUp": 0.0488,
+    "water": 0.1037,
+    "wetland": 0.0386,
+    "bare": 0.0134,
+    "shrub": 0.0391,
+    "mangrove": 0.0105
+   },
+   "target": false
+  },
+  "Trichophaga tapetzella": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3091,
+    "crop": 0.1092,
+    "tree": 0.3003,
+    "builtUp": 0.2596,
+    "wetland": 0.0171,
+    "water": 0.0046,
+    "bare": 0.0001
+   },
+   "target": false
+  },
+  "Tineidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5666,
+    "builtUp": 0.2818,
+    "wetland": 0.0023,
+    "grass": 0.1044,
+    "water": 0.0198,
+    "bare": 0.0118,
+    "shrub": 0.0132
+   },
+   "target": false
+  },
+  "Papilio dardanus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1181,
+    "builtUp": 0.0901,
+    "tree": 0.7206,
+    "water": 0.0272,
+    "crop": 0.0036,
+    "wetland": 0.0018,
+    "shrub": 0.0301,
+    "bare": 0.0085
+   },
+   "target": false
+  },
+  "Pseudois nayaur": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.6008,
+    "bare": 0.2573,
+    "tree": 0.0486,
+    "shrub": 0.0016,
+    "mossLichen": 0.0634,
+    "water": 0.0076,
+    "builtUp": 0.0205,
+    "snowIce": 0.0002
+   },
+   "target": false
+  },
+  "Capra": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3648,
+    "builtUp": 0.0261,
+    "grass": 0.3101,
+    "shrub": 0.0922,
+    "bare": 0.1193,
+    "crop": 0.0395,
+    "water": 0.0353,
+    "mossLichen": 0.0122,
+    "snowIce": 0.0005
+   },
+   "target": false
+  },
+  "Capra ibex": {
+   "cells": 15,
+   "shares": {
+    "mossLichen": 0.0395,
+    "grass": 0.5411,
+    "bare": 0.1869,
+    "snowIce": 0.0941,
+    "tree": 0.1334,
+    "water": 0.0009,
+    "builtUp": 0.004,
+    "crop": 0.0001
+   },
+   "target": false
+  },
+  "Procambarus alleni": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.171,
+    "tree": 0.4228,
+    "water": 0.1026,
+    "grass": 0.1823,
+    "wetland": 0.0654,
+    "crop": 0.0001,
+    "bare": 0.0037,
+    "mangrove": 0.0521
+   },
+   "target": false
+  },
+  "Chlamydosaurus kingii": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6987,
+    "grass": 0.1731,
+    "water": 0.0169,
+    "bare": 0.0103,
+    "shrub": 0.0428,
+    "wetland": 0.0061,
+    "builtUp": 0.0507,
+    "crop": 0.0014
+   },
+   "target": false
+  },
+  "Phrynocephalus mystaceus": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.3653,
+    "builtUp": 0.001,
+    "shrub": 0.0387,
+    "grass": 0.4906,
+    "crop": 0.0734,
+    "wetland": 0.0245,
+    "water": 0.0059,
+    "tree": 0.0005
+   },
+   "target": false
+  },
+  "Ambystoma maculatum": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9269,
+    "wetland": 0.0109,
+    "water": 0.0341,
+    "grass": 0.0232,
+    "builtUp": 0.0049
+   },
+   "target": false
+  },
+  "Eublepharis macularius": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.035,
+    "shrub": 0.1233,
+    "grass": 0.0484,
+    "bare": 0.2434,
+    "tree": 0.0847,
+    "builtUp": 0.3925,
+    "mangrove": 0.0011,
+    "water": 0.0659,
+    "wetland": 0.0057
+   },
+   "target": false
+  },
+  "Opisthocomus hoazin": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5068,
+    "grass": 0.3863,
+    "crop": 0.015,
+    "wetland": 0.0236,
+    "builtUp": 0.0362,
+    "water": 0.0274,
+    "bare": 0.0009,
+    "shrub": 0.0038
+   },
+   "target": false
+  },
+  "Gliridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3138,
+    "grass": 0.3682,
+    "crop": 0.1962,
+    "water": 0.0019,
+    "builtUp": 0.0287,
+    "bare": 0.0719,
+    "mossLichen": 0.001,
+    "shrub": 0.0185
+   },
+   "target": false
+  },
+  "Gerbillus": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.8811,
+    "builtUp": 0.0105,
+    "grass": 0.0622,
+    "crop": 0.0097,
+    "shrub": 0.0366
+   },
+   "target": false
+  },
+  "Cricetus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1325,
+    "crop": 0.5012,
+    "builtUp": 0.1149,
+    "tree": 0.2375,
+    "bare": 0.0,
+    "water": 0.0113,
+    "wetland": 0.0027
+   },
+   "target": false
+  },
+  "Stylommatophora": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5297,
+    "grass": 0.1601,
+    "builtUp": 0.1888,
+    "bare": 0.0014,
+    "water": 0.0378,
+    "crop": 0.0617,
+    "wetland": 0.0001,
+    "shrub": 0.0205
+   },
+   "target": false
+  },
+  "Pteropodidae": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.0828,
+    "grass": 0.1778,
+    "shrub": 0.0015,
+    "tree": 0.4288,
+    "builtUp": 0.2528,
+    "wetland": 0.0082,
+    "water": 0.0353,
+    "bare": 0.0047,
+    "mangrove": 0.0081
+   },
+   "target": false
+  },
+  "Vespertilionidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1517,
+    "tree": 0.4708,
+    "grass": 0.2471,
+    "water": 0.0337,
+    "crop": 0.096,
+    "wetland": 0.0005,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Plecotus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4521,
+    "grass": 0.3335,
+    "shrub": 0.0007,
+    "builtUp": 0.0402,
+    "bare": 0.0056,
+    "crop": 0.1574,
+    "water": 0.0088,
+    "wetland": 0.0015
+   },
+   "target": false
+  },
+  "Tyto alba": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.172,
+    "grass": 0.2996,
+    "crop": 0.3071,
+    "tree": 0.1052,
+    "water": 0.0405,
+    "builtUp": 0.0752,
+    "wetland": 0.0001,
+    "bare": 0.0003
+   },
+   "target": false
+  },
+  "Asio flammeus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.0866,
+    "grass": 0.4331,
+    "bare": 0.0123,
+    "builtUp": 0.0246,
+    "crop": 0.2349,
+    "wetland": 0.1004,
+    "water": 0.1037,
+    "shrub": 0.0045
+   },
+   "target": false
+  },
+  "Caracal caracal": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2601,
+    "grass": 0.2998,
+    "shrub": 0.2595,
+    "builtUp": 0.0217,
+    "wetland": 0.0041,
+    "mangrove": 0.0008,
+    "water": 0.0446,
+    "bare": 0.1095
+   },
+   "target": false
+  },
+  "Dryocopus pileatus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2027,
+    "tree": 0.6795,
+    "builtUp": 0.0593,
+    "crop": 0.007,
+    "wetland": 0.0009,
+    "bare": 0.0048,
+    "water": 0.0457
+   },
+   "target": false
+  },
+  "Ramphastos toco": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3364,
+    "grass": 0.2955,
+    "crop": 0.1312,
+    "builtUp": 0.2087,
+    "bare": 0.0014,
+    "shrub": 0.0251,
+    "wetland": 0.0003,
+    "mangrove": 0.0001,
+    "water": 0.0015
+   },
+   "target": false
+  },
+  "Indicatoridae": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.0042,
+    "grass": 0.2017,
+    "shrub": 0.2234,
+    "water": 0.0027,
+    "crop": 0.1241,
+    "tree": 0.3957,
+    "builtUp": 0.0482
+   },
+   "target": false
+  },
+  "Lucanidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1675,
+    "tree": 0.5398,
+    "grass": 0.1927,
+    "water": 0.0438,
+    "wetland": 0.0075,
+    "bare": 0.0028,
+    "crop": 0.0459
+   },
+   "target": false
+  },
+  "Monema flavescens": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5985,
+    "grass": 0.0331,
+    "builtUp": 0.2847,
+    "crop": 0.059,
+    "bare": 0.0089,
+    "water": 0.0158,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Cyclommatus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6001,
+    "grass": 0.1115,
+    "builtUp": 0.1142,
+    "crop": 0.0604,
+    "bare": 0.0097,
+    "water": 0.1009,
+    "wetland": 0.0004,
+    "shrub": 0.0027
+   },
+   "target": false
+  },
+  "Birgus latro": {
+   "cells": 14,
+   "shares": {
+    "mangrove": 0.0115,
+    "water": 0.3798,
+    "grass": 0.0992,
+    "tree": 0.4297,
+    "bare": 0.0093,
+    "crop": 0.0003,
+    "builtUp": 0.0619,
+    "wetland": 0.0083
+   },
+   "target": false
+  },
+  "Bombyliidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6007,
+    "wetland": 0.001,
+    "grass": 0.1563,
+    "water": 0.0573,
+    "builtUp": 0.1504,
+    "bare": 0.0025,
+    "mangrove": 0.0143,
+    "shrub": 0.0118,
+    "crop": 0.0057
+   },
+   "target": false
+  },
+  "Equus asinus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2967,
+    "shrub": 0.1255,
+    "bare": 0.1159,
+    "tree": 0.2243,
+    "water": 0.0511,
+    "builtUp": 0.0724,
+    "crop": 0.114
+   },
+   "target": false
+  },
+  "Argyroneta aquatica": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4157,
+    "grass": 0.3581,
+    "wetland": 0.014,
+    "water": 0.0895,
+    "crop": 0.0653,
+    "builtUp": 0.0575
+   },
+   "target": false
+  },
+  "Hymenopus coronatus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.0836,
+    "tree": 0.8321,
+    "builtUp": 0.0328,
+    "bare": 0.0075,
+    "crop": 0.0335,
+    "water": 0.0104
+   },
+   "target": false
+  },
+  "Cynops pyrrhogaster": {
+   "cells": 15,
+   "shares": {
+    "water": 0.07,
+    "bare": 0.0023,
+    "grass": 0.03,
+    "tree": 0.7436,
+    "builtUp": 0.1134,
+    "crop": 0.0407
+   },
+   "target": false
+  },
+  "Teiidae": {
+   "cells": 15,
+   "shares": {
+    "water": 0.1471,
+    "tree": 0.5153,
+    "grass": 0.1536,
+    "builtUp": 0.1048,
+    "wetland": 0.0017,
+    "crop": 0.0296,
+    "bare": 0.0199,
+    "shrub": 0.0219,
+    "mangrove": 0.0062
+   },
+   "target": false
+  },
+  "Aspidoscelis neomexicanus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2013,
+    "shrub": 0.1789,
+    "grass": 0.2781,
+    "builtUp": 0.1526,
+    "bare": 0.1791,
+    "crop": 0.0012,
+    "water": 0.0088
+   },
+   "target": false
+  },
+  "Pongo": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9471,
+    "builtUp": 0.006,
+    "water": 0.0062,
+    "grass": 0.0356,
+    "shrub": 0.0052
+   },
+   "target": false
+  },
+  "Varecia variegata": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7722,
+    "shrub": 0.0311,
+    "grass": 0.0506,
+    "crop": 0.0,
+    "builtUp": 0.0735,
+    "bare": 0.0052,
+    "water": 0.0673
+   },
+   "target": false
+  },
+  "Ligia": {
+   "cells": 15,
+   "shares": {
+    "water": 0.4808,
+    "tree": 0.0644,
+    "builtUp": 0.1473,
+    "grass": 0.215,
+    "bare": 0.0601,
+    "wetland": 0.0014,
+    "shrub": 0.0008,
+    "crop": 0.0302
+   },
+   "target": false
+  },
+  "Lepisma saccharinum": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4371,
+    "grass": 0.2421,
+    "crop": 0.0188,
+    "water": 0.0085,
+    "builtUp": 0.29,
+    "bare": 0.0003,
+    "wetland": 0.0018,
+    "shrub": 0.0014
+   },
+   "target": false
+  },
+  "Phascolarctos cinereus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7417,
+    "water": 0.027,
+    "grass": 0.1056,
+    "builtUp": 0.0539,
+    "crop": 0.0402,
+    "bare": 0.0006,
+    "wetland": 0.031,
+    "mangrove": 0.0
+   },
+   "target": false
+  },
+  "Chelus fimbriata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2245,
+    "tree": 0.5314,
+    "water": 0.085,
+    "shrub": 0.0077,
+    "builtUp": 0.1442,
+    "bare": 0.0015,
+    "wetland": 0.0057
+   },
+   "target": false
+  },
+  "Saimiri": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8801,
+    "water": 0.0632,
+    "bare": 0.0003,
+    "grass": 0.0125,
+    "wetland": 0.0439
+   },
+   "target": false
+  },
+  "Macaca": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.0465,
+    "grass": 0.0661,
+    "bare": 0.0066,
+    "crop": 0.0968,
+    "builtUp": 0.0962,
+    "tree": 0.6783,
+    "water": 0.0096
+   },
+   "target": false
+  },
+  "Cebus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.7768,
+    "water": 0.0474,
+    "builtUp": 0.0023,
+    "grass": 0.1359,
+    "wetland": 0.0015,
+    "bare": 0.0041,
+    "shrub": 0.0018,
+    "mangrove": 0.0302
+   },
+   "target": false
+  },
+  "Cebuella pygmaea": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.8514,
+    "grass": 0.0182,
+    "water": 0.0327,
+    "builtUp": 0.0967,
+    "bare": 0.0009
+   },
+   "target": false
+  },
+  "Lepus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.2107,
+    "grass": 0.2943,
+    "builtUp": 0.0529,
+    "tree": 0.2298,
+    "shrub": 0.0707,
+    "bare": 0.0628,
+    "mossLichen": 0.0099,
+    "water": 0.0662,
+    "wetland": 0.0027
+   },
+   "target": false
+  },
+  "Chamaeleo calyptratus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.1533,
+    "tree": 0.3371,
+    "water": 0.0625,
+    "wetland": 0.0127,
+    "grass": 0.2,
+    "crop": 0.0982,
+    "bare": 0.0395,
+    "shrub": 0.0967
+   },
+   "target": false
+  },
+  "Basiliscus": {
+   "cells": 15,
+   "shares": {
+    "mangrove": 0.0007,
+    "tree": 0.7062,
+    "grass": 0.102,
+    "builtUp": 0.1023,
+    "water": 0.0511,
+    "bare": 0.0015,
+    "wetland": 0.0361
+   },
+   "target": false
+  },
+  "Sciurus carolinensis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4623,
+    "grass": 0.2287,
+    "builtUp": 0.1955,
+    "bare": 0.0084,
+    "water": 0.0494,
+    "crop": 0.0466,
+    "wetland": 0.0091
+   },
+   "target": false
+  },
+  "Cyanistes caeruleus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1907,
+    "crop": 0.0257,
+    "builtUp": 0.1535,
+    "tree": 0.5345,
+    "bare": 0.0021,
+    "water": 0.0887,
+    "wetland": 0.0048
+   },
+   "target": false
+  },
+  "Parus major": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3846,
+    "builtUp": 0.1681,
+    "water": 0.0942,
+    "bare": 0.0076,
+    "crop": 0.1561,
+    "grass": 0.1893,
+    "wetland": 0.0,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Coloeus monedula": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.3178,
+    "tree": 0.2518,
+    "shrub": 0.0062,
+    "grass": 0.2096,
+    "bare": 0.0154,
+    "water": 0.0505,
+    "crop": 0.1475,
+    "wetland": 0.0012
+   },
+   "target": false
+  },
+  "Cyanocitta cristata": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.6798,
+    "builtUp": 0.0902,
+    "grass": 0.1413,
+    "crop": 0.0263,
+    "bare": 0.0019,
+    "water": 0.06,
+    "wetland": 0.0005
+   },
+   "target": false
+  },
+  "Coccinellidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3403,
+    "builtUp": 0.201,
+    "bare": 0.0323,
+    "tree": 0.2878,
+    "crop": 0.1146,
+    "water": 0.0239
+   },
+   "target": false
+  },
+  "Chelydra serpentina": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5887,
+    "grass": 0.2163,
+    "water": 0.0576,
+    "builtUp": 0.0833,
+    "wetland": 0.0223,
+    "crop": 0.0224,
+    "bare": 0.0095
+   },
+   "target": false
+  },
+  "Macrochelys temminckii": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2081,
+    "tree": 0.464,
+    "grass": 0.1157,
+    "bare": 0.0027,
+    "water": 0.1145,
+    "wetland": 0.015,
+    "crop": 0.08
+   },
+   "target": false
+  },
+  "Cydia pomonella": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3806,
+    "grass": 0.1672,
+    "builtUp": 0.3737,
+    "crop": 0.0063,
+    "bare": 0.0082,
+    "water": 0.059,
+    "wetland": 0.0019,
+    "shrub": 0.0031
+   },
+   "target": false
+  },
+  "Geometridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5478,
+    "water": 0.0136,
+    "builtUp": 0.2046,
+    "grass": 0.2108,
+    "crop": 0.0216,
+    "shrub": 0.0014,
+    "wetland": 0.0001,
+    "bare": 0.0002
+   },
+   "target": false
+  },
+  "Gekkonidae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2835,
+    "grass": 0.2194,
+    "crop": 0.0083,
+    "bare": 0.0113,
+    "builtUp": 0.3619,
+    "water": 0.0717,
+    "wetland": 0.0147,
+    "mangrove": 0.0004,
+    "shrub": 0.0289
+   },
+   "target": false
+  },
+  "Malpolon moilensis": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.5935,
+    "grass": 0.017,
+    "crop": 0.0421,
+    "builtUp": 0.1628,
+    "shrub": 0.0241,
+    "tree": 0.0938,
+    "water": 0.0667
+   },
+   "target": false
+  },
+  "Crotalus cerastes": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.7044,
+    "shrub": 0.1622,
+    "crop": 0.0002,
+    "builtUp": 0.0995,
+    "grass": 0.0314,
+    "tree": 0.0021,
+    "water": 0.0002
+   },
+   "target": false
+  },
+  "Eunectes": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0679,
+    "tree": 0.6346,
+    "grass": 0.1972,
+    "bare": 0.0003,
+    "water": 0.0671,
+    "shrub": 0.0128,
+    "wetland": 0.01,
+    "crop": 0.01
+   },
+   "target": false
+  },
+  "Python regius": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.1816,
+    "tree": 0.3984,
+    "grass": 0.1732,
+    "builtUp": 0.1978,
+    "crop": 0.0423,
+    "bare": 0.0058,
+    "water": 0.0008
+   },
+   "target": false
+  },
+  "Phalacrocorax carbo": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.2262,
+    "crop": 0.1049,
+    "grass": 0.2954,
+    "builtUp": 0.0612,
+    "wetland": 0.0728,
+    "water": 0.2126,
+    "shrub": 0.006,
+    "bare": 0.0209
+   },
+   "target": false
+  },
+  "Esox lucius": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3848,
+    "water": 0.2941,
+    "grass": 0.175,
+    "crop": 0.0238,
+    "builtUp": 0.1175,
+    "bare": 0.0006,
+    "wetland": 0.0042
+   },
+   "target": false
+  },
+  "Agama": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4888,
+    "shrub": 0.1703,
+    "tree": 0.1043,
+    "crop": 0.0102,
+    "builtUp": 0.014,
+    "bare": 0.1079,
+    "water": 0.0963,
+    "wetland": 0.0081
+   },
+   "target": false
+  },
+  "Salamandridae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2425,
+    "tree": 0.5885,
+    "builtUp": 0.0485,
+    "shrub": 0.0098,
+    "crop": 0.044,
+    "wetland": 0.0002,
+    "water": 0.0667
+   },
+   "target": false
+  },
+  "Meles meles": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4287,
+    "grass": 0.3331,
+    "crop": 0.1832,
+    "wetland": 0.0012,
+    "water": 0.0026,
+    "builtUp": 0.0511,
+    "shrub": 0.0001,
+    "bare": 0.0001
+   },
+   "target": false
+  },
+  "Anas platyrhynchos domesticus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1736,
+    "crop": 0.0211,
+    "wetland": 0.0121,
+    "builtUp": 0.2802,
+    "tree": 0.3172,
+    "water": 0.1754,
+    "bare": 0.0204,
+    "shrub": 0.0001
+   },
+   "target": false
+  },
+  "Dalceridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5715,
+    "grass": 0.1281,
+    "builtUp": 0.2613,
+    "bare": 0.0231,
+    "shrub": 0.0141,
+    "crop": 0.0002,
+    "wetland": 0.0008,
+    "water": 0.0008
+   },
+   "target": false
+  },
+  "Gynaephora groenlandica": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.3352,
+    "mossLichen": 0.3656,
+    "snowIce": 0.0088,
+    "grass": 0.1498,
+    "water": 0.1343,
+    "tree": 0.0054,
+    "wetland": 0.0009
+   },
+   "target": false
+  },
+  "Saturniidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.0782,
+    "tree": 0.6874,
+    "grass": 0.2149,
+    "crop": 0.0068,
+    "wetland": 0.0017,
+    "water": 0.0107,
+    "bare": 0.0003
+   },
+   "target": false
+  },
+  "Ourapteryx": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3619,
+    "grass": 0.2885,
+    "crop": 0.1413,
+    "wetland": 0.0055,
+    "water": 0.086,
+    "builtUp": 0.1138,
+    "bare": 0.0031
+   },
+   "target": false
+  },
+  "Mesocricetus auratus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1475,
+    "tree": 0.2332,
+    "crop": 0.0001,
+    "builtUp": 0.608,
+    "water": 0.0091,
+    "bare": 0.0022
+   },
+   "target": false
+  },
+  "Lemmus lemmus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3435,
+    "tree": 0.2698,
+    "water": 0.1712,
+    "snowIce": 0.0338,
+    "shrub": 0.0009,
+    "mossLichen": 0.1501,
+    "bare": 0.0195,
+    "builtUp": 0.0026,
+    "crop": 0.0086
+   },
+   "target": false
+  },
+  "Elephas maximus indicus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1071,
+    "tree": 0.795,
+    "builtUp": 0.0278,
+    "crop": 0.0398,
+    "shrub": 0.0179,
+    "bare": 0.0001,
+    "water": 0.0123
+   },
+   "target": false
+  },
+  "Proteus anguinus": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2735,
+    "tree": 0.5653,
+    "shrub": 0.0687,
+    "bare": 0.0009,
+    "water": 0.0248,
+    "grass": 0.0659,
+    "crop": 0.0009
+   },
+   "target": false
+  },
+  "Deroplatys": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.9714,
+    "bare": 0.0014,
+    "water": 0.0041,
+    "grass": 0.0018,
+    "builtUp": 0.0181,
+    "crop": 0.0031
+   },
+   "target": false
+  },
+  "Lynx pardinus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5188,
+    "tree": 0.3823,
+    "builtUp": 0.0012,
+    "shrub": 0.0497,
+    "crop": 0.0156,
+    "bare": 0.0041,
+    "water": 0.0283
+   },
+   "target": false
+  },
+  "Lophonetta specularioides": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.1518,
+    "water": 0.3585,
+    "builtUp": 0.0427,
+    "grass": 0.3879,
+    "shrub": 0.0404,
+    "tree": 0.0169,
+    "crop": 0.0017,
+    "wetland": 0.0003
+   },
+   "target": false
+  },
+  "Anser anser domesticus": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.1645,
+    "tree": 0.223,
+    "grass": 0.3403,
+    "builtUp": 0.107,
+    "wetland": 0.0099,
+    "water": 0.1523,
+    "bare": 0.003
+   },
+   "target": false
+  },
+  "Pavo cristatus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.0678,
+    "grass": 0.2879,
+    "bare": 0.0064,
+    "builtUp": 0.0801,
+    "tree": 0.3913,
+    "crop": 0.0598,
+    "wetland": 0.0114,
+    "shrub": 0.0952
+   },
+   "target": false
+  },
+  "Fulica cristata": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5025,
+    "shrub": 0.2208,
+    "crop": 0.0693,
+    "tree": 0.0447,
+    "builtUp": 0.0669,
+    "bare": 0.0193,
+    "water": 0.0758,
+    "wetland": 0.0008
+   },
+   "target": false
+  },
+  "Uloboridae": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3562,
+    "grass": 0.2166,
+    "builtUp": 0.3688,
+    "crop": 0.0437,
+    "bare": 0.0018,
+    "shrub": 0.0006,
+    "water": 0.0103,
+    "wetland": 0.0002,
+    "mangrove": 0.0018
+   },
+   "target": false
+  },
+  "Deinopis": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.5788,
+    "grass": 0.1436,
+    "shrub": 0.0467,
+    "water": 0.0272,
+    "builtUp": 0.1613,
+    "wetland": 0.0001,
+    "crop": 0.0406,
+    "bare": 0.0016
+   },
+   "target": false
+  },
+  "Acrididae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2206,
+    "builtUp": 0.1954,
+    "tree": 0.4718,
+    "water": 0.0302,
+    "wetland": 0.0058,
+    "crop": 0.0713,
+    "bare": 0.0049,
+    "shrub": 0.0
+   },
+   "target": false
+  },
+  "Pseudochorthippus parallelus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4903,
+    "grass": 0.2757,
+    "builtUp": 0.0347,
+    "crop": 0.1405,
+    "mossLichen": 0.0237,
+    "bare": 0.0057,
+    "snowIce": 0.0006,
+    "shrub": 0.0002,
+    "water": 0.028,
+    "wetland": 0.0006
+   },
+   "target": false
+  },
+  "Anostostomatidae": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.3721,
+    "tree": 0.4944,
+    "builtUp": 0.0231,
+    "shrub": 0.0067,
+    "water": 0.0185,
+    "bare": 0.0798,
+    "wetland": 0.004,
+    "crop": 0.0014
+   },
+   "target": false
+  },
+  "Marmota marmota": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.5514,
+    "tree": 0.1604,
+    "bare": 0.1827,
+    "mossLichen": 0.0756,
+    "snowIce": 0.0182,
+    "water": 0.0096,
+    "shrub": 0.0006,
+    "builtUp": 0.0015
+   },
+   "target": false
+  },
+  "Lagidium": {
+   "cells": 15,
+   "shares": {
+    "bare": 0.4366,
+    "grass": 0.4848,
+    "shrub": 0.0351,
+    "tree": 0.0307,
+    "builtUp": 0.0064,
+    "crop": 0.0046,
+    "wetland": 0.0019
+   },
+   "target": false
+  },
+  "Mus musculus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4574,
+    "builtUp": 0.2713,
+    "bare": 0.004,
+    "grass": 0.1228,
+    "water": 0.0012,
+    "crop": 0.076,
+    "shrub": 0.0008,
+    "wetland": 0.0665
+   },
+   "target": false
+  },
+  "Myiopsitta monachus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.204,
+    "shrub": 0.0278,
+    "bare": 0.0276,
+    "builtUp": 0.2789,
+    "grass": 0.2705,
+    "wetland": 0.112,
+    "water": 0.066,
+    "crop": 0.0133
+   },
+   "target": false
+  },
+  "Physalaemus nattereri": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.4179,
+    "wetland": 0.0314,
+    "grass": 0.1702,
+    "builtUp": 0.206,
+    "crop": 0.1038,
+    "bare": 0.0018,
+    "shrub": 0.0682,
+    "water": 0.0005
+   },
+   "target": false
+  },
+  "Sorex granarius": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3771,
+    "grass": 0.5148,
+    "shrub": 0.0786,
+    "crop": 0.0112,
+    "water": 0.0005,
+    "builtUp": 0.0168,
+    "bare": 0.0009
+   },
+   "target": false
+  },
+  "Galemys pyrenaicus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.2447,
+    "shrub": 0.0377,
+    "tree": 0.5914,
+    "bare": 0.0032,
+    "crop": 0.0804,
+    "builtUp": 0.0425
+   },
+   "target": false
+  },
+  "Daubentonia madagascariensis": {
+   "cells": 15,
+   "shares": {
+    "shrub": 0.0746,
+    "tree": 0.5609,
+    "grass": 0.0624,
+    "crop": 0.0812,
+    "builtUp": 0.0902,
+    "water": 0.1276,
+    "bare": 0.0031
+   },
+   "target": false
+  },
+  "Nycticebus": {
+   "cells": 15,
+   "shares": {
+    "water": 0.159,
+    "tree": 0.6099,
+    "grass": 0.0493,
+    "bare": 0.0073,
+    "builtUp": 0.1604,
+    "crop": 0.0065,
+    "shrub": 0.0037,
+    "wetland": 0.0039
+   },
+   "target": false
+  },
+  "Scarabaeus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4582,
+    "tree": 0.1825,
+    "shrub": 0.237,
+    "bare": 0.0368,
+    "builtUp": 0.0139,
+    "crop": 0.0418,
+    "wetland": 0.0003,
+    "water": 0.0296
+   },
+   "target": false
+  },
+  "Scarabaeus sacer": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.371,
+    "grass": 0.2433,
+    "shrub": 0.0451,
+    "builtUp": 0.1439,
+    "crop": 0.0974,
+    "bare": 0.0866,
+    "water": 0.0074,
+    "wetland": 0.0054
+   },
+   "target": false
+  },
+  "Sitana": {
+   "cells": 15,
+   "shares": {
+    "crop": 0.2443,
+    "grass": 0.1937,
+    "builtUp": 0.0557,
+    "tree": 0.2727,
+    "bare": 0.0372,
+    "water": 0.0928,
+    "shrub": 0.1035
+   },
+   "target": false
+  },
+  "Dactyloidae": {
+   "cells": 15,
+   "shares": {
+    "builtUp": 0.2432,
+    "grass": 0.0994,
+    "tree": 0.6009,
+    "bare": 0.0071,
+    "water": 0.0416,
+    "mangrove": 0.0019,
+    "wetland": 0.0018,
+    "crop": 0.0041
+   },
+   "target": false
+  },
+  "Blanus cinereus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.3537,
+    "grass": 0.2864,
+    "shrub": 0.0712,
+    "crop": 0.2288,
+    "builtUp": 0.0437,
+    "water": 0.0144,
+    "bare": 0.0017,
+    "wetland": 0.0001
+   },
+   "target": false
+  },
+  "Phoenicopterus roseus": {
+   "cells": 15,
+   "shares": {
+    "tree": 0.034,
+    "grass": 0.1231,
+    "crop": 0.0675,
+    "builtUp": 0.0491,
+    "shrub": 0.0708,
+    "water": 0.3271,
+    "wetland": 0.0633,
+    "bare": 0.2497,
+    "mangrove": 0.0155
+   },
+   "target": false
+  },
+  "Silurus glanis": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.168,
+    "tree": 0.3746,
+    "crop": 0.0706,
+    "bare": 0.0004,
+    "water": 0.2227,
+    "builtUp": 0.1411,
+    "wetland": 0.0177,
+    "shrub": 0.0048
+   },
+   "target": false
+  },
+  "Macaca sylvanus": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.1901,
+    "water": 0.0479,
+    "tree": 0.5763,
+    "shrub": 0.0334,
+    "bare": 0.0116,
+    "crop": 0.0513,
+    "builtUp": 0.0895
+   },
+   "target": false
+  },
+  "Pleurodeles waltl": {
+   "cells": 15,
+   "shares": {
+    "grass": 0.4803,
+    "crop": 0.0277,
+    "tree": 0.4202,
+    "shrub": 0.0647,
+    "bare": 0.0067,
+    "builtUp": 0.0004
+   },
+   "target": false
+  }
+ },
+ "species": {
+  "412": {
+   "name": "burmy",
+   "organisms": [
+    {
+     "taxon": "Psychidae",
+     "confidence": 0.8,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.8,
+   "habitat": {
+    "Forest": 0.285,
+    "Town": 0.251,
+    "Prairie": 0.232,
+    "Lake": 0.122,
+    "Swamp": 0.11
+   }
+  },
+  "427": {
+   "name": "buneary",
+   "organisms": [
+    {
+     "taxon": "Oryctolagus cuniculus",
+     "confidence": 0.6,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.6,
+   "habitat": {
+    "Prairie": 0.44,
+    "Town": 0.229,
+    "Forest": 0.145,
+    "Lake": 0.109,
+    "Swamp": 0.078
+   }
+  },
+  "431": {
+   "name": "glameow",
+   "organisms": [
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.7,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Town": 0.398,
+    "Prairie": 0.299,
+    "Forest": 0.178,
+    "Lake": 0.07,
+    "Rocky": 0.056
+   }
+  },
+  "441": {
+   "name": "chatot",
+   "organisms": [
+    {
+     "taxon": "Psittacidae",
+     "confidence": 0.6,
+     "cells": 200
+    },
+    {
+     "taxon": "Ara ararauna",
+     "confidence": 0.4,
+     "cells": 200
+    },
+    {
+     "taxon": "Agapornis personatus",
+     "confidence": 0.4,
+     "cells": 199
+    }
+   ],
+   "evidence": 1.4,
+   "habitat": {
+    "Prairie": 0.264,
+    "Town": 0.249,
+    "Forest": 0.186,
+    "Lake": 0.149,
+    "Swamp": 0.095,
+    "Rocky": 0.057
+   }
+  },
+  "504": {
+   "name": "patrat",
+   "organisms": [
+    {
+     "taxon": "Cynomys",
+     "confidence": 0.5,
+     "cells": 200
+    },
+    {
+     "taxon": "Tamias",
+     "confidence": 0.4,
+     "cells": 200
+    },
+    {
+     "taxon": "Suricata suricatta",
+     "confidence": 0.4,
+     "cells": 200
+    }
+   ],
+   "evidence": 1.3,
+   "habitat": {
+    "Prairie": 0.384,
+    "Desert": 0.255,
+    "Forest": 0.119,
+    "Town": 0.109,
+    "Rocky": 0.07,
+    "Lake": 0.062
+   }
+  },
+  "506": {
+   "name": "lillipup",
+   "organisms": [
+    {
+     "taxon": "Canis familiaris",
+     "confidence": 0.6,
+     "cells": 199
+    }
+   ],
+   "evidence": 0.6,
+   "habitat": {
+    "Prairie": 0.283,
+    "Town": 0.21,
+    "Rocky": 0.167,
+    "Forest": 0.149,
+    "Lake": 0.103,
+    "Desert": 0.086
+   }
+  },
+  "509": {
+   "name": "purrloin",
+   "organisms": [
+    {
+     "taxon": "Felis catus",
+     "confidence": 0.7,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Town": 0.398,
+    "Prairie": 0.299,
+    "Forest": 0.178,
+    "Lake": 0.07,
+    "Rocky": 0.056
+   }
+  },
+  "515": {
+   "name": "panpour",
+   "organisms": [
+    {
+     "taxon": "Cercopithecidae",
+     "confidence": 0.4,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.4,
+   "habitat": {
+    "Prairie": 0.298,
+    "Forest": 0.251,
+    "Town": 0.117,
+    "Swamp": 0.098,
+    "Lake": 0.093,
+    "Rocky": 0.09,
+    "Desert": 0.054
+   }
+  },
+  "531": {
+   "name": "audino",
+   "organisms": [
+    {
+     "taxon": "Leporidae",
+     "confidence": 0.4,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.4,
+   "habitat": {
+    "Prairie": 0.494,
+    "Town": 0.178,
+    "Forest": 0.142,
+    "Lake": 0.105,
+    "Swamp": 0.08
+   }
+  },
+  "535": {
+   "name": "tympole",
+   "organisms": [
+    {
+     "taxon": "Bufonidae",
+     "confidence": 0.6,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.6,
+   "habitat": {
+    "Prairie": 0.287,
+    "Forest": 0.237,
+    "Town": 0.212,
+    "Lake": 0.12,
+    "Swamp": 0.084,
+    "Rocky": 0.059
+   }
+  },
+  "543": {
+   "name": "venipede",
+   "organisms": [
+    {
+     "taxon": "Chilopoda",
+     "confidence": 0.6,
+     "cells": 200
+    },
+    {
+     "taxon": "Diplopoda",
+     "confidence": 0.5,
+     "cells": 200
+    },
+    {
+     "taxon": "Ligidium",
+     "confidence": 0.3,
+     "cells": 200
+    }
+   ],
+   "evidence": 1.4,
+   "habitat": {
+    "Forest": 0.303,
+    "Prairie": 0.277,
+    "Town": 0.251,
+    "Lake": 0.091,
+    "Swamp": 0.079
+   }
+  },
+  "588": {
+   "name": "karrablast",
+   "organisms": [
+    {
+     "taxon": "Carabus",
+     "confidence": 0.6,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.6,
+   "habitat": {
+    "Prairie": 0.346,
+    "Forest": 0.298,
+    "Town": 0.137,
+    "Lake": 0.112,
+    "Swamp": 0.107
+   }
+  },
+  "595": {
+   "name": "joltik",
+   "organisms": [
+    {
+     "taxon": "Ixodida",
+     "confidence": 0.5,
+     "cells": 200
+    },
+    {
+     "taxon": "Salticidae",
+     "confidence": 0.4,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.9,
+   "habitat": {
+    "Town": 0.321,
+    "Prairie": 0.29,
+    "Forest": 0.243,
+    "Lake": 0.081,
+    "Swamp": 0.064
+   }
+  },
+  "616": {
+   "name": "shelmet",
+   "organisms": [
+    {
+     "taxon": "Gastropoda",
+     "confidence": 0.4,
+     "cells": 198
+    }
+   ],
+   "evidence": 0.4,
+   "habitat": {
+    "Lake": 0.564,
+    "Town": 0.18,
+    "Prairie": 0.139,
+    "Forest": 0.117
+   }
+  },
+  "626": {
+   "name": "bouffalant",
+   "organisms": [
+    {
+     "taxon": "Bison bison",
+     "confidence": 0.7,
+     "cells": 142
+    },
+    {
+     "taxon": "Syncerus caffer",
+     "confidence": 0.4,
+     "cells": 200
+    }
+   ],
+   "evidence": 1.1,
+   "habitat": {
+    "Prairie": 0.669,
+    "Rocky": 0.13,
+    "Forest": 0.127,
+    "Desert": 0.074
+   }
+  },
+  "631": {
+   "name": "heatmor",
+   "organisms": [
+    {
+     "taxon": "Myrmecophagidae",
+     "confidence": 0.8,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.8,
+   "habitat": {
+    "Prairie": 0.411,
+    "Forest": 0.316,
+    "Swamp": 0.168,
+    "Town": 0.104
+   }
+  },
+  "650": {
+   "name": "chespin",
+   "organisms": [
+    {
+     "taxon": "Erinaceus",
+     "confidence": 0.7,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Town": 0.468,
+    "Prairie": 0.366,
+    "Forest": 0.166
+   }
+  },
+  "659": {
+   "name": "bunnelby",
+   "organisms": [
+    {
+     "taxon": "Leporidae",
+     "confidence": 0.7,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Prairie": 0.494,
+    "Town": 0.178,
+    "Forest": 0.142,
+    "Lake": 0.105,
+    "Swamp": 0.08
+   }
+  },
+  "674": {
+   "name": "pancham",
+   "organisms": [
+    {
+     "taxon": "Ailuropoda melanoleuca",
+     "confidence": 0.8,
+     "cells": 23
+    }
+   ],
+   "evidence": 0.8,
+   "habitat": {
+    "Prairie": 0.239,
+    "Town": 0.209,
+    "Forest": 0.189,
+    "Rocky": 0.123,
+    "Lake": 0.102,
+    "Bamboo": 0.076,
+    "Desert": 0.062
+   }
+  },
+  "676": {
+   "name": "furfrou",
+   "organisms": [
+    {
+     "taxon": "Canis familiaris",
+     "confidence": 0.7,
+     "cells": 199
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Prairie": 0.283,
+    "Town": 0.21,
+    "Rocky": 0.167,
+    "Forest": 0.149,
+    "Lake": 0.103,
+    "Desert": 0.086
+   }
+  },
+  "759": {
+   "name": "stufful",
+   "organisms": [
+    {
+     "taxon": "Ailurus fulgens",
+     "confidence": 0.7,
+     "cells": 32
+    }
+   ],
+   "evidence": 0.7,
+   "habitat": {
+    "Town": 0.258,
+    "Forest": 0.224,
+    "Snowfield": 0.224,
+    "Prairie": 0.2,
+    "Lake": 0.094
+   }
+  },
+  "777": {
+   "name": "togedemaru",
+   "organisms": [
+    {
+     "taxon": "Erinaceus",
+     "confidence": 0.5,
+     "cells": 200
+    },
+    {
+     "taxon": "Erethizontidae",
+     "confidence": 0.3,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.8,
+   "habitat": {
+    "Prairie": 0.311,
+    "Town": 0.308,
+    "Forest": 0.24,
+    "Swamp": 0.077,
+    "Lake": 0.064
+   }
+  },
+  "827": {
+   "name": "nickit",
+   "organisms": [
+    {
+     "taxon": "Vulpes vulpes",
+     "confidence": 0.8,
+     "cells": 200
+    }
+   ],
+   "evidence": 0.8,
+   "habitat": {
+    "Prairie": 0.395,
+    "Town": 0.193,
+    "Forest": 0.176,
+    "Swamp": 0.128,
+    "Lake": 0.108
+   }
+  },
+  "850": {
+   "name": "sizzlipede",
+   "organisms": [
+    {
+     "taxon": "Orphnaeus brevilabiatus",
+     "confidence": 0.6,
+     "cells": 108
+    },
+    {
+     "taxon": "Motyxia",
+     "confidence": 0.3,
+     "cells": 42
+    }
+   ],
+   "evidence": 0.9,
+   "habitat": {
+    "Prairie": 0.404,
+    "Forest": 0.264,
+    "Town": 0.106,
+    "Rocky": 0.094,
+    "Lake": 0.076,
+    "Desert": 0.056
+   }
+  }
+ }
+}
