@@ -1,0 +1,4816 @@
+{
+ "meta": {
+  "source": "tools/profiles/build_form_profiles.py",
+  "forms": 55,
+  "formOnlyEvolutions": {
+   "perrserker": 10161,
+   "sirfetchd": 10166,
+   "mr-rime": 10168,
+   "cursola": 10173,
+   "obstagoon": 10175,
+   "runerigus": 10179,
+   "overqwil": 10234,
+   "sneasler": 10235,
+   "basculegion": 10247,
+   "clodsire": 10253
+  },
+  "licence": "CC BY-NC-SA 2.5 (habitat weights derived from Bulbapedia)"
+ },
+ "species": {
+  "10091": {
+   "dex": 10091,
+   "name": "rattata-alola",
+   "generation": 7,
+   "constant": "SPECIES_RATTATA_ALOLA",
+   "types": [
+    "Dark",
+    "Normal"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10091,
+   "baseForm": 10091,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 15,
+    "heightM": 0.3,
+    "weightKg": 3.5
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.134,
+    "from_base": 19,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "night": 0.205,
+     "morning": 0.398,
+     "day": 0.397
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Bulbapedia Biology (regional form)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.45,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "eats anything; scavenges all day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.244,
+     "eltonLevel": 0.244,
+     "eltonWeight": 0.2,
+     "organisms": [
+      "Rattus",
+      "Neotoma cinerea"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 19,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 7,
+   "climateMode": "inherit"
+  },
+  "10092": {
+   "dex": 10092,
+   "name": "raticate-alola",
+   "generation": 7,
+   "constant": "SPECIES_RATICATE_ALOLA",
+   "types": [
+    "Dark",
+    "Normal"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10091,
+   "baseForm": 10091,
+   "isBaby": false,
+   "evolvesFrom": 10091,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 15,
+    "heightM": 0.7,
+    "weightKg": 18.5
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.134,
+    "from_base": 19,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "night": 0.411,
+     "morning": 0.292,
+     "day": 0.297
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Bulbapedia Biology (regional form)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.4,
+    "preyClass": "smallMammal",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "swims rivers to hunt prey; wide-ranging forager",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.213,
+     "eltonLevel": 0.213,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Rattus",
+      "Ondatra zibethicus",
+      "Myocastor coypus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 20,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 7,
+   "climateMode": "inherit"
+  },
+  "10100": {
+   "dex": 10100,
+   "name": "raichu-alola",
+   "generation": 7,
+   "constant": "SPECIES_RAICHU_ALOLA",
+   "types": [
+    "Electric",
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10,
+   "baseForm": 172,
+   "isBaby": false,
+   "evolvesFrom": 25,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 10,
+    "heightM": 0.8,
+    "weightKg": 30.0
+   },
+   "habitat": {
+    "weights": {
+     "Beach": 0.5,
+     "Forest": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.089,
+    "from_base": 172,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.39,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "no diet stated; glows in darkness",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 0.224,
+     "eltonLevel": 0.224,
+     "eltonWeight": 0.4,
+     "organisms": [
+      "Dipodomys",
+      "Dipodidae"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 26,
+   "form": "alola",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10101": {
+   "dex": 10101,
+   "name": "sandshrew-alola",
+   "generation": 7,
+   "constant": "SPECIES_SANDSHREW_ALOLA",
+   "types": [
+    "Ice",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10101,
+   "baseForm": 10101,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.6,
+    "weightKg": 12.0
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.6,
+     "Mountain": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.435,
+    "from_base": 27,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "day": 0.382,
+     "morning": 0.382,
+     "night": 0.235
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "smallMammal",
+    "prey": [
+     "insect"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "emerges from burrow to hunt; arid-land digger",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 27,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 11,
+   "climateMode": "drop"
+  },
+  "10102": {
+   "dex": 10102,
+   "name": "sandslash-alola",
+   "generation": 7,
+   "constant": "SPECIES_SANDSLASH_ALOLA",
+   "types": [
+    "Ice",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10101,
+   "baseForm": 10101,
+   "isBaby": false,
+   "evolvesFrom": 10101,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.0,
+    "weightKg": 29.5
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.6,
+     "Mountain": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.435,
+    "from_base": 27,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "day": 0.373,
+     "morning": 0.373,
+     "night": 0.253
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.93,
+    "preyClass": "smallMammal",
+    "prey": [
+     "insect",
+     "smallMammal"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "drops on prey from trees; curls up against daytime heat",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.714,
+     "eltonLevel": 0.714,
+     "eltonWeight": 0.245,
+     "organisms": [
+      "Tachyglossidae",
+      "Erethizontidae"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 28,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 11,
+   "climateMode": "drop"
+  },
+  "10103": {
+   "dex": 10103,
+   "name": "vulpix-alola",
+   "generation": 7,
+   "constant": "SPECIES_VULPIX_ALOLA",
+   "types": [
+    "Ice"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10103,
+   "baseForm": 10103,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.6,
+    "weightKg": 9.9
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.6,
+     "Mountain": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.4,
+    "from_base": 37,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "day": 0.409,
+     "night": 0.318,
+     "morning": 0.273
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.98,
+    "preyClass": "smallMammal",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "uses fire to catch prey",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.9,
+     "eltonLevel": 0.9,
+     "eltonWeight": 0.16,
+     "organisms": [
+      "Vulpes vulpes"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 37,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 15,
+   "climateMode": "drop"
+  },
+  "10104": {
+   "dex": 10104,
+   "name": "ninetales-alola",
+   "generation": 7,
+   "constant": "SPECIES_NINETALES_ALOLA",
+   "types": [
+    "Ice",
+    "Fairy"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10103,
+   "baseForm": 10103,
+   "isBaby": false,
+   "evolvesFrom": 10103,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.1,
+    "weightKg": 19.9
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.6,
+     "Mountain": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.4,
+    "from_base": 37,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 1.94,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "burns prey to a crisp",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.9,
+     "eltonLevel": 1.8,
+     "eltonWeight": 0.28,
+     "organisms": [
+      "Vulpes vulpes"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 38,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 15,
+   "climateMode": "drop"
+  },
+  "10105": {
+   "dex": 10105,
+   "name": "diglett-alola",
+   "generation": 7,
+   "constant": "SPECIES_DIGLETT_ALOLA",
+   "types": [
+    "Ground",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10105,
+   "baseForm": 10105,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "blob",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.2,
+    "weightKg": 0.8
+   },
+   "habitat": {
+    "weights": {
+     "Cave": 0.5,
+     "Mountain": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": true,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.048,
+    "from_base": 50,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "day": 0.333,
+     "morning": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.08,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "feeds on plant roots underground",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.997,
+     "eltonLevel": 0.997,
+     "eltonWeight": 0.08,
+     "organisms": [
+      "Talpidae"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 50,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 21,
+   "climateMode": "inherit"
+  },
+  "10106": {
+   "dex": 10106,
+   "name": "dugtrio-alola",
+   "generation": 7,
+   "constant": "SPECIES_DUGTRIO_ALOLA",
+   "types": [
+    "Ground",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10105,
+   "baseForm": 10105,
+   "isBaby": false,
+   "evolvesFrom": 10105,
+   "bodyShape": "heads",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.7,
+    "weightKg": 33.3
+   },
+   "habitat": {
+    "weights": {
+     "Cave": 0.5,
+     "Mountain": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.048,
+    "from_base": 50,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "day": 0.333,
+     "morning": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.14,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "Diglett triplets",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.499,
+     "eltonLevel": 0.499,
+     "eltonWeight": 0.28,
+     "organisms": [
+      "Talpidae",
+      "Heterocephalus glaber"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 51,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 21,
+   "climateMode": "inherit"
+  },
+  "10107": {
+   "dex": 10107,
+   "name": "meowth-alola",
+   "generation": 7,
+   "constant": "SPECIES_MEOWTH_ALOLA",
+   "types": [
+    "Dark"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10107,
+   "baseForm": 10107,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.4,
+    "weightKg": 4.2
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.212,
+    "from_base": 52,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "day": 0.237,
+     "night": 0.527,
+     "morning": 0.237
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.56,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "sleeps by day, patrols at night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 1.0,
+     "eltonWeight": 0.12,
+     "organisms": [
+      "Felis catus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 52,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 22,
+   "climateMode": "inherit"
+  },
+  "10108": {
+   "dex": 10108,
+   "name": "persian-alola",
+   "generation": 7,
+   "constant": "SPECIES_PERSIAN_ALOLA",
+   "types": [
+    "Dark"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10107,
+   "baseForm": 10107,
+   "isBaby": false,
+   "evolvesFrom": 10107,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.0,
+    "weightKg": 32.0
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.212,
+    "from_base": 52,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "morning": 0.333,
+     "day": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2.0,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "tears prey apart; Meowth line is nocturnal",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 2.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Panthera pardus",
+      "Puma concolor",
+      "Felis catus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 53,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 22,
+   "climateMode": "inherit"
+  },
+  "10109": {
+   "dex": 10109,
+   "name": "geodude-alola",
+   "generation": 7,
+   "constant": "SPECIES_GEODUDE_ALOLA",
+   "types": [
+    "Rock",
+    "Electric"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10109,
+   "baseForm": 10109,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "arms",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 15,
+    "heightM": 0.4,
+    "weightKg": 20.0
+   },
+   "habitat": {
+    "weights": {
+     "Rocky": 0.4,
+     "Cave": 0.3,
+     "Mountain": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": true,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.433,
+    "from_base": 74,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.339,
+     "night": 0.344,
+     "morning": 0.318
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "rolls downhill in the morning for food (rocks)",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 74,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 31,
+   "climateMode": "inherit"
+  },
+  "10110": {
+   "dex": 10110,
+   "name": "graveler-alola",
+   "generation": 7,
+   "constant": "SPECIES_GRAVELER_ALOLA",
+   "types": [
+    "Rock",
+    "Electric"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10109,
+   "baseForm": 10109,
+   "isBaby": false,
+   "evolvesFrom": 10109,
+   "bodyShape": "humanoid",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 15,
+    "heightM": 1.0,
+    "weightKg": 105.0
+   },
+   "habitat": {
+    "weights": {
+     "Rocky": 0.4,
+     "Cave": 0.3,
+     "Mountain": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": true,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.433,
+    "from_base": 74,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "morning": 0.333,
+     "day": 0.41,
+     "night": 0.257
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "feeds on rocks (lithovore)",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 75,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 31,
+   "climateMode": "inherit"
+  },
+  "10111": {
+   "dex": 10111,
+   "name": "golem-alola",
+   "generation": 7,
+   "constant": "SPECIES_GOLEM_ALOLA",
+   "types": [
+    "Rock",
+    "Electric"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10109,
+   "baseForm": 10109,
+   "isBaby": false,
+   "evolvesFrom": 10110,
+   "bodyShape": "humanoid",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 15,
+    "heightM": 1.4,
+    "weightKg": 300.0
+   },
+   "habitat": {
+    "weights": {
+     "Rocky": 0.4,
+     "Cave": 0.3,
+     "Mountain": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.433,
+    "from_base": 74,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "morning": 0.5,
+     "day": 0.5
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "rock line (lithovore); canon morning/day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 76,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 31,
+   "climateMode": "inherit"
+  },
+  "10112": {
+   "dex": 10112,
+   "name": "grimer-alola",
+   "generation": 7,
+   "constant": "SPECIES_GRIMER_ALOLA",
+   "types": [
+    "Poison",
+    "Dark"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10112,
+   "baseForm": 10112,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "arms",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.9,
+    "weightKg": 30.0
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.584,
+    "from_base": 88,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "night": 0.52,
+     "morning": 0.281,
+     "day": 0.199
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "sucks up sludge and filth; canon mostly night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 88,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 38,
+   "climateMode": "inherit"
+  },
+  "10113": {
+   "dex": 10113,
+   "name": "muk-alola",
+   "generation": 7,
+   "constant": "SPECIES_MUK_ALOLA",
+   "types": [
+    "Poison",
+    "Dark"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10112,
+   "baseForm": 10112,
+   "isBaby": false,
+   "evolvesFrom": 10112,
+   "bodyShape": "arms",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.2,
+    "weightKg": 30.0
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.584,
+    "from_base": 88,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "night": 0.538,
+     "morning": 0.231,
+     "day": 0.231
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "eats filth in dirty towns; canon mostly night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 89,
+   "form": "alola",
+   "formFamily": true,
+   "rivalFamily": 38,
+   "climateMode": "inherit"
+  },
+  "10114": {
+   "dex": 10114,
+   "name": "exeggutor-alola",
+   "generation": 7,
+   "constant": "SPECIES_EXEGGUTOR_ALOLA",
+   "types": [
+    "Grass",
+    "Dragon"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 45,
+   "baseForm": 102,
+   "isBaby": false,
+   "evolvesFrom": 102,
+   "bodyShape": "legs",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 2.0,
+    "weightKg": 120.0
+   },
+   "habitat": {
+    "weights": {
+     "Beach": 0.4,
+     "Prairie": 0.3,
+     "Forest": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.426,
+    "from_base": 102,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "heads grow from strong sunlight",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 103,
+   "form": "alola",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10115": {
+   "dex": 10115,
+   "name": "marowak-alola",
+   "generation": 7,
+   "constant": "SPECIES_MAROWAK_ALOLA",
+   "types": [
+    "Fire",
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 46,
+   "baseForm": 104,
+   "isBaby": false,
+   "evolvesFrom": 104,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.0,
+    "weightKg": 45.0
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.6,
+     "Rocky": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.262,
+    "from_base": 104,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.5,
+     "morning": 0.5
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "bone fighter; canon morning/day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 105,
+   "form": "alola",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10161": {
+   "dex": 10161,
+   "name": "meowth-galar",
+   "generation": 8,
+   "constant": "SPECIES_MEOWTH_GALAR",
+   "types": [
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10161,
+   "baseForm": 10161,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.4,
+    "weightKg": 4.2
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 0.5,
+     "Beach": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.212,
+    "from_base": 52,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "day": 0.237,
+     "night": 0.527,
+     "morning": 0.237
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.56,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "sleeps by day, patrols at night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 1.0,
+     "eltonWeight": 0.12,
+     "organisms": [
+      "Felis catus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 52,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 22,
+   "climateMode": "drop"
+  },
+  "10162": {
+   "dex": 10162,
+   "name": "ponyta-galar",
+   "generation": 8,
+   "constant": "SPECIES_PONYTA_GALAR",
+   "types": [
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10162,
+   "baseForm": 10162,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.0,
+    "weightKg": 30.0
+   },
+   "habitat": {
+    "weights": {
+     "Forest": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.604,
+    "from_base": 77,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "morning": 0.363,
+     "day": 0.461,
+     "night": 0.176
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.0,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "herd grazer of grasslands",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.0,
+     "eltonLevel": 0.0,
+     "eltonWeight": 0.175,
+     "organisms": [
+      "Equus caballus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 77,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 32,
+   "climateMode": "inherit"
+  },
+  "10163": {
+   "dex": 10163,
+   "name": "rapidash-galar",
+   "generation": 8,
+   "constant": "SPECIES_RAPIDASH_GALAR",
+   "types": [
+    "Psychic",
+    "Fairy"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10162,
+   "baseForm": 10162,
+   "isBaby": false,
+   "evolvesFrom": 10162,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.7,
+    "weightKg": 95.0
+   },
+   "habitat": {
+    "weights": {
+     "Forest": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.604,
+    "from_base": 77,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "morning": 0.375,
+     "day": 0.375,
+     "night": 0.25
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "swift herd horse; grassland",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.0,
+     "eltonLevel": 0.0,
+     "eltonWeight": 0.21,
+     "organisms": [
+      "Equus caballus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 78,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 32,
+   "climateMode": "inherit"
+  },
+  "10164": {
+   "dex": 10164,
+   "name": "slowpoke-galar",
+   "generation": 8,
+   "constant": "SPECIES_SLOWPOKE_GALAR",
+   "types": [
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10164,
+   "baseForm": 10164,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.2,
+    "weightKg": 36.0
+   },
+   "habitat": {
+    "weights": {
+     "Beach": 0.4725,
+     "Riverside": 0.3135,
+     "Water's-edge": 0.15,
+     "Lake": 0.064
+    },
+    "frlg": "Water's-edge",
+    "sources": [
+     "SV (Bulbapedia)",
+     "FRLG (PokeAPI)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": [
+     "blend: SV weight 0.85 (SV points to Sea; FRLG says Water's-edge)"
+    ]
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.638,
+    "from_base": 79,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "morning": 0.333,
+     "day": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.92,
+    "preyClass": "smallMammal",
+    "prey": [
+     "fish"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "fishes with its tail at the river's edge",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.429,
+     "eltonLevel": 0.429,
+     "eltonWeight": 0.14,
+     "organisms": [
+      "Hippopotamus amphibius",
+      "Enhydra lutris"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 79,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 33,
+   "climateMode": "inherit"
+  },
+  "10165": {
+   "dex": 10165,
+   "name": "slowbro-galar",
+   "generation": 8,
+   "constant": "SPECIES_SLOWBRO_GALAR",
+   "types": [
+    "Poison",
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10164,
+   "baseForm": 10164,
+   "isBaby": false,
+   "evolvesFrom": 10164,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.6,
+    "weightKg": 78.5
+   },
+   "habitat": {
+    "weights": {
+     "Beach": 0.5292,
+     "Riverside": 0.264,
+     "Water's-edge": 0.15,
+     "Lake": 0.0568
+    },
+    "frlg": "Water's-edge",
+    "sources": [
+     "SV (Bulbapedia)",
+     "FRLG (PokeAPI)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": [
+     "blend: SV weight 0.85 (SV points to Sea; FRLG says Water's-edge)"
+    ]
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.638,
+    "from_base": 79,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "morning": 0.333,
+     "day": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.94,
+    "preyClass": "none",
+    "prey": [
+     "fish"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "swims to catch prey",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.5,
+     "eltonLevel": 0.5,
+     "eltonWeight": 0.12,
+     "organisms": [
+      "Hippopotamus amphibius",
+      "Pteronura brasiliensis"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 80,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 33,
+   "climateMode": "inherit"
+  },
+  "10172": {
+   "dex": 10172,
+   "name": "slowking-galar",
+   "generation": 8,
+   "constant": "SPECIES_SLOWKING_GALAR",
+   "types": [
+    "Poison",
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10164,
+   "baseForm": 10164,
+   "isBaby": false,
+   "evolvesFrom": 10164,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 2.0,
+    "weightKg": 79.5
+   },
+   "habitat": {
+    "weights": {
+     "Water's-edge": 1.0
+    },
+    "frlg": "Water's-edge",
+    "sources": [
+     "FRLG (PokeAPI)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": []
+   },
+   "methods": {
+    "grass": false,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.638,
+    "from_base": 79,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.85,
+    "preyClass": "none",
+    "prey": [
+     "fish"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "no diet stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 0.5,
+     "eltonLevel": 0.5,
+     "eltonWeight": 0.3,
+     "organisms": [
+      "Hippopotamus amphibius",
+      "Pteronura brasiliensis"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 199,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 33,
+   "climateMode": "inherit"
+  },
+  "10166": {
+   "dex": 10166,
+   "name": "farfetchd-galar",
+   "generation": 8,
+   "constant": "SPECIES_FARFETCHD_GALAR",
+   "types": [
+    "Fighting"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10166,
+   "baseForm": 10166,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "wings",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.8,
+    "weightKg": 15.0
+   },
+   "habitat": {
+    "weights": {
+     "Grassland": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.507,
+    "from_base": 83,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "morning": 0.5,
+     "day": 0.5
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.09,
+    "preyClass": "bird",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "lives among reeds; eats its plant stick",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.359,
+     "eltonLevel": 0.359,
+     "eltonWeight": 0.245,
+     "organisms": [
+      "Anatidae"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 83,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 35,
+   "climateMode": "inherit"
+  },
+  "10167": {
+   "dex": 10167,
+   "name": "weezing-galar",
+   "generation": 8,
+   "constant": "SPECIES_WEEZING_GALAR",
+   "types": [
+    "Poison",
+    "Fairy"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 49,
+   "baseForm": 109,
+   "isBaby": false,
+   "evolvesFrom": 109,
+   "bodyShape": "heads",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.2,
+    "weightKg": 9.5
+   },
+   "habitat": {
+    "weights": {
+     "Urban": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.18,
+    "from_base": 109,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "morning": 0.5,
+     "day": 0.5
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "feeds on garbage gases; goes through trash at night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 110,
+   "form": "galar",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10168": {
+   "dex": 10168,
+   "name": "mr-mime-galar",
+   "generation": 8,
+   "constant": "SPECIES_MR_MIME_GALAR",
+   "types": [
+    "Ice",
+    "Psychic"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 57,
+   "baseForm": 439,
+   "isBaby": false,
+   "evolvesFrom": 439,
+   "bodyShape": "humanoid",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 25,
+    "heightM": 1.3,
+    "weightKg": 54.5
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.6,
+     "Town": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.461,
+    "from_base": 439,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.533,
+     "morning": 0.4,
+     "night": 0.067
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "mime; canon mostly day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 122,
+   "form": "galar",
+   "formFamily": false,
+   "climateMode": "drop"
+  },
+  "10173": {
+   "dex": 10173,
+   "name": "corsola-galar",
+   "generation": 8,
+   "constant": "SPECIES_CORSOLA_GALAR",
+   "types": [
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10173,
+   "baseForm": 10173,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "armor",
+   "game": {
+    "growthRate": "GROWTH_FAST",
+    "eggCycles": 20,
+    "heightM": 0.6,
+    "weightKg": 5.0
+   },
+   "habitat": {
+    "weights": {
+     "Ocean": 0.4,
+     "Beach": 0.3,
+     "Rocky": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": true,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.115,
+    "from_base": 222,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "morning": 0.5,
+     "day": 0.5
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "detritivore",
+    "level": 0,
+    "preyClass": "aquaticInvert",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "absorbs nutrients from clean water (coral)",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 222,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 113,
+   "climateMode": "inherit"
+  },
+  "10174": {
+   "dex": 10174,
+   "name": "zigzagoon-galar",
+   "generation": 8,
+   "constant": "SPECIES_ZIGZAGOON_GALAR",
+   "types": [
+    "Dark",
+    "Normal"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10174,
+   "baseForm": 10174,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 15,
+    "heightM": 0.4,
+    "weightKg": 17.5
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 0.4,
+     "Forest": 0.3,
+     "Town": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.333,
+    "from_base": 263,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.54,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "forages in grass and ground",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.6,
+     "eltonLevel": 0.6,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Procyon lotor",
+      "Meles anakuma",
+      "Nyctereutes procyonoides"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 263,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 134,
+   "climateMode": "inherit"
+  },
+  "10175": {
+   "dex": 10175,
+   "name": "linoone-galar",
+   "generation": 8,
+   "constant": "SPECIES_LINOONE_GALAR",
+   "types": [
+    "Dark",
+    "Normal"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10174,
+   "baseForm": 10174,
+   "isBaby": false,
+   "evolvesFrom": 10174,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 15,
+    "heightM": 0.5,
+    "weightKg": 32.5
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 0.4,
+     "Forest": 0.3,
+     "Town": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.333,
+    "from_base": 263,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 0.96,
+    "preyClass": "smallMammal",
+    "prey": [
+     "smallMammal",
+     "fish"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "charges prey; catches pond prey",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.78,
+     "eltonLevel": 0.78,
+     "eltonWeight": 0.2,
+     "organisms": [
+      "Meles",
+      "Melogale",
+      "Ictonyx striatus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 264,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 134,
+   "climateMode": "inherit"
+  },
+  "10176": {
+   "dex": 10176,
+   "name": "darumaka-galar",
+   "generation": 8,
+   "constant": "SPECIES_DARUMAKA_GALAR",
+   "types": [
+    "Ice"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10176,
+   "baseForm": 10176,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "humanoid",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 0.6,
+    "weightKg": 37.5
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.58,
+    "from_base": 554,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "runs around while its fire burns, sleeps when it dims",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 554,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 282,
+   "climateMode": "drop"
+  },
+  "10177": {
+   "dex": 10177,
+   "name": "darmanitan-galar-standard",
+   "generation": 8,
+   "constant": "SPECIES_DARMANITAN_GALAR_STANDARD",
+   "types": [
+    "Ice"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10176,
+   "baseForm": 10176,
+   "isBaby": false,
+   "evolvesFrom": 10176,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.3,
+    "weightKg": 92.9
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.58,
+    "from_base": 554,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 555,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 282,
+   "climateMode": "drop"
+  },
+  "10179": {
+   "dex": 10179,
+   "name": "yamask-galar",
+   "generation": 8,
+   "constant": "SPECIES_YAMASK_GALAR",
+   "types": [
+    "Ground",
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10179,
+   "baseForm": 10179,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "arms",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 25,
+    "heightM": 0.5,
+    "weightKg": 1.5
+   },
+   "habitat": {
+    "weights": {
+     "Ruins": 0.6,
+     "Desert": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.191,
+    "from_base": 562,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "spirit of a person interred in a grave",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 562,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 287,
+   "climateMode": "inherit"
+  },
+  "10180": {
+   "dex": 10180,
+   "name": "stunfisk-galar",
+   "generation": 8,
+   "constant": "SPECIES_STUNFISK_GALAR",
+   "types": [
+    "Ground",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10180,
+   "baseForm": 10180,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "fish",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.7,
+    "weightKg": 11.0
+   },
+   "habitat": {
+    "weights": {
+     "Swamp": 0.6,
+     "Beach": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.457,
+    "from_base": 618,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "fish",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "ambushes prey in seashore mud",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 618,
+   "form": "galar",
+   "formFamily": true,
+   "rivalFamily": 313,
+   "climateMode": "inherit"
+  },
+  "10229": {
+   "dex": 10229,
+   "name": "growlithe-hisui",
+   "generation": 8,
+   "constant": "SPECIES_GROWLITHE_HISUI",
+   "types": [
+    "Fire",
+    "Rock"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10229,
+   "baseForm": 10229,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 0.7,
+    "weightKg": 19.0
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.4,
+     "Rocky": 0.3,
+     "Beach": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.658,
+    "from_base": 58,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.447,
+     "night": 0.184,
+     "morning": 0.368
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 1.0,
+    "preyClass": "smallMammal",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "territorial dog; diet inferred",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 1.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Canis familiaris",
+      "Panthera leo"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 58,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 25,
+   "climateMode": "drop"
+  },
+  "10230": {
+   "dex": 10230,
+   "name": "arcanine-hisui",
+   "generation": 8,
+   "constant": "SPECIES_ARCANINE_HISUI",
+   "types": [
+    "Fire",
+    "Rock"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10229,
+   "baseForm": 10229,
+   "isBaby": false,
+   "evolvesFrom": 10229,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.9,
+    "weightKg": 155.0
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.4,
+     "Rocky": 0.3,
+     "Beach": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "family (canon)"
+   },
+   "pioneerMature": {
+    "score": 0.658,
+    "from_base": 58,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "apex",
+    "level": 3.0,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "owner decision 2026-12-01: grassland apex (fills the grassland gap); runs great distances",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 3,
+     "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 3.0,
+     "eltonWeight": 0.2,
+     "organisms": [
+      "Canis familiaris",
+      "Panthera tigris",
+      "Panthera leo"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 59,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 25,
+   "climateMode": "drop"
+  },
+  "10231": {
+   "dex": 10231,
+   "name": "voltorb-hisui",
+   "generation": 8,
+   "constant": "SPECIES_VOLTORB_HISUI",
+   "types": [
+    "Electric",
+    "Grass"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10231,
+   "baseForm": 10231,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "ball",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.5,
+    "weightKg": 10.4
+   },
+   "habitat": {
+    "weights": {
+     "Forest": 0.5,
+     "Prairie": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.357,
+    "from_base": 100,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": {
+     "day": 0.333,
+     "morning": 0.333,
+     "night": 0.333
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "found in power plants",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 100,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 44,
+   "climateMode": "inherit"
+  },
+  "10232": {
+   "dex": 10232,
+   "name": "electrode-hisui",
+   "generation": 8,
+   "constant": "SPECIES_ELECTRODE_HISUI",
+   "types": [
+    "Electric",
+    "Grass"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10231,
+   "baseForm": 10231,
+   "isBaby": false,
+   "evolvesFrom": 10231,
+   "bodyShape": "ball",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.2,
+    "weightKg": 66.6
+   },
+   "habitat": {
+    "weights": {
+     "Forest": 0.5,
+     "Prairie": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.357,
+    "from_base": 100,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "energy",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "eats electricity in the atmosphere",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 101,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 44,
+   "climateMode": "inherit"
+  },
+  "10233": {
+   "dex": 10233,
+   "name": "typhlosion-hisui",
+   "generation": 8,
+   "constant": "SPECIES_TYPHLOSION_HISUI",
+   "types": [
+    "Fire",
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 80,
+   "baseForm": 155,
+   "isBaby": false,
+   "evolvesFrom": 156,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.7,
+    "weightKg": 79.5
+   },
+   "habitat": {
+    "weights": {
+     "Grassland": 1.0
+    },
+    "frlg": "Grassland",
+    "sources": [
+     "FRLG (PokeAPI)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "extrapolated from habitat/type (low)"
+   },
+   "pioneerMature": {
+    "score": 0.401,
+    "from_base": 155,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 1.53,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "diet inferred",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 0.533,
+     "eltonLevel": 1.067,
+     "eltonWeight": 0.5,
+     "organisms": [
+      "Meles",
+      "Gulo gulo",
+      "Erethizontidae"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 157,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10234": {
+   "dex": 10234,
+   "name": "qwilfish-hisui",
+   "generation": 8,
+   "constant": "SPECIES_QWILFISH_HISUI",
+   "types": [
+    "Dark",
+    "Poison"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10234,
+   "baseForm": 10234,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "fish",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.5,
+    "weightKg": 3.9
+   },
+   "habitat": {
+    "weights": {
+     "Ocean": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": false,
+    "surf": false,
+    "oldRod": true,
+    "goodRod": true,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.255,
+    "from_base": 211,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "mesopredator",
+    "level": 1,
+    "preyClass": "fish",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "toxic quills; diet inferred",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 1,
+     "foodLevel": 1,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 211,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 106,
+   "climateMode": "drop"
+  },
+  "10235": {
+   "dex": 10235,
+   "name": "sneasel-hisui",
+   "generation": 8,
+   "constant": "SPECIES_SNEASEL_HISUI",
+   "types": [
+    "Fighting",
+    "Poison"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10235,
+   "baseForm": 10235,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 0.9,
+    "weightKg": 28.0
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.5,
+     "Rocky": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.625,
+    "from_base": 215,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "morning": 0.147,
+     "day": 0.147,
+     "night": 0.706
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 1.99,
+    "preyClass": "smallMammal",
+    "prey": [
+     "bird",
+     "smallMammal"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "steals eggs; attacks under cover of darkness",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
+     "eltonAnimalShare": 0.955,
+     "eltonLevel": 1.909,
+     "eltonWeight": 0.12,
+     "organisms": [
+      "Mustelidae",
+      "Felis catus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 215,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 109,
+   "climateMode": "inherit"
+  },
+  "10236": {
+   "dex": 10236,
+   "name": "samurott-hisui",
+   "generation": 8,
+   "constant": "SPECIES_SAMUROTT_HISUI",
+   "types": [
+    "Water",
+    "Dark"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 258,
+   "baseForm": 501,
+   "isBaby": false,
+   "evolvesFrom": 502,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.5,
+    "weightKg": 94.6
+   },
+   "habitat": {
+    "weights": {
+     "Ocean": 0.5972,
+     "Snowfield": 0.4028
+    },
+    "frlg": null,
+    "sources": [
+     "family (any source)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "low",
+    "notes": []
+   },
+   "methods": {
+    "grass": false,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "extrapolated from habitat/type (low)"
+   },
+   "pioneerMature": {
+    "score": 0.368,
+    "from_base": 501,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2.0,
+    "preyClass": "none",
+    "prey": [
+     "fish",
+     "aquaticInvert"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "sea lion samurai; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 2.0,
+     "eltonWeight": 0.5,
+     "organisms": [
+      "Lutra lutra",
+      "Pteronura brasiliensis",
+      "Enhydra lutris"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 503,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10237": {
+   "dex": 10237,
+   "name": "lilligant-hisui",
+   "generation": 8,
+   "constant": "SPECIES_LILLIGANT_HISUI",
+   "types": [
+    "Grass",
+    "Fighting"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 279,
+   "baseForm": 548,
+   "isBaby": false,
+   "evolvesFrom": 548,
+   "bodyShape": "blob",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 1.1,
+    "weightKg": 16.3
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.5,
+     "Snowfield": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.31,
+    "from_base": 548,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "producer",
+    "level": 0,
+    "preyClass": "plant",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "flower garland",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 549,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "drop"
+  },
+  "10247": {
+   "dex": 10247,
+   "name": "basculin-white-striped",
+   "generation": 8,
+   "constant": "SPECIES_BASCULIN_WHITE_STRIPED",
+   "types": [
+    "Water"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10247,
+   "baseForm": 10247,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "fish",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 40,
+    "heightM": 1.0,
+    "weightKg": 18.0
+   },
+   "habitat": {
+    "weights": {
+     "Riverside": 0.4,
+     "Lake": 0.3,
+     "Ocean": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": false,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": true,
+    "superRod": true,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.636,
+    "from_base": 550,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2,
+    "preyClass": "fish",
+    "prey": [
+     "fish"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "very hostile schooling fish (piranha-like)",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 550,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 280,
+   "climateMode": "inherit"
+  },
+  "10238": {
+   "dex": 10238,
+   "name": "zorua-hisui",
+   "generation": 8,
+   "constant": "SPECIES_ZORUA_HISUI",
+   "types": [
+    "Normal",
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10238,
+   "baseForm": 10238,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 25,
+    "heightM": 0.7,
+    "weightKg": 12.5
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.4,
+     "Mountain": 0.3,
+     "Forest": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.556,
+    "from_base": 570,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.58,
+    "preyClass": "smallMammal",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "illusion fox; diet not stated",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 0.9,
+     "eltonLevel": 0.9,
+     "eltonWeight": 0.2,
+     "organisms": [
+      "Vulpes vulpes"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 570,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 291,
+   "climateMode": "drop"
+  },
+  "10239": {
+   "dex": 10239,
+   "name": "zoroark-hisui",
+   "generation": 8,
+   "constant": "SPECIES_ZOROARK_HISUI",
+   "types": [
+    "Normal",
+    "Ghost"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10238,
+   "baseForm": 10238,
+   "isBaby": false,
+   "evolvesFrom": 10238,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.6,
+    "weightKg": 81.1
+   },
+   "habitat": {
+    "weights": {
+     "Snowfield": 0.4,
+     "Mountain": 0.3,
+     "Forest": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.556,
+    "from_base": 570,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 1.96,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "protects its pack and lair; fox",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 0.9,
+     "eltonLevel": 1.8,
+     "eltonWeight": 0.2,
+     "organisms": [
+      "Vulpes vulpes"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 571,
+   "form": "hisui",
+   "formFamily": true,
+   "rivalFamily": 291,
+   "climateMode": "drop"
+  },
+  "10240": {
+   "dex": 10240,
+   "name": "braviary-hisui",
+   "generation": 8,
+   "constant": "SPECIES_BRAVIARY_HISUI",
+   "types": [
+    "Psychic",
+    "Flying"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 319,
+   "baseForm": 627,
+   "isBaby": false,
+   "evolvesFrom": 627,
+   "bodyShape": "wings",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.5,
+    "weightKg": 41.0
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 0.7699,
+     "Rocky": 0.2301
+    },
+    "frlg": null,
+    "sources": [
+     "SV (Bulbapedia)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.587,
+    "from_base": 627,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2.0,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "eagle warrior",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 2.0,
+     "eltonWeight": 0.45,
+     "organisms": [
+      "Haliaeetus leucocephalus"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 628,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10241": {
+   "dex": 10241,
+   "name": "sliggoo-hisui",
+   "generation": 8,
+   "constant": "SPECIES_SLIGGOO_HISUI",
+   "types": [
+    "Dragon",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 362,
+   "baseForm": 704,
+   "isBaby": false,
+   "evolvesFrom": 704,
+   "bodyShape": "squiggle",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 40,
+    "heightM": 0.8,
+    "weightKg": 17.5
+   },
+   "habitat": {
+    "weights": {
+     "Lake": 1.0
+    },
+    "frlg": null,
+    "sources": [
+     "SV (Bulbapedia)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "medium",
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.483,
+    "from_base": 704,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2,
+    "preyClass": "reptileAmphibian",
+    "prey": [
+     "smallMammal",
+     "insect"
+    ],
+    "generalist": false,
+    "confidence": "high",
+    "reason": "dissolves prey with mucus and slurps it up",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 705,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10242": {
+   "dex": 10242,
+   "name": "goodra-hisui",
+   "generation": 8,
+   "constant": "SPECIES_GOODRA_HISUI",
+   "types": [
+    "Dragon",
+    "Steel"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 362,
+   "baseForm": 704,
+   "isBaby": false,
+   "evolvesFrom": 10241,
+   "bodyShape": "upright",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 40,
+    "heightM": 2.0,
+    "weightKg": 150.5
+   },
+   "habitat": {
+    "weights": {
+     "Lake": 0.5845,
+     "Swamp": 0.4155
+    },
+    "frlg": null,
+    "sources": [
+     "family (any source)",
+     "regional form: base species' habitat"
+    ],
+    "confidence": "low",
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "family (canon)"
+   },
+   "pioneerMature": {
+    "score": 0.483,
+    "from_base": 704,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "cathemeral",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "friendly slug dragon; no diet named",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 706,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "inherit"
+  },
+  "10243": {
+   "dex": 10243,
+   "name": "avalugg-hisui",
+   "generation": 8,
+   "constant": "SPECIES_AVALUGG_HISUI",
+   "types": [
+    "Ice",
+    "Rock"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 366,
+   "baseForm": 712,
+   "isBaby": false,
+   "evolvesFrom": 712,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 2.0,
+    "weightKg": 505.0
+   },
+   "habitat": {
+    "weights": {
+     "Mountain": 0.5,
+     "Snowfield": 0.5
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "family (canon)"
+   },
+   "pioneerMature": {
+    "score": 0.667,
+    "from_base": 712,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "low",
+    "reason": "iceberg; cracks deepen as it moves by day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 713,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "drop"
+  },
+  "10244": {
+   "dex": 10244,
+   "name": "decidueye-hisui",
+   "generation": 8,
+   "constant": "SPECIES_DECIDUEYE_HISUI",
+   "types": [
+    "Grass",
+    "Fighting"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 374,
+   "baseForm": 722,
+   "isBaby": false,
+   "evolvesFrom": 723,
+   "bodyShape": "wings",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_SLOW",
+    "eggCycles": 15,
+    "heightM": 1.6,
+    "weightKg": 36.6
+   },
+   "habitat": {
+    "weights": {
+     "Forest": 0.4,
+     "Mountain": 0.3,
+     "Snowfield": 0.3
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "extrapolated from habitat/type (low)"
+   },
+   "pioneerMature": {
+    "score": 0.117,
+    "from_base": 722,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": null,
+    "canonSource": null,
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "predator",
+    "level": 2.0,
+    "preyClass": "none",
+    "prey": [
+     "smallMammal",
+     "bird"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "archer owl",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 2,
+     "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 1.0,
+     "eltonLevel": 2.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Asio flammeus",
+      "Tyto alba"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 724,
+   "form": "hisui",
+   "formFamily": false,
+   "climateMode": "drop"
+  },
+  "10250": {
+   "dex": 10250,
+   "name": "tauros-paldea-combat-breed",
+   "generation": 9,
+   "constant": "SPECIES_TAUROS_PALDEA_COMBAT",
+   "types": [
+    "Fighting"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10250,
+   "baseForm": 10250,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.4,
+    "weightKg": 88.4
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.794,
+    "from_base": 128,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.454,
+     "morning": 0.454,
+     "night": 0.093
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "charging bull; canon morning/day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.0,
+     "eltonLevel": 0.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Bos taurus",
+      "Bison"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 128,
+   "form": "paldea",
+   "formFamily": true,
+   "rivalFamily": 63,
+   "climateMode": "inherit"
+  },
+  "10251": {
+   "dex": 10251,
+   "name": "tauros-paldea-blaze-breed",
+   "generation": 9,
+   "constant": "SPECIES_TAUROS_PALDEA_BLAZE",
+   "types": [
+    "Fighting",
+    "Fire"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10251,
+   "baseForm": 10251,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.4,
+    "weightKg": 88.4
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.794,
+    "from_base": 128,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.454,
+     "morning": 0.454,
+     "night": 0.093
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "charging bull; canon morning/day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.0,
+     "eltonLevel": 0.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Bos taurus",
+      "Bison"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 128,
+   "form": "paldea",
+   "formFamily": true,
+   "rivalFamily": 63,
+   "climateMode": "inherit"
+  },
+  "10252": {
+   "dex": 10252,
+   "name": "tauros-paldea-aqua-breed",
+   "generation": 9,
+   "constant": "SPECIES_TAUROS_PALDEA_AQUA",
+   "types": [
+    "Fighting",
+    "Water"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10252,
+   "baseForm": 10252,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "quadruped",
+   "game": {
+    "growthRate": "GROWTH_SLOW",
+    "eggCycles": 20,
+    "heightM": 1.4,
+    "weightKg": 88.4
+   },
+   "habitat": {
+    "weights": {
+     "Prairie": 1.0
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": false,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.794,
+    "from_base": 128,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "diurnal",
+    "canonShares": {
+     "day": 0.454,
+     "morning": 0.454,
+     "night": 0.093
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "herbivore",
+    "level": 0.0,
+    "preyClass": "none",
+    "prey": [],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "charging bull; canon morning/day",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0,
+     "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
+     "eltonAnimalShare": 0.0,
+     "eltonLevel": 0.0,
+     "eltonWeight": 0.35,
+     "organisms": [
+      "Bos taurus",
+      "Bison"
+     ],
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 128,
+   "form": "paldea",
+   "formFamily": true,
+   "rivalFamily": 63,
+   "climateMode": "inherit"
+  },
+  "10253": {
+   "dex": 10253,
+   "name": "wooper-paldea",
+   "generation": 9,
+   "constant": "SPECIES_WOOPER_PALDEA",
+   "types": [
+    "Poison",
+    "Ground"
+   ],
+   "excluded": {
+    "legendary": false,
+    "mythical": false,
+    "ultraBeast": false,
+    "paradox": false
+   },
+   "family": 10253,
+   "baseForm": 10253,
+   "isBaby": false,
+   "evolvesFrom": null,
+   "bodyShape": "legs",
+   "game": {
+    "growthRate": "GROWTH_MEDIUM_FAST",
+    "eggCycles": 20,
+    "heightM": 0.4,
+    "weightKg": 8.5
+   },
+   "habitat": {
+    "weights": {
+     "Swamp": 0.6,
+     "Lake": 0.4
+    },
+    "frlg": null,
+    "confidence": "medium",
+    "sources": [
+     "Bulbapedia Biology (regional form), Claude's reading 2026-12-14"
+    ],
+    "notes": []
+   },
+   "methods": {
+    "grass": true,
+    "surf": true,
+    "oldRod": false,
+    "goodRod": false,
+    "superRod": false,
+    "rockSmash": false,
+    "source": "canon (PokeAPI)"
+   },
+   "pioneerMature": {
+    "score": 0.292,
+    "from_base": 194,
+    "source": "growth rate, egg cycles, log height, log weight (expansion)"
+   },
+   "diel": {
+    "cls": "nocturnal",
+    "canonShares": {
+     "night": 0.926,
+     "morning": 0.051,
+     "day": 0.022
+    },
+    "canonSource": "canon time-of-day (PokeAPI)",
+    "clsSource": "Pokédex reading (+ canon times where given)"
+   },
+   "trophic": {
+    "role": "omnivore",
+    "level": 0.5,
+    "preyClass": "reptileAmphibian",
+    "prey": [
+     "aquaticInvert"
+    ],
+    "generalist": false,
+    "confidence": "medium",
+    "reason": "leaves water to search for food; canon night",
+    "source": "Pokédex reading (Claude, 2026-12-01)",
+    "levelDetail": {
+     "tagLevel": 0.5,
+     "foodLevel": 0.5,
+     "approved": "owner, 2026-12-13"
+    }
+   },
+   "natDex": 194,
+   "form": "paldea",
+   "formFamily": true,
+   "rivalFamily": 96,
+   "climateMode": "inherit"
+  }
+ }
+}

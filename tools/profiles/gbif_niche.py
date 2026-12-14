@@ -268,13 +268,16 @@ class SeaTemp:
                 self.tiles[k] = (self.tiles[k], self.Image.open(path).size[0])
         return self.tiles[k]
 
-    def at(self, lat, lon):
+    def at(self, lat, lon, open_only=False):
+        """open_only: True only for a point on a sea pixel itself (no borrowing from a neighbour)."""
         tx, ty = math.floor(lon / 10), math.floor(lat / 10)
         got = self._tile(tx, ty)
         if not got:
             return None
         px, n = got
         c = min(n - 1, int((lon - tx * 10) / 10 * n)); r = min(n - 1, int((ty * 10 + 10 - lat) / 10 * n))
+        if open_only:
+            return bool(px[c, r])
         vals = [px[cc, rr] for rr in (r - 1, r, r + 1) for cc in (c - 1, c, c + 1)
                 if 0 <= rr < n and 0 <= cc < n and px[cc, rr]] if not px[c, r] else [px[c, r]]
         return round(sum((v - 1) / 7 - 3 for v in vals) / len(vals), 2) if vals else None
@@ -393,21 +396,28 @@ def main():
             if sea.ok:   # sea pass (2026-12-12): sea temperature at each thinned cell, cached like the climate summary
                 ss_path = os.path.join(a.cache, 'summary_sst', f'{key}.json')
                 cached = json.load(open(ss_path, encoding='utf-8')) if os.path.exists(ss_path) else None
-                if cached and cached.get('sig') == sig:
+                if cached and cached.get('sig') == sig and 'openSeaCells' in cached['summary']:
                     ss = cached['summary']
                 else:
                     cells = {}
                     for lat, lon, _ in recs:
                         cells.setdefault((math.floor(lat / CELL), math.floor(lon / CELL)), (lat, lon))
                     xs = [v for v in (sea.at(lat, lon) for lat, lon in cells.values()) if v is not None]
-                    ss = {'seaCells': len(xs), '_sst': xs, 'seaTempC': {k: pct(xs, q) for k, q in QS} if xs else None}
+                    op = sum(1 for lat, lon in cells.values() if sea.at(lat, lon, open_only=True))
+                    ss = {'seaCells': len(xs), 'openSeaCells': op, '_sst': xs,
+                          'seaTempC': {k: pct(xs, q) for k, q in QS} if xs else None}
                     os.makedirs(os.path.dirname(ss_path), exist_ok=True)
                     json.dump({'sig': sig, 'summary': ss}, open(ss_path, 'w', encoding='utf-8'))
                 entry.update(ss)
+            # Marine (fix 2026-12-14): seaCells also counts land points near the coast (they borrow a neighbour's
+            # sea temperature), and family-level GBIF profiles call ducks and iguanas marine, so it now takes the
+            # share of points on open-sea pixels: profile says marine and ≥ 25% open sea, or no profile and ≥ 50%.
             mf = marine_flag(key, a)
-            share = entry.get('seaCells', 0) / entry['cells'] if entry.get('cells') else 0
-            entry['marine'] = mf if mf is not None else share >= 0.5
-            entry['marineSource'] = 'GBIF species profiles' if mf is not None else 'sea-cell share'
+            share = entry.get('openSeaCells', 0) / entry['cells'] if entry.get('cells') else 0
+            entry['openSeaShare'] = round(share, 3)
+            entry['marine'] = (mf is True and share >= 0.25) or (mf is None and share >= 0.5)
+            entry['marineSource'] = (f'GBIF species profiles {"marine" if mf else "not marine"}' if mf is not None
+                                     else 'no profile') + f'; open-sea share {share:.0%}'
             if missing:
                 entry['pagesMissing'] = missing
                 report.append(f'INCOMPLETE {name}: {missing} page(s) failed; rerun to fill in')
@@ -429,7 +439,7 @@ def main():
             for k, v in t['koppen'].items():
                 mix[k] += w * v
             land = t.get('climateCells', 0) / t['cells'] if t.get('cells') else 0
-            sea_animal = t.get('marine', land < 0.5)
+            sea_animal = t.get('marine', False)
             for name, xs in (t.get('_values', {}) if not sea_animal else {}).items():   # mostly-sea organisms: coastal land climate would mislead, so skip
                 # each organism contributes its weight, spread over its cells
                 pooled.setdefault(name, []).extend((x, w / len(xs)) for x in xs)

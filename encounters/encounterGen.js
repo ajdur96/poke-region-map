@@ -49,7 +49,7 @@ const SET = {
   branchCutoff:0.3,             // placeholder: a branched evolution drops out below this share of the best branch's fit
   climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
   clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
-  heatWidth:[1.5, 4], rainWidth:[0.1, 0.3],   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
+  heatWidth:[1.5, 4], rainWidth:[0.1, 0.3], seaWidth:[1, 3],   // seaWidth: sea-temperature fade, °C (placeholder, 2026-12-14)   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
 
@@ -139,8 +139,9 @@ function buildFamilies(profiles){
     const dex = new Map(members.map(m => [m.dex, m]));
     // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
     const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
-    fams.push({ id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
+    fams.push({ id, group:rep.rivalFamily || id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
                 climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
+                seaTemps:members.filter(m => m.seaTemp).map(m => m.seaTemp), repSea:rep.seaTemp || null,
                 apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
   }
   return fams;
@@ -195,6 +196,19 @@ function familyClimateFit(f, z){
   return 1 - S + support;
 }
 
+/* Sea-temperature fit for surf and fishing tables (owner, 2026-12-14). Families whose organisms are marine carry
+   their annual mean sea surface temperature range (WOA 2023 at GBIF sightings, 10th–90th percentiles); zones with
+   sea water carry theirs (z.seaTempC, same tiles). Fit = 1 − S × o × (1 − axis fit), where S = the family's sea
+   evidence (capped at 1; the basic stage's, else the strongest member's) and o = the sea's share of the zone's water,
+   so lakes and rivers are untouched and a mixed coast only partly. No sea temperature on either side → 1. */
+function familySeaFit(f, z){
+  if (z.seaTempC == null || !f.seaTemps.length) return 1;
+  const w = z.water || {}, o = w.total ? (w.sea || 0)/w.total : 0; if (o <= 0) return 1;
+  const st = f.repSea || f.seaTemps.reduce((a, b) => (b.ev || 0) > (a.ev || 0) ? b : a);
+  const S = Math.min(1, st.ev || 0);
+  return 1 - S*o*(1 - axisFit(z.seaTempC, st.q, false, SET.seaWidth));
+}
+
 /* Fit of one family in one zone, factor by factor (owner, 2026-12-12: "show how well they fit"). Same numbers the
    generator uses: habitat (land and water labels), climate (family fit, plus the basic stage's own heat and rainfall
    against its organisms' 10th–90th percentiles), time of day (mean over the four times), apex-family boost.
@@ -204,12 +218,15 @@ function fitDetail(fams, repName, z){
   const zc = z.climateWC, cl = f.repClimate, r = v => v == null ? null : r3(v);
   const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)),
     time:r(TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length), apexBoost:f.apexFamily ? APEX_FAMILY_BOOST : 1,
+    sea:r(familySeaFit(f, z)), zoneSeaTempC:z.seaTempC == null ? null : z.seaTempC,
     zoneTempC:zc ? zc.annualMeanTempC : null, zoneRainMm:zc ? zc.annualPrecipMm : null, evidence:cl ? r(Math.min(1, cl.ev || 0)) : 0 };
   if (cl && zc && zc.annualMeanTempC != null){
     out.heat = r(axisFit(zc.annualMeanTempC, cl.heat, false, SET.heatWidth)); out.heatRange = [cl.heat[0], cl.heat[4]];
     out.rain = r(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth)); out.rainRange = [cl.moist[0], cl.moist[4]];
     out.clash = cl.clash || [];
   }
+  const st = f.repSea || f.seaTemps[0];
+  if (st){ out.seaRange = [st.q[0], st.q[4]]; out.seaEvidence = r(Math.min(1, st.ev || 0)); }
   return out;
 }
 
@@ -318,7 +335,16 @@ function generate(profiles, zoneRes, opt = {}){
   // cave specialists (troglobites) live only in caves (owner, 2026-12-13): no outdoor tables for them
   const caveOnly = fams.map(f => !!(aff && aff.fam && aff.fam[f.rep.dex] && aff.fam[f.rep.dex].c === 'b'));
   const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : caveOnly[j] ? 0 : habitatFit(f.rep, z))*clim[i][j]));
-  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*clim[i][j]));
+  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*clim[i][j]*(isDg[i] ? 1 : familySeaFit(f, z))));
+  /* Regional forms (owner, 2026-12-14): a form line and its normal family can both live in a region but never in the
+     same zone. Per zone the better fit (land or water, whichever is higher) keeps its place; the other gets 0 there. */
+  const groups = new Map();
+  fams.forEach((f, j) => { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(j); });
+  const rivalSets = [...groups.values()].filter(g => g.length > 1);
+  for (let i = 0; i < zones.length; i++) for (const g of rivalSets){
+    let win = g[0]; for (const j of g) if (Math.max(fit[i][j], fitW[i][j]) > Math.max(fit[i][win], fitW[i][win])) win = j;
+    for (const j of g) if (j !== win){ fit[i][j] = 0; fitW[i][j] = 0; }
+  }
   const outdoor = zones.map((z, i) => i).filter(i => !isDg[i]), dgIdx = zones.map((z, i) => i).filter(i => isDg[i]);
   const suitZ = fams.map((f, j) => outdoor.filter(i => fit[i][j] >= SET.minFit).length);
   const suitD = fams.map((f, j) => dgIdx.filter(i => fit[i][j] >= SET.minFit).length/3);     // per dungeon (3 floors)
@@ -666,7 +692,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

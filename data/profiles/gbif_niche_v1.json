@@ -44642,16 +44642,54 @@
     "Cwa": 0.002,
     "Dwc": 0.002
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 18.71,
-    "p25": 19.57,
-    "p50": 20.36,
-    "p75": 21.93,
-    "p90": 23.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.65,
+     "p25": 16.95,
+     "p50": 18.05,
+     "p75": 18.75,
+     "p90": 19.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 456.7,
+     "p25": 538.6,
+     "p50": 622.8,
+     "p75": 730.8,
+     "p90": 869.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 44,
@@ -44730,14 +44768,8 @@
     }
    },
    "evidence": 1.0,
-   "seaTempC": {
-    "p10": 18.71,
-    "p25": 19.57,
-    "p50": 20.36,
-    "p75": 21.93,
-    "p90": 23.0
-   },
-   "seaEvidence": 0.5
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 45,
@@ -44814,14 +44846,8 @@
     }
    },
    "evidence": 0.75,
-   "seaTempC": {
-    "p10": 18.71,
-    "p25": 19.57,
-    "p50": 20.36,
-    "p75": 21.93,
-    "p90": 23.0
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 46,
@@ -46620,14 +46646,8 @@
     }
    },
    "evidence": 1.0,
-   "seaTempC": {
-    "p10": 24.9,
-    "p25": 26.71,
-    "p50": 28.71,
-    "p75": 29.14,
-    "p90": 29.52
-   },
-   "seaEvidence": 0.7
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 70,
@@ -46649,16 +46669,54 @@
     "Cwa": 0.029,
     "Cwb": 0.005
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 24.9,
-    "p25": 26.71,
-    "p50": 28.71,
-    "p75": 29.14,
-    "p90": 29.52
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 18.05,
+     "p25": 22.15,
+     "p50": 25.35,
+     "p75": 26.45,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1869.8,
+     "p25": 2278.1,
+     "p50": 2843.6,
+     "p75": 3575.8,
+     "p90": 4497.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 71,
@@ -46680,16 +46738,54 @@
     "Cwa": 0.029,
     "Cwb": 0.005
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 24.9,
-    "p25": 26.71,
-    "p50": 28.71,
-    "p75": 29.14,
-    "p90": 29.52
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 18.05,
+     "p25": 22.15,
+     "p50": 25.35,
+     "p75": 26.45,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1869.8,
+     "p25": 2278.1,
+     "p50": 2843.6,
+     "p75": 3575.8,
+     "p90": 4497.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 72,
@@ -46741,7 +46837,8 @@
     "p75": 25.29,
     "p90": 27.52
    },
-   "seaEvidence": 1.2
+   "seaEvidence": 1.2,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 73,
@@ -46788,7 +46885,8 @@
     "p75": 23.86,
     "p90": 26.86
    },
-   "seaEvidence": 1.3
+   "seaEvidence": 1.3,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 74,
@@ -47274,16 +47372,54 @@
     "BSk": 0.005,
     "BSh": 0.002
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 7.71,
-    "p25": 8.86,
-    "p50": 9.57,
-    "p75": 9.86,
-    "p90": 10.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 5.35,
+     "p25": 6.45,
+     "p50": 7.45,
+     "p75": 8.05,
+     "p90": 8.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 582.7,
+     "p25": 632.2,
+     "p50": 748.6,
+     "p75": 964.0,
+     "p90": 1599.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 84,
@@ -47366,14 +47502,8 @@
     }
    },
    "evidence": 1.2,
-   "seaTempC": {
-    "p10": 12.29,
-    "p25": 13.57,
-    "p50": 15.71,
-    "p75": 17.57,
-    "p90": 18.14
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 85,
@@ -47456,14 +47586,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 26.64,
-    "p25": 26.79,
-    "p50": 26.86,
-    "p75": 27.0,
-    "p90": 29.29
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 86,
@@ -47502,7 +47626,50 @@
     "EF": 0.003,
     "Dfa": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -11.45,
+     "p25": -10.25,
+     "p50": -5.05,
+     "p75": 2.05,
+     "p90": 10.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 125.1,
+     "p25": 258.8,
+     "p50": 453.3,
+     "p75": 945.0,
+     "p90": 1250.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.4,
    "seaTempC": {
     "p10": -0.43,
@@ -47511,7 +47678,8 @@
     "p75": 4.43,
     "p90": 11.76
    },
-   "seaEvidence": 1.4
+   "seaEvidence": 1.4,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 87,
@@ -47539,7 +47707,50 @@
     "Cfc": 0.001,
     "Dfa": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -10.85,
+     "p25": -9.65,
+     "p50": -3.95,
+     "p75": 4.15,
+     "p90": 10.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 118.9,
+     "p25": 257.9,
+     "p50": 501.2,
+     "p75": 1101.4,
+     "p90": 1270.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.0,
    "seaTempC": {
     "p10": -0.29,
@@ -47548,7 +47759,8 @@
     "p75": 6.43,
     "p90": 12.0
    },
-   "seaEvidence": 1.0
+   "seaEvidence": 1.0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 88,
@@ -47618,7 +47830,8 @@
     "p75": 19.0,
     "p90": 25.0
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 91,
@@ -47655,7 +47868,8 @@
     "p75": 28.0,
     "p90": 28.57
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 92,
@@ -47906,14 +48120,8 @@
     }
    },
    "evidence": 0.65,
-   "seaTempC": {
-    "p10": 28.71,
-    "p25": 28.81,
-    "p50": 28.96,
-    "p75": 29.0,
-    "p90": 29.21
-   },
-   "seaEvidence": 0.15
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 98,
@@ -47945,7 +48153,50 @@
     "Dfb": 0.003,
     "As": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 12.35,
+     "p25": 13.65,
+     "p50": 17.25,
+     "p75": 22.65,
+     "p90": 24.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 639.0,
+     "p25": 1055.2,
+     "p50": 1358.2,
+     "p75": 1754.1,
+     "p90": 2214.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.0,
    "seaTempC": {
     "p10": 13.14,
@@ -47954,7 +48205,8 @@
     "p75": 24.71,
     "p90": 27.0
    },
-   "seaEvidence": 1.0
+   "seaEvidence": 1.0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 99,
@@ -47996,7 +48248,50 @@
     "Dsc": 0.003,
     "Dfb": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.65,
+     "p25": 11.55,
+     "p50": 23.05,
+     "p75": 25.95,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 762.5,
+     "p25": 1111.9,
+     "p50": 1383.0,
+     "p75": 2032.7,
+     "p90": 3140.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.2,
    "seaTempC": {
     "p10": 8.57,
@@ -48005,7 +48300,8 @@
     "p75": 27.71,
     "p90": 28.43
    },
-   "seaEvidence": 1.2
+   "seaEvidence": 1.2,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 100,
@@ -48659,7 +48955,50 @@
     "BSk": 0.013,
     "Dwa": 0.003
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.65,
+     "p25": 13.15,
+     "p50": 17.95,
+     "p75": 23.65,
+     "p90": 26.35
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 546.6,
+     "p25": 774.3,
+     "p50": 1045.6,
+     "p75": 1374.8,
+     "p90": 1886.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 12.29,
@@ -48668,7 +49007,8 @@
     "p75": 26.29,
     "p90": 27.9
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 117,
@@ -48707,7 +49047,50 @@
     "BWk": 0.004,
     "Dwa": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 12.25,
+     "p25": 16.65,
+     "p50": 23.25,
+     "p75": 26.25,
+     "p90": 27.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 521.2,
+     "p25": 831.1,
+     "p50": 1227.0,
+     "p75": 1821.8,
+     "p90": 2572.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.7,
    "seaTempC": {
     "p10": 13.81,
@@ -48716,7 +49099,8 @@
     "p75": 28.0,
     "p90": 28.86
    },
-   "seaEvidence": 1.7
+   "seaEvidence": 1.7,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 118,
@@ -48940,7 +49324,8 @@
     "p75": 28.0,
     "p90": 29.0
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 121,
@@ -48977,7 +49362,8 @@
     "p75": 13.43,
     "p90": 15.71
    },
-   "seaEvidence": 0.9
+   "seaEvidence": 0.9,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 122,
@@ -49201,16 +49587,54 @@
     "Cwb": 0.001,
     "ET": 0.0
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 8.95,
-    "p25": 9.86,
-    "p50": 23.5,
-    "p75": 27.67,
-    "p90": 28.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.55,
+     "p25": 8.15,
+     "p50": 21.45,
+     "p75": 25.65,
+     "p90": 26.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 577.1,
+     "p25": 715.7,
+     "p50": 1055.3,
+     "p75": 1565.8,
+     "p90": 2376.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 127,
@@ -49404,7 +49828,50 @@
     "Cfc": 0.001,
     "ET": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.85,
+     "p25": 9.85,
+     "p50": 10.65,
+     "p75": 15.85,
+     "p90": 20.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 578.8,
+     "p25": 826.3,
+     "p50": 914.1,
+     "p75": 1234.2,
+     "p90": 1624.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 11.29,
@@ -49413,7 +49880,8 @@
     "p75": 17.62,
     "p90": 25.5
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 130,
@@ -49446,7 +49914,50 @@
     "Cfc": 0.001,
     "ET": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.85,
+     "p25": 9.85,
+     "p50": 10.65,
+     "p75": 15.85,
+     "p90": 20.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 578.8,
+     "p25": 826.3,
+     "p50": 914.1,
+     "p75": 1234.2,
+     "p90": 1624.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.3,
    "seaTempC": {
     "p10": 11.29,
@@ -49455,7 +49966,8 @@
     "p75": 17.62,
     "p90": 25.5
    },
-   "seaEvidence": 0.3
+   "seaEvidence": 0.3,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 131,
@@ -49501,7 +50013,8 @@
     "p75": 19.43,
     "p90": 25.57
    },
-   "seaEvidence": 0.5
+   "seaEvidence": 0.5,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 132,
@@ -49756,14 +50269,8 @@
     }
    },
    "evidence": 0.5,
-   "seaTempC": {
-    "p10": 17.25,
-    "p25": 21.07,
-    "p50": 24.75,
-    "p75": 26.86,
-    "p90": 28.36
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 135,
@@ -49971,7 +50478,8 @@
     "p75": 27.07,
     "p90": 28.0
    },
-   "seaEvidence": 0.4
+   "seaEvidence": 0.4,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 139,
@@ -50002,7 +50510,8 @@
     "p75": 27.14,
     "p90": 28.0
    },
-   "seaEvidence": 0.3
+   "seaEvidence": 0.3,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 140,
@@ -50033,7 +50542,8 @@
     "p75": 24.75,
     "p90": 26.86
    },
-   "seaEvidence": 0.7
+   "seaEvidence": 0.7,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 141,
@@ -50064,7 +50574,8 @@
     "p75": 24.75,
     "p90": 26.86
    },
-   "seaEvidence": 0.6
+   "seaEvidence": 0.6,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 142,
@@ -51574,14 +52085,8 @@
     }
    },
    "evidence": 1.05,
-   "seaTempC": {
-    "p10": 25.18,
-    "p25": 25.43,
-    "p50": 25.54,
-    "p75": 25.57,
-    "p90": 25.66
-   },
-   "seaEvidence": 0.15
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 168,
@@ -51781,7 +52286,50 @@
     "Cfa": 0.002,
     "Dfc": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.85,
+     "p25": 14.55,
+     "p50": 20.85,
+     "p75": 25.15,
+     "p90": 26.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 519.0,
+     "p25": 862.0,
+     "p50": 1284.2,
+     "p75": 1615.4,
+     "p90": 2548.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 13.29,
@@ -51790,7 +52338,8 @@
     "p75": 26.71,
     "p90": 27.86
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 171,
@@ -51826,7 +52375,50 @@
     "ET": 0.003,
     "BWk": 0.003
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.85,
+     "p25": 14.05,
+     "p50": 19.35,
+     "p75": 24.65,
+     "p90": 26.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 470.2,
+     "p25": 810.4,
+     "p50": 1249.1,
+     "p75": 1575.7,
+     "p90": 2415.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.0,
    "seaTempC": {
     "p10": 12.0,
@@ -51835,7 +52427,8 @@
     "p75": 26.29,
     "p90": 27.86
    },
-   "seaEvidence": 1.0
+   "seaEvidence": 1.0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 172,
@@ -52120,14 +52713,8 @@
     }
    },
    "evidence": 1.0,
-   "seaTempC": {
-    "p10": 12.29,
-    "p25": 12.57,
-    "p50": 14.05,
-    "p75": 17.43,
-    "p90": 17.66
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 178,
@@ -53403,14 +53990,8 @@
     }
    },
    "evidence": 1.2,
-   "seaTempC": {
-    "p10": 9.68,
-    "p25": 9.79,
-    "p50": 9.95,
-    "p75": 10.1,
-    "p90": 11.14
-   },
-   "seaEvidence": 0.7
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 194,
@@ -54165,14 +54746,8 @@
     }
    },
    "evidence": 0.7,
-   "seaTempC": {
-    "p10": 24.86,
-    "p25": 25.57,
-    "p50": 27.43,
-    "p75": 28.86,
-    "p90": 29.03
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 206,
@@ -54647,7 +55222,8 @@
     "p75": 27.86,
     "p90": 28.68
    },
-   "seaEvidence": 1.6
+   "seaEvidence": 1.6,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 212,
@@ -54741,14 +55317,8 @@
     }
    },
    "evidence": 1.0,
-   "seaTempC": {
-    "p10": 9.86,
-    "p25": 12.0,
-    "p50": 16.71,
-    "p75": 18.29,
-    "p90": 27.14
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 213,
@@ -54993,14 +55563,8 @@
     }
    },
    "evidence": 0.6,
-   "seaTempC": {
-    "p10": 6.67,
-    "p25": 8.57,
-    "p50": 9.9,
-    "p75": 11.79,
-    "p90": 16.71
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 216,
@@ -55554,7 +56118,8 @@
     "p75": 27.43,
     "p90": 28.14
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 223,
@@ -55595,7 +56160,8 @@
     "p75": 28.86,
     "p90": 29.14
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 224,
@@ -55633,7 +56199,8 @@
     "p75": 20.43,
     "p90": 27.43
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 225,
@@ -55749,7 +56316,8 @@
     "p75": 28.0,
     "p90": 28.43
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 227,
@@ -56040,7 +56608,8 @@
     "p75": 20.71,
     "p90": 21.14
    },
-   "seaEvidence": 0.65
+   "seaEvidence": 0.65,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 231,
@@ -56434,16 +57003,54 @@
     "Cwb": 0.001,
     "ET": 0.0
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 8.95,
-    "p25": 9.86,
-    "p50": 23.5,
-    "p75": 27.67,
-    "p90": 28.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.55,
+     "p25": 8.15,
+     "p50": 21.45,
+     "p75": 25.65,
+     "p90": 26.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 577.1,
+     "p25": 715.7,
+     "p50": 1055.3,
+     "p75": 1565.8,
+     "p90": 2376.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 241,
@@ -56872,16 +57479,54 @@
     "BWk": 0.002,
     "Dsb": 0.002
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 11.81,
-    "p25": 16.43,
-    "p50": 25.46,
-    "p75": 27.62,
-    "p90": 28.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.95,
+     "p25": 10.65,
+     "p50": 19.65,
+     "p75": 24.35,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 696.4,
+     "p25": 872.6,
+     "p50": 1214.6,
+     "p75": 1609.1,
+     "p90": 2469.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 256,
@@ -56913,16 +57558,54 @@
     "BWk": 0.002,
     "Dsb": 0.002
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 11.81,
-    "p25": 16.43,
-    "p50": 25.46,
-    "p75": 27.62,
-    "p90": 28.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.95,
+     "p25": 10.65,
+     "p50": 19.65,
+     "p75": 24.35,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 696.4,
+     "p25": 872.6,
+     "p50": 1214.6,
+     "p75": 1609.1,
+     "p90": 2469.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 257,
@@ -56954,16 +57637,54 @@
     "BWk": 0.002,
     "Dsb": 0.002
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 11.81,
-    "p25": 16.43,
-    "p50": 25.46,
-    "p75": 27.62,
-    "p90": 28.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.95,
+     "p25": 10.65,
+     "p50": 19.65,
+     "p75": 24.35,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 696.4,
+     "p25": 872.6,
+     "p50": 1214.6,
+     "p75": 1609.1,
+     "p90": 2469.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 258,
@@ -58740,7 +59461,50 @@
     "BWk": 0.002,
     "As": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.25,
+     "p25": 8.95,
+     "p50": 11.05,
+     "p75": 15.65,
+     "p90": 20.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 596.1,
+     "p25": 700.0,
+     "p50": 905.3,
+     "p75": 1417.9,
+     "p90": 1963.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.4,
    "seaTempC": {
     "p10": 7.67,
@@ -58749,7 +59513,8 @@
     "p75": 18.57,
     "p90": 23.71
    },
-   "seaEvidence": 1.4
+   "seaEvidence": 1.4,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 279,
@@ -58790,7 +59555,8 @@
     "p75": 26.29,
     "p90": 28.0
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 280,
@@ -58857,7 +59623,50 @@
     "BWk": 0.001,
     "ET": 0.001
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 6.65,
+     "p25": 9.65,
+     "p50": 11.35,
+     "p75": 16.45,
+     "p90": 22.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 576.6,
+     "p25": 731.1,
+     "p50": 922.2,
+     "p75": 1322.2,
+     "p90": 1928.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 9.86,
@@ -58866,7 +59675,8 @@
     "p75": 23.79,
     "p90": 27.0
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 284,
@@ -60872,14 +61682,8 @@
     }
    },
    "evidence": 0.4,
-   "seaTempC": {
-    "p10": 4.43,
-    "p25": 6.29,
-    "p50": 6.52,
-    "p75": 7.86,
-    "p90": 8.14
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 317,
@@ -61084,7 +61888,8 @@
     "p75": 18.29,
     "p90": 23.14
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 320,
@@ -61124,7 +61929,8 @@
     "p75": 25.29,
     "p90": 27.57
    },
-   "seaEvidence": 0.7
+   "seaEvidence": 0.7,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 321,
@@ -61157,7 +61963,8 @@
     "p75": 17.57,
     "p90": 22.18
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 322,
@@ -61899,14 +62706,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 9.71,
-    "p25": 9.79,
-    "p50": 9.95,
-    "p75": 10.1,
-    "p90": 11.14
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 331,
@@ -62157,14 +62958,8 @@
     }
    },
    "evidence": 1.2,
-   "seaTempC": {
-    "p10": 27.86,
-    "p25": 27.86,
-    "p50": 28.0,
-    "p75": 28.0,
-    "p90": 28.14
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 334,
@@ -62357,16 +63152,54 @@
     "ocean": 0.978,
     "Cfa": 0.022
    },
-   "climate": null,
-   "evidence": 0.9,
-   "seaTempC": {
-    "p10": 24.71,
-    "p25": 24.81,
-    "p50": 25.43,
-    "p75": 25.71,
-    "p90": 26.45
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.85,
+     "p25": 21.35,
+     "p50": 22.45,
+     "p75": 23.05,
+     "p90": 24.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 2263.2,
+     "p25": 2392.3,
+     "p50": 2642.2,
+     "p75": 2900.8,
+     "p90": 3313.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.9
+   "evidence": 0.9,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 337,
@@ -62498,7 +63331,50 @@
     "BSk": 0.009,
     "BWk": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.15,
+     "p25": 14.25,
+     "p50": 18.85,
+     "p75": 23.45,
+     "p90": 26.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 639.6,
+     "p25": 963.0,
+     "p50": 1211.9,
+     "p75": 1481.4,
+     "p90": 2292.9
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.7,
    "seaTempC": {
     "p10": 17.25,
@@ -62507,7 +63383,8 @@
     "p75": 26.86,
     "p90": 28.36
    },
-   "seaEvidence": 0.7
+   "seaEvidence": 0.7,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 341,
@@ -62721,16 +63598,54 @@
     "BWk": 0.001,
     "Dsc": 0.001
    },
-   "climate": null,
-   "evidence": 1.1,
-   "seaTempC": {
-    "p10": 10.24,
-    "p25": 12.71,
-    "p50": 18.86,
-    "p75": 27.0,
-    "p90": 28.43
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.05,
+     "p25": 10.85,
+     "p50": 16.55,
+     "p75": 24.75,
+     "p90": 26.85
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 444.8,
+     "p25": 785.4,
+     "p50": 1140.8,
+     "p75": 1642.8,
+     "p90": 2372.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.1
+   "evidence": 1.1,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 346,
@@ -62773,16 +63688,54 @@
     "BWk": 0.001,
     "Dsc": 0.001
    },
-   "climate": null,
-   "evidence": 1.2,
-   "seaTempC": {
-    "p10": 10.14,
-    "p25": 11.86,
-    "p50": 17.95,
-    "p75": 26.14,
-    "p90": 28.43
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.35,
+     "p25": 10.75,
+     "p50": 16.15,
+     "p75": 24.35,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 441.6,
+     "p25": 758.5,
+     "p50": 1143.7,
+     "p75": 1665.8,
+     "p90": 2378.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.2
+   "evidence": 1.2,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 347,
@@ -62996,7 +63949,50 @@
     "BWk": 0.003,
     "Dfa": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.75,
+     "p25": 10.95,
+     "p50": 13.45,
+     "p75": 18.05,
+     "p90": 23.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 640.7,
+     "p25": 792.3,
+     "p50": 993.9,
+     "p75": 1406.9,
+     "p90": 1697.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.6,
    "seaTempC": {
     "p10": 9.57,
@@ -63005,7 +64001,8 @@
     "p75": 20.69,
     "p90": 25.0
    },
-   "seaEvidence": 0.6
+   "seaEvidence": 0.6,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 351,
@@ -63091,14 +64088,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 15.86,
-    "p25": 15.86,
-    "p50": 16.57,
-    "p75": 17.93,
-    "p90": 18.14
-   },
-   "seaEvidence": 0.6
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 353,
@@ -63548,7 +64539,8 @@
     "p75": 27.0,
     "p90": 28.86
    },
-   "seaEvidence": 1.2
+   "seaEvidence": 1.2,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 367,
@@ -63602,7 +64594,8 @@
     "p75": 25.29,
     "p90": 27.86
    },
-   "seaEvidence": 1.5
+   "seaEvidence": 1.5,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 368,
@@ -63652,7 +64645,8 @@
     "p75": 24.57,
     "p90": 27.86
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 369,
@@ -63680,7 +64674,8 @@
     "p75": 27.66,
     "p90": 27.71
    },
-   "seaEvidence": 0.9
+   "seaEvidence": 0.9,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 370,
@@ -63904,14 +64899,8 @@
     }
    },
    "evidence": 0.3,
-   "seaTempC": {
-    "p10": 18.43,
-    "p25": 18.43,
-    "p50": 18.43,
-    "p75": 18.48,
-    "p90": 18.48
-   },
-   "seaEvidence": 0.15
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 374,
@@ -63952,16 +64941,54 @@
     "BWk": 0.002,
     "Af": 0.002
    },
-   "climate": null,
-   "evidence": 0.2,
-   "seaTempC": {
-    "p10": 9.86,
-    "p25": 12.0,
-    "p50": 16.71,
-    "p75": 18.29,
-    "p90": 27.14
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.75,
+     "p25": 10.35,
+     "p50": 15.45,
+     "p75": 16.45,
+     "p90": 24.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 523.6,
+     "p25": 650.0,
+     "p50": 857.6,
+     "p75": 1200.6,
+     "p90": 1630.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.2
+   "evidence": 0.2,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 376,
@@ -64064,16 +65091,54 @@
     "Csb": 0.003,
     "BSk": 0.003
    },
-   "climate": null,
-   "evidence": 0.5,
-   "seaTempC": {
-    "p10": 27.29,
-    "p25": 28.36,
-    "p50": 28.82,
-    "p75": 29.14,
-    "p90": 29.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.35,
+     "p25": 25.35,
+     "p50": 26.65,
+     "p75": 27.05,
+     "p90": 27.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1557.0,
+     "p25": 2040.5,
+     "p50": 2536.6,
+     "p75": 3032.2,
+     "p90": 3567.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.5
+   "evidence": 0.5,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 388,
@@ -64531,16 +65596,54 @@
     "Csb": 0.004,
     "BSk": 0.003
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 0.43,
-    "p25": 1.86,
-    "p50": 2.29,
-    "p75": 5.0,
-    "p90": 6.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -0.65,
+     "p25": 1.45,
+     "p50": 2.25,
+     "p75": 4.55,
+     "p90": 5.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 703.6,
+     "p25": 832.0,
+     "p50": 933.3,
+     "p75": 1048.2,
+     "p90": 1477.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 395,
@@ -66508,7 +67611,50 @@
     "Dfc": 0.003,
     "Dsc": 0.003
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.15,
+     "p25": 11.55,
+     "p50": 15.85,
+     "p75": 22.85,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 536.6,
+     "p25": 732.3,
+     "p50": 1127.8,
+     "p75": 1752.9,
+     "p90": 2374.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 10.76,
@@ -66517,7 +67663,8 @@
     "p75": 25.43,
     "p90": 28.29
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 423,
@@ -66548,7 +67695,50 @@
     "Dfc": 0.003,
     "Dsc": 0.003
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.15,
+     "p25": 11.55,
+     "p50": 15.85,
+     "p75": 22.85,
+     "p90": 26.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 536.6,
+     "p25": 732.3,
+     "p50": 1127.8,
+     "p75": 1752.9,
+     "p90": 2374.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 10.76,
@@ -66557,7 +67747,8 @@
     "p75": 25.43,
     "p90": 28.29
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 424,
@@ -66656,16 +67847,54 @@
     "EF": 0.003,
     "Cwa": 0.003
    },
-   "climate": null,
-   "evidence": 0.3,
-   "seaTempC": {
-    "p10": 9.57,
-    "p25": 11.67,
-    "p50": 15.11,
-    "p75": 21.71,
-    "p90": 27.14
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 7.15,
+     "p25": 10.25,
+     "p50": 13.05,
+     "p75": 18.25,
+     "p90": 24.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 510.5,
+     "p25": 705.4,
+     "p50": 878.0,
+     "p75": 1336.1,
+     "p90": 1918.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.3
+   "evidence": 0.3,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 426,
@@ -66695,16 +67924,54 @@
     "BWk": 0.002,
     "Dsc": 0.002
    },
-   "climate": null,
-   "evidence": 0.3,
-   "seaTempC": {
-    "p10": 17.29,
-    "p25": 18.43,
-    "p50": 22.71,
-    "p75": 26.82,
-    "p90": 27.71
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.65,
+     "p25": 16.75,
+     "p50": 20.45,
+     "p75": 24.15,
+     "p90": 26.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 554.7,
+     "p25": 737.5,
+     "p50": 1265.6,
+     "p75": 1567.3,
+     "p90": 2206.2
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.3
+   "evidence": 0.3,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 427,
@@ -67501,14 +68768,8 @@
     }
    },
    "evidence": 0.8,
-   "seaTempC": {
-    "p10": 17.71,
-    "p25": 20.95,
-    "p50": 24.14,
-    "p75": 26.43,
-    "p90": 27.52
-   },
-   "seaEvidence": 0.5
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 444,
@@ -67535,16 +68796,54 @@
     "Cwa": 0.003,
     "Csa": 0.003
    },
-   "climate": null,
-   "evidence": 0.4,
-   "seaTempC": {
-    "p10": 17.71,
-    "p25": 20.82,
-    "p50": 24.1,
-    "p75": 26.43,
-    "p90": 27.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.75,
+     "p25": 18.35,
+     "p50": 22.05,
+     "p75": 24.25,
+     "p90": 25.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 393.4,
+     "p25": 1075.1,
+     "p50": 1266.0,
+     "p75": 1462.5,
+     "p90": 1737.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.4
+   "evidence": 0.4,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 445,
@@ -67571,16 +68870,54 @@
     "Cwa": 0.003,
     "Csa": 0.003
    },
-   "climate": null,
-   "evidence": 0.4,
-   "seaTempC": {
-    "p10": 17.71,
-    "p25": 20.82,
-    "p50": 24.1,
-    "p75": 26.43,
-    "p90": 27.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 15.75,
+     "p25": 18.35,
+     "p50": 22.05,
+     "p75": 24.25,
+     "p90": 25.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 393.4,
+     "p25": 1075.1,
+     "p50": 1266.0,
+     "p75": 1462.5,
+     "p90": 1737.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.4
+   "evidence": 0.4,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 446,
@@ -68555,7 +69892,8 @@
     "p75": 28.0,
     "p90": 28.43
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 459,
@@ -69014,16 +70352,54 @@
     "Csa": 0.004,
     "Cwb": 0.001
    },
-   "climate": null,
-   "evidence": 0.4,
-   "seaTempC": {
-    "p10": 22.1,
-    "p25": 24.79,
-    "p50": 27.43,
-    "p75": 28.0,
-    "p90": 28.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.45,
+     "p25": 23.35,
+     "p50": 25.25,
+     "p75": 26.25,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 321.6,
+     "p25": 883.2,
+     "p50": 1329.7,
+     "p75": 1929.9,
+     "p90": 2795.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.4
+   "evidence": 0.4,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 468,
@@ -69661,14 +71037,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 18.05,
-    "p25": 20.14,
-    "p50": 21.86,
-    "p75": 23.89,
-    "p90": 24.57
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 496,
@@ -72654,14 +74024,8 @@
     }
    },
    "evidence": 1.4,
-   "seaTempC": {
-    "p10": 25.86,
-    "p25": 27.07,
-    "p50": 28.57,
-    "p75": 29.03,
-    "p90": 29.43
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 541,
@@ -72843,14 +74207,8 @@
     }
    },
    "evidence": 1.7,
-   "seaTempC": {
-    "p10": 25.86,
-    "p25": 27.07,
-    "p50": 28.57,
-    "p75": 29.03,
-    "p90": 29.43
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 543,
@@ -73917,16 +75275,54 @@
     "Cfc": 0.003,
     "Dsc": 0.003
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 10.0,
-    "p25": 10.82,
-    "p50": 12.29,
-    "p75": 17.24,
-    "p90": 21.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 10.15,
+     "p50": 11.25,
+     "p75": 15.55,
+     "p90": 18.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 562.2,
+     "p25": 788.0,
+     "p50": 1072.4,
+     "p75": 1482.4,
+     "p90": 2526.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 558,
@@ -73956,16 +75352,54 @@
     "Cfc": 0.003,
     "Dsc": 0.003
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 10.0,
-    "p25": 10.82,
-    "p50": 12.29,
-    "p75": 17.24,
-    "p90": 21.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 10.15,
+     "p50": 11.25,
+     "p75": 15.55,
+     "p90": 18.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 562.2,
+     "p25": 788.0,
+     "p50": 1072.4,
+     "p75": 1482.4,
+     "p90": 2526.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 559,
@@ -74072,16 +75506,54 @@
     "BWk": 0.002,
     "Csb": 0.002
    },
-   "climate": null,
-   "evidence": 0.4,
-   "seaTempC": {
-    "p10": 24.76,
-    "p25": 26.86,
-    "p50": 27.67,
-    "p75": 28.14,
-    "p90": 28.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.85,
+     "p25": 24.25,
+     "p50": 25.65,
+     "p75": 26.25,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 593.3,
+     "p25": 1016.5,
+     "p50": 1400.0,
+     "p75": 1962.2,
+     "p90": 3006.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.4
+   "evidence": 0.4,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 561,
@@ -74145,7 +75617,8 @@
     "p75": 24.43,
     "p90": 26.86
    },
-   "seaEvidence": 0.3
+   "seaEvidence": 0.3,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 565,
@@ -74179,7 +75652,8 @@
     "p75": 24.43,
     "p90": 26.86
    },
-   "seaEvidence": 0.3
+   "seaEvidence": 0.3,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 566,
@@ -74647,14 +76121,8 @@
     }
    },
    "evidence": 0.9,
-   "seaTempC": {
-    "p10": 7.71,
-    "p25": 8.86,
-    "p50": 9.57,
-    "p75": 9.86,
-    "p90": 10.0
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 581,
@@ -75328,7 +76796,8 @@
     "p75": 4.43,
     "p90": 16.43
    },
-   "seaEvidence": 0.4
+   "seaEvidence": 0.4,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 593,
@@ -75369,7 +76838,8 @@
     "p75": 14.29,
     "p90": 25.71
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 594,
@@ -75403,7 +76873,8 @@
     "p75": 17.14,
     "p90": 18.43
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 595,
@@ -75855,14 +77326,8 @@
     }
    },
    "evidence": 0.9,
-   "seaTempC": {
-    "p10": 9.68,
-    "p25": 10.57,
-    "p50": 12.9,
-    "p75": 14.43,
-    "p90": 15.38
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 603,
@@ -75939,14 +77404,8 @@
     }
    },
    "evidence": 1.0,
-   "seaTempC": {
-    "p10": 9.68,
-    "p25": 10.57,
-    "p50": 12.9,
-    "p75": 14.43,
-    "p90": 15.38
-   },
-   "seaEvidence": 0.5
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 604,
@@ -76030,14 +77489,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 9.71,
-    "p25": 12.54,
-    "p50": 14.43,
-    "p75": 27.71,
-    "p90": 28.79
-   },
-   "seaEvidence": 0.8
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 605,
@@ -76255,16 +77708,54 @@
     "EF": 0.002,
     "Dfa": 0.002
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": -0.86,
-    "p25": -0.14,
-    "p50": 0.14,
-    "p75": 1.0,
-    "p90": 2.14
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -12.75,
+     "p25": -10.55,
+     "p50": -9.05,
+     "p75": -6.45,
+     "p90": -5.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 125.2,
+     "p25": 187.1,
+     "p50": 305.6,
+     "p75": 547.1,
+     "p90": 663.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 614,
@@ -76343,14 +77834,8 @@
     }
    },
    "evidence": 1.1,
-   "seaTempC": {
-    "p10": -0.86,
-    "p25": -0.14,
-    "p50": 0.14,
-    "p75": 1.0,
-    "p90": 2.14
-   },
-   "seaEvidence": 0.8
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 615,
@@ -76444,14 +77929,8 @@
     }
    },
    "evidence": 0.6,
-   "seaTempC": {
-    "p10": 17.71,
-    "p25": 17.71,
-    "p50": 23.86,
-    "p75": 25.57,
-    "p90": 25.57
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 617,
@@ -76570,7 +78049,50 @@
     "Cfc": 0.0,
     "As": 0.0
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.75,
+     "p25": 9.55,
+     "p50": 11.55,
+     "p75": 15.85,
+     "p90": 20.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 270.0,
+     "p25": 598.6,
+     "p50": 793.8,
+     "p75": 1149.7,
+     "p90": 1506.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 1.4,
    "seaTempC": {
     "p10": 9.86,
@@ -76579,7 +78101,8 @@
     "p75": 17.57,
     "p90": 22.29
    },
-   "seaEvidence": 1.4
+   "seaEvidence": 1.4,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 619,
@@ -78585,16 +80108,54 @@
     "Dwa": 0.006,
     "Aw": 0.006
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 7.14,
-    "p25": 9.71,
-    "p50": 17.86,
-    "p75": 21.57,
-    "p90": 24.2
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.65,
+     "p25": 6.05,
+     "p50": 12.25,
+     "p75": 16.35,
+     "p90": 20.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1223.5,
+     "p25": 1470.0,
+     "p50": 1836.2,
+     "p75": 2547.2,
+     "p90": 3529.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 662,
@@ -78683,14 +80244,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 7.14,
-    "p25": 9.71,
-    "p50": 17.86,
-    "p75": 21.57,
-    "p90": 24.2
-   },
-   "seaEvidence": 0.5
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 663,
@@ -79879,16 +81434,54 @@
     "ET": 0.001,
     "Dfc": 0.0
    },
-   "climate": null,
-   "evidence": 1.7,
-   "seaTempC": {
-    "p10": 10.14,
-    "p25": 11.14,
-    "p50": 13.57,
-    "p75": 17.43,
-    "p90": 25.14
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.95,
+     "p25": 10.05,
+     "p50": 12.85,
+     "p75": 16.05,
+     "p90": 23.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 241.0,
+     "p25": 678.1,
+     "p50": 881.3,
+     "p75": 1288.3,
+     "p90": 1599.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.7
+   "evidence": 1.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 687,
@@ -79929,16 +81522,54 @@
     "Cfc": 0.001,
     "Dfc": 0.001
    },
-   "climate": null,
-   "evidence": 1.5,
-   "seaTempC": {
-    "p10": 10.14,
-    "p25": 10.86,
-    "p50": 12.86,
-    "p75": 17.96,
-    "p90": 26.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 8.85,
+     "p25": 9.85,
+     "p50": 11.65,
+     "p75": 16.35,
+     "p90": 24.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 310.6,
+     "p25": 718.8,
+     "p50": 871.3,
+     "p75": 1216.1,
+     "p90": 1555.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.5
+   "evidence": 1.5,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 688,
@@ -79962,16 +81593,54 @@
     "Am": 0.004,
     "Cfa": 0.004
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 11.0,
-    "p25": 11.86,
-    "p50": 13.29,
-    "p75": 16.71,
-    "p90": 17.76
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.05,
+     "p25": 11.05,
+     "p50": 13.15,
+     "p75": 15.95,
+     "p90": 16.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 313.6,
+     "p25": 567.2,
+     "p50": 887.0,
+     "p75": 2254.8,
+     "p90": 3040.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 689,
@@ -79995,16 +81664,54 @@
     "Am": 0.004,
     "Cfa": 0.004
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 11.0,
-    "p25": 11.86,
-    "p50": 13.29,
-    "p75": 16.71,
-    "p90": 17.76
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.05,
+     "p25": 11.05,
+     "p50": 13.15,
+     "p75": 15.95,
+     "p90": 16.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 313.6,
+     "p25": 567.2,
+     "p50": 887.0,
+     "p75": 2254.8,
+     "p90": 3040.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 690,
@@ -80033,7 +81740,8 @@
     "p75": 20.14,
     "p90": 21.0
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 691,
@@ -80069,7 +81777,8 @@
     "p75": 19.0,
     "p90": 21.0
    },
-   "seaEvidence": 1.2
+   "seaEvidence": 1.2,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 692,
@@ -80112,7 +81821,8 @@
     "p75": 26.67,
     "p90": 28.0
    },
-   "seaEvidence": 1.0
+   "seaEvidence": 1.0,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 693,
@@ -80373,14 +82083,8 @@
     }
    },
    "evidence": 1.3,
-   "seaTempC": {
-    "p10": 27.38,
-    "p25": 28.0,
-    "p50": 28.43,
-    "p75": 28.71,
-    "p90": 28.79
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 696,
@@ -81353,14 +83057,8 @@
     }
    },
    "evidence": 1.1,
-   "seaTempC": {
-    "p10": 17.0,
-    "p25": 20.29,
-    "p50": 22.86,
-    "p75": 24.0,
-    "p90": 27.91
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 722,
@@ -82090,7 +83788,50 @@
     "Cfc": 0.002,
     "BWk": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.45,
+     "p25": 13.65,
+     "p50": 23.45,
+     "p75": 23.95,
+     "p90": 24.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 270.7,
+     "p25": 589.3,
+     "p50": 882.0,
+     "p75": 1194.7,
+     "p90": 2340.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 12.29,
@@ -82099,7 +83840,8 @@
     "p75": 25.54,
     "p90": 25.57
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 731,
@@ -82365,16 +84107,54 @@
     "Cfb": 0.034,
     "Csa": 0.017
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 25.29,
-    "p25": 25.51,
-    "p50": 27.0,
-    "p75": 27.86,
-    "p90": 28.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.15,
+     "p25": 23.25,
+     "p50": 24.45,
+     "p75": 25.95,
+     "p90": 26.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 726.8,
+     "p25": 1035.8,
+     "p50": 1540.1,
+     "p75": 2118.5,
+     "p90": 2739.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 735,
@@ -82454,14 +84234,8 @@
     }
    },
    "evidence": 0.9,
-   "seaTempC": {
-    "p10": 25.29,
-    "p25": 25.51,
-    "p50": 25.86,
-    "p75": 27.86,
-    "p90": 28.0
-   },
-   "seaEvidence": 0.6
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 736,
@@ -82776,14 +84550,8 @@
     }
    },
    "evidence": 1.1,
-   "seaTempC": {
-    "p10": 25.61,
-    "p25": 27.14,
-    "p50": 28.14,
-    "p75": 28.71,
-    "p90": 29.0
-   },
-   "seaEvidence": 0.4
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 740,
@@ -82854,14 +84622,8 @@
     }
    },
    "evidence": 0.6,
-   "seaTempC": {
-    "p10": -1.0,
-    "p25": -0.14,
-    "p50": 15.71,
-    "p75": 28.57,
-    "p90": 28.57
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 741,
@@ -82879,16 +84641,54 @@
     "Af": 0.065,
     "As": 0.032
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 25.31,
-    "p25": 25.31,
-    "p50": 25.54,
-    "p75": 25.57,
-    "p90": 25.66
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.95,
+     "p25": 13.15,
+     "p50": 14.85,
+     "p75": 17.05,
+     "p90": 18.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1518.8,
+     "p25": 1798.4,
+     "p50": 2837.1,
+     "p75": 3445.2,
+     "p90": 3843.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 742,
@@ -83271,7 +85071,8 @@
     "p75": 26.71,
     "p90": 28.14
    },
-   "seaEvidence": 1.3
+   "seaEvidence": 1.3,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 747,
@@ -83294,7 +85095,50 @@
     "Cfa": 0.006,
     "Cwa": 0.004
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 23.55,
+     "p25": 24.25,
+     "p50": 25.55,
+     "p75": 26.85,
+     "p90": 27.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 854.0,
+     "p25": 1230.3,
+     "p50": 1811.4,
+     "p75": 2419.7,
+     "p90": 2937.8
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 25.0,
@@ -83303,7 +85147,8 @@
     "p75": 28.57,
     "p90": 29.21
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 748,
@@ -83341,7 +85186,8 @@
     "p75": 27.86,
     "p90": 29.0
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 749,
@@ -83647,14 +85493,8 @@
     }
    },
    "evidence": 1.1,
-   "seaTempC": {
-    "p10": -1.0,
-    "p25": 0.14,
-    "p50": 9.14,
-    "p75": 12.29,
-    "p90": 23.71
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 753,
@@ -84334,16 +86174,54 @@
     "BSk": 0.008,
     "BSh": 0.004
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 26.82,
-    "p25": 27.62,
-    "p50": 28.43,
-    "p75": 28.95,
-    "p90": 29.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.85,
+     "p25": 24.25,
+     "p50": 26.05,
+     "p75": 26.65,
+     "p90": 27.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1690.8,
+     "p25": 2189.6,
+     "p50": 2785.9,
+     "p75": 3344.0,
+     "p90": 3896.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 762,
@@ -84367,16 +86245,54 @@
     "BSk": 0.008,
     "BSh": 0.004
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 26.82,
-    "p25": 27.62,
-    "p50": 28.43,
-    "p75": 28.95,
-    "p90": 29.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.85,
+     "p25": 24.25,
+     "p50": 26.05,
+     "p75": 26.65,
+     "p90": 27.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1690.8,
+     "p25": 2189.6,
+     "p50": 2783.5,
+     "p75": 3344.0,
+     "p90": 3896.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 763,
@@ -84400,16 +86316,54 @@
     "BSk": 0.008,
     "BSh": 0.004
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 26.82,
-    "p25": 27.62,
-    "p50": 28.43,
-    "p75": 28.95,
-    "p90": 29.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.85,
+     "p25": 24.25,
+     "p50": 26.05,
+     "p75": 26.65,
+     "p90": 27.15
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 1690.8,
+     "p25": 2189.6,
+     "p50": 2783.5,
+     "p75": 3344.0,
+     "p90": 3896.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 764,
@@ -84675,7 +86629,8 @@
     "p75": 27.71,
     "p90": 28.43
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 769,
@@ -84741,7 +86696,8 @@
     "p75": 27.29,
     "p90": 28.43
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 774,
@@ -84976,14 +86932,8 @@
     }
    },
    "evidence": 0.95,
-   "seaTempC": {
-    "p10": 25.14,
-    "p25": 25.14,
-    "p50": 25.14,
-    "p75": 25.14,
-    "p90": 25.14
-   },
-   "seaEvidence": 0.15
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 778,
@@ -85031,7 +86981,8 @@
     "p75": 28.57,
     "p90": 29.0
    },
-   "seaEvidence": 1.2
+   "seaEvidence": 1.2,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 780,
@@ -88316,16 +90267,54 @@
     "Cfc": 0.002,
     "Dfb": 0.002
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 12.79,
-    "p25": 15.0,
-    "p50": 17.79,
-    "p75": 20.43,
-    "p90": 27.43
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.45,
+     "p25": 13.15,
+     "p50": 16.15,
+     "p75": 18.25,
+     "p90": 25.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 518.1,
+     "p25": 621.1,
+     "p50": 905.2,
+     "p75": 1316.7,
+     "p90": 1777.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 853,
@@ -88354,16 +90343,54 @@
     "Cfc": 0.002,
     "Dfb": 0.002
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 12.79,
-    "p25": 15.0,
-    "p50": 17.79,
-    "p75": 20.43,
-    "p90": 27.43
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 11.45,
+     "p25": 13.15,
+     "p50": 16.15,
+     "p75": 18.25,
+     "p90": 25.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 518.1,
+     "p25": 621.1,
+     "p50": 905.2,
+     "p75": 1316.7,
+     "p90": 1777.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 854,
@@ -88632,7 +90659,8 @@
     "p75": 27.86,
     "p90": 28.29
    },
-   "seaEvidence": 0.6
+   "seaEvidence": 0.6,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 865,
@@ -88783,16 +90811,54 @@
     "BSh": 0.021,
     "Cwa": 0.012
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 24.36,
-    "p25": 25.38,
-    "p50": 26.71,
-    "p75": 28.14,
-    "p90": 28.94
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.35,
+     "p25": 23.45,
+     "p50": 24.75,
+     "p75": 26.45,
+     "p90": 27.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 235.1,
+     "p25": 1135.5,
+     "p50": 1735.8,
+     "p75": 2307.5,
+     "p90": 2947.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 872,
@@ -88996,7 +91062,50 @@
     "Aw": 0.002,
     "BSh": 0.002
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -3.65,
+     "p25": 0.55,
+     "p50": 10.65,
+     "p75": 14.45,
+     "p90": 17.45
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 402.4,
+     "p25": 711.5,
+     "p50": 1068.6,
+     "p75": 1593.8,
+     "p90": 2569.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.6,
    "seaTempC": {
     "p10": -0.29,
@@ -89005,7 +91114,8 @@
     "p75": 16.0,
     "p90": 18.71
    },
-   "seaEvidence": 0.6
+   "seaEvidence": 0.6,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 876,
@@ -89648,7 +91758,50 @@
     "BSh": 0.004,
     "Dsc": 0.004
    },
-   "climate": null,
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.15,
+     "p25": 4.55,
+     "p50": 6.95,
+     "p75": 11.05,
+     "p90": 13.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 592.3,
+     "p25": 827.0,
+     "p50": 1103.0,
+     "p75": 1409.6,
+     "p90": 1779.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
+   },
    "evidence": 0.8,
    "seaTempC": {
     "p10": 5.75,
@@ -89657,7 +91810,8 @@
     "p75": 11.95,
     "p90": 12.82
    },
-   "seaEvidence": 0.8
+   "seaEvidence": 0.8,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 903,
@@ -89776,7 +91930,8 @@
     "p75": 27.71,
     "p90": 28.57
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 906,
@@ -90034,16 +92189,54 @@
     "Cfb": 0.006,
     "BWh": 0.006
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 25.05,
-    "p25": 27.57,
-    "p50": 27.93,
-    "p75": 28.86,
-    "p90": 29.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.05,
+     "p25": 23.25,
+     "p50": 26.25,
+     "p75": 27.15,
+     "p90": 27.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 561.3,
+     "p25": 825.1,
+     "p50": 1222.4,
+     "p75": 1633.2,
+     "p90": 1930.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 910,
@@ -90066,16 +92259,54 @@
     "Cfb": 0.006,
     "BWh": 0.006
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 25.05,
-    "p25": 27.57,
-    "p50": 27.93,
-    "p75": 28.86,
-    "p90": 29.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.05,
+     "p25": 23.25,
+     "p50": 26.25,
+     "p75": 27.15,
+     "p90": 27.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 561.3,
+     "p25": 825.1,
+     "p50": 1222.4,
+     "p75": 1633.2,
+     "p90": 1930.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 911,
@@ -90098,16 +92329,54 @@
     "Cfb": 0.006,
     "BWh": 0.006
    },
-   "climate": null,
-   "evidence": 0.6,
-   "seaTempC": {
-    "p10": 25.05,
-    "p25": 27.57,
-    "p50": 27.93,
-    "p75": 28.86,
-    "p90": 29.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.05,
+     "p25": 23.25,
+     "p50": 26.25,
+     "p75": 27.15,
+     "p90": 27.65
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 561.3,
+     "p25": 825.1,
+     "p50": 1222.4,
+     "p75": 1633.2,
+     "p90": 1930.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.6
+   "evidence": 0.6,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 912,
@@ -91942,16 +94211,54 @@
     "Cwa": 0.001,
     "Dsc": 0.001
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": -0.14,
-    "p25": 7.86,
-    "p50": 13.14,
-    "p75": 18.86,
-    "p90": 24.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -2.25,
+     "p25": 6.35,
+     "p50": 12.45,
+     "p75": 17.95,
+     "p90": 23.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 326.4,
+     "p25": 688.0,
+     "p50": 1060.3,
+     "p75": 1460.3,
+     "p90": 2298.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 941,
@@ -91975,16 +94282,54 @@
     "Cfb": 0.001,
     "BSk": 0.001
    },
-   "climate": null,
-   "evidence": 0.8,
-   "seaTempC": {
-    "p10": 23.57,
-    "p25": 25.46,
-    "p50": 27.62,
-    "p75": 28.14,
-    "p90": 28.57
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 22.75,
+     "p25": 23.95,
+     "p50": 25.85,
+     "p75": 26.35,
+     "p90": 26.75
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 740.5,
+     "p25": 1152.2,
+     "p50": 1452.8,
+     "p75": 2045.7,
+     "p90": 2858.6
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.8
+   "evidence": 0.8,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 942,
@@ -92647,16 +94992,54 @@
     "BSk": 0.001,
     "BWh": 0.001
    },
-   "climate": null,
-   "evidence": 1.1,
-   "seaTempC": {
-    "p10": 5.14,
-    "p25": 6.43,
-    "p50": 11.64,
-    "p75": 12.29,
-    "p90": 14.11
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 3.45,
+     "p25": 4.75,
+     "p50": 10.25,
+     "p75": 10.95,
+     "p90": 12.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 654.5,
+     "p25": 807.9,
+     "p50": 901.2,
+     "p75": 1187.6,
+     "p90": 1492.1
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.1
+   "evidence": 1.1,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 951,
@@ -93161,16 +95544,54 @@
     "BSk": 0.002,
     "As": 0.002
    },
-   "climate": null,
-   "evidence": 0.9,
-   "seaTempC": {
-    "p10": 11.48,
-    "p25": 20.71,
-    "p50": 27.14,
-    "p75": 28.29,
-    "p90": 29.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 10.35,
+     "p25": 18.85,
+     "p50": 25.25,
+     "p75": 26.55,
+     "p90": 26.95
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 337.5,
+     "p25": 998.9,
+     "p50": 1631.4,
+     "p75": 2196.4,
+     "p90": 2775.5
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.9
+   "evidence": 0.9,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 961,
@@ -93201,16 +95622,54 @@
     "Cfb": 0.009,
     "BSk": 0.004
    },
-   "climate": null,
-   "evidence": 0.9,
-   "seaTempC": {
-    "p10": 20.53,
-    "p25": 24.86,
-    "p50": 27.43,
-    "p75": 28.36,
-    "p90": 29.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 18.35,
+     "p25": 23.35,
+     "p50": 25.65,
+     "p75": 26.55,
+     "p90": 27.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 319.5,
+     "p25": 881.4,
+     "p50": 1464.7,
+     "p75": 1980.4,
+     "p90": 2521.7
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.9
+   "evidence": 0.9,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 962,
@@ -93326,7 +95785,8 @@
     "p75": 19.57,
     "p90": 25.03
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 964,
@@ -93370,7 +95830,8 @@
     "p75": 19.57,
     "p90": 25.03
    },
-   "seaEvidence": 1.1
+   "seaEvidence": 1.1,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 965,
@@ -93582,16 +96043,54 @@
     "BWk": 0.002,
     "Dsc": 0.002
    },
-   "climate": null,
-   "evidence": 0.7,
-   "seaTempC": {
-    "p10": 10.71,
-    "p25": 12.29,
-    "p50": 16.9,
-    "p75": 25.57,
-    "p90": 28.0
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 9.35,
+     "p25": 10.75,
+     "p50": 15.45,
+     "p75": 23.05,
+     "p90": 26.25
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 558.6,
+     "p25": 764.3,
+     "p50": 1117.7,
+     "p75": 1454.6,
+     "p90": 2251.4
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.7
+   "evidence": 0.7,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 970,
@@ -93673,14 +96172,8 @@
     }
    },
    "evidence": 0.8,
-   "seaTempC": {
-    "p10": 11.79,
-    "p25": 13.57,
-    "p50": 18.07,
-    "p75": 27.57,
-    "p90": 28.14
-   },
-   "seaEvidence": 0.3
+   "seaTempC": null,
+   "seaEvidence": 0
   },
   {
    "dex": 971,
@@ -93958,16 +96451,54 @@
     "Cfc": 0.002,
     "BSk": 0.0
    },
-   "climate": null,
-   "evidence": 1.2,
-   "seaTempC": {
-    "p10": -0.43,
-    "p25": -0.14,
-    "p50": 0.14,
-    "p75": 1.14,
-    "p90": 3.29
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -12.95,
+     "p25": -10.75,
+     "p50": -10.25,
+     "p75": -7.75,
+     "p90": 1.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 115.3,
+     "p25": 127.8,
+     "p50": 173.8,
+     "p75": 395.4,
+     "p90": 689.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 1.2
+   "evidence": 1.2,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 975,
@@ -94003,16 +96534,54 @@
     "Cfc": 0.001,
     "BWh": 0.001
    },
-   "climate": null,
-   "evidence": 0.9,
-   "seaTempC": {
-    "p10": 0.0,
-    "p25": 0.86,
-    "p50": 10.57,
-    "p75": 14.14,
-    "p90": 17.43
+   "climate": {
+    "annualMeanTempC": {
+     "p10": -10.45,
+     "p25": -8.95,
+     "p50": 9.65,
+     "p75": 13.65,
+     "p90": 16.55
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 130.5,
+     "p25": 195.8,
+     "p50": 762.4,
+     "p75": 1175.7,
+     "p90": 1284.0
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.9
+   "evidence": 0.9,
+   "seaTempC": null,
+   "seaEvidence": 0,
+   "climateNote": "restored from 2026-12-12 run (marine flag fix pending rerun)"
   },
   {
    "dex": 976,
@@ -94041,7 +96610,8 @@
     "p75": 13.71,
     "p90": 15.14
    },
-   "seaEvidence": 0.7
+   "seaEvidence": 0.7,
+   "climateNote": "marine (kept without land climate)"
   },
   {
    "dex": 977,
@@ -94596,5 +97166,6 @@
    "seaTempC": null,
    "seaEvidence": 0.0
   }
- ]
+ ],
+ "stopgap": "2026-12-14: land climate restored for species a faulty marine flag had emptied; sea temperatures kept only for species caught by surfing or fishing. Rerun gbif_niche.py --sst to replace."
 }

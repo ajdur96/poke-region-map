@@ -129,7 +129,7 @@ loadData().then(()=>{if(!EMBED||!db)return;
   let last='';
   window.STARTERS={setRegion(o){const key=JSON.stringify(o);if(key===last)return;last=key;
     const fams=[...new Set(o.wildDex.filter(id=>db.speciesMap.has(id)).map(rootOf))];
-    squareCount=o.squares||{};
+    squareCount=o.squares||{};formList=o.forms||[];hideSet=new Set(o.hideDex||[]);
     region={target:o.wildDex.length,seed:o.seed,generations:o.starterGens,poolGens:o.poolGens,excluded:fams,excludedCount:o.wildDex.length,eligibleFamilyIds:fams};
     [...$('starterGenerationChecks').querySelectorAll('input')].forEach(x=>x.checked=o.starterGens.includes(num(x.value)));
     $('starterSeed').value=String(o.seed);
@@ -144,24 +144,26 @@ loadData().then(()=>{if(!EMBED||!db)return;
     setSafari(ids){ids=(ids||[]).filter(id=>db.speciesMap.has(id));if(ids.join()===safariIds.join())return;safariIds=ids;if(region)renderDexGrid()},
     selectSpecies(d){pickDex=d||null;for(const b of document.querySelectorAll('.dexmon'))b.classList.toggle('sel',+b.dataset.d===pickDex);
       const b=pickDex&&document.querySelector('.dexmon[data-d="'+pickDex+'"]');if(b)b.scrollIntoView({block:'nearest'})}};
-  let wildSet=new Set(),pickDex=null,safariIds=[],squareCount={};
+  let wildSet=new Set(),pickDex=null,safariIds=[],squareCount={},formList=[],hideSet=new Set();
+  // regional forms (2026-12-14): sent by the Forge (PokeAPI form id = sprite id, national number for sorting)
+  const formOf=id=>formList.find(f=>f.id===id),natKey=id=>{const f=formOf(id);return f?f.nat+.5:id};
   // sort (owner, 2026-12-14): dex number; type (first type, then second, then dex); squares found in (most first)
   const TYPE_ORDER=['normal','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
-  const typesOf=id=>{const m=(db.bySpecies.get(id)||[]).find(p=>p.is_default)||(db.bySpecies.get(id)||[])[0];return m&&m.types?m.types:[]};
+  const typesOf=id=>{const f=formOf(id);if(f)return f.types;const m=(db.bySpecies.get(id)||[]).find(p=>p.is_default)||(db.bySpecies.get(id)||[])[0];return m&&m.types?m.types:[]};
   const tIdx=t=>t?TYPE_ORDER.indexOf(t):-1;
   function sortIds(ids){const mode=$('dexSort').value;
-    if(mode==='type')return ids.sort((a,b)=>{const x=typesOf(a),y=typesOf(b);return tIdx(x[0])-tIdx(y[0])||tIdx(x[1])-tIdx(y[1])||a-b});
-    if(mode==='squares')return ids.sort((a,b)=>(squareCount[b]||0)-(squareCount[a]||0)||a-b);
-    return ids.sort((a,b)=>a-b)}
+    if(mode==='type')return ids.sort((a,b)=>{const x=typesOf(a),y=typesOf(b);return tIdx(x[0])-tIdx(y[0])||tIdx(x[1])-tIdx(y[1])||natKey(a)-natKey(b)});
+    if(mode==='squares')return ids.sort((a,b)=>(squareCount[b]||0)-(squareCount[a]||0)||natKey(a)-natKey(b));
+    return ids.sort((a,b)=>natKey(a)-natKey(b))}
   $('dexSort').onchange=()=>{if(region)renderDexGrid()};
-  function renderDexGrid(){const fams=new Set(region.excluded),ids=sortIds(db.species.filter(s=>fams.has(rootOf(s.id))&&s.gen<=9).map(s=>s.id)),saf=safariIds.filter(id=>!ids.includes(id));
-    $('dexGrid').innerHTML=ids.map(id=>{const sp=db.speciesMap.get(id),w=wildSet.has(id);
-      return '<button class="dexmon'+(w?'':' notwild')+(id===pickDex?' sel':'')+'" data-d="'+id+'" title="'+title(sp.name)+(w?': in the wild tables':': by evolution')+'"><img loading="lazy" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png">'+title(sp.name)+'<small>#'+id+($('dexSort').value==='squares'?' · '+(squareCount[id]||0)+' sq':$('dexSort').value==='type'?' · '+typesOf(id).map(title).join('/'):'')+'</small></button>'}).join('')+saf.map(id=>{const sp=db.speciesMap.get(id);
+  function renderDexGrid(){const fams=new Set(region.excluded),ids=sortIds(db.species.filter(s=>fams.has(rootOf(s.id))&&s.gen<=9&&!hideSet.has(s.id)).map(s=>s.id).concat(formList.map(f=>f.id))),saf=safariIds.filter(id=>!ids.includes(id));
+    $('dexGrid').innerHTML=ids.map(id=>{const fm=formOf(id),sp=fm?{name:fm.name}:db.speciesMap.get(id),w=wildSet.has(id);
+      return '<button class="dexmon'+(w?'':' notwild')+(id===pickDex?' sel':'')+'" data-d="'+id+'" title="'+title(sp.name)+(w?': in the wild tables':': by evolution')+'"><img loading="lazy" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png">'+title(sp.name)+'<small>#'+(fm?fm.nat:id)+($('dexSort').value==='squares'?' · '+(squareCount[id]||0)+' sq':$('dexSort').value==='type'?' · '+typesOf(id).map(title).join('/'):'')+'</small></button>'}).join('')+saf.map(id=>{const sp=db.speciesMap.get(id);
       return '<button class="dexmon safari'+(id===pickDex?' sel':'')+'" data-d="'+id+'" title="'+title(sp.name)+': only in the Safari Zone"><img loading="lazy" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+id+'.png">'+title(sp.name)+'<small>#'+id+'</small></button>'}).join('');
     document.querySelector('#secDexGrid h2').textContent='Regional Pokédex · '+(ids.length+saf.length)+' species'+(saf.length?' ('+saf.length+' only in the Safari Zone)':'')}
   $('dexGrid').onclick=e=>{const b=e.target.closest('.dexmon');if(!b)return;const d=+b.dataset.d;window.STARTERS.selectSpecies(pickDex===d?null:d);
-    const fam=pickDex?(db.families.find(f=>f.id===rootOf(pickDex))||{species:[]}).species.map(x=>x.id):null;
-    try{parent.onDexPick&&parent.onDexPick(pickDex,fam,pickDex?title(db.speciesMap.get(pickDex).name):'')}catch(x){}};
+    const fm=pickDex&&formOf(pickDex),fam=fm?[pickDex]:pickDex?(db.families.find(f=>f.id===rootOf(pickDex))||{species:[]}).species.map(x=>x.id):null;
+    try{parent.onDexPick&&parent.onDexPick(pickDex,fam,pickDex?title(fm?fm.name:db.speciesMap.get(pickDex).name):'')}catch(x){}};
   try{parent.onStartersReady&&parent.onStartersReady()}catch(x){}
 });
 </script></body></html>

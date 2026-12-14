@@ -28,4 +28,17 @@ check('weak evolutions do not lift Oddish far outside every range',
 check('a stronger evolution never narrows the basic stage (Numel hot desert ≈ 1)', F('numel', 22, 200) > 0.95, F('numel', 22, 200));
 check('axis fit is 1 inside the 10–90 range', EG.axisFit(10, [5, 8, 10, 12, 15], false, [1.5, 4]) === 1);
 check('axis fit never drops below the floor', EG.axisFit(80, [5, 8, 10, 12, 15], false, [1.5, 4]) >= EG.SET.climateFloor);
+// sea temperature (2026-12-14): marine families fade outside their sea range; lakes and families without one are untouched
+{ const FS = EG.buildFamilies(PR), fam = n => FS.find(f => f.rep.name === n), zs = (t, sea, lake) => ({ seaTempC:t, water:{ sea, lake, fresh:0, total:sea + lake } });
+  const ten = fam('tentacool');
+  check('sea fit: tentacool fits a 15 °C sea', EG.familySeaFit(ten, zs(15, .8, 0)) > 0.95, EG.familySeaFit(ten, zs(15, .8, 0)));
+  check('sea fit: tentacool fades in a 0 °C sea', EG.familySeaFit(ten, zs(0, .8, 0)) < 0.3, EG.familySeaFit(ten, zs(0, .8, 0)));
+  check('sea fit: lake water is untouched', EG.familySeaFit(ten, zs(0, 0, .8)) === 1);
+  check('sea fit: no sea temperature → 1', EG.familySeaFit(ten, { water:{ sea:.8, lake:0, fresh:0, total:.8 } }) === 1);
+  check('sea fit: a family without marine organisms → 1', EG.familySeaFit(fam('bidoof'), zs(0, .8, 0)) === 1);
+  const rat = fam('rattata-alola'), mew = fam('meowth-galar');
+  check('regional forms: Alolan Rattata is its own family, grouped with Rattata', rat && rat.group === fam('rattata').id && rat.id !== rat.group);
+  check('regional forms: Perrserker evolves within the Galarian Meowth family', mew && mew.members.includes(PR.species.find(s => s.name === 'perrserker').dex));
+  check('regional forms: Alolan Raichu is a branch in the Pichu family', fam('pichu').members.includes(PR.species.find(s => s.name === 'raichu-alola').dex));
+}
 if (fails) { console.log(fails + ' failed'); process.exit(1); } else console.log('all climate checks passed');

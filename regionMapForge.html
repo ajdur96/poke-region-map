@@ -293,7 +293,7 @@
     <details class="sec" id="secDex"><summary class="pixel">POKÉDEX</summary>
       <div class="row" title="Base-species generation of the families allowed in the wild">Wild generations</div>
       <div class="row" id="dexGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
-      <div class="hint" style="margin-top:0">Wild encounters use all generations (regional forms later).</div>
+      <div class="hint" style="margin-top:0">Wild encounters use all generations, regional forms included (a form and its usual version never share a table).</div>
       <div class="row" title="Base-species generation of the families the starters may come from">Starter generations</div>
       <div class="row" id="dexStarterGens" style="gap:4px 10px"><label><input type="checkbox" value="1" checked> I</label><label><input type="checkbox" value="2" checked> II</label><label><input type="checkbox" value="3" checked> III</label><label><input type="checkbox" value="4" checked> IV</label><label><input type="checkbox" value="5" checked> V</label><label><input type="checkbox" value="6" checked> VI</label><label><input type="checkbox" value="7" checked> VII</label><label><input type="checkbox" value="8" checked> VIII</label><label><input type="checkbox" value="9" checked> IX</label></div>
       <div class="row" title="Badges the player has earned: they raise each table's top level and let evolved forms appear">Badges <span id="badgeCap" class="hint" style="margin:0 0 0 6px"></span></div>
@@ -836,7 +836,26 @@ async function buildChelsa(){
         tA[i] = t0[v*MW + u]; pA[i] = p0[v*MW + u]; break; }
     }
   }
-  state.chelsa = { T:tA, P:pA };
+  // sea surface temperature (2026-12-14): WOA 2023 annual mean, bundled in data/sst/ (v → (v−1)/7 − 3 °C; 0 = land);
+  // each square with sea (not lake) sub-cells gets their mean; sea sub-cells on a land pixel borrow a neighbour square
+  const SA = new Float32Array(MW*MH).fill(NaN), tS = await loadBundleTiles('sst', b).catch(() => null);
+  if (tS){
+    const has = new Uint8Array(MW*MH);
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
+      let s = 0, n = 0;
+      for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++){
+        const sx = x*SUB + i, sy = y*SUB + j, k = sy*SW + sx; if (state.terrain[k] !== T.SEA || state.lake[k]) continue;
+        has[y*MW + x] = 1; const v = bundleAt(tS, sx, sy); if (v){ s += (v - 1)/7 - 3; n++; }
+      }
+      if (n) SA[y*MW + x] = s/n;
+    }
+    for (let pass = 0; pass < 4; pass++){ const s0 = SA.slice();
+      for (let i = 0; i < MW*MH; i++) if (has[i] && isNaN(s0[i])){ const x = i % MW, y = (i/MW) | 0;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+          const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(s0[v*MW + u])) continue;
+          SA[i] = s0[v*MW + u]; break; } } }
+  }
+  state.chelsa = { T:tA, P:pA, S:SA };
 }
 function chelsaSync(){                                     // (re)load for the current region, then refresh what uses it
   if (!state.terrain || state.forging) return;
@@ -924,7 +943,7 @@ function buildZoneLc(lc, source, bundle){
   const f = live ? 2 ** (lc.z - g.z) : 1;
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){
     const i = y*GW + x, sub = Math.floor((y + .5)/S*SUB)*SW + Math.floor((x + .5)/S*SUB);
-    sea[i] = state.terrain[sub] === T.SEA ? 1 : 0; lake[i] = state.lake[sub] ? 1 : 0;
+    lake[i] = state.lake[sub] ? 1 : 0; sea[i] = state.terrain[sub] === T.SEA && !lake[i] ? 1 : 0;   // lakes are never sea
     if (live){
       const p = gridToPx(g, (x + .5)/S, (y + .5)/S), px = Math.floor(p.x*f - lc.p1.x), py = Math.floor(p.y*f - lc.p1.y);
       if (px < 0 || py < 0 || px >= lc.pw || py >= lc.ph) continue;
@@ -1056,18 +1075,27 @@ function buildTerrain(osm, dem, lakes = []){
   derive();
 }
 
-// Lakes (water not touching the map edge) and per-square summaries used by towns & routes
+// Lakes and per-square summaries used by towns & routes. Water not touching the map edge is a lake. Water touching
+// the edge is sea only if it lies at sea level: the elevation data carries the ocean floor (negative) and lake
+// surfaces (their height), so a body whose median elevation is above 1 m is a lake even where the map cuts it
+// (owner, 2026-12-14: lakes always count as lakes; e.g. Yellowstone Lake). Without elevation, the edge rule stands.
 function derive(){
-  const t = state.terrain, sea = new Uint8Array(SW*SH), q = [];
-  for (let x = 0; x < SW; x++) for (const y of [0, SH-1]) if (t[y*SW+x] === T.SEA && !sea[y*SW+x]){ sea[y*SW+x] = 1; q.push(y*SW+x); }
-  for (let y = 0; y < SH; y++) for (const x of [0, SW-1]) if (t[y*SW+x] === T.SEA && !sea[y*SW+x]){ sea[y*SW+x] = 1; q.push(y*SW+x); }
-  for (let h = 0; h < q.length; h++){
-    const i = q[h], x = i % SW, y = (i/SW) | 0;
-    for (let d = 0; d < 4; d++){
-      const nx = x+DX[d], ny = y+DY[d]; if (!inSub(nx, ny)) continue;
-      const j = ny*SW + nx; if (t[j] === T.SEA && !sea[j]){ sea[j] = 1; q.push(j); }
-    }
-  }
+  const t = state.terrain, sea = new Uint8Array(SW*SH), seen = new Uint8Array(SW*SH), el = state.elev;
+  // The DEM carries lake-bed bathymetry for some lakes (Great Lakes), so a shallow body (median above −150 m; open
+  // sea near a coast is usually far deeper) is also a lake when even its lowest shore (10th percentile) is above
+  // 20 m: a sea coast always has low ground somewhere, a lake's shore sits at the lake's level.
+  const flood = s => { const comp = [s], els = [], shore = []; seen[s] = 1;
+    for (let h = 0; h < comp.length; h++){ const i = comp[h], x = i % SW, y = (i/SW) | 0;
+      if (el) els.push(el[i]);
+      for (let d = 0; d < 4; d++){ const nx = x+DX[d], ny = y+DY[d]; if (!inSub(nx, ny)) continue;
+        const j = ny*SW + nx;
+        if (t[j] === T.SEA){ if (!seen[j]){ seen[j] = 1; comp.push(j); } } else if (el) shore.push(el[j]); } }
+    const q = (a, f) => { a.sort((u, v) => u - v); return a[Math.floor((a.length - 1)*f)]; };
+    const med = el && els.length ? q(els, .5) : 0;
+    const lakeLike = el && els.length && (med > 1 || (med > -150 && shore.length && q(shore, .1) > 20));
+    if (!lakeLike) for (const i of comp) sea[i] = 1; };
+  for (let x = 0; x < SW; x++) for (const y of [0, SH-1]) if (t[y*SW+x] === T.SEA && !seen[y*SW+x]) flood(y*SW+x);
+  for (let y = 0; y < SH; y++) for (const x of [0, SW-1]) if (t[y*SW+x] === T.SEA && !seen[y*SW+x]) flood(y*SW+x);
   state.lake = new Uint8Array(SW*SH);
   for (let i = 0; i < SW*SH; i++) state.lake[i] = t[i] === T.SEA && !sea[i] ? 1 : 0;
 
@@ -4083,7 +4111,8 @@ function zoneProfiles(){
   if (!zoneCache || zoneCache.key !== key){
     const res = ZoneProfiles.buildZoneProfiles(zoneInput()), ch = state.chelsa;
     if (ch) for (const z of res.zones){ const i = z.square.y*MW + z.square.x;
-      if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER }; }
+      if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER };
+      if (ch.S && !isNaN(ch.S[i])) z.seaTempC = +ch.S[i].toFixed(2); }
     // every dungeon adds three zones, one per floor, built on its square's profile (dungeon decisions log, 2026-12-12)
     if (typeof DungeonPlace !== 'undefined'){
       const dgs = state.towns.filter(t => t.kind === 'landmark' && t.dungeon);
@@ -4109,6 +4138,8 @@ function encounterTables(){
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null }) };
   return encCache.res;
 }
+// regional forms: dex = PokeAPI form id (sprite), natDex = national number (2026-12-14)
+const natOf = d => { const p = typeof PokemonProfiles !== 'undefined' && PokemonProfiles.species.find(s => s.dex === d); return p && p.natDex || d; };
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
 function encounterLines(z){
   const er = encounterTables(); if (!er) return '';
@@ -4448,7 +4479,7 @@ function pyramidSync(){
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
 // ===== Pokédex settings (rail) and the Dex layout =====
-// Generations and region variety are shared: the wild encounters use them (all generations; regional forms later), and the starter generator
+// Generations and region variety are shared: the wild encounters use them (all generations and regional forms), and the starter generator
 // (starters/index.html, embedded) takes the region's wild species as its regional Pokédex and picks starters outside it.
 function genOfDex(n){ return n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= 493 ? 4 : n <= 649 ? 5 : n <= 721 ? 6 : n <= 809 ? 7 : n <= 905 ? 8 : 9; }
 function dexOpts(){
@@ -4461,7 +4492,7 @@ function dexExcluded(gens){                                   // profile familie
   const byFam = new Map(); for (const p of PokemonProfiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
   const out = [];
   for (const [id, ms] of byFam){ const dx = new Set(ms.map(m => m.dex)), root = ms.find(m => !m.evolvesFrom || !dx.has(m.evolvesFrom)) || ms[0];
-    if (!gens.includes(genOfDex(root.dex))) out.push(id); }
+    if (!gens.includes(root.gen || genOfDex(root.dex))) out.push(id); }
   return out;
 }
 function wildDex(er){                                         // national dex numbers of every species in this region's wild tables
@@ -4500,7 +4531,13 @@ function dexSync(){
   if (!w || !state.terrain || state.forging) return;
   const er = encounterTables(); if (!er) return;
   const d = dexOpts();
-  w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
+  const wd = wildDex(er), famOf = new Map(PokemonProfiles.species.map(p => [p.dex, p.family])), wildFams = new Set(wd.map(x => famOf.get(x)));
+  // regional forms (2026-12-14): the Pokédex grid lists the forms of every family found here, by national number
+  const forms = PokemonProfiles.species.filter(p => p.form && wildFams.has(p.family))
+    .map(p => ({ id:p.dex, nat:p.natDex, name:p.name, types:p.types.map(x => x.toLowerCase()), wild:wd.includes(p.dex) }));
+  // evolutions that come only from a form (Perrserker …) stay out unless that form's family is here
+  const hideDex = PokemonProfiles.species.filter(p => !p.form && p.evolvesFrom > 10000 && !wildFams.has(p.family)).map(p => p.dex);
+  w.setRegion({ wildDex:wd, forms, hideDex, poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
   if (w.selectSpecies) w.selectSpecies(dexPick);
   if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
   safariSync();
@@ -4709,13 +4746,15 @@ function fitText(here){
   const lt = here.log && here.log.tables && Object.entries(here.log.tables).find(([k]) => k.startsWith(here.mt[0] === 'fish' ? 'superRod' : here.mt[0]) && k.endsWith(here.mt[1]));
   const c = lt && lt[1].chosen.find(x => x.name === here.rep);
   const nm = here.rep.replace(/\b\w/g, ch => ch.toUpperCase());
-  let s = `\nFit here (${nm}'s family, ${here.how}): habitat ${f2(water ? d.habitatWater : d.habitat)} · climate ${f2(d.climate)} · time of day ${f2(d.time)}`;
+  let s = `\nFit here (${nm}'s family, ${here.how}): habitat ${f2(water ? d.habitatWater : d.habitat)} · climate ${f2(d.climate)}${water && d.sea < 1 ? ` · sea temperature ${f2(d.sea)}` : ''} · time of day ${f2(d.time)}`;
   if (c) s += ` · repeat ${f2(c.repeat)} · food chain ${f2(c.foodChain)}${c.prey != null ? ` · prey ${f2(c.prey)}` : ''}`;
   if (d.apexBoost > 1) s += ` · apex family ×${d.apexBoost}`;
   if (d.heat != null) s += `\n  Temperature ${d.zoneTempC.toFixed(1)} °C (its animals live at ${d.heatRange[0].toFixed(1)}–${d.heatRange[1].toFixed(1)} °C): ${f2(d.heat)}` +
     ` · rainfall ${Math.round(d.zoneRainMm)} mm (${Math.round(d.rainRange[0])}–${Math.round(d.rainRange[1])} mm): ${f2(d.rain)}` +
     (d.evidence < 1 ? ` · evidence ${f2(d.evidence)} (weaker evidence pulls less)` : '') + (d.clash.length ? ` · ${d.clash.join(', ')} softened (habitat clash)` : '');
   else s += '\n  No climate limit (no real animal behind this family, or no climate for this square).';
+  if (water && d.seaRange && d.zoneSeaTempC != null) s += `\n  Sea ${d.zoneSeaTempC.toFixed(1)} °C (its sea animals live at ${d.seaRange[0].toFixed(1)}–${d.seaRange[1].toFixed(1)} °C): ${f2(d.sea)}` +
+    ` (scaled by the sea's share of this square's water${d.seaEvidence < 1 ? ` and evidence ${f2(d.seaEvidence)}` : ''})`;
   return s;
 }
 function drawSpawns(){
@@ -4742,13 +4781,13 @@ function drawSpawns(){
       px(X, Y, TILE, 1, '#fff'); px(X, Y + TILE - 1, TILE, 1, '#fff'); px(X, Y, 1, TILE, '#fff'); px(X + TILE - 1, Y, 1, TILE, '#fff');
     }
     const nm = s => s.replace(/\b\w/g, c => c.toUpperCase());
-    text = `#${dexPick} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.filter(z => !z.dungeon).length} squares` +
+    text = `#${natOf(dexPick)} ${nm(sc.name || '')}: ${sc.squares.size} of ${zoneProfiles().zones.filter(z => !z.dungeon).length} squares` +
       (sc.methods.length ? ` (${sc.methods.join(', ')})` : '');
     if (sc.dungeons.length) text += `\nIn dungeons: ${sc.dungeons.slice(0, 6).map(d => `${d.name} ${Math.round(d.share*100)}%${d.lv ? ` (Lv ${d.lv[0]}–${d.lv[1]})` : ''}`).join(', ')}${sc.dungeons.length > 6 ? ` +${sc.dungeons.length - 6} more` : ''}`;
     const here = sc.squares.get(state.cursor.y*MW + state.cursor.x);
     if (here) text += `\nCursor square: ${SPAWN_LABELS[spawnStep(here.share)].replace(/ [^ ]+$/, '').toLowerCase()}, up to ${Math.round(here.share*100)}% (${here.how})${here.lv ? `, Lv ${here.lv[0]}–${here.lv[1]}` : ''}.`;
     if (here) text += fitText(here);
-  } else if (dexPick) text = `#${dexPick}: 0 squares`;
+  } else if (dexPick) text = `#${natOf(dexPick)}: 0 squares`;
   const pl = levelPlan(), cz = pl && state.terrain ? zoneAt(state.cursor.x, state.cursor.y) : null, cp = cz && pl.zones[cz.id];
   if (cp) text += `${text ? '\n' : ''}Cursor square levels: ${cp.range[0]}–${cp.range[1]} (danger ${cp.danger.toFixed(2)}: harsh ${cp.harsh.toFixed(2)}, ${cp.kmToTown} km from a town).`;
   if (info && info.textContent !== text) info.textContent = text;

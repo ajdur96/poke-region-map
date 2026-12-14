@@ -97,6 +97,15 @@ def buildTags():
     profiles = json.loads((repoRoot.parent / "data" / "profiles" / "profiles_v0_to1025.json").read_text(encoding="utf-8"))
     species = profiles["species"] if isinstance(profiles, dict) and "species" in profiles else profiles
     species = species if isinstance(species, list) else list(species.values())
+    # regional forms (2026-12-14): dex = PokeAPI form id; evolutions that come only from a form join its family
+    formsPath = repoRoot.parent / "data" / "profiles" / "forms_v1.json"
+    if formsPath.exists():
+        fj = json.loads(formsPath.read_text(encoding="utf-8"))
+        species = species + list(fj["species"].values())
+        fam = {f["dex"]: f["family"] for f in fj["species"].values()}
+        for s in species:
+            if s["name"] in fj["meta"]["formOnlyEvolutions"]:
+                s["family"] = fam[fj["meta"]["formOnlyEvolutions"][s["name"]]]
     byDex = {s["dex"]: s for s in species}
     have = {t["d"] for t in tags}
     for t in tags:

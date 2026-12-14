@@ -30,7 +30,7 @@ for (const [name, zr] of [['synthetic', ZP.buildZoneProfiles(require('./testRegi
         if (!ps.length || Math.min(...ps.map(o => o.stage)) > e.stage) prey = false; } }
   }
   const all = ex.slice().sort((x, y) => x.pm - y.pm);
-  for (let i = 1; i < all.length; i++) if (all[i].stage < all[i - 1].stage && !(PR.species.find(s => s.dex === all[i - 1].dex).prey || []).length) order = false;
+  for (let i = 1; i < all.length; i++) if (all[i].stage < all[i - 1].stage && all[i].pm !== all[i - 1].pm && !(PR.species.find(s => s.dex === all[i - 1].dex).prey || []).length) order = false;
   ok(prey, `${name}: every predator has prey in its area, returning no later than it`);
   ok(order, `${name}: return order follows pioneer → mature (except predators waiting for prey)`);
   const r0 = a.areas.map(x => SG.residents(x, 0)), rN = a.areas.map(x => SG.residents(x, a.stages));

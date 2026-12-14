@@ -89,13 +89,34 @@ for f in sorted((EXP / "src/data/pokemon/species_info").glob("gen_*_families.h")
 
 # Evolutions that only come from a regional form (owner, 2026-12-13): left out until regional forms join the roster,
 # so a Hoenn Zigzagoon never evolves into Obstagoon.
-REGIONAL_ONLY = {"obstagoon", "perrserker", "cursola", "sirfetchd", "mr-rime", "runerigus", "basculegion", "sneasler",
-                 "overqwil", "clodsire"}
+# Regional forms (owner, 2026-12-14): data/profiles/forms_v1.json from build_form_profiles.py. A form's "dex" is its
+# PokeAPI id (10091 …, also its sprite); natDex is the national number. Evolutions that come only from a form
+# (Obstagoon, Perrserker, Sneasler …) move into the form's family.
+forms, FORM_ONLY = {}, {}
+fp = ROOT / "data/profiles/forms_v1.json"
+if MAX_DEX > 386 and fp.exists():
+    fj = json.loads(fp.read_text(encoding="utf-8"))
+    forms, FORM_ONLY = fj["species"], fj["meta"]["formOnlyEvolutions"]
+    src["species"] = dict(src["species"], **forms)
+    for k, p in list(src["species"].items()):
+        if p["name"] in FORM_ONLY:
+            f = forms[str(FORM_ONLY[p["name"]])]
+            # a form adapted to another climate passes that on: its evolution's own organisms are not used either
+            src["species"][k] = dict(p, family=f["family"], evolvesFrom=f["dex"], formFamily=f.get("formFamily", False),
+                                     climateMode=f.get("climateMode", "inherit"),
+                                     **({"rivalFamily": f["rivalFamily"]} if f.get("rivalFamily") else {}))
+# sea temperature (gbif_niche.py --sst): marine organisms' annual mean sea surface temperature, for surf/fish tables
+sea_t = {}
+if niche_path.exists():
+    for sp in json.loads(niche_path.read_text(encoding="utf-8"))["species"]:
+        s = sp.get("seaTempC")
+        if s:
+            sea_t[sp["dex"]] = dict(q=[s[q] for q in QS], ev=sp.get("seaEvidence") or sp["evidence"])
 out = []
 for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
-    if p["name"] in REGIONAL_ONLY:
-        continue
     t, d = p["trophic"], p["diel"]
+    nat = p.get("natDex", p["dex"])
+    inherit = p.get("climateMode", "inherit") != "drop"
     out.append(dict(
         dex=p["dex"], name=p["name"], constant=p["constant"], types=p["types"],
         family=p["family"], evolvesFrom=p["evolvesFrom"], baby=p["isBaby"], shape=p.get("bodyShape"),
@@ -106,6 +127,10 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
         diel=d["cls"], dielShares=d["canonShares"],
         role=t["role"], level=t["level"], preyClass=t["preyClass"], prey=t["prey"],
     ))
+    if p.get("form"):
+        out[-1].update(natDex=nat, form=p["form"], gen=p["generation"])
+    if p.get("rivalFamily"):
+        out[-1]["rivalFamily"] = p["rivalFamily"]
     if p.get("evolvesFrom"):
         meth, lvl = evo_to.get(p["constant"], (None, None))
         out[-1]["evo"] = dict(level=lvl, method=meth, virtual=lvl is None, growth=p.get("growthRate"))
@@ -114,11 +139,13 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
             out[-1]["evo"]["times"] = sorted(c["times"], key=["Morning", "Day", "Evening", "Night"].index)
         if c and c["individual"]:
             out[-1]["evo"]["individual"] = True
-    if p["dex"] in niche:
-        cl = niche[p["dex"]]
+    if nat in niche and inherit:
+        cl = niche[nat]
         out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(p["habitat"]["weights"], cl)))
-    if koppen.get(p["dex"]):
-        out[-1]["koppen"] = koppen[p["dex"]]
+    if koppen.get(nat) and inherit:
+        out[-1]["koppen"] = koppen[nat]
+    if nat in sea_t and inherit:
+        out[-1]["seaTemp"] = sea_t[nat]
 # resolve virtual levels in dex order (a pre-evolution always has a lower dex number in Gen 1–3 except babies, handled by evolvesFrom)
 by_dex = {o["dex"]: o for o in out}
 def evo_level(o, seen=()):

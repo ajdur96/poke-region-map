@@ -200,6 +200,7 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
       if (taken.has(c.fam.id)) continue;
       const a = areas.find(x => x.biome === c.area), here = chosen.get(c.area);
       if (here.length >= cap(a)) continue;
+      if (here.some(x => x.fam.group === c.fam.group)) continue;   // a regional form and its normal family never share an area (2026-12-14)
       const p = c.fam.rep;
       if (needsPrey(p) && !preyOK(p, here, c.fam.id)) continue;
       if (p.role === 'apex' && here.some(x => x.fam.rep.role === 'apex')) continue;
