@@ -2482,6 +2482,23 @@ function buildRouteLayer(){
         segs.push({ ax:pr.x*TILE+4, ay:pr.y*TILE+4, bx:s.x*TILE+4, by:s.y*TILE+4, water:water && sqKind(pr.x, pr.y) === 'water', sel }); }
     });
   });
+  // Blend nearby routes into blocks (owner, 2026-12-14; like the HGSS and Sinnoh maps): any two side-by-side route
+  // squares are joined even when no route runs between them, and every 2×2 of route squares is filled solid, so
+  // parallel routes read as one wide band instead of separate paths with a seam between them.
+  const sqAt = new Map();
+  for (const b of blocks){ const k = ((b.x - 4)/TILE) + ',' + ((b.y - 4)/TILE), o = sqAt.get(k);
+    sqAt.set(k, { water:b.water, sel:(o && o.sel) || b.sel }); }
+  const joined = new Set(segs.map(s => [s.ax, s.ay, s.bx, s.by].join()).concat(segs.map(s => [s.bx, s.by, s.ax, s.ay].join())));
+  for (const [k, a] of sqAt){
+    const [x, y] = k.split(',').map(Number), X = x*TILE+4, Y = y*TILE+4;
+    for (const [dx, dy] of [[1, 0], [0, 1]]){
+      const b = sqAt.get((x + dx) + ',' + (y + dy)); if (!b) continue;
+      const key = [X, Y, X + dx*TILE, Y + dy*TILE].join(); if (joined.has(key)) continue;
+      segs.push({ ax:X, ay:Y, bx:X + dx*TILE, by:Y + dy*TILE, water:a.water && b.water, sel:a.sel && b.sel });
+    }
+    const r = sqAt.get((x + 1) + ',' + y), d = sqAt.get(x + ',' + (y + 1)), rd = sqAt.get((x + 1) + ',' + (y + 1));
+    if (r && d && rd) segs.push({ ax:X, ay:Y, bx:X + TILE, by:Y + TILE, water:a.water && r.water && d.water && rd.water, sel:a.sel && r.sel && d.sel && rd.sel });
+  }
   const segRect = (s, pad) => [Math.min(s.ax, s.bx)-pad, Math.min(s.ay, s.by)-pad, Math.abs(s.bx-s.ax)+pad*2, Math.abs(s.by-s.ay)+pad*2];
   rctx.clearRect(0, 0, routeLayer.width, routeLayer.height);
   const rpx = (x, y, w, h, c) => { rctx.fillStyle = c; rctx.fillRect(x, y, w, h); };
@@ -4544,19 +4561,19 @@ function dexSync(){
 }
 window.onStartersReady = () => dexSync();
 // ===== Safari Zone (story decision, 2026-12-09; encounters/safariGen.js) =====
-// Rare biomes of this region, restored by the player. Starters are picked first (the embedded starter generator
+// Rare biomes of this region, established by the player (2026-12-14) with Pokémon from the player's distant home region. Starters are picked first (the embedded starter generator
 // reports their families here); Safari families come from outside the region's wild tables and the starters.
 var safariStarters = null, safariCache = null, safariStage = 0;
-var safariOpts = { target:35, zones:6 };
-try { const o = JSON.parse(localStorage.getItem('rmfSafari')); if (o) safariOpts = { target:+o.target || 35, zones:+o.zones || 6 }; } catch (e) {}
+var safariOpts = { perArea:5, stages:5, zones:6 };
+try { const o = JSON.parse(localStorage.getItem('rmfSafari')); if (o) safariOpts = { perArea:+o.perArea || 5, stages:+o.stages || 5, zones:+o.zones || 6 }; } catch (e) {}
 window.onStartersPicked = ids => { const k = (ids || []).join(); if (safariStarters && safariStarters.join() === k) return; safariStarters = ids || []; safariCache = null; safariSync(); };
 function safariPlan(){
   if (typeof SafariGen === 'undefined') return null;
   const er = encounterTables(); if (!er) return null;
-  const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.target + '|' + safariOpts.zones;
+  const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.perArea + '|' + safariOpts.stages + '|' + safariOpts.zones;
   if (!safariCache || safariCache.key !== key)
     safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, outdoorZones(), er,
-      { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], target:safariOpts.target, zones:safariOpts.zones }) };
+      { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], perArea:safariOpts.perArea, stages:safariOpts.stages, zones:safariOpts.zones }) };
   return safariCache.plan;
 }
 function safariSync(){
@@ -4573,14 +4590,15 @@ function renderSafari(pl){
   const mon = (cls, m, note, tip) => `<div class="sfMon ${cls}" data-d="${m.dex}" data-fam="${m.members.join(',')}" data-n="${esc(pokeName(m.name))}" title="${esc(tip)}"><img loading="lazy" alt="" src="${sprite(m.dex)}">${esc(pokeName(m.name))}<small>${note}</small></div>`;
   const axTip = e => `${pokeName(e.name)} — ${e.role}, pioneer–mature ${e.pm}\nfit to this biome ${e.fit} · rarity here ${e.novelty}\n` +
     Object.entries(e.axes).map(([a, x]) => `${{ sv:'SV biome', frlg:'FRLG habitat', type:'type', heat:'heat', moist:'moisture' }[a]} ${x == null ? '—' : x}`).join(' · ');
-  const stageName = k => k === 0 ? 'degraded (regional Pokémon only)' : k === pl.stages ? 'fully restored' : `restoration stage ${k}`;
+  const stageName = k => k === 0 ? 'before any introductions (regional Pokémon only)' : k === pl.stages ? 'fully established' : `stage ${k} of ${pl.stages}`;
   let h = `<div class="sfKnobs">
-    <label title="An estimate, not a fixed number">Safari families <input type="number" id="sfTarget" min="5" max="120" value="${safariOpts.target}" style="width:52px"></label>
+    <label title="Every area gets this many; rounded to a multiple of the stages">Safari families per area <input type="number" id="sfPerArea" min="1" max="12" value="${safariOpts.perArea}" style="width:44px"></label>
+    <label title="Placeholder; each stage introduces families per area ÷ stages and removes as many regional Pokémon">Stages <input type="number" id="sfStages" min="1" max="12" value="${safariOpts.stages}" style="width:44px"></label>
     <label title="Placeholder: Emerald's Safari Zone has 6 areas">Areas <input type="number" id="sfZones" min="1" max="12" value="${safariOpts.zones}" style="width:44px"></label>
     <button id="sfExport" type="button">SAFARI JSON</button></div>
     <div class="sfKnobs" style="margin-top:6px">Stage <input type="range" id="sfStage" min="0" max="${pl.stages}" value="${safariStage}"> <b>${safariStage}</b> · ${stageName(safariStage)}</div>
-    <div class="hint">${pl.families} Safari families (${pl.dex.length} species with their evolutions), from ${pl.region.poolFamilies} families not found in this region's wild tables${pl.region.starterFamiliesExcluded ? ' or among the starters' : ''}.
-    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the area recovers; faded = returns later. Tap one to find it in the Pokédex.</div>`;
+    <div class="hint">${pl.areas.length} areas × ${pl.perArea} Safari families = ${pl.families} (${pl.dex.length} species with their evolutions); each stage introduces ${pl.perStage} and ${pl.perStage} regional Pokémon leave in every area. From ${pl.region.poolFamilies} families not found in this region's wild tables${pl.region.starterFamiliesExcluded ? ' or among the starters' : ''}.
+    ${safariStarters ? '' : $('dexFrame') ? ' Starters not picked yet — open STARTERS once so they are excluded.' : ' Starters aren\'t available in this demo, so they aren\'t excluded here.'} Grey = regional Pokémon that leave as the Safari is established; faded = introduced later. Tap one to find it in the Pokédex.</div>`;
   for (const a of pl.areas){
     const r = SafariGen.residents(a, safariStage);
     h += `<div class="sfArea"><h4>${a.biome.toUpperCase()}${a.water ? ' (water)' : ''}</h4>
@@ -4590,9 +4608,9 @@ function renderSafari(pl){
   }
   if (pl.notes.length) h += `<div class="hint">${pl.notes.map(esc).join('<br>')}</div>`;
   v.innerHTML = h;
-  const knob = () => { safariOpts = { target:Math.max(5, +$('sfTarget').value || 35), zones:Math.max(1, +$('sfZones').value || 6) };
+  const knob = () => { safariOpts = { perArea:Math.max(1, +$('sfPerArea').value || 5), stages:Math.max(1, +$('sfStages').value || 5), zones:Math.max(1, +$('sfZones').value || 6) };
     try { localStorage.setItem('rmfSafari', JSON.stringify(safariOpts)); } catch (e) {} safariSync(); };
-  $('sfTarget').onchange = knob; $('sfZones').onchange = knob;
+  $('sfPerArea').onchange = knob; $('sfStages').onchange = knob; $('sfZones').onchange = knob;
   $('sfStage').oninput = e => { safariStage = +e.target.value; renderSafari(pl); };
   $('sfExport').onclick = () => download(`${(state.regionName || 'Region').replace(/[^\w-]+/g, '_')}_safari.json`,
     new Blob([JSON.stringify({ format:'safari-zone', regionName:state.regionName || 'Region', seed:state.seed, starterDex:safariStarters, ...pl }, null, 1)], { type:'application/json' }));

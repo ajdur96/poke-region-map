@@ -1,15 +1,18 @@
 /*
  * Safari Zone generator (story decision, 2026-12-09).
  *
- * The Safari Zone sits in the start town and is being restored by the player. Its areas are biomes that are rare or
- * absent in the region. At first (stage 0, degraded) each area holds only common regional Pokémon; as the player
- * manages it well (missions and good decisions), stage by stage, Safari-only families return and the regional
- * generalists fade out. Owner's rules:
+ * The Safari Zone sits in the start town and is being ESTABLISHED by the player (owner, 2026-12-14; was "restored").
+ * The player, the starter and every Pokémon that comes to live in the Safari are from the same distant region. Its
+ * areas are biomes that are rare or absent in the region. At first (stage 0) each area holds only common regional
+ * Pokémon; as the player manages it well (missions and good decisions), stage by stage, Safari families are
+ * introduced and the regional Pokémon leave. Owner's rules:
  *   - Safari families are found nowhere else in the region's wild tables, and are never the starters' families
  *     (starters are picked first; the Safari does not count toward the starters' type rarity).
  *   - "Uncommon" looks at five things: SV biome labels, FRLG habitat labels, types, heat and moisture.
- *   - ~35 families is an estimate, not a fixed number.
- *   - Return order: pioneer → mature (the profiles' pioneer–mature score); prey before their predators.
+ *   - Every area has the same number of families, and at every stage each area loses as many regional Pokémon as
+ *     it gains Safari families (owner, 2026-12-14), so an area's species count never changes. The knob is families
+ *     per area (was a ~35 total).
+ *   - Introduction order: pioneer → mature (the profiles' pioneer–mature score); prey before their predators.
  *
  * Measured vs placeholder: region label shares (zone profiles), type representation (the region's tables) and
  * climate (each family's CHELSA heat and moisture ranges vs the region's squares; Köppen bands only when the zones
@@ -22,10 +25,9 @@
 
 const VERSION = 'safari-v0';
 const SET = {
-  target:35,            // owner: an estimate, not fixed
+  perArea:5,            // Safari families per area (owner's knob, 2026-12-14); rounded to a multiple of stages
   zones:6,              // placeholder: Emerald's Safari Zone has 6 areas
-  stages:5,             // placeholder: restoration stages after the degraded start (stage 0)
-  commons:5,            // placeholder: regional Pokémon per area at stage 0
+  stages:5,             // placeholder: stages after the start (stage 0); each swaps perArea ÷ stages per area
   umbrellaWeight:0.5,   // placeholder: a family's FRLG habitat counts half when it is only the area biome's umbrella
   sameUmbrella:0.5,     // placeholder: an area's score × this for each chosen area under the same FRLG umbrella
   minFit:0.05, minScore:0.03,
@@ -162,7 +164,7 @@ const preyOK = (p, chosen, famKey) => { const any = p.prey.includes('any');   //
 
 /* ---------- main ----------
    opt: { excludeFamilies:[family ids] (generation toggle), starterDex:[national dex numbers of the starters' families],
-          target, zones, stages, commons } */
+          perArea, zones, stages } */
 function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const S = { ...SET, ...Object.fromEntries(Object.entries(opt).filter(([k, v]) => k in SET && v != null)) };
   const excl = new Set(opt.excludeFamilies || []), starterDex = new Set(opt.starterDex || []);
@@ -172,86 +174,99 @@ function plan(EG, profiles, zoneRes, genRes, opt = {}){
   const starterFams = new Set(fams.filter(f => f.members.some(d => starterDex.has(d))).map(f => f.id));
   const pool = fams.filter(f => !R.present.has(f.id) && !starterFams.has(f.id));
   const nov = new Map(pool.map(f => [f.id, familyNovelty(f, R, byDex, EG)]));
-  // 1. areas: rare biomes that have Safari candidates; spread over the FRLG umbrellas
+  // 1. candidate areas: rare biomes that have Safari candidates, best first, spread over the FRLG umbrellas
   const biomeInfo = Object.keys(BIOMES).map(B => {
     const cands = pool.filter(f => methodOK(f, B) && areaFit(f.rep, B) >= S.minFit);
     return { biome:B, umbrella:BIOMES[B], water:WATER_BIOMES.has(B), regionShare:r3(R.sv[B]), rarity:r3(R.svRarity[B]), candidates:cands.length };
   }).filter(b => b.candidates > 0);
-  const areas = [], left = biomeInfo.slice();
-  while (areas.length < S.zones && left.length){
+  const order = [], left = biomeInfo.slice();
+  while (left.length){
     let bi = 0, bv = -Infinity;
-    left.forEach((b, i) => { const same = areas.filter(a => a.umbrella === b.umbrella).length;
+    left.forEach((b, i) => { const same = order.filter(a => a.umbrella === b.umbrella).length;
       const v = b.rarity*Math.min(1, b.candidates/4)*Math.pow(S.sameUmbrella, same); if (v > bv){ bv = v; bi = i; } });
-    areas.push(left.splice(bi, 1)[0]);
+    order.push(left.splice(bi, 1)[0]);
   }
-  // 2. Safari families: each family goes to its best area; areas take turns picking (best score first, niche-
-  //    redundancy penalty, predators only once prey of theirs is in the same area, at most one apex per area)
-  const cand = [];
-  for (const f of pool) for (const a of areas){
-    if (!methodOK(f, a.biome)) continue;
-    const fit = areaFit(f.rep, a.biome), N = nov.get(f.id).N, s = fit*N;
-    if (fit >= S.minFit && s >= S.minScore) cand.push({ fam:f, area:a.biome, fit, N, s });
-  }
-  const chosen = new Map(areas.map(a => [a.biome, []])), taken = new Set();
-  const cap = a => a.water ? S.capWater : S.capLand;
-  for (let guard = 0; guard < 1000; guard++){
-    let best = null, bestV = -Infinity;
-    for (const c of cand){
-      if (taken.has(c.fam.id)) continue;
-      const a = areas.find(x => x.biome === c.area), here = chosen.get(c.area);
-      if (here.length >= cap(a)) continue;
-      if (here.some(x => x.fam.group === c.fam.group)) continue;   // a regional form and its normal family never share an area (2026-12-14)
-      const p = c.fam.rep;
-      if (needsPrey(p) && !preyOK(p, here, c.fam.id)) continue;
-      if (p.role === 'apex' && here.some(x => x.fam.rep.role === 'apex')) continue;
-      let adj = c.s;
-      for (const o of here){ const sim = cosine(p.habitat, o.fam.rep.habitat)*(p.diel === o.fam.rep.diel ? 1 : .8);
-        if (sim > S.redundancyTheta) adj *= 1 - S.redundancyRho*sim; }
-      // fairness: areas with fewer picks go first (a light nudge, not a quota)
-      adj /= 1 + 0.15*here.length;
-      if (adj > bestV){ bestV = adj; best = c; }
-    }
-    const total = [...chosen.values()].reduce((n, l) => n + l.length, 0);
-    if (!best || total >= S.target) break;
-    chosen.get(best.area).push(best); taken.add(best.fam.id);
-  }
-  // 3. return order: pioneer → mature across the whole Safari, then stages; a predator never returns before its prey
-  const all = [...chosen.values()].flat().sort((a, b) => a.fam.rep.pm - b.fam.rep.pm || a.fam.id - b.fam.id);
-  all.forEach((c, i) => { c.stage = 1 + Math.floor(i*S.stages/Math.max(1, all.length)); });
-  for (let pass = 0; pass < 3; pass++) for (const c of all){
-    const p = c.fam.rep; if (!needsPrey(p)) continue;
-    const any = p.prey.includes('any');
-    const prey = chosen.get(c.area).filter(o => o !== c && o.fam.id !== c.fam.id && (any ? o.fam.rep.preyClass && o.fam.rep.preyClass !== 'none' : p.prey.includes(o.fam.rep.preyClass)));
-    if (prey.length){ const first = Math.min(...prey.map(o => o.stage)); if (c.stage < first) c.stage = first; }
-  }
-  // 4. stage 0: common regional Pokémon in each area (widespread here, best fit first); they leave as the area recovers,
-  //    the least fitting first, all gone by the last stage
+  // equal swaps: k families in and k regional Pokémon out per stage, in every area → each area holds k × stages
+  const K = Math.max(1, Math.round(S.stages)), perStage = Math.max(1, Math.round(S.perArea/K)), full = perStage*K;
+  // regional Pokémon an area could start with (widespread here, best fit first); they leave least fitting first
   const regional = fams.filter(f => R.present.has(f.id));
+  const commonsFor = B => regional.filter(f => methodOK(f, B))
+    .map(f => ({ f, v:(R.appear.get(f.id) || 0)/Math.max(1, R.zones)*(0.25 + areaFit(f.rep, B)) }))
+    .sort((x, y) => y.v - x.v || x.f.id - y.f.id);
+  const cand = [];
+  for (const f of pool) for (const a of order){
+    if (!methodOK(f, a.biome)) continue;
+    const fit = areaFit(f.rep, a.biome), N = nov.get(f.id).N, sc = fit*N;
+    if (fit >= S.minFit && sc >= S.minScore) cand.push({ fam:f, area:a.biome, fit, N, s:sc });
+  }
+  const preyOf = (c, here) => { const p = c.fam.rep, any = p.prey.includes('any');
+    return here.filter(o => o !== c && o.fam.id !== c.fam.id && (any ? o.fam.rep.preyClass && o.fam.rep.preyClass !== 'none' : p.prey.includes(o.fam.rep.preyClass))); };
+  // 2. fill the areas: areas take turns (best score first, niche-redundancy penalty, predators only once prey of
+  //    theirs is in the same area, at most one apex per area), each up to `full`. Every area must reach `full`
+  //    (same count everywhere): one that can't is dropped and the next rarest biome takes its place.
+  let areas = order.slice(0, S.zones), next = S.zones, chosen;
+  for (let round = 0; round < 20; round++){
+    chosen = new Map(areas.map(a => [a.biome, []])); const taken = new Set();
+    const cap = a => Math.min(full, a.water ? S.capWater : S.capLand, commonsFor(a.biome).length);
+    for (let guard = 0; guard < 2000; guard++){
+      let best = null, bestV = -Infinity;
+      for (const c of cand){
+        if (taken.has(c.fam.id) || !chosen.has(c.area)) continue;
+        const a = areas.find(x => x.biome === c.area), here = chosen.get(c.area);
+        if (here.length >= cap(a)) continue;
+        if (here.some(x => x.fam.group === c.fam.group)) continue;   // a regional form and its normal family never share an area (2026-12-14)
+        const p = c.fam.rep;
+        if (needsPrey(p) && !preyOK(p, here, c.fam.id)) continue;
+        if (p.role === 'apex' && here.some(x => x.fam.rep.role === 'apex')) continue;
+        let adj = c.s;
+        for (const o of here){ const sim = cosine(p.habitat, o.fam.rep.habitat)*(p.diel === o.fam.rep.diel ? 1 : .8);
+          if (sim > S.redundancyTheta) adj *= 1 - S.redundancyRho*sim; }
+        adj /= 1 + 0.15*here.length;   // areas with fewer picks go first (a light nudge)
+        if (adj > bestV){ bestV = adj; best = c; }
+      }
+      if (!best) break;
+      chosen.get(best.area).push(best); taken.add(best.fam.id);
+    }
+    const thin = areas.filter(a => chosen.get(a.biome).length < full);
+    if (!thin.length) break;
+    areas = areas.filter(a => !thin.includes(a));
+    while (areas.length < S.zones && next < order.length) areas.push(order[next++]);
+  }
+  // 3. introductions per area: pioneer → mature, a predator only after (or with) one of its prey; perStage per stage
+  const all = [];
+  for (const a of areas){
+    const l = chosen.get(a.biome), placed = [], rest = l.slice().sort((x, y) => x.fam.rep.pm - y.fam.rep.pm || x.fam.id - y.fam.id);
+    while (rest.length){
+      const i = rest.findIndex(c => !needsPrey(c.fam.rep) || preyOf(c, placed).length);
+      const c = rest.splice(i >= 0 ? i : 0, 1)[0];
+      c.stage = 1 + Math.floor(placed.length/perStage); placed.push(c); all.push(c);
+    }
+    chosen.set(a.biome, placed);
+  }
+  // 4. stage 0: as many regional Pokémon as the area will get Safari families; perStage leave at each stage,
+  //    least fitting first, all gone at the last stage
   const out = areas.map(a => {
-    const commons = regional.filter(f => methodOK(f, a.biome))
-      .map(f => ({ f, v:(R.appear.get(f.id) || 0)/Math.max(1, R.zones)*(0.25 + areaFit(f.rep, a.biome)) }))
-      .sort((x, y) => y.v - x.v || x.f.id - y.f.id).slice(0, S.commons);
-    const ex = chosen.get(a.biome).slice().sort((x, y) => x.stage - y.stage || x.fam.rep.pm - y.fam.rep.pm);
+    const ex = chosen.get(a.biome), n = ex.length, commons = commonsFor(a.biome).slice(0, n);
     return { ...a,
       commons:commons.map(({ f }, i) => ({ name:f.rep.name, dex:f.rep.dex, members:f.members,
-        leaveStage:Math.max(1, Math.ceil(S.stages*(commons.length - i)/Math.max(1, commons.length))) })),
+        leaveStage:Math.max(1, Math.round(n/perStage) - Math.floor(i/perStage)) })),
       exotics:ex.map(c => ({ name:c.fam.rep.name, dex:c.fam.rep.dex, members:c.fam.members, stage:c.stage, types:c.fam.rep.types,
         role:c.fam.rep.role, pm:c.fam.rep.pm, fit:r3(c.fit), novelty:r3(c.N), axes:nov.get(c.fam.id).axes, score:r3(c.s) })) };
   });
   const exDex = [...new Set(out.flatMap(a => a.exotics.flatMap(e => e.members)))].sort((a, b) => a - b);
   const notes = [];
-  if (all.length < S.target) notes.push(`Only ${all.length} Safari families fit (target ${S.target}): the Gen 1–3 roster left after the region's own families and the starters is small. More generations will raise this.`);
+  if (out.length < S.zones) notes.push(`Only ${out.length} of ${S.zones} areas can hold ${full} Safari families each (biomes with fewer were skipped). Lower the families per area or the stage count for more areas.`);
   if (R.climZones.length) notes.push(`Heat and moisture rarity from CHELSA: how poorly each family's climate range fits the region's ${R.climZones.length} squares.`);
   else if (!Object.keys(R.koppen).length) notes.push('No Köppen climate in the zones: heat and moisture rarity skipped.');
   notes.push('Weights, caps, stage count and the FRLG umbrella weight are placeholders' + (R.climZones.length ? '.' : '; so are the Köppen → heat/moisture bands.'));
-  return { version:VERSION, settings:S, stages:S.stages,
+  return { version:VERSION, settings:S, stages:K, perStage, perArea:full,
     region:{ svShares:Object.fromEntries(Object.entries(R.sv).map(([k, v]) => [k, r3(v)])), heat:R.heat, moisture:R.moist,
              typeRepresentation:Object.fromEntries(Object.entries(R.typeRep).map(([k, v]) => [k, r3(v)])),
              familiesInRegion:R.present.size, starterFamiliesExcluded:starterFams.size, poolFamilies:pool.length },
     biomes:biomeInfo, areas:out, families:all.length, dex:exDex, notes };
 }
 
-/* Residents of one area at a stage: regional commons still there + Safari families that have returned. */
+/* Residents of one area at a stage: regional Pokémon still there + Safari families introduced so far. */
 function residents(area, stage){
   return { commons:area.commons.filter(c => stage < c.leaveStage), exotics:area.exotics.filter(e => e.stage <= stage) };
 }

@@ -15,7 +15,16 @@ for (const [name, zr] of [['synthetic', ZP.buildZoneProfiles(require('./testRegi
   const a = SG.plan(EG, PR, zr, er, { starterDex }), b = SG.plan(EG, PR, zr, er, { starterDex });
   ok(JSON.stringify(a) === JSON.stringify(b), `${name}: deterministic`);
   const ex = a.areas.flatMap(x => x.exotics);
-  ok(ex.length > 0 && ex.length <= SG.SET.target, `${name}: ${ex.length} Safari families (≤ ${SG.SET.target}) in ${a.areas.length} areas`);
+  ok(ex.length > 0 && a.areas.every(x => x.exotics.length === a.perArea), `${name}: ${a.areas.length} areas, ${a.perArea} Safari families each`);
+  let equal = true;
+  for (const x of a.areas) for (let k = 0; k <= a.stages; k++){
+    const r = SG.residents(x, k), r1 = k ? SG.residents(x, k - 1) : null;
+    if (r.commons.length + r.exotics.length !== a.perArea) equal = false;
+    if (r1 && (r.exotics.length - r1.exotics.length !== a.perStage || r1.commons.length - r.commons.length !== a.perStage)) equal = false;
+  }
+  ok(equal, `${name}: every stage introduces ${a.perStage} and removes ${a.perStage} per area (species count constant)`);
+  const c2 = SG.plan(EG, PR, zr, er, { starterDex, perArea:6, stages:3 });
+  ok(c2.perStage === 2 && c2.areas.every(x => x.exotics.length === 6), `${name}: 6 per area over 3 stages → 2 in, 2 out per stage`);
   ok(ex.every(e => !inRegion.has(famOfDex.get(e.dex).id)), `${name}: no Safari family in the region's wild tables`);
   ok(ex.every(e => !starterDex.includes(e.dex)), `${name}: no Safari family among the starters`);
   ok(new Set(ex.map(e => e.dex)).size === ex.length, `${name}: each family in one area only`);
@@ -29,13 +38,13 @@ for (const [name, zr] of [['synthetic', ZP.buildZoneProfiles(require('./testRegi
         const ps = x.exotics.filter(o => o !== e && (any ? PR.species.find(s => s.dex === o.dex).preyClass !== 'none' : p.prey.includes(PR.species.find(s => s.dex === o.dex).preyClass)));
         if (!ps.length || Math.min(...ps.map(o => o.stage)) > e.stage) prey = false; } }
   }
-  const all = ex.slice().sort((x, y) => x.pm - y.pm);
-  for (let i = 1; i < all.length; i++) if (all[i].stage < all[i - 1].stage && all[i].pm !== all[i - 1].pm && !(PR.species.find(s => s.dex === all[i - 1].dex).prey || []).length) order = false;
-  ok(prey, `${name}: every predator has prey in its area, returning no later than it`);
-  ok(order, `${name}: return order follows pioneer → mature (except predators waiting for prey)`);
+  for (const x of a.areas){ const all = x.exotics.slice().sort((p, q) => p.pm - q.pm);
+    for (let i = 1; i < all.length; i++) if (all[i].stage < all[i - 1].stage && all[i].pm !== all[i - 1].pm && !(PR.species.find(s => s.dex === all[i - 1].dex).prey || []).length) order = false; }
+  ok(prey, `${name}: every predator has prey in its area, introduced no later than it`);
+  ok(order, `${name}: introduction order follows pioneer → mature (except predators waiting for prey)`);
   const r0 = a.areas.map(x => SG.residents(x, 0)), rN = a.areas.map(x => SG.residents(x, a.stages));
   ok(r0.every(r => !r.exotics.length), `${name}: stage 0 has no Safari families`);
-  ok(rN.every(r => !r.commons.length), `${name}: fully restored areas have no regional Pokémon left`);
+  ok(rN.every(r => !r.commons.length), `${name}: fully established areas have no regional Pokémon left`);
   ok(a.dex.length >= ex.length, `${name}: Safari Pokédex ${a.dex.length} species`);
 }
 console.log(fails ? `${fails} FAILED` : 'all passed');
