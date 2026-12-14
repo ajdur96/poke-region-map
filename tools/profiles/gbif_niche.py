@@ -415,7 +415,9 @@ def main():
             mf = marine_flag(key, a)
             share = entry.get('openSeaCells', 0) / entry['cells'] if entry.get('cells') else 0
             entry['openSeaShare'] = round(share, 3)
-            entry['marine'] = (mf is True and share >= 0.25) or (mf is None and share >= 0.5)
+            # no profile: needs 65% open sea and enough cells (tiny-island land animals - habu, Ryukyu spiny rat,
+            # Marquesas lorikeet - sit on sea pixels at 0.25°; fix 2026-12-14)
+            entry['marine'] = (mf is True and share >= 0.25) or (mf is None and share >= 0.65 and entry['cells'] >= a.min_cells)
             entry['marineSource'] = (f'GBIF species profiles {"marine" if mf else "not marine"}' if mf is not None
                                      else 'no profile') + f'; open-sea share {share:.0%}'
             if missing:
