@@ -112,8 +112,6 @@ SEA       Pleuronectidae (GBIF species profiles marine; open-sea share 89%): sea
 SEA       Pollicipes Leach, 1817 (GBIF species profiles marine; open-sea share 29%): sea temperature from 240 of 249 cells; land climate not used
 SEA       Porifera (GBIF species profiles marine; open-sea share 33%): sea temperature from 237 of 257 cells; land climate not used
 SEA       Prionace glauca (Linnaeus, 1758) (GBIF species profiles marine; open-sea share 79%): sea temperature from 266 of 267 cells; land climate not used
-SEA       Protobothrops elegans (Gray, 1849) (no profile; open-sea share 60%): sea temperature from 15 of 15 cells; land climate not used
-SEA       Protobothrops flavoviridis (Hallowell, 1861) (no profile; open-sea share 53%): sea temperature from 36 of 36 cells; land climate not used
 SEA       Pterois Oken, 1817 (GBIF species profiles marine; open-sea share 65%): sea temperature from 550 of 559 cells; land climate not used
 SEA       Pycnogonida (GBIF species profiles marine; open-sea share 63%): sea temperature from 498 of 527 cells; land climate not used
 SEA       Regalecus glesne Ascanius, 1772 (GBIF species profiles marine; open-sea share 72%): sea temperature from 242 of 251 cells; land climate not used
@@ -135,12 +133,10 @@ SEA       Sulidae (GBIF species profiles marine; open-sea share 47%): sea temper
 SEA       Syngnathus Linnaeus, 1758 (GBIF species profiles marine; open-sea share 39%): sea temperature from 338 of 376 cells; land climate not used
 SEA       Tentaculata (GBIF species profiles marine; open-sea share 42%): sea temperature from 377 of 413 cells; land climate not used
 SEA       Tetraodontidae (GBIF species profiles marine; open-sea share 42%): sea temperature from 532 of 561 cells; land climate not used
-SEA       Tokudaia Kuroda, 1943 (no profile; open-sea share 100%): sea temperature from 1 of 1 cells; land climate not used
 SEA       Torpediniformes (GBIF species profiles marine; open-sea share 55%): sea temperature from 302 of 310 cells; land climate not used
 SEA       Tridacna Bruguière, 1797 (GBIF species profiles marine; open-sea share 61%): sea temperature from 190 of 193 cells; land climate not used
 SEA       Tursiops truncatus (Montagu, 1821) (GBIF species profiles marine; open-sea share 60%): sea temperature from 471 of 478 cells; land climate not used
 SEA       Uranoscopidae (GBIF species profiles marine; open-sea share 75%): sea temperature from 721 of 736 cells; land climate not used
 SEA       Ursus maritimus Phipps, 1774 (GBIF species profiles marine; open-sea share 56%): sea temperature from 561 of 637 cells; land climate not used
 SEA       Vampyroteuthis infernalis Chun, 1903 (GBIF species profiles marine; open-sea share 97%): sea temperature from 424 of 428 cells; land climate not used
-SEA       Vini ultramarina (Kuhl, 1820) (no profile; open-sea share 90%): sea temperature from 10 of 10 cells; land climate not used
 SEA       Zalophus californianus (Lesson, 1828) (GBIF species profiles marine; open-sea share 48%): sea temperature from 306 of 335 cells; land climate not used

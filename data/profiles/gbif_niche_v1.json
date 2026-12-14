@@ -33023,7 +33023,7 @@
     "p90": 26.45
    },
    "openSeaShare": 0.6,
-   "marine": true,
+   "marine": false,
    "marineSource": "no profile; open-sea share 60%",
    "problem": "only 15 cells"
   },
@@ -33077,7 +33077,7 @@
     "p90": 25.64
    },
    "openSeaShare": 0.528,
-   "marine": true,
+   "marine": false,
    "marineSource": "no profile; open-sea share 53%"
   },
   "Protopterus amphibius": {
@@ -40196,7 +40196,7 @@
     "p90": 25.14
    },
    "openSeaShare": 1.0,
-   "marine": true,
+   "marine": false,
    "marineSource": "no profile; open-sea share 100%",
    "problem": "only 1 cells"
   },
@@ -42274,7 +42274,7 @@
     "p90": 28.14
    },
    "openSeaShare": 0.9,
-   "marine": true,
+   "marine": false,
    "marineSource": "no profile; open-sea share 90%",
    "problem": "only 10 cells"
   },
@@ -64099,11 +64099,11 @@
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 1.55,
-     "p25": 5.25,
-     "p50": 12.55,
-     "p75": 16.35,
-     "p90": 19.35
+     "p10": 1.95,
+     "p25": 7.15,
+     "p50": 13.95,
+     "p75": 19.35,
+     "p90": 25.95
     },
     "tempSeasonality": {
      "p10": null,
@@ -64127,11 +64127,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 470.0,
-     "p25": 698.9,
-     "p50": 1127.7,
-     "p75": 1343.7,
-     "p90": 1656.1
+     "p10": 494.2,
+     "p25": 789.9,
+     "p50": 1217.0,
+     "p75": 1501.6,
+     "p90": 1815.9
     },
     "precipSeasonality": {
      "p10": null,
@@ -64142,14 +64142,8 @@
     }
    },
    "evidence": 1.2,
-   "seaTempC": {
-    "p10": 27.86,
-    "p25": 27.86,
-    "p50": 28.0,
-    "p75": 28.0,
-    "p90": 28.14
-   },
-   "seaEvidence": 0.2
+   "seaTempC": null,
+   "seaEvidence": 0.0
   },
   {
    "dex": 334,
@@ -64342,16 +64336,53 @@
     "ocean": 0.978,
     "Cfa": 0.022
    },
-   "climate": null,
-   "evidence": 0.9,
-   "seaTempC": {
-    "p10": 24.71,
-    "p25": 24.81,
-    "p50": 25.43,
-    "p75": 25.71,
-    "p90": 26.45
+   "climate": {
+    "annualMeanTempC": {
+     "p10": 20.85,
+     "p25": 21.35,
+     "p50": 22.45,
+     "p75": 23.05,
+     "p90": 24.05
+    },
+    "tempSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "maxTempWarmestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "minTempColdestMonthC": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    },
+    "annualPrecipMm": {
+     "p10": 2263.2,
+     "p25": 2392.3,
+     "p50": 2642.2,
+     "p75": 2900.8,
+     "p90": 3313.3
+    },
+    "precipSeasonality": {
+     "p10": null,
+     "p25": null,
+     "p50": null,
+     "p75": null,
+     "p90": null
+    }
    },
-   "seaEvidence": 0.9
+   "evidence": 0.9,
+   "seaTempC": null,
+   "seaEvidence": 0.0
   },
   {
    "dex": 337,
@@ -87382,11 +87413,11 @@
    },
    "climate": {
     "annualMeanTempC": {
-     "p10": 5.85,
-     "p25": 7.35,
-     "p50": 9.45,
-     "p75": 10.35,
-     "p90": 18.75
+     "p10": 6.15,
+     "p25": 7.95,
+     "p50": 9.65,
+     "p75": 18.15,
+     "p90": 21.75
     },
     "tempSeasonality": {
      "p10": null,
@@ -87410,11 +87441,11 @@
      "p90": null
     },
     "annualPrecipMm": {
-     "p10": 592.0,
-     "p25": 707.9,
-     "p50": 861.0,
-     "p75": 1064.2,
-     "p90": 1509.8
+     "p10": 603.3,
+     "p25": 735.9,
+     "p50": 893.1,
+     "p75": 1450.8,
+     "p90": 2442.1
     },
     "precipSeasonality": {
      "p10": null,
@@ -87425,14 +87456,8 @@
     }
    },
    "evidence": 0.95,
-   "seaTempC": {
-    "p10": 25.14,
-    "p25": 25.14,
-    "p50": 25.14,
-    "p75": 25.14,
-    "p90": 25.14
-   },
-   "seaEvidence": 0.15
+   "seaTempC": null,
+   "seaEvidence": 0.0
   },
   {
    "dex": 778,
