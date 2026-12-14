@@ -608,6 +608,27 @@ def main():
             pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex agrees"]
             pr["habitat"]["notes"].append(DEX_CONFIRMS[dex])
 
+    # Real-animal land cover for low-confidence basic stages (owner, 2026-12-14): blended half and half with the
+    # current habitat, raised to medium. Family members that only inherited the low habitat get the same blend.
+    lc_path = Path(__file__).resolve().parents[2] / "data/profiles/organism_landcover_v1.json"
+    if lc_path.exists() and MAX_DEX > 386:
+        lc = json.loads(lc_path.read_text(encoding="utf-8"))["species"]
+        for dex_s, rec in lc.items():
+            base = profiles.get(int(dex_s))
+            if not base or base["habitat"]["confidence"] != "low" or not rec["habitat"]:
+                continue
+            for pr in profiles.values():
+                if pr["family"] != base["family"] or pr["habitat"]["confidence"] != "low":
+                    continue
+                if pr is not base and not any(s.startswith("family") for s in pr["habitat"]["sources"]):
+                    continue
+                w, rd = pr["habitat"]["weights"], rec["habitat"]
+                b = {k: 0.5 * w.get(k, 0) + 0.5 * rd.get(k, 0) for k in set(w) | set(rd)}
+                pr["habitat"]["weights"] = {k: round(v, 4) for k, v in sorted(b.items(), key=lambda kv: -kv[1]) if v > 0}
+                pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["real-animal land cover (blended half)"]
+                pr["habitat"]["confidence"] = "medium"
+                issues["habitat blended with real-animal land cover"] += 1
+
     # Food-chain level from diet (owner, 2026-12-12: options 6 + 3; numbers approved 2026-12-13).
     #   6: level follows what is eaten, not how it is obtained: a detritivore with animal prey (a carrion eater) ranks
     #      like the smallest hunter of that prey (1). Rock, garbage and plant-litter eaters stay 0.

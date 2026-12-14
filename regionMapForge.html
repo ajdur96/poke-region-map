@@ -4472,6 +4472,25 @@ function wildDex(er){                                         // national dex nu
   if (plan){ out.clear(); for (const z of Object.values(plan.zones)) for (const st of Object.values(z.stages)) for (const s of st) if (s.dex) out.add(s.dex); }
   return [...out].sort((a, b) => a - b);
 }
+// how many squares each species is found in (owner, 2026-12-14: sort the Pokédex by it); evolved stages count only
+// where the level plan places them at the chosen badges
+var sqCountCache = null;
+function squareCounts(er){
+  const key = encCache.key + '|' + badgeKey(); if (sqCountCache && sqCountCache.key === key) return sqCountCache.out;
+  const byName = new Map(PokemonProfiles.species.map(p => [p.name, p.dex])), plan = levelPlan(), out = {};
+  const sqOf = new Map(zoneProfiles().zones.map(z => [z.id, z.square]));
+  const perSq = new Map();
+  for (const z of er.zones){
+    const q = sqOf.get(z.id); if (!q) continue;
+    const k = q.y*MW + q.x; if (!perSq.has(k)) perSq.set(k, new Set());
+    const s = perSq.get(k), pz = plan && plan.zones[z.id];
+    if (pz){ for (const st of Object.values(pz.stages)) for (const x of st) if (x.dex) s.add(x.dex); }
+    else for (const byT of Object.values(z.tables || {})) for (const list of Object.values(byT || {}))
+      for (const n of list || []){ const d = byName.get(String(n).toLowerCase()); if (d) s.add(d); }
+  }
+  for (const s of perSq.values()) for (const d of s) out[d] = (out[d] || 0) + 1;
+  sqCountCache = { key, out }; return out;
+}
 function dexSync(){
   if (layout !== 'dex') return;
   const f = $('dexFrame'); if (!f) return;
@@ -4481,7 +4500,7 @@ function dexSync(){
   if (!w || !state.terrain || state.forging) return;
   const er = encounterTables(); if (!er) return;
   const d = dexOpts();
-  w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed });
+  w.setRegion({ wildDex:wildDex(er), poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
   if (w.selectSpecies) w.selectSpecies(dexPick);
   if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
   safariSync();
