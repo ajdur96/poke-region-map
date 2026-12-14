@@ -1,0 +1,68 @@
+==Biology==
+Slowpoke is a pink {{OBP|Pokémon|species}} that resembles a cross between a {{wp|salamander}} and a {{wp|hippopotamus}}. It has vacant eyes that never seem focused, curled ears, and a rounded, tan muzzle. It has four legs, each of which ends in a single white claw. Its long, tapering tail has a white tip. This tail drips a sweet, sappy substance that is attractive to many species of fish. Slowpoke uses the tail as a fishing lure. The tail often breaks off, but it will grow back. In [[Detective Pikachu Returns]], it is shown to grow back very quickly. [[Slowpoke Tail|Slowpoke tails]] are considered a delicacy and commonly used as a cooking ingredient: in [[Alola]], they are often dried and used in home-cooked stews, while in [[Galar]], [[Smoke-Poke Tail|they are smoked and packaged]] as a [[curry]] ingredient. Slowpoke is also known to dive underwater to hunt, but is often itself caught instead.
+
+Slowpoke has a notoriously dim intellect and often forgets what it was doing. It takes a long time to respond to outside stimuli. For example, it can take up to five seconds to process pain and can take an entire day to notice when its tail has been bitten. Slowpoke is commonly found at the {{DL|List of Pokémon by habitat|Water's-edge Pokémon|water's edge}}. In some places, it is believed that Slowpoke's yawn causes rain. This Pokémon is worshipped in those areas. Its vacant expression is said to help some people relax, whilst causing irritation to others. It is posited that those who lead hectic lives are most likely to become relaxed. As mentioned in [[Pokémon Sleep]], researchers have debated if Slowpoke is either awake or asleep while it stands around doing nothing.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+===Forms===
+Slowpoke has a regional form: {{rf|Galarian}} Slowpoke.
+
+{{rf|Galarian}} Slowpoke's body is a slightly different shade of pink, and it has gained yellow colorations on its forehead and tail. This tail is always down and is said to have a spicy taste. 
+
+Galarian Slowpoke's diet consists of eating spices. Much like its Kantonian counterpart, Galarian Slowpoke is known to relax on seashores and riverbanks without a care in the world. However, sometimes it will get a very sharp look in its eyes as if it is about to think of something tremendous, although it will quickly forget and return to its normal expression afterward.
+
+It is believed that this behavior, along with the spicy taste of its tail, is a result of Galarica particles built up from its diet of native [[Galarica]] seeds affecting its brain and body.<ref>[https://swordshield.pokemon.com/en-us/expansionpass/pokemon/slowpoke/ Galarian Slowpoke Discovered | Official Website | Pokémon Sword and Pokémon Shield]</ref> This diet also affects Slowpoke's two different Evolutions, including the {{p|Shellder}} that attaches to it, which is induced by either the [[Galarica Cuff]] or the [[Galarica Wreath]]. Due to the scent of the spice emanating from its tail, the Galarian Slowpoke often has difficulties while fishing. They can also be found in the [[Coastal Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Galar's regional life is simulated.
+
+===Evolution===
+Slowpoke evolves into either {{p|Slowbro}} or {{p|Slowking}}.
+
+{{rf|Galarian}} Slowpoke evolves into either Galarian Slowbro or Galarian Slowking.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Slowpoke'''
+{{Evobox/1branch2
+|type1=Water
+|type2=Psychic
+|no1=0079
+|name1=Slowpoke
+|type1-1=Water
+|type2-1=Psychic
+|evo1a=
+|no2a=0080
+|name2a=Slowbro
+|type1-2a=Water
+|type2-2a=Psychic
+|evo1b=
+|no2b=0199
+|name2b=Slowking
+|type1-2b=Water
+|type2-2b=Psychic}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Slowpoke'''
+{{Evobox/1branch2
+|type1=Psychic
+|art1=079Slowpoke-Galar
+|no1=0079
+|name1=Slowpoke
+|form1=Galarian Form
+|type1-1=Psychic
+|evo1a=
+|art2a=080Slowbro-Galar
+|no2a=0080
+|name2a=Slowbro
+|type1-2a=Poison
+|type2-2a=Psychic
+|form2a=Galarian Form
+|evo1b=
+|no2b=199
+|art2b=0199Slowking-Galar
+|name2b=Slowking
+|form2b=Galarian Form
+|type1-2b=Poison
+|type2-2b=Psychic}}
+</div>
+</div>

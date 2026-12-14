@@ -1,0 +1,19 @@
+==Biology==
+Cherubi is a small, cherry-like {{OBP|Pokémon|species}} with a round, deep-pink body with two stubby feet. The body becomes redder when bathed in sunlight, which signals that it has stockpiled a lot of nutrients. It has beady eyes and a purple-red stripe running down part of its face. Cherubi has a short stem with two big, green leaves and a second, much smaller head growing out of it. This second head is vestigial in terms of function, but it contains nutrients that contribute to Cherubi's growth as its initial source of food. The second head is apparently edible and has a sweet taste, and several Pokémon such as {{p|Starly}} have been seen trying to pluck it off. When the second head begins to shrivel and wilt, it means Cherubi is close to evolving. The second head detaches after Cherubi evolves, which become food for other creatures. Cherubi is attracted to [[honey]].
+
+===Evolution===
+Cherubi evolves into {{p|Cherrim}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-2
+|type1=Grass
+|pictype=art
+|no1=0420
+|name1=Cherubi
+|type1-1=Grass
+|evo1=
+|no2=0421
+|name2=Cherrim
+|type1-2=Grass}}
+</div>

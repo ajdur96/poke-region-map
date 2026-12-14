@@ -1,0 +1,49 @@
+==Biology==
+[[File:Sun Moon Decidueye Z-Move artwork.png|thumb|200px|Decidueye pulling its hood closed and aiming an arrow quill]]
+[[File:Decidueye SM concept art.jpg|thumb|left|250px|[[:a:Category:Concept art from Pokémon Sun and Moon|Concept art]] featuring Decidueye from {{g|Sun and Moon}}]]
+
+Decidueye is a tall, avian {{OBP|Pokémon|species}} that resembles an owl. The upper portion of its face is dark green with a thin, orange mask-like marking encircling its eyes. Its eyes are reddish-orange and it has a hooked dark green beak. The feathers covering its wings and back are brown, while the rest of its body is primarily white. The three feathers at the tip of each wing are structured similar to fingers and have lighter tips. The backs of its wings and torso are dotted with many white spots, there are six on each wing. The inside of each wing has a line of upside-down, reddish-orange triangles across the top. It has long legs, feet with two toes facing forward and two backward, and short dark green talons. Its tail consists of three long, green leaves. A leafy hood covers its head and shoulders, and partially covers its face. The hood is smoothly draped across the shoulders and back, but has uneven edges. Around the head, the hood forms many pointed projections that extend over its face. A single white feather with a reddish-orange base extends from the top of its hood. In the center of its chest is a reddish-orange X shape formed by dead leaves. Extending from its hood are two vines that, when pulled, close the hood further over Decidueye's face and improves its focus. The vines can also be used as bowstrings.
+
+Decidueye is cool and cautious by nature, but it begins to panic if surprised. It can hide from opponents by masking its presence, allowing it to attack unaware foes.<ref>[http://www.pokemon-sunmoon.com/en-us/pokemon/decidueye/ Decidueye | Pokémon Sun and Pokémon Moon] ([https://web.archive.org/web/20161027142114/http://www.pokemon-sunmoon.com/en-us/pokemon/decidueye/ archived])</ref> It takes only a tenth of a second for it to pluck, aim, and fire an arrow quill from its wings. It is not only quick but also accurate, capable of striking targets over half a mile away.
+
+[[Alola]]n Decidueye is the [[signature move|only known Pokémon]] capable of learning the [[move]] {{m|Spirit Shackle}}. It is also the only known Pokémon capable of using the [[Z-Move]] {{m|Sinister Arrow Raid}}. Additionally, Alolan Decidueye and its pre-evolved forms are the [[Signature Ability|only known Pokémon]] that can have the [[Ability]] {{a|Long Reach}}.
+
+===Forms===
+Decidueye has a [[regional form]]: {{rf|Hisuian}} Decidueye.
+
+Compared to [[Alola]]n Decidueye, Hisuian Decidueye has a smaller wing area and thicker legs. The plumes around its ankles are longer, its feet are black with white talons, and its tail feathers are red. Its head and neck covering are also red, with orange and white accents, and together they resemble an ''ayaigasa''.<ref name=ayaigasa>http://www.kasama.or.jp/english/yabusame/</ref> Its wings appear to have more layers, and the rachises of its feathers are capable of storing air, allowing it to withstand the extreme cold of the [[Hisui]] [[region]].
+
+{{rf|Hisuian}} Decidueye is said to have a stalwart, fierce personality, although it will tolerate those who do not act hostile towards it. It has a nomadic lifestyle, wandering the Hisui region in search of food. Unlike its Alolan counterpart, it prefers to fight at close range in order to overwhelm enemies. Its legs can deliver powerful kicks that can knock down trees and destroy boulders. Hisuian Decidueye's signature strategy is to fly towards its foes to unleash kicks, then use its hidden arrow quills in order to deliver multiple attacks in a row.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/decidueye/ Hisuian Decidueye | Pokémon Legends: Arceus]</ref>
+
+Hisuian Decidueye is the only known Pokémon capable of learning the move {{m|Triple Arrows}}.
+
+===Evolution===
+Decidueye evolves from {{p|Dartrix}} and is the final form of {{p|Rowlet}}.
+
+In [[Hisui]], Decidueye has a [[regional form]] that evolves from Dartrix and is the final form of Rowlet.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/2branch2
+|type1=Grass
+|type2=Ghost
+|no1=0722
+|name1=Rowlet
+|type1-1=Grass
+|type2-1=Flying
+|evo1=
+|no2=0723
+|name2=Dartrix
+|type1-2=Grass
+|type2-2=Flying
+|evo2a=
+|no3a=724
+|name3a=Decidueye
+|type1-3a=Grass
+|type2-3a=Ghost
+|evo2b=
+|no3b=0724
+|name3b=Decidueye
+|art3b=0724Decidueye-Hisui
+|type1-3b=Grass
+|type2-3b=Fighting
+|form3b=Hisuian Form}}
+</div>

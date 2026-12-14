@@ -1,0 +1,53 @@
+==Biology==
+Wooper is a mostly blue, {{wp|amphibian|amphibious}}  {{OBP|Pokémon|species}} that resembles an upright, armless {{wp|axolotl}}. Wooper's head is large compared to its body, and it has small, round, black eyes. It has purple, branching gills on either side of its head; the males have more branches in its gills than the females. Wooper stands on two small, round feet, and it has a large, thick tail. On its belly are dark blue curved markings.
+
+It is implied in the {{aniseries|JN}} episode ''[[JN008|The Sinnoh Iceberg Race!]]'' that Wooper is a dull-witted Pokémon oblivious to its surroundings. Wooper lives in {{DL|List of Pokémon by habitat|Water's-edge Pokémon|cold water}} most of the time. When sleeping, it partially buries itself in the mud at the bottom. It will occasionally leave the water when the air cools in the evening to search for food along the shore. While walking on land, it coats its body with a slimy, toxic film that keeps its skin from dehydrating and insulates against the cold. The film causes a shooting pain if touched barehanded. It is a timid Pokémon and tends to stay close to {{p|Quagsire}}. {{p|Arbok}} is a natural predator of Wooper. As shown in [[Pokémon Sleep]], Wooper tends to bury half its body in the mud at the bottom of the water to sleep. When Wooper also does this while sleeping on land. By sleeping in the mud on land, Wooper can keep its skin wet and prevent dehydration.
+
+===Forms===
+Wooper has a [[regional form]]: {{rf|Paldean}} Wooper.
+
+Wooper in the [[Paldea]] region has a brown coloration, with two pairs of bone-shaped gills branching from its head, as well as an eight-pronged pattern on its stomach. Paldean Wooper once lived in the water during ancient times until they were forced out of their territory. As a result, they gradually adapted to living on land, namely in marshes. Paldean Wooper employs two adaptations to allow it to survive on land: its gills have hardened, and it coats its body with a poisonous film that keeps it from drying out. However, these adaptations resulted in Paldean Wooper having heavy bodies and being only able to move really slowly. To defend itself, Paldean Wooper can use its gills to unleash a powerful poisonous liquid.<ref name=SVsite>[https://scarletviolet.pokemon.com/en-us/pokemon/paldean_wooper/ Paldean Wooper — Pokémon Scarlet and Pokémon Violet | Official Website]</ref> Paldean Wooper travel and work together in groups of three or four, and enlist the help of their evolutionary relative, {{p|Clodsire}}, to ferry them across water. Despite the adaptational change, Paldean Wooper can still float or swim in the water. Paldean Wooper usually lives in muddy wetlands. As mentioned in [[Pokémon Sleep]], Paldean Wooper has been observed sleeping with its whole body coated in mud.
+
+===Evolution===
+Wooper evolves into {{p|Quagsire}}.
+
+{{rf|Paldean}} Wooper evolves into {{p|Clodsire}}.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Wooper'''
+{{Evobox-2
+|type=Water
+|type2=Ground
+|pictype=art
+|no1=0194
+|name1=Wooper
+|type1-1=Water
+|type2-1=Ground
+|evotype1=Level
+|evo1=
+|no2=0195
+|name2=Quagsire
+|type1-2=Water
+|type2-2=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Paldean Wooper'''
+{{Evobox-2
+|type1=Poison
+|type2=Ground
+|pictype=sprite
+|no1=0194Wooper-Paldea
+|name1=Wooper
+|form1=Paldean Form
+|type1-1=Poison
+|type2-1=Ground
+|evotype1=Level
+|evo1=
+|no2=0980Clodsire
+|name2=Clodsire
+|type1-2=Poison
+|type2-2=Ground}}
+</div>
+</div>

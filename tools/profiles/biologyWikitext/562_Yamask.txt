@@ -1,0 +1,55 @@
+==Biology==
+[[File:Yamask mask.png|thumb|left|250px|A Yamask's mask producing tears]]
+Yamask is a small, shadow-like {{OBP|Pokémon|species}} holding a golden mask that has a face from when it was a [[human]]. It has long, tendril-like arms with three fingers on each hand, large, teary, red, eyes, and a long tail-like appendage that holds its mask.
+
+Yamask arose from the spirits of humans interred in graves in a bygone age, retaining its memories from before it became a Pokémon. It sometimes looks at its mask and it cries in longing. It becomes furious if its mask is ever lost or taken away. Yamask is known to ramble through ruins, searching for someone who knows its face. In ''[[BW014|A Night in the Nacrene City Museum!]]'', this mask is shown produce tears as a result of Yamask's emotions. In the same episode, it's also shown that if this mask is put on a human's face, they will become possessed by the Yamask, allowing it to control and speak through them.
+
+Yamask and its Evolution, {{p|Cofagrigus}}, are the [[Signature Ability|only known Pokémon]] that can have {{a|Mummy}} as an [[Ability]].
+
+===Forms===
+Yamask has a [[regional form]]: Galarian Yamask.
+
+Galarian Yamask, in contrast to its Unova variant, has tearier, purple eyes and has an ancient clay tablet depicting a red tail directly attached around its tail-like appendage. 
+
+Galarian Yamask is said to have been born when that tablet was drawn to a vengeful spirit. The tablet bears cursed engravings which are said to absorb Yamask's dark power. Galarian Yamask will swing its slab around foes with malicious intent. This process, brought by an ancient curse, triggers Galarian Yamask's [[Evolution]] into {{p|Runerigus}}. 
+
+Galarian Yamask and its Evolution, Runerigus, are the [[Signature Ability|only known Pokémon]] that can have {{a|Wandering Spirit}} as an Ability.
+
+===Evolution===
+Yamask evolves into {{p|Cofagrigus}}.
+
+{{rf|Galarian}} Yamask evolves into {{p|Runerigus}}.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Yamask'''
+{{evobox-2
+|type1=ghost
+|pictype=art
+|no1=0562
+|name1=Yamask
+|type1-1=Ghost
+|evo1=
+|no2=0563
+|name2=Cofagrigus
+|type1-2=Ghost}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Yamask'''
+{{evobox-2
+|type1=Ground
+|type2=Ghost
+|pictype=sprite
+|no1=0562Yamask-Galar
+|name1=Yamask
+|form1=Galarian Form
+|type1-1=Ground
+|type2-1=Ghost
+|evo1=
+|no2=0867Runerigus
+|name2=Runerigus
+|type1-2=Ground
+|type2-2=Ghost}}
+</div>
+</div>

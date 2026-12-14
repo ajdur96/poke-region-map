@@ -1,0 +1,55 @@
+==Biology==
+Growlithe is a quadrupedal {{wp|canidae|canine}} {{OBP|Pokémon|species}}. It has orange fur with black stripes along its back and legs. The fur on its muzzle, chest, belly, and tail is beige, as is an additional tuft of fur on top of its head. Growlithe's coat is noticeably longer on its chest and tail. It has gray eyes, a black nose, and large, round and triangular ears with beige interiors. Its forepaws have two visible claws, while its hind paws have three toes each. Each paw has a brown pad.
+
+Growlithe is a friendly and loyal Pokémon that will fearlessly defend its {{pkmn|Trainer}} and territory from harm, even against larger, stronger enemies. In particular, it has been known to fight with {{p|Rockruff}} over territory. It will fiercely bark at, bite, and chase away any perceived threat. Otherwise, this obedient Pokémon will wait motionlessly until given an order. It has a long history with people, as its bones have been found in Stone Age ruins. In the wild, Growlithe can be commonly found in {{DL|List of Pokémon by habitat|Grassland Pokémon|grassy plains}}.
+
+Growlithe also has a powerful olfactory sense. If it detects an unknown smell in its territory, it roars to flush out the intruder. It can smell the emotions of others, and never forgets a scent. However, strong, unpleasant smells can disable Growlithe's sense of smell for short periods, as seen in the ''[[Pokémon the Series]]'' episode ''[[EP054|The Case of the K-9 Caper!]]''. As mentioned in [[Pokémon Sleep]], Growlithe is known to bark at anyone who approaches it while sleeping.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+===Forms===
+Growlithe has a [[regional form]]: {{rf|Hisuian}} Growlithe.
+
+In [[Hisui]], Growlithe's fur is dark orange-red, while its mane and tail are light gray, and its muzzle is a light tan. The fur is made out of igneous rock components. Its mane covers its eyes and extends below its head, ending with three curls. Its ears are round and square with light orange-red interiors. It has a small horn made of rock on its head, and its tail is curly.
+
+Growlithe's Hisuian form is the result of it being exposed to volcanic activity within the coastal highlands it lives in during Hisui's early times. Hisuian Growlithe's soft and insulated fur allows it to survive the cold weather of Hisui. Although Hisuian Growlithe's horn is made of rock, it is fragile and breaks easily, so the Pokémon rarely uses its horn unless needed. Hisuian Growlithe live in pairs, and are known to be vigilant when guarding their territory. Hisuian Growlithe take much longer to bond with humans because they have lived apart from humans for a long time.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/growlithe/ Hisuian Growlithe | Pokémon Legends: Arceus Official Website]</ref>
+
+===Evolution===
+Growlithe evolves into {{p|Arcanine}}.
+
+{{rf|Hisuian}} Growlithe evolves into Hisuian Arcanine.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Growlithe'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0058
+|name1=Growlithe
+|type1-1=Fire
+|evo1=
+|no2=0059
+|name2=Arcanine
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Hisuian Growlithe'''
+{{Evobox-2
+|type1=Fire
+|type2=Rock
+|pictype=sprite
+|no1=0058Growlithe-Hisui
+|name1=Growlithe
+|form1=Hisuian Form
+|type1-1=Fire
+|type2-1=Rock
+|evo1=
+|no2=0059Arcanine-Hisui
+|name2=Arcanine
+|form2=Hisuian Form
+|type1-2=Fire
+|type2-2=Rock}}
+</div>
+</div>

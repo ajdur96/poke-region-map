@@ -1,0 +1,59 @@
+==Biology==
+Electrode is a round {{OBP|Pokémon|species}} resembling an upside-down {{i|Poké Ball}} with a smile mouth, black slit eyes, prominent black eyebrows that are usually depicted with an angry expression and eyes. Its top half is white, while its lower half is red. The [[Bandai Pokémon Carddass Cards]] depict Electrode as hollow.
+
+Electrode tends to live in {{DL|List of Pokémon by habitat|Urban Pokémon|power plants}} where fresh electricity is being generated, which it consumes. As a result, it often causes blackouts. The more electric energy Electrode consumes, the faster it moves. When full of stored electricity, it has been known to drift with the wind.
+
+Electrode explodes in response to even the smallest stimulation, simply to entertain itself, or because it has taken in too much electricity. However, unlike Voltorb, Electrode can control its explosive ability at will. This unpredictable and explosive nature has earned it the nickname of "Bomb Ball". Because of its appearance, many Trainers try to pick Electrode up, mistaking it for an item. As seen in the anime, if Electrode explode to defend themselves, this also results in them using up their energy and becoming extremely worn out.
+
+===Forms===
+Electrode has a [[regional form]]: {{rf|Hisuian}} Electrode.
+
+In [[Hisui]], Electrode also resembles an upside-down Poké Ball, specifically one of its time period, with a wooden upper half and a glossy, dark red lower half with a hole in the bottom. Its eyes are large black holes inside a debossed pattern, resembling an angry glare. Its mouth is in a constant frown, unlike its Kantonian counterpart's smile, giving the impression that it is drawn on. Interestingly, its surface texture is similar to that of an [[Apricorn]].
+
+When enraged, Hisuian Electrode can unleash an electric current equivalent to about twenty lightning bolts. It can absorb and store chlorophyll energy along with electricity. Electrode can release this energy through the hole on its lower half. It can also climb up trees.
+
+A special Hisuian Electrode is worshipped by the Hisui people due to it being descended from one of the ten ancient Pokémon who received a blessing from {{p|Arceus}} despite the fact that Poké Balls had not yet been invented. In particular, it is one of the [[Noble Pokémon]] who resides in the [[Coronet Highlands]], watched over by the [[Warden]] [[Melli]].
+
+Hisuian Electrode is the [[signature move|only known Pokémon]] capable of learning the move {{m|Chloroblast}}.
+
+===Evolution===
+Electrode evolves from {{p|Voltorb}}.
+
+{{rf|Hisuian}} Electrode evolves from Hisuian Voltorb.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Electrode'''
+{{Evobox-2
+|type1=Electric
+|pictype=art
+|no1=0100
+|name1=Voltorb
+|type1-1=Electric
+|evo1=
+|no2=0101
+|name2=Electrode
+|type1-2=Electric}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Hisuian Electrode'''
+{{Evobox-2
+|type1=Electric
+|type2=Grass
+|pictype=sprite
+|no1=0100Voltorb-Hisui
+|name1=Voltorb
+|form1=Hisuian Form
+|type1-1=Electric
+|type2-1=Grass
+|evo1=
+|no2=0101Electrode-Hisui
+|form2=Hisuian Form
+|name2=Electrode
+|type1-2=Electric
+|type2-2=Grass}}
+</div>
+</div>

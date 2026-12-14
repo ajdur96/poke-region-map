@@ -1,0 +1,67 @@
+==Biology==
+[[File:MrMimeSupremeVictors37.jpg|thumb|150px|left|Mr. Mime rock climbing]]
+Mr. Mime is a bipedal, {{wp|humanoid}} {{OBP|Pokémon|species}}. Blue growths resembling clown hair extend from the sides of its pale pink head, and there is a magenta circle on each cheek. Its jaw is curved inward, resembling the mouth of a wooden dummy. It has a round, white body with a magenta spot in the middle, light pink arms and legs that connect to its body via magenta spheres, and small white coverings over its knees. Its white hands resemble gloves with magenta pads on the tips of its white fingers and its dark blue feet curl upward at the tips.
+
+From birth, this Pokémon is an excellent pantomime. As it matures, it gains the ability to solidify air molecules by vibrating its fingertips. This ability allows it to create invisible objects with its gestures. It punishes those who interrupt its act or are not impressed by slapping them. In the [[TCG]], Mr. Mime is [[Mr. Mime (Supreme Victors 37)|shown]] to be adept at rock climbing. Mr. Mime is usually very rare but can be found in {{DL|List of Pokémon by habitat|Urban Pokémon|suburban areas}}. As mentioned in {{g|Sleep}}, it is hard to tell whether Mr. Mime is either sleeping or pretending to be asleep due to its masterful pantomime skills.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+In [[Generation II]], {{m|Substitute}} was its [[signature move]]. Prior to [[Generation VI]] and in [[Generation VIII]], Mr. Mime and its pre-evolved form, {{p|Mime Jr.}}, were the [[Signature Ability|only known Pokémon]] that could have {{a|Filter}} as an [[Ability]].
+
+===Forms===
+Mr. Mime has a [[regional form]]: {{rf|Galarian}} Mr. Mime.
+
+{{rf|Galarian}} Mr. Mime are mostly blue and white. It also has blue growths resembling clown hair on its pale head; however, these also extend and cover its cheeks, creating a mutton chop style sideburn effect resembling earmuffs. It has wider-shaped eyes and a small blue triangle for a nose. It has a suit-like body comprising a white top, blue shoulder spheres, blue bottom trousers, and a diamond-shaped crystal that resembles a tie. It has mitten-like hands and feet that are more defined, resembling blue shoes with light blue soles, presumably made out of ice. 
+
+Through its feet, it is able to control the temperature and create a floor of ice, which it can kick up to act as a barrier. It is widely known in the region for its talent in tap dancing (contrasting Kantonian Mr. Mime's talent in pantomiming) and is likely the result of {{p|Mr. Rime}}'s influence over {{p|Mime Jr.}} imitating their dance steps.
+
+Galarian Mr. Mime and its evolved form, Mr. Rime, are the [[Signature Ability|only known Pokémon]] that can have {{a|Screen Cleaner}} as an [[Ability]].
+
+===Evolution===
+Mr. Mime evolves from {{p|Mime Jr.}}
+
+{{rf|Galarian}} Mr. Mime evolves from Mime Jr. and evolves into {{p|Mr. Rime}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Mr. Mime'''
+{{Evobox-2
+|type1=Psychic
+|type2=Fairy
+|pictype=art
+|no1=0439
+|name1=Mime Jr.
+|type1-1=Psychic
+|type2-1=Fairy
+|breed=
+|evo1=
+|no2=0122
+|name2=Mr. Mime
+|type1-2=Psychic
+|type2-2=Fairy}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Mr. Mime'''
+{{Evobox-3
+|type1=Ice
+|type2=Psychic
+|pictype=sprite
+|no1=0439Mime Jr
+|name1=Mime Jr.
+|type1-1=Psychic
+|type2-1=Fairy
+|breed=
+|evo1=
+|no2=0122Mr. Mime-Galar
+|name2=Mr. Mime
+|form2=Galarian Form
+|type1-2=Ice
+|type2-2=Psychic
+|evo2=
+|no3=0866Mr. Rime
+|name3=Mr. Rime
+|type1-3=Ice
+|type2-3=Psychic}}
+</div>
+</div>

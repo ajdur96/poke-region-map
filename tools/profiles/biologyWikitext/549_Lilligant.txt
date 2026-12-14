@@ -1,0 +1,38 @@
+==Biology==
+Lilligant is a humanoid {{OBP|Pokémon|species}} with plant characteristics. It dons a scarlet flower with white-spotted petals upon its head; said flower has golden filaments with red anther, resembling a crown. It possesses dark green, linear leaves under the flower, and light green, linear leaves underneath the darker leaves. One of the light green leaves, on the back of its head, is about as long as its body and resembles hair. Two light green leaves loosely hang down from its head. Its head and abdomen are white and its eyes, which resemble seeds, are a light shade of scarlet. It has dark green, linear leaves for arms, and a golden {{wp|sepal}} under its neck. It wears a large, light green, {{wp|tulip}} shaped collection of leaves, resembling a dress. There are two long, dark green, linear leaves coming from its back to around the bottom of its "dress". It also possesses another golden, sepal-shaped extension underneath its "dress", resembling feet.
+
+Though Lilligant is popular with celebrities, veteran Trainers and first-rate gardeners alike have struggled to coax the flower on Lilligant's head into blooming. The flowers bloomed by Lilligant in the wild are also said to be the most beautiful despite all these efforts. Once it blooms, it will wilt if Lilligant is then neglected or when it finds a male partner. The flower emits a sweet-smelling aroma, and it is believed to have a relaxing effect on those exposed to the scent. The flower's fragrance differs slightly depending on the soil it was cultivated in. The oil made by Lilligant's flowers has a sublime scent and is very expensive to buy. It is a rare Pokémon that lives in forests.
+
+===Forms===
+Lilligant has an ancient [[regional form]]: Hisuian Lilligant.
+
+In [[Hisui]], Lilligant takes on a drastically different look. Hisuian Lilligant has a more lithe build. Its head and torso are white and its wide hips are covered in light green leaves, with two small slightly darker leaves coming out from either side. On the left side of its head is a six-petaled pink flower with short filaments jutting out from it, and dark green leaves underneath it. The scent released from this flower causes anyone nearby to experience a heartened feeling. Its eyes are light pink and purple. The leaves on its head that resemble hair are much shorter than on Unovan Lilligant. The sepal around its neck is also smaller. Hisuian Lilligant's arms are green, with its forearms being a lighter green. They are much longer and thinner than those of Unovan Lilligant. It also has long, powerful legs, and they are white with a dark pink gradient at the calves. Its feet are golden and cover part of its legs, and they seem to resemble {{wp|dance shoe}}s or {{wp|snow boot}}s.
+
+Hisuian Lilligant is suspected to have its legs developed as a result of living in the snowy mountains of [[Hisui]]; they allow it to jump very high and gracefully. The scent in its flower crown heartens those in proximity. Its attacks take form of ballet-like moves, almost like it's dancing during battle.
+
+A special Hisuian Lilligant is worshiped in [[Hisui]] due to her being descended from one of the 10 ancient Pokémon who received a blessing from Arceus. In particular, she is one of the [[Noble Pokémon]] who resides in the [[Crimson Mirelands]], watched over by the [[warden]] [[Arezu]].
+
+Hisuian Lilligant is the [[Signature move|only known Pokémon]] capable of learning the move {{m|Victory Dance}}.
+
+===Evolution===
+Lilligant evolves from {{p|Petilil}}.
+
+In [[Hisui]], Lilligant has a [[regional form]] that evolves from Petilil.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/1branch2
+|type1=Grass
+|no1=0548
+|name1=Petilil
+|type1-1=Grass
+|evo1a=
+|no2a=0549
+|name2a=Lilligant
+|type1-2a=Grass
+|evo1b=
+|art2b=0549Lilligant-Hisui
+|no2b=0549
+|name2b=Lilligant
+|form2b=Hisuian Form
+|type1-2b=Grass
+|type2-2b=Fighting}}
+</div>

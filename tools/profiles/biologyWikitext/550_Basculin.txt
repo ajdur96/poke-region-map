@@ -1,0 +1,73 @@
+==Biology==
+Basculin is a green aquatic {{OBP|Pokémon|species}} that comes in three forms, all of which share the same basic body structure: an ovoid body that tapers toward the rear into a trapezoidal tail fin. A thick black stripe runs along the top of the body from mouth to tail above a green underside, and it has a white dorsal fin with four spike-like protrusions. Its lower jaw juts ahead of the upper jaw, with a small indent near the edges of the mouth, and it has three black dots on both sides of the body behind the pectoral fins. All forms also share the same fin placement, with one fin on top of the body ahead of the tail fin, one below the body ahead of the tail fin, and two pectoral fins.
+
+Basculin has an extremely violent, hostile, and vicious temperament. Even its two forms are aggressive towards each other, and they generally start fighting on sight for territory, though they may occasionally swim with the other's school. It is unclear if there is any significant difference between Red-Striped and Blue-Striped Basculin. It was {{DL|Pokémon predation|Humans eating Pokémon|consumed}} by [[human]]s in the past, and was considered very delicious. The meat of Blue-Striped Basculin has an inoffensive, light flavor, while the meat of Red-Striped Basculin is fattier and was more popular with young people. It competes with {{p|Carvanha}} for food.
+
+===Forms===
+Basculin has three forms: Red-Striped Form, Blue-Striped Form, and White-Striped Form, the last of which is sometimes considered a [[regional form]].
+
+{| style="margin:auto; text-align:center; font-size:80%"
+|
+{| style="background: #{{water color}}; {{roundy|10px}} border: 3px solid #{{water color dark}}"
+|-
+| Red-Striped Form
+|-
+| style="{{roundy|96px}} border: 2px solid #{{water color dark}}; background: #{{water color light}}; width:96px; height:96px"| [[File:0550Basculin-Red.png|100px]]
+|}
+|
+{| style="background: #{{water color}}; {{roundy|10px}} border: 3px solid #{{water color dark}}"
+|-
+| Blue-Striped Form
+|-
+| style="{{roundy|96px}} border: 2px solid #{{water color dark}}; background: #{{water color light}}; width:96px; height:96px"| [[File:0550Basculin-Blue.png|100px]]
+|}
+|
+{| style="background: #{{water color}}; {{roundy|10px}} border: 3px solid #{{water color dark}}"
+|-
+| White-Striped Form
+|-
+| style="{{roundy|96px}} border: 2px solid #{{water color dark}}; background: #{{water color light}}; width:96px; height:96px"| [[File:0550Basculin-White.png|100px]]
+|}
+|}
+
+====Red-Striped Form====
+Red-Striped Basculin is distinguished by a red stripe separating the black and green portions of its body. It has jagged fins resembling tridents and circular, red eyes.
+
+Red-Striped Basculin is so violent that when a school of them appears in a lake, Pokémon other than {{p|Corphish}} and {{p|Crawdaunt}} flee, leading it to be referred to as the "Thug of the River". It is sought by anglers for the resistance it puts up on hooks, with many people illegally releasing them into lakes and causing its population to grow more abundant. Red-Striped Basculin is full of vitality and reproduces quickly. Its predators include {{p|Bombirdier}} and {{p|Dondozo}}.
+
+====Blue-Striped Form====
+The Blue-Striped Form is distinguished by a blue stripe in the same position. Its fins are smooth and rounded, and it has narrower, blue eyes.
+
+Blue-Striped Basculin is sometimes called the "thug of the lake", but it still becomes prey to stronger organisms despite its fierce reputation. It forms schools with other Basculin of the same color, and its greatest foe is its Red-Striped counterpart. It uses its jaws, which are strong enough to leave bite marks in iron sheets, to devour everything in its way.
+
+====White-Striped Form====
+In [[Hisui]], White-Striped Basculin has a similar appearance to the other two forms of Basculin. Despite its descriptor, the stripes above its eyes are actually a very pale shade of light blue, as are its irises. Its pectoral fins are smooth like Blue-Striped Basculin, but larger. Its dorsal fins are spiky and it has wide eyes, like Red-Striped Basculin. Its lower jaw is smaller than the jaws of the two other Basculin variants, and both its lower and upper jaws have beak-like protrusions at the front.
+
+In stark contrast to Red-Striped and Blue-Striped Basculin, White-Striped Basculin has a gentle demeanor. Though it is classified as a regional form, its ecology is different enough from other Basculin to spawn recent theories of it being a separate species. White-Striped Basculin form schools in cold seas and share food with each other, and when the time is right, they return to the river in which they were born. According to the [[Pokécology]] book, White-Striped Basculin retains the knowledge of where it was born even after entering the vast ocean.<ref>''"Even after entering the vast ocean, it knows where its birthplace is. Basculin retruns to the river it was born in."'' - ''[[Pokécology]]'', page 159</ref> However, the journey upstream is often perilous for them, and they sometimes don't live to see another day. As a result, the souls of those who die are often left behind in the waters of Hisui. However, when an injured White-Striped Basculin survives, it can unite with the ghosts of its fallen comrades to [[Evolution|evolve]] into {{p|Basculegion}}.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/basculegion/ Basculegion | Pokémon Legends: Arceus]</ref> In the present day, it is only known to be found in [[Kitakami]]'s [[Timeless Woods]] along with its evolved form.
+
+===Evolution===
+White-Striped Basculin evolves into {{p|Basculegion}}. Neither Red-Striped Basculin nor Blue-Striped Basculin can evolve.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/1branch2
+|type1=Water
+|art1=550Basculin-White
+|no1=0550
+|name1=Basculin
+|form1=White-Striped Form
+|type1-1=Water
+|evo1a=[[File:Male icon HOME.png|link=Gender|x20px]]<br><small>{{color2|000|Gender|Male}}</small>
+|no2a=0902
+|name2a=Basculegion
+|form2a=Male
+|art2a=0902Basculegion-Male
+|type1-2a=Water
+|type2-2a=Ghost
+|evo1b=[[File:Female icon HOME.png|link=Gender|x20px]]<br><small>{{color2|000|Gender|Female}}</small>
+|no2b=0902
+|name2b=Basculegion
+|form2b=Female
+|art2b=902Basculegion-Female
+|type1-2b=Water
+|type2-2b=Ghost}}</div>

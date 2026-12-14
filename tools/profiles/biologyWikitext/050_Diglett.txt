@@ -1,0 +1,61 @@
+==Biology==
+[[File:Diglett OS concept art.png|thumb|200px|left|Reference sheet of Diglett for {{aniseries|OS}}]]
+Diglett is a tiny, brown {{OBP|Pokémon|species}} that seems to be perpetually buried within the earth, leaving only its head visible. Its small stature makes it both the [[List of Pokémon by weight|lightest]] and [[List of Pokémon by height|shortest]] {{type|Ground}}. It has beady black eyes and a large, round, pink nose. A Diglett in [[Pokémon Mystery Dungeon: Red Rescue Team and Blue Rescue Team]] mentions that it has feet, though their size and appearance are unknown. It spends much of its time underground and has very thin skin. If Diglett is exposed to sunlight, its blood will heat up and cause it to grow weak.
+
+Diglett lives in tunnels and {{DL|List of Pokémon by habitat|Cave Pokémon|caves}} under the earth, where it feeds on tree roots and vegetables. It is known to live in burrows left behind by {{p|Onix}}. It also sometimes lives in burrows near forests and has even [[PK04|been shown]] to live inside of trees. Diglett digs regularly through the earth at a shallow depth, leaving perfectly tilled soil in its wake. Some farmers welcome Diglett because it tills their fields and its droppings enrich the soil, but others consider it a pest for eating their vegetables. As mentioned in [[Pokémon Sleep]], Diglett is known to sleep underground during the night. Seeing a Diglett asleep above ground is considered to be good luck.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+In [[Generation II]], Diglett and its evolved form, {{p|Dugtrio}}, were the [[Signature move|only known Pokémon]] capable of learning the move {{m|Fissure}}.
+
+===Forms===
+[[File:Alolan Diglett SM concept art.jpg|thumb|200px|right|Concept art of {{rf|Alolan}} Diglett for {{g|Sun and Moon}}]]
+Diglett has a [[regional form]]: {{rf|Alolan}} Diglett.
+
+In [[Alola]], Diglett has developed three fine gold whiskers on its head from living in soil with high iron content and volcanic environment. These whiskers function as sensors and allow it to monitor its surroundings without coming above ground, though it will still occasionally poke its head out to see outside. The whiskers can also be used for communication, wobbling around to relay mood or emotion. They stand straight up for anger, swing around for happiness, and droop for sadness.<ref>[https://www.Pokémon-sunmoon.com/en-us/Pokémon/alolan-diglett/ Pokémon Sun and Moon site | Alolan Diglett]</ref> 
+
+Needing to be able to dig through Alola's volcanic rock, Alolan Diglett is notably stronger than its non-Alolan counterparts. In Alola, their tunneling activity has resulted in creating cultivated soil. This cultivated soil is good enough for agriculture. The people in the Alola region are said to be very grateful for the actions of Alolan Diglett. However, they are still very small, tying with {{p|Klefki}} and {{p|Meltan}} as the shortest {{type|Steel}}. They can also be found in the [[Coastal Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+Alolan Diglett and its Evolution are the [[Signature Ability|only known Pokémon]] that can have {{a|Tangling Hair}} as an [[Ability]].
+
+Despite Diglett having a strong resemblance to {{p|Wiglett}} from the [[Paldea]] region, the two Pokémon species are not biologically related, having entirely separate diets and habitats.<ref>[https://wpes.pokemon.co.jp/en/ World Pokémon Ecological Society]</ref> Their resemblance to each other is said to be a coincidental result of adaptations to their respective environments.<ref>[https://scarletviolet.pokemon.com/en-us/pokemon/wiglett/ Pokémon Scarlet and Violet site | Wiglett]</ref>
+
+===Evolution===
+Diglett evolves into {{p|Dugtrio}}.
+
+{{rf|Alolan}} Diglett evolves into Alolan Dugtrio.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Diglett'''
+{{Evobox-2
+|type1=Ground
+|pictype=art
+|no1=0050
+|name1=Diglett
+|type1-1=Ground
+|evo1=
+|no2=0051
+|name2=Dugtrio
+|type1-2=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Diglett'''
+{{Evobox-2
+|type1=Ground
+|type2=Steel
+|pictype=sprite
+|no1=0050Diglett-Alola
+|name1=Diglett
+|form1=Alolan Form
+|type1-1=Ground
+|type2-1=Steel
+|evo1=
+|no2=0051Dugtrio-Alola
+|name2=Dugtrio
+|form2=Alolan Form
+|type1-2=Ground
+|type2-2=Steel}}
+</div>
+</div>

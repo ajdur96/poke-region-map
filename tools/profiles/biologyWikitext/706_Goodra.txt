@@ -1,0 +1,48 @@
+==Biology==
+Goodra is a bipedal, draconic {{OBP|Pokémon|species}} that is coated with slime. It has a plump abdomen, and its body is pale purple with a darker purple underside. It has bright green eyes, two green spots on each cheek, a relatively long neck, and a short, rounded snout. On top of its head are two pairs of antenna-like horns. The foremost horns are small nubs, but the hind horns are longer, thicker, and curve down its neck. The tips of the larger horns are slightly curled. It has proportionally short limbs with two digits each and a large, thick tail with a curled tip. Along each side of its tail are three green spots. A pale green slime is usually visible dripping from its chin and arms. It is known for having a great affinity for water, being able to live within water with no difficulty at all, as well as dive and surf all around the area.
+
+Because of its meek, friendly nature, Goodra is often teased for supposed weakness. When it grows close to someone, it will hug them and leave them coated in slime. If it is left alone, it will ooze gooey tears. Goodra usually misunderstands instructions, appearing dazed or bewildered. Despite this, many Trainers don't mind it, instead finding this behavior to be adorable. However, it will strike at its tormentors with its retractable horns and powerful tail. Despite appearing docile, Goodra can become uncontrollable once enraged. The horns can hit 100 times harder than the blow of a heavyweight boxer. It is also capable of throwing punches with incredible force. Its slimy coating in combination with a layer of fat causes attacks to slide off. Goodra lives in plains and mountains, usually during rainy days.
+
+Prior to [[Generation IX]], Goodra and its pre-evolved forms were the [[Signature Ability|only known Pokémon]] that could have {{a|Gooey}} as an [[Ability]].
+
+===Forms===
+Goodra has an ancient [[regional form]]: Hisuian Goodra.
+[[File:Hisuian Goodra Hidden Shell.jpg|250px|thumb|right|Hisuian Goodra hiding in its shell]]
+Hisuian Goodra has droopy, gray eyes as well as a thinner body and legs. Its horns are longer and thinner than Kalosian Goodra's horns. It sports a large, spiral-shaped metallic shell on its back, which it can tuck its body into to protect itself, leaving only its head outside of the shell to observe its surroundings. It can control the hardness of its shell at will. It has fewer gray spots than Kalosian Goodra, with one on each side of its cheek and two on each side of its shell. From its chin and arms drips a metallic gray slime. 
+
+Hisuian Goodra has a clingy disposition and hates being alone; it will become angry and run riot if its closest companions leave its side. If anything bad happens to Hisuian Goodra, it will retreat into its shell and bounce away like a rubber ball. While in this state, Hisuian Goodra is powerful enough to knock down trees and roll into mountains. It has been recently seen inside [[Hyperspace Lumiose]].
+
+Hisuian Goodra and its pre-evolved forms are the [[signature move|only known Pokémon]] capable of learning the move {{m|Shelter}}.
+
+===Evolution===
+Goodra evolves from {{p|Sliggoo}} and is the final form of {{p|Goomy}}.
+
+In [[Hisui]], Goodra has a [[regional form]] that evolves from {{rf|Hisuian}} Sliggoo and is the final form of Goomy in the Hisui region.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/2branch1
+|type1=Dragon
+|no1=0704
+|name1=Goomy
+|type1-1=Dragon
+|evo1a=
+|no2a=0705
+|name2a=Sliggoo
+|type1-2a=Dragon
+|evo1b=
+|art2b=0705Sliggoo-Hisui
+|name2b=Sliggoo
+|type1-2b=Steel
+|type2-2b=Dragon
+|form2b=Hisuian Form
+|evo2a=
+|evo2b=
+|no3a=0706
+|name3a=Goodra
+|type1-3a=Dragon
+|art3b=0706Goodra-Hisui
+|name3b=Goodra
+|type1-3b=Steel
+|type2-3b=Dragon
+|form3b=Hisuian Form
+}}
+</div>

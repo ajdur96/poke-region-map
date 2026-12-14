@@ -1,0 +1,59 @@
+==Biology==
+Raticate is a large, {{wp|rodent}}-like {{OBP|Pokémon|species}}. Although it is often depicted on its hind legs, it is a quadruped. It is primarily tawny-colored with a cream underside. It has narrow black eyes, ears with ragged edges and dark insides, and large incisors that grow constantly. There are three whiskers on each side of its face, . It has short arms with three-fingered hands and webbed feet with three toes. Its tail is long and scaly. [[Gender|Females]] have [[List of Pokémon with gender differences|shorter whiskers]].
+
+Raticate uses its whiskers to maintain balance, so it slows down if they're cut off. It does not like having its whiskers touched, so it will bite [[Human|people]] who do regardless of how friendly they are, and may even bite off someone's hand if provoked enough. Its feet's webbing act as flippers, allowing it to swim in rivers and even oceans to [[Pokémon predation|hunt]] for {{pkmn|food}}. If attacked, Raticate stands up on its hind legs, bares its fangs, and shrieks to intimidate its enemy. Like {{p|Rattata}}, its teeth are strong enough to gnaw through steel and constantly grow, so it often needs to gnaw on something, like rocks and logs, to pare them down. It may even chew on the walls of houses, and is capable of chewing through cinderblocks and toppling concrete buildings. It typically lives in {{DL|List of Pokémon by habitat|Grassland Pokémon|plains and savannas}}. As shown in [[Pokémon Sleep]], Raticate is known to sleep with a log in its teeth, gnawing at it in the process. Even asleep, it grinds its teeth to trim them, but it may end up sometimes gnawing on trees if this isn't sufficient.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+Prior to [[Generation IV]], Raticate and {{p|Rattata}} were the [[signature move|only known Pokémon]] capable of learning the [[move]]s {{m|Hyper Fang}} and {{m|Super Fang}}.
+
+===Forms===
+[[File:Alolan Raticate SM concept art.jpg|thumb|250px|left|[[:a:Category:Concept art from Pokémon Sun and Moon|Concept art]] featuring Alolan Raticate from {{g|Sun and Moon}}]]
+Raticate has a [[regional form]]: {{rf|Alolan}} Raticate.
+
+In the [[Alola]] [[region]], Raticate has mostly black fur with a brown, leaf-shaped patch on its belly and brown inside its ears. Its hands, feet, cheeks, and tail are a whitish-cream color, and its hands are much smaller. It has large, puffy cheeks with four whiskers under its chin and two sprouting sideways from the top of each cheek. Its large incisors are still visible, but its eyes are now red.
+
+Raticate and Rattata are not native to Alola, having been brought to the region via cargo ships. Their populations grew drastically until {{p|Yungoos}} and {{p|Gumshoos}} were imported as a control measure.<ref>[http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-rattata/ Alolan Rattata | Pokémon Sun and Pokémon Moon] ([https://web.archive.org/web/20160908104319/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-rattata/ archived])</ref><ref>''[[SM009|To Top a Totem!]]''</ref> It is also said that Raticate swam to Alola to escape its enemies. Alolan Raticate is heavier and darker than its [[Kanto]]nian counterpart due to its urban environment and higher calorie diet. Its preferred kind of food is fresh fruits and high-class ingredients, so restaurants earn a good reputation by making use of its taste buds and having it try different dishes and select the right ingredients while shopping. It uses its nest as a food stockpile, and generally prefers to have the Alolan Rattata it commands to go out and forage for food while it remains in its nest and eats.<ref>[http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-raticate/ Alolan Raticate | Pokémon Sun and Pokémon Moon] ([https://web.archive.org/web/20170227055454/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-raticate/ archived])</ref> Each Alolan Raticate has its own territory, and disputes between them over food and feeding grounds happen frequently. It and Alolan Rattata are Gumshoos' favorite prey, but as they are active at different times of they day, they rarely encounter each other.
+
+A special Alolan Raticate in [[Alola]] acts as the [[Totem Pokémon]] for [[Ilima]]'s {{DL|Island challenge|trial}} in [[Verdant Cavern]]. This Raticate possesses [[Z-Power]], an energy that originates from [[Ultra Wormhole]]s and takes the form of a golden, flaring aura. The reward for defeating Totem Raticate and completing the trial is a [[Normalium Z]] (in {{aniseries|SM}}, it is a [[Darkinium Z]] instead).
+
+===Evolution===
+Raticate [[Evolution|evolves]] from {{p|Rattata}}.
+
+{{rf|Alolan}} Raticate evolves from Alolan Rattata.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Raticate'''
+
+{{Evobox-2
+|type1=Normal
+|pictype=art
+|no1=0019
+|name1=Rattata
+|type1-1=Normal
+|evo1=
+|no2=0020
+|name2=Raticate
+|type1-2=Normal}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Raticate'''
+{{Evobox-2
+|type1=Dark
+|type2=Normal
+|pictype=sprite
+|no1=0019Rattata-Alola
+|form1=Alolan Form
+|name1=Rattata
+|type1-1=Dark
+|type2-1=Normal
+|evo1=
+|no2=0020Raticate-Alola
+|form2=Alolan Form
+|name2=Raticate
+|type1-2=Dark
+|type2-2=Normal}}
+</div>
+</div>

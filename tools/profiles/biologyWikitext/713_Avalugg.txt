@@ -1,0 +1,39 @@
+==Biology==
+Avalugg is a massive {{OBP|Pokémon|species}} covered almost entirely in semi-transparent ice. Through the ice on its head, diamond-shaped, yellow eyes are visible. Its head is wedge-shaped with a white diamond-shaped ice chunk on each side in place of ears, a dark chink in the ice over each eye, a crack just before the tip of its snout, and a beard of short icicles. The top of Avalugg's body is flat with three horizontal cracks along the surface and there is a collection of icicles along its belly. Its legs are cylindrical with cracks just before its foot and in-between its toes; underneath each toe is a spiked claw. Pale purple colorations can be found on the insides of its cracks.
+
+Avalugg's body is hard as steel, which allows it to crush anything in its way. It has been known to allow {{p|Bergmite}} to huddle on top of its back, which causes it to resemble an {{wp|aircraft carrier}}. Avalugg carries the Bergmite on its back across oceans and to new habitats. During the day, the cracks in Avalugg's body deepen; they return to normal overnight. It lives at high latitudes, and co-exists with {{p|Cetitan}}.
+
+===Forms===
+[[File:713Avalugg Hisui Dream 2.png|200px|thumb|left|Hisuian Avalugg with its plates spread]]
+Avalugg has an ancient [[regional form]]: Hisuian Avalugg.
+
+Hisuian Avalugg is noticeably smaller than its Kalosian counterpart, weighing only half as much. Its entire body is made of {{a|Sturdy|durable}} brown stone, whilst its top, along with its head, are covered in a layer of solid ice. The head of Hisuian Avalugg is larger compared to Kalosian Avalugg, and has two large gray tusk-like plates on its lower jaw. 
+
+These armored plates are stronger than steel, and allow Hisuian Avalugg to break through boulders easily and shovel through deep snow. Hisuian Avalugg live in steep mountains, and are known to be rather docile. Hisuian Avalugg uses its icy jaws to swiftly dig through snowy fields and mountains while searching for nutritious vegetables that humans have stored in the snow. It has been recently seen inside [[Hyperspace Lumiose]].
+
+A special Hisuian Avalugg is worshiped by the [[Hisui]] people due to him being descended from one of the 10 ancient Pokémon who received a blessing from Arceus. He is one of the [[Noble Pokémon]] who resides in [[Alabaster Icelands]] watched by the [[warden]] [[Gaeric]]. This Hisuian Avalugg is [[Giant Pokémon|much larger than others]] of his species, being similar to [[Dynamax]]ed Pokémon in size.
+
+Hisuian Avalugg is the [[signature move|only known Pokémon]] capable of learning the move {{m|Mountain Gale}}.
+
+===Evolution===
+Avalugg evolves from {{p|Bergmite}}.
+
+In [[Hisui]], Avalugg has a [[regional form]] that evolves from Bergmite.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/1branch2
+|type1=ice
+|no1=712
+|name1=Bergmite
+|type1-1=Ice
+|evo1a=
+|no2a=0713
+|name2a=Avalugg
+|type1-2a=Ice
+|evo1b=
+|art2b=0713Avalugg-Hisui
+|no2b=0713
+|name2b=Avalugg
+|form2b=Hisuian Form
+|type1-2b=Ice
+|type2-2b=Rock}}
+</div>

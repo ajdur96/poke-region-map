@@ -1,0 +1,57 @@
+==Biology==
+[[File:Sandshrew Camouflage.png|thumb|left|200px|Sandshrew blending in with its surroundings]]
+Sandshrew is a bipedal {{wp|pholidota|pholidote}} {{OBP|Pokémon|species}} (though it runs on all fours in ''[[Pokémon the Series]]'')<ref>''[[EP008|The Path to the Pokémon League]]''</ref>. Its brick-patterned yellow hide is dry and tough, blends in with desert sand, and protects its soft white underbelly and muzzle. Sandshrew has blue, almond-shaped eyes, a pointed snout, and triangular ears with white insides. Its tail is thick and conical. It has two long claws on each foot and three sharp claws on its forepaws, which are used to burrow.
+
+Sandshrew spends much of its time hidden underground in deep burrows. It only emerges to lunge and drag in passing {{type|Bug}} Pokémon. Sandshrew can quickly curl into a tight ball to protect itself from great falls and opponents but may also throw sand at attackers. While its body can efficiently absorb water to facilitate life in the {{DL|List of Pokémon by habitat|Rough-terrain Pokémon|desert}}, Sandshrew [[EP006|has been found]] in caves as well. It also lives deep underground in nests it has created from digging tunnels. Should hard rocks get in the way of digging, Sandshrew will use its sharp claws to remove them before continuing to dig. If it is too wet, its skin becomes wrinkly. It dries itself out by using the geothermal heat near a volcano. It is also known to bathe in sand, which helps remove dirt and moisture from its body. As mentioned in [[Sleep style|Sleep Style Dex]], Sandshrew occasionally lets its guard down, sleeping on its back and leaving its belly completely exposed.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+{{left clear}}
+
+===Forms===
+[[File:Alolan Sandshrew SM concept art.jpg|thumb|left|200px|Concept artwork of {{rf|Alolan}} Sandshrew for {{g|Sun and Moon}}]]
+Sandshrew has a [[regional form]]: {{rf|Alolan}} Sandshrew.
+
+In the [[Alola]] region, Sandshrew migrated to snowy mountains due to the volcanic activity near the desert areas. Its body is a light, icy blue, with a cream-colored belly and muzzle. Thicker plates form a dome around its head, and its ears resemble an {{wp|igloo}}'s entrances. Adapting to this cold climate, its body became larger and heavier, with a shell of hard ice covering its hide. The shell is also made of very hard steel.
+
+This steel-like covering grants it extra defense from predators like {{p|Sneasel}}, but it is unable to curl into a ball like its desert counterpart; smarter predators such as {{p|Weavile}} exploit its soft underbelly. Alolan Sandshrew can burrow itself in the snow to avoid being blown away by blizzards. Its claws allow it to move without slipping on icy surfaces, but it slides on its stomach when it needs to move quickly.<ref>[https://web.archive.org/web/20180915020424/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-sandshrew/ Pokémon Sun and Moon site | Alolan Sandshrew]</ref> A traditional Alolan custom during festivals is a competition to see who can slide Alolan Sandshrew across the ice the farthest. They can also be found in the [[Polar Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+{{left clear}}
+
+===Evolution===
+Sandshrew evolves into {{p|Sandslash}}.
+
+{{rf|Alolan}} Sandshrew evolves into Alolan Sandslash.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Sandshrew'''
+{{Evobox-2
+|type1=Ground
+|pictype=art
+|no1=0027
+|name1=Sandshrew
+|type1-1=Ground
+|evo1=
+|no2=0028
+|name2=Sandslash
+|type1-2=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Sandshrew'''
+{{Evobox-2
+|type1=Ice
+|type2=Steel
+|pictype=sprite
+|no1=0027Sandshrew-Alola
+|name1=Sandshrew
+|form1=Alolan Form
+|type1-1=Ice
+|type2-1=Steel
+|evo1=
+|no2=0028Sandslash-Alola
+|name2=Sandslash
+|form2=Alolan Form
+|type1-2=Ice
+|type2-2=Steel}}
+</div>
+</div>

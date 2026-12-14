@@ -1,0 +1,43 @@
+==Biology==
+Braviary is a large, avian {{OBP|Pokémon|species}} with dark red feathers on its back and dark blue feathers on its underside. Its tail feathers are red, turning to yellow, and then blue at the tips. Braviary's legs are long and thick with yellow feet that each have a digit facing backward, and three facing forward. Each digit is tipped by a short, thick, black claw.
+
+Braviary has a long, thick beak with a blue {{wp|cere}}. On either side of the cere are Braviary's eyes, which are greyish-blue with small black pupils and white reflections. Sprouting from above the eyes is a crest of three long, white feathers. At the base of the feathers is a red, W-shaped design that is spread across all three feathers. On each side of Braviary's face, sprouting out from behind the feathers on its forehead, are an additional three white feathers pointing horizontally and downward. Behind the three feathers on its head is a large mane of white feathers, draping over its neck. Combined, these features resemble a {{wp|Native American}} {{wp|war bonnet}}.
+
+Braviary is extremely aggressive, but for noble reasons. It is known for its bravery and pride, and will fight fiercely to help and protect its friends. Even if it is injured or has its life threatened, it will still fight. The more scars it has on its front, the more respect it gets from its peers. Scars on its back will bring it ridicule, however. It has earned the nickname "the hero of the skies" due to its extreme dedication for its friends. Aiding its valiance, Braviary is extremely strong, capable of lifting a car and flying with it. However, due to its hotheaded and belligerent nature, it was rejected from being the [[Flying Taxi]] carrier in [[Galar]] in favor of {{p|Corviknight}}. Braviary is usually seen as a motif for different emblems.
+
+===Forms===
+Braviary has an ancient [[regional form]]: {{rf|Hisuian}} Braviary.
+
+In [[Hisui]], Braviary grow even larger and have been known to be relied on by the indigenous people of Hisui for personal transport aross the skies. Their legs and undersides feature dark grey plummage while white feathers extend across their back, wings, and tail. Braviary's tail feathers are now shaped like a jet. The crest of feathers above its beak and now red {{wp|cere}} has evolved into a formation that appears to be purple flames adorned with two light blue eye-like markings, altogether resembling aviator goggles. The mane of feathers behind this formation has grown more voluminous and fans upward.
+
+Unlike their Unovan counterparts, Hisuian Braviary prefers to live alone instead of flocks. Hisuian Braviary travels to Hisui from the north during the winter season. When it hunts, it sends out bloodcurdling battle cries, which can be imbued with its psychic powers to generate shock waves. It uses these shock waves to stun prey living underwater in lakes, causing them to float to the surface, before it grabs them with its talons and rips them apart. Hisuian Braviary can use its psychic powers to heighten its sixth sense, as well as to enter a trance for a physical power boost.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/braviary/ Hisuian Braviary | Pokémon Legends: Arceus Official Website]</ref>
+
+A special Hisuian Braviary is worshiped in Hisui due to him being descended from one of the 10 ancient Pokémon who received a blessing from {{p|Arceus}}. In particular, he is one of the [[Ride Pokémon (Hisui)|Ride Pokémon]] who resides in [[Alabaster Icelands]], watched over by the [[warden]] [[Sabi]]. This special Hisuian Braviary is known to assist humans.
+
+Hisuian Braviary is the [[signature move|only known Pokémon]] capable of learning the move {{m|Esper Wing}}.
+
+===Evolution===
+Braviary evolves from {{p|Rufflet}}.
+
+In [[Hisui]], Braviary has a [[regional form]] that evolves from Rufflet.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/1branch2
+|type1=Normal
+|type2=Flying
+|no1=0627
+|name1=Rufflet
+|type1-1=Normal
+|type2-1=Flying
+|evo1a=
+|no2a=0628
+|name2a=Braviary
+|type1-2a=Normal
+|type2-2a=Flying
+|evo1b=
+|art2b=0628Braviary-Hisui
+|no2b=0628
+|name2b=Braviary
+|form2b=Hisuian Form
+|type1-2b=Psychic
+|type2-2b=Flying}}
+</div>

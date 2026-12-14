@@ -1,0 +1,49 @@
+==Biology==
+[[File:Darumaka sleeping.png|thumb|left|250px|Darumaka asleep]]
+Darumaka is a round, red {{OBP|Pokémon|species}} with short arms and legs and a stubby tail. It has an orange face and curly yellow eyebrows. It has three yellow ovals on its abdomen and a curvy yellow line on its back. Its hands and feet are orange with three digits each.
+
+Darumaka has a flame inside its body. While this flame is burning, Darumaka is very active. It cannot calm down in this state, and thus becomes uncontrollable. As the flame shrinks, it falls asleep; at rest, its internal temperature is about 1,100&nbsp;°F (600&nbsp;°C). It tucks in its arms and legs when it rests; during that time, it slightly sways. While it is sleeping, it cannot be tipped over no matter how much it is pushed or pulled, like a {{wp|Tumbler toy|tumbler doll}}, which it resembles in this state. Darumaka is well known as a symbol of good luck. It is also known to have very warm [[Pokémon food#Pokémon droppings|droppings]], which ancient people put in their clothes to keep themselves warm. It prefers to live in a desert environment.
+
+===Forms===
+Darumaka has a [[regional form]]: Galarian Darumaka.
+
+{{rf|Galarian}} Darumaka's snow-white coat is thicker than that of Unovan Darumaka. It has a pair of turquoise ice crystals in place of its eyebrows. Instead of oval-shaped markings, a pair of diamond-shaped ice crystals adorn its chest like buttons. Its face, hands, and feet are blue rather than orange. Unlike its Unovan counterpart, Galarian Darumaka has a timid frown instead of a mischievous smile.
+
+Seismic shift in the [[Galar]] region long ago caused the warm climate to cool, and Darumaka in this region have adapted to this cooling. The fire that burned within their bodies went out, leaving an organ that produces cold air instead. The colder Galarian Darumaka gets, the more energetic it becomes. They can focus their internal energy to breathe out cold air in the form of snow, which they use to make snowballs for ammo in playful snowball fights with each other.<ref>[https://swordshield.pokemon.com/en-us/pokemon-galar-region/darumaka/ Galarian Darumaka | Official Website | Pokémon Sword and Pokémon Shield]</ref> Galarian Darumaka enjoys eating {{Berries}} produced by {{p|Snover}}. This leads it to prey on Snover, often causing it to be driven off by {{p|Abomasnow}}.
+
+===Evolution===
+Darumaka evolves into {{p|Darmanitan}}.
+
+{{rf|Galarian}} Darumaka evolves into {{rf|Galarian}} Darmanitan.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Darumaka'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0554
+|name1=Darumaka
+|type1-1=Fire
+|evo1=
+|no2=0555
+|name2=Darmanitan
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Darumaka'''
+{{Evobox-2
+|type1=Ice
+|pictype=sprite
+|no1=0554Darumaka-Galar
+|name1=Darumaka
+|form1=Galarian Form
+|type1-1=Ice
+|evo1=
+|no2=0555Darmanitan-Galar
+|name2=Darmanitan
+|form2=Galarian Form
+|type1-2=Ice}}
+</div>
+</div>

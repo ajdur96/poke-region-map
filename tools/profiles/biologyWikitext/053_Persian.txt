@@ -1,0 +1,59 @@
+==Biology==
+Persian is a large, quadrupedal, {{wp|Felidae|feline}} {{OBP|Pokémon|species}}. Its fur is pale tan with the exception of its black-rimmed ears. It has a short muzzle with a small, black nose, red eyes with slit pupils, rounded ears, a pair of pointed teeth in its upper jaw, and three whiskers on either side of its face. Its thick whiskers are very sensitive to changes in air movements, enabling it to detect its prey by movement alone. In the center of its forehead is a red jewel. Its long tail has a distinctive curl at the end. Persian communicates with body language and holds its tail upright to signal its intention to pounce. It has long legs and three-toed paws with retractable claws. Persian's lithe muscles also enable it to walk without making a sound.
+
+Persian normally lives in {{DL|List of Pokémon by habitat|Urban Pokémon|towns and cities}}. Although popular for its elegance, it is extremely difficult to raise as a pet due to its fickle and temperamental personality. It will scratch anyone, including its Trainer, with little or no provocation, and has been observed ripping its prey apart for no discernible reason. However, when Persian is yanked by its whiskers, it becomes temporarily docile for unknown reasons. It is popular among rich people and is targeted by hunters for its jewel. Its relationship with {{p|Perrserker}} is one of mutual disdain, as Persian's refined and elegant personality clashes with Perrserker's barbaric nature. As mentioned in [[Pokémon Sleep]], Persian is known to clean and groom itself even when asleep.<ref>[[Sleep style|Sleep Style Dex]]</ref> Even when asleep, Persian maintains its striking and haughty expression.
+
+Persian and its evolutionary relatives are the [[signature move|only known Pokémon]] capable of learning the move {{m|Pay Day}} by leveling up.
+
+===Forms===
+[[File:Alolan Persian SM concept art.jpg|thumb|left|250px|[[:a:Category:Concept art from Pokémon Sun and Moon|Concept art]] featuring Alolan Persian from {{g|Sun and Moon}}]]
+Persian has a [[regional form]]: {{rf|Alolan}} Persian.
+
+Alolan Persian has a body that is similar to its regular counterpart, but it has blue-gray fur. Its appearance is due to the luxurious lifestyle it received from the past Alolan monarchy.<ref>[https://web.archive.org/web/20171231042041/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-meowth/ | Alolan Meowth] (archived)</ref> Its face has a different shape, being larger and more rounded with noticeable jowls. Its eyes are usually in a half-closed state, and instead of a red forehead jewel, it has a blue jewel. The jewel, though different in appearance, is made of mostly the same material as the one on a regular Persian. 
+
+Alolan Persian's distinctive face, along with its high-class softer-than-velvet fur coat, is admired by the people and Pokémon of Alola. Alolan Persian's face is seen as a symbol of great wealth. Additionally, Alolan Persian is considered to be a Pokémon of great beauty. The bigger and plumper an Alolan Persian's face is, the more beautiful it is considered. The rippling of Alolan Persian's fur in battle is said to have a beauty of its own. This has made Alolan Persian a very popular Pokémon in the Alola region. Due to its distinctive fame, Alolan Persian is well protected and cared for by the Alola region. Notably, strict inspections are required before tourists are granted permission to take one Alolan Persian to their home region.<ref>[https://web.archive.org/web/20171224115816/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-persian/ | Alolan Persian] (archived)</ref> 
+
+In behavior, it is described as highly intelligent and having an even higher opinion of itself. This prideful Pokémon looks down on everything other than itself. Alolan Persian is a very difficult Pokémon partner to use in battle. The reason is due to it being unwilling to bond with its Trainer. Alolan Persian is said to have formidable physical abilities in battle.
+
+While battling, Alolan Persian puts on a refined act at first. However, it prefers to use underhanded tactics in battle. These tactics usually consist of surprise attacks to blindside foes, trickery, and even foul play like sucker punches. Because of these brutal tactics, it prefers to torture its weakened prey rather than finishing them off. This haughty personality has often caused it to underestimate opponents and be deceived by their counterattacks.
+
+In [[Generation IX]], Alolan Persian is the [[Signature Ability|only known Pokémon]] that can have {{a|Fur Coat}} as an [[Ability]].
+
+===Evolution===
+Persian evolves from {{p|Meowth}}.
+
+{{rf|Alolan}} Persian evolves from Alolan Meowth.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Persian'''
+{{Evobox-2
+|type1=Normal
+|pictype=art
+|no1=0052
+|name1=Meowth
+|type1-1=Normal
+|evo1=
+|no2=0053
+|name2=Persian
+|type1-2=Normal}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Persian'''
+{{Evobox-2
+|type1=Dark
+|pictype=sprite
+|no1=0052Meowth-Alola
+|form1=Alolan Form
+|name1=Meowth
+|type1-1=Dark
+|evo1=
+|no2=0053Persian-Alola
+|name2=Persian
+|form2=Alolan Form
+|type1-2=Dark}}
+</div>
+</div>

@@ -1,0 +1,73 @@
+==Biology==
+[[File:Graveler OS concept art.png|thumb|200px|left|Concept art of Graveler for the [[original series]]]]
+Graveler is a bipedal, khaki {{wp|boulder}} {{OBP|Pokémon|species}}. Its round body is covered with small bumps and it has a rocky crest above its small eyes and mouth. It has four arms, each with a three-fingered hand. Its second pair of arms is typically kept tucked against its chest. It was shown in [[Pokémon Snap]] that, despite having legs, it can revert to a legless form. This grants it the ability to float.
+
+Graveler's preferred locomotion is rolling, as it is a slow walker. It often rolls down mountain paths at high speeds exceeding 60 mph (96.56 km/h), crushing objects in the way and stopping by running into huge rocks should it build up too much speed. It does not pay attention to obstacles, so it may potentially harm hikers as it rolls. However, it will {{m|Explosion|explode}} if it rolls into a river. Graveler is known to be generally free and uncaring, not minding if pieces of itself break off since they can regrow over time. It climbs a mountain from base to summit, feasting on rocks all the while. Graveler's favorite food is moss-covered rocks, regularly consuming tons of them and making loud noises while eating. Upon reaching the peak, it rolls down to the bottom. Graveler live in horizontal holes that they gouge out in {{DL|List of Pokémon by habitat|Mountain Pokémon|sheer cliff faces}}, and they are capable of withstanding volcanic temperatures. As mentioned in [[Pokémon Sleep]], Graveler is known to rock back and forth while sleeping. It is believed that it dreams about rolling down hilly paths.<ref>[[Sleep style|Sleep Style Dex]]</ref> 
+{{left clear}}
+
+===Forms===
+[[File:Alolan Graveler SM concept art.jpg|thumb|200px|right|Concept art of {{rf|Alolan}} Graveler for {{g|Sun and Moon}}]]
+
+Graveler has a [[regional form]]: {{rf|Alolan}} Graveler.
+
+In the [[Alola]] [[region]], Graveler looks similar to its regular counterpart, but with a silvery sheen. It lacks defined digits on its upper limbs and has two toes on each foot rather than three. There are several small, yellowish crystals scattered across its body and iron sand attracted by magnetism. This black sand creates crystal-like formations above its eyes, across the tops of the upper pair of arms, and on the sides of its face. 
+
+Alolan Graveler has a very quick-tempered personality. It feeds on rocks, with its preferred food being {{wp|dravite}}, which creates the yellow crystals on its body and grants it electrical abilities. It often fights with others over food, and when two smash together, they generate a flash of light and a booming sound; for this reason, people refer to it as "the fireworks of the earth".<ref>[https://web.archive.org/web/20170912111612/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-graveler/ | Alolan Graveler (Archived)]</ref> Similar to its [[Kanto]]nian counterpart, Alolan Graveler rolls down mountain paths; however, instead of flattening obstacles as it rolls, it sends them flying by zapping them with electricity. They can be found in the [[Canyon Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+Alolan Graveler and its evolutionary relatives are the [[Signature Ability|only known Pokémon]] that can have {{a|Galvanize}} as an [[Ability]].
+
+===Evolution===
+Graveler [[Evolution|evolves]] from {{p|Geodude}} and evolves into {{p|Golem}}.
+
+Alolan Graveler is a dual-[[type]] {{2t|Rock|Electric}} [[regional form]] of Graveler. It evolves from Alolan Geodude and evolves into Alolan Golem.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Graveler'''
+{{Evobox-3
+|type1=Rock
+|type2=Ground
+|pictype=art
+|no1=0074
+|name1=Geodude
+|type1-1=Rock
+|type2-1=Ground
+|evo1=
+|no2=0075
+|name2=Graveler
+|type1-2=Rock
+|type2-2=Ground
+|evo2=
+|no3=0076
+|name3=Golem
+|type1-3=Rock
+|type2-3=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Graveler'''
+{{Evobox-3
+|type1=Rock
+|type2=Electric
+|pictype=sprite
+|no1=0074Geodude-Alola
+|name1=Geodude
+|form1=Alolan Form
+|type1-1=Rock
+|type2-1=Electric
+|evo1=
+|no2=0075Graveler-Alola
+|name2=Graveler
+|form2=Alolan Form
+|type1-2=Rock
+|type2-2=Electric
+|evo2=
+|no3=0076Golem-Alola
+|name3=Golem
+|form3=Alolan Form
+|type1-3=Rock
+|type2-3=Electric}}
+</div>
+</div>

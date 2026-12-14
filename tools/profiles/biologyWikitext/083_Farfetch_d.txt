@@ -1,0 +1,37 @@
+==Biology==
+Farfetch'd is an avian {{OBP|Pokémon|species}} that resembles a light brown duck with a white underbelly. It has a flat, yellow beak, brown eyes, a V-shaped black marking on its forehead (similar to a {{wp|unibrow}}), and a three-feather crest on top of its head. Its wings are as big as its body and appear to be {{wp|prehensility|prehensile}} enough to substitute for hands. It has yellow legs with webbed feet and a stubby tail.
+
+Farfetch'd is always seen carrying a leek stalk or spring onion. It carries this sprig in its wings, but sometimes chooses to hold it in its beak or feet instead. Unable to live without its stick, Farfetch'd will defend it with its life. Losing the stalk can leave Farfetch'd defenseless, and it will seek out a new one to replace it. Known uses for the stick include use as a weapon, nesting material, and emergency food source. When using the stalk to attack, Farfetch'd wields and uses it like a sword to cut through things. There are several different fighting styles involving Farfetch'd's leek. It is selective about which sticks it will use and has been known to fight over good ones. As mentioned in [[Sleep style|Sleep Style Dex]], Farfetch'd will always hold onto its stalk, even when sleeping on its back in a defenseless position. Farfetch'd has four different sleep styles it sleeps in: ''Sprawled Sleep'', ''Plant-Stalk-at-the-Ready Sleep'', ''Plant-Stalk-Nibbling Sleep'', and ''Atop-Belly Sleep''.
+
+Farfetch'd is found in {{DL|List of Pokémon by habitat|Grassland Pokémon|temperate grasslands}} where reedy plants grow, guarding the plants from anyone trying to disturb them. However, Farfetch'd is rarely seen, and thus it is thought that its numbers are decreasing, and that it is at risk of extinction. According to sources such as ''[[Pokémon the Series]]'' and the [[Pocket Monsters Encyclopedia]], its population decline is caused by {{DL|Pokémon predation|Humans eating Pokémon|humans who hunted it down for food}}; one popular recipe suggested cooking it with its own leek. There have been attempts at {{pkmn|breeding}} in order to increase the Farfetch'd population. In the [[Pikachu short]] ''[[PK01|Pikachu's Vacation]]'', Farfetch'd are shown to be able to swim like real-life ducks.
+
+Farfetch'd and {{p|Sirfetch'd}} are the only known Pokémon capable of using the [[Leek]] item.
+
+===Forms===
+Farfetch'd has a [[regional form]]: {{rf|Galarian}} Farfetch'd.
+
+In [[Galar]], Farfetch'd is a deeper shade of brown, with a more prominent black mark on its head and a much more unfriendly look on its face. The leek it carries with its wings is much larger in Galar than the leeks that Farfetch'd use in other regions, although whether it is related to the [[Large Leek]] used as a [[curry]] ingredient is unknown. 
+
+Galarian Farfetch'd's body has developed a much stronger frame that gives it the strength required to carry its leek. However, this sheer mass makes it hard for it to fly. It is renowned for its courage in battle and can use its leek like swords or javelins. Galarian Farfetch'd is known to bet everything on a single destructive blow to defeat its opponents. As a result of surviving and experiencing many different battles, Galarian Farfetch'd develops the ability to evolve into {{p|Sirfetch'd}}. As seen in ''[[JN056|Searching for Chivalry!]]'', Galarian Farfetch'd are capable of flying.
+
+===Evolution===
+{{rf|Galarian}} Farfetch'd evolves into {{p|Sirfetch'd}}. Kantonian Farfetch'd is not known to evolve.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Farfetch'd'''
+{{Evobox-2
+|type1=Fighting
+|pictype=sprite
+|no1=0083Farfetch'd-Galar
+|name1=Farfetch'd
+|form1=Galarian Form
+|type1-1=Fighting
+|evo1=
+|no2=0865Sirfetch'd
+|name2=Sirfetch'd
+|type1-2=Fighting}}
+</div>
+</div>

@@ -1,0 +1,33 @@
+==Biology==
+Honedge is a {{OBP|Pokémon|species}} that resembles a sword from medieval times. Its body is a silver sword with a light gray hilt. Embedded in the hilt is a blue gem with a dark center that appears to be its eye. Attached to the pommel is a long, dark blue cloth with a swirl design in lighter blue at the tip; the tip of the sash splits into four tassels. Honedge's sheath is dark brown with curved lines resembling a {{wp|triquetra}} across its surface. Near the top of the sheath are two rings and a hole that in conjunction with the shape of Honedge's blade create the illusion of a face, with eyes and a mouth. A third ring extends onto the hilt and encircles its actual eye.
+
+Honedge is said to have been born when the departed spirit of a person inhabits the sword that killed them a long time ago. Its old cloth is prehensile, and it holds its sheath with it when battling. Honedge is known to attach itself to people and wrap its sash around their arm to suck their life energy completely if they dare to grab it by the hilt. The eye on its handguard is actually its true body. Honedge is a nocturnal species and typically resides in grassy plains.
+
+<gallery>
+XY Prerelease Honedge unsheathed.png|Honedge with its sheath removed
+Shauna wielding a Honedge.png|A Honedge wielded by {{adv|Shauna}}
+</gallery>
+===Evolution===
+Honedge evolves into {{p|Doublade}}, which evolves into {{p|Aegislash}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-3
+|pictype=sprite
+|type1=steel
+|type2=ghost
+|no1=0679Honedge
+|name1=Honedge
+|type1-1=Steel
+|type2-1=Ghost
+|evo1=
+|no2=0680Doublade
+|name2=Doublade
+|type1-2=Steel
+|type2-2=Ghost
+|evo2=
+|no3=0681Aegislash-Shield
+|name3=Aegislash
+|type1-3=Steel
+|type2-3=Ghost}}
+</div>

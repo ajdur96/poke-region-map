@@ -1,0 +1,84 @@
+==Biology==
+Golem is a bipedal tortoise-like {{wp|boulder}} {{OBP|Pokémon|species}} with a spherical body covered by a shell of plated, green rocks. Its body is {{a|Sturdy|so hard}} that even dynamite cannot scratch it. Its head protrudes from the center of the shell. The head has a flat snout with two pointed teeth in the lower jaw and red eyes. It has short arms that have three claws and two legs with feet that have four claws in front and one in back. The head and limbs are light brown. 
+
+Golem grows bigger by shedding its skin once a year. The discarded shell immediately hardens when exposed to air, crumbling away and returning to the soil. Farmers are known to collect Golem's shells. Golem's soil is spread across fields to promote crop growth. However, it stops shedding with age and moss grows over its shell. As shown in the [[Bandai Pokémon Carddass Cards]], Golem's shell is hollow, despite it looking like it is not.
+
+As shown in ''[[EP036|The Bridge Bike Gang]]'', Golem can withdraw its head and limbs into its shell and roll at high speeds. It is dangerous when doing this, as it is unable to see and may crash into or run over anything in its path. To prevent it from rolling into the homes of people downhill, grooves are dug into the sides of the mountains to divert the rolling Golem's course. It is seldom seen in the wild, but may rarely be sighted in {{DL|List of Pokémon by habitat|Mountain Pokémon|mountainous}} regions. Golem are known to detonate their own body. It uses this explosive force to jump from mountain to mountain. As mentioned in [[Pokémon Sleep]], Golem is known to occasionally sleep upside down.<ref>[[Sleep style|Sleep Style Dex]]</ref> It is believed that Golem rocks itself into a deep slumber, similar to a cradle. However, there's a chance a sleeping Golem may roll into anyone nearby it, hence why it is best to stay clear of Golem while it sleeps.
+
+<gallery>
+Chopper Golem Defense Curl.png|A Golem with its head and limbs withdrawn into its shell
+Golem molting anime.png|Golem shedding its shell
+Golem shell anime.png|An empty Golem shell
+GolemFusionStrike137.jpg|Golem moments before exploding
+</gallery>
+
+===Forms===
+[[File:Alolan Golem SM concept art.jpg|thumb|200px|Concept art of {{rf|Alolan}} Golem for {{g|Sun and Moon}}]]
+Golem has a [[regional form]]: {{rf|Alolan}} Golem.
+
+In the [[Alola]] region, Golem has shorter forearms with two claws. The feet have only two claws as well. Its face attracts iron sand, creating the appearance of a mustache, eyebrows, and a large black beard. Jutting out of the top of its body are two large, black rocks with a smaller rock in between, forming the shape of a cannon. On the inner edge of the larger rocks are three golden dots. 
+
+The cannon prevents them from easily rolling into a ball like its Kantonian variant. Alolan Golem has a grumpy and stubborn personality. Should anyone make Alolan Golem upset, it will roar with a voice similar to thunder, discharging electricity from its body at the same time. Alolan Golem is capable of firing the small rock by using magnetism. The rock will be electrically charged, creating shocks across the whole area of impact.<ref>[https://web.archive.org/web/20170919102848/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-golem | Alolan Golem (Archived)]</ref> Numbness and fainting can occur with even a glancing blow. If rocks are not available, it will fire nearby {{p|Geodude}} instead. They can also be found in the [[Canyon Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+Alolan Golem and its pre-evolved forms are the [[Signature Ability|only known Pokémon]] that can have {{a|Galvanize}} as an [[Ability]].
+
+<gallery>
+Alolan Golem firing Geodude.png|An Alolan Golem preparing to fire an Alolan Geodude
+Alolan Golem no iron sand.png|An Alolan Golem without iron sand on its face
+</gallery>
+
+===Evolution===
+Golem evolves from {{p|Graveler}} and is the final form of {{p|Geodude}}.
+
+{{rf|Alolan}} Golem has a dual-type {{2t|Rock|Electric}} [[regional form]]. It evolves from Alolan Graveler and is the final form of Alolan Geodude.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Golem'''
+{{Evobox-3
+|type1=Rock
+|type2=Ground
+|pictype=art
+|no1=0074
+|name1=Geodude
+|type1-1=Rock
+|type2-1=Ground
+|evo1=
+|no2=0075
+|name2=Graveler
+|type1-2=Rock
+|type2-2=Ground
+|evo2=
+|no3=0076
+|name3=Golem
+|type1-3=Rock
+|type2-3=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Golem'''
+{{Evobox-3
+|type1=Rock
+|type2=Electric
+|pictype=sprite
+|no1=0074Geodude-Alola
+|name1=Geodude
+|form1=Alolan Form
+|type1-1=Rock
+|type2-1=Electric
+|evo1=
+|no2=0075Graveler-Alola
+|name2=Graveler
+|form2=Alolan Form
+|type1-2=Rock
+|type2-2=Electric
+|evo2=
+|no3=0076Golem-Alola
+|name3=Golem
+|form3=Alolan Form
+|type1-3=Rock
+|type2-3=Electric}}
+</div>
+</div>

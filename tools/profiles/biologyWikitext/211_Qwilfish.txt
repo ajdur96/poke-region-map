@@ -1,0 +1,36 @@
+==Biology==
+[[File:QwilfishShiningLegends21.jpg|thumb|150px|left|Qwilfish inflating its body]]
+Qwilfish is a {{DL|List of Pokémon by habitat|Sea Pokémon|sea dwelling}} {{wp|fish|piscine}} {{OBP|Pokémon|species}} with a spherical body and a flat, paddle-shaped tail. The upper half of its body is dark teal and the lower half is light greenish-yellow. Its tail is tall and thin with a dark teal outline, light greenish-yellow inside, and two dark teal dots in the center that resemble the katakana character ハ ''Ha''. Its eyes are even with its body and are always seen slanted angrily. Below its eyes are its puffy pink lips. All around its body are sharp, conical spikes, which evolved from scales over time.
+
+In order to attack, Qwilfish drinks over 2.6 gallons (10 litres) of water to inflate its body. It then uses the water pressure to shoot poisonous quills at its foe, which can cause fainting. Qwilfish is briefly left defenseless shortly after firing its quills; this is believed by some expert fishers to be the opportune moment to catch this Pokémon. Due to its round body, Qwilfish is not a great swimmer, and when filled with water it is even harder for it to swim. When Qwilfish faces a larger opponent, it will inflate its body to match its size as close as it can. If it is startled while inflated, it will spit out all its water, propelling itself away.
+
+Qwilfish, Hisuian Qwilfish, and the latter's evolved form, {{p|Overqwil}}, are the [[signature move|only known Pokémon]] capable of learning the move {{m|Barb Barrage}}.
+{{left clear}}
+
+===Forms===
+Qwilfish has a [[regional form]]: {{rf|Hisuian}} Qwilfish.
+
+In [[Hisui]], its upper half is black, while its lower half is pale yellow. Its body is covered in spikes; the spikes on its upper body have dark purple tips, except for the two spikes on its forehead, which are also smaller in size. Hisuian Qwilfish can spray poison from these spines. There are crescent purple lines underneath Hisuian Qwilfish's eyes, and its lips are also colored purple. Its flat tail has a black outline with a light yellow inside, and a black pattern that resembles the lowercase letter "q". 
+
+Hisuian Qwilfish is despised by the fishermen of the Hisui region, due to its poison wreaking havoc in the seas it lives in. Its poisonous spikes are thicker and shorter than Qwilfish from other regions. Getting jabbed by Hisuian Qwilfish's poison will make a person feel pain and misery for three days and three nights. This form of Qwilfish absorbs poison from the food it consumes such as toxic minerals. The purple coloration on its body serves as evidence of its potent poison. In the present day, Hisuian Qwilfish and its Evolution are known to be found offshore in cold parts of the world and in Blueberry Academy, located somewhere in [[Unova]]'s ocean, specifically in the [[Terarium]]'s [[Polar Biome]]. It has also been seen inside [[Hyperspace Lumiose]].
+
+===Evolution===
+[[Hisuian form|Hisuian]] Qwilfish evolves into {{p|Overqwil}}. Johtonian Qwilfish cannot evolve.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-2
+|type1=Dark
+|type2=Poison
+|pictype=sprite
+|no1=0211Qwilfish-Hisui
+|name1=Qwilfish
+|form1=Hisuian Form
+|type1-1=Dark
+|type2-1=Poison
+|evo1=
+|no2=0904Overqwil
+|name2=Overqwil
+|type1-2=Dark
+|type2-2=Poison}}
+</div>

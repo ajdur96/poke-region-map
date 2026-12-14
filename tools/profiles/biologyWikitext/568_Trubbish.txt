@@ -1,0 +1,18 @@
+==Biology==
+Trubbish is a {{OBP|Pokémon|species}} which resembles a full, dark green garbage bag with a knot at the top that acts like ears. Trubbish has oval-shaped eyes and large triangular teeth that resemble broken glass. Its arms look like trash spilling out of small tears in the bag with pink and blue objects protruding out of them. Its feet are dark green and stubby.
+
+This [[artificial Pokémon]] was created when a mixture of domestic and industrial waste underwent a chemical reaction of some sort. Trubbish emits noxious, burp-like gases which, when inhaled, will render the victim bedridden for a week. This gas can also prove fatal when inhaled by young Pokémon and children. As evidenced in the {{aniseries|BW}} episode ''[[BW012|Here Comes the Trubbish Squad!]]'', Trubbish's ear-like tufts stand straight up when startled, are lifted if happy, and lowered if it is feeling down. Furthermore, in the same episode, it is also explained that once Trubbish befriends a person, it will cease expelling foul odors. It prefers unsanitary places, such as garbage dumps, where it finds trash and other rotten stuff such as moldy apples for food. {{rf|Alolan}} {{p|Grimer}} is a common enemy of Trubbish, and {{rf|Alolan}} {{p|Muk}} preys on it. {{rf|Galarian}} {{p|Weezing}} feed on the fumes produced by Trubbish.
+
+===Evolution===
+Trubbish evolves into {{p|Garbodor}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">{{evobox-2
+|type1=Poison
+|no1=0568
+|name1=Trubbish
+|type1-1=Poison
+|evo1=
+|no2=0569
+|name2=Garbodor
+|type1-2=Poison}}</div>

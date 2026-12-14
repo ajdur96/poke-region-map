@@ -1,0 +1,48 @@
+==Biology==
+Sliggoo is a {{OBP|Pokémon|species}} that resembles a {{wp|snail}}. The lower half of its body is light purple, while the upper half is a paler purple. It has featureless, green eyes, a single, tiny eyelash over each eye, and two pale green spots on each cheek. It has nubby, underdeveloped arms. On top of its head are two pairs of antenna-like horns; the front horns are small nubs, while the hind horns are considerably longer. Its gelatinous body forms a spiral shell-like structure on its back. Contained within the shell are its brain, heart, and other organs.
+
+Sliggoo excretes and coats its body with sticky mucus that can dissolve anything. Because it lacks teeth, it sprays this liquid onto prey and slurps them up once they are dissolved. Since its slime can melt through anything, predators stay far away from it. Its eyes have devolved, causing it to go blind. This makes it difficult for it to tell allies from prey and it will sometimes attempt to melt its companions. Its four horns act as a radar system and are used to detect sounds and smells. Sliggoo only cares about food and will flee from its enemies whenever possible.
+
+Prior to [[Generation IX]], Sliggoo and its evolutionary relatives were the [[Signature Ability|only known Pokémon]] that could have {{a|Gooey}} as an [[Ability]].
+
+===Forms===
+Sliggoo has an ancient [[regional form]]: Hisuian Sliggoo.
+[[File:Hisuian Sliggoo Hidden Shell.jpg|250px|thumb|right|Hisuian Sliggoo hiding in its shell]]
+Hisuian Sliggoo has droopy, teal eyes that imply its melancholic personality, and carries a metallic spiral shell that lies parallel to the ground. Unlike its Kalosian form, it has one teal spot on each cheek rather than two. It tucks almost its entire body inside this shell, and will only let out its head, neck, and arms to peek outside.
+
+When Hisuian Sliggoo wants to move quickly, it will tuck its entire body into its shell, position the shell vertically to the ground, and roll itself away. It can also use its shell to float on water. It's theorized that the shell was created as a result of Hisuian Sliggoo's slime reacting with the iron-rich waters of Hisui. Both forms of Sliggoo can typically be found within marshlands or near bodies of water. Hisuian Sliggoo prefers not to leave its shell during sunny days. It has been seen in [[Kitakami]] during the rare [[Poké Portal News|Mass outbreak]] events. It has also been seen inside [[Hyperspace Lumiose]].
+
+Hisuian Sliggoo and its evolutionary relatives are the [[signature move|only known Pokémon]] capable of learning the move {{m|Shelter}}.
+
+===Evolution===
+Sliggoo evolves from {{p|Goomy}} and evolves into {{p|Goodra}}.
+
+In [[Hisui]], Sliggoo has a [[regional form]] that evolves from Goomy and evolves into {{rf|Hisuian}} Goodra.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/2branch1
+|type1=Dragon
+|no1=0704
+|name1=Goomy
+|type1-1=Dragon
+|evo1a=
+|no2a=0705
+|name2a=Sliggoo
+|type1-2a=Dragon
+|evo1b=
+|art2b=0705Sliggoo-Hisui
+|name2b=Sliggoo
+|type1-2b=Steel
+|type2-2b=Dragon
+|form2b=Hisuian Form
+|evo2a=
+|evo2b=
+|no3a=0706
+|name3a=Goodra
+|type1-3a=Dragon
+|art3b=0706Goodra-Hisui
+|name3b=Goodra
+|type1-3b=Steel
+|type2-3b=Dragon
+|form3b=Hisuian Form
+}}
+</div>

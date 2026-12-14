@@ -1,0 +1,55 @@
+==Biology==
+Sneasel is a bipedal {{OBP|Pokémon|species}} that resembles both a cat and a weasel. It is primarily dark teal with three bright red feathers for its tail and a single one on its left ear. The ear feather is shorter on the female than on the male. The other ear is short and pointed, and it has narrow red eyes. On its forehead and chest are oval, yellow gem-like protrusions. It has red eyes with black eyelash-like markings on the edges. It has long limbs with two large, white retractable claws on its hands and feet. It is perfectly capable of using its claws to do substantial damage. Its claws are also used for climbing trees in {{DL|List of Pokémon by habitat|Forest Pokémon|boreal or sub-alpine forests}} where it lives. It can also bring out its claws to startle foes that attacked it.
+
+Sneasel is a smart, sneaky, and notoriously vicious Pokémon, and blends well into the night in order to ambush their prey. Sneasel feeds on {{pkmn|Egg}}s, such as those of {{p|Pidgey}}, that it steals from unattended nests. It uses its claws to poke a hole in the egg before slurping the contents out. It has been known to form pairs to hunt: one Sneasel will lure the parents away from their nest, while the other steals their eggs. Although the Sneasel pair works together, they will also fight over their hunt among themselves. As a result of its egg-based diet, Sneasel are despised by [[Pokémon Breeder (Trainer class)|Breeders]] to the point where they try to drive away or even outright eradicate them. Sneasel also preys on {{rf|Alolan}} {{p|Sandshrew}}, but the Sandshrew's skin is so hard that it can cause Sneasel's claws to snap off. As mentioned in [[Pokémon Sleep]], Sneasel has been observed sleeping peacefully on very rare occasions despite its savage personality. Additionally, it has been seen sleeping with its belly out and languidly washing its face.
+
+Prior to [[Generation IV]], {{m|Beat Up}} was its [[signature move]], but other Pokémon could still inherit it via {{pkmn|breeding}}.
+
+===Forms===
+Sneasel has a [[regional form]]: {{rf|Hisuian}} Sneasel.
+
+In [[Hisui]], Sneasel has a similar appearance to its [[Johto]]nian counterpart. It has a lavender body with purple colorations on its face, chest, shoulders, and forelimbs. The feathers on its tail and ear are light purple; like Johtonian Sneasel, the ear feather is shorter on the female than on the male. It has rounder eyes than its Johtonian form, although it shares the latter's gem-like protrusions, as well as the large claws on its hands and feet. The claws are tipped with poison, and are purple on its forelimbs and white on its feet.
+
+Hisuian Sneasel's sturdy and curved claws allow it to climb and travel through the walls of precipitous cliffs where it lives. The venom from the tips of its claws is capable of invading the nervous system of any prey it scratches. It has been observed that Hisuian Sneasel lacks the spitefulness of its Johtonian counterpart, and it has been theorized that differences in their environments account for the differing personalities. As a result, Hisuian Sneasel evolves into {{p|Sneasler}} instead of {{p|Weavile}}.
+
+===Evolution===
+Sneasel evolves into {{p|Weavile}}.
+
+{{rf|Hisuian}} Sneasel evolves into {{p|Sneasler}}.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Sneasel'''
+{{Evobox-2
+|type1=Dark
+|type2=Ice
+|pictype=art
+|no1=0215
+|name1=Sneasel
+|type1-1=Dark
+|type2-1=Ice
+|evo1=
+|no2=0461
+|name2=Weavile
+|type1-2=Dark
+|type2-2=Ice}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Hisuian Sneasel'''
+{{Evobox-2
+|type1=Fighting
+|type2=Poison
+|pictype=sprite
+|no1=0215Sneasel-Hisui
+|name1=Sneasel
+|form1=Hisuian Form
+|type1-1=Fighting
+|type2-1=Poison
+|evo1=
+|no2=0903Sneasler
+|name2=Sneasler
+|type1-2=Fighting
+|type2-2=Poison}}
+</div>
+</div>

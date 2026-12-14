@@ -1,0 +1,58 @@
+==Biology==
+[[File:Rattata OS concept art.png|thumb|200px|left|Concept art of Rattata for the [[original series]]]]
+Rattata is a small, quadrupedal {{wp|rodent}} {{OBP|Pokémon|species}}. It has purple fur with a cream-colored face, paws, and underbelly. It has narrow eyes containing white sclera and pupil with red irises, rounded ears with cream-colored insides, and a single whisker on each cheek. Its long tail is tightly curled at the end. Its most notable feature is its large teeth. [[Gender|Female]] Rattata have [[List of Pokémon with gender differences|shorter whiskers]].
+
+Rattata is a fidgety Pokémon who can live wherever it can find {{pkmn|food}}, which it searches for most of the day. Its long and sharp fangs, which can chew on nearly anything, continuously grow throughout its lifetime and leave it unable to eat if they become too long, so it nibbles on hard objects to whittle them down and avoid starving to death. If its {{pkmn|Trainer}} doesn't give it something to gnaw on, it will end up chewing on door frames and table legs among other objects. When it is threatened, Rattata can deliver a powerful bite. It is very cautious, so it constantly keeps its ears up, even while asleep, and will immediately scurry away from the slightest sound. {{p|Furret}} is the natural predator of Rattata. Although it mainly lives in {{DL|List of Pokémon by habitat|Grassland Pokémon|plains and savannas}}, its hardiness lets it live in many environments, including dirty ones, where it forms its nest. When it finds a place where food is available, it settles down and produces offspring. Because it reproduces so quickly, a pair of Rattata can quickly colonize an area, making it a common sight. Seeing one indicates that over 40 of them are around. As shown in [[Pokémon Sleep]], Rattata is known to sleep sometimes with a log in its mouth. It will wake itself up with the sound of its teeth grinding if it does not take good care of them.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+Prior to [[Generation IV]], Rattata and {{p|Raticate}} were the [[signature move|only known Pokémon]] capable of learning the [[move]]s {{m|Hyper Fang}} and {{m|Super Fang}}.
+
+===Forms===
+[[File:Alolan Rattata SM concept art.jpg|thumb|200px|right|Concept art of Alolan Rattata for {{g|Sun and Moon}}, shown standing on its hind legs and grouping near Alolan Raticate]]
+Rattata has a [[regional form]]: {{rf|Alolan}} Rattata.
+
+In the [[Alola]] [[region]], Rattata has dark gray fur and grayish-purple ear insides. There are two tufts of fur on each ear and near the tip of its tail. Its long, thin whiskers are also replaced by shorter, thicker tufts of fur. The line where its cream underbelly meets its gray fur is ragged instead of smooth. Unlike its [[Kanto]]nian form, it often stands on its hind legs, giving it a more bipedal appearance.
+
+Rattata and Raticate are non-native to Alola and came to the region in cargo ships. The Rattata population in Alola was booming until {{p|Yungoos}} and {{p|Gumshoos}} were imported as a control measure. In order to avoid these new predators, Rattata altered its habits. It moved to more urban areas, became nocturnal, and formed large nests led by Alolan {{p|Raticate}}. These adaptations and territorial disputes eventually led to it acquiring its new appearance. Alolan Rattata searches for fresh food and ignores anything spoiled.<ref>[http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-rattata/ Alolan Rattata | Pokémon Sun and Pokémon Moon] ([https://web.archive.org/web/20160908104319/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-rattata/ archived])</ref><ref>''[[SM009|To Top a Totem!]]''</ref> Its whiskers provide it with a keen sense of smell, allowing it to find hidden food instantly. [[Human]]s are known to use it when they go shopping for fresh food. Alolan Rattata becomes active when the sun sets and looks for food to give to its boss. It has even been known to sneak into people's homes by gnawing through doors with their incisors. There has been a massive outbreak of Rattata in Alola due to this behavior, making them an issue of public concern. It and Alolan Raticate are Gumshoos' preferred prey, but they hardly ever encounter each other due to their opposing circadian rhythms.
+{{left clear}}
+
+===Evolution===
+Rattata [[Evolution|evolves]] into {{p|Raticate}}.
+
+{{rf|Alolan}} Rattata evolves into Alolan Raticate.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Rattata'''
+{{Evobox-2
+|type1=Normal
+|pictype=art
+|no1=0019
+|name1=Rattata
+|type1-1=Normal
+|evo1=
+|no2=0020
+|name2=Raticate
+|type1-2=Normal}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Rattata'''
+{{Evobox-2
+|type1=Dark
+|type2=Normal
+|pictype=sprite
+|no1=0019Rattata-Alola
+|form1=Alolan Form
+|name1=Rattata
+|type1-1=Dark
+|type2-1=Normal
+|evo1=
+|no2=0020Raticate-Alola
+|form2=Alolan Form
+|name2=Raticate
+|type1-2=Dark
+|type2-2=Normal}}
+</div>
+</div>

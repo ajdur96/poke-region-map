@@ -1,0 +1,53 @@
+==Biology==
+Ninetales is a quadrupedal {{wp|canidae|canine}} {{OBP|Pokémon|species}} covered in thick, luxurious golden-white fur. It has a small mane of thicker fur around its neck and a long, fluffy crest atop its head. It has slender legs with three-toed paws and nine long tails with pale orange tips. It has red eyes, pointed ears, and a triangular black nose.
+
+A legend claims that Ninetales is the [[Human–Pokémon transformation|reincarnation]] of 9 united noble saints. While intelligent enough to easily understand human speech, Ninetales is a vengeful Pokémon known to curse those who mistreat it. Ninetales will also curse anyone who wakes it up by grabbing one of its many tails. The curse can last up to 1,000 years. As mentioned in [[Pokémon Mystery Dungeon: Red Rescue Team and Blue Rescue Team]], once a Ninetales casts its curse, it cannot be removed even by Ninetales itself. It can live for 1,000 years due to the energy within its nine tails, each of which is said to have a different mystical power. Flames spewed from its mouth can hypnotize an opponent and its gleaming red eyes are said to give it the ability to control minds. As mentioned in the [[Sleep style|Sleep Style Dex]], Ninetales is known to sleep while wrapped inside its tails, giving it a mystical appearance.<ref>[[Sleep style|Sleep Style Dex entry]]: "Its nine gorgeous tails are said to be imbued with supernatural power. When it sleeps wrapped in its tails, this Pokémon has a mystical appearance, but grabbing one of its many tails to wake it up for fun could result in a 1,000-year curse."</ref> In the [[M01|first Pokémon movie]], it's shown that it can swim. [[Pokémon-Amie]] shows that Ninetales lick their paws to clean themselves. Being the result of an Evolution via [[Evolution stone]], Ninetales are rarely found in the wild, though they can be found in {{DL|List of Pokémon by habitat|Grassland Pokémon|grasslands}}.
+
+===Forms===
+[[File:Alolan Ninetales SM concept art.jpg|thumb|250px|left|[[:a:Category:Concept art from Pokémon Sun and Moon|Concept art]] featuring Alolan Ninetales from {{g|Sun and Moon}}]]
+Ninetales has a [[regional form]]: {{rf|Alolan}} Ninetales.
+
+In the [[Alola]] region, Ninetales have a different appearance. Its coat is pale blue, and its fur is more flowing and wispier. The tips of its tails and crest and the lower halves of its legs are white. The crest on its head is longer, and its nine tails are less distinct. Additionally, it has larger blue eyes and small tufts of fur in front of its ears.
+
+Alolan Ninetales lives on Alola's snow-capped [[Mount Lanakila]], which some consider holy ground. As such, it is revered as a sacred messenger or deity. Alolan Ninetales has a gentle and calm temperament and is known to aid lost humans in distress, though this is primarily done to keep them out of its territory. It will punish any threat to its pack of {{p|Vulpix}}. Those who anger it will be frozen stiff in an instant. It can produce ice crystals from its fur, which it can use for both offense and defense. The ice crystals can act as a shield or form balls that can be fired like bullets with enough force to shatter rock.<ref>[https://web.archive.org/web/20171219113756mp_/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-ninetales/ Pokémon Sun and Moon site | Alolan Ninetales]</ref> They can also be found in the [[Polar Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Mount Lanakila's snowy climate is simulated. As mentioned in [[Pokémon Sleep]], Alolan Ninetales can be seen sparkling in its sleep while it bathes the area around it with powdery snow.
+{{left clear}}
+
+===Evolution===
+Ninetales evolves from {{p|Vulpix}}.
+
+{{rf|Alolan}} Ninetales evolves from Alolan Vulpix.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Ninetales'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0037
+|name1=Vulpix
+|type1-1=Fire
+|evo1=
+|no2=0038
+|name2=Ninetales
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Ninetales'''
+{{Evobox-2
+|type1=Ice
+|pictype=sprite
+|no1=0037Vulpix-Alola
+|form1=Alolan Form
+|name1=Vulpix
+|type1-1=Ice
+|evo1=
+|no2=0038Ninetales-Alola
+|form2=Alolan Form
+|name2=Ninetales
+|type1-2=Ice
+|type2-2=Fairy}}
+</div>
+</div>

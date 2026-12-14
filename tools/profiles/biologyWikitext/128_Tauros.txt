@@ -1,0 +1,52 @@
+==Biology==
+[[File:Tauros Charge VII OD.png|200px|thumb|left|Poké Ride Tauros]]
+Tauros is a quadrupedal, {{wp|bovine}} {{OBP|Pokémon|species}}. It is covered in light brown fur with a thick, darker brown mane around the neck. It has a hump on its shoulders, a rounded muzzle with a dark brown nose, small, triangular eyes, three gray bumps running vertically down its forehead, and a pair of curved, gray horns growing from atop its head. Each of its three black tails has a tuft of fur on the end, and there is a single gray hoof on each foot. Tauros is a male-only species.
+
+Tauros is a violent, rowdy Pokémon that whips itself into a frenzy using its three tails. It serves as a warning to others that Tauros is about to charge with astonishing speed. Once it starts charging, it is unable to stop or change course until it hits something. Tauros are capable of smashing through large boulders when charging. It lives and travels in herds on {{DL|List of Pokémon by habitat|Grassland Pokémon|plains and grasslands}}. It will lock horns with others of its kind, and the herd's protector takes pride in its battle-scarred horns.
+
+While still ferocious, Tauros are calmer in [[Alola]] than elsewhere, likely due to the region's climate. It is believed that the practice of using Tauros as [[Poké Ride|Ride Pokémon]], which is done to this day, originated in Alola. In contrast, Tauros in [[Galar]] are more volatile and don't like to be ridden.
+
+Tauros is the [[signature move|only known Pokémon]] capable of learning the move {{m|Raging Bull}}.
+
+===Forms===
+In [[Paldea]], Tauros has three separate [[regional form]]s: Combat Breed, Blaze Breed, and Aqua Breed.
+
+All three forms of Paldean Tauros are covered in dark gray fur, and have a thick black mane, gray horns, black hooves, and dark gray tails with black tips. Each form also has three gray bumps running vertically on its forehead, increasing in size from top to bottom. The physical differences between the three forms are visible on the shapes of their horns, manes, and tails. The three forms of Paldean Tauros are known as "The Wild Bulls of Paldea"<ref>[[Research Task (HOME)|Paldea Region Tasks]]</ref>.
+
+====Combat Breed====
+The Combat Breed of Paldean Tauros has short, rounded, almost straight horns, and its mane and tails are shaped similarly to Kantonian Tauros. Combat Breed Paldean Tauros is known for its thick, powerful muscles and aggressive nature. Thanks to its muscular body, it is skilled at close-quarters combat, able to use its horns to strike at an opponent's weak spots.
+
+====Blaze Breed====
+The Blaze Breed of Paldean Tauros has sharp horns, pointing forward and bent at right angles. Its mane is spiky with streaks of red, and its tails are intertwined. Blaze Breed Paldean Tauros earns its name from the hot air it breathes from its nostrils. When channeling its fire energy, the bumps and horns on Blaze Breed Paldean Tauros's head will glow red. The horns can reach a temperature of over 1,800 degrees Fahrenheit (1,000 degrees Celsius), causing anyone gored by them to suffer both wounds and burns.
+
+====Aqua Breed====
+The Aqua Breed of Paldean Tauros has horns that usually point upward but can rotate backward — each horn has two round, bulbous forms and a hole on its tip. Its mane flows downward and is shaped like a beard, with five teardrop-shaped blue accents on it. Its tails are usually straight, but can bend to form a propeller shape, which aids it in swimming. Aqua Breed Paldean Tauros is recognized for its high body fat, which allows it to float easily in the water. It swims by unleashing high-pressure jets of water from its horns, as well as using its tails to propel itself. It can use the same water jets to pierce right through any enemy it hits. The bumps and horns on Aqua Breed Paldean Tauros's head will glow light blue when it attacks.
+
+<gallery>
+0128Tauros-Paldea Blaze Dream.png|Blaze Breed Paldean Tauros's horns glowing red as it attacks
+0128Tauros-Paldea Aqua Dream.png|Aqua Breed Paldean Tauros's horns glowing blue as it unleashes water from them
+</gallery>
+
+{| style="margin:auto; text-align:center; font-size:80%"
+|
+{| style="background: #{{fighting color}}; {{roundy|10px}} border: 3px solid #{{fighting color dark}}"
+|-
+| Combat Breed
+|-
+| style="{{roundy|96px}} border: 2px solid #{{fighting color dark}}; background: #{{fighting color light}}; width:96px; height:96px"| [[File:0128Tauros-Paldea Combat.png|100px]]
+|}
+|
+{| style="background: #{{fighting color}}; {{roundy|10px}} border: 3px solid #{{fire color dark}}"
+|-
+| Blaze Breed
+|-
+| style="{{roundy|96px}} border: 2px solid #{{fire color dark}}; background: #{{fighting color light}}; width:96px; height:96px"| [[File:0128Tauros-Paldea Blaze.png|100px]]
+|}
+|
+{| style="background: #{{fighting color}}; {{roundy|10px}} border: 3px solid #{{water color dark}}"
+|-
+| Aqua Breed
+|-
+| style="{{roundy|96px}} border: 2px solid #{{water color dark}}; background: #{{fighting color light}}; width:96px; height:96px"| [[File:0128Tauros-Paldea Aqua.png|100px]]
+|}
+|}

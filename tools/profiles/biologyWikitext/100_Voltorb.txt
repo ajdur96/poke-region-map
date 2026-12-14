@@ -1,0 +1,53 @@
+==Biology==
+Voltorb is a spherical {{OBP|Pokémon|species}} that resembles a buttonless {{i|Poké Ball}} with eyes. The top half is red, while the bottom half is white. Because of its resemblance to Poké Balls, it is thought that it was created when one was exposed to an energy pulse. This is supported by the fact that its components do not occur naturally.
+
+Voltorb is generally found in {{DL|List of Pokémon by habitat|Urban Pokémon|power plants}} and other areas with electric fields where it feeds. It was first discovered in the plant where modern Poké Balls were invented. It has a volatile temperament and will explode if agitated or bumped by the slightest contact. Due to being constantly mistaken as a [[Poké Ball]], Voltorb has reportedly zapped many humans as a result.
+
+===Forms===
+Voltorb has a [[regional form]]: {{rf|Hisuian}} Voltorb.
+
+Hisuian Voltorb, like its modern counterpart, resemble the [[Apricorn]]-made {{OBP|Poké Ball|Hisui}}s of the time period — both appear to be made of a grainy, woodlike substance, with a glossy surface and a hole on top. On the inside, Hisuian Voltorb's body contains numerous seeds, but it has been impossible to examine its interior due to it being pitch-black.<ref name=LAsite/> Hisuian Voltorb has a distinctive red wooden unibrow. Despite its resemblance to a Poké Ball, it can be inferred that Hisuian Voltorb's existence predates the device's invention, as evidenced by the fact that the ancient hero of Hisui legend had an {{p|Electrode}} companion which would become the ancestor of the region's [[Noble Pokémon|noble]] Electrode.
+
+Hisuian Voltorb can store electric currents in its belly, which it discharges all at once from its hole. Unlike Kantonian Voltorb, Hisuian Voltorb have friendly and excitable temperaments, which leads them to cluster around people, causing them to be a nuisance when they discharge. It is known to let out a great, uproarious laugh whenever it discharges. There are stories of people temporarily plugging the holes of Hisuian Voltorb to prevent them from discharging before removing them from their settlements.<ref name=LAsite>[https://legends.arceus.pokemon.com/en-us/pokemon/voltorb/ Hisuian Voltorb | Pokémon Legends: Arceus Official Website]</ref> It has been seen in [[Paldea]] during the rare [[Poké Portal News|Mass outbreak]] events.
+
+===Evolution===
+Voltorb evolves into {{p|Electrode}}.
+
+{{rf|Hisuian}} Voltorb evolves into Hisuian Electrode.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Voltorb'''
+{{Evobox-2
+|type1=Electric
+|pictype=art
+|no1=0100
+|name1=Voltorb
+|type1-1=Electric
+|evo1=
+|no2=0101
+|name2=Electrode
+|type1-2=Electric}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Hisuian Voltorb'''
+{{Evobox-2
+|type1=Electric
+|type2=Grass
+|pictype=sprite
+|no1=0100Voltorb-Hisui
+|name1=Voltorb
+|form1=Hisuian Form
+|type1-1=Electric
+|type2-1=Grass
+|evo1=
+|no2=0101Electrode-Hisui
+|form2=Hisuian Form
+|name2=Electrode
+|type1-2=Electric
+|type2-2=Grass}}
+</div>
+</div>

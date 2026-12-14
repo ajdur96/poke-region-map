@@ -1,0 +1,55 @@
+==Biology==
+Zoroark is a bipedal, slate gray, fox-like {{OBP|Pokémon|species}} with crimson and black accents. It has a pointed snout and ears with red insides. It also has some red that rims its eyes and mouth. Zoroark has a large, red, voluminous mane with black tips, tied into a ponytail, as a teal bangle down its length separates a mass of the mane from the lower portion. It has a black ruff on its upper body, pointed at the shoulders from which its arms extend. Its upper arms are thin, whereas its lower arms, while still slim, are bulkier. The arms have spiky extensions of fur at the elbows, and it has red claws on its hands and feet. Zoroark's eyes are red-rimmed with light blue irises.
+
+Zoroark can create illusions that are indistinguishable from reality which can delude hundreds of people simultaneously. It can even create illusory landscapes in the forests where it dwells to hide its territory and protect its den. However, Zoroark is incapable of physically changing itself into another form; it is merely capable of casting illusions. When it takes the form of a [[human]], it is capable of human speech. It can make convincing illusions of attacks which are extremely realistic, enough to fool even cameras and make one believe they're being physically affected, though the illusion does not have any direct physical effect. Lonely [[Pokémon Trainer]]s tend to use Zoroark to create illusions in order to ease their own burden of solitude. There are stories of Zoroark punishing people who tried to capture it with illusions. It lives in groups, where unity is strong. It is extremely protective of those it cares about and will go to any lengths to keep them safe, including risking its own life, and it can hold grudges against those who harm its loved ones. Zoroark will hide its {{p|Zorua}} young in its mane to protect them and carry them around.
+
+Prior to [[Generation VII]], Zoroark and Zorua were the [[signature move|only known Pokémon]] capable of learning the move {{m|Night Daze}}. Additionally, they and their [[regional form]]s are the [[Signature Ability|only known Pokémon]] that can have {{a|Illusion}} as an [[Ability]].
+
+===Forms===
+[[File:Hisuian Zoroark illusion.png|thumb|left|250px|Hisuian Zoroark casting illusions]]
+Zoroark has a [[regional form]]: {{rf|Hisuian}} Zoroark.
+
+In the [[Hisui]] [[region]], Zoroark takes on a drastic ghostly appearance due to dying from the harsh conditions and being reborn through spite. Its main body color is now disheveled with light gray with red and white accents. Hisuian Zoroark's head and face are similar to its [[Unova]]n counterpart but colored gray. It has gray ears with black insides and two white markings on both sides of the face. The ears also have light red split parts. The long mane has changed into a longer mane that is colored white with the ends of each tips being colored light and dark red, while covering the right side of Zoroark's face. The arms and legs have several red spots and light red fur that dangles around. The claws and toes of Zoroark are colored black. The eyes are now red with yellow sclera.
+
+As a result of its appearance, Hisuian Zoroark is said to resemble an embodiment of death. The illusions channeled through its long withering fur are full of spite, and can uniquely cause physical harm to its opponent on both the inside and outside. This power comes from Hisuian Zoroark's hatred for every living thing in the {{pkmn|world}}. The malice behind its illusions is powerful enough to drive anyone who sees it to insanity due to their terror. Despite its extremely hostile and aggressive nature, Hisuian Zoroark can be compassionate to those it cares about, such as Hisuian Zorua, and it will become an invaluable ally once someone earns its trust.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/zoroark/ Hisuian Zoroark | Pokémon Legends: Arceus]</ref> Hisuian Zoroark recklessly attacks its foes to the point where it lacerates itself with its own bitter energy. It prefers to reside in the cold areas where it lingers onto. Like its Unovan counterpart, Hisuian Zoroark can make its illusion of humans talking, to the point of easily fooling anyone in order to get food.
+
+Hisuian Zoroark and Zorua are the [[signature move|only known Pokémon]] capable of learning the move {{m|Bitter Malice}}.
+
+===Evolution===
+Zoroark evolves from {{p|Zorua}}.
+
+{{rf|Hisuian}} Zoroark evolves from Hisuian Zorua.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Zoroark'''
+{{evobox-2
+|type1=Dark
+|no1=0570
+|name1=Zorua
+|type1-1=Dark
+|evo1=
+|no2=0571
+|name2=Zoroark
+|type1-2=Dark}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Hisuian Zoroark'''
+{{evobox-2
+|type1=Normal
+|type2=Ghost
+|pictype=sprite
+|no1=0570Zorua-Hisui
+|name1=Zorua
+|form1=Hisuian Form
+|type1-1=Normal
+|type2-1=Ghost
+|evo1=
+|no2=0571Zoroark-Hisui
+|name2=Zoroark
+|form2=Hisuian Form
+|type1-2=Normal
+|type2-2=Ghost}}
+</div>
+</div>

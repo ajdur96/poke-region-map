@@ -1,0 +1,65 @@
+==Biology==
+[[File:Slowking OS concept art.png|thumb|left|200px|Reference sheet of Slowking for {{aniseries|GS}}]]
+Slowking is a bipedal {{OBP|Pokémon|species}} with a {{p|Shellder}} latched onto its head. It is primarily pink, with a pale yellow muzzle and scaled belly. Its feet and hands each have a single clawed digit, while the hands also have a clawless thumb. Around its neck is a spiny ruff with alternating red and white stripes. The Shellder on its head has a spiral shape with two horns near the base. A red gem resides in the center of the Shellder. The Shellder's eyes are visible on the back of the Shellder.
+
+Shellder's bite releases venom into Slowpoke's brain, causing a chemical chain-reaction that unlocks a superior intelligence and extraordinary power. More venom is injected into Slowking every time it yawns. The more venom the Shellder releases, the more intelligent Slowking will become. However, if the Shellder on its head comes off, it will forget everything it has learned and will [[devolution|devolve]] back into a Slowpoke. As seen in ''[[JN026|Slowking's Crowning!]]'', Slowking's Shellder crown can take control of a human who wears the crown. Slowking's intelligence can match that of a human and it constantly attempts to learn more. Its inspiration and intuition are also highly developed, and Slowking is able to stay calm in any situation and plan situations with effective results; this allows Slowking to solve anything. In the games, Slowking's speech is said to be unintelligible; however, in ''[[M02|The Power of One]]'', it can [[Talking Pokémon|understand and speak human language]]. According to [[The Complete Pokémon Pocket Guide]], it has such an easygoing personality that it is never stressed. Slowking is rarely found in the wild, though it can be found [[List of Pokémon by habitat#Water's-edge Pokémon|by the water's edge]]. It [[Slowking's Day|has been seen]] eating seaweed and drinking coconut milk. In [[Alola]], it is known as "the sage of the sea", and it occasionally matches wits with {{p|Oranguru}} by the beach. As mentioned in {{g|Sleep}}, Slowking is said to be dreaming world-changing ideas while it sleeps, only to forget all of them the moment it wakes up.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+Slowking is the [[Signature move|only known Pokémon]] capable of learning the [[move]] {{m|Chilly Reception}}.
+{{left clear}}
+<gallery>
+Slowking being bitten.png|Slowking getting bitten by {{p|Shellder}}
+Slowking losing Shellder.png|Slowking losing {{p|Shellder}}, triggering [[devolution]] into {{p|Slowpoke}}
+</gallery>
+
+===Forms===
+Slowking has a [[regional form]]: {{rf|Galarian}} Slowking.
+
+In [[Galar]], Shellder's bite causes a different chemical reaction in the brain due to the [[Galarica]] spices that make up Galarian Slowpoke's diet, causing Galarian Slowking to take on a [[Galarian form|unique appearance]]. The tip of its tail and the top half of its body are purple, and it has a long dark cloak that drapes from its neck. The Shellder has grown more dominant, appearing completely different with a rougher texture, a darker gray coloration, and a larger size, covering Slowking's eyes and nostrils. It has several purple spots dotting it, with a large one at the center that surrounds a green gem and two black eyes. The spikes on the Shellder are more blunt, and it has two purple horn-like tubes on either side from which poison may be secreted. The Shellder's teeth have also grown in size and are broad and flat instead of sharp; the same holds true for its wearer.
+
+As Galarian Slowking evolves, the Shellder on its head has its intelligence skyrocket, giving it the ability to control the Slowking, as well as psychic powers that can rival the power of other {{type|Psychic}} Pokémon. Galarian Slowking has been observed chanting mysterious spells and incantations in battle or to communicate with each other. It also chants these spells while creating strange potions using its internal toxins. What these incantations and spells mean has yet to be fully understood.<ref>[https://swordshield.pokemon.com/en-us/expansionpass/pokemon/galarian-slowking/ Galarian Slowking | Official Website | Pokémon Sword and Pokémon Shield]</ref> Galarian Slowking is capable of creating potions by mixing toxins it produces with the food it consumes. These potions are derived and secreted from poison and the holes on Galarian Slowking's horns. However, not even Galarian Slowking itself will have any idea what effects the potions it produces will have. It will administer the potions it creates to weaken any Pokémon it sees fit to test on. They can also be found in the [[Coastal Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Galar's regional life is simulated. As seen in ''[[JN097|An Evolution in Taste!]]'', Galarian Slowking's Shellder crown retains the same ability to control humans like its Johto counterpart.
+
+Galarian Slowking is the only known Pokémon capable of learning the move {{m|Eerie Spell}}, as well as the [[Signature Ability|only known Pokémon]] that can have {{a|Curious Medicine}} as its [[Ability]].
+
+===Evolution===
+Slowking evolves from {{p|Slowpoke}} and is one of its final forms, the other being {{p|Slowbro}}.
+
+{{rf|Galarian}} Slowking evolves from Galarian Slowpoke. It is one of its final forms, the other being Galarian Slowbro.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Slowking'''
+{{Evobox-2
+|type1=Water
+|type2=Psychic
+|pictype=art
+|no1=0079
+|name1=Slowpoke
+|type1-1=Water
+|type2-1=Psychic
+|evo1=
+|no2=0199
+|name2=Slowking
+|type1-2=Water
+|type2-2=Psychic}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Slowking'''
+{{Evobox-2
+|type1=Poison
+|type2=Psychic
+|pictype=sprite
+|no1=0079Slowpoke-Galar
+|name1=Slowpoke
+|form1=Galarian Form
+|type1-1=Psychic
+|evo1=
+|no2=0199Slowking-Galar
+|name2=Slowking
+|type1-2=Poison
+|type2-2=Psychic
+|form2=Galarian Form}}
+</div>
+</div>

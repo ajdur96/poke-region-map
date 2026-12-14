@@ -1,0 +1,59 @@
+==Biology==
+[[File:Dugtrio OS concept art.png|thumb|200px|left|Reference sheet of Dugtrio for {{aniseries|OS}}]]
+Dugtrio is a set of {{p|Diglett}} triplets sharing a single body, although no one knows what its body looks like since it's perpetually buried underground. Each head is incredibly tough with a smooth surface, and has brown skin, black eyes, and a large, round, pink nose. Dugtrio's three heads think the same thoughts and act cooperatively, though on rare occasions may fight over which head gets to eat first. In order to make burrowing easier, each head will bob up and down to loosen the soil. Dugtrio can tunnel under the earth at 60&nbsp;mph (100&nbsp;km/h) to a depth of 60 miles (100 kilometers), triggering tremors and earthquakes. It is capable of burrowing endlessly. Dugtrio lives in tunnels and {{DL|List of Pokémon by habitat|Cave Pokémon|caves}} under the earth. Dugtrio is considered important for agriculture as its digging aerates the soil and makes it suitable for farming. As shown in the [[Pikachu short]] ''[[PK04|Pikachu's Rescue Adventure]]'', Dugtrio sometimes lives in hollow trees in forests. It maintains the soil and plants trees to revitalize wooded areas. As mentioned in [[Pokémon Sleep]], the three triplets of Dugtrio is known to sleep together, never separating from each other. The trio's teamwork remains strong even when sleeping.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+In [[Generation II]], Dugtrio and its pre-evolved form, {{p|Diglett}}, were the [[Signature move|only known Pokémon]] capable of learning the move {{m|Fissure}}. 
+
+===Forms===
+[[File:Alolan Dugtrio SM concept art.jpg|thumb|200px|right|Concept art of {{rf|Alolan}} Dugtrio for {{g|Sun and Moon}}]]
+Dugtrio has a [[regional form]]: {{rf|Alolan}} Dugtrio.
+
+[[Alola]]n Dugtrio is visually very similar to its counterpart, except each head has a mop of golden hair formed from modified whiskers. The left head has a bob-cut, the right head has curly "shoulder-length" hair, and the last one has flowing hair that touches the ground behind it. This hair is made out of thin, yet heavy strands of steel, which grows slowly and continuously throughout Alolan Dugtrio's life.<ref name=SMsite>[https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-dugtrio/ Pokémon Sun and Moon site | Alolan Dugtrio] ([https://web.archive.org/web/20170925010230/http://www.pokemon-sunmoon.com:80/en-us/pokemon/alolan-dugtrio/ archive])</ref> The hairs act as a defensive measure, as well as sensors that can detect vibrations from long distances underground. 
+
+In the [[Alola]] region, Alolan Dugtrio is regarded as a feminine deity of the earth, and taking its hairs is thought to bring bad luck.<ref name=SMsite/> The people of Alola are known to fall to their knees and bow in respect to any Alolan Dugtrio they encounter. In Alola, there is a superstitious belief that several Alolan Dugtrio will emerge out of their holes whenever a volcanic eruption occurs. Older residents of Alola will flee instantly upon witnessing this unusual sight. It's believed that Alolan Dugtrio is capable of detecting movements underground that indicate an impending eruption. Due to this, they tend to come aboveground in fright as a warning. They can also be found in the [[Coastal Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+Alolan Dugtrio and its pre-Evolution are the [[Signature Ability|only known Pokémon]] that can have {{a|Tangling Hair}} as an [[Ability]].
+
+{{p|Wugtrio}} was once considered a regional variant of Dugtrio due to their resemblance, but it has since been reclassified as a completely separate species.
+
+===Evolution===
+Dugtrio evolves from {{p|Diglett}}.
+
+{{rf|Alolan}} Dugtrio evolves from Alolan Diglett.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Dugtrio'''
+{{Evobox-2
+|type1=Ground
+|pictype=art
+|no1=0050
+|name1=Diglett
+|type1-1=Ground
+|evo1=
+|no2=0051
+|name2=Dugtrio
+|type1-2=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Dugtrio'''
+{{Evobox-2
+|type1=Ground
+|type2=Steel
+|pictype=sprite
+|no1=0050Diglett-Alola
+|name1=Diglett
+|form1=Alolan Form
+|type1-1=Ground
+|type2-1=Steel
+|evo1=
+|no2=0051Dugtrio-Alola
+|name2=Dugtrio
+|form2=Alolan Form
+|type1-2=Ground
+|type2-2=Steel}}
+</div>
+</div>

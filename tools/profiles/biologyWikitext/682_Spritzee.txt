@@ -1,0 +1,23 @@
+==Biology==
+Spritzee is a pink, avian {{OBP|Pokémon|species}}. It has a rounded body and a pale blue-gray face. Most of its facial area is taken up by its curved beak, which somewhat resembles a {{wp|plague doctor}}'s mask. It has large red-orange eyes with long black lashes. On top of its head is a curly tuft of feathers or fur. It has small wings and purple feet with no visible digits. 
+
+Spritzee emits a scent that varies based on its diet and enraptures those around it using a scent pouch. In the past, royal ladies carried Spritzee with them instead of using perfume.
+
+Prior to [[Generation VIII]], Spritzee and its evolved form, {{p|Aromatisse}}, were the [[Signature Ability|only known Pokémon]] that could have {{a|Aroma Veil}} as an [[Ability]].
+
+===Evolution===
+Spritzee evolves into {{p|Aromatisse}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-2
+|type1=fairy
+|pictype=art
+|no1=0682
+|name1=Spritzee
+|type1-1=Fairy
+|evo1=
+|no2=0683
+|name2=Aromatisse
+|type1-2=Fairy}}
+</div>

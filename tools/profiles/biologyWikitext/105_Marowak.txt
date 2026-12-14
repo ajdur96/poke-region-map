@@ -1,0 +1,43 @@
+==Biology==
+Marowak is a bipedal {{OBP|Pokémon|species}} with light brown skin and a cream-colored underside. Two small claws, one on each hand, serve as its thumbs, and one large nail on each foot makes up its toes. It has a short tail with a small spike near the tip. Marowak's head is composed of the skull it once wore as a mask. It can no longer remove the skull, which has become part of its body. The skull has two pointed horns on the back and tiny nostrils on the tip of the snout. Marowak's triangular, brown eyes are also located in the skull. 
+
+Marowak is well known for its ferocity with its bone club, which it is said to collect from a hidden, unknown graveyard. Despite its small size, Marowak's body is as {{a|Battle Armor|sturdy as armor}}. Upon [[Evolution]], Marowak has overcome the grief of its mother's passing. Now ferocious and violent, Marowak is an adept combatant that uses the bone it carries as a weapon and a boomerang. Having evolved, it seeks vengeance on its natural enemy {{p|Mandibuzz}}, which prey on Cubone because of its naturally weak and timid demeanor. Marowak has also been recorded pounding on boulders with the bone club it carries to tap out messages to others. It lives in {{DL|List of Pokémon by habitat|Mountain Pokémon|mountains}} to test its skills. Rumor has it that somewhere in the world, there is a graveyard only for Marowak. As mentioned in {{g|Sleep}}, Marowak is known to sleep while using its bone similar to a pillow, possibly being at peace.<ref>[[Sleep style|Sleep Style Dex]]</ref> On occasion, it is seen affectionately holding onto the bone while sleeping.
+
+Marowak and its pre-evolved form, {{p|Cubone}}, are the [[signature move|only known Pokémon]] capable of learning the moves {{m|Bone Club}} and {{m|Bonemerang}}. Marowak and Cubone are also the only known Pokémon capable of using the [[Thick Club]] item. In Generations {{gen|II}} and {{gen|III}}, {{m|Bone Rush}} was another one of their signature moves.
+
+===Forms===
+[[File:Alolan Marowak SM concept art.jpg|thumb|200px|left|Concept art of {{rf|Alolan}} Marowak for {{g|Sun and Moon}}]]
+Marowak has a [[regional form]]: {{rf|Alolan}} Marowak.
+
+In the [[Alola]] [[region]], Marowak was faced with an abundance of its natural enemies, {{type|Grass}} Pokémon. This harsh environment led it to bond closely with its friends, which is said to have created a sort of sixth sense and caused it to take a new form. Alolan Marowak's body is black and it has pale gray eyes. There is a dark, flamelike mark on its skull between the eyes. Compared to regular Marowak's squatter, thicker body, Alolan Marowak is relatively thin. White markings resembling shoulder blades, vertebrae, and hip bones are visible on its back. The bone Alolan Marowak uses is longer than the one regular Marowak uses. It customarily mourns its companions by burying them and dancing in mourning.
+
+Alolan Marowak rubs the bone it wields against its forehead to light the ends in a green flame and then twirls the flaming bone. The flame is made from spirit of its deceased mother. The deceased mother has transformed into vengeful spirit that will protect Alolan Marowak. It specializes in an attack where it releases a weak ball of flame from its bone that will relentlessly pursue its foe. Alolans would fear it for a conjurer, due to its rarity and the fearful sight of it dancing with its bone.<ref>[https://web.archive.org/web/20171003202801mp_/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-marowak/Pokémon Sun and Moon site | Alolan Marowak](Archived)</ref> The dance is also used as a way of mourning for its lost allies. Once its flames have spread onto an opponent, they are impossible to put out with water. The cursed flames are known to cause both mental and physical pain.
+
+A special Alolan Marowak in [[Alola]] acts as the [[Totem Pokémon]] for [[Kiawe]]'s {{DL|Island challenge|trial}} in [[Wela Volcano Park]]. This Marowak possesses [[Z-Power]], an energy that originates from [[Ultra Wormhole]]s and takes the form of a golden, flaring aura. The reward for defeating Totem Marowak and completing the trial is a [[Firium Z]].
+
+Alolan Marowak is the only known Pokémon capable of learning the move {{m|Shadow Bone}}.
+
+===Evolution===
+Marowak evolves from {{p|Cubone}}.
+
+In [[Alola]], Marowak has a [[regional form]] that evolves from Cubone.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/1branch2
+|type1=Ground
+|no1=0104
+|name1=Cubone
+|type1-1=Ground
+|evo1a=
+|no2a=0105
+|name2a=Marowak
+|type1-2a=Ground
+|evo1b=
+|art2b=0105Marowak-Alola
+|no2b=0105
+|name2b=Marowak
+|form2b=Alolan Form
+|type1-2b=Fire
+|type2-2b=Ghost}}
+</div>

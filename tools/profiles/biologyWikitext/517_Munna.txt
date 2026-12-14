@@ -1,0 +1,20 @@
+==Biology==
+[[File:Munna Dream Mist BW006.png|220px|thumb|left|Munna producing [[Dream Mist]]]]
+Munna is a pink, nearly spherical, quadrupedal {{OBP|Pokémon|species}} of indefinable basis. It has four tiny tapered limbs and a tapered snout that largely obscures its sizable mouth. Munna has shiny, oval, red eyes with two discernible upper eyelashes. Between its eyes is an oval spot in a darker shade of pink, from which Munna can expel [[Dream Mist]]. A pink or clear bubble comes out from the spot when Munna sleeps. Purple, five-petal flower markings with dark pink centers ornament much of its body, which glow faintly when it feeds on dreams. As mentioned in [[Sleep style|Sleep Style Dex]], the reason for this is due to Munna feeling happiness from the dreams it consumes. It is able to constantly float in the air.
+
+Munna is able to eat the dreams of people and Pokémon, as well as project these dreams by expelling Dream Mist. A person whose dream was eaten by a Munna will forget the dream's contents. It has been observed eating the dreams of Pokémon and humans even while it sleeps. The Dream Mist will be pink if the dream was pleasant. Munna can also seek out and cure people and Pokémon who are having nightmares by eating their dreams; the Dream Mist extracted from a nightmare will be black in color. Munna and its Evolution, {{p|Musharna}}, are thought to share common ancestry with {{p|Drowzee}}. Munna has three different sleep styles it sleeps in: ''Dream Mist Sleep'', ''Floaty Rocking Sleep'', and ''Dream Eater Sleep''.
+
+===Evolution===
+Munna evolves into {{p|Musharna}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">{{evobox-2
+|pictype=art
+|type1=Psychic
+|no1=0517
+|name1=Munna
+|type1-1=Psychic
+|evo1=
+|no2=0518
+|name2=Musharna
+|type1-2=Psychic}}</div>

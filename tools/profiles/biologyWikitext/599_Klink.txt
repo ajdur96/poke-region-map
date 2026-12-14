@@ -1,0 +1,22 @@
+==Biology==
+Klink is a {{OBP|Pokémon|species}} resembling two interlocking gears with six teeth each. The teeth of the gears are light-gray, with a darker central region. Any two of the symbols on the inner circles of Klink's gears may represent the eyes, with the last representing a mouth. This means that from any rotation of Klink's gears, the gear appears to represent a face. 
+
+Klink can launch itself at opponents. Klink and its evolved forms are the [[signature move|only known Pokémon]] capable of learning the move {{m|Gear Grind}}. Prior to [[Generation VII]], {{m|Shift Gear}} was also one of its signature moves. Once two bodies have joined, they cannot combine with any others or they will become separated. Klink generates its life energy by spinning, and is generally found in caves. According to [[Professor Juniper]], the first recorded evidence of this Pokémon dates to around 100 years ago, in the [[Chargestone Cave]]; she believes that it suddenly appeared in the cave at that time. However, it is also believed that Klink are the inspiration behind the first gears invented by ancient people.
+
+===Evolution===
+Klink evolves into {{p|Klang}}, which evolves into {{p|Klinklang}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">{{evobox-3
+|type1=Steel
+|no1=0599
+|name1=Klink
+|type1-1=Steel
+|evo1=
+|no2=0600
+|name2=Klang
+|type1-2=Steel
+|evo2=
+|no3=0601
+|name3=Klinklang
+|type1-3=Steel}}</div>

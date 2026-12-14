@@ -1,0 +1,54 @@
+==Biology==
+[[File:Enta Vulpix one tail CBF.png|thumb|200px|A one-tailed Vulpix as seen in [[Pokémon Battle Frontier]]]]
+Vulpix is a small, quadrupedal, {{wp|canidae|canine}} {{OBP|Pokémon|species}}. It has a red-brown pelt with a cream-colored underbelly. It has brown eyes, large, pointed ears with dark brown insides, and a triangular dark brown nose. Its paws are slightly darker than the rest of its pelt and have light brown paw pads. On top of its head are three curled locks of orange fur with bangs, and it has orange tails with curled tips. It is most commonly seen with six tails. However, Vulpix is born with only a white tail that splits as Vulpix {{pkmn|aging|grows}}. The tails grow hot as Vulpix approaches Evolution.
+
+Vulpix can manipulate fire to such precision as to create floating wisps of flame. These wisps are sometimes mistaken for ghosts by [[human]]s, but Vulpix uses them to assist in catching prey. Inside its body is a flame that never goes out. When the temperature outside increases, it will expel flames from its mouth to prevent its body from overheating. Vulpix performs this even when sleeping, as mentioned in the [[Sleep style|Sleep Style Dex]].<ref>[[Sleep style|Sleep Style Dex entry]]: "Inside Vulpix's body burns a flame that never goes out. Sometimes, while sleeping, this Pokémon releases flames from its mouth to adjust its internal body temperature and prevent it from growing too hot."</ref> Vulpix is known to feign injury to escape from opponents too powerful for it to defeat. Vulpix is most commonly found in {{DL|List of Pokémon by habitat|Grassland Pokémon|grassy plains}}.
+
+===Forms===
+[[File:Alolan Vulpix SM concept art.jpg|thumb|left|200px|Concept art of Alolan Vulpix for {{g|Sun and Moon}}]]
+Vulpix has a [[regional form]]: {{rf|Alolan}} Vulpix.
+
+In the [[Alola]] region, Vulpix has adapted to snowy mountain peaks and developed a snowy white pelt. It has pale blue paws, blue eyes, and dark blue inside its ears. Its snout is more pronounced and pointed than that of the Kantonian Vulpix. The locks of hair on its head and its six tails are curlier and have a wispy appearance.
+
+Alolan Vulpix is believed to have arrived in the region at the same time as humans but moved to the snow-capped mountain to avoid other Pokémon. It can be found in small packs, called skulks, that are led and protected by Ninetales.<ref>[https://web.archive.org/web/20171219113753mp_/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-vulpix/ Alolan Vulpix (Archived)]</ref> Alolan Vulpix can expel breath as cold as −58&nbsp;°F (−50&nbsp;°C), which is capable of freezing anything. While it is not suited to warmer environments, its tail can produce ice to lower the surrounding temperature if needed. An old, local name for this Pokémon is "Keokeo", referring to its white pelt. {{p|Weavile}} is a natural predator of Alolan Vulpix. They can also be found in the [[Polar Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated. As mentioned in [[Pokémon Sleep]], Alolan Vulpix prefers to sleep in freezing cold places. Whenever its resting spot starts to warm up, Alolan Vulpix will use its cold breath to change the surrounding area into a more comfortable temperature.
+{{left clear}}
+
+===Evolution===
+Vulpix evolves into {{p|Ninetales}}.
+
+{{rf|Alolan}} Vulpix evolves into Alolan Ninetales.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Vulpix'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0037
+|name1=Vulpix
+|type1-1=Fire
+|evo1=
+|no2=0038
+|name2=Ninetales
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Vulpix'''
+{{Evobox-2
+|type1=Ice
+|pictype=sprite
+|no1=0037Vulpix-Alola
+|form1=Alolan Form
+|name1=Vulpix
+|type1-1=Ice
+|evo1=
+|no2=0038Ninetales-Alola
+|form2=Alolan Form
+|name2=Ninetales
+|type1-2=Ice
+|type2-2=Fairy}}
+</div>
+</div>

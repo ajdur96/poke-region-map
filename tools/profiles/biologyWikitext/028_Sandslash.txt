@@ -1,0 +1,60 @@
+==Biology==
+[[File:Pokécology Sandslash.png|300px|left|thumb|Sandslash curls into a spiky ball and rolls, while Alolan Sandslash burrows through the snow with icy claws]]
+Sandslash is a bipedal, ground-dwelling {{wp|pangolin|pholidote}} {{OBP|Pokémon|species}}. Although Sandslash is usually bipedal, it can run on all fours. Most of its body is yellow with a white underbelly. It has a narrow muzzle, almond-shaped blue eyes, and a thick tail. Its back is mostly covered in sharp, brown quills from its tough, dry hide. It has two large claws on its paws and feet. These claws are its primary weapons and are used for slashing, but can also be used for burrowing. Its claws and spikes can both break off, but they grow back quickly and are shed regularly. Sandslash's broken parts can be used to carve plows for tilling farm fields. The claws can become harder and smoother if they live in drier areas.
+
+Sandslash can curl into a large ball, which allows it to roll to attack or escape, protect itself from heatstroke, and guard its belly. Sandslash is also adept at climbing trees and is prone to ambush its enemies from above. It also climbs trees to rest during the night and to slash [[Berry|Berries]] to feed the {{p|Sandshrew}} waiting below. Sandslash is mostly found in {{DL|List of Pokémon by habitat|Rough-terrain Pokémon|deserts}}. As mentioned in [[Sleep style|Sleep Style Dex]], Sandslash has been observed sleeping with its body hidden in the dirt while its spines remain exposed on rare occasions. It is believed that Sandslash feels confident in its environment, safe and secure from numerous natural predators.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+{{left clear}}
+
+===Forms===
+Sandslash has a [[regional form]]: {{rf|Alolan}} Sandslash.
+
+In the [[Alola]] [[region]], Sandslash has an icy blue hide and steel quills covered in ice. These quills stand taller than a regular Sandslash's quills and resemble icicles. Unlike its Kantonian variant, Alolan Sandslash is rarely seen curling up into a ball, perhaps made difficult by its thick hide and icy spine. Instead, this Pokémon uses its hide for camouflage in the snow while exposing only its spines. Its body emits cold air, which sharpens its quills. Its forepaws are larger than its counterpart, and its claws are longer, thinner, and hooked at the tips. Formerly used for climbing trees, they now allow it to scale icebergs without slipping.
+
+Despite the weight of its ice-covered body, Alolan Sandslash can {{a|Slush Rush|move swiftly}} by carving a path in the snow with its claws. It can move faster than any other Pokémon while in the snowy mountains. This Pokémon tends to live in the deeper parts of snowy mountains, where climbing is forbidden. However, the sprays of snow it kicks up are popular shots for photographers.<ref>[https://web.archive.org/web/20180911115757/https://www.pokemon-sunmoon.com/en-us/pokemon/alolan-sandslash/ Pokémon Sun and Moon site | Alolan Sandslash]</ref> People also climb up the mountains it lives in, to see Sandslash's icy spikes sparkle during the light of dawn. Stabs from Alolan Sandslash's spikes can cause both deep wounds and severe frostbite. They can also be found in the [[Polar Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+<gallery>
+Alolan Sandslash SM concept art.jpg|Alolan Sandslash's ice-covered steel quills and distinctive claws
+Sandslash Ice Ball.png|Alolan Sandslash rolls very fast so it looks like it's curled up in a ball, only shown in ''[[Pokémon the Series]]''
+</gallery>
+
+===Evolution===
+Sandslash evolves from {{p|Sandshrew}}.
+
+{{rf|Alolan}} Sandslash evolves from Alolan Sandshrew.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Sandslash'''
+{{Evobox-2
+|type1=Ground
+|pictype=art
+|no1=0027
+|name1=Sandshrew
+|type1-1=Ground
+|evo1=
+|no2=0028
+|name2=Sandslash
+|type1-2=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Sandslash'''
+{{Evobox-2
+|type1=Ice
+|type2=Steel
+|pictype=sprite
+|no1=0027Sandshrew-Alola
+|name1=Sandshrew
+|form1=Alolan Form
+|type1-1=Ice
+|type2-1=Steel
+|evo1=
+|no2=0028Sandslash-Alola
+|name2=Sandslash
+|form2=Alolan Form
+|type1-2=Ice
+|type2-2=Steel}}
+</div>
+</div>

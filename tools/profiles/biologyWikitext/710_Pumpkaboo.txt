@@ -1,0 +1,60 @@
+==Biology==
+[[File:Jessie Pumpkaboo flashing lights.png|thumb|left|250px|[[Jessie's Pumpkaboo]] flashing light from the holes in her body]]
+Pumpkaboo is a ghostly pumpkin-like {{OBP|Pokémon|species}} that varies dramatically in size. Encasing its lower body is a pinkish pumpkin with a pair of nubby legs. Carved into the pumpkin is a pair of circular holes that glow yellow-orange. Pumpkaboo's shadowy black body pokes out of the top of the pumpkin. It has glowing yellow eyes, a pair of fangs in its upper jaw, and pointed ears that curve slightly. On top of its head is a long tuft of fur that curls tightly at the tip. A collar of furry-looking tufts hangs over the edge of the pumpkin.
+
+Typically active at sundown, Pumpkaboo carries wandering spirits to the afterlife by storing them in its body, despite the fact that Pumpkaboo itself is born from a pumpkin inhabited by a spirit that is trapped in the material world. The holes on Pumpkaboo's body can glow and release light, allowing it to hypnotize and control humans or Pokémon. As mentioned in the {{aniseries}} episode ''[[XY011|The Bamboozling Forest!]]'', however, this light can also illuminate the way for travelers in the dark. According to the [[Sleep style|Sleep Style Dex]], Pumpkaboo occasionally emits this hypnotic light even as it sleeps. Thus, it's recommended that observers approach with caution and avoid being accidentally hypnotized. Pumpkaboo are known to sleep in the ground.
+
+Pumpkaboo and its evolved form {{p|Gourgeist}} are the [[Signature move|only known Pokémon]] capable of learning the move {{m|Trick-or-Treat}}.
+{{left clear}}
+===Forms===
+Pumpkaboo has four separate forms: '''Medium Variety''', '''Small Variety''', '''Large Variety''', and '''Jumbo Variety'''. Visually, these forms differ only in their sizes, and thus they were previously named '''Average Size''', '''Small Size''', '''Large Size''', and '''Super Size''', respectively. The form name change reflects the discovery that Pumpkaboo's four forms differ in ways other than their sizes alone,<ref>'''[[Mission (Legends: Z-A)#Side missions|Taille]]:''' "There’s been quite a stir in the Pumpkaboo fan community over the recent discovery... [...] Pumpkaboo used to be sorted based on their size: Small Size, Average Size, Large Size, or Super Size. However! It's come to light that the differences between them go beyond just size! So now they are called Small Variety, Medium Variety, Large Variety, and Jumbo Variety." ({{g|Legends: Z-A}})</ref> notably in the preferences of the spirits that Pumpkaboo will carry to the afterlife. Small Variety Pumpkaboo prefer the spirits of children, while Large Size Pumpkaboo prefer those of adults. Jumbo Variety Pumpkaboo are very partial to the spirits of people who were of similarly superior proportions. The size of Pumpkaboo is said to be the product of the number of lost souls that lingered in the area where it was formed.
+{| style="margin:auto; text-align:center;
+|
+{| style="background: #{{ghost color}}; {{roundy|10px}} border: 3px solid #{{grass color dark}}"
+|-
+| Medium Variety
+|-
+| style="{{roundy|100px}} border: 2px solid #{{grass color dark}}; background: #{{ghost color light}}; width:100px; height:100px"| [[File:HOME0710.png|100px]]
+|}
+|
+{| style="background: #{{ghost color}}; {{roundy|10px}} border: 3px solid #{{grass color dark}}"
+|-
+| Small Variety
+|-
+| style="{{roundy|100px}} border: 2px solid #{{grass color dark}}; background: #{{ghost color light}}; width:100px; height:100px"| [[File:HOME0710Sm.png|100px]]
+|}
+|
+{| style="background: #{{ghost color}}; {{roundy|10px}} border: 3px solid #{{grass color dark}}"
+|-
+| Large Variety
+|-
+| style="{{roundy|100px}} border: 2px solid #{{grass color dark}}; background: #{{ghost color light}}; width:100px; height:100px"| [[File:HOME0710La.png|100px]]
+|}
+|
+{| style="background: #{{ghost color}}; {{roundy|10px}} border: 3px solid #{{grass color dark}}"
+|-
+| Jumbo Variety
+|-
+| style="{{roundy|100px}} border: 2px solid #{{grass color dark}}; background: #{{ghost color light}}; width:100px; height:100px"| [[File:HOME0710Su.png|100px]]
+|}
+|}
+
+===Evolution===
+Pumpkaboo evolves into {{p|Gourgeist}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-2
+|type1=ghost
+|type2=grass
+|pictype=art
+|no1=0710
+|name1=Pumpkaboo
+|type1-1=Ghost
+|type2-1=Grass
+|evo1=
+|no2=0711
+|name2=Gourgeist
+|type1-2=Ghost
+|type2-2=Grass}}
+</div>

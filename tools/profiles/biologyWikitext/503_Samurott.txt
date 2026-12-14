@@ -1,0 +1,42 @@
+==Biology==
+[[File:Leeku Samurott.png|left|thumb|250px|Samurott using {{m|Razor Shell}} with its seamitar]]
+Samurott is a quadrupedal {{OBP|Pokémon|species}} resembling a river otter or sea lion. Its head, dorsal coat, and limbs are royal blue, and its underbelly is a dull bluish-gray. It has pointed canine teeth, and a red nose, and its eyes have white sclera and circular red irises. Long white whiskers resembling mustaches extend from its snout and lower jaw. Samurott possesses three black claws on each limb, and a fin-like tail resembling a war fan. Samurott's head, limbs, and tail are adorned with cream-colored armor resembling seashells. The armor on its head resembles a spiked conch shell. This helmet-like armor is bulbous in the back, and tapers into a spear-like horn in the front. Segmented armor resembling bracers covers each of Samurott's limbs. The forelimbs' bracers contain shell swords called [[Scalchop and seamitar|seamitars]]. The two lower segments of these bracers serve as scabbards for these seamitars, and the upper segment and spike are the seamitars' blade and handle, respectively.
+
+In battle, Samurott can stand on its hind limbs and use its seamitars to fight. In the time it takes a foe to blink, Samurott can draw, attack with, and sheathe the seamitars attached to its front legs. It is said that Samurott can fell an opponent in one swing, and that it can silence foes with a glare or a howl. Samurott is a master of a sword-drawing art called ''[[wp:Iaijutsu|iaijutsu]]''. Samurott leads its group with strict leadership and will mercilessly thrash those who do not follow its rules with the group.
+
+===Forms===
+[[File:HisuianSamurottVAstralRadiance101.jpg|thumb|right|150px|Hisuian Samurott using its seamitar]]
+Samurott has a [[regional form]]: {{rf|Hisuian}} Samurott.
+
+Hisuian Samurott is a rare regional variant of Samurott native to the [[Hisui]] region. The color of its coat and the shape of its body are similar to its Unovan counterpart, but the texture of its whiskers, as well as the texture and color of its shell armor, are quite different. Its whiskers are wavy, as opposed to the straight whiskers of Unovan Samurott, and the lower set of whiskers are much longer. The shell armor covering its head and limbs is black with red accents. The shell on its head features two lateral spines absent in Unovan Samurott, and the spiny, anterior horn is crooked and wavy. Hisuian Samurotts' bracers have {{a|Sharpness|sharper}}, more curved edges than those of Unovan Samurott, as do its seamitars, which have wavy blades. Hisuian Samurott has one less layer of shell armor on its hind limbs than Unovan Samurott. The armored portion of its tail is also longer and wavier than its Unovan counterpart. Another comparison of its Unovan counterpart is it lacks its chest marking. Its claws are red.
+
+Hisuian Samurott is said to have a cold and hard-hearted nature and is deft with its shell blades. Unlike its Unovan counterpart, which prefers to fight fair, Hisuian Samurott will do anything to win a battle and prefers to use tricks, surprise attacks, and cheap shots. It remains still and silent until it sees an opponent. Then in the blink of an eye, Hisuian Samurott draws its seamitars and thrusts them at its enemies. The attacks Hisuian Samurott unleashes are likened to the ceaseless crashing of waves, and can confuse and overwhelm opponents. The wounds inflicted by Hisuian Samurott are said to take many years to heal.<ref>[https://legends.arceus.pokemon.com/en-us/pokemon/samurott/ Hisuian Samurott | Pokémon Legends: Arceus]</ref>
+
+Hisuian Samurott is the [[signature move|only known Pokémon]] capable of learning the [[move]] {{m|Ceaseless Edge}}.
+
+===Evolution===
+Samurott evolves from {{p|Dewott}} and is the final form of {{p|Oshawott}}.
+
+In [[Hisui]], Samurott has a [[regional form]] that evolves from Dewott and is the final form of Oshawott.
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox/2branch2
+|type1=Water
+|no1=0501
+|name1=Oshawott
+|type1-1=Water
+|evo1=
+|no2=0502
+|name2=Dewott
+|type1-2=Water
+|evo2a=
+|no3a=0503
+|name3a=Samurott
+|type1-3a=Water
+|evo2b=
+|no3b=0503
+|name3b=Samurott
+|art3b=0503Samurott-Hisui
+|type1-3b=Water
+|type2-3b=Dark
+|form3b=Hisuian Form}}
+</div>

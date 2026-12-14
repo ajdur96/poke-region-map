@@ -1,0 +1,108 @@
+==Biology==
+[[File:Pokémon HOME Wallpaper Unown.png|left|thumb|150px|right|The Unown wallpaper in Pokémon HOME]]
+Unown is a flat, thin {{OBP|Pokémon|species}} shaped like a circular eye with appendages that make it resemble a letter or a punctuation mark. It is entirely black, except for its white sclerae. All 26 alphabetic forms of Unown have fully open eyes, while the two punctuation forms have half-closed eyes. Though each of its forms has a counterpart in the Latin alphabet, Unown is said to resemble ancient writing and hieroglyphs called [[Unown symbols]]. It is a mystery whether Unown predates or postdates written language, and therefore which one is based on the other. Unown can move its appendages independently like tentacles or fingers.
+
+In the Japanese version of {{game|Crystal}}, a researcher implies that the Unown began appearing at the [[Ruins of Alph]] after the [[Pokémon Communication Center]] was built in [[Goldenrod City]]. This text was translated and left unused in the English release.<ref>[https://github.com/pret/pokecrystal/blob/master/maps/RuinsOfAlphResearchCenter.asm Pokecrystal Disassembly; maps/RuinsOfAlphResearchCenter.asm]</ref>
+
+The [[Pokédex]], [[Unown Mode]], [[Unown Report]], [[Unown Research Notes]], and [[Professor Oak]]'s research disagree on whether Unown communicates using electromagnetic waves (specifically radio waves) or telepathy. Either way, it can be detected by the [[Pokégear]] radio, which interprets it as the melody of the [[Azure Flute]]. Unown has an unknown connection to {{p|Arceus}}. It is said that an "odd power" emerges when more than one Unown come together. Certain Unown loose in the [[Hisui]] [[region]] were capable of repelling [[Poké Ball]]s that contained Pokémon, preventing them from being {{pkmn|battle}}d. [[Professor Laventon]]'s research observed that Unown resemble human writing from other lands, though no one took him seriously. In the [[Pokémon movie]] ''[[M03|Spell of the Unown: Entei]]'', Unown is shown to be capable of reading the thoughts of other life forms. Great numbers of Unown are capable of distorting reality to suit the dreams and wishes of whoever is in control of the Unown. However, they can only do this when more Unown are present, so it could be a shared effort rather than an ability unique to each Unown.
+
+Unown is an extremely {{DL|List of Pokémon by habitat|rare Pokémon}} that lives in [[Unown Dimension|its own dimension]] and rarely ventures outside. When it moves to the [[Pokémon world]], Unown tends to stick to walls like engravings of ancient texts, or orbit other Unown, usually in [[ruins]].
+
+In Pokémon Crystal, the Unown are said to share a cooperative bond with {{p|Suicune}}.<ref><blockquote><p>Of the legendary POKéMON, SUICUNE is said to be the closest to HO-OH. I hear there may also be a link to POKéMON known as UNOWN. The POKéMON UNOWN must be sharing a cooperative bond with SUICUNE."</p><p>Wise Trio, [https://github.com/pret/pokecrystal/blob/master/maps/TinTower1F.asm Pokecrystal Disassembly]</p></blockquote></ref>
+
+In [[Generation VIII]], Unown is the [[Signature move|only known Pokémon]] capable of learning the move {{m|Hidden Power}}.
+
+===Forms===
+Unown has 28 separate forms, all referred to as "One form". [[Pokédex 3D Pro]], the [[Pokémon Trading Card Game]], and other supplemental materials such as official guidebooks refer to each form by the letter or symbol they represent. In Pokédex 3D Pro, the names of the "!" and "?" forms are read as "Exclamation" and "Question", respectively.
+{| style="margin:auto; text-align:center; font-size:80%; background:#{{psychic color}}; {{roundy|10px}} border:3px solid #{{psychic color dark}}"
+|-
+! '''A'''
+! '''B'''
+! '''C'''
+! '''D'''
+! '''E'''
+! '''F'''
+! '''G'''
+|-
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201B.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201C.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201D.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201E.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201F.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201G.png|96px]]
+|-
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+|-
+! '''H'''
+! '''I'''
+! '''J'''
+! '''K'''
+! '''L'''
+! '''M'''
+! '''N'''
+|-
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201H.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201I.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201J.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201K.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201L.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201M.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201N.png|96px]]
+|-
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+|-
+! '''O'''
+! '''P'''
+! '''Q'''
+! '''R'''
+! '''S'''
+! '''T'''
+! '''U'''
+|-
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201O.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201P.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201Q.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201R.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201S.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201T.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201U.png|96px]]
+|-
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+| &nbsp;
+|-
+! '''V'''
+! '''W'''
+! '''X'''
+! '''Y'''
+! '''Z'''
+! ''' !'''
+! ''' ?'''
+|-
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201V.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201W.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201X.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201Y.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201Z.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201EX.png|96px]]
+| style="{{roundy|96px}} border:2px solid #{{psychic color dark}}; background:#{{psychic color light}}; width:96px; height:96px"| [[File:HOME201QU.png|96px]]
+|-
+| colspan="7" style="font-size:125%; background:#{{Psychic color light}}; {{roundy|10px}}" | {{color|000|Unown}}
+|}

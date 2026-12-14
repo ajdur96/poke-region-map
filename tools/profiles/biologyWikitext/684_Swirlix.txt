@@ -1,0 +1,25 @@
+==Biology==
+[[File:684Swirlix PSMD.png|thumb|left|200px|Swirlix with both of its feet visible and its mouth open revealing two fangs]]
+Swirlix is a small, round {{OBP|Pokémon|species}} covered with fluffy white fur. It has reddish-pink eyes with white pupils, round ears with light pink tips, a tiny reddish-pink nose, and is often seen with its tongue poking out of the corner of its mouth. When its mouth is open, two upper fangs can be seen. In between its ears is a more prominent tuft of fur. Poking out of the bottom of its fur is its light pink tail. Although Swirlix is typically depicted as levitating to move about, it has a pair of rear paws tucked up in its fur; when exposed, these paws appear to be light pink and have three toes each.
+
+Swirlix only eats sweets, which makes its fur as sticky as cotton candy. Its fur is said to smell like cotton candy. It can entangle its opponents with white sticky thread. The amount of sugar it eats is equal to its weight. It is known to become grumpy if it doesn't eat enough sugar.
+
+Prior to [[Generation VII]], Swirlix and its evolved form, {{p|Slurpuff}}, were the [[Signature Ability|only known Pokémon]] that could have {{a|Sweet Veil}} as an [[Ability]].
+{{left clear}}
+
+===Evolution===
+Swirlix evolves into {{p|Slurpuff}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">
+{{Evobox-2
+|type1=fairy
+|pictype=art
+|no1=0684
+|name1=Swirlix
+|type1-1=Fairy
+|evo1=
+|no2=0685
+|name2=Slurpuff
+|type1-2=Fairy}}
+</div>

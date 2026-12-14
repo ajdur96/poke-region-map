@@ -1,0 +1,57 @@
+==Biology==
+Ponyta is an {{wp|horse|equine}} {{OBP|Pokémon|species}} with cream-colored fur that resembles a foal/filly. It has brown eyes and triangular ears with reddish interiors. Yellow and reddish-orange flames make up its mane and tail. The mane forms a short crest on top of its head and a short strip down its back to its tail. Additional flames are present behind its elbows and knees. The fire appears about an hour after hatching. It has four long legs, each ending in a single, gray hoof. These hooves are said to be ten times harder than diamonds and act as shock absorbers.
+
+Ponyta are relatively lightweight for their size, as they have extraordinary jumping abilities and are capable of leaping tall buildings in a single bound. However, a newborn Ponyta is a weak runner and is actually barely able to stand. It gradually strengthens its legs and becomes faster by chasing after its parents and jumping over grass that grows taller by the day. In the ''[[Pokémon the Series]]'' episode ''[[EP033|The Flame Pokémon-athon!]]'', it is shown that Ponyta can control its flames so that its rider is not burned by them, and Ponyta only does this for those that it has accepted. Ponyta herds tend to live in {{DL|List of Pokémon by habitat|Grassland Pokémon|grasslands}}, plains, mountains, or anywhere that they can run freely.
+
+===Forms===
+Ponyta has a [[regional form]]: {{rf|Galarian}} Ponyta.
+
+Ponyta has adapted in the forests of the [[Galar]] region, after generations of being exposed to the life energy found within.<ref name=SwShsite/> Galarian Ponyta has chalk-white fur covering most of its body. Instead of flames, its mane, tail and fetlocks are covered in a long, purple-and-blue, fluffy fur. Its eyes are purple with light-blue irises, and it has a small purple-and-white horn on top of its forehead.
+
+Galarian Ponyta can absorb the life energy located in the atmosphere and store it in its mane, which will then become more colorful and potentially release a shining glow if there is a lot of energy to use.<ref name=SwShsite>[https://swordshield.pokemon.com/en-us/pokemon-galar-region/ponyta/ Galarian Ponyta | Official Website | Pokémon Sword and Pokémon Shield]</ref> Galarian Ponyta's horn has healing powers; it can heal any slight wound with a few rubs from its horn. By looking into the eyes of a person, Galarian Ponyta can read the contents of their heart. Should it find any evil, it will promptly go into hiding. As shown in the {{aniseries|JN}} episode ''[[JN055|The Tale of You and Glimwood Tangle!]]'', Galarian Ponyta can send pleas for help in the form of visions to people, even if they're from another region.
+
+Galarian Ponyta and its Evolution are the [[Signature Ability|only known Pokémon]] that can have {{a|Pastel Veil}} as an [[Ability]].
+
+<gallery>
+077Ponyta-Galar 2.png|Galarian Ponyta's mane and horn glowing
+</gallery>
+
+===Evolution===
+Ponyta evolves into {{p|Rapidash}}.
+
+{{rf|Galarian}} Ponyta evolves into Galarian Rapidash.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Ponyta'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0077
+|name1=Ponyta
+|type1-1=Fire
+|evo1=
+|no2=0078
+|name2=Rapidash
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Ponyta'''
+{{Evobox-2
+|type1=Psychic
+|pictype=sprite
+|no1=0077Ponyta-Galar
+|name1=Ponyta
+|form1=Galarian Form
+|type1-1=Psychic
+|evo1=
+|no2=0078Rapidash-Galar
+|name2=Rapidash
+|form2=Galarian Form
+|type1-2=Psychic
+|type2-2=Fairy}}
+</div>
+</div>

@@ -1,0 +1,18 @@
+==Biology==
+Stunfisk is a flat, fishlike {{OBP|Pokémon|species}} with a broad, mud-brown body. At the base of its yellow tail is a yellow marking shaped like an {{wp|exclamation mark}} when seen from behind. These markings can generate electricity. It has small, horizontal, oval-shaped eyes, white with a tiny black pupil and no irises. Almost exactly between these two eyes lies the two thick gray lips that form its mouth. It has two small, flimsy fins at the sides of its body; each with two lobes. It has been seen to leap into the air and flap its fins as if they're wings to remain airborne.
+
+Stunfisk lives in mudflats and coastal areas, and thanks to the bacteria which lived alongside it, it developed the organs which it uses to generate electricity. Stunfisk's very tough skin keeps it unharmed if stepped on, even by sumo wrestlers. To exploit this, it buries itself in the mud of the seashore and waits for prey to pass by. Whenever unsuspecting prey touches its body, it is zapped. Stunfisk smiles when electrocuting its foes for a reason that is still not yet known. If it cannot {{status|paralysis|paralyze}} its foe, it contorts itself with unexpected speed and flops away.
+
+<gallery widths="150">
+Cilan Stunfisk smiling.png|Stunfisk smiling
+Cilan Stunfisk flying.png|Stunfisk flying
+</gallery>
+
+===Forms===
+[[File:Galarian_Stunfisk_trap.png|thumb|left|150px|Galarian Stunfisk resembling a bear trap]]
+In [[Galar]], Stunfisk has a [[regional form]]: {{rf|Galarian}} Stunfisk.
+
+Galarian Stunfisk is grayish-brown, with three green markings similar to footprints or leaves on its body. It cannot generate electricity, but the high iron content of the mud it lives in has strengthened its fins, which have been adapted into an apparatus akin to a bear trap. It leaves its red and white mouth along with visible sharp teeth, which looks similar to a {{i|Poké Ball}}, visible to lure in prey and then slams its fins shut on them so they cannot escape. 
+
+Galarian Stunfisk is the [[Signature move|only known Pokémon]] capable of learning the [[move]] {{m|Snap Trap}}. It is also the [[Signature Ability|only known Pokémon]] that can have {{a|Mimicry}} as an [[Ability]].
+{{left clear}}

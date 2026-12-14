@@ -1,0 +1,79 @@
+==Biology==
+Slowbro is a bipedal, pink {{OBP|Pokémon|species}} with a tan, striped belly and a rounded, tan muzzle. It has large, vacant eyes, curled ears, and two small pointed teeth protruding from its upper jaw. It has three clawed fingers on its hands and two clawed toes on its feet. There is a {{p|Shellder}} attached to its tail. This Shellder has a gray, spiral shell with darker gray spots and small, triangular eyes near the base. There are several spikes across the surface of the Shellder, and it holds onto Slowbro with many sharp teeth. Shellder developed its spiral form in an effort to suck more sweetness out of Slowbro's tail. If its tail or the Shellder attached to it is broken off, Slowbro will [[Devolution|revert]] to its unevolved form, {{p|Slowpoke}}.
+
+Slowbro has lost the capability to feel pain due to the Shellder's poison. While typically lazy and unintelligent, Slowbro apparently becomes inspired when the Shellder bites down on its tail. While it is capable of unleashing powerful psychic attacks, Slowbro is typically rather peaceful and usually prefers not to fight. Because it can no longer fish using its tail, it instead swims to catch its prey and allows the Shellder to feed on its leftover scraps. Slowbro tends to live near {{DL|List of Pokémon by habitat|Water's-edge Pokémon|ponds, lakes, and seashores}}. As mentioned in [[Pokémon Sleep]], Slowbro usually sleeps at the same time as the Shellder biting its tail. On occasion, it sleeps even when Shellder is still awake.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+{{left clear}}
+<gallery>
+Slowbro swimming.png|A Slowbro swimming
+Slowbro being bitten.png|Slowbro getting bitten by {{p|Shellder}}
+Slowbro losing Shellder.png|Slowbro losing {{p|Shellder}}, triggering [[devolution]] into {{p|Slowpoke}}
+</gallery>
+
+===Forms===
+Slowbro can [[Mega Evolution|Mega Evolve]] into Mega Slowbro, and has a [[regional form]], {{rf|Galarian}} Slowbro.
+
+====Mega Slowbro====
+A Mega Slowbro, it becomes engulfed by the Shellder so that only its head, arms, and white-tipped tail are visible. Its head pokes out of the Shellder's mouth and is surrounded by the Shellder's enlarged teeth. The Shellder has holes on its sides and an opening at its tip, allowing Mega Slowbro's arms and tail to stick out. Mega Slowbro balances on its tail due to its legs being engulfed.
+
+Mega Slowbro can move by bouncing, using its tail as a spring.<ref>[http://www.pokemonrubysapphire.com/en-us/pokemon/new-mega-evolutions/mega-slowbro Mega Slowbro | Pokémon Omega Ruby and Alpha Sapphire] ([https://web.archive.org/web/20150207095015/http://www.pokemonrubysapphire.com/en-us/pokemon/new-mega-evolutions/mega-slowbro archived])</ref> The spikes on the Shellder are now reduced to four on the bottom section of its body and the dark spare dots are only visible on its middle section. Mega Slowbro's energy has gathered into Shellder, which has increased its hardness. This allows it to act as {{a|Shell Armor|armor so hard}} that nothing can scratch it. The Slowbro inside is virtually unchanged, but it gains some power and motivation from Shellder's digestive fluids. Mega Slowbro can create water tornadoes to attack foes.
+
+====Galarian Slowbro====
+In [[Galar]], Slowbro's appearance differs due to Shellder biting its arm instead of its tail, causing a chemical reaction between the Shellder's poison and the consumed [[Galarica]] spices within the Slowpoke's body.<ref name=SwShsite /> The Shellder attached to its arm resembles the Shellder tail of its Kantonian counterpart, but is smaller, with a purple tip shaped like a stinger, and lacking visible pupils. Galarian Slowbro itself has a slight color difference compared to its counterpart, being pinker, with purple accents on its head, arms, and tail.
+
+Galarian Slowbro is considered highly dangerous for its tendency to indiscriminately attack its surroundings, the reason for which is due to its Shellder sometimes unconsciously biting down hard on its arm. Another reason is that Shellder feels bliss when biting hard enough to absorb Galarian Slowbro's poison. However, Shellder will occasionally faint from the seeping poison, and Galarian Slowbro occasionally lashes out due to the itching caused by said poison. While normally zoned out, when facing a strong opponent its body becomes stimulated, and it will sport a sharper expression. Galarian Slowbro attacks by grabbing at its Shellder's tongue, causing the Shellder to fire poisonous liquids from its tip. It attacks at speeds rivaling the quickest of known reflexes.<ref name=SwShsite>[https://swordshield.pokemon.com/en-us/expansionpass/pokemon/galarian-slowbro/ Galarian Slowbro | Pokémon Sword and Pokémon Shield]</ref> They can also be found in the [[Coastal Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Galar's regional life is simulated.
+
+Galarian Slowbro is the [[Signature move|only known Pokémon]] capable of learning the move {{m|Shell Side Arm}}. It is also the [[Signature Ability|only known Pokémon]] that can have {{a|Quick Draw}} as an [[Ability]].
+
+{| style="margin:auto; text-align:center; font-size:80%"
+|
+{| style="background: #{{water color}}; {{roundy|10px}} border: 3px solid #{{psychic color dark}}"
+|-
+| {{color2|000|Mega Evolution|Mega}} Slowbro
+|-
+| style="{{roundy|96px}} border: 2px solid #{{psychic color dark}}; background: #{{water color light}}; width:96px; height:96px"| [[File:0080Slowbro-Mega.png|100px]]
+|}
+|}
+
+===Evolution===
+Slowbro evolves from {{p|Slowpoke}} and is one of its final forms, the other being {{p|Slowking}}.
+
+{{rf|Galarian}} Slowbro evolves from Galarian Slowpoke. It is one of Galarian Slowpoke's final forms, the other being Galarian Slowking.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Slowbro'''
+{{Evobox-2
+|type1=Water
+|type2=Psychic
+|pictype=art
+|no1=0079
+|name1=Slowpoke
+|type1-1=Water
+|type2-1=Psychic
+|evo1=
+|no2=0080
+|name2=Slowbro
+|type1-2=Water
+|type2-2=Psychic}}
+</div>
+
+<div style="max-width:100%;">
+'''Galarian Slowbro'''
+{{Evobox-2
+|type1=Poison
+|type2=Psychic
+|pictype=sprite
+|no1=0079Slowpoke-Galar
+|name1=Slowpoke
+|form1=Galarian Form
+|type1-1=Psychic
+|evo1=
+|no2=0080Slowbro-Galar
+|name2=Slowbro
+|type1-2=Poison
+|type2-2=Psychic
+|form2=Galarian Form}}
+</div>
+</div>

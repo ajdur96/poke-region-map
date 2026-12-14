@@ -1,0 +1,56 @@
+==Biology==
+Zigzagoon is a quadrupedal mammalian {{OBP|Pokémon|species}} resembling a raccoon, raccoon dog, or badger, with bristly, zigzag-patterned fur. It has stripes formed by alternating layers of cream and brown fur. It has a brown head with spiky ears and a black nose. A black mask-like pattern surrounds its brown eyes. The upper half of its mouth is jagged, and when it is open, there are two pointed teeth in its lower jaw. Its feet have three claws and pink paw pads. Its fore feet are cream-colored, but the hind feet are brown. Its brush tail is spiky and bristly.
+
+Zigzagoon is abundantly curious, as it wanders restlessly back and forth while rubbing its nose to the ground in search of something. It always moves in a zigzag fashion, and leaves behind distinct zigzag footprints as it runs. It rubs its bristly back hair against trees to mark its territory and plays dead to fool opponents in battle. The Zigzagoon found outside of [[Galar]] are friendlier and calmer compared to their Galarian relatives. Zigzagoon are capable of {{a|Pickup|finding items in the grass or ground}}, including items that were lost. It is found commonly in {{DL|List of Pokémon by habitat|Grassland Pokémon|grassy fields}}.
+
+===Forms===
+Zigzagoon has a [[regional form]]: [[Galarian form|Galarian]] Zigzagoon.
+
+Zigzagoon native to [[Galar]] generally look similar to its Hoennian counterpart with a few differences, most notably its black-and-white fur. Its red eyes are surrounded by a black spiked mask-like pattern somewhat resembling stars. Its fore feet are black with white claws, while its hind feet are white with black claws. It has a long pink tongue that is constantly hanging outside of its mouth, between its lower teeth. This Galarian form of Zigzagoon is believed to be the earliest, and thus the original, instance of the species.
+
+Much like the Zigzagoon found outside of Galar, Galarian Zigzagoon are known to be constantly on the move and never settling down. It is believed that Galarian Zigzagoon's restless temperament is what originated the zigzag movements observed on both forms of the species. Their known habitat stretches the entirety of Galar, being found in fields, forests, and towns. They enjoy battling to the point where they often attempt to provoke others into fighting them. While this succeeded with other Pokémon, humans instead tend to mistake it as wanting affection, much to the Zigzagoon's frustrations.<ref>[https://swordshield.pokemon.com/en-us/pokemon-galar-region/zigzagoon/ Galarian Zigzagoon | Official Website | Pokémon Sword and Pokémon Shield]</ref>
+
+===Evolution===
+Zigzagoon evolves into {{p|Linoone}}.
+
+{{rf|Galarian}} Zigzagoon evolves into Galarian Linoone, which evolves into {{p|Obstagoon}}.
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Zigzagoon'''
+{{Evobox-2
+|type1=Normal
+|pictype=art
+|no1=0263
+|name1=Zigzagoon
+|type1-1=Normal
+|evo1=
+|no2=0264
+|name2=Linoone
+|type1-2=Normal}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Zigzagoon'''
+{{Evobox-3
+|type1=Dark
+|type2=Normal
+|pictype=sprite
+|no1=0263Zigzagoon-Galar
+|name1=Zigzagoon
+|form1=Galarian Form
+|type1-1=Dark
+|type2-1=Normal
+|evo1=
+|no2=0264Linoone-Galar
+|name2=Linoone
+|form2=Galarian Form
+|type1-2=Dark
+|type2-2=Normal
+|evo2=
+|no3=0862Obstagoon
+|name3=Obstagoon
+|type1-3=Dark
+|type2-3=Normal}}
+</div>
+</div>

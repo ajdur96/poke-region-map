@@ -1,0 +1,23 @@
+==Biology==
+Roggenrola is a small, roughly spherical rock-like [[Pokémon (species)|Pokémon]]. Its body is navy blue and covered in large, smooth facets. It has no face, and instead has a yellow hexagonal orifice in the center of its body, leading to a hexagonal opening that functions as an ear. Roggenrola has an oblong brown rock protruding upwards from the top of its head, and has similar brown rocks that serve as feet.
+
+Roggenrola is born deep underground and was discovered about 100 years ago in an earthquake fissure in a layer of exposed rock. Its steel-hard body is made up of dirt from many centuries ago and it compares its {{a|Sturdy|hard physique}} with those of {{p|Geodude}} and {{p|Carbink}}. However, a sufficiently long soak in water will cause its body to soften to some degree. Inside of Roggenrola lies an energy core, making its body somewhat warm to the touch. Its ear leads straight to its energy core, causing it to become angry if someone sticks their hand in there. As stated by {{an|Cilan}} in ''[[BW035|Where Did You Go, Audino?]]'', Roggenrola has sensitive hearing and can hear sounds that are inaudible to humans. It tends to follow the sounds it picks up with its lone ear, panicking if these sounds cease. {{p|Dwebble}} is a natural enemy of Roggenrola, as the former tends to think that Roggenrola is an inanimate rock to turn into a home. Similarly, {{p|Rhyperior}} has been known to mistake this Pokémon for an ordinary rock and fire them through their hands.
+
+===Evolution===
+Roggenrola evolves into {{p|Boldore}}, which evolves into {{p|Gigalith}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="float:center; display:flex; flex-flow:row wrap;">{{evobox-3
+|pictype=art
+|type1=Rock
+|no1=0524
+|name1=Roggenrola
+|type1-1=Rock
+|evo1=
+|no2=0525
+|name2=Boldore
+|type1-2=Rock
+|evo2=
+|no3=0526
+|name3=Gigalith
+|type1-3=Rock}}</div>

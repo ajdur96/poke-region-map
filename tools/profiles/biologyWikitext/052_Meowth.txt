@@ -1,0 +1,93 @@
+==Biology==
+[[File:Meowth OS concept art.png|thumb|200px|left|Concept art of Meowth for the [[original series]]]]
+
+[[File:HGSS Meowth quadruped.png|thumb|right|200px|Meowth walking on all fours in the overworld]]
+Meowth is a small, {{wp|Felidae|feline}} {{OBP|Pokémon|species}} with cream-colored fur that turns brown at the tips of its hind paws and tail. Its ovoid head features four prominent whiskers, wide eyes with slit pupils, two pointed teeth in the upper jaw, and a gold {{wp|Koban (coin)|koban}} coin embedded in its forehead. Its ears are black with brown interiors and are flanked with an additional pair of long whiskers. Meowth can freely manipulate its claws, retracting them when it wants to move silently. The tip of its tail curls tightly. Meowth is a quadruped with the ability to walk on its hind legs. While the games almost always depict Meowth on two legs, it is stated in the ''[[Pokémon the Series]]'' episode ''[[EP070|Go West Young Meowth]]'' that Meowth normally walks on all fours.
+
+Meowth is attracted to round and shiny objects and has the unique ability to produce coins using its [[signature move]], {{m|Pay Day}}. Meowth and its evolved forms are the only known Pokémon capable of learning the move Pay Day by leveling up. Being nocturnal, it is known to wander about city streets at night and pick up anything that sparkles, including loose change. Upon finding a sparkling object, its eyes will glitter and the coin on its forehead will shine brightly. It shares this intrigue with {{p|Murkrow}}, with whom it often fights with for objects and prey. Meowth is a playful but fickle Pokémon with the capacity for human-like intelligence, with at least {{MTR|one member}} of the species teaching itself how to speak. Meowth tends to live in {{DL|List of Pokémon by habitat|Urban Pokémon|urban areas}} to collect the coins that people drop. As mentioned in [[Pokémon Sleep]], Meowth is known to sleep with the coins it collects.<ref>[[Sleep style|Sleep Style Dex]]</ref>
+
+===Forms===
+Meowth has a [[Gigantamax]] form and two [[regional form]]s, {{rf|Alolan}} Meowth and {{rf|Galarian}} Meowth.
+
+====Alolan Meowth====
+[[File:Alolan Meowth SM concept art.jpg|thumb|200px|right|Concept art of {{rf|Alolan}} Meowth for {{g|Sun and Moon}}]]
+In [[Alola]], Meowth has a slightly different look. This look was the result of the monarchy's influence. Alolan Meowth's fur is a light blue-gray color. Instead of brown markings, the tip of its tail, whiskers, digits, and the insides of its ears are a whitish-gray. Alolan Meowth's whiskers have a slight curve compared to regular Meowth's straighter whiskers, and it has silvery eyes.
+
+Meowth was introduced to Alola as a gift to royalty.<ref>[http://www.Pokémon-sunmoon.com/en-us/Pokémon/alolan-meowth/ Pokémon Sun and Moon site | Alolan Meowth]</ref> The luxurious royal lifestyle soon led to Meowth diverging from its origins and becoming the selfish, prideful, and cunning Alolan Meowth. As a result, Alolan Meowth's new pride also made them impulsive and fickle in nature. Alolan Meowth is known to get easily bored. Alolan Meowth will turn hysterical if its coin or pride are besmirched. Due to the actions of humans in Alola, Alolan Meowth's population increased in numbers. When the monarchy fell, the rare Alolan Meowth went feral and eventually grew as common in Alola as anywhere else. Alolan Meowth is known to be very famously diffcult to train due to their arrogant nature. Despite this, Alolan Meowth is also very popular with some Trainers who enjoy giving it a lot of attention.
+
+====Galarian Meowth====
+Galarian Meowth has a shaggy, greyish-brown coat resembling a beard, as well as yellow eyes and a toothy grin. Galarian Meowth's unkempt beard signifies its adaptation to survive in cold climates. Its coin is now black and extremely hard, with the darkest and hardest coins being especially valued and respected among the species.
+
+Galarian Meowth's body has partially turned to iron as a result of many years of living with a race of savage seafarers. As a result of many battles, Galarian Meowth develops the ability to evolve into {{p|Perrserker}}, instead of {{p|Persian}}. Kantonian Meowth and Galarian Meowth don't get along. Galarian Meowth is known for fighting fearlessly against foes using its steel claws.
+
+====Gigantamax Meowth====
+Some Kantonian Meowth are capable of Gigantamaxing. As Gigantamax Meowth, it has become larger and longer in size. The body extends from the lower half to the shoulder, while the gold coin gains a symbol. Meowth's eyes change to a glowing gold color. The tail grows long as well, with the end of its tip extending. The tail gets even larger and bumpy when it uses an attack. Three red clouds surround it below the shoulders.
+
+The giant coin on Gigantamax Meowth's head emits a lot of Gigantamax power that surrounds the area with a golden gleam. Its desire for shiny objects increases to the point where it will cause damage to skyscraper windows and exterior walls for the sake of sharpening its claws.<ref>[https://swordshield.pokemon.com/en-us/pokemon-galar-region/gigantamax-meowth/ Gigantamax Meowth | Official Website | Pokémon Sword and Pokémon Shield]</ref> The symbol on Gigantamax Meowth's gold coin is believed to be the key to unlocking the secrets of [[Dynamax]].
+
+Gigantamax Meowth is the [[Signature move|only known Pokémon]] capable of using the [[G-Max Move]] {{m|G-Max Gold Rush}}.
+{| style="margin:auto; text-align:center; font-size:80%"
+|
+{| style="background: #{{normal color}}; {{roundy|10px}} border: 3px solid #{{normal color dark}}"
+|-
+| {{color2|000|Gigantamax}} Meowth
+|-
+| style="{{roundy|96px}} border: 2px solid #{{normal color dark}}; background: #{{normal color light}}; width:96px; height:96px"| [[File:0052Meowth-Gigantamax.png|100px]]
+|}
+|}
+
+===Evolution===
+Meowth evolves into {{p|Persian}}.
+
+{{rf|Alolan}} Meowth evolves into Alolan Persian.
+
+{{rf|Galarian}} Meowth evolves into {{p|Perrserker}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Meowth'''
+{{Evobox-2
+|type1=Normal
+|pictype=art
+|no1=0052
+|name1=Meowth
+|type1-1=Normal
+|evo1=
+|no2=0053
+|name2=Persian
+|type1-2=Normal}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Meowth'''
+{{Evobox-2
+|type1=Dark
+|pictype=sprite
+|no1=0052Meowth-Alola
+|form1=Alolan Form
+|name1=Meowth
+|type1-1=Dark
+|evo1=
+|no2=0053Persian-Alola
+|form2=Alolan Form
+|name2=Persian
+|type1-2=Dark}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Meowth'''
+{{Evobox-2
+|type1=Steel
+|pictype=sprite
+|no1=0052Meowth-Galar
+|form1=Galarian Form
+|name1=Meowth
+|type1-1=Steel
+|evo1=
+|no2=0863Perrserker
+|name2=Perrserker
+|type1-2=Steel}}
+</div>
+</div>

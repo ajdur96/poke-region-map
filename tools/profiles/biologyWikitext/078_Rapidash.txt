@@ -1,0 +1,53 @@
+==Biology==
+[[File:Rapidash OS concept art.png|thumb|left|200px|Concept art of Rapidash from the [[original series]]]]
+Rapidash is an {{wp|equine}} {{OBP|Pokémon|species}} with cream-colored fur and a pointed horn on its forehead. It has small, red eyes and triangular ears with reddish interiors. Yellow and reddish-orange flames stream from the back of its head to form a long, flowing mane. A short version of the mane trails down its back to its equally fiery tail. Flames are also present on its {{wp|fetlock}}s. It has slender legs, each with a single black hoof.
+
+Rapidash is a very agile Pokémon. It runs at about 150&nbsp;mph (240&nbsp;km/h), chasing everything that moves in hopes of racing it. With incredible acceleration, it reaches its top speed in only ten steps. At full gallop, its hooves barely touch the ground. The faster Rapidash goes, the longer the swaying flames of its mane will become. At an all-out gallop, its blazing mane sparkles, a feature that is said to enhance its beautiful appearance. Rapidash is capable of traveling an entire region like [[Hisui]] within a day and a half. Rapidash lives in {{DL|List of Pokémon by habitat|Grassland Pokémon|grasslands}}, but it can also be seen on mountains in [[Pokémon Snap]].
+
+===Forms===
+Rapidash has a [[regional form]]: {{rf|Galarian}} Rapidash.
+
+In [[Galar]], Rapidash takes on a new form with a white coat, pale blue eyes, and a long, curly mane and tail colored in streaks of pastel cyan and pink. Its horn is much longer than that of Kantonian Rapidash and is deep violet in color with a spiraling white line running its length. Its fetlocks are adorned with long pink fur that stores psychic energy, which gives it a swift, airy gait, and it has deep violet hooves. When using psychic energy, its horn glows with a yellow aura, and its colored fur glows with seemly flowing color.
+
+Galarian Rapidash lives in forests and is known for being brave and prideful. It can channel its psychic power into a powerful {{m|Psycho Cut}} from its horn that can pierce through sheet metal. Galarian Rapidash and its pre-Evolution are the [[Signature Ability|only known Pokémon]] that can have {{a|Pastel Veil}} as an [[Ability]].
+
+===Evolution===
+Rapidash evolves from {{p|Ponyta}}.
+
+{{rf|Galarian}} Rapidash evolves from Galarian Ponyta.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Rapidash'''
+{{Evobox-2
+|type1=Fire
+|pictype=art
+|no1=0077
+|name1=Ponyta
+|type1-1=Fire
+|evo1=
+|no2=0078
+|name2=Rapidash
+|type1-2=Fire}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Galarian Rapidash'''
+{{Evobox-2
+|type1=Psychic
+|type2=Fairy
+|pictype=sprite
+|no1=0077Ponyta-Galar
+|name1=Ponyta
+|form1=Galarian Form
+|type1-1=Psychic
+|evo1=
+|no2=0078Rapidash-Galar
+|name2=Rapidash
+|form2=Galarian Form
+|type1-2=Psychic
+|type2-2=Fairy}}
+</div>
+</div>

@@ -1,0 +1,57 @@
+==Biology==
+Mime Jr. is a small, pink {{OBP|Pokémon|species}} with dark-blue legs and a "hat", which appears crooked and has a white ball on it. A red bump appears on its stomach and a typical red clown nose appears on its face. It has slender arms and small hands.
+
+Mime Jr. has a knack for imitating others, though is not very good at it; it can easily pick up the emotions of those around it and imitate them. It has been known to mimic its foes in order to create distractions. Once the foe is confused, it will quickly escape. Sometimes, when it startles an opponent with its mimic skills, Mime Jr. feels so confident that it sometimes forgets to keep up its act. In [[Galar]], Mime Jr. tends to idolize and imitate its final evolved form {{p|Mr. Rime}}, which are widely popular in the region for their talent in tap-dancing. By practicing their dance steps, they eventually evolve into a {{rf|Galarian}} {{p|Mr. Mime}}. It likes places where many people gather and has often been seen visiting marketplaces filled with people. As mentioned in the [[Sleep style|Sleep Style Dex]], Mime Jr. can found sleeping on a pantomimed bed on rare occasions. Even when sleeping, Mime Jr. puts a lot of effort into mimicking its Evolution Mr. Mime.
+
+Prior to [[Generation VI]] and in [[Generation VIII]], Mime Jr. and its evolved form, {{p|Mr. Mime}}, were the [[Signature Ability|only known Pokémon]] that could have {{a|Filter}} as an [[Ability]].
+
+===Evolution===
+Mime Jr. evolves into {{p|Mr. Mime}}.
+
+In [[Galar]], it evolves into {{rf|Galarian}} Mr. Mime, which evolves into {{p|Mr. Rime}}.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Outside of Galar'''
+{{Evobox-2
+|type1=Psychic
+|type2=Fairy
+|pictype=art
+|no1=0439
+|name1=Mime Jr.
+|type1-1=Psychic
+|type2-1=Fairy
+|breed=
+|evo1=
+|no2=0122
+|name2=Mr. Mime
+|type1-2=Psychic
+|type2-2=Fairy}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''In Galar'''
+{{evobox-3
+|type1=Psychic
+|type2=Fairy
+|pictype=sprite
+|no1=0439Mime Jr
+|name1=Mime Jr.
+|type1-1=Psychic
+|type2-1=Fairy
+|breed=
+|evo1=
+|no2=0122Mr. Mime-Galar
+|name2=Mr. Mime
+|form2=Galarian Form
+|type1-2=Ice
+|type2-2=Psychic
+|evo2=
+|no3=0866Mr. Rime
+|name3=Mr. Rime
+|type1-3=Ice
+|type2-3=Psychic}}
+</div>
+</div>

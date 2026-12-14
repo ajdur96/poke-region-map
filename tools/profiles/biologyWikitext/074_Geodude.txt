@@ -1,0 +1,71 @@
+==Biology==
+[[File:Geodude OS concept art.png|thumb|200px|left|Reference sheet of Geodude for the [[original series]]]]
+Geodude is a khaki {{wp|boulder}}-like {{OBP|Pokémon|species}}. It has bulging, rocky eyebrows, trapezoidal eyes with brown pupils, and a wide mouth. Its arms are muscular with five-fingered hands. Geodude uses its arms to climb steadily up steep mountain paths. As a result of their physical appearance, {{p|Rhyperior}} sometimes mistakes this Pokémon for an actual boulder and fires it through its hands.
+
+Geodude is proud of its sturdy body and will bash against others of its kind in a contest of sorts to prove whose body is harder. It will even go as far as to compare itself with other species, such as {{p|Roggenrola}} and {{p|Carbink}}. The longer it lives, the more chipped and worn its body becomes. Geodude's roundness makes it easy to pick up, with some people even using it as a substitute for snowballs in snowball fights. However, its toughness and heaviness makes this dangerous for others. Long-lived Geodude are completely smooth and round and have a calm demeanor. However, its heart remains rugged and tough, no matter what. Geodude can be most often found on {{DL|List of Pokémon by habitat|Mountain Pokémon|mountain trails and fields}}, with a scholar counting about 100 of them on just one route. It will sit still in these areas, which is why it is often mistaken for a rock. It is often stepped on and will sometimes swing its arms in anger when this occurs. When Geodude sleeps deeply, it buries itself halfway into the ground. Once buried, it will not awaken even if someone steps on it. In the morning, Geodude rolls downhill in search of food.
+
+===Forms===
+[[File:Alolan Geodude SM concept art.jpg|thumb|200px|right|Concept art of {{rf|Alolan}} Geodude for {{g|Sun and Moon}}]]
+Geodude has a [[regional form]]: {{rf|Alolan}} Geodude.
+
+In the [[Alola]] [[region]], Geodude is made of a magnetic rock with a more silvery appearance. There are areas on Alolan Geodude's body that are especially magnetic and attract iron sand, creating the appearance of black eyebrows and strands of short black hair.<ref>[http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-geodude/ Pokémon Sun and Pokémon Moon | Alolan Geodude] ([https://web.archive.org/web/20170925010027mp_/http://www.pokemon-sunmoon.com/en-us/pokemon/alolan-geodude/ archived])</ref> Its fingers are fused together, leaving only the thumb and index finger free.
+
+Stepping on Alolan Geodude results in an electrical shock and sometimes an angry headbutt. Like regular Geodude, it competes with other Alolan Geodude by bashing its head, with the iron sand sticking to the one with stronger magnetism. Alolan {{p|Golem}} will fire these Geodude from its back if real rocks are absent. They can also be found in the [[Canyon Biome]] of [[Blueberry Academy]]'s [[Terarium]], where Alola's island life is simulated.
+
+Alolan Geodude and its evolved forms are the [[Signature Ability|only known Pokémon]] that can have {{a|Galvanize}} as an [[Ability]].
+
+===Evolution===
+Geodude evolves into {{p|Graveler}}, which evolves into {{p|Golem}}.
+
+{{rf|Alolan}} Geodude has a dual-type {{2t|Rock|Electric}} [[regional form]]. It evolves into Alolan Graveler, which evolves into Alolan Golem.
+
+(For specifics on this Pokémon's Evolution in the games, refer to [[#Evolution data|Game data&rarr;Evolution data]].)
+<div style="display: flex; flex-wrap: wrap; justify-content: space-evenly">
+
+<div style="max-width:100%; text-align:center;">
+'''Geodude'''
+{{Evobox-3
+|type1=Rock
+|type2=Ground
+|pictype=art
+|no1=0074
+|name1=Geodude
+|type1-1=Rock
+|type2-1=Ground
+|evo1=
+|no2=0075
+|name2=Graveler
+|type1-2=Rock
+|type2-2=Ground
+|evo2=
+|no3=0076
+|name3=Golem
+|type1-3=Rock
+|type2-3=Ground}}
+</div>
+
+<div style="max-width:100%; text-align:center;">
+'''Alolan Geodude'''
+{{Evobox-3
+|type1=Rock
+|type2=Electric
+|pictype=sprite
+|no1=0074Geodude-Alola
+|name1=Geodude
+|form1=Alolan Form
+|type1-1=Rock
+|type2-1=Electric
+|evo1=
+|no2=0075Graveler-Alola
+|name2=Graveler
+|form2=Alolan Form
+|type1-2=Rock
+|type2-2=Electric
+|evo2=
+|no3=0076Golem-Alola
+|name3=Golem
+|form3=Alolan Form
+|type1-3=Rock
+|type2-3=Electric}}
+</div>
+</div>
