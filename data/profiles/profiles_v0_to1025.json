@@ -1227,13 +1227,15 @@
     "confidence": "high",
     "reason": "forages for small bugs; flushes insect prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.59,
+    "levelProposed": 0.84,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.089,
      "eltonLevel": 0.089,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Passer domesticus",
       "Columbidae"
@@ -1319,9 +1321,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.998,
      "eltonLevel": 1.995,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Pandion haliaetus",
       "Accipitridae"
@@ -1403,9 +1407,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Aquila chrysaetos",
       "Pandion haliaetus"
@@ -1482,13 +1488,15 @@
     "confidence": "high",
     "reason": "eats anything; scavenges all day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.37,
+    "levelProposed": 0.45,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.244,
      "eltonLevel": 0.244,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Rattus",
       "Neotoma cinerea"
@@ -1568,13 +1576,15 @@
     "confidence": "medium",
     "reason": "swims rivers to hunt prey; wide-ranging forager",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.36,
+    "levelProposed": 0.4,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.213,
      "eltonLevel": 0.213,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Rattus",
       "Ondatra zibethicus",
@@ -1654,13 +1664,15 @@
     "confidence": "high",
     "reason": "eats bugs flushed from grass",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.79,
+    "levelProposed": 0.92,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.576,
      "eltonLevel": 0.576,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Passeridae",
       "Laniidae"
@@ -1746,9 +1758,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.999,
      "eltonLevel": 0.999,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Cathartidae",
       "Gymnogyps californianus",
@@ -1999,13 +2013,15 @@
     "confidence": "high",
     "reason": "roasts berries to eat; sleeps at night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.43,
+    "levelProposed": 0.47,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.236,
      "eltonLevel": 0.236,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.1,
      "organisms": [
       "Muridae"
      ]
@@ -2085,6 +2101,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.224,
      "eltonLevel": 0.224,
      "eltonWeight": 0.4,
@@ -2256,13 +2274,15 @@
     "confidence": "medium",
     "reason": "drops on prey from trees; curls up against daytime heat",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.9,
+    "levelProposed": 0.93,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.714,
      "eltonLevel": 0.714,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Tachyglossidae",
       "Erethizontidae"
@@ -2343,9 +2363,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.1,
      "organisms": [
       "Leporidae"
      ]
@@ -2425,6 +2447,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.002,
      "eltonLevel": 0.002,
      "eltonWeight": 0.5,
@@ -2508,6 +2532,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.35,
@@ -2591,6 +2617,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
      "eltonWeight": 0.25,
@@ -2673,6 +2701,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.002,
      "eltonLevel": 0.002,
      "eltonWeight": 0.5,
@@ -2753,13 +2783,15 @@
     "confidence": "medium",
     "reason": "constricts and breaks prey's bones",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.3,
+    "levelProposed": 1.88,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": true,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.061,
      "organisms": [
       "Rhinocerotidae",
       "Gorilla"
@@ -2995,13 +3027,15 @@
     "confidence": "high",
     "reason": "uses fire to catch prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.96,
+    "levelProposed": 0.98,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Vulpes vulpes"
      ]
@@ -3076,13 +3110,15 @@
     "confidence": "medium",
     "reason": "burns prey to a crisp",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.92,
+    "levelProposed": 1.94,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 1.8,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Vulpes vulpes"
      ]
@@ -4038,13 +4074,15 @@
     "confidence": "high",
     "reason": "feeds on plant roots underground",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.2,
+    "levelProposed": 0.08,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.997,
      "eltonLevel": 0.997,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Talpidae"
      ]
@@ -4124,13 +4162,15 @@
     "confidence": "medium",
     "reason": "Diglett triplets",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.2,
+    "levelProposed": 0.14,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.499,
      "eltonLevel": 0.499,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Talpidae",
       "Heterocephalus glaber"
@@ -4213,13 +4253,15 @@
     "confidence": "high",
     "reason": "sleeps by day, patrols at night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.65,
+    "levelProposed": 0.56,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Felis catus"
      ]
@@ -4307,9 +4349,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Panthera pardus",
       "Puma concolor",
@@ -4400,6 +4444,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.551,
      "eltonLevel": 0.551,
      "eltonWeight": 0.5,
@@ -4486,13 +4532,15 @@
     "confidence": "high",
     "reason": "appears by waterways at dusk; catches fish Pokémon",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.62,
+    "levelProposed": 1.85,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.615,
      "eltonLevel": 1.231,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Anatidae",
       "Ornithorhynchus anatinus"
@@ -4580,6 +4628,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.125,
      "eltonLevel": 0.125,
      "eltonWeight": 0.5,
@@ -4669,6 +4719,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.125,
      "eltonLevel": 0.125,
      "eltonWeight": 0.5,
@@ -4762,6 +4814,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -4849,9 +4903,11 @@
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 3.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Canis familiaris",
       "Panthera tigris",
@@ -5173,6 +5229,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.368,
      "eltonLevel": 0.368,
      "eltonWeight": 0.35,
@@ -5256,6 +5314,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.858,
      "eltonLevel": 0.858,
      "eltonWeight": 0.15,
@@ -5334,6 +5394,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.858,
      "eltonLevel": 0.858,
      "eltonWeight": 0.15,
@@ -6283,9 +6345,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Equus caballus"
      ]
@@ -6365,9 +6429,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Equus caballus"
      ]
@@ -6452,13 +6518,15 @@
     "confidence": "high",
     "reason": "fishes with its tail at the river's edge",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.8,
+    "levelProposed": 0.92,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.429,
      "eltonLevel": 0.429,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Hippopotamus amphibius",
       "Enhydra lutris"
@@ -6544,13 +6612,15 @@
     "confidence": "high",
     "reason": "swims to catch prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.85,
+    "levelProposed": 0.94,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.5,
      "eltonLevel": 0.5,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Hippopotamus amphibius",
       "Pteronura brasiliensis"
@@ -6797,13 +6867,15 @@
     "confidence": "medium",
     "reason": "lives among reeds; eats its plant stick",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.13,
+    "levelProposed": 0.09,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.359,
      "eltonLevel": 0.359,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Anatidae"
      ]
@@ -6886,13 +6958,15 @@
     "confidence": "medium",
     "reason": "runs grassy plains; heads take turns sleeping; canon all four periods",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.43,
+    "levelProposed": 0.45,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.362,
      "eltonLevel": 0.362,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Struthio camelus",
       "Dromaius novaehollandiae",
@@ -6978,13 +7052,15 @@
     "confidence": "medium",
     "reason": "canon leans evening/night; plains runner",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.36,
+    "levelProposed": 0.4,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.21,
      "eltonLevel": 0.21,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Struthio camelus",
       "Casuarius",
@@ -7075,9 +7151,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Pagophilus groenlandicus",
       "Delphinapterus leucas",
@@ -7166,9 +7244,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Pagophilus groenlandicus",
       "Delphinapterus leucas"
@@ -9051,9 +9131,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Rhinoceros unicornis"
      ]
@@ -9138,9 +9220,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Rhinocerotidae"
      ]
@@ -9378,9 +9462,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Macropus",
       "Dendrolagus"
@@ -10253,6 +10339,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.68,
      "eltonLevel": 0.68,
      "eltonWeight": 0.2,
@@ -10415,9 +10503,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Bos taurus",
       "Bison"
@@ -10671,13 +10761,15 @@
     "confidence": "medium",
     "reason": "sings in the evenings; gentle ferry",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.62,
+    "levelProposed": 0.59,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Megaptera novaeangliae",
       "Balaenoptera musculus"
@@ -10840,6 +10932,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.953,
      "eltonLevel": 0.953,
      "eltonWeight": 0.45,
@@ -10927,9 +11021,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.15,
+     "eltonWeight": 0.06,
      "organisms": [
       "Felis catus"
      ]
@@ -11009,6 +11105,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.15,
@@ -11091,6 +11189,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.943,
      "eltonLevel": 0.943,
      "eltonWeight": 0.35,
@@ -11615,13 +11715,15 @@
     "confidence": "high",
     "reason": "eats anything, sleeps a lot",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.48,
+    "levelProposed": 0.49,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.4,
      "eltonLevel": 0.4,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Ursidae"
      ]
@@ -12482,6 +12584,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.744,
      "eltonLevel": 0.744,
      "eltonWeight": 0.5,
@@ -12565,6 +12669,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.667,
      "eltonLevel": 0.667,
      "eltonWeight": 0.5,
@@ -12648,6 +12754,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.533,
      "eltonLevel": 1.067,
      "eltonWeight": 0.5,
@@ -12960,13 +13068,15 @@
     "confidence": "medium",
     "reason": "sentry; canon evening/night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.33,
+    "levelProposed": 0.23,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.667,
      "eltonLevel": 0.667,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Suricata suricatta",
       "Nyctereutes procyonoides",
@@ -13052,13 +13162,15 @@
     "confidence": "high",
     "reason": "hunts Rattata; canon evening/night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.93,
+    "levelProposed": 0.97,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.85,
      "eltonLevel": 0.85,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Mustela furo",
       "Mustela putorius",
@@ -13151,9 +13263,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Bubo bubo",
       "Bubo"
@@ -13244,9 +13358,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Bubo bubo"
      ]
@@ -13804,9 +13920,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.001,
      "eltonLevel": 2.002,
-     "eltonWeight": 0.1,
+     "eltonWeight": 0.04,
      "organisms": [
       "Delphinidae"
      ]
@@ -13889,6 +14007,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.127,
      "eltonLevel": 0.127,
      "eltonWeight": 0.2,
@@ -14269,13 +14389,15 @@
     "confidence": "medium",
     "reason": "forages on the ground; eats tree sprouts",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.17,
+    "levelProposed": 0.12,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.342,
      "eltonLevel": 0.342,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Trogonidae",
       "Strigops habroptila",
@@ -14350,13 +14472,15 @@
     "confidence": "high",
     "reason": "stares at the sun all day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.09,
+    "levelProposed": 0.04,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Pharomachrus mocinno"
      ]
@@ -14441,9 +14565,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Ovis aries"
      ]
@@ -14528,9 +14654,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.315,
      "organisms": [
       "Ovis aries",
       "Macropus"
@@ -14611,6 +14739,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -14772,13 +14902,15 @@
     "confidence": "high",
     "reason": "dives to feed on aquatic plants",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.2,
+    "levelProposed": 0.08,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.394,
      "eltonLevel": 0.394,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Muridae",
       "Arvicola amphibius",
@@ -14862,9 +14994,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.003,
      "eltonLevel": 0.003,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Sylvilagus aquaticus",
       "Leporidae"
@@ -15332,13 +15466,15 @@
     "confidence": "medium",
     "reason": "treetop monkey; pounces on Bounsweet",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.46,
+    "levelProposed": 0.47,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.35,
      "eltonLevel": 0.35,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Cebidae"
      ]
@@ -15841,6 +15977,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.25,
@@ -16004,13 +16142,15 @@
     "confidence": "high",
     "reason": "wakes at dusk, flies in twilight",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.67,
+    "levelProposed": 0.57,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.84,
      "eltonLevel": 0.84,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Corvus corone",
       "Corvus corax"
@@ -16090,6 +16230,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.5,
      "eltonLevel": 0.5,
      "eltonWeight": 0.3,
@@ -16408,9 +16550,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Giraffa camelopardalis",
       "Okapia johnstoni"
@@ -16733,13 +16877,15 @@
     "confidence": "high",
     "reason": "glides down from cliffs to sting prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.73,
+    "levelProposed": 1.97,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": true,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.15,
+     "eltonWeight": 0.015,
      "organisms": [
       "Pteromys momonga"
      ]
@@ -16893,13 +17039,15 @@
     "confidence": "medium",
     "reason": "sleeps half the day; canon day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.68,
+    "levelProposed": 0.62,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Canis familiaris"
      ]
@@ -16983,6 +17131,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -17381,13 +17531,15 @@
     "confidence": "high",
     "reason": "steals eggs; attacks under cover of darkness",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.97,
+    "levelProposed": 1.99,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.955,
      "eltonLevel": 1.909,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Mustelidae",
       "Felis catus"
@@ -17466,13 +17618,15 @@
     "confidence": "high",
     "reason": "licks honey; hoards food; canon morning",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.49,
+    "levelProposed": 0.5,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.485,
      "eltonLevel": 0.485,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Ursus thibetanus",
       "Helarctos malayanus",
@@ -17558,13 +17712,15 @@
     "confidence": "high",
     "reason": "owner decision 2026-12-01: forest apex (bears are real forest apex omnivores); eats berries, digs up food",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.88,
+    "levelProposed": 2.89,
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": true,
      "eltonAnimalShare": 0.25,
      "eltonLevel": 0.75,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.05,
      "organisms": [
       "Ursus arctos",
       "Ursus thibetanus"
@@ -17800,13 +17956,15 @@
     "confidence": "high",
     "reason": "digs up mushrooms; canon evening/night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.38,
+    "levelProposed": 0.45,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.257,
      "eltonLevel": 0.257,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Sus scrofa",
       "Cavia porcellus",
@@ -17885,13 +18043,15 @@
     "confidence": "medium",
     "reason": "digs food from under ice",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.33,
+    "levelProposed": 0.38,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.15,
      "eltonLevel": 0.15,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Sus scrofa",
       "Ovibos moschatus",
@@ -18201,13 +18361,15 @@
     "confidence": "medium",
     "reason": "carries food all day to chicks",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.7,
+    "levelProposed": 0.64,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Eudyptes chrysocome",
       "Ciconia ciconia"
@@ -18368,6 +18530,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.76,
      "eltonLevel": 1.52,
      "eltonWeight": 0.45,
@@ -18459,9 +18623,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Canis familiaris"
      ]
@@ -18550,9 +18716,11 @@
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 3.0,
-     "eltonWeight": 0.15,
+     "eltonWeight": 0.06,
      "organisms": [
       "Canis familiaris"
      ]
@@ -18712,9 +18880,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Elephantidae"
      ]
@@ -18800,9 +18970,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Elephas maximus borneensis"
      ]
@@ -18960,9 +19132,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Cervus nippon",
       "Rangifer tarandus"
@@ -19048,6 +19222,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -19434,6 +19610,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.68,
      "eltonLevel": 0.68,
      "eltonWeight": 0.2,
@@ -19517,9 +19695,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Bos taurus"
      ]
@@ -20536,13 +20716,15 @@
     "confidence": "medium",
     "reason": "dislikes darkness",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.42,
+    "levelProposed": 0.44,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Gallus gallus domesticus"
      ]
@@ -20619,6 +20801,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
      "eltonWeight": 0.3,
@@ -20697,13 +20881,15 @@
     "confidence": "low",
     "reason": "diet inferred",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.58,
+    "levelProposed": 1.9,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": true,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.6,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.075,
      "organisms": [
       "Gallus gallus domesticus"
      ]
@@ -21004,13 +21190,15 @@
     "confidence": "high",
     "reason": "omnivore that will eat anything",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.74,
+    "levelProposed": 0.6,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.981,
      "eltonLevel": 0.981,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Hyaenidae",
       "Canis lupus",
@@ -21091,13 +21279,15 @@
     "confidence": "high",
     "reason": "pack hunter that never lets prey escape",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.93,
+    "levelProposed": 1.97,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.925,
      "eltonLevel": 1.85,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Parahyaena brunnea",
       "Hyaena hyaena",
@@ -21171,13 +21361,15 @@
     "confidence": "medium",
     "reason": "forages in grass and ground",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.55,
+    "levelProposed": 0.54,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.6,
      "eltonLevel": 0.6,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Procyon lotor",
       "Meles anakuma",
@@ -21254,13 +21446,15 @@
     "confidence": "high",
     "reason": "charges prey; catches pond prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.89,
+    "levelProposed": 0.96,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.78,
      "eltonLevel": 0.78,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Meles",
       "Melogale",
@@ -21859,6 +22053,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.359,
      "eltonLevel": 0.359,
      "eltonWeight": 0.1,
@@ -22166,13 +22362,15 @@
     "confidence": "high",
     "reason": "feeds on Wurmple; cries at night",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.89,
+    "levelProposed": 1.95,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.886,
      "eltonLevel": 1.771,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Hirundo rustica",
       "Hirundo neoxena"
@@ -22249,13 +22447,15 @@
     "confidence": "high",
     "reason": "dives on prey from above",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.89,
+    "levelProposed": 1.95,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.887,
      "eltonLevel": 1.773,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Hirundo rustica",
       "Hirundo neoxena",
@@ -22341,13 +22541,15 @@
     "confidence": "high",
     "reason": "catches prey with its beak; canon morning/day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.99,
+    "levelProposed": 1.0,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.984,
      "eltonLevel": 0.984,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Laridae",
       "Larus crassirostris",
@@ -22433,9 +22635,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.999,
      "eltonLevel": 0.999,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Pelecanus"
      ]
@@ -22994,9 +23198,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.15,
+     "eltonWeight": 0.105,
      "organisms": [
       "Macropus"
      ]
@@ -23077,9 +23283,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Choloepus",
       "Bradypus"
@@ -23158,13 +23366,15 @@
     "confidence": "medium",
     "reason": "always hungry; rampages all day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.34,
+    "levelProposed": 0.39,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.112,
      "eltonLevel": 0.112,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Choloepus",
       "Papio"
@@ -23246,9 +23456,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Gorilla"
      ]
@@ -23543,6 +23755,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
      "eltonWeight": 0.15,
@@ -23621,6 +23835,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.05,
@@ -23699,6 +23915,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.05,
@@ -23939,9 +24157,11 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.563,
      "eltonLevel": 0.563,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Muridae",
       "Sminthopsis crassicaudata"
@@ -24097,6 +24317,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -24171,13 +24393,15 @@
     "confidence": "high",
     "reason": "nocturnal; active at dusk",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.75,
+    "levelProposed": 0.6,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Felis catus",
       "Lynx"
@@ -24792,6 +25016,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.15,
@@ -24873,6 +25099,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 1.8,
      "eltonWeight": 0.3,
@@ -25725,9 +25953,11 @@
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 3.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Balaenoptera musculus"
      ]
@@ -25809,6 +26039,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.3,
@@ -25893,6 +26125,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -26054,13 +26288,15 @@
     "confidence": "high",
     "reason": "loves underground mushrooms",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.09,
+    "levelProposed": 0.04,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Sus scrofa domesticus"
      ]
@@ -26140,6 +26376,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
      "eltonWeight": 0.3,
@@ -26218,6 +26456,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.068,
      "eltonLevel": 0.068,
      "eltonWeight": 0.45,
@@ -26704,13 +26944,15 @@
     "confidence": "medium",
     "reason": "flocks move closer to towns; canon day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.24,
+    "levelProposed": 0.17,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.481,
      "eltonLevel": 0.481,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Sialia",
       "Vini ultramarina",
@@ -26797,6 +27039,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.667,
      "eltonLevel": 0.667,
      "eltonWeight": 0.25,
@@ -26885,13 +27129,15 @@
     "confidence": "high",
     "reason": "archrival of Seviper; canon all periods",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.95,
+    "levelProposed": 1.98,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.947,
      "eltonLevel": 1.894,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Herpestidae",
       "Felis catus",
@@ -29054,9 +29300,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Otariidae"
      ]
@@ -29138,9 +29386,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.001,
      "eltonLevel": 2.001,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Phocidae",
       "Odobenus rosmarus"
@@ -29221,6 +29471,8 @@
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 3.0,
      "eltonWeight": 0.5,
@@ -31045,6 +31297,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.16,
      "eltonLevel": 0.16,
      "eltonWeight": 0.5,
@@ -31125,6 +31379,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
      "eltonWeight": 0.5,
@@ -31208,6 +31464,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
      "eltonWeight": 0.2,
@@ -31290,9 +31548,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Aptenodytes forsteri"
      ]
@@ -31374,9 +31634,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Eudyptes"
      ]
@@ -31459,9 +31721,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Aptenodytes forsteri",
       "Eudyptes schlegeli"
@@ -31627,13 +31891,15 @@
     "confidence": "high",
     "reason": "flies forests and fields in search of bug Pokémon",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.83,
+    "levelProposed": 0.93,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.662,
      "eltonLevel": 0.662,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Sturnidae",
       "Vanellus vanellus"
@@ -31722,9 +31988,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.998,
      "eltonLevel": 1.996,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Accipitridae",
       "Falco",
@@ -31810,9 +32078,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Aplodontia rufa",
       "Castor",
@@ -31897,9 +32167,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Castor"
      ]
@@ -32134,6 +32406,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.5,
@@ -32222,9 +32496,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Panthera leo",
       "Lynx"
@@ -32305,9 +32581,11 @@
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 3.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Panthera leo",
       "Lynx"
@@ -33216,9 +33494,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Sciurus vulgaris"
      ]
@@ -33302,9 +33582,11 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.991,
      "eltonLevel": 0.991,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Mustela",
       "Enhydra lutris"
@@ -33384,13 +33666,15 @@
     "confidence": "high",
     "reason": "flotation sac evolved from pursuing aquatic prey; around fishing ports",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.99,
+    "levelProposed": 2.0,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.991,
      "eltonLevel": 1.982,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Mustela",
       "Enhydra lutris"
@@ -33769,13 +34053,15 @@
     "confidence": "high",
     "reason": "shucks nuts with its tails; colonies in large trees",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.1,
+    "levelProposed": 0.04,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.35,
      "eltonLevel": 0.35,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Cebidae"
      ]
@@ -34011,6 +34297,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.3,
@@ -34096,6 +34384,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.5,
@@ -34255,13 +34545,15 @@
     "confidence": "high",
     "reason": "active at night; Murkrow bring it food",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.79,
+    "levelProposed": 1.92,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.791,
      "eltonLevel": 1.582,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Corvus corax",
       "Corvus cornix"
@@ -34347,6 +34639,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -34434,6 +34728,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -34586,6 +34882,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
      "eltonWeight": 0.4,
@@ -34666,6 +34964,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
      "eltonWeight": 0.5,
@@ -35143,13 +35443,15 @@
     "confidence": "medium",
     "reason": "parrot that mimics speech",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.25,
+    "levelProposed": 0.33,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.01,
      "eltonLevel": 0.01,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Psittacidae",
       "Ara ararauna",
@@ -35537,13 +35839,15 @@
     "confidence": "high",
     "reason": "wolfs down its weight in food daily",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.47,
+    "levelProposed": 0.49,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.4,
      "eltonLevel": 0.4,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Ursidae"
      ]
@@ -35625,6 +35929,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.787,
      "eltonLevel": 0.787,
      "eltonWeight": 0.4,
@@ -35708,6 +36014,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
      "eltonWeight": 0.25,
@@ -35786,6 +36094,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -35870,6 +36180,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -36720,13 +37032,15 @@
     "confidence": "high",
     "reason": "hunts in coordinated groups of four or five (apex: owner, 2026-12-10)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 2.85,
+    "levelProposed": 2.94,
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 2.7,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Mustela erminea",
       "Gulo gulo"
@@ -36951,6 +37265,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.25,
@@ -37175,13 +37491,15 @@
     "confidence": "medium",
     "reason": "lives in volcanic craters (Magmar line)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.55,
+    "levelProposed": 0.54,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.1,
+     "eltonWeight": 0.07,
      "organisms": [
       "Sula"
      ]
@@ -37254,13 +37572,15 @@
     "confidence": "medium",
     "reason": "visits peaceful regions; diet not stated (Togetic tagged herbivore)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.11,
+    "levelProposed": 0.08,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.377,
      "eltonLevel": 0.377,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Columbidae",
       "Bubo scandiacus"
@@ -37485,6 +37805,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.4,
@@ -37641,13 +37963,15 @@
     "confidence": "medium",
     "reason": "ice-age mammoth; Piloswine digs food from under ice",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.45,
+    "levelProposed": 0.46,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.175,
      "organisms": [
       "Sus scrofa"
      ]
@@ -39367,13 +39691,15 @@
     "confidence": "high",
     "reason": "roasts berries before eating them",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.44,
+    "levelProposed": 0.48,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Sus scrofa domesticus"
      ]
@@ -39447,13 +39773,15 @@
     "confidence": "medium",
     "reason": "whatever it eats fuels its stomach fire",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.42,
+    "levelProposed": 0.44,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Sus scrofa domesticus",
       "Sus scrofa"
@@ -39532,6 +39860,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
      "eltonWeight": 0.3,
@@ -39609,13 +39939,15 @@
     "confidence": "medium",
     "reason": "breaks hard berries open with its scalchop (sea otter)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.7,
+    "levelProposed": 0.64,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Enhydra lutris"
      ]
@@ -39694,6 +40026,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -39776,6 +40110,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.5,
@@ -39860,13 +40196,15 @@
     "confidence": "high",
     "reason": "keeps watch on its nest with food stored in cheek pouches; berries",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.14,
+    "levelProposed": 0.06,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.281,
      "eltonLevel": 0.281,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Cynomys",
       "Tamias",
@@ -39949,13 +40287,15 @@
     "confidence": "medium",
     "reason": "spits berry seeds; keen eyesight lets it see in the dark",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.14,
+    "levelProposed": 0.1,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.277,
      "eltonLevel": 0.277,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Marmota monax",
       "Suricata suricatta",
@@ -40042,6 +40382,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -40131,6 +40473,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -40220,6 +40564,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -40308,6 +40654,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -40395,9 +40743,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Panthera pardus",
       "Prionailurus bengalensis",
@@ -40478,9 +40828,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Colobus"
      ]
@@ -40556,6 +40908,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.2,
@@ -40633,13 +40987,15 @@
     "confidence": "high",
     "reason": "roasts berries before eating them",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.02,
+    "levelProposed": 0.01,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.112,
      "eltonLevel": 0.112,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Cercopithecidae"
      ]
@@ -40716,9 +41072,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.112,
      "eltonLevel": 0.112,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.14,
      "organisms": [
       "Cercopithecidae"
      ]
@@ -40800,6 +41158,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.112,
      "eltonLevel": 0.112,
      "eltonWeight": 0.2,
@@ -40884,6 +41244,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.112,
      "eltonLevel": 0.112,
      "eltonWeight": 0.2,
@@ -41121,13 +41483,15 @@
     "confidence": "medium",
     "reason": "city pigeon in parks and plazas",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.38,
+    "levelProposed": 0.42,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Columba livia"
      ]
@@ -41207,6 +41571,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.35,
@@ -41288,6 +41654,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.024,
      "eltonLevel": 0.024,
      "eltonWeight": 0.5,
@@ -41375,9 +41743,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Equus quagga"
      ]
@@ -41461,9 +41831,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Equus quagga"
      ]
@@ -41765,13 +42137,15 @@
     "confidence": "medium",
     "reason": "bat of dark forests and caves; echolocation",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.54,
+    "levelProposed": 0.68,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.088,
      "eltonLevel": 0.088,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Ectophylla alba",
       "Phyllostomidae"
@@ -41852,6 +42226,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.346,
      "eltonLevel": 0.346,
      "eltonWeight": 0.5,
@@ -41940,6 +42316,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.997,
      "eltonLevel": 0.997,
      "eltonWeight": 0.4,
@@ -42026,6 +42404,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.997,
      "eltonLevel": 0.997,
      "eltonWeight": 0.35,
@@ -42113,6 +42493,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
      "eltonWeight": 0.2,
@@ -43688,8 +44070,8 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Desert": 0.5
     },
     "frlg": null,
     "sources": [
@@ -43769,8 +44151,8 @@
    },
    "habitat": {
     "weights": {
-     "Desert": 0.5,
-     "Prairie": 0.5
+     "Prairie": 0.5,
+     "Desert": 0.5
     },
     "frlg": null,
     "sources": [
@@ -45118,6 +45500,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
      "eltonWeight": 0.2,
@@ -45199,6 +45583,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 1.8,
      "eltonWeight": 0.2,
@@ -45277,6 +45663,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -45355,6 +45743,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -45879,13 +46269,15 @@
     "confidence": "high",
     "reason": "dives for its favourite food, peat moss",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.12,
+    "levelProposed": 0.05,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.271,
      "eltonLevel": 0.271,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Cygnus olor",
       "Anatidae"
@@ -45963,13 +46355,15 @@
     "confidence": "medium",
     "reason": "flocks dance at dusk",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.38,
+    "levelProposed": 0.42,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Cygnus olor"
      ]
@@ -46277,9 +46671,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Cervus nippon"
      ]
@@ -46360,9 +46756,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.315,
      "organisms": [
       "Elaphurus davidianus",
       "Cervus nippon"
@@ -46442,6 +46840,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.233,
      "eltonLevel": 0.233,
      "eltonWeight": 0.45,
@@ -48472,6 +48872,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.4,
@@ -48551,13 +48953,15 @@
     "confidence": "high",
     "reason": "swims northern seas catching prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.78,
+    "levelProposed": 1.91,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.782,
      "eltonLevel": 1.564,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Ursus maritimus",
       "Ursus arctos"
@@ -48960,6 +49364,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.1,
@@ -49039,6 +49445,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.1,
@@ -49510,9 +49918,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Bison bison",
       "Syncerus caffer"
@@ -49589,13 +49999,15 @@
     "confidence": "medium",
     "reason": "crushes berries with its talons",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.4,
+    "levelProposed": 0.28,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Haliaeetus leucocephalus"
      ]
@@ -49676,6 +50088,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.45,
@@ -49835,9 +50249,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 1,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Gypaetus barbatus",
       "Torgos tracheliotos",
@@ -49925,9 +50341,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Myrmecophagidae"
      ]
@@ -51254,13 +51672,15 @@
     "confidence": "medium",
     "reason": "eats lots of berries",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.35,
+    "levelProposed": 0.24,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Erinaceus"
      ]
@@ -51343,6 +51763,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.971,
      "eltonLevel": 0.971,
      "eltonWeight": 0.45,
@@ -51430,6 +51852,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.933,
      "eltonLevel": 0.933,
      "eltonWeight": 0.5,
@@ -51506,13 +51930,15 @@
     "confidence": "medium",
     "reason": "snacks on twigs",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.28,
+    "levelProposed": 0.2,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.7,
      "eltonLevel": 0.7,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Vulpes zerda"
      ]
@@ -51588,6 +52014,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.7,
      "eltonLevel": 0.7,
      "eltonWeight": 0.4,
@@ -51667,6 +52095,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.7,
      "eltonLevel": 0.7,
      "eltonWeight": 0.35,
@@ -51982,9 +52412,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Leporidae"
      ]
@@ -52027,8 +52459,8 @@
      "Water's-edge": 0.0897,
      "Rocky": 0.0837,
      "Lake": 0.0691,
-     "Grassland": 0.0623,
-     "Beach": 0.0623
+     "Beach": 0.0623,
+     "Grassland": 0.0623
     },
     "frlg": null,
     "sources": [
@@ -52072,6 +52504,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
      "eltonWeight": 0.3,
@@ -52157,13 +52591,15 @@
     "confidence": "medium",
     "reason": "territorial songbird",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.9,
+    "levelProposed": 0.93,
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.7,
      "eltonLevel": 0.7,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Larvivora akahige"
      ]
@@ -52247,13 +52683,15 @@
     "confidence": "high",
     "reason": "burns grass and pounces on flushed prey, grills it",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.62,
+    "levelProposed": 1.85,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.615,
      "eltonLevel": 1.231,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Larvivora akahige",
       "Bombycilla",
@@ -52340,9 +52778,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Falco peregrinus",
       "Milvus milvus",
@@ -52648,9 +53088,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Panthera leo"
      ]
@@ -52738,9 +53180,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Panthera leo"
      ]
@@ -53179,6 +53623,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
      "eltonWeight": 0.4,
@@ -53265,6 +53711,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
      "eltonWeight": 0.4,
@@ -53350,6 +53798,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -53430,6 +53880,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.35,
@@ -53510,6 +53962,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.25,
@@ -55325,6 +55779,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.488,
      "eltonLevel": 0.488,
      "eltonWeight": 0.5,
@@ -56318,13 +56774,15 @@
     "confidence": "high",
     "reason": "fruit-eating bat in pitch-black caves",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.2,
+    "levelProposed": 0.08,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.445,
      "eltonLevel": 0.445,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Pteropodidae",
       "Vespertilionidae"
@@ -56404,13 +56862,15 @@
     "confidence": "high",
     "reason": "attacks careless prey on moonless nights; loves fruit",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.45,
+    "levelProposed": 1.95,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": true,
      "eltonAnimalShare": 0.452,
      "eltonLevel": 0.903,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.05,
      "organisms": [
       "Plecotus",
       "Pteropus",
@@ -56887,9 +57347,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Tyto alba",
       "Asio flammeus"
@@ -56970,9 +57432,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Tyto alba",
       "Asio flammeus"
@@ -57053,9 +57517,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Asio flammeus",
       "Tyto alba"
@@ -57136,6 +57602,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.45,
@@ -57219,6 +57687,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.5,
@@ -57305,6 +57775,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.5,
@@ -57388,6 +57860,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.5,
@@ -57474,6 +57948,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.5,
@@ -57559,9 +58035,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Zalophus californianus",
       "Neomonachus schauinslandi"
@@ -57642,13 +58120,15 @@
     "confidence": "high",
     "reason": "feeds on berries; pecks trees",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.54,
+    "levelProposed": 0.52,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.58,
      "eltonLevel": 0.58,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Dryocopus pileatus",
       "Ramphastos toco"
@@ -57722,13 +58202,15 @@
     "confidence": "high",
     "reason": "eats berries, fires the seeds",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.27,
+    "levelProposed": 0.11,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.534,
      "eltonLevel": 0.534,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Dryocopus pileatus",
       "Ramphastos toco",
@@ -57806,13 +58288,15 @@
     "confidence": "high",
     "reason": "swallows Bounsweet; seed cannon",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.42,
+    "levelProposed": 0.47,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Ramphastos toco"
      ]
@@ -57889,13 +58373,15 @@
     "confidence": "high",
     "reason": "prefers fresh living prey; asleep at dusk",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.92,
+    "levelProposed": 1.97,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 1.8,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Urva auropunctata"
      ]
@@ -57971,13 +58457,15 @@
     "confidence": "high",
     "reason": "hunts Rattata; diurnal, snoozing by nightfall",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.91,
+    "levelProposed": 1.96,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 1.8,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Urva auropunctata",
       "Mellivora capensis"
@@ -58429,13 +58917,15 @@
     "confidence": "high",
     "reason": "sips nectar",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.06,
+    "levelProposed": 0.02,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Drepanis coccinea"
      ]
@@ -58668,6 +59158,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.25,
@@ -58757,9 +59249,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Canis lupus"
      ]
@@ -59145,6 +59639,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -59848,6 +60344,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
      "eltonWeight": 0.35,
@@ -59932,13 +60430,15 @@
     "confidence": "high",
     "reason": "most dangerous Pokémon in Alola; habitat off-limits (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 2.4,
+    "levelProposed": 2.94,
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": true,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.6,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.025,
      "organisms": [
       "Ailurus fulgens"
      ]
@@ -60304,6 +60804,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
      "eltonWeight": 0.4,
@@ -60383,9 +60885,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Varecia variegata"
      ]
@@ -61041,9 +61545,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.18,
      "organisms": [
       "Phascolarctos cinereus"
      ]
@@ -61741,13 +62247,15 @@
     "confidence": "high",
     "reason": "howls after finishing off its prey",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.97,
+    "levelProposed": 1.99,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.963,
      "eltonLevel": 1.926,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Manidae",
       "Dasypodidae"
@@ -63466,6 +63974,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.26,
      "eltonLevel": 0.26,
      "eltonWeight": 0.5,
@@ -63545,6 +64055,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.242,
      "eltonLevel": 0.242,
      "eltonWeight": 0.5,
@@ -63625,6 +64137,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -63703,6 +64217,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.3,
@@ -63781,9 +64297,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.005,
      "eltonLevel": 0.005,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Leporidae"
      ]
@@ -63859,6 +64377,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.007,
      "eltonLevel": 0.007,
      "eltonWeight": 0.45,
@@ -64162,9 +64682,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Sciurus carolinensis"
      ]
@@ -64242,9 +64764,11 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Sciurus vulgaris"
      ]
@@ -64325,6 +64849,8 @@
     "levelDetail": {
      "tagLevel": 1,
      "foodLevel": 1,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.5,
      "eltonLevel": 0.5,
      "eltonWeight": 0.5,
@@ -64410,6 +64936,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.582,
      "eltonLevel": 0.582,
      "eltonWeight": 0.5,
@@ -64490,13 +65018,15 @@
     "confidence": "high",
     "reason": "reigns supreme in the skies of Galar",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.69,
+    "levelProposed": 1.87,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.686,
      "eltonLevel": 1.371,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Corvus corax",
       "Corvus corone",
@@ -64803,13 +65333,15 @@
     "confidence": "high",
     "reason": "silently raids other Pokémon's food stores",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.66,
+    "levelProposed": 0.56,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Vulpes vulpes"
      ]
@@ -64893,13 +65425,15 @@
     "confidence": "high",
     "reason": "steals food and eggs; Boltund is its enemy",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.66,
+    "levelProposed": 0.56,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.9,
      "eltonLevel": 0.9,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Vulpes vulpes"
      ]
@@ -65123,6 +65657,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.35,
@@ -65201,6 +65737,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.35,
@@ -65433,13 +65971,15 @@
     "confidence": "medium",
     "reason": "gluttonous herding dog",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.68,
+    "levelProposed": 0.62,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.245,
      "organisms": [
       "Canis familiaris"
      ]
@@ -65517,6 +66057,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.35,
@@ -66196,9 +66738,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Phalacrocorax carbo",
       "Fulmarus glacialis"
@@ -67497,6 +68041,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.6,
      "eltonLevel": 0.6,
      "eltonWeight": 0.35,
@@ -67577,6 +68123,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.25,
@@ -67723,13 +68271,15 @@
     "confidence": "high",
     "reason": "its leek is both weapon and food",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.15,
+    "levelProposed": 0.06,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.6,
      "eltonLevel": 0.6,
-     "eltonWeight": 0.25,
+     "eltonWeight": 0.1,
      "organisms": [
       "Anas platyrhynchos domesticus"
      ]
@@ -68470,9 +69020,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Spheniscidae"
      ]
@@ -68620,13 +69172,15 @@
     "confidence": "high",
     "reason": "eats seeds constantly",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.03,
+    "levelProposed": 0.01,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.05,
      "eltonLevel": 0.05,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.2,
      "organisms": [
       "Mesocricetus auratus",
       "Lemmus lemmus",
@@ -70191,6 +70745,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.5,
@@ -70346,13 +70902,15 @@
     "confidence": "medium",
     "reason": "swamp bear; sees in the dark (apex: owner, 2026-12-01)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 2.04,
+    "levelProposed": 2.83,
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.35,
+     "clash": true,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.6,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.07,
      "organisms": [
       "Ursus arctos"
      ]
@@ -70508,13 +71066,15 @@
     "confidence": "high",
     "reason": "no species can best it on the frozen highlands (apex: owner, 2026-12-11)",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 2.99,
+    "levelProposed": 3.0,
     "levelDetail": {
      "tagLevel": 3,
      "foodLevel": 3,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.982,
      "eltonLevel": 2.946,
-     "eltonWeight": 0.2,
+     "eltonWeight": 0.08,
      "organisms": [
       "Mustela"
      ]
@@ -70888,6 +71448,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.3,
@@ -71190,6 +71752,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.75,
      "eltonLevel": 0.75,
      "eltonWeight": 0.4,
@@ -71275,6 +71839,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.343,
      "eltonLevel": 0.343,
      "eltonWeight": 0.35,
@@ -71355,13 +71921,15 @@
     "confidence": "low",
     "reason": "dancer slicing foes",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.42,
+    "levelProposed": 1.85,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": true,
      "eltonAnimalShare": 0.356,
      "eltonLevel": 0.711,
-     "eltonWeight": 0.45,
+     "eltonWeight": 0.113,
      "organisms": [
       "Pavo cristatus",
       "Fulica cristata"
@@ -71435,13 +72003,15 @@
     "confidence": "high",
     "reason": "searches for food all day",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.42,
+    "levelProposed": 0.47,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Sus scrofa domesticus"
      ]
@@ -71514,13 +72084,15 @@
     "confidence": "medium",
     "reason": "follows Lechonk",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.42,
+    "levelProposed": 0.44,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.3,
      "eltonLevel": 0.3,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Sus scrofa domesticus"
      ]
@@ -71898,6 +72470,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.5,
@@ -71980,6 +72554,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.3,
@@ -72061,6 +72637,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.3,
@@ -72144,13 +72722,15 @@
     "confidence": "high",
     "reason": "pair splits any food they find",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.41,
+    "levelProposed": 0.46,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.12,
      "organisms": [
       "Mus musculus"
      ]
@@ -72224,13 +72804,15 @@
     "confidence": "medium",
     "reason": "family in big nests",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.41,
+    "levelProposed": 0.44,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.3,
+     "eltonWeight": 0.21,
      "organisms": [
       "Mus musculus"
      ]
@@ -72306,6 +72888,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -72384,6 +72968,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.3,
@@ -72679,13 +73265,15 @@
     "confidence": "high",
     "reason": "city flocks forage mornings and evenings",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.34,
+    "levelProposed": 0.44,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.1,
      "eltonLevel": 0.1,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.16,
      "organisms": [
       "Myiopsitta monachus"
      ]
@@ -73359,9 +73947,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.14,
      "organisms": [
       "Hydrobatidae"
      ]
@@ -73441,9 +74031,11 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Fregata"
      ]
@@ -73522,6 +74114,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.3,
@@ -73603,6 +74197,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.3,
@@ -73682,6 +74278,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.45,
@@ -73762,9 +74360,11 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 0.545,
      "eltonLevel": 0.545,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Daubentonia madagascariensis",
       "Nycticebus"
@@ -74508,13 +75108,15 @@
     "confidence": "high",
     "reason": "runs around wastelands; loves berries",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.03,
+    "levelProposed": 0.01,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.2,
+     "clash": false,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.2,
-     "eltonWeight": 0.15,
+     "eltonWeight": 0.06,
      "organisms": [
       "Struthio camelus"
      ]
@@ -74589,13 +75191,15 @@
     "confidence": "low",
     "reason": "vicious; immobilizes opponents",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 1.44,
+    "levelProposed": 1.86,
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": true,
      "eltonAnimalShare": 0.2,
      "eltonLevel": 0.4,
-     "eltonWeight": 0.35,
+     "eltonWeight": 0.087,
      "organisms": [
       "Struthio camelus"
      ]
@@ -75046,13 +75650,15 @@
     "confidence": "medium",
     "reason": "carries food to its nest in an apron",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.7,
+    "levelProposed": 0.64,
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.4,
+     "eltonWeight": 0.28,
      "organisms": [
       "Ciconia ciconia"
      ]
@@ -75130,6 +75736,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.5,
@@ -75211,6 +75819,8 @@
     "levelDetail": {
      "tagLevel": 2,
      "foodLevel": 2,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 2.0,
      "eltonWeight": 0.5,
@@ -75890,6 +76500,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.6,
      "eltonLevel": 0.6,
      "eltonWeight": 0.4,
@@ -75965,13 +76577,15 @@
     "confidence": "medium",
     "reason": "loves minerals in snow and ice",
     "source": "Pokédex reading (Claude, 2026-12-01)",
-    "levelProposed": 0.5,
+    "levelProposed": 0.35,
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.35,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
-     "eltonWeight": 0.5,
+     "eltonWeight": 0.35,
      "organisms": [
       "Balaena mysticetus",
       "Delphinapterus leucas",
@@ -76049,6 +76663,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 1.0,
      "eltonLevel": 1.0,
      "eltonWeight": 0.45,
@@ -76354,6 +76970,8 @@
     "levelDetail": {
      "tagLevel": 0.5,
      "foodLevel": 0.5,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.127,
      "eltonLevel": 0.127,
      "eltonWeight": 0.5,
@@ -76515,6 +77133,8 @@
     "levelDetail": {
      "tagLevel": 0,
      "foodLevel": 0,
+     "weightCap": 0.5,
+     "clash": false,
      "eltonAnimalShare": 0.0,
      "eltonLevel": 0.0,
      "eltonWeight": 0.4,
@@ -77515,8 +78135,8 @@
    "habitat": {
     "weights": {
      "Snowfield": 0.5,
-     "Rocky": 0.25,
-     "Forest": 0.25
+     "Forest": 0.25,
+     "Rocky": 0.25
     },
     "frlg": null,
     "sources": [

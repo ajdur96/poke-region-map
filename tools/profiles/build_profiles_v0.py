@@ -613,9 +613,14 @@ def main():
     #   6: level follows what is eaten, not how it is obtained: a detritivore with animal prey (a carrion eater) ranks
     #      like the smallest hunter of that prey (1). Rock, garbage and plant-litter eaters stay 0.
     #   3: for birds and mammals, EltonTraits diet shares of the real organisms give a diet-weighted level:
-    #      animal share x hunting level (the tag's level when it hunts, else 1). The organisms' evidence (confidence
-    #      sum, capped at 1) counts at most half, because the Pokédex outranks the real animal (decided evidence order).
+    #      animal share x hunting level (the tag's level when it hunts, else 1).
+    #   Weight of the real animal (owner, 2026-12-13: options 4 + 5): its evidence (confidence sum, capped at 1) times a
+    #      cap set by how sure the Pokédex tag is (high 0.2, medium 0.35, low 0.5; Claude's placeholders, the owner
+    #      found 0.75 too high), and x0.25 when the two clash (diet level more than 1 away from the tag's level), so a
+    #      deliberate call such as an apex bear stands.
     #   Levels the owner set by role are kept: producer, energy, parasite, and detritivores without animal prey.
+    DIET_WEIGHT_CAP = {"high": 0.2, "medium": 0.35, "low": 0.5}
+    DIET_CLASH_GAP, DIET_CLASH_FACTOR = 1.0, 0.25
     root = Path(__file__).resolve().parents[2]
     o_path, d_path = root / "data/profiles/origins_v1.json", root / "data/profiles/diet_elton_v1.json"
     if o_path.exists() and d_path.exists():
@@ -637,7 +642,10 @@ def main():
                     animal = sum(h[0] * h[1]["animalShare"] for h in hits) / c
                     k_hunt = k_food if k_food >= 1 else 1
                     k_elton = animal * k_hunt
-                    w = 0.5 * min(1.0, c)
+                    cap = DIET_WEIGHT_CAP.get(tr.get("confidence"), 0.35)
+                    clash = abs(k_elton - k_food) > DIET_CLASH_GAP
+                    w = cap * min(1.0, c) * (DIET_CLASH_FACTOR if clash else 1.0)
+                    detail.update(weightCap=cap, clash=clash)
                     level = w * k_elton + (1 - w) * k_food
                     detail.update(eltonAnimalShare=round(animal, 3), eltonLevel=round(k_elton, 3), eltonWeight=round(w, 3),
                                   organisms=[o["taxon"] for o in origins.get(dex, []) if o["taxon"] in diet])
