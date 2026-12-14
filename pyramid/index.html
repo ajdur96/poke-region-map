@@ -119,6 +119,8 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 {
 const EMBED=!!window.PYR_EMBED||new URLSearchParams(location.search).has('embed');
 if(EMBED)document.documentElement.classList.add('embed');
+// rows by level, rounded to the nearest row (owner, 2026-12-13: levels can be decimals; exact value on tap); apex role stays on top
+const tierK=m=>m.role==='apex'?3:[0,.5,1,2,3].reduce((b,k)=>Math.abs(k-m.k)<Math.abs(b-m.k)?k:b,0);
 const TIERS=[{k:3,name:'Apex',roles:['apex'],w:34},{k:2,name:'Predators',roles:['predator'],w:50},{k:1,name:'Mesopredators',roles:['mesopredator'],w:66},{k:.5,name:'Omnivores and parasites',roles:['omnivore','parasite'],w:83},{k:0,name:'Base: herbivores, producers, detritivores, energy',roles:['herbivore','producer','detritivore','energy'],w:100}];
 const COL={apex:'#ff8a7a',predator:'#ffab6b',mesopredator:'#ffd25e',omnivore:'#c4dd6a',parasite:'#d9a6e8',herbivore:'#8fd694',producer:'#6cc9a6',detritivore:'#c9b28f',energy:'#8fc3f2'};
 const PERIODS=['Morning','Day','Evening','Night'];
@@ -206,7 +208,7 @@ function renderPyr(){
   if(st.mode==='squares'&&!A.has){$('pyr').innerHTML='<p class="empty">No encounter table for this square in the loaded file.</p>';return}
   if(!R.length){$('pyr').innerHTML='<p class="empty">Nothing spawns here for this time and method. Try Any time or another method.</p>';return}
   $('pyr').innerHTML=TIERS.map(T=>{
-    const rs=R.filter(r=>T.roles.includes(r.m.role)).sort((a,b)=>b.p-a.p||a.m.d-b.m.d);
+    const rs=R.filter(r=>tierK(r.m)===T.k).sort((a,b)=>b.p-a.p||a.m.d-b.m.d);
     const chips=rs.map(({m,p})=>{
       const fed=m.role==='herbivore'||!m.eats.length||ms.some(o=>canEat(m,o));
       let c='chip'+(fed?'':' np');
@@ -239,7 +241,7 @@ function renderCard(){
     const w=q.why[sm]?.[p]?.[m.d];rows.push({k,where:(kids.length>1?q.name+' · ':'')+SUBNAME[sm]+' · '+p,pc,w})}}
   const pshare=kids.map(k=>S[k].prey[m.d]).filter(v=>v!=null);
   $('card').innerHTML=`<h3>${esc(m.n)}</h3><p class="sub">#${m.d} · ${esc(m.t)} · ${esc(m.conf)} confidence tags</p>
-  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (k ${m.k})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd>${lvOf(st.area,m.d)?`<dt>Levels</dt><dd>${lvTxt(lvOf(st.area,m.d))} here</dd>`:''}<dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
+  <dl class="facts"><dt>Role</dt><dd>${esc(m.role)} (level ${+(+m.k).toFixed(2)})</dd><dt>Eats</dt><dd>${esc(eatsOf(m).join(', ')||'nothing that is prey')}</dd><dt>Eaten as</dt><dd>${esc(m.as)}</dd>${lvOf(st.area,m.d)?`<dt>Levels</dt><dd>${lvTxt(lvOf(st.area,m.d))} here</dd>`:''}<dt>Here</dt><dd>${prey} prey, ${pred} predators${pshare.length?` · prey share ${fmt(Math.max(...pshare))}`:''}</dd></dl>
   ${rows.length?`<h4>Why it spawns in ${esc(V()[st.area].name)}</h4><div class="scroll"><table class="why"><thead><tr><th>Table</th><th>Odds</th><th>Habitat</th><th>Time</th><th>Food chain</th><th>Prey</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.where)}</td><td>${r.pc}%</td><td>${fmt(r.w?.habitat)}</td><td>${fmt(r.w?.timeOfDay)}</td><td>${fmt(r.w?.foodChain)}</td><td>${fmt(r.w?.prey)}</td></tr>`).join('')}</tbody></table></div>`:''}
   <h4>Spawns in ${list.length} of ${Object.keys(V()).length} ${st.mode==='squares'?'squares':'areas'}</h4>
   <div class="rows">${list.map(r=>`<button class="row" data-a="${esc(r.a)}"><span>${esc(V()[r.a].name)}</span><span class="bar"><i style="width:${Math.min(100,r.p)}%"></i></span><b>${r.p}%</b></button>`).join('')||'<p class="empty">Not in any table for this time and method.</p>'}</div>`;

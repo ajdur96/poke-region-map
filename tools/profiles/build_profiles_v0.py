@@ -608,8 +608,7 @@ def main():
             pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["Pokédex agrees"]
             pr["habitat"]["notes"].append(DEX_CONFIRMS[dex])
 
-    # Food-chain level from diet (owner, 2026-12-12: options 6 + 3). Proposed only until the owner approves the numbers;
-    # "level" (what the generator uses) is unchanged.
+    # Food-chain level from diet (owner, 2026-12-12: options 6 + 3; numbers approved 2026-12-13).
     #   6: level follows what is eaten, not how it is obtained: a detritivore with animal prey (a carrion eater) ranks
     #      like the smallest hunter of that prey (1). Rock, garbage and plant-litter eaters stay 0.
     #   3: for birds and mammals, EltonTraits diet shares of the real organisms give a diet-weighted level:
@@ -649,7 +648,8 @@ def main():
                     level = w * k_elton + (1 - w) * k_food
                     detail.update(eltonAnimalShare=round(animal, 3), eltonLevel=round(k_elton, 3), eltonWeight=round(w, 3),
                                   organisms=[o["taxon"] for o in origins.get(dex, []) if o["taxon"] in diet])
-            tr["levelProposed"] = round(level, 2)
+            detail["approved"] = "owner, 2026-12-13"
+            tr["level"] = round(level, 2)              # approved 2026-12-13; the tag's own level stays in levelDetail
             tr["levelDetail"] = detail
 
     roster = "Gen 1–3 base forms (#1–386)" if MAX_DEX == 386 else f"base forms #1–{MAX_DEX}"

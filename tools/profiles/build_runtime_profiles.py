@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 import argparse as _ap
-_args = _ap.ArgumentParser(); _args.add_argument("--max-dex", type=int, default=649,
+_args = _ap.ArgumentParser(); _args.add_argument("--max-dex", type=int, default=1025,
     help="last national dex number in the Forge (386 = Gen 1–3 from profiles_v0.json; more reads profiles_v0_to1025.json)")
 MAX_DEX = _args.parse_args().max_dex
 if MAX_DEX <= 386:
@@ -87,8 +87,14 @@ for f in sorted((EXP / "src/data/pokemon/species_info").glob("gen_*_families.h")
             else: c["anyTime"] = True
             if re.search(r"IF_GENDER|IF_PID_|IF_ATK_|NATURE", rest): c["individual"] = True
 
+# Evolutions that only come from a regional form (owner, 2026-12-13): left out until regional forms join the roster,
+# so a Hoenn Zigzagoon never evolves into Obstagoon.
+REGIONAL_ONLY = {"obstagoon", "perrserker", "cursola", "sirfetchd", "mr-rime", "runerigus", "basculegion", "sneasler",
+                 "overqwil", "clodsire"}
 out = []
 for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
+    if p["name"] in REGIONAL_ONLY:
+        continue
     t, d = p["trophic"], p["diel"]
     out.append(dict(
         dex=p["dex"], name=p["name"], constant=p["constant"], types=p["types"],

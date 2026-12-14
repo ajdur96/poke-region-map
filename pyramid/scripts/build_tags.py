@@ -102,6 +102,7 @@ def buildTags():
     for t in tags:
         if t["d"] in byDex:
             t["f"] = byDex[t["d"]]["family"]
+            t["k"] = byDex[t["d"]]["trophic"]["level"]       # diet-based level (approved 2026-12-13)
     added = 0
     for s in sorted(species, key=lambda s: s["dex"]):
         tr = s.get("trophic")
@@ -113,7 +114,7 @@ def buildTags():
             "n": " ".join(part.capitalize() for part in s["name"].split("-")),
             "t": "/".join(s.get("types") or []),
             "role": tr["role"],
-            "k": roleLevels[tr["role"]],
+            "k": tr["level"],
             "as": tr.get("preyClass") or "none",
             "eats": tr.get("prey") or [],
             "dn": (s.get("diel") or {}).get("cls"),
