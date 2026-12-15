@@ -1,0 +1,112 @@
+poke-region-map NOTICE
+
+The code in this repository is under the MIT License (LICENSE, PL-14).
+Some data files are not. This file names them and credits every outside source.
+
+------------------------------------------------------------------------
+1. Data derived from Bulbapedia: CC BY-NC-SA 2.5 (XW-02, PL-14)
+------------------------------------------------------------------------
+
+Source: Bulbapedia, https://bulbapedia.bulbagarden.net
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 2.5,
+https://creativecommons.org/licenses/by-nc-sa/2.5/
+Terms: https://bulbapedia.bulbagarden.net/wiki/Bulbapedia:Copyrights
+
+The files below hold Bulbapedia text or values derived from it (Scarlet/Violet
+spawn tables, species "Origin" and "Biology" sections). They are shared under
+CC BY-NC-SA 2.5, credit Bulbapedia, and may not be used commercially. Because
+the habitat profiles ship inside the Forge, the tool as a whole stays
+non-commercial. Share-alike is treated as applying, to be safe
+(habitat-crosswalk › Open questions 6).
+
+Bulbapedia wikitext stored as fetched:
+  tools/profiles/originWikitext/*.txt   (species "Origin" sections)
+  tools/profiles/biologyWikitext/*.txt  (species "Biology" sections)
+
+The whole data/profiles/ folder (see data/profiles/README.md):
+  data/profiles/Cascade_zones.json
+  data/profiles/README.md
+  data/profiles/diet_elton_v1.json
+  data/profiles/dungeon_affinity_v1.json
+  data/profiles/dungeon_affinity_v1_report.txt
+  data/profiles/dungeon_areas_v1.tsv
+  data/profiles/dungeon_areas_v1_report.txt
+  data/profiles/dungeon_src/cave_organisms.tsv
+  data/profiles/dungeon_src/object_map.tsv
+  data/profiles/forms_v1.json
+  data/profiles/gbif_niche_v1.json
+  data/profiles/gbif_niche_v1_report.txt
+  data/profiles/organism_landcover_v1.json
+  data/profiles/origins_src/xwalk_001.tsv
+  data/profiles/origins_src/xwalk_002.tsv
+  data/profiles/origins_src/xwalk_003.tsv
+  data/profiles/origins_src/xwalk_004.tsv
+  data/profiles/origins_src/xwalk_005.tsv
+  data/profiles/origins_src/xwalk_006.tsv
+  data/profiles/origins_src/xwalk_007.tsv
+  data/profiles/origins_src/xwalk_008.tsv
+  data/profiles/origins_v1.json
+  data/profiles/profiles_v0.json
+  data/profiles/profiles_v0_report.txt
+  data/profiles/profiles_v0_to1025.json
+  data/profiles/profiles_v0_to1025_report.txt
+  data/profiles/tags_gen4.json
+  data/profiles/tags_gen5.json
+  data/profiles/tags_gen6.json
+  data/profiles/tags_gen7.json
+  data/profiles/tags_gen8.json
+  data/profiles/tags_gen9.json
+  data/profiles/tags_v0.json
+
+Bundles built from data/profiles/:
+  encounters/profilesData.js   (tools/profiles/build_runtime_profiles.py)
+  encounters/dungeonData.js    (tools/profiles/build_dungeon_runtime.py)
+  demo/index.html              (tools/build_demo.py; embeds both bundles)
+
+------------------------------------------------------------------------
+2. Pokémon games and art
+------------------------------------------------------------------------
+
+Pokémon and all related names, characters and game assets are
+© Nintendo / Creatures Inc. / GAME FREAK inc. This is a non-commercial fan
+project, not affiliated with or endorsed by them.
+
+Tile graphics and map data read from pokeemerald-expansion 1.17.2
+(https://github.com/rh-hideout/pokeemerald-expansion), the community
+decompilation of Pokémon Emerald, are © Nintendo / GAME FREAK. They appear in:
+  overworld/tileModel.js       (tools/build_tile_model.py)
+  overworld/templateAtlas.js   (tools/build_runtime_atlas.py)
+  overworld/patternModel.js    (tools/build_pattern_model.py)
+
+------------------------------------------------------------------------
+3. Other data credits
+------------------------------------------------------------------------
+
+  PokeAPI (https://pokeapi.co), BSD-3-Clause: FRLG habitats, encounter data,
+    Pokédex text (data/profiles/, pyramid/).
+  Natural Earth 1:10m (https://www.naturalearthdata.com), public domain:
+    data/ne/.
+  GeoNames (https://www.geonames.org), CC BY 4.0, via lutangar/cities.json:
+    town points in data/ne/.
+  Köppen-Geiger 1986–2010, Rubel, Brugger, Haslinger & Auer (2017), via the
+    kgcpy package (BSD): data/climate/.
+  CHELSA v2.1 (https://chelsa-climate.org), licence: ________ : data/chelsa/.
+  NOAA World Ocean Atlas 2023, Locarnini et al. (2024), US public domain:
+    data/sst/.
+  ESA WorldCover 2021: © ESA WorldCover project 2021 / Contains modified
+    Copernicus Sentinel data (2021) processed by ESA WorldCover consortium,
+    CC BY 4.0.
+  GBIF occurrence data (https://www.gbif.org), per-record licences, summaries
+    only: data/profiles/gbif_niche_v1.json.
+  OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL:
+    map tiles and Overpass data fetched in the browser.
+  Terrarium elevation tiles, AWS Open Data; Wikidata, CC0; Wikipedia
+    summaries, CC BY-SA, credited in the app where shown.
+
+------------------------------------------------------------------------
+4. Bundled code
+------------------------------------------------------------------------
+
+  vendor/any-ascii.js: any-ascii 0.3.3 (https://github.com/anyascii/anyascii),
+    ISC License, Copyright (c) 2020-2025 Hunter WB. The full notice is kept
+    at the top of the file.
