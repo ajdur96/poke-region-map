@@ -1,0 +1,484 @@
+{
+ "region": "Synthetic fully urban",
+ "seed": 1,
+ "generator": "encounters-v0",
+ "zoneFile": null,
+ "zones": {
+  "outdoor": 6,
+  "withTables": 6,
+  "dungeonFloors": 0
+ },
+ "regionalDex": {
+  "species": 54,
+  "range": [
+   150,
+   500
+  ],
+  "ok": false
+ },
+ "placed": {
+  "families": 21,
+  "forms": 3,
+  "formList": [
+   {
+    "family": "rattata-alola",
+    "zoneShare": 0.5
+   },
+   {
+    "family": "meowth-alola",
+    "zoneShare": 0.333
+   },
+   {
+    "family": "grimer-alola",
+    "zoneShare": 0.333
+   }
+  ]
+ },
+ "diversity": {
+  "alphaFamiliesPerZone": {
+   "n": 6,
+   "min": 7,
+   "median": 7,
+   "mean": 7.167,
+   "max": 8
+  },
+  "gamma": 21,
+  "whittakerBeta": 2.93
+ },
+ "perMethod": {
+  "grass": {
+   "tables": 24,
+   "species": {
+    "n": 24,
+    "min": 5,
+    "median": 6,
+    "mean": 6.083,
+    "max": 7
+   },
+   "topShare": {
+    "n": 24,
+    "min": 0.25,
+    "median": 0.3,
+    "mean": 0.302,
+    "max": 0.35
+   },
+   "pielouJ": {
+    "n": 24,
+    "min": 0.84,
+    "median": 0.91,
+    "mean": 0.911,
+    "max": 0.968
+   }
+  },
+  "surf": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "rockSmash": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "oldRod": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "goodRod": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "superRod": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  }
+ },
+ "medianSpeciesByTime": {
+  "Morning": {
+   "grass": 6,
+   "surf": null,
+   "rockSmash": null,
+   "oldRod": null,
+   "goodRod": null,
+   "superRod": null
+  },
+  "Day": {
+   "grass": 6,
+   "surf": null,
+   "rockSmash": null,
+   "oldRod": null,
+   "goodRod": null,
+   "superRod": null
+  },
+  "Evening": {
+   "grass": 6,
+   "surf": null,
+   "rockSmash": null,
+   "oldRod": null,
+   "goodRod": null,
+   "superRod": null
+  },
+  "Night": {
+   "grass": 6,
+   "surf": null,
+   "rockSmash": null,
+   "oldRod": null,
+   "goodRod": null,
+   "superRod": null
+  }
+ },
+ "emptyTables": {
+  "count": 2,
+  "list": [
+   {
+    "zone": "Metro Road 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Metro Road 2",
+    "method": "fish"
+   }
+  ],
+  "zonesWithoutTables": []
+ },
+ "repeat": {
+  "zoneShare": {
+   "n": 21,
+   "min": 0.167,
+   "median": 0.333,
+   "mean": 0.341,
+   "max": 0.667
+  },
+  "over25pct": 15,
+  "over10pct": 21,
+  "top": [
+   {
+    "family": "klefki",
+    "zones": 4,
+    "share": 0.667
+   },
+   {
+    "family": "abra",
+    "zones": 3,
+    "share": 0.5
+   },
+   {
+    "family": "trubbish",
+    "zones": 3,
+    "share": 0.5
+   },
+   {
+    "family": "rattata-alola",
+    "zones": 3,
+    "share": 0.5
+   },
+   {
+    "family": "squawkabilly",
+    "zones": 3,
+    "share": 0.5
+   },
+   {
+    "family": "eevee",
+    "zones": 3,
+    "share": 0.5
+   },
+   {
+    "family": "blipbug",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "meowth-alola",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "voltorb",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "grimer-alola",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "koffing",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "fidough",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "ditto",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "gothita",
+    "zones": 2,
+    "share": 0.333
+   },
+   {
+    "family": "porygon",
+    "zones": 2,
+    "share": 0.333
+   }
+  ]
+ },
+ "types": {
+  "basicStage": 11,
+  "wholeFamily": 15,
+  "missingBasic": [
+   "Fire",
+   "Water",
+   "Grass",
+   "Fighting",
+   "Ground",
+   "Rock",
+   "Dragon"
+  ],
+  "missingFamily": [
+   "Ground",
+   "Rock",
+   "Dragon"
+  ],
+  "byDangerTier": [
+   {
+    "tier": "low",
+    "zones": 2,
+    "danger": [
+     0,
+     0
+    ],
+    "families": 13,
+    "types": 9,
+    "missing": [
+     "Fire",
+     "Water",
+     "Grass",
+     "Ice",
+     "Fighting",
+     "Ground",
+     "Rock",
+     "Ghost",
+     "Dragon"
+    ]
+   },
+   {
+    "tier": "mid",
+    "zones": 2,
+    "danger": [
+     0.465,
+     0.465
+    ],
+    "families": 14,
+    "types": 9,
+    "missing": [
+     "Fire",
+     "Water",
+     "Grass",
+     "Electric",
+     "Fighting",
+     "Ground",
+     "Bug",
+     "Rock",
+     "Dragon"
+    ]
+   },
+   {
+    "tier": "high",
+    "zones": 2,
+    "danger": [
+     0.465,
+     0.465
+    ],
+    "families": 14,
+    "types": 9,
+    "missing": [
+     "Fire",
+     "Water",
+     "Grass",
+     "Ice",
+     "Fighting",
+     "Ground",
+     "Rock",
+     "Ghost",
+     "Dragon"
+    ]
+   }
+  ],
+  "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
+ },
+ "battleRoles": {
+  "status": "not available",
+  "note": "Battle roles are not in profilesData.js yet; coverage left blank."
+ },
+ "pioneerMature": {
+  "families": {
+   "pioneer": 14,
+   "middle": 7,
+   "mature": 0
+  },
+  "zoneWeighted": {
+   "n": 43,
+   "min": 0.015,
+   "median": 0.277,
+   "mean": 0.291,
+   "max": 0.641
+  },
+  "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
+ },
+ "generalistSpecialist": {
+  "families": {
+   "specialist": 19,
+   "middle": 2,
+   "generalist": 0
+  },
+  "zoneWeighted": {
+   "n": 43,
+   "min": 0,
+   "median": 0.03,
+   "mean": 0.023,
+   "max": 0.075
+  },
+  "habitatLabels": 25,
+  "note": "Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders)."
+ },
+ "dayNightTurnover": {
+  "dayNight": {
+   "n": 6,
+   "min": 0.286,
+   "median": 0.286,
+   "mean": 0.324,
+   "max": 0.429
+  },
+  "morningDay": {
+   "n": 6,
+   "min": 0,
+   "median": 0,
+   "mean": 0.052,
+   "max": 0.167
+  },
+  "dayEvening": {
+   "n": 6,
+   "min": 0.143,
+   "median": 0.214,
+   "mean": 0.238,
+   "max": 0.429
+  }
+ },
+ "climateMismatch": {
+  "zonesWithClimate": 6,
+  "pairs": 22,
+  "wetterThanP90": 0,
+  "drierThanP10": 0,
+  "hotterThanP90": 0.136,
+  "colderThanP10": 0,
+  "seaPairs": 0,
+  "seaWarmerThanP90": null,
+  "seaColderThanP10": null,
+  "note": null
+ }
+}

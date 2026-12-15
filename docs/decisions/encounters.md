@@ -497,6 +497,7 @@ The generator answers four separate questions per table (zone × method × time 
 - Synthetic cases: tiny island, large island, fully urban, desert pond, contiguous vs fragmented forest, 1 eligible species, hundreds.
 - Simple-vs-full model comparison, adding one feature at a time (including the disturbance test switch on vs off).
 - Calibration: change one value at a time. Record whether each value is sourced, proxy, or gameplay-calibrated.
+- **Validation harness (built 2026-12-15, E1):** `node encounters/validate.js <zones.json …> [--synthetic] [--seed 1]` runs the generator on exported zone files and synthetic cases (`encounters/synthCases.js`: tiny island, fully urban, desert pond) and writes a JSON and Markdown report per region to `encounters/validation/`. It measures only; it changes no setting. Proxies until better data exists (Claude's choices, awaiting the owner): progression = zone danger terciles (no story order yet); generalist/specialist = Levins' standardized breadth B_A of the basic stage's habitat weights, bins 0.05 and 0.15; pioneer/mature bins at pm 1/3 and 2/3. Battle-role coverage is blank: battle roles are not in the profiles yet. Baseline: Cascade seed 1 (no climate in the repo copy).
 
 ---
 

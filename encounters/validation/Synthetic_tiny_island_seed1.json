@@ -1,0 +1,457 @@
+{
+ "region": "Synthetic tiny island",
+ "seed": 1,
+ "generator": "encounters-v0",
+ "zoneFile": null,
+ "zones": {
+  "outdoor": 3,
+  "withTables": 3,
+  "dungeonFloors": 0
+ },
+ "regionalDex": {
+  "species": 57,
+  "range": [
+   150,
+   500
+  ],
+  "ok": false
+ },
+ "placed": {
+  "families": 30,
+  "forms": 2,
+  "formList": [
+   {
+    "family": "meowth-alola",
+    "zoneShare": 0.333
+   },
+   {
+    "family": "voltorb-hisui",
+    "zoneShare": 0.333
+   }
+  ]
+ },
+ "diversity": {
+  "alphaFamiliesPerZone": {
+   "n": 3,
+   "min": 11,
+   "median": 11,
+   "mean": 11,
+   "max": 11
+  },
+  "gamma": 30,
+  "whittakerBeta": 2.727
+ },
+ "perMethod": {
+  "grass": {
+   "tables": 12,
+   "species": {
+    "n": 12,
+    "min": 5,
+    "median": 7,
+    "mean": 6.833,
+    "max": 7
+   },
+   "topShare": {
+    "n": 12,
+    "min": 0.3,
+    "median": 0.4,
+    "mean": 0.363,
+    "max": 0.4
+   },
+   "pielouJ": {
+    "n": 12,
+    "min": 0.768,
+    "median": 0.796,
+    "mean": 0.822,
+    "max": 0.939
+   }
+  },
+  "surf": {
+   "tables": 12,
+   "species": {
+    "n": 12,
+    "min": 2,
+    "median": 3,
+    "mean": 2.917,
+    "max": 3
+   },
+   "topShare": {
+    "n": 12,
+    "min": 0.65,
+    "median": 0.65,
+    "mean": 0.653,
+    "max": 0.69
+   },
+   "pielouJ": {
+    "n": 12,
+    "min": 0.631,
+    "median": 0.631,
+    "mean": 0.677,
+    "max": 0.893
+   }
+  },
+  "rockSmash": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "oldRod": {
+   "tables": 12,
+   "species": {
+    "n": 12,
+    "min": 2,
+    "median": 2,
+    "mean": 2,
+    "max": 2
+   },
+   "topShare": {
+    "n": 12,
+    "min": 0.7,
+    "median": 0.7,
+    "mean": 0.7,
+    "max": 0.7
+   },
+   "pielouJ": {
+    "n": 12,
+    "min": 0.881,
+    "median": 0.881,
+    "mean": 0.881,
+    "max": 0.881
+   }
+  },
+  "goodRod": {
+   "tables": 12,
+   "species": {
+    "n": 12,
+    "min": 2,
+    "median": 2,
+    "mean": 2,
+    "max": 2
+   },
+   "topShare": {
+    "n": 12,
+    "min": 0.8,
+    "median": 0.8,
+    "mean": 0.8,
+    "max": 0.8
+   },
+   "pielouJ": {
+    "n": 12,
+    "min": 0.722,
+    "median": 0.722,
+    "mean": 0.722,
+    "max": 0.722
+   }
+  },
+  "superRod": {
+   "tables": 12,
+   "species": {
+    "n": 12,
+    "min": 3,
+    "median": 3,
+    "mean": 3,
+    "max": 3
+   },
+   "topShare": {
+    "n": 12,
+    "min": 0.55,
+    "median": 0.55,
+    "mean": 0.683,
+    "max": 0.95
+   },
+   "pielouJ": {
+    "n": 12,
+    "min": 0.203,
+    "median": 0.67,
+    "mean": 0.515,
+    "max": 0.67
+   }
+  }
+ },
+ "medianSpeciesByTime": {
+  "Morning": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Day": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Evening": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Night": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  }
+ },
+ "emptyTables": {
+  "count": 0,
+  "list": [],
+  "zonesWithoutTables": []
+ },
+ "repeat": {
+  "zoneShare": {
+   "n": 30,
+   "min": 0.333,
+   "median": 0.333,
+   "mean": 0.366,
+   "max": 1
+  },
+  "over25pct": 30,
+  "over10pct": 30,
+  "top": [
+   {
+    "family": "poltchageist",
+    "zones": 3,
+    "share": 1
+   },
+   {
+    "family": "natu",
+    "zones": 2,
+    "share": 0.667
+   },
+   {
+    "family": "trubbish",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "klefki",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "meowth-alola",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "voltorb",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "clobbopus",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "relicanth",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "luvdisc",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "lapras",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "wiglett",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "weedle",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "voltorb-hisui",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "oranguru",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "slakoth",
+    "zones": 1,
+    "share": 0.333
+   }
+  ]
+ },
+ "types": {
+  "basicStage": 16,
+  "wholeFamily": 16,
+  "missingBasic": [
+   "Ground",
+   "Dragon"
+  ],
+  "missingFamily": [
+   "Ground",
+   "Dragon"
+  ],
+  "byDangerTier": [
+   {
+    "tier": "low",
+    "zones": 1,
+    "danger": [
+     0,
+     0
+    ],
+    "families": 11,
+    "types": 13,
+    "missing": [
+     "Normal",
+     "Fire",
+     "Ground",
+     "Bug",
+     "Dragon"
+    ]
+   },
+   {
+    "tier": "mid",
+    "zones": 1,
+    "danger": [
+     0.004,
+     0.004
+    ],
+    "families": 11,
+    "types": 12,
+    "missing": [
+     "Fighting",
+     "Ground",
+     "Dragon",
+     "Dark",
+     "Steel",
+     "Fairy"
+    ]
+   },
+   {
+    "tier": "high",
+    "zones": 1,
+    "danger": [
+     0.3,
+     0.3
+    ],
+    "families": 11,
+    "types": 10,
+    "missing": [
+     "Normal",
+     "Fire",
+     "Ice",
+     "Fighting",
+     "Ground",
+     "Dragon",
+     "Dark",
+     "Fairy"
+    ]
+   }
+  ],
+  "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
+ },
+ "battleRoles": {
+  "status": "not available",
+  "note": "Battle roles are not in profilesData.js yet; coverage left blank."
+ },
+ "pioneerMature": {
+  "families": {
+   "pioneer": 12,
+   "middle": 10,
+   "mature": 8
+  },
+  "zoneWeighted": {
+   "n": 33,
+   "min": 0.03,
+   "median": 0.357,
+   "mean": 0.388,
+   "max": 0.862
+  },
+  "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
+ },
+ "generalistSpecialist": {
+  "families": {
+   "specialist": 27,
+   "middle": 3,
+   "generalist": 0
+  },
+  "zoneWeighted": {
+   "n": 33,
+   "min": 0,
+   "median": 0.006,
+   "mean": 0.019,
+   "max": 0.071
+  },
+  "habitatLabels": 25,
+  "note": "Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders)."
+ },
+ "dayNightTurnover": {
+  "dayNight": {
+   "n": 15,
+   "min": 0,
+   "median": 0,
+   "mean": 0.056,
+   "max": 0.5
+  },
+  "morningDay": {
+   "n": 15,
+   "min": 0,
+   "median": 0,
+   "mean": 0,
+   "max": 0
+  },
+  "dayEvening": {
+   "n": 15,
+   "min": 0,
+   "median": 0,
+   "mean": 0.017,
+   "max": 0.25
+  }
+ },
+ "climateMismatch": {
+  "zonesWithClimate": 3,
+  "pairs": 12,
+  "wetterThanP90": 0.417,
+  "drierThanP10": 0,
+  "hotterThanP90": 0.667,
+  "colderThanP10": 0,
+  "seaPairs": 8,
+  "seaWarmerThanP90": 0.25,
+  "seaColderThanP10": 0,
+  "note": null
+ }
+}
