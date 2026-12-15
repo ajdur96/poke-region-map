@@ -85,4 +85,13 @@ _Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the st
 ## Life history and niche breadth
 
 - **Pioneer / middle / mature families:** 12 / 10 / 8; zone-weighted mean pm 0.388 (pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.)
-- **Specialist / middle / generalist families:** 27 / 3 / 0; zone-weighted mean B_A 0.019 (Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders).)
+
+Generalist and specialist, two measures side by side (not merged):
+
+| Measure | Narrow / specialist | Middle | Wide / generalist | No data | Zone-weighted mean |
+|---|---|---|---|---|---|
+| Habitat labels ≥ 0.1 | 14 | 12 | 4 | 0 | 1.606 labels |
+| Heat IQR (°C) | 4 | 3 | 4 | 19 | 6.617 |
+| Rain IQR (log10 mm) | 3 | 3 | 5 | 19 | 0.305 |
+
+_Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist. Climate: GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism. Heat terciles 4.3,7.8, rain terciles 0.206,0.281._

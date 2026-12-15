@@ -425,20 +425,63 @@
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
  },
  "generalistSpecialist": {
-  "families": {
-   "specialist": 151,
-   "middle": 33,
-   "generalist": 14
+  "habitat": {
+   "families": {
+    "specialist": 82,
+    "middle": 71,
+    "generalist": 45,
+    "none": 0
+   },
+   "zoneWeightedLabels": {
+    "n": 937,
+    "min": 1,
+    "median": 2,
+    "mean": 1.922,
+    "max": 6
+   },
+   "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
   },
-  "zoneWeighted": {
-   "n": 937,
-   "min": 0,
-   "median": 0.032,
-   "mean": 0.04,
-   "max": 0.287
-  },
-  "habitatLabels": 25,
-  "note": "Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders)."
+  "climate": {
+   "heatIqrC": {
+    "families": {
+     "narrow": 47,
+     "middle": 59,
+     "wide": 40,
+     "none": 52
+    },
+    "zoneWeighted": {
+     "n": 731,
+     "min": 0.8,
+     "median": 5.6,
+     "mean": 5.907,
+     "max": 18.1
+    },
+    "rosterTerciles": [
+     4.3,
+     7.8
+    ]
+   },
+   "rainIqrLog10": {
+    "families": {
+     "narrow": 51,
+     "middle": 51,
+     "wide": 44,
+     "none": 52
+    },
+    "zoneWeighted": {
+     "n": 731,
+     "min": 0.038,
+     "median": 0.232,
+     "mean": 0.243,
+     "max": 0.578
+    },
+    "rosterTerciles": [
+     0.206,
+     0.281
+    ]
+   },
+   "note": "GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism."
+  }
  },
  "dayNightTurnover": {
   "dayNight": {

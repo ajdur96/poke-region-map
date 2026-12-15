@@ -14,7 +14,7 @@
 
    The harness only measures. It never changes a setting, so calibration (E2) can compare runs on the same seed.
    Proxies are labelled in the report: "progression" is the zone danger tier until the story order exists (owner,
-   2026-12-15), and generalist/specialist is habitat breadth (Levins) until the owner picks a definition.
+   2026-12-15). Generalist/specialist is reported as habitat breadth and climate breadth side by side.
    Battle roles are out of scope (owner, 2026-12-15). */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -52,13 +52,21 @@ function jaccardDist(a, b){
   let inter = 0; for (const x of A) if (B.has(x)) inter++;
   return 1 - inter/(A.size + B.size - inter);
 }
-/* Levins' standardized niche breadth over habitat weights: 0 = one habitat (specialist), 1 = all n equally. */
-function levinsBA(weights, n){
-  const w = Object.entries(weights || {}).filter(([k, v]) => k !== 'Rare' && v > 0).map(([, v]) => v);
-  const tot = w.reduce((a, b) => a + b, 0); if (!tot || n < 2) return null;
-  const B = 1/w.reduce((a, v) => a + (v/tot)**2, 0);
-  return (B - 1)/(n - 1);
+/* Generalist/specialist (owner, 2026-12-15: habitat and climate side by side, never merged).
+   Habitat breadth: number of habitat labels weighted at least 0.1 (1 specialist, 2 middle, 3+ generalist).
+   Climate breadth: the organism's interquartile ranges of annual mean temperature (°C) and of annual rainfall
+   (log10 mm), from GBIF sightings; families without an organism have none. */
+const HAB_MIN_WEIGHT = 0.1;
+function habitatCount(weights){ return Object.entries(weights || {}).filter(([k, v]) => k !== 'Rare' && v >= HAB_MIN_WEIGHT).length; }
+function habitatClass(n){ return n <= 0 ? null : n === 1 ? 'specialist' : n === 2 ? 'middle' : 'generalist'; }
+function climateBreadth(cl){
+  if (!cl || !cl.heat || !cl.moist) return null;
+  const lg = v => Math.log10(Math.max(v, 0) + 1);
+  return { heatIqrC:cl.heat[3] - cl.heat[1], rainIqrLog:lg(cl.moist[3]) - lg(cl.moist[1]) };
 }
+/* Terciles of a list (for climate classes, measured on the whole roster so regions compare on one scale). */
+function terciles(a){ const s = a.filter(v => v != null).sort((x, y) => x - y); return s.length ? [s[Math.floor(s.length/3)], s[Math.floor(2*s.length/3)]] : null; }
+const tercClass = (v, t) => v == null || !t ? null : v < t[0] ? 'narrow' : v > t[1] ? 'wide' : 'middle';
 /* Per-method slot lists of one exported zone for one time: { method: [names] }, fishing split into rods. */
 function zoneLists(z, t){
   const out = {}, tb = z.tables || {};
@@ -74,8 +82,6 @@ function validateRegion(profiles, zoneRes, opt = {}){
   const seed = opt.seed ?? 1;
   const gen = EG.generate(profiles, zoneRes, { seed, ...(opt.genOpt || {}) });
   const fams = EG.buildFamilies(profiles), famByName = new Map(fams.map(f => [f.rep.name, f]));
-  const habLabels = new Set(); for (const p of profiles.species) for (const k of Object.keys(p.habitat || {})) if (k !== 'Rare') habLabels.add(k);
-  const nHab = habLabels.size;
   const zById = new Map(zoneRes.zones.map(z => [z.id, z]));
   const gz = gen.zones.filter(z => !z.dungeon);   // dungeons are Dungeons and Safari's; outdoor zones only
   const nZ = gz.length;
@@ -138,12 +144,19 @@ function validateRegion(profiles, zoneRes, opt = {}){
 
   // --- pioneer/mature (pm: 0 pioneer … 1 mature, build_profiles_v0.py rank of growth, egg cycles, size, weight),
   //     generalist/specialist (Levins B_A over habitat labels), both by family and weighted by zones placed
-  const pmBins = { pioneer:0, middle:0, mature:0 }, gsBins = { specialist:0, middle:0, generalist:0 };
-  const pmW = [], baW = [];
+  const pmBins = { pioneer:0, middle:0, mature:0 }, habBins = { specialist:0, middle:0, generalist:0, none:0 };
+  const heatBins = { narrow:0, middle:0, wide:0, none:0 }, rainBins = { narrow:0, middle:0, wide:0, none:0 };
+  const pmW = [], habW = [], heatW = [], rainW = [];
+  const famClim = f => f.repClimate || (f.climates.length ? f.climates.reduce((a, b) => (b.ev || 0) > (a.ev || 0) ? b : a) : null);
+  const rosterCB = fams.map(f => climateBreadth(famClim(f)));
+  const heatT = terciles(rosterCB.map(c => c && c.heatIqrC)), rainT = terciles(rosterCB.map(c => c && c.rainIqrLog));
+  const rep = (arr, v, w) => { for (let i = 0; i < w; i++) arr.push(v); };
   for (const f of placed){
-    const w = zonesPer.get(f.rep.name), pm = f.rep.pm, ba = levinsBA(f.rep.habitat, nHab);
-    if (pm != null){ pmBins[pm < 1/3 ? 'pioneer' : pm > 2/3 ? 'mature' : 'middle']++; for (let i = 0; i < w; i++) pmW.push(pm); }
-    if (ba != null){ gsBins[ba < 0.05 ? 'specialist' : ba > 0.15 ? 'generalist' : 'middle']++; for (let i = 0; i < w; i++) baW.push(ba); }
+    const w = zonesPer.get(f.rep.name), pm = f.rep.pm, hc = habitatCount(f.rep.habitat), cb = climateBreadth(famClim(f));
+    if (pm != null){ pmBins[pm < 1/3 ? 'pioneer' : pm > 2/3 ? 'mature' : 'middle']++; rep(pmW, pm, w); }
+    habBins[habitatClass(hc) || 'none']++; if (hc > 0) rep(habW, hc, w);
+    heatBins[tercClass(cb && cb.heatIqrC, heatT) || 'none']++; rainBins[tercClass(cb && cb.rainIqrLog, rainT) || 'none']++;
+    if (cb){ rep(heatW, cb.heatIqrC, w); rep(rainW, cb.rainIqrLog, w); }
   }
 
   // --- day/night turnover: Jaccard distance between Day and Night family sets, per zone and method
@@ -191,8 +204,11 @@ function validateRegion(profiles, zoneRes, opt = {}){
             missingFamily:TYPES.filter(t => !familyTypes.has(t)), byDangerTier:tiers,
             note:'Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists.' },
     pioneerMature:{ families:pmBins, zoneWeighted:spread(pmW), note:'pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.' },
-    generalistSpecialist:{ families:gsBins, zoneWeighted:spread(baW), habitatLabels:nHab,
-            note:"Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders)." },
+    generalistSpecialist:{
+      habitat:{ families:habBins, zoneWeightedLabels:spread(habW), note:`Habitat labels weighted ≥ ${HAB_MIN_WEIGHT}: 1 specialist, 2 middle, 3+ generalist.` },
+      climate:{ heatIqrC:{ families:heatBins, zoneWeighted:spread(heatW), rosterTerciles:heatT && heatT.map(r3) },
+                rainIqrLog10:{ families:rainBins, zoneWeighted:spread(rainW), rosterTerciles:rainT && rainT.map(r3) },
+                note:'GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism.' } },
     dayNightTurnover:Object.fromEntries(Object.entries(turn).map(([k, v]) => [k, spread(v)])),
     climateMismatch:{ zonesWithClimate:clim.zonesWithClimate, pairs:clim.pairs, wetterThanP90:rate('wetter', clim), drierThanP10:rate('drier', clim),
             hotterThanP90:rate('hotter', clim), colderThanP10:rate('colder', clim),
@@ -235,7 +251,13 @@ function toMarkdown(R){
   const PM = R.pioneerMature, GS = R.generalistSpecialist;
   L.push('', '## Life history and niche breadth', '');
   L.push(`- **Pioneer / middle / mature families:** ${PM.families.pioneer} / ${PM.families.middle} / ${PM.families.mature}; zone-weighted mean pm ${PM.zoneWeighted.mean} (${PM.note})`);
-  L.push(`- **Specialist / middle / generalist families:** ${GS.families.specialist} / ${GS.families.middle} / ${GS.families.generalist}; zone-weighted mean B_A ${GS.zoneWeighted.mean} (${GS.note})`);
+  const H = GS.habitat, CH = GS.climate.heatIqrC, CR = GS.climate.rainIqrLog10;
+  L.push('', 'Generalist and specialist, two measures side by side (not merged):', '');
+  L.push('| Measure | Narrow / specialist | Middle | Wide / generalist | No data | Zone-weighted mean |', '|---|---|---|---|---|---|');
+  L.push(`| Habitat labels ≥ 0.1 | ${H.families.specialist} | ${H.families.middle} | ${H.families.generalist} | ${H.families.none} | ${H.zoneWeightedLabels.mean ?? 'n/a'} labels |`);
+  L.push(`| Heat IQR (°C) | ${CH.families.narrow} | ${CH.families.middle} | ${CH.families.wide} | ${CH.families.none} | ${CH.zoneWeighted.mean ?? 'n/a'} |`);
+  L.push(`| Rain IQR (log10 mm) | ${CR.families.narrow} | ${CR.families.middle} | ${CR.families.wide} | ${CR.families.none} | ${CR.zoneWeighted.mean ?? 'n/a'} |`);
+  L.push('', `_${H.note} Climate: ${GS.climate.note} Heat terciles ${CH.rosterTerciles}, rain terciles ${CR.rosterTerciles}._`);
   if (R.emptyTables.count){ L.push('', '## Empty tables', ''); R.emptyTables.list.slice(0, 30).forEach(e => L.push(`- ${e.zone}: ${e.method}`)); if (R.emptyTables.count > 30) L.push(`- … ${R.emptyTables.count - 30} more`); }
   return L.join('\n') + '\n';
 }
@@ -266,6 +288,6 @@ function main(argv){
 }
 function print(s){ console.log(s); }
 
-const api = { slotShares, shannon, pielou, simpson, jaccardDist, levinsBA, zoneLists, validateRegion, toMarkdown, METHODS, TYPES, ROD_SLICES };
+const api = { slotShares, shannon, pielou, simpson, jaccardDist, habitatCount, habitatClass, climateBreadth, terciles, zoneLists, validateRegion, toMarkdown, METHODS, TYPES, ROD_SLICES };
 module.exports = api;
 if (require.main === module) main(process.argv.slice(2));

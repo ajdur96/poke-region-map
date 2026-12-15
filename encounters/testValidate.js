@@ -23,9 +23,13 @@ near(V.jaccardDist(['a'], ['b']), 1);
 near(V.jaccardDist(['a', 'b'], ['b', 'c']), 2/3);
 assert.strictEqual(V.jaccardDist([], []), null);
 
-// Levins B_A: one habitat → 0, all n equal → 1, Rare ignored
-near(V.levinsBA({ Forest:1, Rare:0.3 }, 10), 0);
-near(V.levinsBA({ a:1, b:1, c:1, d:1 }, 4), 1);
+// habitat breadth: labels weighted ≥ 0.1, Rare ignored; climate breadth from the organism's quartiles
+assert.strictEqual(V.habitatCount({ Forest:0.8, Swamp:0.1, Cave:0.05, Rare:0.5 }), 2);
+assert.strictEqual(V.habitatClass(1), 'specialist'); assert.strictEqual(V.habitatClass(3), 'generalist'); assert.strictEqual(V.habitatClass(0), null);
+const cb = V.climateBreadth({ heat:[0, 5, 10, 12, 20], moist:[100, 99, 500, 999, 2000] });
+near(cb.heatIqrC, 7); near(cb.rainIqrLog, 1);
+assert.strictEqual(V.climateBreadth(null), null);
+assert.deepStrictEqual(V.terciles([1, 2, 3, 4, 5, 6, null]), [3, 5]);
 
 // fishing split into rods: 2 + 3 + 5 slots
 const lists = V.zoneLists({ tables:{ fish:{ Day:['o1', 'o2', 'g1', 'g2', 'g3', 's1', 's2', 's3', 's4', 's5'] } } }, 'Day');
@@ -44,6 +48,9 @@ assert.ok(R1.perMethod.surf.species.max <= 5);
 for (const m of V.METHODS){ const j = R1.perMethod[m].pielouJ; if (j.n) assert.ok(j.min >= 0 && j.max <= 1 + 1e-9, `${m} J in [0, 1]`); }
 assert.ok(R1.repeat.top[0].share <= 1 && R1.types.basicStage <= 18);
 assert.ok(R1.climateMismatch.note, 'Cascade_zones.json has no climate: mismatch left blank with a note');
+const G = R1.generalistSpecialist, nH = Object.values(G.habitat.families).reduce((a, b) => a + b, 0);
+assert.strictEqual(nH, R1.placed.families, 'every placed family has a habitat class or none');
+assert.strictEqual(Object.values(G.climate.heatIqrC.families).reduce((a, b) => a + b, 0), R1.placed.families);
 assert.ok(V.toMarkdown(R1).startsWith('# Validation: Cascade'));
 
 // synthetic cases: run, carry climate, and the tiny ones fall below the 150-species dex floor
