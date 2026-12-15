@@ -4554,7 +4554,7 @@ function dexSync(){
     .map(p => ({ id:p.dex, nat:p.natDex, name:p.name, types:p.types.map(x => x.toLowerCase()), wild:wd.includes(p.dex) }));
   // evolutions that come only from a form (Perrserker …) stay out unless that form's family is here
   const hideDex = PokemonProfiles.species.filter(p => !p.form && p.evolvesFrom > 10000 && !wildFams.has(p.family)).map(p => p.dex);
-  w.setRegion({ wildDex:wd, forms, hideDex, poolGens:d.gens.filter(g => g <= 3), starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
+  w.setRegion({ wildDex:wd, forms, hideDex, poolGens:d.gens, starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
   if (w.selectSpecies) w.selectSpecies(dexPick);
   if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
   safariSync();

@@ -631,7 +631,14 @@ function familyStages(profiles, repName, range, zone){
     }
     return fitCache.get(c.dex);
   };
-  const split = (ch, t) => {                  // child -> fraction of the evolving mass, at time of day t
+  const split = (ch0, t) => {                 // child -> fraction of the evolving mass, at time of day t
+    // Regional-form branches (owner, 2026-12-15): a species and its regional form (Weezing / Galarian Weezing,
+    // Sliggoo / Hisuian Sliggoo) never live side by side, the same rule as regional families in the wild tables.
+    // Per zone only the better fit evolves on; a tie (e.g. no zone climate) keeps the usual form.
+    const base = c => c.name.replace(/-(alola|galar|hisui|paldea)(-.*)?$/, ''), best = new Map();
+    for (const c of ch0){ const b = base(c), o = best.get(b);
+      if (!o || fitOf(c) > fitOf(o) || (fitOf(c) === fitOf(o) && !c.form && o.form)) best.set(b, c); }
+    const ch = ch0.filter(c => best.get(base(c)) === c);
     if (ch.length < 2) return ch.filter(c => !(TIME_SINGLE.has(c.name) && !c.evo.times.includes(t))).map(c => [c, 1]);
     if (ch.some(c => c.evo && c.evo.individual)) return ch.map(c => [c, 1/ch.length]);
     const live = ch.filter(c => !(c.evo && c.evo.times) || c.evo.times.includes(t));
