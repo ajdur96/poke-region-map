@@ -1,0 +1,80 @@
+# Mechanics & Extra Features — Decisions Log
+
+_Last updated: 2026-11-29_
+
+A living record of mechanics and extra-feature decisions for this project (which pokeemerald-expansion features and community feature branches to include). "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
+
+---
+
+## Guiding questions
+
+- What helps deliver the game's message (teaching ecology)?
+- What enhances the gameplay experience the most?
+
+## Target age
+
+- Aim toward middle school.
+  - Note: the story decisions log's Audience section ("the owner's kids and other kids") was left as is (owner's choice, 2026-11-27).
+
+## Time of day (decided 2026-11-29)
+
+- **Time-based encounters: yes**, in four periods: **Morning, Day, Evening, Night** (expansion's native `OW_TIME_OF_DAY_ENCOUNTERS`). Details in the wild encounters log (Scope).
+- Day/night lighting (merrp's branch, already in expansion): still to decide.
+
+## Battle gimmicks
+
+- Terastallization: include, as a mild gimmick.
+- How Terastallization is framed: to be determined.
+
+## Followers
+
+- NPC followers: used for missions.
+- Pokémon followers: a reward (e.g., beat a gym with that Pokémon, help restore the Pokémon's habitat).
+  - Why: seems more fun.
+  - Decided over the alternative of a single global unlock.
+  - Note: expansion's follower on/off flag is global, so per-Pokémon rewards will need custom C (a stored "earned" bit per Pokémon).
+
+## Quest menu (decided 2026-11-27)
+
+- **Custom "Field Notes" menu** (option C), built for this project rather than ported.
+- Options considered and not chosen:
+  - A: Port ghoulslash's Quest Menu (simple; reuses the PC item menu).
+  - B: Port PSF's Unbound Quest Menu (states Locked/Active/Reward/Complete, subquests, filters, alphabetical sort, favorites).
+- **Proposed:** use ghoulslash's Quest Menu code (and the decomp's existing list-menu code) as a reference/template.
+- **Proposed:** store mission progress in flags and vars (no new save structure).
+
+## Extra features (originally thought to be community branches)
+
+| Feature | Status | Where it comes from (checked 2026-11-27) | Effort |
+|---|---|---|---|
+| Quest menu | Necessity — custom Field Notes (see above) | Community branches (PSF's Unbound Quest Menu, ghoulslash's Quest Menu) are vanilla-only. | Custom build |
+| Sideways stairs | Necessity | Already in expansion (the 1.13.4 changelog fixes NPC followers on slow sideways stairs). | Low |
+| Rock Climb | Necessity | Already in expansion: "Rock climb by ghoulslash" merged in 1.13.0. | Low |
+| BetterBag | Might be nice | Community branch (AsparagusEduardo), built for vanilla pokeemerald; adds Medicine, Power-Up and Battle Items pockets. Expansion's bag (checked in the master branch's `include/constants/item.h`) still has only the 5 vanilla pockets: Items, Poké Balls, TMs & HMs, Berries, Key Items. A forum post says a pocket-adding branch submitted to expansion was closed as not suitable. | Medium–High (port, or add pockets by hand) |
+| free_saveblock | Might be nice | Covered by expansion: ghoulslash's Saveblock Cleansing is built in as `FREE_*` toggles in `include/config/save.h` (all off by default; up to 3,790 bytes total). Note: `FREE_MATCH_CALL` also removes the data the VS Seeker uses. | Low (config) |
+
+- Note: Rock Climb being in expansion resolved the story log's Rock Climb implementation item (story log updated 2026-11-27).
+
+---
+
+## Reference: what's already in expansion master
+
+Turning these on is a config change, not a branch merge (per the RHH changelogs):
+
+- 1.11.0: Pokémon followers (including a flag to disable followers on the fly); DexNav.
+- 1.12.0: Day/night system (merrp's lighting branch); Follower NPCs (follow-me); time-based encounters.
+- 1.13.0: Rock Climb (ghoulslash); bag refactor.
+- Sideways stairs (present by 1.13.4).
+- Saveblock Cleansing (`include/config/save.h`).
+- Engine pinned to **1.17.2** (see the wild encounters log; updated 2026-11-29 — this line said 1.16.3). 1.16 lists a `B_WILD_NATURAL_ENEMIES` config among the double-wild settings (behavior not yet checked).
+
+---
+
+# Open
+
+- How Terastallization is framed (e.g., as adaptation)
+- Pokémon followers: exact reward triggers
+- Field Notes design: what each page shows, how it opens (start menu? key item?), how "tell me more" works there
+- BetterBag: is it still wanted, given expansion has no extra pockets?
+- Which `FREE_*` save configs to turn on (keep `FREE_MATCH_CALL` off if the VS Seeker is wanted)
+- Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Mega / Z-Moves / Dynamax / Sky Battles

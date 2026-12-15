@@ -1,0 +1,128 @@
+# Dungeons — Decisions Log
+
+_Last updated: 2026-12-13 (afternoon)_
+
+A living record of how dungeons (caves, ruins, wrecks, built interiors, deep forests) are placed and populated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final. Related: wild encounters log (caves, point features), story log (location ladders), overworld log (cave-entrance beats, trailhead landmarks, landmarks with entrances).
+
+## Decided (2026-12-09)
+
+- **Count scales with the region:** at least **one dungeon per route** (not per square), at most **one per square**, and an **overall maximum for the region**.
+- **Minimum set:** every story location, several caves, and as many region-specific dungeons as the real data supports.
+- **Time of day:** indoor built dungeons are **Night-only**, like caves.
+- **Floors:** every dungeon has **3 floors** (entrance, transition, deep).
+- **Looks, not tilesets:** the goal is the number of distinct-looking caves; looks within one tileset count separately (e.g., FRLG Navel Rock's silver base and gold summit), then each look is matched to a kind of cave.
+- **No new art needed for:** outdoor cemetery (Mt. Pyre indoors is enough), crater (Meteor Falls), quarry (a cave set).
+- **Gaps to fill:** **swamp** (long grass + puddles + custom mud tiles where the player can't run — mud already approved in the overworld log) and **sewer/landfill**.
+- Dungeon placement and tilesets: parked 2026-12-09; **unparked 2026-12-10 (owner: "We can unpark anything we need to now")**.
+
+## Placement — decided (2026-12-12/13)
+
+- **Plan B first:** detectors with real OpenStreetMap point features, terrain filling the gaps (owner: "Let's start with B"). Plan C (story ladders → legendary sites → optional dungeons → Sky Pillar) builds on it later; plan D (hand placement) remains an option.
+- **Regional maximum:** number of routes × 1.5, capped at 24 (16 spare landmark map-name slots plus borrowed unused Kanto ones).
+- **Towns: anything goes** — any dungeon type may sit in a town square. Why: canon towns have caves, abandoned mansions and cemeteries in them.
+- **Names:** OpenStreetMap sites keep their real names; terrain-only sites take the nearest real feature's name **plus the type** (e.g. "Mt. Rogers Cave").
+- **Blue landmarks = dungeons and trailheads (owner, 2026-12-12):** every blue landmark is either a dungeon or the significant trail marker that leads from a route into wild squares. **Exception: lakes.**
+- **Peaks become caves. Parks** either become deep forests, give a name to something else, or are not landmarks.
+- **Repeats: every kind may repeat up to its number of distinct looks** (owner, 2026-12-12). Sewer and landfill are different kinds.
+- **Cave cap = the looks rule (owner, 2026-12-13):** caves get no separate cap; like every dungeon, each must have a unique look. So the number of caves is set by how many distinct cave looks the contact sheet confirms.
+- **Off-route dungeons get a short dead-end route.**
+- Owner did **not** pick "one dungeon counts for every route touching its square".
+- **Routes with no good fit (owner, 2026-12-12):** "It doesn't need to be its best fit, just do something that the region doesn't already have."
+- **Cave-mouth and ruins trailheads become dungeons (owner, 2026-12-12).**
+- **Trailheads and lakes count against the 24 landmark name slots (owner, 2026-12-12).**
+- **No more than one landmark per route (owner, 2026-12-13).** The route's one landmark is its dungeon, placed at the route's trailhead when it has one (other trailheads keep their overworld marker, no map landmark); lakes only off routes; extras only off-route on their own dead-end routes (owner: "let's try that for now and see how it goes").
+- **The landmarks checkbox only hides them (owner, 2026-12-13):** landmarks always exist; unticking hides them on the map, they stay in the region, its encounters and its export.
+
+## Plan B — built (2026-12-12, commits 8004bca, da7b84f)
+
+- `encounters/dungeonPlace.js` (pure; Node tests `encounters/testDungeons.js`) + Forge wiring in `regionMapForge.html`; demo rebuilt.
+- **Features:** a new Overpass query on every forge (25 s deadline, optional): cave entrances; volcanoes and glaciers (named); quarries (named), adits, mineshafts, historic mines; ruins / archaeological sites / castles / forts / manors (named); wrecks; cemeteries and grave yards (named); abandoned buildings (named); power plants (named); wastewater plants; landfills. Existing landmark data also feeds in (peaks → caves, caves, ruins, volcanoes, glaciers, parks → deep forest when ≥ 50% tree cover). A cave feature becomes a sea cave on the coast or an ice cave in snow / polar climate.
+- **Terrain detectors (Claude's starting formulas):** cave from relief and bare rock; sea cave on coastal squares with relief or bare ground; ice cave from snow/ice (or polar climate) with relief; deep forest at ≥ 55% tree cover and ≤ 15% built-up; swamp at ≥ 12% wetland + mangrove. Real features score 1.0 (peaks 0.7–1.0, parks 0.75–0.85), terrain at most ~0.9.
+- **Placement:** routes with a good fit (≥ 0.35) first, most constrained first; then routes with no good fit get something the region doesn't have yet (flagged "weak fit"). Then extras up to the cap by score × variety (new kind ×1.25, each repeat ×0.8; off-route ×0.85, within 3 squares of a route); ≤ 1 per square; each kind limited by its free looks; no two cave-type dungeons next to each other; a terrain cave never crowds out a real one next to it; peaks and parks may open in a neighbouring square (×0.9); trailhead squares +0.15.
+- **Landmark slots:** dungeons, trailheads and lakes share 24; the dungeon cap is min(routes × 1.5, 24 − lakes − half the expected trailheads).
+- **Trailheads:** where a route's path steps into a wild square, unless a dungeon stands there or next door. Cave-mouth or ruins trailheads are placed as dungeons when a look is free; otherwise a great tree or a big rock with a sign. Named "<nearest real feature> Trailhead".
+- **Looks table (provisional, to confirm with the contact sheet):** cave 10, sea cave 3, ice cave 2, volcanic 2, mine 3 (shared with cave), ruins 4, deep forest 4, swamp 1, cemetery 2, mansion 1, power plant 2, sewer 1, landfill 1, wreck 1.
+- **Lakes:** up to max(1, towns ÷ 6) notable lakes stay as landmarks.
+- Not tested against live OpenStreetMap from Claude's workspace.
+
+## Dungeon encounters — decided (2026-12-09 to 13)
+
+- **Directions adopted:** (1) surface blend by floor, but only cave-plausible Pokémon in the upper floors ("Ursaring yes, Butterfree no"); (2) borrow from real game dungeons (PokeAPI) — "a must"; (3) real cave-dwelling animals, consistent with the outdoor system; (4) object mapping for built dungeons.
+- **Rejected:** hand-picked signature species per dungeon type ("hard no"). **No wildcard slots** for now. **No hard rule for dungeon-exclusive species.**
+- **Dungeon affinity as a habitat label, gated by floor** — agreed. **Weighted blend** of evidence.
+- **Scope:** all generations. **Object map review (owner, 2026-12-12): Castform and Gligar removed.**
+- **Display (owner, 2026-12-12):** each floor's tables in the inspector, dungeon species in the regional dex, dungeons in the spawn info, each floor its own map in the export.
+- **Cave identity (owner, 2026-12-13):** caves are too uniform across a region; floors should overlap more so a cave feels like one unified place — "cave identity is just as important as variety between floors." Owner hesitates to fix a number of families per dungeon and asked how to choose it dynamically (Claude's proposal below).
+- **Cave specialists (troglobites) are cave-only (owner, 2026-12-13: "Apply").** Built.
+- **Cave-animal tags for Gen 6–9 now (owner, 2026-12-13).** Built.
+- **One cast per dungeon with a dynamic size (owner, 2026-12-13: build it):** the knob is how much neighbouring floors overlap (starting at 0.5), not a number of families. Built.
+- **Pyramid area list (owner, 2026-12-13):** a dropdown in the Forge's pyramid panel to pick any area (whole-area mode) or square (square mode); each dungeon is an area and each floor a square. Built.
+
+## Dungeon encounters — built (2026-12-12, commit d9f752d; 2026-12-13, commit 1141239)
+
+- **Floors as zones:** `DungeonPlace.dungeonZones()` turns each dungeon into three encounter zones on its square's profile: caves, mines, ruins, sewers, landfills and wrecks 1F/B1F/B2F; other buildings 1F/2F/3F; forests and swamps Edge/Interior/Heart. Map constants follow the floor name (e.g. `MAP_MT_ROGERS_CAVE_B1F`).
+- **Methods:** walking everywhere; Rock Smash underground; Surf and fishing in sea caves, swamps, sewers, wrecks, and caves/forests on squares with > 10% water.
+- **Fit (encounterGen.js `dungeonFit`, Claude's starting values):** λ · surface fit + (1 − λ) · dungeon affinity, λ underground 0.5/0.2/0, built 0.3/0.1/0, open (forest, swamp) 0.7/0.5/0.3.
+- **Gates:** underground floors admit a family by cave dependence (entrance ≥ trogloxene, transition ≥ troglophile, deep = troglobite) or by cave affinity ≥ 0.4 / 0.5 / 0.6; built dungeons need affinity ≥ 0.05 / 0.15 / 0.25; open ones 0 / 0.05 / 0.1. No producers below an underground entrance.
+- **Cave dependence:** any class needs **two** canon underground places (one put Oddish and Budew at cave entrances); a well-known cave user among a family's organisms can raise the class (below). Now: none 319, trogloxene 55, troglophile 41, troglobite 8 (Aron, Carbink, Deino, Drilbur, Tynamo, Unown, Whismur, Woobat).
+- **Cave specialists only in caves:** families of class troglobite get no outdoor tables (`caveOnly` in `generate`); tested.
+- **Climate:** entrance floors use the square's climate; deeper floors of caves and buildings are sheltered — yearly mean temperature only.
+- **Richness:** darkness adds to the richness pressure per floor down (underground 0.15, built 0.08, open 0.05).
+- **Time:** caves and buildings Night-only, exported as the Night table under all four time labels; forests and swamps keep all four times.
+- **Repeats:** dungeons keep their own tally (one appearance per dungeon); no penalty against outdoor maps.
+- **Levels:** each floor down adds 0.1 to the danger score (placeholder).
+- **Data:** `tools/profiles/build_dungeon_runtime.py` → `encounters/dungeonData.js`. Tests: `encounters/testDungeonEncounters.js`.
+- **Forge:** dungeon floors join the zones; tapping a dungeon shows each floor's tables with level ranges; spawn info lists dungeons; dungeon species count in the regional dex, pyramid, starter rule and Safari exclusion.
+- **Demo check (5 fictional regions, terrain only, no CHELSA):** 51–60 dungeon floors; families 164–174 → 204–221 (+40–50 found only in dungeons); species per floor median 6–7 (2–13). Cave tables look much alike across caves.
+
+## Cave identity, one landmark per route, pyramid list — built (2026-12-13, commit acc85e6)
+
+- **One cast per dungeon** (`castFor` in encounterGen.js): each floor's species count from the richness rule (pressures + darkness); cast = 1F's count + (1 − overlap) × the deeper floors' counts, capped by the families eligible anywhere in the dungeon; picked once (best fit on any floor × repeat × apex boost, niche-redundancy penalty); floors draw only from the cast.
+- **Depth as a gradient:** fit × max(0.3, 1 − 0.7·|canon depth − floor depth|); occasional cave visitors ×1 / 0.75 / 0.5 by floor, cave specialists ×0.8 / 1 / 1.2. **Gates only at the extremes:** entrance and middle floor need any cave use or cave affinity ≥ 0.4; the deepest floor needs troglophile or better, or affinity ≥ 0.5.
+- **Dungeon repeat penalty ×2** (the slider value squared) across dungeons.
+- **Demo check (5 fictional regions):** neighbouring floors share a median 0.58–0.71 of their species (Jaccard); casts median 7–8 families; every cave's B1F table distinct (was nearly identical across caves).
+- **One landmark per route:** the route's dungeon goes only on squares no other route uses (town squares belong to their town, so a dungeon there isn't counted against routes), at the route's trailhead first; a route running entirely on shared squares gets none (noted); extras only off-route (1–3 squares away); lakes on route squares step aside; trailhead markers only on routes with no landmark; town-to-town routes are laid before spurs, and a spur pays heavily to pass another landmark. Demo check: 0 routes with more than one landmark in 5 regions; every route has its landmark.
+- **Landmarks checkbox:** "Show landmarks (hiding keeps them)" — placement no longer depends on it.
+- **Pyramid list:** the area dropdown now shows in the Forge, grouped Towns / Routes / Dungeons; a pick there stays until the map selection moves.
+
+## Cave organism tags — built (2026-12-13, commit 1141239)
+
+- `data/profiles/dungeon_src/cave_organisms.tsv`: Claude's tags for the real organisms behind Gen 6–9 Pokémon (251 organisms reviewed; 23 with cave use): class, `use` (0–1), land or sea caves, confidence, reason. E.g. olm troglobite 1.0 (Dreepy, but its link is only 0.2), leaf-nosed bats / microbats / long-eared bats trogloxene 0.7–0.8 (Noibat, Noivern), brown bear 0.4 (Ursaluna), New World porcupines 0.4, giant panda 0.3, flashlight fishes 0.4 sea cave (Wishiwashi), moray eels, lobster, octopuses. **Owner to review.**
+- Read as the **organism source** of cave, ice, volcanic, mine and sea-cave affinity: value = use × the Pokémon's link confidence (best link); weight 0.25; counted only for families with a Gen 6–9 member (so untagged generations aren't pulled down). A well-known cave user (tag confidence ≥ 0.6, link ≥ 0.4) can raise a family's cave-dependence class (only Wishiwashi changed).
+- **Finding:** the tags barely change Gen 6–9 coverage (families with any type ≥ 0.3: Gen 6 5/31, 7 9/34, 8 7/37, 9 2/40) — few Gen 6–9 Pokémon are based on cave animals. The real Gen 9 gap is that PokeAPI has no Scarlet/Violet encounters.
+
+## Canon dungeon evidence — built (2026-12-09, commit fd06057; fix f9ddd48)
+
+- `tools/profiles/build_dungeon_areas.py --pokeapi-csv DIR` → `data/profiles/dungeon_areas_v1.tsv`. Every PokeAPI location area with wild encounters (1,434 areas, 627 places; no Paldea or Hisui) sorted by hand into an archetype. Swarm, Poké Radar, GBA-slot and HGSS radio encounters dropped.
+- Guidance Chamber and Trial Chamber are caves; Let's Go and Sword/Shield count; archetype review done (owner, 2026-12-10). Industrial-site grounds moved to outdoor (Claude, f9ddd48).
+
+## Dungeon affinity v1 — built (all generations, 65f1077; class rule d9f752d; organisms 1141239)
+
+- `tools/profiles/build_dungeon_affinity.py --pokeapi-csv DIR [--max-dex 1025]` → `data/profiles/dungeon_affinity_v1.json`. **423 families**, keyed by basic stage.
+- **Blend** = Σ w·value over applicable sources ÷ Σ w; starting weights canon 0.45, habitat 0.25, Pokédex 0.15, object 0.15, organism 0.25.
+- **Object map:** `data/profiles/dungeon_src/object_map.tsv` — Gen 1–4 rows owner-reviewed; **Gen 5–9 rows (28) owner to review.**
+
+## Engine fact
+
+- Emerald-family and FRLG-family maps can coexist in one ROM; only seamless outdoor connections conflict. **Any dungeon can use any Emerald or FRLG cave tileset.**
+
+## Proposed (Claude) — not decided
+
+- ~~Cave identity~~ (built, see above). Original proposal: (1) one cast per dungeon, picked once and shared by its floors, with depth shifting abundance (the canon depth score as a gradient) and hard gates only at the extremes; (2) **cast size chosen dynamically** — each floor's species count comes from the existing richness rule (pressures + darkness), and the cast is the floors' combined need at a target overlap between neighbouring floors (e.g. adjacent floors share about half their species), capped by the eligible families; so the knob is "how much floors overlap", not a number of families; (3) a stronger repeat penalty between dungeons (about twice the outdoor one); (4) the square's climate and land cover weigh in when the cast is picked.
+- Sewer: Underground Path (FRLG) or Aqua Hideout (Facility) base, murky water by palette swap, current tiles as flowing sewage, grates. Landfill: (A) indoor recycling plant (Claude's pick), (B) rubble heaps, or (C) community tiles (needs approval).
+- Candidate distinct cave looks (~22, to confirm with a rendered contact sheet).
+
+## Tileset inventory (verified in pokeemerald-expansion 1.17.2, `data/layouts/layouts.json`)
+
+Cave secondaries: **Emerald family** (General primary): Cave (Granite Cave, Shoal Cave, Cave of Origin, Seafloor Cavern 1–5/8–9, Victory Road, Desert Ruins, Island Cave, Ancient Tomb, Sealed Chamber, Scorched Slab, Desert Underpass, Artisan Cave, Altering Cave, Marine/Terra Cave, Sky Pillar entrance, Route 130), Meteor Falls, Navel Rock, Rusturf Tunnel, Lavaridge (Fiery Path, Magma Hideout, Mt. Chimney, Jagged Pass; shared with the town), Pacifidlog (Seafloor Cavern 6–7, Sky Pillar), Underwater. **FRLG family**: Cave_Frlg (Mt. Moon, Victory Road, Lost Cave, Dunsparce Tunnel), Rock Tunnel (+ Altering Cave), Cerulean Cave, Diglett's Cave, Seafoam Islands (+ Icefall Cave), Mt. Ember (Ruby Path, Summit Path), Navel Rock_Frlg (+ Dotted Hole). Other dungeon sets: Facility (Aqua Hideout, Mt. Pyre, Space Center, Devon, Abandoned Ship deck), Inside Ship, Power Plant, Pokémon Mansion, Pokémon Tower, Silph Co (Rocket Hideout), Mirage Tower, Tanoby Ruins, Underground Path, Viridian Forest, Berry Forest, Rustboro (Petalburg Woods).
+
+## Open
+
+- Tune the floor overlap (0.5), depth gradient and dungeon repeat strength on real regions.
+- Render the cave-look contact sheet — it now sets the number of caves.
+- Review the Gen 6–9 cave organism tags and the Gen 5–9 object map rows; tag Gen 1–5 organisms later.
+- Owner to test placement and dungeon encounters on real regions (Arlington, Salt Lake, Cascade, Bitterroot).
+- Calibrate the dungeon gates, λ, darkness and depth danger on real regions.
+- Pokédex location list per species.
+- What happens if the story minimum exceeds the region maximum (Claude's suggestion: the minimum wins).
+- Sewer/landfill approach.

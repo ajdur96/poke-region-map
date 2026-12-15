@@ -1,0 +1,703 @@
+# Overworld Maps — Decisions Log
+
+_Last updated: 2026-11-27 (proto-7)_
+
+A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
+
+## Decided (2026-11-24)
+
+- **Scale:** fixed per region.
+- **Style:** stylized corridors. Maps need to capture the vibe and be recognizably similar to the real place, but don't need to be 100% faithful.
+- **Where it runs:** in the browser, inside Region Map Forge (`ajdur96/poke-region-map`), so people can do it themselves.
+- **Tilesets:** vanilla only. **FRLG tilesets count as vanilla ("totally fair game").**
+- **New art approved (night):** side stairs, Rock Climb walls, wetland/mud, snowy trees. This relaxes "vanilla only" for this list.
+- **Mud:** no running, but the player does not move very slowly (owner, 23:22: "maybe no running but not move very slowly"). Corrected from an earlier entry that read "move very slowly".
+- **One map per region-map square** (approved, night).
+- **Edge rule (approved, night):** within 7 metatiles of a connected edge, use only metatiles from the shared primary tileset (General). Biome-specific secondary tiles go in the square's interior.
+- **Towns:** capping at 16 is acceptable if necessary.
+- **Map corners:** the generator script must handle the diagonal corners where connected maps meet.
+- **Side stairs:** if vanilla has none, add them (owner request).
+
+## Decided (2026-11-25)
+
+- **Square size: 32×32** (owner, after testing the prototype: "32x32 definitely seems better"). Was: test 24 vs 32.
+- **New art source:** community GBA tiles (with credit).
+- **Mud stops bikes.** Using `MB_NO_RUNNING` already does this: `GetBikeCollisionAt` treats running-disallowed tiles as impassable for bikes (verified in `src/bike.c`). No C change.
+- **Generation pipeline (approved):** data-driven layout first (real data decides what goes where; a guaranteed path decides where the player walks) → cellular automata only as a smoothing and texture step (never touching the path, the edge band, water or other protected features) → reachability check and repair.
+- **Corridor width adjusts by land cover:** forest narrow, grassland wide. Why: to make it more real.
+- **Widths don't scale with square size** (9 am): fixed in tiles for both the 24 and 32 tests.
+- **Keep OSM road geometry** (9 am) for ports and path following.
+- **First test: a 3×3 grid** of squares (4 pm). Replaces the single-route vertical slice as the first step; it tests real seams and corners.
+- **Seam strips and corner blocks (approved 5 pm):** the whole seam band matches across the edge. Each shared edge's band is generated as one 14-tile-wide strip (7 tiles on each side) at the region level, before the maps; each map copies its half. Corners are 14×14 blocks generated from the four surrounding squares. The strip blends the two sides' covers gradually (General tiles only), so rocks don't meet trees at a hard line, and multi-tile objects like trees are never cut by the seam. Why (owner): "what if one opening is bordered by rocks and one by trees?"
+- **Palette recolors approved (8 pm):** recoloring vanilla town tilesets to fit a biome (e.g., Rustboro → sandy desert, Sootopolis → snow) is OK ("Palette change is great").
+- **Corridor width: Option C (8 pm):** a walkable path (3–6 tiles) plus a verge that grows with openness (forest about 1, shrubland about 2, grassland about 3–4). See formula step 3.
+- **Adopted from the outside overworld plan (4 pm, all "worth adopting" items):**
+  - **Edge width = the narrower side:** edgeWidth = min(widthA, widthB), not the average.
+  - **Junctions for 3+ ports:** connect ports through an interior junction, preferably a real OSM intersection; two ports get one path.
+  - **Ports only where the region's routes say a connection exists,** not wherever an OSM road crosses an edge. At most one required port per shared edge for now.
+  - **Walkable path vs corridor:** the walkable path is distinct from a cleared verge (about 1–2 tiles in dense vegetation, about 1 in open terrain) around it.
+  - **Water is structural:** cellular automata never change it. Road–river crossings get explicit bridges, 3 metatiles wide, protected along with both approaches.
+  - **Cellular automata rule (starting):** count the 8 neighbors; a wall cell opens if fewer than 4 neighbors are walls; an open cell becomes wall if 5 or more are; otherwise unchanged. 3 iterations, tuned in testing.
+  - **Reachability:** 4-direction adjacency only. Flood-fill from required ports to every required destination (other ports, entrances, bridges, mandatory locations).
+  - **Repair loop:** deterministic A* repair corridor at least 3 wide, frozen after carving; limited attempts, every repair logged; if repair keeps failing, use a simple guaranteed-connected fallback network rather than export a broken map.
+  - **Region-wide checks:** every connection exists on both sides; both sides of a shared edge have identical port properties; the region's map graph is connected; no unintended connections. A seam mismatch is a validation failure, never silently fixed on one side.
+  - **Hierarchical seeds:** region → square → edge (keyed by the sorted pair of square IDs) → layer → repair attempt; a seeded PRNG (e.g., Mulberry32); never `Math.random()` for generation decisions. Store the seed and algorithm version so old maps stay reproducible.
+  - **No mandatory one-way ledges** in version 1.
+  - **Test metrics:** seam failures, unreachable destinations, region graph failures, first-pass reachability, repair count, route deviation from OSM, generation time, visual variety.
+
+## Decided (2026-11-26, 9 am)
+
+- **Square size: 36×36** ("add a bit of size … and leave it at that"). Replaces 32×32.
+- **Plenty of hidden-ness** in off-path content.
+- **Confirmed (9:21 am):** walkability view = walk / wall / surf / ledge; size switch dropped (36×36 only); **every square that qualifies is wild**; **use NDVI** (MODIS 250 m via Planetary Computer, approved as a new data source); **field-move obstacles (Cut, Rock Smash, Strength, Rock Climb) gating hidden pockets — eventually**.
+- Owner requests (confirmed above): a preview switch that shows tiles only by walkability (walk / wall / surf / ledge); organic (non-straight) square edges and corners; some **wild squares** with no defined or broad path ("they'll still have a path through, just not a defined or broad one"); a data-driven tall grass share (NDVI suggested).
+
+## Decided (2026-11-25, 11 pm)
+
+- **About 80% of the walkable area should be off the path.**
+- **One-way ledges are allowed** (as long as there is always another way back; mandatory one-way ledges stay out).
+- **Next build = relief + winding paths** (items 1–2 of the exploration plan below). Then off-path content, fine land cover, caves.
+
+## Exploration plan (Claude, 10 pm; order approved for items 1–2)
+
+1. Relief: terrace levels, cliffs, one-way ledges, side stairs. — **built in proto-2**
+2. Winding main path through seeded waypoints drawn to interesting spots, stronger meander. — **built in proto-2**
+3. Off-path content: side branches, loops, dead-end pockets, jungle thickets, tall grass, ponds, clearings.
+4. Fine land cover: keep the 10 m WorldCover from forging (like roads).
+5. Caves: shortcut caves, through-caves (route goes through when going over is too steep), dead-end caves.
+
+## Owner feedback on the prototype (2026-11-25, 10 pm)
+
+- "A promising start", pushed to `main` (commit 43644dc) and tested by the owner on GitHub Pages.
+- Routes feel boring: "I want each route to feel like something vast, mysterious and in need of deep exploration, but so far they just look like paths. Things are too straight."
+- Asked how routes will deviate where there is a cave.
+- Salt Lake City test: Mt. Olympus came out all forest, not mountain.
+
+## Owner ideas (to look at closer)
+
+- Biomes without a vanilla look use the closest vanilla look; "we need to look closer":
+  - Mangroves → Mossdeep trees
+  - Snow → ice cave
+  - Tundra → volcanic ash
+- A wetland tileset like Sinnoh's (new art — approved).
+- Hide the map name pop-up when entering a map with the same name as the one exited.
+- **Incompatible special biomes in one square** (5 pm): does there need to be a rule that unlike biomes needing different special tilesets (jungle/desert, mangrove/tundra) can't share a square? Unlikely, but possible if squares cover a lot of ground.
+- **Town tilesets matched to biomes** (5 pm): adjust the unique town tilesets to correspond to biomes, e.g., Rustboro as desert, Sootopolis as snow.
+- **Pacifidlog rule and dense jungle stands approved (9 pm).** Confirmed by the owner: the player can walk through the single gaps between Emerald's jungle trees.
+- **Pacifidlog-style towns** (8 pm): no real cities are like Pacifidlog, so use it either (a) when a town is on an island but the region's scale makes the island too tiny to hold a real city, or (b) for island cities in general. Not yet chosen. Follow-up (9 pm): asked for an option between (a) and (b); Oahu as Pacifidlog "would be appropriate on some constructed region, but obviously not all."
+- **Dense jungle stands** (9 pm): in several places Emerald places jungle trees with only a single space between them, which "makes it very interesting" and gets dense forest across well. Not wanted for a whole map.
+
+## Proposed (Claude) — not decided
+
+- **Pop-up:** set `OW_HIDE_REPEAT_MAP_POPUP` to TRUE; give all squares of one route the same MAPSEC.
+- **Mud implementation:** use the existing `MB_NO_RUNNING` behavior on the new mud metatiles (normal walking speed, running and bikes blocked). No C change. Wetland tall grass can use `MB_LONG_GRASS` (Route 120 style): encounters and no running.
+- **Multiple looks per square — biome-combo secondaries (4 pm):** most looks (grass, tall grass, standard trees, water, rock, paths) come from the General primary, so they mix freely in any square. Only special looks need the one secondary. Build combo secondaries for looks that commonly sit side by side (e.g., wetland + forest, desert + rocky, snow + tundra, coast + mangrove). Each square picks the secondary covering the most of its land cover: argmax over secondaries T of Σ_c share_c × covers(T, c). Looks the chosen secondary lacks fall back to the nearest General look.
+- **Incompatible special looks (5 pm): no ban; a fallback rule instead.** A special look only counts toward the secondary choice if it covers at least a minimum share of the square (starting value 15%, Claude's judgment). The losing look is drawn with its nearest General look (jungle → standard trees; desert → General sand; mangrove → standard trees + shallow water; tundra → plain grass and rock) and logged in the debug output.
+- **Biome towns by palette (5 pm):** match each vanilla town tileset to the biome its art already suggests (Fallarbor → tundra/ash, Lavaridge → volcanic, Fortree → jungle, Mossdeep → tropical/mangrove, Slateport/Lilycove → coast, Pacifidlog → water village), and recolor palettes where the shapes fit but the colors don't (Rustboro's grey-beige stone → sandy desert; Sootopolis's white stone → snow). Palette swaps change only colors, so the tile budget is unaffected.
+
+- **Pacifidlog rule between (a) and (b) (9 pm; approved):** (1) forced when the island is too small to fit a town footprint on land at the region's scale; (2) otherwise, at most one Pacifidlog-style town per region (Emerald has one), chosen by seeded weighted draw among the remaining island towns, weighted toward smaller and less built-up islands: weight = (1 − islandArea / largestIslandArea) × (1 − builtUpShare). Other island towns use a coastal town tileset. Oahu becomes Pacifidlog only when it is a speck at the region's scale, or when it is the least-city-like island town in the region.
+- **Dense jungle stands (9 pm; approved):** an optional "thicket" pattern — jungle trees on a lattice with single walkable gaps — placed only in pockets off the corridor where forest is densest and humid. Starting rule: eligible where tree cover share ≥ 0.85 in a humid Köppen class; thicket chance = clamp((treeShare − 0.85) / 0.15, 0, 1); cap at about 20% of a square's interior. Thickets are optional for reachability (never required to cross a square). The owner confirmed the gaps are walkable in Emerald.
+
+### Corridor formulas (Proposed, 2026-11-25)
+
+N = metatiles per square side (24 or 32). Values marked "starting" are Claude's judgment, gameplay-calibrated, to tune in testing; not sourced.
+
+1. **Ports (where the path crosses a square edge).** Computed once per shared edge, so both squares agree exactly.
+   - If a real road crosses that edge (kept OSM geometry): port = the tile where it crosses.
+   - Otherwise: port = N/2 + seeded, center-biased jitter.
+   - Clamp so the full corridor fits: p ∈ [w_port/2 + 1, N − w_port/2 − 2].
+   - Port width w_port = min(widthA, widthB) (adopted), held constant through the 7-tile edge band.
+2. **Path skeleton (least-cost path from entry port to exit port, or through a junction for 3+ ports).**
+   - cost(t) = c_cover(t) × (1 + k_slope · slope(t)) × (1 + m · noise(t)); real road tiles × 0.3; water impassable unless a bridge is generated; peaks impassable.
+   - The path runs straight (perpendicular to the edge) for the 7 tiles of each edge band.
+   - noise = seeded smooth noise so the path meanders instead of running laser-straight.
+3. **Width along the path — Option C (decided 8 pm): path + verge.**
+   - share_c(s) = share of cover class c within 3 tiles of path point s.
+   - Path width: p_raw(s) = Σ_c share_c(s) × p_c; p(s) = clamp(round(p_raw), 3, 6).
+   - Verge width (each side): v_raw(s) = Σ_c share_c(s) × v_c; v(s) = clamp(round(v_raw), 1, 4).
+   - Both smoothed along the path (moving average over 7 tiles); not scaled by N (decided); held constant through the edge band.
+   - Starting values (tiles; Claude's judgment, partly from the outside plan's path table; tune in testing):
+
+| Cover | Path p_c | Verge v_c |
+|---|---|---|
+| Tree cover (forest) | 3 | 1 |
+| Mangrove | 3 | 1 |
+| Herbaceous wetland | 3 | 1 |
+| Shrubland | 4 | 2 |
+| Built-up | 4–5 | 1 |
+| Snow | 4 | 2 |
+| Moss and lichen (tundra) | 5 | 3 |
+| Bare / desert | 5 | 3 |
+| Cropland | 5 | 3 |
+| Grassland | 6 | 4 |
+
+   - The verge is the managed edge: tall grass, flowers, scattered trees; beyond it, open land stays walkable, while forest, rock and water stay walls.
+   - Seam contract stores both: edge path width = min(pA, pB); edge verge = min(vA, vB).
+4. **Corridor** = path (every tile within p(s)/2 of the skeleton) plus verge (the next v(s) tiles on each side).
+5. **Outside the corridor:** filled by land cover (trees, rock, water, etc.), then cellular automata smoothing; inside: tall grass and details come later.
+
+### Biome → tileset starting table
+
+| Biome / cover | Source art | Notes |
+|---|---|---|
+| Temperate forest, grassland, cropland | General + Petalburg | Generic Hoenn route look |
+| Dense humid / tropical forest (incl. bamboo) | Fortree | Jungle trees, long grass |
+| Flower | Mauville or Ever Grande flowers | |
+| Desert | Mauville | Deep sand (Route 111) |
+| Rocky area, volcanic mountain | Lavaridge, Mauville rocks | |
+| Tundra | Fallarbor ash ground and ash trees | Avoid the ash-grass metatile (its behavior) |
+| Snow | FRLG Seafoam Islands + new snowy trees | Snowy ground, snowy rocks, icy water; port into an Emerald-family secondary; change behavior from cave to normal. Avoid the Shoal Cave ice tile (slippery) |
+| Mangrove | Mossdeep round trees + shallow water | |
+| Wetland / swamp | New Sinnoh-style art (mud) + Fortree puddles + General shallow water + long grass | |
+| Beach | Slateport sand + General ocean | |
+| Lake, river | General pond water | |
+| Ocean, dive spots | General + Mossdeep deep water | |
+| Town / city | Rustboro, Lilycove, Mauville, Slateport (by size) | FRLG city sets optional |
+| Cave, cave water | Cave, Meteor Falls | |
+
+## Prototype implementation (Claude, 2026-11-25, `ow-proto-1`) — choices made in code, for review
+
+Code: `overworld/overworldGen.js` (generator, no DOM), `overworld/testOverworld.js` (Node tests), an **OVERWORLD 3×3** preview button in the Forge, and road geometry now kept in memory (`state.roadLines`; not saved with the region yet, so restored regions fall back to seeded ports). Not yet pushed to GitHub.
+
+- **Seam strips and corners by construction:** base terrain is one region-level raster keyed by global tile position (padded 8 tiles past the window), so both sides of every seam and corner come from the same data and the same seed.
+- **Order:** cellular automata smooth the base terrain *before* paths are carved (the outside plan smooths after); carved paths are never touched afterwards.
+- **Unlinked edges** of active squares get a 2-tile wall line (trees, or rock in desert/tundra/snow), so nothing suggests a crossing where no connection exists.
+- **Rivers** are 2-tile channels between neighbouring river sub-cells (L-shaped across diagonal steps). A river in a port's approach narrows that contract's path to the 3-wide bridge.
+- **Lakes and sea are crossed by Surf**, not bridged or filled: paths may run over them (cost 2), and squares that are only joined across water are flagged "needs Surf".
+- **Seeded ports slide along the edge** to keep their approach on dry land when they can; road ports stay at the real crossing.
+- **Peaks** are a very costly mountain pass (cost 12), not a blocker, because the region map already routes some roads over peak squares.
+- **Results so far:** synthetic test region passes all checks at 24 and 32; across 158 windows from random demo regions, every check passed with 0 repairs and 0 fallbacks; generation takes up to ~160 ms per 3×3 window in Chrome.
+- Not in the prototype yet: dense jungle thickets, tall grass, biome secondaries/metatiles, towns' interiors, Pacifidlog rule, export to pokeemerald maps.
+
+## Prototype 2 (`ow-proto-2`, commit 178a5b3, pushed 2026-11-25) — choices made in code, for review
+
+- **Terrace step** = max(12 m, ¼ of the 75th-percentile elevation range inside a square), region-wide; levels are log-compressed (3·log2(1 + d/3), d in steps) so big mountains get a few tall terraces, not dozens. Smooth noise (±0.45 step) makes contours wander. Regions without elevation use pseudo-heights from the terrain classes.
+- **Cliffs** on every level boundary (land only). **Ledges:** 1-level cliffs facing S/E/W, chosen per 8×8-tile chunk with 35% chance. **Extra stairs:** 5% of cliff tiles, so plateaus can be explored. Stairs facing E/W are side stairs. North-facing drops stay cliffs.
+- **Trap rule:** reachability follows ledges one way; any ledge whose landing can't get back to the ports becomes stairs.
+- **Waypoints:** 1–3 per leg (1 if a real road runs through the square), from 48 seeded candidates scored for water's edge, openness and high ground plus distance from the straight line; at least 6 tiles apart. Meander noise ×1.5 at a 4-tile scale; turn penalty 0.1; reused path tiles cost 3×.
+- **Wall densities per class** (starting values): forest 0.70, mangrove 0.65, rocky 0.42, shrubland 0.22, wetland 0.15, snow/tundra 0.12, grassland/desert/built-up 0.10, cropland 0.04. Rocky ground is now open with outcrops instead of solid rock.
+- **Results:** synthetic tests pass. Across 154 windows from random demo regions: every check passed, 0 repairs, 0 fallbacks, 0 traps; levels per map median 3.1 (range 1.7–5.3); **off-path share median 62% (lowest 38%)** — below the 80% target. The main reasons: the decided path widths (grassland path 6 + verge 4) and waypoint legs make wide trails, and glades/plateaus not joined to the path don't count yet. Off-path content (item 3) should raise it; narrower paths would too, but that changes a decided value.
+
+## Owner observations on proto-3 (2026-11-26, noon)
+
+- **Ledges** in the games don't wind much: right-angle turns at most, mostly straight, because you can't jump the corners.
+- **Stairs** can't be diagonal from each other — the cliff needs room to turn — so at most a chess knight's move apart. Stairs only ever climb one level now; more interesting with variety that depends on the real terrain and land cover.
+- **Map border:** each square has just one repeating border pattern, so a river, cliff or ledge that runs off the square (where there's no connected map) looks off. Asked for options.
+- Engine fact (verified, 1.17.2): outside a map with no connection, the engine draws the layout's border block repeated (`border_width` × `border_height`, 2×2 on 778 layouts, 3×2 on 7) and treats it as impassable (`fieldmap.c`).
+
+## Decided (2026-11-26, 1 pm)
+
+- **Terrace blocks:** test both 4×4 and 3×3 tile blocks for rectilinear terraces (straight cliffs and ledges with right-angle turns).
+- **Border:** B (border block matched to each square) + D (corner rule) everywhere, plus C (**scenery maps**) where a river or cliff crosses an unconnected edge. **Nothing in a scenery map may be walkable** — e.g., rocks in the water so it can't be surfed.
+- **Ledge lengths:** any length of 3+ is possible (a ledge is a seeded segment of a straight run that never touches its ends).
+- **Crossing kinds:** shape varies with the data (single ledge vs. tall cliff with a longer flight, from slope); look varies by palette (land cover). Biome-coloured stairs are copies of the stair tiles in the biome's secondary tileset, so General's palettes never change — fine **as long as stairs of different colours are never right next to each other**. Inside the seam band, stairs use the General (stone) look.
+- **Sand slopes: dropped.** Deserts use ledges and stone stairs (like Route 111).
+- Verified in the General tileset render: south-facing ledges, brown rocky cliff faces, grey stone stairs exist in vanilla; wooden/log and city stairs to audit in other tilesets.
+
+## Owner observations on proto-4 (2026-11-26, 5 pm) and audit
+
+- Some stairs descend right into the side of a cliff; some ledges sit side by side with cliffs ("which doesn't work"); asked whether some areas can't be entered because one-way ledges surround them.
+- **Audit (Claude, 211 maps from demo regions, 4×4 blocks):** 98 of 775 stair flights (13%) end against a wall or cliff; 394 ledge tiles sit next to a plain cliff tile on the same line (every ledge was a segment of a cliff run, so both ends touched cliff); 69 walkable areas of 12+ tiles (2,458 tiles, ~1.4% of walkable ground) can't be entered from the route within their square.
+
+- **Decided (5:34 pm): not every area needs to be enterable**, but an area the player can't enter **must not have ledges** on its edge — ledges would mislead the player into thinking it is enterable. **Also no ledges *within* unenterable areas** (owner, 5:51 pm). Fixes 1–3 and 5 built in proto-5 (one type per boundary; gaps on ledge lines, stairs only on cliffs; every flight needs ground at both ends, flights climb stacked cliffs on steep ground; 3+ flat tiles between parallel boundaries).
+
+## Relief redesign — approved solution (2026-11-26, 11 pm; not built yet)
+
+Merged from Claude's proposal and the outside review, with two changes (stairs, not cliffs, are kept out of the seam band; terrace count is a starting target, not a cap). Principle: **build a valid structure first, render tiles once, check, and regenerate — never patch.**
+
+1. **Layers:** geographic inputs → terrain and topology (terraces, plateaus, route nodes, required connections) → relief objects (cliff lines, corners, stair flights, landings, ledges, exclusion zones) → rendered 36×36 map.
+2. **Objects are the source of truth.** Every object has a structure ID and claims its tiles in a **reservation grid** (seam, cliff, corner, stair, landing, ledge, path, unenterable). Placement is all-or-nothing; later stages can't change committed objects; content (paths, grass, trees, ponds, pockets) only fills free space.
+3. **Terraces:** cliffs come only from real elevation. Few, broad terraces (start at two levels per square, three in rugged ground — a target, not a cap). Plateaus too small or too narrow (width *and* depth, measured against the stair, landing and path footprints) merge into a neighbour **before** cliffs are drawn.
+4. **Cliff lines:** chains of straight horizontal/vertical segments joined by explicit corner pieces; continuous by definition — the only openings are placed stair flights. Cliffs may run through the seam band; **stairs may not**; each port's approach stays on one level, and connected maps' ports share a level.
+5. **Stair flights as prefabs:** one complete piece on a straight segment, away from corners; stairs on N/S faces, side stairs on E/W faces; set into the cliff with cliff on both flanks; both landings reserved as flat ground; exclusion zones compared footprint-to-footprint (knight's-move rule); one style per flight (stone, dirt, sand, snow by land cover), different styles never touching. Footprints come from real Emerald templates. **Multi-level flights only once the engine's behaviour is confirmed** (see the Emerald analysis: land is almost all one engine elevation, so tall flights look likely to be safe).
+6. **Fewest stairs:** a plateau graph; the solver picks the minimum valid flights connecting required nodes (ports, junction, later items); a small budget of extra flights scored by what they add (viewpoint, item spot, loop, wild area). Plateaus are required, optional, or sealed; sealed ones carry no ledges.
+7. **Routes as constraints:** ends and connections fixed; the planner may move a crossing, reshape a cliff, or simplify terrain rather than force a bad flight. Routes reach flights through their landings and never change relief objects.
+8. **Ledges as their own layer:** straight runs with right-angle turns, corners not jumpable, on flat ground within one terrace, never on a cliff's line, never touching stairs or landings, never in or beside sealed ground, never the only way to a required place, no traps (directed-graph check). Density, lengths, directions and end caps come from the Emerald analysis.
+9. **Checks are read-only** and report by structure ID (e.g., "STAIR_014: missing lower landing at (18, 27)"): cliff continuity, corners, stair placement/landings/flanks/orientation, no L-shapes or diagonal flights, stair colours, ledge rules, reachability both ways, no traps, seams, borders, scenery continuity, determinism. **Zero tolerance** — including zero flights without ground at an end.
+10. **Retries:** attempt seed = H(square seed, algorithm version, attempt); separate random streams for terrain, stairs and ledges; 5–8 attempts with simpler relief each time (fewer terraces → merged plateaus → fewer optional stairs/ledges → essential crossings only → flat interior). Shared edge contracts never change on a retry; if even the flat fallback fails, report a hard failure instead of exporting.
+11. **Build order:** object types + a renderer for hand-made layouts → one stair and one side stair prefab that provably can't be placed wrong → cliff planner → terrace planner → connectivity planner → ledge planner → integration and large seed tests compared with Emerald. Existing geography, routes, ports, scenery and content systems stay.
+
+## Decided from the Emerald analysis (2026-11-26, 11:28 pm)
+
+- **Ledge density follows Emerald by land cover:** open/grassy land ~5 ledge tiles per 100 walkable tiles, mountains similar, desert ~1, jungle ~0.3, none on water.
+- **Ledge ends follow Emerald:** usually one end against a tree or rock, right-angle turns allowed (replaces "open at both ends").
+- **Tall grass: raise the grassland maximum toward Emerald's 20–38%.**
+- Stairs measured (see "Emerald stair analysis" below).
+
+## Decided — stairs (2026-11-27, 7:54 am)
+
+- **Density:** stairs may be more common than in Emerald (owner: "I would be ok if they are more common").
+- **Flight width follows land cover.**
+- **Side stairs follow the same rules as N/S stairs**, turned sideways.
+- **Decided (8:10 am):** target **1 flight per 100 walkable tiles** ("let's see how that looks"). **Rugged terrain gets a higher cap: 12 flights per map for the first test** (8 is too low). **Depth usually 1, but 2 or 3 in mountainous and similar areas.** **1-wide jungle stairs count as hidden content if they aren't on the path.**
+- **Decided (8:29 am):** deeper flights mean **thicker cliffs (2–3 tiles) in mountains**; mountains may get **extra elevation not from the contours** so they feel significantly more like mountains. **Mountainous/rugged = both** terrain class (hill, mountain, peak, rocky cover, plus volcanic, snow, tundra) **and** steep real elevation. **Caps: 8 flights on ordinary ground, 12 on mountain/rugged ground.** Owner: proceed with the rebuild.
+- **Proposed (Claude), not decided:** width by land cover — forest/jungle/mangrove/wetland 1; grassland/cropland/shrubland/rocky/snow/tundra 2; desert/bare and built-up 3 (Emerald's 3-wide flights are on Route 111, desert). Depth = cliff thickness (usually 1). Density target 0.5–1.0 flights per 100 walkable tiles on maps with relief (Emerald peaks at 0.63), about 4–8 per 36×36 map, as required flights plus scored extras.
+
+## Emerald cliff study (2026-11-27, Claude; Routes 111, 112, 114, 115, 120 rendered, grids read)
+
+- **Two kinds of relief.** Lowland routes (e.g., 120) have little: a few long ridges and rock-rimmed lake basins on otherwise one level. Mountain routes (112, 114 south, 115 east) are dense stacks of **narrow terraces (shelves 2–4 tiles deep), many levels**, drawn like contour lines.
+- **Most mountain shelves are not on the route.** Few stairs; many shelves are reached by one flight (dead ends with items, trainers, Rock Smash rocks) or not at all (scenery). Route 112's slope is crossed by the Acro Bike (Jagged Pass) and the cable car, not stairs.
+- **Face height depends on facing and stays constant along a cliff.** South faces are the tall ones: 3 tiles on Route 112's main face (rows 41–43, the full length), 2–4 rows in the brown Fallarbor style; ~1–2 tiles in the grey mountain style. North edges are a 1-tile rim; east/west sides are 1-tile strips. Corners are their own metatiles.
+- **Cliffs are collision, not elevation:** cliff tiles are elevation 0 with collision; the ground on both sides is usually elevation 3. Raised shelves sometimes use 4–5, joined by stairs (e.g., Route 115 (27–28, 12): elevation 3 north, 5 south — **a flight descending a north slope**).
+- **Stairs on north faces exist** (Route 115). Correction to the stair analysis: metatile **232** (1-wide, 2-deep rock steps) is also a stair: 4 more flights (Routes 111 ×2, 115, 119), so **47 flights** in total.
+
+## Emerald stair analysis (2026-11-26, Claude; Routes 101–134)
+
+Script: `/home/claude/work/stair_flights.py`. Stair metatiles: General **175** (left / single) and **207** (right); both are walkable, normal behaviour. No secondary tileset adds route stairs.
+
+- **43 flights on 9 of 34 routes** (104, 111, 112, 114, 115, 116, 119, 120, 121). The other 25 routes have none.
+- **Density:** 0.1–0.6 flights per 100 walkable tiles on routes that have them (Route 116 highest at 0.63; Routes 114, 115, 119, 121 about 0.5).
+- **Orientation:** all north–south. None east–west (no side stairs in vanilla).
+- **Width:** 2 tiles in 31 flights, 1 tile in 10, 3 tiles in 2.
+- **Depth:** 1 tile in 36 flights, 2 in 6, 3 in 1 (Route 112). Flights are short because cliffs are thin.
+- **Flanks:** all 43 have a wall on both sides of every row. A stair never stands alone or at a cliff corner.
+- **Landings:** almost always 2+ clear tiles straight out at both ends (top: 42 of 43; bottom: 41 of 43). Never ends into a wall.
+- **Stacking:** 5 pairs (10 flights) climb two cliffs in a row with a 1–2 tile landing between. Every pair is aligned in the same columns, never offset.
+- **Spacing:** nearest other flight median 8 tiles (minimum 2, which is the stacked pairs). Distance to map edge median 11, minimum 3.
+- **Elevation:** 26 flights have elevation 3 on both ends (flush; the cliff is collision only). 17 join different land elevations (3↔4, 3↔5, 4↔5, 5↔7) without a transition tile.
+
+## Emerald route analysis (2026-11-26, Claude; expansion 1.17.2, 34 vanilla routes Route101–134)
+
+Script: `/home/claude/work/emerald_analysis.py` (reads each route's block data: collision, engine elevation, metatile behaviours).
+
+- **Engine elevation:** land is almost all elevation 3 and water elevation 1. Only 7 of 34 routes use more land elevations (109, 110, 114, 115, 116, 119, 120 — mountain ledges, bridges, upper areas). **Cliffs in Emerald are mostly collision, not elevation**: the player stays at elevation 3 on both sides. Engine rule (verified): a tile at elevation 0 ("transition") or 15 ("multi-level") can be entered from any elevation; otherwise elevations must match.
+- **Level transitions** (elevation-0 tiles joining two land elevations): 61, almost all 1–2 tiles (1×2 or 2×1), largest 6 tiles (Route 120, 1×6).
+- **Ledges:** 112 runs on the 34 routes. Directions: south 59%, west 24%, east 17%, **north never**. Length median 4 (middle half 2–6), max 17; single-tile ledges are common (17 runs). **Ends:** usually against a wall at one end (wall at one or both ends in 86 of 112 runs); runs often continue around a right-angle turn (a different-direction ledge at the end in 57); open at both ends only 5 times. **Elevation:** take-off and landing at the same engine elevation in 75% of runs — ledges are independent of elevation, as the owner suggested.
+- **Ledge density** (ledge tiles per 100 walkable tiles): open/grassy and mountain routes 3–11 (Route 101: 5.1, 102: 3.1, 112: 7.3, 113: 7.8, 115: 4.3, 116: 4.2, 118: 10.9, 123: 5.0); desert 1.2 (111); jungle routes ~0.2–0.5 (119, 120); built-up-ish and sea routes 0.
+- **Tall grass** (% of walkable): grassy routes 16–38% (101: 38, 102: 28, 116: 22, 119: 29, 120: 19); mountain/desert 0–11; sea 0.
+- Stairs: see "Emerald stair analysis" above.
+
+## Owner feedback on proto-5 (2026-11-26, 9:50 pm)
+
+- **Flights with no ground at an end must be zero.** Stairs may be removed to get there; multiple sets of stairs aren't needed as long as everything that needs to be reachable still is.
+- From one test run: sideways stairs at the top of vertical stairs; stairs with no cliff or stairs beside them; a cliff corner replaced by stairs (corner stairs aren't possible); still mixed ledges/cliffs; gaps in cliffs with no stairs. "Overall it's quite messed up."
+- Owner's idea: **decouple ledges from elevation — perhaps only cliffs should come from real elevation.**
+
+- **Decided (10:11 pm):** add a few extra stairs where they add to exploration. Ledges: undecided — owner asked for a data-driven method (e.g., from Emerald's own maps). **Don't rebuild yet.**
+- **Proposed redesign (Claude, 10 pm), not yet approved:** cliffs only from elevation, as chains of straight segments with corner pieces; stairs as placed pieces in the middle of straight segments (N/S stairs, E/W side stairs), set into the cliff, with ground at both ends by construction; fewest flights that connect what must be reachable (a terrace graph), plus a few extras for exploration; routes planned through the flights and approaching them straight; ledges as a separate layer of straight shortcuts on flat ground; every map checked against hard rules and regenerated with a new attempt seed if it fails, never patched.
+
+- **Outside review of the redesign** (shared by the owner 2026-11-26, 10:48 pm, not yet reviewed by the owner): an object-first relief planner. Claude's reading — worth adopting: reservation grid + structure registry with atomic placement; plateau sizes derived from stair/landing/path footprints (width and depth, not area); route as a constraint the planner may adjust slightly; optional-stair scoring by what they add; fallback ladder that never changes shared edge contracts; validator reports by structure ID; separate random streams per feature; build order starting from object definitions + a rasterizer for hand-made layouts. Caution: multi-level stair flights only after verifying the engine's stair/elevation behavior. Conflict to resolve: "no elevation transitions inside the seam band" would cut cliffs at every seam — read it as no *stairs* in the band, with each port's approach on one level.
+
+## Owner feedback on proto-6 and decisions (2026-11-27, 4:31–4:45 pm)
+
+- Feedback: too many stairs go to the same place and don't unlock new areas; no stairs descend a hill's north slope; the preview doesn't show which way a slope faces; a cliff can be 2 tiles high in one place and 3 next to it ("which shouldn't be possible"); study how Emerald maps use cliffs and elevation.
+- New requirement: **Rock Climb** is a feature, so some areas must be reachable only by Rock Climb.
+- **Decided (4:45 pm):** run the Emerald cliff study first; **Rock Climb is for both optional pockets and shortcuts along the route**; **1 flight per 100 walkable tiles becomes a ceiling, not a target.**
+- **Decided (5:01 pm):** **mountain mode may have narrow shelves (2–4 tiles)** — the 12-tile plateau minimum is dropped there; **a large share of mountain shelves may be unreachable scenery**, like Emerald. Face heights by facing (south 2, mountains 3, north rim and E/W sides 1, constant along a cliff): owner agrees in principle, asked for a clearer explanation.
+- **Owner correction (5:05 pm):** east and west cliffs should match the south face's height — they are not sheer like a 1-tile strip implies. "Hills are more pyramid shaped, with wide bases on the south end and taper up near the north." Exact shape (constant side width vs. tapering toward the north) to confirm.
+- **Decided (5:07 pm):** both hill shapes are acceptable and **both should appear in regions**: (A) straight sides as thick as the south face; (B) pyramid sides that step inward toward the north (wide base south, narrow top north).
+- Claude's evaluation: cliff thickness must be one value per cliff (not per 12×12 cell); extra flights must open something new; plateaus get a role (required / optional / Rock Climb only / sealed).
+
+## Decided (2026-11-27, 8:14 pm) — composition redesign
+
+- **Prior art** researched (see `claude/overworld-prior-art.md`).
+- **Templates come from Emerald's own maps, and from the other Gen 3 games' maps if possible.**
+- **The feel of the place matters more than the real geography**, which should still be recognizable where possible.
+- Owner asked for two separate write-ups: `claude/overworld-composition-1-predicament.md` (predicament and requirements) and `claude/overworld-composition-2-solution.md` (proposed solution).
+
+- **Outside "Synthesized Design Specification" (8:36 pm):** reviewed by Claude; owner: "merge these into the plan" — merged into write-up 2 (region-wide mass plan, base mass + overlays, square roles, path-purpose rule, multi-size templates placed anchors first, trees as objects and anchored details, fidelity per feature, candidate scoring, guess-rate cutoff from vanilla, first-proof milestone; seam band stays exactly 7 tiles).
+- **Decided (8:37 pm): path width 2–4 tiles** (narrower, Emerald-like), replacing Option C's 3–6 path + verge.
+
+- **Decided (8:43 pm): the merged composition plan (write-up 2) is approved.** Cell size and mission beats still open; build starts after those (step 1: template extractor).
+
+- **Decided (8:48 pm): 4×4 planning cells** (plus multi-cell template chunks). **Mission beats added:** Secret Base spots, berry patches, weather zones, field-move gates, cave/dungeon entrances, visible + hidden items, OSM landmarks as viewpoints, trainer sightlines and double-battle pairs. **Not added:** fishing spots, rest houses/NPC homes, gatehouses.
+
+## Composition step 1 — template extractor (commit b209b63, 2026-11-27)
+
+- **Owner: start step 1 after the cell-size and beat questions** (answered 8:48 pm).
+- `tools/build_template_atlas.py` cuts Emerald's 34 routes into templates: 4×4 cells on the 2×2 lattice and 8×8, 12×8, 8×12, 12×12 chunks on the 4×4 lattice. Classes as the tile model, plus: **path vs sand/bare ground** (a path is a narrow strip bordered by green; broad areas, areas by water and walkable rock tops are sand/bare ground), **shallow water**, and **cliff facing** from neighbours (south face, north rim, east side, west side, corner). Blocks with man-made or off-colour pieces are rejected (they become anchored details later). Report and contact sheets in `docs/template-report/`; the atlas JSON (~3 MB) is a build output, not committed or live.
+- **Results:** 4×4: 6,459 distinct templates from 23,637 blocks (7,225 rejected); 12×12: 1,089. Every needed 4×4 cell type has examples, but **exact grids rarely repeat** (86% occur once), so matching must use edge sockets and cell types, not exact grids. Thin spots: straight paths (6 N–S, 10 E–W), and forest and water interiors are single patterns (fine: they are fills).
+- **Next:** owner review of the report; then FRLG (own classifier).
+
+- **FireRed/LeafGreen added (2026-11-27, owner: "Yes firered and leaf green next"; commit 6bf01d1).** 44 FRLG outdoor maps: Routes 1–25 (21 north/south), Viridian Forest, and Sevii outdoor maps (Kindle Road, Treasure Beach, Cape Brink, Bond Bridge, Berry Forest, Resort Gorgeous, Water Labyrinth, Five Isle Meadow, Memorial Pillar, Outcast Island, Green Path, Water Path, Ruin Valley, Pattern Bush, Sevault Canyon, Tanoby Ruins). Own loader: 640-metatile primary (`general_frlg`), 7 primary palettes, 32-bit attributes with behaviour in bits 0–8 and FRLG behaviour numbers (sand behaviour gives sand directly). Same natural-pieces filter.
+- **Results:** 4×4 templates 9,723 (Emerald only 5,922, FRLG only 3,264, both 537); 12×12 chunks 1,827. FRLG roughly triples straight path pieces (N–S 18, E–W 27) and adds 527 south-ledge and many cliff templates; its hills are the pyramid shape the owner described. Not yet found in FRLG: stairs (Emerald's stair IDs don't apply to FRLG's tileset; to identify later).
+
+## Composition step 2 — region-wide mass plan (commit after 6bf01d1, 2026-11-28)
+
+- **Owner: "Start it"** (8:46 am).
+- `planMasses(inp)` in `overworld/overworldGen.js`: the whole region at 4×4-tile cells (9×9 per square; a 28×15 region is 252×135 cells). Per cell: a raw mass from the land-cover shares (meadow = grass, crop, shrub, wetland, built-up; forest = forest, mangrove; sand = desert, or a beach where water share > 0.2; rock = rocky, snow, 0.6 × tundra; water where water share > 0.5) with a little seeded noise for ties; rivers drawn as cell lines between river sub-cells; then 3 passes of majority smoothing (3×3, then 5×5; water and rivers fixed); fragments below a minimum size (8 cells; sand 5) merge into the neighbour they touch most. Relief mode per cell (lowland / foothills ≥ 0.3 / mountain ≥ 0.6 ruggedness) and biome (dominant cover) smoothed the same way. Always computed for the whole region, so it never depends on the window; deterministic from the seed.
+- **Forge:** overworld view **"mass plan (step 2)"**: the 3×3 window as cells (map edges in red, the exact 7-tile seam band shaded when "band" is ticked, relief hatching, hover shows each cell's mass, its raw data pick and relief mode) and the whole region below with the window outlined; "mark guessed tiles" switches both to the raw data picks for comparison.
+- **Results (demo region in Chrome):** 252×135 cells in ~260 ms (cached after the first draw); 96% of land cells keep the mass the data picked; masses continue across 95% of map-edge cells; patches: forest 11, meadow 15, rock 1, sand 5, water 7. The source data is coarse (4 sub-cells per square), so it is already smooth at this scale and smoothing changes little; the composing happens in steps 3–4.
+- Seen: coastlines stair-step at the 4-tile cell size (it's a planning grid; shapes come from templates later); some river lines have small gaps where sub-cell centres don't line up.
+
+## Composition step 3 — missions, square roles, route skeleton (2026-11-28)
+
+- **Owner: "Start step 3 please"** (9:09 am).
+- `planRoutes(inp, plan)` in `overworld/overworldGen.js`, on the step-2 mass plan, whole region, deterministic:
+  - **Ports** per linked edge on the cell grid: where a real road crosses the edge, else a seeded cell, kept 2 cells off the corners (to reconcile with the tile-level edge contracts when the plan drives generation).
+  - **Missions** per region route (Forge routes now pass id, name, squares and weather): trainers ≈ 1.2 per square; items and hidden items ≈ 0.5 each; berry patches (meadow routes, 1 per 4 squares); 1 viewpoint; detours/loops (1 per 3 squares); a Rock Climb reward (if hilly); field-move gates (1 per 3); a tall-grass hunting ground (meadow routes); hidden pockets (1 per 2); Secret Base spots (forest/rock routes, 1 per 3); a cave entrance (mountain routes); one crossing per river square; weather zone = the route's weather when not sunny/cloudy/shade. Beats spread over the route's squares by fit (e.g. hunting ground → meadow, cave → mountain), at most 7 per square; any that don't fit are reported.
+  - **Square roles:** sea route (≥ 60% water), wild (no road, ≥ 60% forest/sand/rock land), junction (3+ ports), river crossing, climb (> half foothills/mountain), transition (ports on different masses), else traverse.
+  - **Main path:** A* on the 9×9 cells (cost by mass: meadow 1, sand 1.2, forest 2.5, rock 4, water 10, river 3 where the route crosses; +1.5 on mountains; smooth meander noise); 2 ports → one path, 3+ → through a junction (cheapest open cell near the centre), 1 port → a dead end that always carries a reward item; wild squares get a faint trail, no spine.
+  - **Beats in cells** by fit (trainers on or beside the path; berry patches beside it in meadow; items, pockets and gates 2–4 cells off; caves and Rock Climb on rock/mountain; viewpoints high), never next to another beat, trainers ≥ 3 cells apart. Trails lead from the path to beats; hidden items and hidden pockets get no trail; a loop rejoins the path further along.
+  - **Path-purpose check:** every end of the path and trail network must be a port, the junction or a beat; reported if not.
+  - **Off-path share (estimate from cells):** path tiles = path cells × width (meadow 3, forest 2, sand 4, rock 2) × 4; walkable per cell meadow/sand 16, forest 4, rock 6; water left out.
+- **Forge:** overworld view **"route plan (step 3)"**: the window's cells with main path, trails, ports, junction, beat letters (dark = hidden), each square's role, weather and estimated off-path share; report lists roles, missions per route, dropped beats and any purpose issues.
+- **Results (demo regions in Chrome):** 59–65 route squares per region; every path has a purpose; 280–330 beats placed, 9–23 not fitting (mostly on short or mountain-heavy routes); estimated off-path share median 91–95% (an estimate until templates fix real path widths and walkable ground).
+
+- **Owner follow-ups (1:49 pm):**
+  - **Rock Climb rewards per route:** 1 if hilly (> 40 foothill/mountain cells on the route), 2 if more than half its squares are mountain land (> half the square's cells), 3 if that and the route is 6+ squares (`ROUTE_PLAN.climb`). Tested on the demo region (14 routes): eight got 1, four got 2, two got 3; all 22 were placed. Every route in the demo counts as hilly (lowest share 31% of cells), so "hilly" may need a share threshold on flatter regions.
+  - **Beats that don't fit are moved, not dropped:** to the next square along the same route with room (alternating forward and back), else the nearest square with room. Crossings stay put (they belong to a river square). Demo: 6 moved, 1 crossing dropped (was 9 dropped). The report line says how many moved; the dropped list stays short (owner: no need to expand it).
+
+- **Owner decisions (2:48–2:53 pm), built:**
+  - **Hilly = 25%+ of a route's cells are foothills or mountain** (`ROUTE_PLAN.climb.hillyShare`). Owner: keep watching it; adjust if flat regions look wrong. Demo routes run 31–100%, so the demo is unchanged.
+  - **Towns get beats, from their own small mission:** hidden items 1 per town square, 1 item ball, 1 berry patch if the town's squares have > 20 meadow/forest cells, 1 field-move gate if the town covers 2+ squares. No Secret Bases (owner), and no trainers, Rock Climb, caves or hunting grounds. Placed on the town's **outer edge cells** (ring 3 of the 9×9; not the side facing another square of the same town; clear of where routes come in), hidden items preferring corners. Forge passes `towns` (id, name, squares); the route-plan view labels town squares and shows their beats. Demo: 15 towns, 46 town beats, none dropped.
+  - **Wild squares:** no change to their beats (owner).
+
+## Composition step 4 — large template fitting (2026-11-28)
+
+- **Owner: "Moving the 29 beats is fine, go ahead with step 4"** (3:01 pm).
+- **Runtime atlas:** `tools/build_runtime_atlas.py` → `overworld/templateAtlas.js` (~470 KB): 6,057 templates (4×4 3,278 · 8×8 968 · 12×8 688 · 8×12 675 · 12×12 448) with provenance (map, x,y, game). Left out for now: relief pieces (cliffs, stairs, ledges → step 6) and path tiles (the route skeleton lays its own path).
+- **`fitTemplates(inp, plan, rp, atlas, {window})`**, per square, deterministic:
+  1. **Large chunks first** (12×12, 12×8, 8×12, 8×8) at cell positions in seeded order, where the template's 4×4 blocks match the planned masses (12×12 may miss 1 block; water never swaps with land); scored by edge agreement with what's placed, how often the template occurs in the games, and reuse in the square.
+  2. **4×4 fillers** for the rest, by edge agreement. A cell no template fits is filled by hand and counted (none so far).
+  3. **Trees snapped to whole 2×2 objects** on the square's lattice (templates come from maps whose tree lattice can sit one tile over); other ground classes put on the same lattice, and scraps under 4 blocks merged into their surroundings (neighbouring templates disagree on exact edges, which read as speckle). Rivers untouched.
+  4. **Route skeleton on top:** path 2–4 tiles wide by mass, trails 2 wide (cleared ground), beat spaces cleared; clearing a tree clears the whole tree. Path over a river is counted as a future bridge; **sea routes are surfed**, not paved.
+  5. **Beats the trails don't reach** (hidden items, pockets) get a 2-wide gap cut through trees; water and rock are not cut.
+  6. **Measured on tiles:** whole trees, reachable ground, sealed-off ground, off-path share (reachable ground off the path), beats reachable, template reuse.
+- **Fix found on the way:** wild squares with 1 or 3+ exits were getting a path spine; now trails only (as decided).
+- **Forge:** view **"templates (step 4)"**, one block per tile; *mark guessed tiles* outlines the large templates and pales skeleton tiles; hover shows each tile's source template.
+- **Results (Chrome):** whole region (75 squares) fitted in ~0.35–0.4 s; ~70–80% of ground from large chunks; no hand-filled cells; all trees whole; 1 beat unreachable region-wide; sealed-off ground 1–2%; measured off-path median 88–89%; most uses of one template in a square 3.
+- **Known weak spots:** meadows can look stripy (rows of tall grass vs grass from the source maps) — tall-grass fields are step 5's job; desert/rock squares look bland until relief (step 6); FRLG/Emerald tilesets and the seam band are applied at tile drawing (step 7).
+
+- **Owner feedback on step 4 (3:21 pm):** "These look pretty good! It will be easier to tell with real tile sets." Hold step 5 until the open questions are settled.
+  - **Path ends at a wild square look strange:** a path must end at a building, cave or other landmark, not just stop where a wild square starts. (Design pending.)
+  - **Cycling road (future):** open ramps at both ends, **no gatehouses** — an exception to the no-gatehouse rule not needed.
+
+- **Owner decisions (3:30 pm), built:**
+  - **Path ends at wild squares → option B, trailhead landmarks by environment.** Where a non-wild square's port faces a wild square, the path ends 2–3 cells in from that edge at a **trailhead landmark** (beat `trailhead landmark`, letter M): **cave mouth** on rock or mountain, **ruins** on sand, a **great tree** in forest, a **big rock with a sign** on meadow; a trail carries on from it to the wild square. Wild squares themselves still get trails only. Demo region (seed 1): 7 trailheads (6 cave mouths, 1 ruins); every path end still has a purpose. Test added.
+  - **Real-tile preview now, before step 5:** Forge view **"templates, real tiles (step 4)"** draws the fitted templates with the learned tile model (General + Petalburg). Sand borrows path tiles and shallow water borrows water tiles (marked as guessed); demo window ~31% guessed. Per-biome tilesets, seam band and calibration stay in step 7; cliffs and stairs in step 6.
+  - **Reading the real tiles:** Emerald's plain grass is the pale teal-green; the dark leafy tiles are tall grass; the bright dense texture is the tree wall. The preview shows how much tall grass the meadow templates bring — step 5 should place tall grass as deliberate fields.
+
+## Composition step 5 — tall grass, trees and anchored details (2026-12-01)
+
+- **Owner: "Start step 5"** (Dec 1, 7:13 am).
+- **How much tall grass comes from the plan:** `planMasses` now stores `plan.grass` per cell = clamp((NDVI − 0.2)/0.5) × the land cover's grassMax (the old per-class table; NDVI guessed from land cover when the region has none). A square's target is the sum over its meadow cells; a tall-grass hunting ground guarantees a 14-block field.
+- **Fields, not clumps:** template tall grass is turned back into grass and only kept as a *hint*. Then 1–3 compact fields (about 14 blocks each, at least 6, 2 blocks apart) grow on the 2×2 lattice from seeds beside the path or on the hint, on meadow only; the path runs through them as in Emerald. Measured: 31% of meadow ground vs 31% asked; region of 71 squares → 169 fields.
+- **Trees:** already whole 2×2 objects (step 4); a great-tree landmark adds one.
+- **Anchored details, each family with a budget per square:** flowers (≤ 8, ≤ 3 per anchor) at path bends and in clearings (open blocks with trees on 3+ sides); signs (≤ 3) at the junction, by each trailhead and where the route enters a town; small rocks (≤ 3, 6 tiles apart) where open ground meets rock, never in a gap that would close a way through. No anchor, no detail.
+- **Trailhead landmark objects:** a 2×2 object on the nearest block beside the path end (never on the path or trail): cave mouth, ruins, big rock (+ sign), or a great tree. Cave mouth and ruins use placeholder General tiles until relief (step 6) and authored art.
+- **No sprinkle:** in the real-tile view, the tile model's random flowers and odd ground tiles in the middle of open grass become plain grass; flowers only appear where anchored. (The old proto generator's sprinkle pass stays until that pipeline is retired.)
+- **Checks:** tall grass in fields, details within budget, at most a few fields per square, trees whole and beats reachable. Remaining unreachable beats (2 in a region) sit on rock masses waiting for relief.
+- **Speed:** whole region (71 squares) ≈ 0.9 s in Chrome.
+
+- **Owner feedback on step 5 (Dec 3, 1:44 pm):**
+  - Field sizes and detail budgets "aren't bad", but the owner wants them **determined systematically** (proposal: measure them from the vanilla Emerald + FRLG maps), and is open to **more distinctive details**.
+  - The forge seed giving different regions on reload: **not a worry** for now.
+  - **Known tile problems, to deal with later** (step 7, tile rendering and calibration): plenty of misplaced tiles: pond water mixed with sea water, different kinds of trees mixed, nonsensical cliffs and water edges, and other edge oddities.
+
+## Detail measurements from the vanilla maps (2026-12-03)
+
+- **Owner (2:12 pm):** write the offline script and report; include **all** distinctive details (tiles and objects) so it never has to run again; relief (step 6) waits until after this. The owner may make the generator changes himself.
+- **`tools/measure_details.py`** (+ `tools/detail_families.json`): 59 route maps (25 Emerald, 34 FRLG). Report in `docs/detail-report/` and the project doc `claude/overworld-detail-measurements.md`.
+  - Detail tiles found automatically: special behaviours (grouped by behaviour), stand-alone man-made pieces, and small non-base-texture tiles inside open ground; then labelled into families **once by eye** (flowers, flower bed, sign, fence, small round tree, leafy plant, grass tuft, mossy rock, weeds, wooden post, log steps/planks, stone steps, wooden bridge, cave mouth, gate, metal grate, soft soil, building piece; edge pieces excluded).
+  - Object events from map.json (trainers, item balls, hidden items, signs, Cut trees, Rock Smash rocks, Strength boulders, berry trees, NPCs, Secret Base spots, caves, doors).
+  - Anchors measured as lift vs an ordinary grass/sand tile (within 2 tiles).
+- **Main findings vs what step 5 does now:**
+  - Tall grass: vanilla fields are **smaller and more numerous**: median 22 tiles (≈ 5.5 blocks; middle half 14–35 tiles), ≈ 7 per 1,000 meadow tiles; share of meadow 22% overall (temperate 15%, forest 55%). Step 5 uses ~14-block fields, 1–3 per square.
+  - Flowers (Emerald) anchor to **tree edges and map edges**, not path bends; FRLG flower beds anchor to buildings.
+  - Signs are on 81% of maps, 2–5 per square, anchored at doors and path bends.
+  - Trainers are far denser than our missions: median ~16 per 1,300 open tiles on maps that have them (our 1.2 per route square) — worth revisiting the mission counts.
+- Caveats: FRLG maps are small, so per-area rates there run high; multi-tile objects count each tile's patch.
+
+- **Owner decisions (Dec 4, 12:20 pm):**
+  - The owner will make the first generator changes himself from written instructions: tall-grass field count and size from the measured rates; detail budgets drawn per square (chance + range) instead of fixed caps; flowers anchored to tree edges and the square edge instead of path bends.
+  - **First new detail family: berry soil** (Emerald soft soil, General metatile 268; patches of 1–3 tiles, median 2; anchored to rock and tree edges, not beside the path). Drawn on the berry-patch beats.
+  - **Trainer density:** leave the route mission counts as they are until trainers are actually built.
+
+## Composition step 6 — relief in the composed maps (2026-12-04)
+
+- **Owner: "go ahead with step 6!"** (12:41 pm).
+- **Shelf levels in the plan** (`planMasses` → `plan.level`, per 4×4 cell, region-wide so a cliff crossing a square edge is one cliff; `RELIEF6`):
+  - elevation decides *where* shelves go, never traces contours: local relief = elevation − the mean of land within 6 cells, in terrace steps;
+  - **lowland** level 0, with an isolated hill (+1) only above 1.5 steps; **foothills** a few broad hills (+1 above 0.5 steps); **mountains** a base of 1 plus up to 2 stacked shelves;
+  - shelves smaller than 10 / 8 / 4 cells (lowland / foothills / mountain) merge away; neighbouring cells stay within one level; rivers take the lowest level beside them; **towns are on one level**;
+  - **level landings at route ports:** the cells within 2 of the edge, a row either side of the port, share the lower level.
+- **Route skeleton:** A* pays 4 for every level change, so paths cross shelves rarely and squarely.
+- **Fitter:** cliff faces on the upper side of every drop — 2 tiles deep facing south/east/west (3 at levels ≥ 3), a 1-tile rim facing north — read in global tile coordinates so neighbouring squares agree; shelf borders jittered on the 2×2 lattice by **erosion only** (bays, never one-block bumps); trees cut by a cliff go whole.
+  - **Path over a cliff → stairs**; a trail too; trails up to a **Rock Climb reward → Rock Climb wall**; beat access cuts may cross cliffs the same way.
+  - **Inside the 7-tile seam band no stairs:** the cliff is left with a **gap** (Emerald cliffs are collision, not elevation).
+  - **Ledges:** up to 2 per square, 3–6 tiles, on flat open ground within 3 tiles of the path, never within 2 tiles of a cliff, stairs or another ledge, open at both ends; undone if anything becomes unreachable.
+- **Views:** plain view draws higher shelves lighter and shows stairs, Rock Climb and ledges; the real-tile view draws them with real tiles.
+- **Results (demo region, 69 squares, Chrome):** 5,146 cliff tiles, 40 flights of stairs (0.06 per 100 walkable tiles, well under the ceiling of 1), 18 Rock Climb tiles, 61 ledges, **no stairs in the seam band** (235 cliff tiles left as gaps there), all trees whole, 3 beats unreachable, 3% of walkable ground sealed off (scenery shelves). Tests: path + stairs one network per square, levels agree across edges, ledges seal nothing.
+- **Not done yet:** pyramid-shaped hills (wider south bases), the stair-site plateau graph and stair prefabs with flanks from the proto generator, Rock Climb shortcuts (only rewards so far), ledge directions other than south.
+
+- **Owner (Dec 4, 3:30 pm): pyramid hills, east/west ledges, then stairs** — built:
+  - **Pyramid hills:** `tileLevels()` builds the region's tile levels once per plan; half the shelves (per same-level cell region, `straightShare` 0.5) are trimmed into pyramids, wide at the south and narrowing to the north by 1 tile each side per 2 rows (`pyramidSlope`); specks and lone scraps under 12 tiles join their surroundings.
+  - **Ledges in three directions:** a ledge jumps *toward* the path — path to the south → a south ledge (row); to the east/west → an east/west ledge (column); no north ledges (Emerald has none). Same rules: 3–6 tiles, open at both ends, ≤ 2 per square, never sealing anything. Demo: 21 south, 15 east, 11 west.
+  - **Stairs:** every flight a clean rectangle straight across its face, with open landings (trees cleared whole); flights off the path that open nothing go back to cliff (demo: 23–36 removed); extra 2-wide flights, south faces first, up onto unreached shelves of 60+ open tiles within the 1-per-100 ceiling, never in the seam band. Demo: ~0.06 flights per 100 walkable tiles.
+  - **Towns flat as a whole town** (all its squares one level); where a route meets a town, only the route's side is levelled to the town.
+  - Remaining: 8–11 unreachable beats per region, almost all on rock masses or across rivers (Rock Smash / Surf later); rock-mass templates still render as a maze of rock — a step-7 tile problem.
+
+## Composition step 7 — tile rendering and guess rate, first pass (2026-12-04)
+
+- **Owner: "Go ahead with step 7 now please"** (3:48 pm).
+- **A tileset per square:** `tools/build_tile_model.py` now learns one model per Emerald tileset — Petalburg, Rustboro, Fortree, Mauville, Lavaridge, Fallarbor, Mossdeep — each from General tiles on every route plus its own tiles on its own routes (only the secondary tiles a model uses ship in its atlas; `tileModel.js` ≈ 1.7 MB). Each square picks by its main land cover: grass/crop/urban → Petalburg, forest → Rustboro, wetland/mangrove → Fortree, desert → Mauville, dry/tundra → Fallarbor, rocky/snow → Lavaridge, sea routes → Mossdeep.
+- **Sea vs pond water:** the models split water into sea (ocean, deep, currents) and pond (pond, river, waterfall); `plan.waterKind` marks rivers and enclosed lakes as pond, water at the region's edge or over 600 cells as sea.
+- **Seam band:** the 7-tile band is drawn with General tiles only (an allow-filter in `placeRealTiles`; tested).
+- **No mixed kinds:** when the model only has a coarse context, it prefers metatiles the square already uses for that class (85%), so one map doesn't mix tree, water or rock styles.
+- **Rock mazes gone:** template rock becomes bare rocky ground; the plan's shelves make the cliffs.
+- **Guess-rate yardstick:** each model replays its own vanilla routes; share placed from a coarse context: Petalburg 1.3–3.8%, Rustboro 2.8–4.3%, Fortree 4.5–5.6%, Mauville 6.8–8.9%, Lavaridge 9.9%, Fallarbor 6.1–10.7%, Mossdeep 3.3–5.4% (in-sample, so a floor). **Provisional pass rule:** a square passes when its guessed share is at or below its tileset's highest vanilla route. Demo windows: 1–4%, within range. Report: `docs/tile-report/guess_rate.md`.
+- **Not yet:** template metatiles as strong examples (the runtime atlas keeps classes only); FRLG tilesets; sand and shallow water still borrow path and pond tiles; cliff and shore edge oddities beyond what the model's contexts fix; snow has no Emerald tileset (Lavaridge stands in).
+
+- **Owner (Dec 4, 8:46 pm): "on the map I still only ever see ones from the general tile set."** Three causes, fixed:
+  1. Each tileset model learned General tiles from *every* route, so General choices swamped its own. Now each set learns only from its own routes, with the Petalburg model as fallback (models ≈ 0.9 MB; vanilla guess rates replayed with the same fallback).
+  2. The no-sprinkle pass replaced odd tiles in open grass with General grass, erasing e.g. desert ground. It now uses the square's own most-used grass tile.
+  3. The General-only seam band (7 tiles each side ≈ 63% of a square) applied on every edge. It now applies only on edges whose neighbouring square uses a **different** tileset (the game draws a neighbour's edge with the current map's tiles, so matching tilesets are safe).
+  - Context: Emerald's own routes are mostly General tiles — secondary share per route: Petalburg 0–1%, Rustboro 0–11%, Fortree 10–15%, Mauville 2–25%, Lavaridge 55%, Fallarbor 37–100%, Mossdeep 3–64%. Ours after the fix (demo): Petalburg 0%, Rustboro 0.4%, Lavaridge 17%, Mauville 15%, Fallarbor 0.6%.
+
+- **Owner (Dec 4, 9:04 pm): "Looks better. Let's move onto the next piece of step 7."** Built: **sand and shallow water as their own tile classes** — the tile models now learn sand (behaviours sand, deep sand, footprints) and shallow water separately instead of lumping them with path and pond; every tileset without them falls back to Petalburg's. Demo: desert squares now draw 92% Mauville tiles (Route 111 sand). Seen: desert squares are wide flat sand (relief and details are sparse there), and a square edge between grass and desert can be a straight line.
+
+- **Owner (Dec 4, 9:07 pm): "Do 1 next please"** — template tiles as examples. Built:
+  - `tools/build_runtime_atlas.py` now stores each Emerald template's **original metatiles** (read from its source map) and secondary tileset (`templateAtlas.js` ≈ 0.97 MB).
+  - A tile keeps its template's own metatile when **it and all 8 neighbours still have the template's classes from the same placement** (the shape survived snapping, fields, relief and the path), and the metatile is General or from the square's own tileset; water is left to the model (sea vs pond).
+  - The fitter now prefers templates whose trees already sit on our 2×2 lattice (+1.5) and that carry their own tiles (+0.5), so more shapes survive.
+  - **Result (demo region):** median 4.5% of tiles drawn straight from templates — forest (Rustboro) 16%, desert (Mauville) 25%, grassland (Petalburg) 3%; guessed share unchanged (2–5%), trees all whole. Low on grassland because our own steps rebuild most of it (tall-grass fields, path, shelves); most remaining edge oddities sit on edges our steps draw (cliffs, path, field edges), which the model renders.
+
+- **Decided (Dec 4, 9:34 pm): a learned "Gen 3 likeness" judge goes into step 8, if it proves reasonably better than the original plan** (hand-weighted scoring calibrated on Emerald). Planned use: as a judge, not a generator — a small model trained offline to tell vanilla Emerald/FRLG patches from ours, used to score candidate layouts and to flag patches that look wrong. Hard rules (paths, seams, stairs, reachability) stay as checks. Adoption test (Claude's proposal): it must rank held-out vanilla patches above ours more reliably than the hand-weighted score, and its picks must look better in the gallery.
+
+- **Owner (Dec 4, 9:35 pm): "Edge cleanup next please!"** Built:
+  - **Yardstick:** every 2×2 arrangement of tile classes on Emerald's 34 routes (1,080 kinds, water kinds merged) is stored with the tile models; a 2×2 spot in our maps that Emerald never shows is an **odd edge**. Before: 1.16% of 2×2 spots on a demo region; the top offenders were trees on bare ground, ledges against the path or tall grass, stairs without cliff flanks or ending into rock, tall grass at the water's edge, shallow water against grass.
+  - **Targeted fixes:** template rock outside sand masses becomes **bare rocky ground** (drawn as Emerald's dirt, not sand); tall grass never touches water; ledges never touch the path, tall grass or stairs; stairs run right through their cliff, take the path's whole width, and get cliff flanks (side stairs flanked above and below); shallow water gets a sand fringe.
+  - **Generic repair:** any never-seen 2×2 spot left gets one unprotected ground tile (grass, tall grass, sand, bare ground) changed to the class that makes the most spots around it ordinary; undone if anything becomes unreachable.
+  - **Result (same demo region):** odd 2×2 spots 0.55% after the targeted fixes → **0.40%** with the repair (124 tiles changed); trees whole, same beats reachable. Test region: 0.27%. Most of what is left is stairs geometry (stairs beside grass or path at a cliff's end) — the stair prefabs from the proto would fix those.
+
+- **Owner idea (Dec 4, 10:38 pm), "Go ahead with all of that" (10:40 pm): adjacency rules — only legal tiles, with counts.** Built:
+  - **Rules:** from all **93 outdoor Emerald maps** (routes, towns, outdoor areas), which metatile Emerald puts east of and below each metatile, **with counts**. General–General pairs come from every map; pairs with a tileset's own tiles only from that tileset's maps. Every outdoor metatile's class is stored too (for look-ahead). Stored with the tile models (`tileModel.js` ≈ 1.1 MB).
+  - **Measured first:** today's placement put **10.2%** of neighbour pairs (demo region; 6.7% on the test region) in arrangements Emerald never shows — worst were sand on sand, tall grass over grass, tall grass on tall grass, tree on tree (wrong tile variants next to each other).
+  - **Placement:** a metatile may go only where it is legal next to the placed tiles west and north, **and** something of the right class can still legally follow it to the east (also fitting under the tile to the north-east) and south; a run of one class must be able to end in what comes after it (e.g. a tall-grass variant that Emerald only ever continues with itself can't start a field with grass below). Candidates are weighted by the counts. If nothing fits: try other choices for the tile to the west (one-step backtracking), then relax the look-ahead, and only then fall back to the old pick, which is logged.
+  - **Result:** demo region **10.2% → 3.0%** illegal pairs (259 backtracks; ~2 s for the whole region, ~0.3 s per window); test region 6.7% → 1.3%. Guessed share unchanged. Test caps illegal pairs at 3%; the Forge reports the share per window.
+  - **What's left:** mostly shapes our maps make that Emerald never had (deep-sand stripes, cliff pieces, pond edges); and long horizontal side stairs where a path crosses an east/west cliff face (Emerald has no side stairs) look odd.
+
+- **Owner (Dec 4, 11:07 pm): side-stair crossings first; and "no illegal tiles, period … is the only acceptable final output."**
+  - **Side crossings built:** where a path or trail crosses an east/west cliff face, the flight becomes a **gap** in the cliff (Emerald has no side stairs; cliffs are collision). Each spot is recorded (`sideStairSpots`) so side-stair art (approved new art, 2026-11-24) can replace the gap later. The route A* pays twice as much for crossing an east/west face, so paths prefer north/south crossings.
+  - **Zero illegal pairs — what was tried (test region, illegal neighbour pairs):** old placement 6.68% → greedy legal placement (default) 1.46% → a full **constraint solver** per map (arc consistency, propagation, back-up, min-conflicts repair) 1.48% with each tile kept to its own class → **0.53%** if tiles may borrow a metatile from another class that walks the same way. Borrowing changed ~10–13% of tiles to odd-looking variants (grey/blue bands, pale blocks in Fallarbor/Mauville squares), so the solver is **opt-in** for now; greedy legal stays the default.
+  - **Finding:** what's left is not a search problem — the *layouts* (classes per tile) contain shapes Emerald never tiles (pond and river edges, tall-grass runs, cliff pieces, deep-sand stripes). No metatile choice can make them legal.
+  - **Proposed path to zero (Claude), awaiting the owner:** (1) a tileability check right after composition: run the solver to find the impossible spots and **reshape the layout there** (replace the local patch with a small real Emerald patch whose edges match), so collision and looks change together; repeat until none; (2) then the strict solver, own class only → zero inside squares; (3) solve each seam band jointly with its neighbour → zero across edges; (4) make zero a hard check that blocks export.
+
+- **Owner (Dec 4, 11:17 pm): "Go ahead" (path to zero).** Built as experiments (opt-in), findings:
+  - **Untileable spots found:** the solver's arc-consistency pass now has a find-only mode. On the test region, **105 tiles** in 8 squares can't take any legal metatile. They are mostly **pond and river edges** (straight grass–water edges, 1–2-tile channels, trees right against water) and a few ledge/path corners.
+  - **Reshaping the layout there:** first by 3×3 shapes (a 13,405-shape vocabulary from Emerald's outdoor maps) — little effect (the shapes are ones Emerald shows; the trouble is at tile level); then by **local solves** (try each class on unprotected tiles next to each spot, keep what a 9×9 solve says works) → 105 → **39** untileable tiles, but ~1 s per square, so it's opt-in.
+  - **Even on a tileable layout the solver's search still dead-ends** (it leaves wildcards): own-class solver after reshaping 1.18% illegal pairs (greedy default 1.33–1.55%).
+  - A commit briefly broke the build (a comment swallowed a line); fixed minutes later (`defd247`).
+  - **Claude's read:** two concrete causes remain — (1) water shapes Emerald never draws (narrow channels, straight shores against trees), best fixed where rivers and ponds are *made* (minimum width, a grass/sand shore ring), not by reshaping afterwards; (2) the search needs a stronger strategy (fewest-options-first order with restarts, as Wave Function Collapse does) instead of reading order.
+
+- **Owner (Dec 5, 7:34–8:12 am): shape rules, measured from Emerald's 50 outdoor maps (runs of each tile kind across and down):** pond/river water is almost never 1–2 tiles wide east–west (1%/0% of runs); stairs are never 4+ wide (mostly 1–2, depth mostly 1); ledges are always 1 tile thick. **Correction:** Emerald's standard route trees are **1 tile wide × 2 tall** (canopy over trunk), stacking down in forests — not 2×2; the round trees the owner circled are a separate 2×2 kind that shouldn't be mixed in. Owner: "fold in the tree corrections with all the others." Built:
+  - **Trees:** whole 1×2 columns on even rows (replacing the 2×2 lattice everywhere: snapping, clearing, cliffs, the whole-tree check); Emerald's round 2×2 tree metatiles (General 468–471, 476–477, 484–487, 492–493, 498–501, identified by eye) are never drawn.
+  - **Water:** at least 3 tiles across in both directions (widened into the land beside it); no tree touching water, also diagonally (cleared, leaving a shore); a 2-tile sand shore by shallow water; pond tiles touching the path become a grass shore (rivers the path crosses stay).
+  - **Stairs:** at most 3 wide (extra columns go back to cliff).
+  - **Result (test region):** untileable tiles 105 → 79 (water-edge spots mostly gone; what's left: 1-tile sand strips by shallow water, west-facing ledges beside grass, path corners); illegal pairs with the default placement 1.35%. Forests now draw as uniform column trees.
+
+## Shape rules round 2 (2026-12-05)
+- **Finding:** in Emerald's outdoor maps, sand never sits beside grass (0 east–west contacts in 93 maps); grass sits above or below sand only a few dozen times. Beaches are walled from grass by a rock edge, with water on the other side (W → Q → D → C → G).
+- **Rule added:** grass, tall grass and whole trees beside or above sand become rock. Grass below sand stays. The whole change is undone if anything becomes unreachable.
+- **Result (test region):** untileable spots 79 → 59; greedy illegal pairs 1.35% → 1.19%.
+- **Tried and dropped (made things worse):** ledge end caps (a rock at one end), a 2-wide sand widening, moving the sand ring after the edge repair, filling sand corners.
+- **Remaining:** pond corners, path/water by the seam band, a few sand/rock corners, protected tiles (path, ledges).
+
+## Replan (2026-12-05)
+
+- **Owner (9:01 am), on screenshots full of problems:** "are we sure the illegal tiles are really that low?" No. The 1.19% came from the small synthetic test region. The check passes any pair Emerald used even once, and most visible problems are layout, not tile choice.
+- **Owner (10:19 am):** "we are starting to fall into the trap of small patches." Asked for two write-ups: `claude/overworld-replan-1-problem.md` and `claude/overworld-replan-2-solution.md`.
+- **Owner (11:08 am):** shared an outside AI's "Definitive Architecture and Implementation Specification." Claude's review: adopt it, with five amendments:
+  1. a guaranteed plain-interior fallback before rejecting a square;
+  2. the owner approves unseen arrangements by eye;
+  3. the Emerald facts inside legacy cleanup passes move into the plan validator and feature definitions;
+  4. FRLG and Emerald squares can't share a seam band (open: no direct connections, or a buffer);
+  5. "four directions" adds nothing.
+- **Decided (11:20 am): "Yes, merge and start step 1."** The merged spec is now write-up 2, the approved architecture.
+
+### Replan step 1 — freeze and measure (built 2026-12-05, commit 543f5ce)
+
+- **Freeze:** the legacy generator stays at commit `9353055` (local tag `ow-legacy-freeze`; pushing tags is blocked here). No new cleanup passes.
+- **Read-only audits** (`overworld/validate.js`):
+  - **Real metatiles:** every pair, every 2×2 window and every 3×3 window, with windows across seams read the way the game draws them. A neighbour's secondary tile seen through another tileset is flagged as wrong art.
+  - **Layout:** cliff stubs, stairs to nowhere, scraps, water specks, towns without a town layout, sea in desert squares.
+  - **Patterns:** `tools/build_pattern_model.py` → `overworld/patternModel.js`, every 2×2/3×3 metatile window on Emerald's 93 outdoor maps, per tileset (~0.6 MB).
+- **Forge:** a **mark problems** toggle in the real-tile view. Red = a pair Emerald never draws (strict); pink = only a 2×2/3×3 window (guide); yellow = layout. The report shows all numbers by tileset.
+- **Gallery** (`tools/gallery.py`):
+  - 12 fixed scenarios from 5 saved demo regions (`docs/gallery/fixtures/`; the demo's region maker now takes a seed);
+  - images, `report.md` and `report.json`, plus a side-by-side compare page;
+  - two runs gave identical numbers and images;
+  - real regions exported from the Forge can be dropped in as fixtures.
+- **Tests:** the audit is clean on a piece of Route 101, catches a wrong metatile and checks seams; the layout audit finds a cliff stub and stairs to nowhere.
+- **Baseline (legacy generator, 12 scenarios):**
+  - tiles in a problem spot: 19–50%;
+  - strict pairs: 1.3–6.4%;
+  - 2×2: 5–18%;
+  - 3×3: 21–53%;
+  - layout issues in every scenario: cliff stubs and grass scraps everywhere, stairs to nowhere in most, every town without a layout, sea inside two desert-side squares.
+- **Finding that sets the legality rule:** a real Emerald route, judged against the other Emerald maps, has a median ~4% of pairs, ~12% of 2×2 and ~38% of 3×3 windows (by position) that no other map shares. So **pairs are the only window rule that can be strict;** 2×2 and 3×3 are guidance. Our pair rate is in the same range as real routes, which is why the pair number never matched what the owner sees: the visible problems are layout and composition.
+
+### Replan step 2 — validate regional intent (built 2026-12-05, commit f0d40d9)
+
+- **Owner: "Go ahead"** (12:06 pm).
+- **Plan check** (`auditPlan` in `overworld/validate.js`). Read-only; runs on the region plan and route plan before any tiles. **Hard rules:**
+  - **town-footprint:** each town square's central 5×5 cells are buildable (meadow or sand, no water or river). 5×5 cells = 20×20 tiles, the size of Emerald's smallest towns: Littleroot, Oldale, Dewford, Lavaridge, Fallarbor, Verdanturf.
+  - **town-level:** a town is on one level.
+  - **river-ends:** every river piece reaches water or the region's edge. The report says how far short it stops.
+  - **route-connected:** in each square the path and trails join every port and the junction; across every link both sides have the port at the same place and on the same level.
+  - **clearing:** beats and junctions not on water or a river (crossings excepted).
+  - **purpose:** the planner's own "path end with no purpose" issues.
+
+  **Warnings:**
+  - **sea-in-desert:** a coastal desert; check the look;
+  - **surf-crossing:** a route enters a land square over water;
+  - **dropped:** beats the planner couldn't place.
+- **In the Forge:** a summary in the route-plan and real-tile views; with **mark problems** on, plan issues are outlined in the route-plan view. The gallery reports the plan check per fixture (`--plans-only` runs just that).
+- **Plan fixes the check found (at the source, in the planners):**
+  - **Landmarks were treated as towns.** Peaks, lakes and ruins became town maps, cleared and flattened. Now only towns and cities become town maps.
+  - A town square's central 5×5 cells are open ground (forest and rock there become meadow).
+  - Viewpoints, and the reward item at a dead end, always stand on land.
+  - Rivers stay whole: diagonal steps between river sub-cells are joined, and rivers at the region's edge run out to it.
+- **Result (5 demo fixtures):** hard plan problems **10–18 per region → 1–2.** What's left is towns with water or a river in their core. Tests: the test region's plan passes; forest in a town core, a stray river piece and a broken path are each caught.
+- **Tile-level numbers barely moved**, as expected: those problems are the solver's job (steps 4–6).
+- **Open (owner):**
+  1. Water or a river inside a town's core: allow it (coastal and river towns, like Petalburg's pond or Slateport's shore) or require the town to be moved?
+  2. Landmark squares that no route passes through now get no map. Should a landmark square be a route or wild square built around the landmark (a peak as a climb, a lake as a lake)?
+  3. Coastal deserts: kept as a warning, not a hard error.
+- **Owner (12:35 pm):**
+  1. **Allow water and rivers in town cores.**
+  2. Landmarks: asked for more explanation (still open).
+  3. **Coastal deserts are fine** ("happen plenty in reality"). The warning is removed. Finding: Emerald's desert sand (Mauville tileset) never touches water anywhere, so the solver must draw a desert's shore with General beach sand. Commit `ba9d096`: all 5 demo fixtures now pass the plan check.
+- **Decided (1:09 pm, "All sounds good") — landmarks in the overworld:**
+  - **Lakes, rivers and coasts → feature:** the landmark shapes its square (a lake becomes a lake).
+  - **Peaks and ruins → feature plus entrance:** the mountain looks like a mountain and has a cave, path or gate into the landmark's own map (built later with caves and dungeons), like Meteor Falls or Mt. Chimney.
+  - **Off-route landmarks** get a short dead-end route from the nearest route so they can be visited.
+  - Not built yet.
+
+## Owner feedback on the real-tile preview (2026-11-27, 5:50 pm)
+
+- "There is so much randomness here, it looks wild. There are so many things wrong I can't pick just a few."
+- Claude's evaluation: the generator builds maps tile by tile from noisy data plus rules, which guarantees the maps are playable but not that they are composed. Proposed: a composition-first redesign on a 2-tile grid, with a few deliberate features per map. Awaiting the owner's answer.
+
+## Real-tile preview (commit ad083bd, pushed 2026-11-27)
+
+- **Decided (5:37 pm):** bundle the tile graphics into the Forge; start with the most general look (General + Petalburg); fix the border-over-cliff bug as part of this build.
+- **How it works:** `tools/build_tile_model.py` reads pokeemerald-expansion and gives every tile on the 34 vanilla routes a class from its behaviour, collision and colour (grass, path/sand, tall grass, tree, cliff/rock, water, stairs, ledge S/E/W). It then counts which real metatile Emerald uses for each class, given which of the 8 neighbours share the class and the metatiles already placed to the west and north. Fallbacks: drop the north, then the west, then both, then the shape. Off-colour pieces (roofs, signs, pavement, water-edge rock) are kept out of each class's pool. Output: `overworld/tileModel.js` (atlas of General + Petalburg metatiles as a data URL + the counts, ~355 KB), loaded by the Forge and inlined in the demo.
+- **Round-trip check:** rebuilding Route 104 and 116 from their classes alone reproduces trees, path edges and ponds closely (buildings and docks don't, as expected).
+- **Forge:** the overworld preview's view now defaults to **real tiles** (terrain and walkability views kept); "mark guessed tiles" tints tiles whose context Emerald never shows; the key reports the guessed share (median ~6% per window). The art is Nintendo/Game Freak's, from the decomp.
+- **Fix:** the wavy tree border on unlinked edges and the corner tips no longer overwrite cliffs, so cliffs run to the map edge.
+- **Seen in renders, not yet fixed:** scattered single tree tiles (Emerald trees are 2×2 objects); wide sandy paths; wide east/west cliff sides read as flat rock tops; the preview tiles each square separately, so edge pieces can differ across a seam.
+
+## Owner feedback on proto-7 (2026-11-27, 5:34 pm)
+
+- "Overall things seem to look much better."
+- Cliffs that should run to the map edge are cut off by the tree border of an unlinked edge.
+- A cliff appears to just end (east/west side band ending in a block of corner pieces).
+- The preview is still hard to read: **render with something closer to the real tiles.**
+
+## Prototype 7 (`ow-proto-7`, commit f62de2e, pushed 2026-11-27) — choices made in code, for review
+
+- **Owner: "Build it"** (5:07 pm), after deciding both hill shapes. Claude's unanswered proposal for which hills get which shape (ridges straight, compact hills pyramid, steepness from slope) was **not** used: shapes are mixed by a smooth seeded mask (50/50, 24-tile scale) — simpler; to revisit.
+- **Bug fixed (introduced in proto-6):** the sampler's hill line broke an if/else, so sea and mountain cells took their land-cover class. Proto-6's calibration was distorted by it (sea-floor depths made all land look high, flattening levels).
+- **Levels:** per-tile height = log-compressed elevation (compress 1.5, step = ¼→⅓ of the 75th-percentile range: divisor 3) + mountain boost (2.5 levels × ruggedness) + on rugged ground a finer shelf octave (2 levels, 14-tile scale). Straight-sided hills take levels per 4×4 block; pyramid hills per tile. Closing + opening: radius 4 tiles in lowland, 2 in mountains (shelves ≥ 5 tiles).
+- **Face heights:** south faces and east/west sides 2 tiles, or 3 for the region's mountain levels (levels ≥ the median level of rugged land, region-wide), north rims 1. A tile is cliff when lower land lies within that box; height depends only on the high side's level, so it is constant along a cliff.
+- **Stairs:** required crossings as before; **extras only if they open a new plateau** (one end reachable, the other not, ≥ 8 tiles); no loops; 1 per 100 walkable tiles is a ceiling (8, or 12 rugged).
+- **Rock Climb walls** (new tile; expansion's Rock Climb rides straight across climbable tiles, diagonally on E/W): same prefab geometry on south/north faces, ≤ 2 wide; up to 2 per square opening reward shelves (≥ 8 tiles) that nothing else reaches, plus a 50% chance of 1 shortcut between reachable shelves 2+ flights apart. Never required for the route.
+- **Approaches:** overlapping approach rectangles near a corner are levelled together (a second port could re-level the first's approach).
+- **Retries (7):** full ×2, fewer extras, essential only, simplified interior relief (radius 2, 4, 7 — levels more than 3 tiles inside the seam band only), then **flat interior with a lead-in at each port** (the approved flat step, now possible: the band and a 3-tile ring keep their levels).
+- **Preview:** cliffs shaded by facing (south faces lit at the top, shadowed at the foot; east/west sides darken toward the drop; north rims thin with a dark north line); higher terraces lighter; Rock Climb walls drawn in their own colour.
+- **Results (Chrome, 83 demo windows / 328 maps):** 0 hard failures; 12 maps needed a retry; levels per map median 3 lowland, 4 mountain; flights per map median 2; 34 Rock Climb walls; off-path share 66%; up to ~460 ms per window.
+- **Known weak spots:** mountains still read as walls and contour lines more than Emerald's tidy stacked shelves; east/west sides 3 tiles wide make vertical bands; pyramid sides follow noisy contours, not clean 45° or 1-in-2 steps.
+
+## Prototype 6 (`ow-proto-6`, commit fbe8221, pushed 2026-11-27) — the relief rebuild; choices made in code, for review
+
+- **Levels:** per B×B block from real elevation (log-compressed as before) **plus a mountain boost of up to 2.5 levels** on rugged ground (added after compression, smooth noise at a 10-tile scale). Then a grey-scale closing and opening (3×3 blocks) removes valleys and plateaus narrower than 3 blocks (12 tiles at B = 4) before any cliff is drawn.
+- **Rugged** = max(rocky + snow + tundra cover + hill terrain share, slope ÷ 0.30 grade over ~4 tiles), threshold 0.4. The Forge has no volcanic class. Slopes use land-only elevation (sea-floor depths ignored).
+- **Cliffs:** a land tile is cliff when lower land is within its thickness (1, or 2–3 on rugged ground per 12×12-tile cell), so cliffs are continuous by construction; tiles with lower land in two directions (or only diagonally) are corner pieces.
+- **Approaches:** ports slide to an approach with no cliff; if none exists, the approach rectangle (both sides, path + verge + 3, 11 tiles deep) takes its most common level region-wide.
+- **Stairs:** prefabs only — straight, on a straight face, flanked by straight cliff for every row, full cliff depth (max 6), 2 landing tiles at both ends, interior only, at least 4 tiles from any other flight (falls back to the 1-tile knight's-move minimum only for a required crossing). Width by land cover, narrower if the full width doesn't fit. Plateau graph: BFS joins the ports' and junction's plateaus with the fewest flights; extras scored (new plateau 2–3, link 1, loop 0.8, −2 if a plateau has < 12 tiles, −0.4 per flight within 5 tiles) up to 1 per 100 walkable tiles, cap 8 / 12. Junctions on a cliff or water move to the nearest ground.
+- **Ledges:** S/W/E 59/24/17%, 3+ tiles (most 3–6, up to 12), one end against trees/rock (85%), 40% of south runs turn a corner into a W/E run; never on the route or within a tile of a cliff, stairs or landing; kept only if the top is reachable, required places stay reachable both ways and nothing traps. Density by land cover per 100 walkable tiles: grassland/cropland/rocky 5, shrubland 4, snow/tundra 3, desert 1.2, wetland 1, forest 0.4, mangrove 0.3, built-up 0.
+- **Checks (read-only, by ID):** stray stairs, stair type vs face, in seam band, blocked landing, open flank, flights touching, gaps between levels (any two walkable neighbours on different levels not joined along a flight), ledges beside cliffs/stairs or across levels, route reachable both ways, traps. **Retries:** 6 attempts (full ×2, fewer extras/ledges ×2, essential crossings only ×2); a square failing all 6 is a hard failure. The flat-interior step is not built (it can't keep cliffs continuous through the seam band).
+- **Results:** synthetic tests all pass. Chrome, 51 demo windows / 192 maps: **0 hard failures, 0 retries**; levels per map median 2.3 (rugged maps mostly 2–3); **flights per map with relief median 3 (0.27 per 100 walkable tiles)** — the 4-tile spacing and the few straight sites on 1–2 cliff lines keep it under the 1-per-100 target; ledges 1.7 per 100 (Emerald grassland ~5); off-path share median 68%; up to ~330 ms per window.
+
+## Prototype 5 (`ow-proto-5`, pushed 2026-11-26) — choices made in code, for review
+
+- **Spacing:** a terrace step narrower than ceil(5/B) blocks between a lower and a higher neighbour drops to the lower level (two cliffs merge into one taller face).
+- **Run types:** a whole straight run is ledge (not north-facing, 1-level drop, 3+ tiles, chance by land cover as before) or cliff. Ledge runs of 6+ tiles get a 1–2-tile walk-around gap (60%). Corner tiles between ledge runs become **ledge corners** (can't be jumped); a corner between a ledge run and a cliff run becomes a **boulder**; any ledge end that would still touch a cliff on its line becomes a boulder.
+- **Stairs:** only on cliff runs; each column of a flight walks down and up through every cliff tile facing the same way (tall faces, stacked terraces, up to 6 each way) and needs ground at both ends (trees there are cleared); up to 4 positions tried. Route crossings use the same rule. A last check after all content clears covered landings or turns dead flights back to cliff.
+- **Trap fix** now opens a walk-around gap in the ledge instead of stairs.
+- **Unreachable ground:** after reachability, any connected ledge line with a top the player can't reach (around or inside unenterable ground) becomes cliff; stairs with no reachable end too.
+- **Results (Chrome, 148 demo windows, both block sizes):** every check passes, 0 repairs; ledges beside cliffs: 0 (was 394 tiles); stair flights without ground at an end: 1 (was 98 of 775); unenterable areas remain (allowed) but carry no ledges.
+
+## Prototype 4 (`ow-proto-4`, commit 396529a, pushed 2026-11-26) — choices made in code, for review
+
+- **Rectilinear terraces:** one level per B×B block (B = 4 or 3, preview toggle; aligned to global tiles), log-compressed elevation + small noise, one smoothing pass (a block that differs from 3+ of its 4 neighbours joins them). Cliffs on every level boundary; drops of 2+ levels make a 2-tile-thick face.
+- **Straight runs:** edge tiles with exactly one lower neighbour, same facing, same drop, side by side. Run ends and tiles with two lower neighbours are **corners**.
+- **Ledges:** facing S/E/W, 1-level drops, runs of 5+ tiles; a seeded segment of 3+ tiles that never touches the run's ends. Chance by high-side land cover: grassland/cropland 0.55, desert 0.45, shrubland 0.4, snow/tundra 0.35, wetland 0.3, forest 0.25, built-up/mangrove 0.2, rocky 0.15.
+- **Stairs:** per run, chance by land cover (built-up 0.5, rocky 0.35, forest/mangrove 0.3, others 0.2), 1–2 wide (2 on runs of 8+), through both rows of a tall face, away from run ends and ledges; rejected if diagonal to another run's stairs. Routes cut **one straight flight only where their centre line crosses a cliff** (stamps never turn cliffs into stairs, so stairs never run along a cliff); paths avoid corners (+25 cost); ports slide off corners and off cliffs running along the approach (a rare leftover is levelled so the seam stays open).
+- **Knight's-move rule:** after carving, an off-route stair tile touching another flight diagonally goes back to cliff (on-route pairs are joined into one flight). Result across 154 demo windows: 5 diagonal clashes left in ~600 maps (from 504 before the fixes).
+- **Stair looks:** one style per connected flight (stone / dirt / sand / snow by land cover majority); any flight touching the seam band is stone.
+- **Borders (B):** per square — water if > 50% water, rock if > 40% of land is rocky/desert/snow/tundra, else trees; used for the wavy 2–5-tile border on unconnected edges; **river tiles under that border become rocks**.
+- **Corners (D):** every corner tip (radius ~3–4.5 tiles) is filled with one filler chosen from the four squares around the corner.
+- **Scenery maps (C):** where a river (1+ tile) or cliff (2+ tiles) crosses an unconnected edge into an empty square, that square is generated as a look-only map with every tile blocked and connected one way (from the active map); not counted in the two-way connection check. Demo windows average ~2.8 scenery maps each.
+- **Results:** all 154 demo windows pass every check (0 repairs, 0 fallbacks, 0 traps); up to ~350 ms per window; off-path share median ~71%.
+
+## Prototype 3 (`ow-proto-3`, commit 50ff344, pushed 2026-11-26) — choices made in code, for review
+
+- **NDVI source:** MODIS Vegetation Indices 16-day 250 m (`modis-13Q1-061`, asset `250m_16_days_NDVI`, int16, scale 0.0001) via the Planetary Computer STAC search + data API; one mid-summer composite (Jul 1–Aug 15, 2024 north; Jan 1–Feb 15, 2024 south), one item per MODIS tile; stored per sub-cell (0 = none, else 1 + NDVI×254) and saved with the region. Untested against the live service from Claude's workspace (blocked there); falls back to a per-class estimate.
+- **Tall grass:** share = clamp((NDVI − 0.2)/0.5, 0, 1) × class maximum (grassland 0.5, wetland 0.6, shrubland 0.35, cropland 0.3, tundra 0.25, built-up 0.1, desert 0.05, snow 0; also forest 0.15, mangrove 0.1, rocky 0.1 — Claude's values for classes not in the proposal); placed in clumps on open ground and verges, never on the route; wetland gets long grass (no running).
+- **Wild squares:** no real road in the square, not a town, ≥ 60% natural cover (forest, wetland, desert, snow, mangrove, tundra, rocky). The route is a 2-wide unmarked natural trail (verge 1), 2–3 waypoints, stronger meander; an edge between two wild squares gets a 2-wide trail contract.
+- **Organic edges:** unlinked edges get a wavy 2–5-tile border; round path stamps; ragged verges (±~1 tile); seam approaches keep a straight, exact path with ragged verges; one smoothing pass on the verge's outer edge.
+- **Off-path content:** hidden single-tile gaps (50%) and 2-wide side trails to unreached ground (until 80% or 8 spurs); one loop (50%, 70% in wild squares); 1–3 dead-end pockets (+1 in wild squares) carved inside thick walls; ponds in wetland/open land; jungle thickets (2×2 trees, single gaps, period 3) where forest/mangrove ≥ 85% in a humid Köppen class (Af, Am, As, Aw, Cfa, Cfb, Cwa), capped at 20% of the interior.
+- **Walkability view:** walk / wall / surf / ledge, with ledge arrows.
+- **Results (Chrome, demo regions):** all 83 windows pass every check (0 repairs, 0 fallbacks, 0 traps); up to ~200 ms per window; levels per map median 3.3; tall grass median 15% of reachable ground (land cover estimate — the demo has no NDVI); **off-path share median 70–72%, 7% of windows at ≥ 80%.**
+- **Why still under 80%:** the route itself is about 28% of walkable ground (median 232 route tiles of 821 walkable). Tests: capping paths at 4 wide → median 74%; at 3 wide → 77% (44% of windows ≥ 80%); more spurs/pockets or lighter forest changed nothing (there's little unreached ground left to join). The remaining levers are route length (fewer waypoints) and path width — both are owner decisions.
+
+## Square size vs off-path share (measured 2026-11-26, proto-2, 62 windows from 5 random demo regions)
+
+| Square size | Median off-path share | Windows at ≥ 80% | Slowest 3×3 window |
+|---|---|---|---|
+| 32×32 | 65% | 2% | 146 ms |
+| 40×40 | 71% | 8% | 185 ms |
+| 48×48 | 76% | 18% | 315 ms |
+| 64×64 | 80% | 52% | 625 ms |
+
+Size alone would need about 64×64 (4× the area of 32×32, about 2–3× Emerald's spacing). Off-path content is the cheaper lever.
+
+Preview legibility (2026-11-26, commit 6df4b29): tile glyphs (ledge lip + arrow, striped stairs, cliff top edge, bridge planks) and hover/tap tile descriptions.
+
+## Forge facts relevant to map generation (from the repo, commit 467bf0c)
+
+- Region grid: 28×15 squares; each square has 4×4 terrain sub-cells (112×60 sub-grid).
+- Per sub-cell: terrain class (sea, land, hill, mountain, peak), elevation (Terrarium), land cover class (majority ESA WorldCover, adjusted by Köppen), climate, river flag. Shoreline at 224×120 px.
+- Roads: fetched from OSM with full geometry (`out geom`; motorway/trunk/primary only, fewer classes for big regions), then reduced to square-to-square steps. The geometry itself isn't kept (to change: keep it).
+- Routes: A* paths over squares (4-neighbour steps).
+- Export today: region map picture + MAPSEC names/positions only. Fly destinations and maps still point at Hoenn maps.
+- Emerald MAPSEC slots reused: 16 towns, 34 routes, 16 landmarks.
+
+## Engine facts (verified in pokeemerald-expansion 1.17.2, commit 79dd436)
+
+- MAPSEC IDs are one byte (`mapsec_u8_t` = u8); 209 sections are defined in `src/data/region_map/region_map_sections.json`, including ~100 Kanto/Sevii sections that Emerald's region map doesn't use. A Pokémon's met location is also one byte.
+- Map size limit: (width + 15) × (height + 14) ≤ 10,240 metatiles (`MAX_MAP_DATA_SIZE`, `MAP_OFFSET` 7).
+- Map group and map number are each one byte (`LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)`): at most 255 groups × 255 maps.
+- Block data: 16 bits per metatile — metatile ID bits 0–9, collision bits 10–11, elevation bits 12–15.
+- Each layout has one primary and one secondary tileset (e.g., Route 113 = General + Fallarbor; Route 130 = General + Cave).
+- Emerald-family budgets: 1,024 metatiles, 1,024 tiles, 13 palettes in total; the primary takes 512 / 512 / 6, leaving a secondary 512 metatiles, 512 tiles and 7 palettes (`include/fieldmap.h`). Vanilla town secondaries are nearly full in tiles (Mauville 512, Mossdeep 512, Rustboro 512); a nature-only one is small (Petalburg 160 tiles, 144 metatiles).
+- Layouts are either Emerald family (primary 512 metatiles, 6 palettes) or FRLG family (`isFrlg`; primary 640 metatiles, 7 palettes). FRLG metatile attributes are 32-bit with their own behavior numbers.
+- Connected maps are copied into the current map's buffer by metatile ID (`FillConnection`) and drawn with the current map's tilesets.
+- 935 maps in 75 groups (includes the FRLG maps now in expansion).
+- Vanilla routes, metatiles per region-map square along the route's length: ~20–33 (Route 101: 20; Route 110: 33.3; Route 111: 23.3). Across the route: 20–40.
+- `MB_NO_RUNNING` exists; `IsRunningDisallowed` returns TRUE for it, `MB_LONG_GRASS`, hot springs and Pacifidlog logs. Bikes treat these tiles as impassable (`GetBikeCollisionAt`) and can't be mounted on them (`IsBikingDisallowedByPlayer`).
+- `OW_HIDE_REPEAT_MAP_POPUP` (config/overworld.h, default FALSE): when TRUE, the pop-up is skipped if the new map has the same MAPSEC as the last.
+- Side stairs: behaviors `MB_SIDEWAYS_STAIRS_*` and movement code exist (`GetSidewaysStairsCollision`), but no vanilla tileset uses them.
+- Rock Climb: `OW_ROCK_CLIMB_FIELD_MOVE` (default FALSE) and `MB_ROCK_CLIMB` exist; no vanilla tileset uses the behavior.
+- Slow walking: `PlayerWalkSlow` exists (marked UNUSED; also used for DexNav creeping while surfing); `SLOW_MOVEMENT_ON_STAIRS` (default FALSE) slows stairs like FRLG.
+- Behavior inventory: ash grass (Fallarbor, Lavaridge: 1 metatile each); ice (Cave: 1; Seafoam has ice, thin ice, cracked ice); deep sand (Mauville: 24); puddles (General: 9, Fortree: 13); no mud or marsh behavior.
+- Town tileset looks (rendered 2026-11-25): Rustboro = grey-beige stone buildings, tan pavement; Sootopolis = white/cream stone buildings and white rocks around water; Pacifidlog = log rafts on water.
+
+## References
+
+- **"Cartographer" region generator** (PokéCommunity thread 429142, reviewed 2026-11-25): generates a fictional island region for RPG Maker XP / Pokémon Essentials (not GBA). Alpha v1.3 (2023-09-20). No source code shared. Its known issues are test cases for our generator: areas unreachable without manually added stairs; cliffs two tiles high blocking a map's connecting side; tile errors on pond/puddle outlines; unconnected map edges missing a buffer.
+- **Outside "Overworld Map Generation Plan"** (shared by the owner 2026-11-25, not yet reviewed by the owner): source of the adopted items above. Not adopted: its 8-tile seam band (the engine's `MAP_OFFSET` is 7), its 28×28 test size, and its one-archetype-per-square classification with user override.
+
+## Open
+
+- Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16.
+- Approve the biome → tileset table.
+- Which community GBA tile packs to use, and their credit terms.
+- Biome-combo secondaries and the incompatible-look fallback rule: approve.
+- Review the prototype implementation choices above (proto-1 and proto-2).
+- 80% off-path target: off-path content alone doesn't reach it (median ~71%). Options: narrower paths in open land, fewer waypoints, or count wild squares' unmarked trails as off-path.
+- Verify NDVI loads on the live site (Salt Lake / Arlington).
+- ROM size budget: needs a real build to measure.
