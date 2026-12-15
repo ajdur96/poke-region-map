@@ -13,7 +13,7 @@ F1 Docs, CI, licence, on `build-export/f1-foundation` (PR 2).
 None new in a section log. The owner's answers this phase (copyright holder name; generated encounter tables count as CC BY-NC-SA) are recorded in LICENSE and NOTICE.
 
 ## 3. For Hub
-- Cloud sessions cannot push git tags or write refs through the API (HTTP 403). `ow-legacy-freeze` at `9353055` is pushed by the owner from his machine; check `git ls-remote --tags origin`. Later tags will need the same route.
+- Cloud sessions cannot push git tags or write refs through the API (HTTP 403). `ow-legacy-freeze` at `9353055` is pushed by the owner from their own machine; check `git ls-remote --tags origin`. Later tags will need the same route.
 - Every `wild_encounters.json` the Forge exports is now named CC BY-NC-SA in NOTICE. X3 should carry that notice into the ROM package.
 - The CHELSA v2.1 licence is blank in NOTICE: unknown. The owner believes the current use is fine.
 
