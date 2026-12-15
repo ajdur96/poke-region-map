@@ -42,7 +42,7 @@ This is a living record of how wild Pokémon encounters are generated for this p
 - **First milestone (decided): vertical slice.** Arlington, Gen 1–3 roster, fixed levels and fixed slots, exported into a real ROM end to end. This comes before the ecological layers.
   - **Slice scope (decided 2026-11-29):**
     - **Export: JSON only** (wild encounter JSON in the engine's format; no ROM build yet).
-    - **Roster: all Gen 1–3 species (386)**, minus the usual exclusions (legendaries, mythicals; offered starter lines).
+    - **Roster: all Gen 1–3 species (386)**, minus the usual exclusions (legendaries, mythicals; offered starter lines). *(Offered starter lines: superseded by Scope 2026-12-01 and EN-12.)*
     - **Zones = squares**, the same squares the overworld generator uses. Squares on the same route share its name with a number (e.g., "Route 1 – 1", "Route 1 – 2").
     - **Land cover:** the Forge saves each square's 11-class ESA WorldCover shares at forge time (same data it already reads; no new source), so the crosswalk is used as designed.
     - Code lives in the `ajdur96/poke-region-map` repo.
@@ -369,7 +369,7 @@ The generator answers four separate questions per table (zone × method × time 
 # Stage 2 — Zone profiles (runtime)
 
 - Percent of each class per encounter zone. No surf or fishing tables where there is no water and no eligible aquatic species.
-- **Climate (decided):** Köppen for broad context, plus a small nonredundant set of WorldClim variables. Resolution is chosen by region size. Variables:
+- **Climate (decided):** Köppen for broad context, plus a small nonredundant set of WorldClim variables. Resolution is chosen by region size. Variables: **Superseded by EN-11 (CHELSA, 2026-12-09).**
   - Annual mean temperature.
   - Temperature seasonality.
   - Annual precipitation.
@@ -402,7 +402,7 @@ The generator answers four separate questions per table (zone × method × time 
 
 # Stage 3 — Eligibility and suitability
 
-- Hard filters: encounter method, generation toggle, legendary/mythical, offered starter lines, mandatory ecological dependencies (including prey for predators).
+- Hard filters: encounter method, generation toggle, legendary/mythical, offered starter lines, mandatory ecological dependencies (including prey for predators). *(Offered starter lines: superseded by Scope 2026-12-01 and EN-12.)*
 - Shelford tolerance curves on continuous axes. Width comes from GBIF spread, widened for low confidence.
 - Salinity handling per the classes above; strict time-of-day dampener (calibrate).
 - Minimum suitability score.
@@ -518,7 +518,7 @@ The generator answers four separate questions per table (zone × method × time 
 - Terrarium elevation — https://registry.opendata.aws/terrain-tiles/
 - ESA WorldCover 2021 — https://esa-worldcover.org
 - Köppen-Geiger (Rubel et al. 2017, via `kgcpy`) — URL TBD
-- WorldClim 2.1 — https://worldclim.org/data/worldclim21.html (download at first run; license to confirm)
+- WorldClim 2.1 — https://worldclim.org/data/worldclim21.html (download at first run; license to confirm) **Superseded by EN-11.**
 - GLWD v2 — https://doi.org/10.6084/m9.figshare.28519994
 - GLiM — https://doi.pangaea.de/10.1594/PANGAEA.788537
 - WOKAM — https://www.bgr.bund.de/whymap/EN/Maps_Data/Wokam/wokam_node_en.html
@@ -542,7 +542,7 @@ The generator answers four separate questions per table (zone × method × time 
 # Open
 
 **Formulas / method**
-- SV biome / FRLG habitat → real land cover translation table — draft in `claude/habitat-landcover-crosswalk.md`, awaiting owner review
+- SV biome / FRLG habitat → real land cover translation table — draft in `claude/habitat-landcover-crosswalk.md`, awaiting owner review **Done 2026-12-15: approved by the owner; now `docs/decisions/habitat-crosswalk.md`; weights calibrated in E2.**
 - Predator ramp values (10% / 25% / 0.5) — calibrate in testing; compare against the T-derived alternative
 - Connectivity radius: test 1 km vs 2 km (same seed, Arlington and Salt Lake). A second distance only if testing shows a need.
 - Repeat penalty: tune the expected-appearances scale; same-seed test vs the flat factor on Arlington

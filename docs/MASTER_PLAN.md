@@ -92,7 +92,7 @@ _Now: the Town Map export installs into a checkout; wild encounter JSON download
 | X2 Prove map export (overworld step 3, Milestone A) | M | X1 | a vanilla route round-trips through our exporter and walks in game: block data (metatile, collision, elevation), headers, map.json, border |
 | X3 Encounter slice | S | X1 | the apply script installs `wild_encounters.json` with per-table rates and the manifest (EN-03); time-of-day encounters switched on and seen in game |
 | X4 Connected maps (Milestone B) | M | X2, O6 | generated 2×2, then 3×3 maps connect, seams draw right, the player walks across |
-| X7 Delivery spike | S | X2 | one map loads from a data block through engine hooks in a harness-built ROM; the result settles PL-08 |
+| X7 Delivery spike | S | X2 | one map loads from a data block through engine hooks in a harness-built ROM; the result settles PL-08 at the Hub review right after X7 |
 | X5 Whole-region package | L | O8a, R1, X7 | every square exported in the form PL-08 chose, with connections, warps, heal locations, Fly, MAPSECs and the Pokédex area map |
 | X6 Public package (v1b) | M | X5, F4 | the v1b areas build into ROMs the way PL-08 chose, with clear errors |
 
@@ -317,12 +317,12 @@ gantt
 
 ## 7. Fix now
 
-1. **Make the repo the record.** Review and push this folder (PL-05). Point the Claude Project docs and the handoff rule "every decision goes in `claude/wild-encounters-decisions.md`" to `docs/decisions/`.
-2. **Resolve the eight conflicts** in [the register](decisions/README.md#conflicts-and-gaps). Most are one-line marks in a log, each needing your permission.
+1. **Make the repo the record.** Review and push this folder (PL-05). Point the Claude Project docs and the handoff rule "every decision goes in `claude/wild-encounters-decisions.md`" to `docs/decisions/`. **Done 2026-12-15 (PL-05).**
+2. **Resolve the eight conflicts** in [the register](decisions/README.md#conflicts-and-gaps). Most are one-line marks in a log, each needing your permission. **Done 2026-12-15 (Hub kickoff).**
 3. **Add CI** that runs every Node test on each push (GitHub Actions, free for public repos).
 4. **Add LICENSE and NOTICE:** your choice of code licence; the CC BY-NC-SA notice for the Bulbapedia-derived data, which keeps the tool non-commercial (XW-02); credit for the Nintendo and Game Freak art taken from the decomp; data credits.
 5. **Fix the README:** its Status says the next step is the export, which exists; the overworld row still says abstract tile classes, though real tiles have drawn since Nov 27; `pyramid/README.md` links the old repo URL.
-6. **Push the legacy tag.** `ow-legacy-freeze` exists only locally (overworld › Replan step 1).
+6. **Push the legacy tag.** `ow-legacy-freeze` exists only locally (overworld › Replan step 1). **Owner allowed 2026-12-15: F1 tags `9353055` and pushes it.**
 7. **Count sessions per phase** from now on, so the Gantt sizes become real numbers.
 8. **Ask before borrowing code.** Roguémon and PokéBacon have no licence. If you want their code rather than their ideas, ask the authors (Roguémon's Discord, PokéBacon's issues) and note the answer in [prior art](prior-art.md).
 
@@ -346,10 +346,10 @@ Each of these has already happened once in the logs. The guards are the Repels.
 | **Borrowing everything at once** | five projects and a dozen techniques on the prior-art list | each enters through one phase, and a spike decides when it's unproven (O5x, X7) |
 | **Licence contamination** | GPL code (dungeon-mystery, PokeWorldGen-Qt) and unlicensed repos on the list | PL-11 |
 
-## 9. Working agreements (PL-06, Proposed)
+## 9. Working agreements (PL-06, Decided 2026-12-15)
 
 - **Starting a session:** follow [docs/sessions/RULES.md](sessions/RULES.md) and the session's own file; one phase per chat.
-- **WIP limit:** one critical-path phase and one parallel phase at a time; reviews wait in the P2 queue.
+- **WIP limit:** one critical-path phase at a time; multiple side phases allowed; reviews wait in the P2 queue.
 - **Sessions:** eight specialised sessions, each with its prompt in [docs/sessions/](sessions/README.md) (PL-13).
 - **Branches:** one short-lived branch per session, merged to `main` when the tests pass and CI is green (PL-12).
 - **A phase is done when** its "done when" holds, its tests exist, its decisions are logged, this plan's status line is updated and its session count is recorded.

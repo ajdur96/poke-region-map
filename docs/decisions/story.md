@@ -34,7 +34,7 @@ A living record of story decisions for this project. "Why" lines record only rea
 
 ## Towns
 
-- Minimum 12 towns, maximum 24.
+- Minimum 12 towns, maximum 24. **Superseded by PL-15 (2026-12-15): 16 towns.**
 - One gym per town (never two gyms in one town).
 - Gym towns are chosen at random.
 - No rule for maximum distance between Pokémon Centers.
