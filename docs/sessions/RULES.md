@@ -34,6 +34,8 @@ This is how the project keeps usage down.
 ## Git (code sessions)
 
 - One branch per phase chat, named `<session>/<phase>-<slug>`, such as `overworld/o4-knowledge-base`, started from a fresh `main` (PL-12).
+- **Before starting,** fetch and look for a branch of your session that isn't merged into `main`. If one exists, stop and ask the owner: another account or chat may be working on it.
+- **Push your branch at every commit,** so another account can pick up the work if this chat hits its usage limit.
 - Touch only your session's folders (§3 of the plan and your session file), your section's logs, your section's "Now" line in MASTER_PLAN §4, and your handoff. Anything else: say so and ask. Hub owns the rest of `docs/`.
 - **Extract what you touch** (plan §3): moving code out of `regionMapForge.html` is its own commit with no change in behaviour.
 - Merge to `main` when the tests pass, and when CI is green once F1 lands. A phase with an owner check-in (O5, O6, O7, or any marked in the plan) merges only after the owner says so.
