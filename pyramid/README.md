@@ -4,7 +4,7 @@ An interactive food pyramid for a Pokémon region built from real map data. Pick
 
 The built-in region is **Wasatch** (northern Utah). Any other region can be loaded in the browser from its zones export and encounter tables.
 
-Live page: https://ajdur96.github.io/pokemon-trophic-pyramid/ (once GitHub Pages is turned on, see below)
+Live page: https://ajdur96.github.io/poke-region-map/pyramid/
 
 ## Using the page
 
