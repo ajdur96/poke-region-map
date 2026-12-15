@@ -63,6 +63,11 @@ Bundles built from data/profiles/:
   encounters/dungeonData.js    (tools/profiles/build_dungeon_runtime.py)
   demo/index.html              (tools/build_demo.py; embeds both bundles)
 
+Encounter tables generated from the habitat profiles (treated as derived, to be safe):
+  pyramid/data/wasatch_wild_encounters.json
+  pyramid/data/wasatch_encounters_log.json
+  Every wild_encounters.json the Forge exports, including the one installed into a ROM.
+
 ------------------------------------------------------------------------
 2. Pokémon games and art
 ------------------------------------------------------------------------
