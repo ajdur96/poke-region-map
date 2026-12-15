@@ -13,8 +13,9 @@
    Writes <out>/<region>_seed<seed>.json and .md (default out: encounters/validation/). Prints the Markdown report.
 
    The harness only measures. It never changes a setting, so calibration (E2) can compare runs on the same seed.
-   Proxies are labelled in the report: battle roles are not in the profiles yet, "progression" is the zone danger
-   tier until the story order exists, and generalist/specialist is habitat breadth (Levins). */
+   Proxies are labelled in the report: "progression" is the zone danger tier until the story order exists (owner,
+   2026-12-15), and generalist/specialist is habitat breadth (Levins) until the owner picks a definition.
+   Battle roles are out of scope (owner, 2026-12-15). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const EG = require('./encounterGen.js');
@@ -189,7 +190,6 @@ function validateRegion(profiles, zoneRes, opt = {}){
     types:{ basicStage:basicTypes.size, wholeFamily:familyTypes.size, missingBasic:TYPES.filter(t => !basicTypes.has(t)),
             missingFamily:TYPES.filter(t => !familyTypes.has(t)), byDangerTier:tiers,
             note:'Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists.' },
-    battleRoles:{ status:'not available', note:'Battle roles are not in profilesData.js yet; coverage left blank.' },
     pioneerMature:{ families:pmBins, zoneWeighted:spread(pmW), note:'pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.' },
     generalistSpecialist:{ families:gsBins, zoneWeighted:spread(baW), habitatLabels:nHab,
             note:"Proxy: Levins' standardized breadth B_A of the basic stage's habitat weights; bins at 0.05 and 0.15 (placeholders)." },
@@ -232,7 +232,6 @@ function toMarkdown(R){
   if (R.placed.formList.length){ L.push('', '## Regional forms placed', '', '| Form family | Share of zones |', '|---|---|'); R.placed.formList.forEach(f => L.push(`| ${f.family} | ${pct(f.zoneShare)} |`)); }
   L.push('', '## Type coverage by danger tier', '', `_${R.types.note}_`, '', '| Tier | Zones | Danger | Families | Types | Missing |', '|---|---|---|---|---|---|');
   R.types.byDangerTier.forEach(t => L.push(`| ${t.tier} | ${t.zones} | ${t.danger ? t.danger.join('–') : 'n/a'} | ${t.families} | ${t.types} | ${t.missing.join(', ') || 'none'} |`));
-  L.push('', `**Battle roles:** ${R.battleRoles.note}`);
   const PM = R.pioneerMature, GS = R.generalistSpecialist;
   L.push('', '## Life history and niche breadth', '');
   L.push(`- **Pioneer / middle / mature families:** ${PM.families.pioneer} / ${PM.families.middle} / ${PM.families.mature}; zone-weighted mean pm ${PM.zoneWeighted.mean} (${PM.note})`);

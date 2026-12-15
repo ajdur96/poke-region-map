@@ -87,8 +87,6 @@ _Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the st
 | mid | 31 | 0.177–0.403 | 139 | 18 | none |
 | high | 31 | 0.465–0.78 | 149 | 18 | none |
 
-**Battle roles:** Battle roles are not in profilesData.js yet; coverage left blank.
-
 ## Life history and niche breadth
 
 - **Pioneer / middle / mature families:** 94 / 72 / 32; zone-weighted mean pm 0.376 (pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.)

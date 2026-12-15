@@ -409,10 +409,6 @@
   ],
   "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
  },
- "battleRoles": {
-  "status": "not available",
-  "note": "Battle roles are not in profilesData.js yet; coverage left blank."
- },
  "pioneerMature": {
   "families": {
    "pioneer": 94,

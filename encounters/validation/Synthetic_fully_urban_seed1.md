@@ -82,8 +82,6 @@ _Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the st
 | mid | 2 | 0.465–0.465 | 14 | 9 | Fire, Water, Grass, Electric, Fighting, Ground, Bug, Rock, Dragon |
 | high | 2 | 0.465–0.465 | 14 | 9 | Fire, Water, Grass, Ice, Fighting, Ground, Rock, Ghost, Dragon |
 
-**Battle roles:** Battle roles are not in profilesData.js yet; coverage left blank.
-
 ## Life history and niche breadth
 
 - **Pioneer / middle / mature families:** 14 / 7 / 0; zone-weighted mean pm 0.291 (pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.)
