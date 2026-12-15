@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-11-27 (proto-7)_
+_Last updated: 2026-12-05 (Replan step 2)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -30,7 +30,7 @@ A living record of how the explorable overworld maps (routes, towns, dungeons) a
 - **First test: a 3×3 grid** of squares (4 pm). Replaces the single-route vertical slice as the first step; it tests real seams and corners.
 - **Seam strips and corner blocks (approved 5 pm):** the whole seam band matches across the edge. Each shared edge's band is generated as one 14-tile-wide strip (7 tiles on each side) at the region level, before the maps; each map copies its half. Corners are 14×14 blocks generated from the four surrounding squares. The strip blends the two sides' covers gradually (General tiles only), so rocks don't meet trees at a hard line, and multi-tile objects like trees are never cut by the seam. Why (owner): "what if one opening is bordered by rocks and one by trees?"
 - **Palette recolors approved (8 pm):** recoloring vanilla town tilesets to fit a biome (e.g., Rustboro → sandy desert, Sootopolis → snow) is OK ("Palette change is great").
-- **Corridor width: Option C (8 pm):** a walkable path (3–6 tiles) plus a verge that grows with openness (forest about 1, shrubland about 2, grassland about 3–4). See formula step 3.
+- **Corridor width: Option C (8 pm):** a walkable path (3–6 tiles) plus a verge that grows with openness (forest about 1, shrubland about 2, grassland about 3–4). See formula step 3. **Superseded by OW-05 (path width 2 to 4 tiles, 2026-11-27).**
 - **Adopted from the outside overworld plan (4 pm, all "worth adopting" items):**
   - **Edge width = the narrower side:** edgeWidth = min(widthA, widthB), not the average.
   - **Junctions for 3+ ports:** connect ports through an interior junction, preferably a real OSM intersection; two ports get one path.
@@ -111,7 +111,7 @@ N = metatiles per square side (24 or 32). Values marked "starting" are Claude's 
    - cost(t) = c_cover(t) × (1 + k_slope · slope(t)) × (1 + m · noise(t)); real road tiles × 0.3; water impassable unless a bridge is generated; peaks impassable.
    - The path runs straight (perpendicular to the edge) for the 7 tiles of each edge band.
    - noise = seeded smooth noise so the path meanders instead of running laser-straight.
-3. **Width along the path — Option C (decided 8 pm): path + verge.**
+3. **Width along the path — Option C (decided 8 pm): path + verge.** **Superseded by OW-05.**
    - share_c(s) = share of cover class c within 3 tiles of path point s.
    - Path width: p_raw(s) = Σ_c share_c(s) × p_c; p(s) = clamp(round(p_raw), 3, 6).
    - Verge width (each side): v_raw(s) = Σ_c share_c(s) × v_c; v(s) = clamp(round(v_raw), 1, 4).
@@ -350,7 +350,7 @@ Script: `/home/claude/work/emerald_analysis.py` (reads each route's block data: 
 - **`fitTemplates(inp, plan, rp, atlas, {window})`**, per square, deterministic:
   1. **Large chunks first** (12×12, 12×8, 8×12, 8×8) at cell positions in seeded order, where the template's 4×4 blocks match the planned masses (12×12 may miss 1 block; water never swaps with land); scored by edge agreement with what's placed, how often the template occurs in the games, and reuse in the square.
   2. **4×4 fillers** for the rest, by edge agreement. A cell no template fits is filled by hand and counted (none so far).
-  3. **Trees snapped to whole 2×2 objects** on the square's lattice (templates come from maps whose tree lattice can sit one tile over); other ground classes put on the same lattice, and scraps under 4 blocks merged into their surroundings (neighbouring templates disagree on exact edges, which read as speckle). Rivers untouched.
+  3. **Trees snapped to whole 2×2 objects** on the square's lattice (templates come from maps whose tree lattice can sit one tile over); other ground classes put on the same lattice, and scraps under 4 blocks merged into their surroundings (neighbouring templates disagree on exact edges, which read as speckle). Rivers untouched. **Superseded 2026-12-05 by whole 1×2 columns (step 7).**
   4. **Route skeleton on top:** path 2–4 tiles wide by mass, trails 2 wide (cleared ground), beat spaces cleared; clearing a tree clears the whole tree. Path over a river is counted as a future bridge; **sea routes are surfed**, not paved.
   5. **Beats the trails don't reach** (hidden items, pockets) get a 2-wide gap cut through trees; water and rock are not cut.
   6. **Measured on tiles:** whole trees, reachable ground, sealed-off ground, off-path share (reachable ground off the path), beats reachable, template reuse.
@@ -693,11 +693,11 @@ Preview legibility (2026-11-26, commit 6df4b29): tile glyphs (ledge lip + arrow,
 
 ## Open
 
-- Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16.
+- Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
 - Approve the biome → tileset table.
 - Which community GBA tile packs to use, and their credit terms.
 - Biome-combo secondaries and the incompatible-look fallback rule: approve.
-- Review the prototype implementation choices above (proto-1 and proto-2).
-- 80% off-path target: off-path content alone doesn't reach it (median ~71%). Options: narrower paths in open land, fewer waypoints, or count wild squares' unmarked trails as off-path.
+- Review the prototype implementation choices above (proto-1 and proto-2). **Superseded by the approved architecture (2026-12-05).**
+- 80% off-path target: off-path content alone doesn't reach it (median ~71%). Options: narrower paths in open land, fewer waypoints, or count wild squares' unmarked trails as off-path. **Superseded: step 4 measured 88 to 89% off path; the approved architecture replaced the target.**
 - Verify NDVI loads on the live site (Salt Lake / Arlington).
 - ROM size budget: needs a real build to measure.

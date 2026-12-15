@@ -4,11 +4,11 @@ The previous session built the encounter system for the **Pokémon Region Forge*
 
 ## 1. The project in one paragraph
 
-The owner (GIS analyst, expert level) is building a tool. You pick a real-world area, and the tool generates a **pokeemerald-expansion 1.17.2** ROM hack region from it. Routes follow real roads, and the real environmental data drives the wild encounters. Repo: **`ajdur96/poke-region-map`** (public; pushing straight to `main` is fine). The main app is `regionMapForge.html` (the Forge). The **Dex tab** shows the spawn map, the food-chain pyramid (`pyramid/`) and the regional Pokédex/starters (`starters/`, embedded).
+The owner (GIS analyst, expert level) is building a tool. You pick a real-world area, and the tool generates a **pokeemerald-expansion 1.17.2** ROM hack region from it. Routes follow real roads, and the real environmental data drives the wild encounters. Repo: **`ajdur96/poke-region-map`** (public; pushing straight to `main` is fine) *(superseded by PL-12: one branch per session)*. The main app is `regionMapForge.html` (the Forge). The **Dex tab** shows the spawn map, the food-chain pyramid (`pyramid/`) and the regional Pokédex/starters (`starters/`, embedded).
 
 ## 2. Working rules (owner's standing instructions)
 
-- **Every decision goes in the Project doc `claude/wild-encounters-decisions.md`.**
+- **Every decision goes in the Project doc `claude/wild-encounters-decisions.md`.** *(Superseded by PL-05: log in `docs/decisions/`.)*
   - Keep a local copy and sync it with `project_write` using `local_path`.
   - If that write is refused, `project_read` it first, then repeat the same write.
   - Related logs: `claude/dungeon-decisions.md` and `claude/safari-zone-decisions.md`.

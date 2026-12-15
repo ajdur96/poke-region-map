@@ -1,5 +1,6 @@
-# Habitat → Land Cover Crosswalk (DRAFT)
+# Habitat → Land Cover Crosswalk
 
+_Status: **Approved by the owner, 2026-12-15 (Hub kickoff).** The weights are placeholders, calibrated in E2 (EN-14). Earlier status below._
 _Status: **Draft by Claude, 2026-11-24.** Items marked **Decided** were approved by the owner on 2026-11-24. Everything else is a proposal._
 
 **Where the placeholder weights come from:** they are Claude's judgment calls, not measurements. Claude compared the ESA WorldCover class definitions with Bulbapedia's descriptions of each biome. 1.0 means the class is the biome; 0.5–0.6 means a close cousin (e.g., cropland is grassy but managed; mangroves are trees but wet); 0.3–0.4 means a weak link. No dataset or calibration is behind them yet. They are calibrated in testing, one at a time.

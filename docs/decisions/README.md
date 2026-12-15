@@ -40,16 +40,18 @@ Full wording and reasons are in the logs. This table only names each decision an
 | **PL-01** | v1 is both: one playable region first (v1a), then the public tool (v1b) | 2026-12-14 | Owner, planning session |
 | **PL-02** | No target date; phases are sized in work sessions | 2026-12-14 | Owner, planning session |
 | **PL-03** | The master plan and the decision record live in the repo | 2026-12-14 | Owner, planning session |
-| PL-04 | *Proposed:* the first boot milestone (M1) comes before any new ecological layer | 2026-12-14 | MASTER_PLAN §5 |
-| PL-05 | *Proposed:* the repo copies become the source of truth; Project docs point here | 2026-12-14 | This file |
-| PL-06 | *Proposed:* the working agreements in MASTER_PLAN §9 | 2026-12-14 | MASTER_PLAN §9 |
-| PL-07 | *Proposed:* solver design: topology first (chiseled paths between seam openings, doors and landmarks), the real-road skeleton as a path sketch, backtracking WFC with a connectivity constraint, squares solved in overlapping blocks across seams | 2026-12-15 | MASTER_PLAN › O6; prior-art |
-| PL-08 | *Open:* how v1b delivers a ROM: a build per region, the engine built once with each region written in as data and shipped as a patch, or a build in the browser. X7 informs it | 2026-12-15 | MASTER_PLAN › X7 |
-| PL-09 | *Proposed:* badge level widening, species unlocks and Safari stages run as runtime hooks over one exported table per zone | 2026-12-15 | MASTER_PLAN › C2; prior-art (Roguémon) |
-| PL-10 | *Open:* whether dungeons get puzzle rooms | 2026-12-15 | MASTER_PLAN › D6 |
-| PL-11 | *Proposed:* reuse code only under a permissive licence (MIT, Apache-2.0, MPL-2.0) with its notice; unlicensed repos are read only unless the author agrees; GPL sources give ideas only | 2026-12-15 | prior-art |
+| **PL-04** | M1 First boot comes before any new ecological layer | 2026-12-15 | Owner, Hub kickoff |
+| **PL-05** | The repo copies are the source of truth; Project docs point here | 2026-12-15 | Owner, Hub kickoff |
+| **PL-06** | The working agreements in MASTER_PLAN §9, with multiple side phases allowed | 2026-12-15 | Owner, Hub kickoff |
+| **PL-07** | Solver design: topology first (chiseled paths between seam openings, doors and landmarks), the real-road skeleton as a path sketch, backtracking WFC with a connectivity constraint, squares solved in overlapping blocks across seams. O6's starting design; O5x may propose changes through Hub | 2026-12-15 | Owner, Hub kickoff; MASTER_PLAN › O6; prior-art |
+| PL-08 | *Open:* how v1b delivers a ROM: a build per region, the engine built once with each region written in as data and shipped as a patch, or a build in the browser. Decided at the Hub review right after X7, no later than the start of X5 | 2026-12-15 | MASTER_PLAN › X7 |
+| **PL-09** | Badge level widening, species unlocks and Safari stages run as runtime hooks over one exported table per zone | 2026-12-15 | Owner, Hub kickoff; MASTER_PLAN › C2; prior-art (Roguémon) |
+| PL-10 | *Parked until D4:* whether dungeons get puzzle rooms | 2026-12-15 | Owner, Hub kickoff; MASTER_PLAN › D6 |
+| **PL-11** | Reuse code only under a permissive licence (MIT, Apache-2.0, MPL-2.0) with its notice; unlicensed repos are read only unless the author agrees; GPL sources give ideas only | 2026-12-15 | Owner, Hub kickoff; prior-art |
 | **PL-12** | One branch per session, merged to `main` when the tests pass | 2026-12-15 | Owner, sessions planning |
 | **PL-13** | Eight specialised sessions; code sessions work in the repo, Hub and Story design run as Project chats | 2026-12-15 | Owner, sessions planning; docs/sessions/ |
+| **PL-14** | Code licence: MIT. Data derived from Bulbapedia stays CC BY-NC-SA 2.5 (XW-02), named file by file in NOTICE | 2026-12-15 | Owner, Hub kickoff; F1 |
+| **PL-15** | There are 16 towns, no more and no fewer | 2026-12-15 | Owner, Hub kickoff (conflict 1) |
 | EN-01 | Engine pinned: pokeemerald-expansion 1.17.2, commit `79dd436` | 2026-11-24 | encounters › Architecture |
 | EN-02 | Two pipelines: offline profile builder (Python), runtime generator (browser) | 2026-11-24 | encounters › Architecture |
 | EN-03 | Explicit stored seed; a manifest records seed, model and data versions, parameters | 2026-11-24 | encounters › Architecture |
@@ -88,7 +90,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | SA-01 | The player establishes the Safari Zone, in the start town | 2026-12-14 | safari › Concept |
 | SA-02 | Equal swaps per area per stage; families per area is the knob | 2026-12-14 | safari › Concept |
 | ST-01 | Simplified Emerald story; open world after the tutorial; badge gates only | not dated | story › Concept |
-| ST-02 | 12 to 24 towns, one gym each; the user picks the start town, which is the Surf gym town | not dated | story › Towns, Start town |
+| ST-02 | 12 to 24 towns, one gym each; the user picks the start town, which is the Surf gym town *(town range superseded by PL-15)* | not dated | story › Towns, Start town |
 | ST-03 | Gyms by habitat; one-Pokémon gauntlet; the winning Pokémon gets the field move | not dated | story › Gyms and HMs |
 | ST-04 | Final eight HMs and their single-use items | not dated | story › HM list |
 | ST-05 | 17 missions; six-step template; Match Call; can't be failed | 2026-11-28, 11-29 | story › Field research |
@@ -109,11 +111,12 @@ Found while building the plan. Each needs the owner's call before the phase that
 
 | # | Conflict or gap | Proposed resolution (Claude) | Blocks | Owner's call |
 |---|---|---|---|---|
-| 1 | **Town count.** ST-02 allows up to 24 towns. overworld › Decided accepts a cap of 16 "if necessary" and lists "town count above 16" as Open. The exporter stops above 16 town slots. | v1a caps at 16; R1 decides for v1b between borrowing Kanto sections and adding MAPSECs. | R1 | |
-| 2 | **Landmark slots.** DU-03 gives 24 landmark name slots (16 plus borrowed Kanto ones). The exporter has 16, and two of them are `MAPSEC_SAFARI_ZONE` and `MAPSEC_SKY_PILLAR`, which the Safari Zone and the Sky Pillar story site need for themselves. | R1 reserves the MAPSECs that story and features need, then adds Kanto borrowing to the exporter. | R1, X5 | |
-| 3 | **Climate.** encounters › Stage 2 still lists WorldClim variables as decided, and Data sources still lists WorldClim. EN-11 replaced it. | Mark both lines Superseded by EN-11. | none | |
-| 4 | **Starter lines.** encounters › Stage 3 hard filters and the slice roster still exclude the offered starter lines. Scope (2026-12-01) says they are no longer excluded, and EN-12 takes starters from absent families. | Mark the Stage 3 line Superseded. | none | |
-| 5 | **Overworld log status.** Corridor Option C (11-25) was replaced by OW-05; the 2×2 tree lattice (11-28) by 1×2 columns (12-05). Neither old line is marked. The header says 11-27 but entries run to 12-05. The Open list still has items the approved architecture replaced, such as the 80% off-path target (step 4 measured 88 to 89%) and the proto-1 and proto-2 reviews. | Mark the replaced lines, refresh the header and Open list. | none | |
-| 6 | **Crosswalk status.** It is titled DRAFT, yet all six owner questions are decided. encounters › Open still says it awaits review. | Approve it (weights stay placeholders to calibrate), or name what is still draft. | E2 | |
-| 7 | **Milestone order.** EN-16 put the ROM vertical slice before the ecological layers. The layers came first and no ROM has been built. | PL-04. | M1 | |
-| 8 | **Trade evolutions.** ST-10 says no trading is required, but nothing decides how trade evolutions (Kadabra, Machoke, Graveler, Haunter and later ones) work for the player's own Pokémon. | Add to the C3 design questions. | C3 | |
+| 1 | **Town count.** ST-02 allows up to 24 towns. overworld › Decided accepts a cap of 16 "if necessary" and lists "town count above 16" as Open. The exporter stops above 16 town slots. | v1a caps at 16; R1 decides for v1b between borrowing Kanto sections and adding MAPSECs. | R1 | 2026-12-15: "just 16." Then: "let's just say that there is 16 towns. I don't want more or less." PL-15. |
+| 2 | **Landmark slots.** DU-03 gives 24 landmark name slots (16 plus borrowed Kanto ones). The exporter has 16, and two of them are `MAPSEC_SAFARI_ZONE` and `MAPSEC_SKY_PILLAR`, which the Safari Zone and the Sky Pillar story site need for themselves. | R1 reserves the MAPSECs that story and features need, then adds Kanto borrowing to the exporter. | R1, X5 | 2026-12-15: "Safari zone will be located in a city, and I'm reconsidering borrowing so heavily from the emerald story so I'm not sure if sky pillar will exist or be central." R1 reserves no Sky Pillar MAPSEC until N1 decides. |
+| 3 | **Climate.** encounters › Stage 2 still lists WorldClim variables as decided, and Data sources still lists WorldClim. EN-11 replaced it. | Mark both lines Superseded by EN-11. | none | 2026-12-15: approve. Marked in place. |
+| 4 | **Starter lines.** encounters › Stage 3 hard filters and the slice roster still exclude the offered starter lines. Scope (2026-12-01) says they are no longer excluded, and EN-12 takes starters from absent families. | Mark the Stage 3 line Superseded. | none | 2026-12-15: approve. Marked in place. |
+| 5 | **Overworld log status.** Corridor Option C (11-25) was replaced by OW-05; the 2×2 tree lattice (11-28) by 1×2 columns (12-05). Neither old line is marked. The header says 11-27 but entries run to 12-05. The Open list still has items the approved architecture replaced, such as the 80% off-path target (step 4 measured 88 to 89%) and the proto-1 and proto-2 reviews. | Mark the replaced lines, refresh the header and Open list. | none | 2026-12-15: approve. Marked in place. |
+| 6 | **Crosswalk status.** It is titled DRAFT, yet all six owner questions are decided. encounters › Open still says it awaits review. | Approve it (weights stay placeholders to calibrate), or name what is still draft. | E2 | 2026-12-15: approve. Crosswalk approved; weights are placeholders for E2. |
+| 7 | **Milestone order.** EN-16 put the ROM vertical slice before the ecological layers. The layers came first and no ROM has been built. | PL-04. | M1 | 2026-12-15: approved. PL-04. |
+| 8 | **Trade evolutions.** ST-10 says no trading is required, but nothing decides how trade evolutions (Kadabra, Machoke, Graveler, Haunter and later ones) work for the player's own Pokémon. | Add to the C3 design questions. | C3 | 2026-12-15: approved. On C3's list. |
+| 9 | **Stale handoff rules.** `docs/handoffs/2026-12-14-encounters.md` says to log decisions in `claude/wild-encounters-decisions.md` and that pushing straight to `main` is fine. | Mark both lines superseded by PL-05 and PL-12. | E1 | 2026-12-15: approve. Marked in place. |
