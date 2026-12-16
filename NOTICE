@@ -95,7 +95,7 @@ decompilation of Pokémon Emerald, are © Nintendo / GAME FREAK. They appear in:
     town points in data/ne/.
   Köppen-Geiger 1986–2010, Rubel, Brugger, Haslinger & Auer (2017), via the
     kgcpy package (BSD): data/climate/.
-  CHELSA v2.1 (https://chelsa-climate.org), licence: ________ : data/chelsa/.
+  CHELSA v2.1 (https://chelsa-climate.org), CC0 1.0: data/chelsa/.
   NOAA World Ocean Atlas 2023, Locarnini et al. (2024), US public domain:
     data/sst/.
   ESA WorldCover 2021: © ESA WorldCover project 2021 / Contains modified
