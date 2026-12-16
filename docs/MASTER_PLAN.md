@@ -120,7 +120,7 @@ _Now: steps 1 and 2 done (Dec 5); legacy generator frozen (OA-06); step 3 is X2.
 **Decisions needed:** the solver design (PL-07), the FRLG and Emerald seam rule (overworld-architecture › Gameplay and seams), the biome to tileset table and combo secondaries, community tile packs and their credits (overworld › Open), and town count (conflict 1).
 
 ### E. Wild encounters
-_Now: built for all generations and regional forms; the next phase is calibration (handoff)._
+_Now: E1 harness built (`encounters/validate.js`, PR 3, Account B); Cascade and synthetic baselines done; Arlington, Salt Lake, Bitterroot wait on the owner's exports. E2 calibration next._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
