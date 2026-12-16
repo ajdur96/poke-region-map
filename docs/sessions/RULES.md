@@ -33,13 +33,24 @@ This is how the project keeps usage down.
 
 ## Git (code sessions)
 
-- One branch per phase chat, named `<session>/<phase>-<slug>`, such as `overworld/o4-knowledge-base`, started from a fresh `main` (PL-12).
-- **Before starting,** fetch and look for a branch of your session that isn't merged into `main`. If one exists, stop and ask the owner: another account or chat may be working on it.
+- One branch per phase chat, started from a fresh `main` (PL-12). Name it `<session>/<phase>-<slug>`, such as `overworld/o4-knowledge-base`, unless the environment assigns a name (cloud project threads use `claude/project-thread-*`). Then keep the assigned name; the PR title carries the phase.
+- **Before starting,** run `git fetch` and list open PRs (`gh api 'repos/ajdur96/poke-region-map/pulls?state=open'`). If any open PR's title starts with your phase ID, stop and ask the owner: another account or chat holds it. Don't trust project memory for repo state; the repo is the only status board.
+- **Claim with a draft PR.** On your first push, open a draft PR titled `[<phase>] <short name>`, such as `[E2] Calibration`, labelled `acct-A` or `acct-B`. The draft PR is the claim; closing or merging it releases the claim. Mark it ready for review when the phase is done.
 - **Push your branch at every commit,** so another account can pick up the work if this chat hits its usage limit.
 - Touch only your session's folders (§3 of the plan and your session file), your section's logs, your section's "Now" line in MASTER_PLAN §4, and your handoff. Anything else: say so and ask. Hub owns the rest of `docs/`.
 - **Extract what you touch** (plan §3): moving code out of `regionMapForge.html` is its own commit with no change in behaviour.
-- Merge to `main` when the tests pass, and when CI is green once F1 lands. A phase with an owner check-in (O5, O6, O7, or any marked in the plan) merges only after the owner says so.
+- Everything reaches `main` through a PR, never a direct push (PL-16). Merge when the tests pass and CI is green on the PR. A phase with an owner check-in (O5, O6, O7, or any marked in the plan) merges only after the owner says so.
+- The `main` ruleset requires the `node-tests` check and a branch that is up to date with `main`. If GitHub says the branch is behind, merge `main` into it and let CI run again.
+- Before merging, update your section's "Now" line in MASTER_PLAN §4 in the same PR.
 - Never force-push `main`. Never push tags without asking.
+
+## Two accounts
+
+Two claude.ai accounts work this repo (PL-16). Both push as `ajdur96`, so tell them apart by the `acct-` label and the handoff's Account line, never by git author.
+
+- **Account A** runs the critical path slot. **Account B** runs the side slot. (Slots: sessions README › If only two run at once.)
+- Each account runs one code chat at a time. Hub runs in one account only: Account A.
+- To move a phase to the other account, finish or pause with a handoff and push; the other account picks up from the same draft PR and relabels it.
 
 ## Decisions
 
@@ -58,7 +69,7 @@ Hub and Story design run as chats in the Claude Project. They read the repo thro
 
 End every chat with a handoff at `docs/handoffs/YYYY-MM-DD-<session>.md` (a design chat puts it in its Update block). Keep it to 40 lines:
 
-1. Phase and branch; what's done, with commits; tests run.
+1. Phase, branch, PR and account (A or B); what's done, with commits; tests run.
 2. Decisions logged (IDs or log lines).
 3. **For Hub:** new decisions, conflicts, plan changes.
 4. Questions for the owner.
