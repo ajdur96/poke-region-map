@@ -52,6 +52,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | **PL-13** | Eight specialised sessions; code sessions work in the repo, Hub and Story design run as Project chats | 2026-12-15 | Owner, sessions planning; docs/sessions/ |
 | **PL-14** | Code licence: MIT. Data derived from Bulbapedia stays CC BY-NC-SA 2.5 (XW-02), named file by file in NOTICE | 2026-12-15 | Owner, Hub kickoff; F1 |
 | **PL-15** | There are 16 towns, no more and no fewer | 2026-12-15 | Owner, Hub kickoff (conflict 1) |
+| **PL-16** | Two accounts: one slot each (A critical path and Hub, B side); a draft PR titled with the phase ID is the claim; PR-only merges to `main` with CI required | 2026-12-15 | Owner, two-account thread |
 | EN-01 | Engine pinned: pokeemerald-expansion 1.17.2, commit `79dd436` | 2026-11-24 | encounters › Architecture |
 | EN-02 | Two pipelines: offline profile builder (Python), runtime generator (browser) | 2026-11-24 | encounters › Architecture |
 | EN-03 | Explicit stored seed; a manifest records seed, model and data versions, parameters | 2026-11-24 | encounters › Architecture |
