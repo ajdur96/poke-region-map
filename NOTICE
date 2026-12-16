@@ -82,6 +82,8 @@ decompilation of Pokémon Emerald, are © Nintendo / GAME FREAK. They appear in:
   overworld/tileModel.js       (tools/build_tile_model.py)
   overworld/templateAtlas.js   (tools/build_runtime_atlas.py)
   overworld/patternModel.js    (tools/build_pattern_model.py)
+  tests/fixtures/route101-package/   (tools/export/exportMap.py; Route 101's
+                                      map header, events and block data)
 
 ------------------------------------------------------------------------
 3. Other data credits

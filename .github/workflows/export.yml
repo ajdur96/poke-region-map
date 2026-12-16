@@ -1,0 +1,70 @@
+name: Export and build
+
+# X1/X2. Runs only when the exporter, the harness or their fixtures change, and by hand from the
+# Actions tab. Not a required check: the ROM build takes several minutes.
+on:
+  push:
+    paths:
+      - 'tools/export/**'
+      - 'tools/apply_to_pokeemerald.py'
+      - 'tests/fixtures/**'
+      - '.github/workflows/export.yml'
+  pull_request:
+    paths:
+      - 'tools/export/**'
+      - 'tools/apply_to_pokeemerald.py'
+      - 'tests/fixtures/**'
+      - '.github/workflows/export.yml'
+  workflow_dispatch:
+
+env:
+  ENGINE_REPO: https://github.com/rh-hideout/pokeemerald-expansion
+  ENGINE_TAG: expansion/1.17.2
+
+jobs:
+  round-trip:
+    # Every vanilla map through the package format and back, plus the budget check on the clean engine.
+    # Needs only the engine's data files, so it clones sparsely (a few MB).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sparse clone of the pinned engine
+        run: |
+          git clone -q --depth 1 --branch "$ENGINE_TAG" --filter=blob:none --sparse "$ENGINE_REPO" "$RUNNER_TEMP/engine"
+          cd "$RUNNER_TEMP/engine"
+          git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
+            '/data/tilesets/**/metatiles.bin' /src/data/tilesets/ /src/data/region_map/ /include/
+      - name: Unit tests and vanilla round trip
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py
+      - name: Budget check on the clean engine
+        run: python tools/export/budget.py "$RUNNER_TEMP/engine"
+      - name: Applying the Route 101 fixture changes no engine file
+        run: |
+          echo "sparse clone for CI" > "$RUNNER_TEMP/engine/.git/poke-region-map-harness"
+          python tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/r.json"
+          python -c "import json,sys; c=json.load(open(sys.argv[1]))['changedFiles']; print(c); sys.exit(1 if c else 0)" "$RUNNER_TEMP/r.json"
+
+  build-rom:
+    # The harness end to end: clone the pinned engine, apply the Route 101 fixture, check the budget, make.
+    # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
+    needs: round-trip
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev
+      - name: Build the fixture package
+        run: python3 tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
+      - name: Upload the build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: ${{ runner.temp }}/build_report.json
+          if-no-files-found: ignore
