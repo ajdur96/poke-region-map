@@ -73,7 +73,7 @@ The gallery and the tests guard every move.
 **Sizes** are relative: S ≈ 2 work sessions, M ≈ 5, L ≈ 10, XL ≈ 20. They are T-shirt sizes, not estimates, and get replaced by measured counts as phases finish. Phases marked **v1b** start after v1a.
 
 ### F. Foundation
-_Now: decisions moved into the repo with this plan; no CI, no licence file._
+_Now: F1 done 2026-12-15 (CI runs every Node test, MIT LICENSE, NOTICE, README fixed); the `ow-legacy-freeze` tag is pushed from the owner's machine; next is X1._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

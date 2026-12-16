@@ -150,6 +150,8 @@ Three at once is the sweet spot. v1a then waits only on the critical path, not o
 1. **Critical path slot:** Build and Export until X2, then Overworld until O8a, then Story build (N4, N5).
 2. **Side slot,** in this order: Encounters and Data (E1, E2), Engine C (C4 first), Story design (N1, N3), Forge and Release (R1, F2), Dungeons and Safari.
 
+With two accounts, each account owns one slot (RULES.md › Two accounts).
+
 Hub chats don't take a slot: they're short visits.
 
 ## Keeping usage down
