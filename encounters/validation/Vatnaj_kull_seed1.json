@@ -1,0 +1,669 @@
+{
+ "region": "Vatnajökull",
+ "seed": "1",
+ "generator": "encounters-v0",
+ "zoneFile": "upload: Vatnaj_kull_zones_climate.json",
+ "zones": {
+  "outdoor": 90,
+  "withTables": 90,
+  "dungeonFloors": 51
+ },
+ "regionalDex": {
+  "species": 320,
+  "range": [
+   150,
+   500
+  ],
+  "ok": true
+ },
+ "placed": {
+  "families": 142,
+  "forms": 9,
+  "formList": [
+   {
+    "family": "tauros-paldea-combat-breed",
+    "zoneShare": 0.189
+   },
+   {
+    "family": "voltorb-hisui",
+    "zoneShare": 0.122
+   },
+   {
+    "family": "sandshrew-alola",
+    "zoneShare": 0.044
+   },
+   {
+    "family": "basculin-white-striped",
+    "zoneShare": 0.033
+   },
+   {
+    "family": "darumaka-galar",
+    "zoneShare": 0.033
+   },
+   {
+    "family": "corsola-galar",
+    "zoneShare": 0.033
+   },
+   {
+    "family": "vulpix-alola",
+    "zoneShare": 0.022
+   },
+   {
+    "family": "geodude-alola",
+    "zoneShare": 0.022
+   },
+   {
+    "family": "growlithe-hisui",
+    "zoneShare": 0.011
+   }
+  ]
+ },
+ "diversity": {
+  "alphaFamiliesPerZone": {
+   "n": 90,
+   "min": 3,
+   "median": 8,
+   "mean": 8.667,
+   "max": 17
+  },
+  "gamma": 142,
+  "whittakerBeta": 16.385
+ },
+ "perMethod": {
+  "grass": {
+   "tables": 356,
+   "species": {
+    "n": 356,
+    "min": 1,
+    "median": 6,
+    "mean": 5.508,
+    "max": 9
+   },
+   "topShare": {
+    "n": 356,
+    "min": 0.25,
+    "median": 0.35,
+    "mean": 0.37,
+    "max": 1
+   },
+   "pielouJ": {
+    "n": 354,
+    "min": 0.726,
+    "median": 0.868,
+    "mean": 0.884,
+    "max": 0.995
+   }
+  },
+  "surf": {
+   "tables": 130,
+   "species": {
+    "n": 130,
+    "min": 1,
+    "median": 3,
+    "mean": 2.431,
+    "max": 4
+   },
+   "topShare": {
+    "n": 130,
+    "min": 0.61,
+    "median": 0.65,
+    "mean": 0.729,
+    "max": 1
+   },
+   "pielouJ": {
+    "n": 106,
+    "min": 0.203,
+    "median": 0.631,
+    "mean": 0.718,
+    "max": 0.965
+   }
+  },
+  "rockSmash": {
+   "tables": 128,
+   "species": {
+    "n": 128,
+    "min": 2,
+    "median": 3,
+    "mean": 2.922,
+    "max": 4
+   },
+   "topShare": {
+    "n": 128,
+    "min": 0.65,
+    "median": 0.65,
+    "mean": 0.685,
+    "max": 0.9
+   },
+   "pielouJ": {
+    "n": 128,
+    "min": 0.303,
+    "median": 0.631,
+    "mean": 0.644,
+    "max": 0.893
+   }
+  },
+  "oldRod": {
+   "tables": 118,
+   "species": {
+    "n": 118,
+    "min": 1,
+    "median": 1,
+    "mean": 1.432,
+    "max": 2
+   },
+   "topShare": {
+    "n": 118,
+    "min": 0.7,
+    "median": 1,
+    "mean": 0.87,
+    "max": 1
+   },
+   "pielouJ": {
+    "n": 51,
+    "min": 0.881,
+    "median": 0.881,
+    "mean": 0.881,
+    "max": 0.881
+   }
+  },
+  "goodRod": {
+   "tables": 118,
+   "species": {
+    "n": 118,
+    "min": 1,
+    "median": 2,
+    "mean": 2.034,
+    "max": 3
+   },
+   "topShare": {
+    "n": 118,
+    "min": 0.6,
+    "median": 0.8,
+    "mean": 0.793,
+    "max": 1
+   },
+   "pielouJ": {
+    "n": 104,
+    "min": 0.722,
+    "median": 0.722,
+    "mean": 0.747,
+    "max": 0.865
+   }
+  },
+  "superRod": {
+   "tables": 118,
+   "species": {
+    "n": 118,
+    "min": 1,
+    "median": 3,
+    "mean": 2.644,
+    "max": 4
+   },
+   "topShare": {
+    "n": 118,
+    "min": 0.44,
+    "median": 0.59,
+    "mean": 0.724,
+    "max": 1
+   },
+   "pielouJ": {
+    "n": 104,
+    "min": 0.203,
+    "median": 0.67,
+    "mean": 0.605,
+    "max": 0.977
+   }
+  }
+ },
+ "medianSpeciesByTime": {
+  "Morning": {
+   "grass": 6,
+   "surf": 3,
+   "rockSmash": 3,
+   "oldRod": 1,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Day": {
+   "grass": 6,
+   "surf": 3,
+   "rockSmash": 3,
+   "oldRod": 1,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Evening": {
+   "grass": 6,
+   "surf": 3,
+   "rockSmash": 3,
+   "oldRod": 1,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Night": {
+   "grass": 4,
+   "surf": 2,
+   "rockSmash": 3,
+   "oldRod": 1,
+   "goodRod": 2,
+   "superRod": 2
+  }
+ },
+ "emptyTables": {
+  "count": 43,
+  "list": [
+   {
+    "zone": "Reykjavik – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Reykjavik – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Reykjavik – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Reykjavik – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Eiðar",
+    "method": "fish"
+   },
+   {
+    "zone": "Akureyri",
+    "method": "surf"
+   },
+   {
+    "zone": "Akureyri",
+    "method": "fish"
+   },
+   {
+    "zone": "Brú",
+    "method": "surf"
+   },
+   {
+    "zone": "Brú",
+    "method": "fish"
+   },
+   {
+    "zone": "Djúpivogur",
+    "method": "surf"
+   },
+   {
+    "zone": "Djúpivogur",
+    "method": "fish"
+   },
+   {
+    "zone": "Hvítárvatn",
+    "method": "surf"
+   },
+   {
+    "zone": "Hvítárvatn",
+    "method": "fish"
+   },
+   {
+    "zone": "Hvítá River Walk West – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Hvítá River Walk West – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Hvítá River Walk South",
+    "method": "fish"
+   },
+   {
+    "zone": "Hvítá River Crossing – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Hvítá River Crossing – 3",
+    "method": "surf"
+   },
+   {
+    "zone": "Hvítá River Crossing – 3",
+    "method": "fish"
+   },
+   {
+    "zone": "Greenland Sea Coast West – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Greenland Sea Coast West – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Greenland Sea Coast – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Greenland Sea Coast – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Greenland Sea Coast – 3",
+    "method": "surf"
+   },
+   {
+    "zone": "Greenland Sea Coast – 3",
+    "method": "fish"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Atlantic Ocean Coast – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Atlantic Ocean Coast – 1",
+    "method": "fish"
+   },
+   {
+    "zone": "Atlantic Ocean Coast – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Atlantic Ocean Coast – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk East – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Jökulsá í Fljótsdal River Walk East – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Greenland Sea Passage – 3",
+    "method": "surf"
+   },
+   {
+    "zone": "Greenland Sea Passage – 3",
+    "method": "fish"
+   },
+   {
+    "zone": "Héraðsvötn River Walk – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Héraðsvötn River Walk – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Jökulsá á Brú River Crossing – 2",
+    "method": "surf"
+   },
+   {
+    "zone": "Jökulsá á Brú River Crossing – 2",
+    "method": "fish"
+   },
+   {
+    "zone": "Atlantic Ocean Passage – 1",
+    "method": "surf"
+   },
+   {
+    "zone": "Atlantic Ocean Passage – 1",
+    "method": "fish"
+   }
+  ],
+  "zonesWithoutTables": []
+ },
+ "repeat": {
+  "zoneShare": {
+   "n": 142,
+   "min": 0.011,
+   "median": 0.044,
+   "mean": 0.061,
+   "max": 0.244
+  },
+  "over25pct": 0,
+  "over10pct": 29,
+  "top": [
+   {
+    "family": "zangoose",
+    "zones": 22,
+    "share": 0.244
+   },
+   {
+    "family": "hatenna",
+    "zones": 19,
+    "share": 0.211
+   },
+   {
+    "family": "cyndaquil",
+    "zones": 18,
+    "share": 0.2
+   },
+   {
+    "family": "magnemite",
+    "zones": 17,
+    "share": 0.189
+   },
+   {
+    "family": "tauros-paldea-combat-breed",
+    "zones": 17,
+    "share": 0.189
+   },
+   {
+    "family": "comfey",
+    "zones": 15,
+    "share": 0.167
+   },
+   {
+    "family": "beldum",
+    "zones": 15,
+    "share": 0.167
+   },
+   {
+    "family": "nacli",
+    "zones": 14,
+    "share": 0.156
+   },
+   {
+    "family": "electrike",
+    "zones": 14,
+    "share": 0.156
+   },
+   {
+    "family": "castform",
+    "zones": 13,
+    "share": 0.144
+   },
+   {
+    "family": "golett",
+    "zones": 13,
+    "share": 0.144
+   },
+   {
+    "family": "dwebble",
+    "zones": 13,
+    "share": 0.144
+   },
+   {
+    "family": "oshawott",
+    "zones": 13,
+    "share": 0.144
+   },
+   {
+    "family": "sunkern",
+    "zones": 13,
+    "share": 0.144
+   },
+   {
+    "family": "elekid",
+    "zones": 12,
+    "share": 0.133
+   }
+  ]
+ },
+ "types": {
+  "basicStage": 18,
+  "wholeFamily": 18,
+  "missingBasic": [],
+  "missingFamily": [],
+  "byDangerTier": [
+   {
+    "tier": "low",
+    "zones": 30,
+    "danger": [
+     0,
+     0.302
+    ],
+    "families": 106,
+    "types": 18,
+    "missing": []
+   },
+   {
+    "tier": "mid",
+    "zones": 30,
+    "danger": [
+     0.329,
+     0.49
+    ],
+    "families": 99,
+    "types": 18,
+    "missing": []
+   },
+   {
+    "tier": "high",
+    "zones": 30,
+    "danger": [
+     0.497,
+     0.818
+    ],
+    "families": 89,
+    "types": 18,
+    "missing": []
+   }
+  ],
+  "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
+ },
+ "pioneerMature": {
+  "families": {
+   "pioneer": 53,
+   "middle": 64,
+   "mature": 25
+  },
+  "zoneWeighted": {
+   "n": 780,
+   "min": 0.002,
+   "median": 0.401,
+   "mean": 0.408,
+   "max": 0.922
+  },
+  "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
+ },
+ "generalistSpecialist": {
+  "habitat": {
+   "families": {
+    "specialist": 50,
+    "middle": 56,
+    "generalist": 36,
+    "none": 0
+   },
+   "zoneWeightedLabels": {
+    "n": 780,
+    "min": 1,
+    "median": 2,
+    "mean": 1.971,
+    "max": 6
+   },
+   "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
+  },
+  "climate": {
+   "heatIqrC": {
+    "families": {
+     "narrow": 23,
+     "middle": 25,
+     "wide": 29,
+     "none": 65
+    },
+    "zoneWeighted": {
+     "n": 411,
+     "min": 1.3,
+     "median": 7.2,
+     "mean": 7.305,
+     "max": 22.4
+    },
+    "rosterTerciles": [
+     4.3,
+     7.8
+    ]
+   },
+   "rainIqrLog10": {
+    "families": {
+     "narrow": 23,
+     "middle": 26,
+     "wide": 28,
+     "none": 65
+    },
+    "zoneWeighted": {
+     "n": 411,
+     "min": 0.085,
+     "median": 0.245,
+     "mean": 0.271,
+     "max": 0.578
+    },
+    "rosterTerciles": [
+     0.206,
+     0.281
+    ]
+   },
+   "note": "GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism."
+  }
+ },
+ "dayNightTurnover": {
+  "dayNight": {
+   "n": 244,
+   "min": 0,
+   "median": 0.333,
+   "mean": 0.326,
+   "max": 1
+  },
+  "morningDay": {
+   "n": 244,
+   "min": 0,
+   "median": 0,
+   "mean": 0.015,
+   "max": 0.333
+  },
+  "dayEvening": {
+   "n": 244,
+   "min": 0,
+   "median": 0,
+   "mean": 0.058,
+   "max": 0.667
+  }
+ },
+ "climateMismatch": {
+  "zonesWithClimate": 90,
+  "pairs": 411,
+  "wetterThanP90": 0.333,
+  "drierThanP10": 0.022,
+  "hotterThanP90": 0.015,
+  "colderThanP10": 0.835,
+  "seaPairs": 85,
+  "seaWarmerThanP90": 0.071,
+  "seaColderThanP10": 0.424,
+  "note": null
+ }
+}
