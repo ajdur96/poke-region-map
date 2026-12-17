@@ -58,7 +58,7 @@ jobs:
       - name: Install the toolchain (engine docs/install/linux/UBUNTU.md)
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev
+          sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev pkg-config
       - name: Build the fixture package
         run: python3 tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
       - name: Upload the build report

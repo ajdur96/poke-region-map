@@ -42,6 +42,7 @@ from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 DEFAULT_ENGINE = os.path.join(os.path.expanduser('~'), '.cache', 'poke-region-map', 'pokeemerald-expansion')
 OWNED_MARK = 'poke-region-map-harness'  # file inside .git/ marking a checkout this harness cloned
 ROM_NAME = 'pokeemerald.gba'
+TESTED_GCC = 13  # arm-none-eabi-gcc on GitHub's ubuntu-24.04 runner, where the fixture ROM builds
 
 
 class HarnessError(Exception):
@@ -138,14 +139,25 @@ def build(engine, jobs, log):
     if not cc:
         raise HarnessError('arm-none-eabi-gcc not found. Install it (Ubuntu: gcc-arm-none-eabi; or devkitARM '
                            'with $DEVKITARM set) and see the engine\'s INSTALL.md.')
-    log(f'make -j{jobs} (compiler {cc})')
+    if not shutil.which('pkg-config'):
+        raise HarnessError('pkg-config not found; the engine\'s tools need it (Ubuntu: sudo apt install pkg-config).')
+    version = subprocess.run([cc, '-dumpversion'], capture_output=True, text=True).stdout.strip()
+    major = int(version.split('.')[0]) if version.split('.')[0].isdigit() else None
+    if major is not None and major < TESTED_GCC:
+        log(f'WARNING: arm-none-eabi-gcc {version} is older than the GCC {TESTED_GCC} this harness is tested with '
+            f'(Ubuntu 24.04). Older compilers can fail on the engine\'s newer C.')
+    log(f'make -j{jobs} (compiler {cc}, version {version or "unknown"})')
     t0 = time.time()
     r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
     seconds = round(time.time() - t0)
     tail = '\n'.join((r.stdout + r.stderr).strip().splitlines()[-40:])
     rom = os.path.join(engine, ROM_NAME)
     if r.returncode or not os.path.exists(rom):
-        raise HarnessError(f'make failed after {seconds}s:\n{tail}')
+        hint = ''
+        if 'a label can only be part of a statement' in r.stdout + r.stderr:
+            hint = (f'\nHINT: this error means the compiler ({version}) is too old for the engine\'s C. '
+                    f'Use GCC {TESTED_GCC} or newer, e.g. Ubuntu 24.04\'s gcc-arm-none-eabi.')
+        raise HarnessError(f'make failed after {seconds}s:\n{tail}{hint}')
     data = open(rom, 'rb').read()
     return {'rom': rom, 'bytes': len(data), 'sha1': hashlib.sha1(data).hexdigest(), 'seconds': seconds}
 

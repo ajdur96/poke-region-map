@@ -30,7 +30,8 @@ changes no file, which proves the format carries everything that map needs (X2's
 # apply and check only (no compiler needed)
 python3 tools/export/buildRom.py tests/fixtures/route101-package --no-build
 
-# full build: needs arm-none-eabi-gcc (Ubuntu: see the engine's docs/install/linux/UBUNTU.md) or devkitARM
+# full build: needs arm-none-eabi-gcc 13+ and pkg-config (Ubuntu 24.04 packages; on Windows use WSL
+# with Ubuntu 24.04; an older compiler failed on the engine's C on 2026-12-17) or devkitARM
 python3 tools/export/buildRom.py tests/fixtures/route101-package
 ```
 
