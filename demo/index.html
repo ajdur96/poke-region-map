@@ -3972,6 +3972,7 @@ const SET = {
   branchCutoff:0.3,             // placeholder: a branched evolution drops out below this share of the best branch's fit
   climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
   clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
+  borrowWeakerMembers:false,   // owner 2026-12-17 (C1): weaker-evidence members no longer widen the family's climate range
   proxyClimate:true, proxyEvidence:0.4, proxyMinWeight:0.2,   // placeholders (owner chose the rule 2026-12-17): stand-in climate for families with no organism
   heatWidth:[1.5, 4], rainWidth:[0.1, 0.3], seaWidth:[1, 3],   // seaWidth: sea-temperature fade, °C (placeholder, 2026-12-14)   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
@@ -4158,7 +4159,11 @@ function familyClimateFit(f, z, water = false){
   // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
   const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
   let support = 0;
-  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
+  // C1 (owner, 2026-12-17): with a basic stage organism, only members whose evidence (uncapped) is at least the basic
+  // stage's widen the range; weaker members no longer lend their range (Cyndaquil borrowed Typhlosion's cold one)
+  const repEv = f.repClimate ? (f.repClimate.ev || 0) : -Infinity;
+  for (const cl of f.climates) if (SET.borrowWeakerMembers || !f.repClimate || cl === f.repClimate || (cl.ev || 0) >= repEv)
+    support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
   return 1 - S + support;
 }
 

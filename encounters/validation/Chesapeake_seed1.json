@@ -9,7 +9,7 @@
   "dungeonFloors": 42
  },
  "regionalDex": {
-  "species": 339,
+  "species": 336,
   "range": [
    150,
    500
@@ -17,28 +17,32 @@
   "ok": true
  },
  "placed": {
-  "families": 138,
+  "families": 139,
   "forms": 8,
   "formList": [
    {
     "family": "rattata-alola",
-    "zoneShare": 0.163
+    "zoneShare": 0.154
    },
    {
     "family": "meowth-alola",
-    "zoneShare": 0.144
+    "zoneShare": 0.135
    },
    {
     "family": "zigzagoon-galar",
-    "zoneShare": 0.125
-   },
-   {
-    "family": "grimer-alola",
-    "zoneShare": 0.058
+    "zoneShare": 0.106
    },
    {
     "family": "ponyta-galar",
-    "zoneShare": 0.058
+    "zoneShare": 0.087
+   },
+   {
+    "family": "grimer-alola",
+    "zoneShare": 0.087
+   },
+   {
+    "family": "tauros-paldea-combat-breed",
+    "zoneShare": 0.019
    },
    {
     "family": "voltorb-hisui",
@@ -46,11 +50,7 @@
    },
    {
     "family": "basculin-white-striped",
-    "zoneShare": 0.019
-   },
-   {
-    "family": "tauros-paldea-combat-breed",
-    "zoneShare": 0.019
+    "zoneShare": 0.01
    }
   ]
  },
@@ -59,11 +59,11 @@
    "n": 102,
    "min": 6,
    "median": 8,
-   "mean": 8.324,
+   "mean": 8.265,
    "max": 15
   },
-  "gamma": 138,
-  "whittakerBeta": 16.58
+  "gamma": 139,
+  "whittakerBeta": 16.819
  },
  "perMethod": {
   "grass": {
@@ -71,23 +71,23 @@
    "species": {
     "n": 408,
     "min": 4,
-    "median": 7,
-    "mean": 6.529,
+    "median": 6,
+    "mean": 6.475,
     "max": 9
    },
    "topShare": {
     "n": 408,
     "min": 0.25,
     "median": 0.3,
-    "mean": 0.317,
+    "mean": 0.321,
     "max": 0.5
    },
    "pielouJ": {
     "n": 408,
-    "min": 0.727,
+    "min": 0.698,
     "median": 0.866,
-    "mean": 0.869,
-    "max": 0.984
+    "mean": 0.868,
+    "max": 0.979
    }
   },
   "surf": {
@@ -96,21 +96,21 @@
     "n": 52,
     "min": 2,
     "median": 3,
-    "mean": 3.019,
+    "mean": 3.115,
     "max": 4
    },
    "topShare": {
     "n": 52,
-    "min": 0.65,
-    "median": 0.69,
-    "mean": 0.787,
+    "min": 0.64,
+    "median": 0.65,
+    "mean": 0.754,
     "max": 0.95
    },
    "pielouJ": {
     "n": 52,
     "min": 0.203,
-    "median": 0.589,
-    "mean": 0.471,
+    "median": 0.631,
+    "mean": 0.519,
     "max": 0.893
    }
   },
@@ -168,21 +168,21 @@
     "n": 52,
     "min": 2,
     "median": 2,
-    "mean": 2.212,
+    "mean": 2.365,
     "max": 3
    },
    "topShare": {
     "n": 52,
     "min": 0.6,
     "median": 0.8,
-    "mean": 0.758,
+    "mean": 0.727,
     "max": 0.8
    },
    "pielouJ": {
     "n": 52,
     "min": 0.722,
     "median": 0.722,
-    "mean": 0.752,
+    "mean": 0.774,
     "max": 0.865
    }
   },
@@ -192,21 +192,21 @@
     "n": 52,
     "min": 2,
     "median": 3,
-    "mean": 2.981,
+    "mean": 2.923,
     "max": 4
    },
    "topShare": {
     "n": 52,
     "min": 0.44,
     "median": 0.55,
-    "mean": 0.632,
+    "mean": 0.576,
     "max": 0.99
    },
    "pielouJ": {
     "n": 52,
     "min": 0.081,
     "median": 0.67,
-    "mean": 0.628,
+    "mean": 0.714,
     "max": 0.99
    }
   }
@@ -255,29 +255,29 @@
  },
  "repeat": {
   "zoneShare": {
-   "n": 138,
+   "n": 139,
    "min": 0.01,
    "median": 0.029,
-   "mean": 0.059,
-   "max": 0.279
+   "mean": 0.058,
+   "max": 0.25
   },
-  "over25pct": 1,
-  "over10pct": 32,
+  "over25pct": 0,
+  "over10pct": 33,
   "top": [
    {
-    "family": "foongus",
-    "zones": 29,
-    "share": 0.279
-   },
-   {
     "family": "poltchageist",
-    "zones": 24,
-    "share": 0.231
+    "zones": 26,
+    "share": 0.25
    },
    {
     "family": "toedscool",
-    "zones": 24,
-    "share": 0.231
+    "zones": 26,
+    "share": 0.25
+   },
+   {
+    "family": "foongus",
+    "zones": 26,
+    "share": 0.25
    },
    {
     "family": "abra",
@@ -286,23 +286,13 @@
    },
    {
     "family": "blitzle",
-    "zones": 21,
-    "share": 0.202
-   },
-   {
-    "family": "doduo",
     "zones": 19,
     "share": 0.183
    },
    {
-    "family": "squawkabilly",
+    "family": "doduo",
     "zones": 18,
     "share": 0.173
-   },
-   {
-    "family": "pineco",
-    "zones": 17,
-    "share": 0.163
    },
    {
     "family": "fidough",
@@ -310,34 +300,44 @@
     "share": 0.163
    },
    {
-    "family": "rattata-alola",
-    "zones": 17,
-    "share": 0.163
-   },
-   {
-    "family": "heracross",
+    "family": "squawkabilly",
     "zones": 16,
     "share": 0.154
    },
    {
-    "family": "stantler",
+    "family": "eevee",
+    "zones": 16,
+    "share": 0.154
+   },
+   {
+    "family": "rattata-alola",
     "zones": 16,
     "share": 0.154
    },
    {
     "family": "natu",
-    "zones": 16,
-    "share": 0.154
+    "zones": 15,
+    "share": 0.144
+   },
+   {
+    "family": "heracross",
+    "zones": 15,
+    "share": 0.144
+   },
+   {
+    "family": "ditto",
+    "zones": 14,
+    "share": 0.135
    },
    {
     "family": "meowth-alola",
-    "zones": 15,
-    "share": 0.144
+    "zones": 14,
+    "share": 0.135
    },
    {
-    "family": "eevee",
-    "zones": 15,
-    "share": 0.144
+    "family": "passimian",
+    "zones": 14,
+    "share": 0.135
    }
   ]
  },
@@ -354,9 +354,11 @@
      0,
      0.16
     ],
-    "families": 80,
-    "types": 18,
-    "missing": []
+    "families": 79,
+    "types": 17,
+    "missing": [
+     "Rock"
+    ]
    },
    {
     "tier": "mid",
@@ -365,9 +367,11 @@
      0.16,
      0.452
     ],
-    "families": 112,
-    "types": 18,
-    "missing": []
+    "families": 108,
+    "types": 17,
+    "missing": [
+     "Rock"
+    ]
    },
    {
     "tier": "high",
@@ -376,26 +380,24 @@
      0.452,
      0.465
     ],
-    "families": 102,
-    "types": 17,
-    "missing": [
-     "Rock"
-    ]
+    "families": 104,
+    "types": 18,
+    "missing": []
    }
   ],
   "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
  },
  "pioneerMature": {
   "families": {
-   "pioneer": 68,
-   "middle": 56,
-   "mature": 14
+   "pioneer": 67,
+   "middle": 57,
+   "mature": 15
   },
   "zoneWeighted": {
-   "n": 849,
+   "n": 843,
    "min": 0,
    "median": 0.316,
-   "mean": 0.357,
+   "mean": 0.361,
    "max": 0.95
   },
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
@@ -403,16 +405,16 @@
  "generalistSpecialist": {
   "habitat": {
    "families": {
-    "specialist": 50,
+    "specialist": 51,
     "middle": 55,
     "generalist": 33,
     "none": 0
    },
    "zoneWeightedLabels": {
-    "n": 849,
+    "n": 843,
     "min": 1,
     "median": 2,
-    "mean": 1.953,
+    "mean": 1.958,
     "max": 6
    },
    "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
@@ -420,16 +422,16 @@
   "climate": {
    "heatIqrC": {
     "families": {
-     "narrow": 28,
-     "middle": 46,
+     "narrow": 27,
+     "middle": 48,
      "wide": 45,
      "none": 19
     },
     "zoneWeighted": {
-     "n": 724,
+     "n": 713,
      "min": 1.6,
-     "median": 6.7,
-     "mean": 6.693,
+     "median": 6.6,
+     "mean": 6.625,
      "max": 18.1
     },
     "rosterTerciles": [
@@ -441,14 +443,14 @@
     "families": {
      "narrow": 37,
      "middle": 42,
-     "wide": 40,
+     "wide": 41,
      "none": 19
     },
     "zoneWeighted": {
-     "n": 724,
+     "n": 713,
      "min": 0.098,
      "median": 0.243,
-     "mean": 0.259,
+     "mean": 0.257,
      "max": 0.563
     },
     "rosterTerciles": [
@@ -464,31 +466,31 @@
    "n": 154,
    "min": 0,
    "median": 0.31,
-   "mean": 0.31,
-   "max": 0.778
+   "mean": 0.323,
+   "max": 1
   },
   "morningDay": {
    "n": 154,
    "min": 0,
    "median": 0,
-   "mean": 0.042,
+   "mean": 0.039,
    "max": 0.286
   },
   "dayEvening": {
    "n": 154,
    "min": 0,
-   "median": 0.111,
-   "mean": 0.105,
-   "max": 0.444
+   "median": 0,
+   "mean": 0.101,
+   "max": 0.5
   }
  },
  "climateMismatch": {
   "zonesWithClimate": 104,
-  "pairs": 724,
-  "wetterThanP90": 0.051,
-  "drierThanP10": 0.023,
-  "hotterThanP90": 0.066,
-  "colderThanP10": 0.08,
+  "pairs": 713,
+  "wetterThanP90": 0.052,
+  "drierThanP10": 0.024,
+  "hotterThanP90": 0.072,
+  "colderThanP10": 0.073,
   "seaPairs": 0,
   "seaWarmerThanP90": null,
   "seaColderThanP10": null,
