@@ -29,8 +29,8 @@ const METHODS = ['grass', 'surf', 'rockSmash', 'oldRod', 'goodRod', 'superRod'];
 const DEX_RANGE = [150, 500];            // decided (Stage 8)
 /* Working M2 targets (owner, 2026-12-17). Extreme climates get a lower grass floor (owner, 2026-12-17): a region
    counts as extreme when its median zone climate support (EncounterGen.climateSupport) is below EXTREME_SUPPORT.
-   EXTREME_SUPPORT 0.1 and the floor of 3 are Claude's placeholders. */
-const TARGETS = { grassSMedian:[5, 9], grassSMedianExtreme:[3, 9], grassTopShareMax:0.45, grassJMin:0.7, repeatMaxShare:0.25,
+   EXTREME_SUPPORT 0.1 is Claude's placeholder; floor 4 (owner, 2026-12-17). */
+const TARGETS = { grassSMedian:[5, 9], grassSMedianExtreme:[4, 9], grassTopShareMax:0.45, grassJMin:0.7, repeatMaxShare:0.25,
                   typesAsMet:18, wetterThanP90Max:0.10 };
 const EXTREME_SUPPORT = 0.1;
 const FORM_ID_MIN = 10000;               // form families use the form's PokeAPI id (handoff §6)

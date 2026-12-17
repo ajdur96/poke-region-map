@@ -19,7 +19,7 @@ Climate support median 0.011 (extreme climate: lower grass floor).
 | Check | Value | Target | Pass |
 |---|---|---|---|
 | Regional dex | 243 | 150–500 | yes |
-| Grass S median | 4 | 3–9 (extreme climate) | yes |
+| Grass S median | 4 | 4–9 (extreme climate) | yes |
 | Grass top share median | 0.39 | ≤ 0.45 | yes |
 | Grass Pielou J median | 0.929 | ≥ 0.7 | yes |
 | Most widespread family | 0.327 | ≤ 0.25 | **no** |
