@@ -9,7 +9,16 @@ const check = (msg, ok, v) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg + (v 
 const F = (n, t, r) => EG.familyClimateFit(fam(n), zone(t, r));
 
 check('no zone climate → 1', EG.familyClimateFit(fam('natu'), {}) === 1);
-check('family without an organism → 1', F('machop', -10, 50) === 1);
+{ // no organism: stand-in climate (owner, 2026-12-17, A1 + A2 + B1)
+  const on = EG.SET.proxyClimate; EG.SET.proxyClimate = false;
+  check('family without an organism, stand-in off → 1', F('machop', -10, 50) === 1);
+  EG.SET.proxyClimate = on;
+  const unk = fams.find(f => !f.climates.length && !Object.keys(f.proxyClimate || {}).length);
+  check('no organism and no climate-telling label or type → 1 − proxyEvidence', Math.abs(EG.familyClimateFit(unk, zone(10, 800)) - (1 - EG.SET.proxyEvidence)) < 1e-9);
+  const snow = fams.find(f => !f.climates.length && f.proxyClimate && f.proxyClimate.heat && f.proxyClimate.heat[2] < 0);
+  check('stand-in: a cold family fits a cold zone better than a hot one', EG.familyClimateFit(snow, zone(-3, 500)) > EG.familyClimateFit(snow, zone(25, 500)));
+  check('stand-in never below 1 − proxyEvidence', EG.familyClimateFit(snow, zone(40, 500)) >= 1 - EG.SET.proxyEvidence - 1e-9);
+}
 check('Natu in its own climate (15 °C, 1,500 mm) ≈ 1', F('natu', 15, 1500) > 0.95, F('natu', 15, 1500));
 check('Natu in a cold dry mountain (2 °C, 500 mm) is low', F('natu', 2, 500) < 0.3, F('natu', 2, 500));
 check('Cacnea in a desert (20 °C, 200 mm) ≈ 1', F('cacnea', 20, 200) > 0.95, F('cacnea', 20, 200));
