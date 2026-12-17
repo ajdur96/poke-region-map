@@ -12,6 +12,20 @@ Generator encounters-v0; 93 outdoor zones, 93 with tables; file `data/profiles/C
 - **Types:** 18/18 as met, 18/18 with evolutions
 - **Climate mismatch:** No zone.climateWC in this file: run tools/zones/add_climate.py first.
 
+## Targets
+
+Climate support median n/a.
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 433 | 150–500 | yes |
+| Grass S median | 7 | 5–9 | yes |
+| Grass top share median | 0.3 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.866 | ≥ 0.7 | yes |
+| Most widespread family | 0.247 | ≤ 0.25 | yes |
+| Types as met | 18 | 18 | yes |
+| Wetter than p90 | n/a | ≤ 0.1 | n/a |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

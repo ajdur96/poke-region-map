@@ -13,6 +13,20 @@ Generator encounters-v0; 90 outdoor zones, 90 with tables; file `upload: Vatnaj_
 - **Climate mismatch:** wetter than p90 38%, drier than p10 2%, hotter than p90 4%, colder than p10 84% (506 pairs)
 - **Sea temperature mismatch:** warmer than p90 13%, colder than p10 33% (93 pairs)
 
+## Targets
+
+Climate support median 0.03 (extreme climate: lower grass floor).
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 326 | 150–500 | yes |
+| Grass S median | 5 | 3–9 (extreme climate) | yes |
+| Grass top share median | 0.35 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.894 | ≥ 0.7 | yes |
+| Most widespread family | 0.244 | ≤ 0.25 | yes |
+| Types as met | 18 | 18 | yes |
+| Wetter than p90 | 0.377 | ≤ 0.1 | **no** |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

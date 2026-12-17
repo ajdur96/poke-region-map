@@ -13,6 +13,20 @@ Generator encounters-v0; 3 outdoor zones, 3 with tables.
 - **Climate mismatch:** wetter than p90 32%, drier than p10 0%, hotter than p90 47%, colder than p10 0% (19 pairs)
 - **Sea temperature mismatch:** warmer than p90 33%, colder than p10 0% (6 pairs)
 
+## Targets
+
+Climate support median 0.148.
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 50 | 150–500 | **no** |
+| Grass S median | 6 | 5–9 | yes |
+| Grass top share median | 0.35 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.867 | ≥ 0.7 | yes |
+| Most widespread family | 1 | ≤ 0.25 | **no** |
+| Types as met | 14 | 18 | **no** |
+| Wetter than p90 | 0.316 | ≤ 0.1 | **no** |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

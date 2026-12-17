@@ -3,6 +3,54 @@
  "seed": 1,
  "generator": "encounters-v0",
  "zoneFile": null,
+ "targets": {
+  "climateSupportMedian": 0.675,
+  "extremeClimate": false,
+  "checks": [
+   {
+    "name": "Regional dex",
+    "value": 57,
+    "target": "150–500",
+    "pass": false
+   },
+   {
+    "name": "Grass S median",
+    "value": 7,
+    "target": "5–9",
+    "pass": true
+   },
+   {
+    "name": "Grass top share median",
+    "value": 0.3,
+    "target": "≤ 0.45",
+    "pass": true
+   },
+   {
+    "name": "Grass Pielou J median",
+    "value": 0.866,
+    "target": "≥ 0.7",
+    "pass": true
+   },
+   {
+    "name": "Most widespread family",
+    "value": 0.667,
+    "target": "≤ 0.25",
+    "pass": false
+   },
+   {
+    "name": "Types as met",
+    "value": 12,
+    "target": "18",
+    "pass": false
+   },
+   {
+    "name": "Wetter than p90",
+    "value": 0,
+    "target": "≤ 0.1",
+    "pass": true
+   }
+  ]
+ },
  "zones": {
   "outdoor": 6,
   "withTables": 6,

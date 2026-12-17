@@ -12,6 +12,20 @@ Generator encounters-v0; 104 outdoor zones, 102 with tables; file `upload: Chesa
 - **Types:** 18/18 as met, 18/18 with evolutions
 - **Climate mismatch:** wetter than p90 5%, drier than p10 2%, hotter than p90 7%, colder than p10 7% (713 pairs)
 
+## Targets
+
+Climate support median 0.694.
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 336 | 150–500 | yes |
+| Grass S median | 6 | 5–9 | yes |
+| Grass top share median | 0.3 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.866 | ≥ 0.7 | yes |
+| Most widespread family | 0.25 | ≤ 0.25 | yes |
+| Types as met | 18 | 18 | yes |
+| Wetter than p90 | 0.052 | ≤ 0.1 | yes |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

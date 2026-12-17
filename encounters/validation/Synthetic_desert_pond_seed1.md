@@ -12,6 +12,20 @@ Generator encounters-v0; 4 outdoor zones, 4 with tables.
 - **Types:** 13/18 as met, 14/18 with evolutions; missing as met: Normal, Ice, Flying, Ghost, Fairy
 - **Climate mismatch:** wetter than p90 0%, drier than p10 94%, hotter than p90 38%, colder than p10 0% (16 pairs)
 
+## Targets
+
+Climate support median 0.011 (extreme climate: lower grass floor).
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 50 | 150–500 | **no** |
+| Grass S median | 5 | 3–9 (extreme climate) | yes |
+| Grass top share median | 0.35 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.871 | ≥ 0.7 | yes |
+| Most widespread family | 0.75 | ≤ 0.25 | **no** |
+| Types as met | 13 | 18 | **no** |
+| Wetter than p90 | 0 | ≤ 0.1 | yes |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

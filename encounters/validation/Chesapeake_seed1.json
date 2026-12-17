@@ -3,6 +3,54 @@
  "seed": 1,
  "generator": "encounters-v0",
  "zoneFile": "upload: Chesapeake_zones_climate.json",
+ "targets": {
+  "climateSupportMedian": 0.694,
+  "extremeClimate": false,
+  "checks": [
+   {
+    "name": "Regional dex",
+    "value": 336,
+    "target": "150–500",
+    "pass": true
+   },
+   {
+    "name": "Grass S median",
+    "value": 6,
+    "target": "5–9",
+    "pass": true
+   },
+   {
+    "name": "Grass top share median",
+    "value": 0.3,
+    "target": "≤ 0.45",
+    "pass": true
+   },
+   {
+    "name": "Grass Pielou J median",
+    "value": 0.866,
+    "target": "≥ 0.7",
+    "pass": true
+   },
+   {
+    "name": "Most widespread family",
+    "value": 0.25,
+    "target": "≤ 0.25",
+    "pass": true
+   },
+   {
+    "name": "Types as met",
+    "value": 18,
+    "target": "18",
+    "pass": true
+   },
+   {
+    "name": "Wetter than p90",
+    "value": 0.052,
+    "target": "≤ 0.1",
+    "pass": true
+   }
+  ]
+ },
  "zones": {
   "outdoor": 104,
   "withTables": 102,

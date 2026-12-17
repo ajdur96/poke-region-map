@@ -12,6 +12,20 @@ Generator encounters-v0; 6 outdoor zones, 6 with tables.
 - **Types:** 12/18 as met, 15/18 with evolutions; missing as met: Fire, Grass, Fighting, Rock, Ghost, Dragon
 - **Climate mismatch:** wetter than p90 0%, drier than p10 0%, hotter than p90 9%, colder than p10 0% (32 pairs)
 
+## Targets
+
+Climate support median 0.675.
+
+| Check | Value | Target | Pass |
+|---|---|---|---|
+| Regional dex | 57 | 150–500 | **no** |
+| Grass S median | 7 | 5–9 | yes |
+| Grass top share median | 0.3 | ≤ 0.45 | yes |
+| Grass Pielou J median | 0.866 | ≥ 0.7 | yes |
+| Most widespread family | 0.667 | ≤ 0.25 | **no** |
+| Types as met | 12 | 18 | **no** |
+| Wetter than p90 | 0 | ≤ 0.1 | yes |
+
 ## Tables per method
 
 Values are min / median / max over every zone and time.

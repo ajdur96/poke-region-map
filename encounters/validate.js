@@ -27,6 +27,12 @@ const TYPES = ['Normal', 'Fire', 'Water', 'Grass', 'Electric', 'Ice', 'Fighting'
 const ROD_SLICES = { oldRod:[0, 2], goodRod:[2, 5], superRod:[5, 10] };
 const METHODS = ['grass', 'surf', 'rockSmash', 'oldRod', 'goodRod', 'superRod'];
 const DEX_RANGE = [150, 500];            // decided (Stage 8)
+/* Working M2 targets (owner, 2026-12-17). Extreme climates get a lower grass floor (owner, 2026-12-17): a region
+   counts as extreme when its median zone climate support (EncounterGen.climateSupport) is below EXTREME_SUPPORT.
+   EXTREME_SUPPORT 0.1 and the floor of 3 are Claude's placeholders. */
+const TARGETS = { grassSMedian:[5, 9], grassSMedianExtreme:[3, 9], grassTopShareMax:0.45, grassJMin:0.7, repeatMaxShare:0.25,
+                  typesAsMet:18, wetterThanP90Max:0.10 };
+const EXTREME_SUPPORT = 0.1;
 const FORM_ID_MIN = 10000;               // form families use the form's PokeAPI id (handoff §6)
 
 const r3 = v => v == null || Number.isNaN(v) ? null : Math.round(v*1000)/1000;
@@ -191,8 +197,25 @@ function validateRegion(profiles, zoneRes, opt = {}){
   }
   const rate = (k, o) => o.pairs ? r3(o[k]/o.pairs) : null;
 
+  // --- targets: climate support decides whether the extreme-climate grass floor applies
+  const sup = gz.map(z => EG.climateSupport ? EG.climateSupport(zById.get(z.id) || {}, fams) : null).filter(v => v != null);
+  const supMed = sup.length ? median(sup) : null, extreme = supMed != null && supMed < EXTREME_SUPPORT;
+  const gS = perMethod.grass.species.median, gTop = perMethod.grass.topShare.median, gJ = perMethod.grass.pielouJ.median;
+  const sRange = extreme ? TARGETS.grassSMedianExtreme : TARGETS.grassSMedian, wet = rate('wetter', clim);
+  const chk = (name, value, ok, target) => ({ name, value, target, pass:value == null ? null : ok });
+  const targets = { climateSupportMedian:r3(supMed), extremeClimate:extreme, checks:[
+    chk('Regional dex', dex, dex >= DEX_RANGE[0] && dex <= DEX_RANGE[1], DEX_RANGE.join('–')),
+    chk('Grass S median', gS, gS >= sRange[0] && gS <= sRange[1], sRange.join('–') + (extreme ? ' (extreme climate)' : '')),
+    chk('Grass top share median', gTop, gTop <= TARGETS.grassTopShareMax, '≤ ' + TARGETS.grassTopShareMax),
+    chk('Grass Pielou J median', gJ, gJ >= TARGETS.grassJMin, '≥ ' + TARGETS.grassJMin),
+    chk('Most widespread family', repeat.length ? repeat[0].share : null, repeat.length ? repeat[0].share <= TARGETS.repeatMaxShare : null, '≤ ' + TARGETS.repeatMaxShare),
+    chk('Types as met', basicTypes.size, basicTypes.size >= TARGETS.typesAsMet, String(TARGETS.typesAsMet)),
+    chk('Wetter than p90', wet, wet <= TARGETS.wetterThanP90Max, '≤ ' + TARGETS.wetterThanP90Max),
+  ] };
+
   return {
     region:zoneRes.regionName || opt.name || 'Region', seed, generator:EG.VERSION, zoneFile:opt.file || null,
+    targets,
     zones:{ outdoor:nZ, withTables:alpha.length, dungeonFloors:gen.zones.length - nZ },
     regionalDex:{ species:dex, range:DEX_RANGE, ok:dex >= DEX_RANGE[0] && dex <= DEX_RANGE[1] },
     placed:{ families:placed.length, forms:forms.length, formList:forms.map(f => ({ family:f.rep.name, zoneShare:r3(zonesPer.get(f.rep.name)/nZ) })).sort((a, b) => b.zoneShare - a.zoneShare) },
@@ -235,6 +258,9 @@ function toMarkdown(R){
   const C = R.climateMismatch;
   L.push(`- **Climate mismatch:** ${C.pairs ? `wetter than p90 ${pct(C.wetterThanP90)}, drier than p10 ${pct(C.drierThanP10)}, hotter than p90 ${pct(C.hotterThanP90)}, colder than p10 ${pct(C.colderThanP10)} (${C.pairs} pairs)` : C.note}`);
   if (C.seaPairs) L.push(`- **Sea temperature mismatch:** warmer than p90 ${pct(C.seaWarmerThanP90)}, colder than p10 ${pct(C.seaColderThanP10)} (${C.seaPairs} pairs)`);
+  const T = R.targets;
+  L.push('', '## Targets', '', `Climate support median ${T.climateSupportMedian ?? 'n/a'}${T.extremeClimate ? ' (extreme climate: lower grass floor)' : ''}.`, '', '| Check | Value | Target | Pass |', '|---|---|---|---|');
+  T.checks.forEach(c => L.push(`| ${c.name} | ${c.value ?? 'n/a'} | ${c.target} | ${c.pass == null ? 'n/a' : c.pass ? 'yes' : '**no**'} |`));
   L.push('', '## Tables per method', '', 'Values are min / median / max over every zone and time.', '');
   L.push('| Method | Tables | Species S | Top share | Pielou J |', '|---|---|---|---|---|');
   for (const [m, s] of Object.entries(R.perMethod)) L.push(`| ${m} | ${s.tables} | ${sp(s.species)} | ${sp(s.topShare)} | ${sp(s.pielouJ)} |`);
