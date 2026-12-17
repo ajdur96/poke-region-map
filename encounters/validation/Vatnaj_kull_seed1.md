@@ -4,14 +4,14 @@ Generator encounters-v0; 90 outdoor zones, 90 with tables; file `upload: Vatnaj_
 
 ## Headline
 
-- **Regional dex:** 320 species (inside 150–500)
-- **Families placed:** 142, of which **forms:** 9
-- **Diversity:** alpha median 8 families per zone, gamma 142, Whittaker beta 16.385
-- **Empty tables:** 43 (method available, no table); zones with no table at all: 0
-- **Repeats:** 0 families in more than 25% of zones, 29 in more than 10%
+- **Regional dex:** 336 species (inside 150–500)
+- **Families placed:** 149, of which **forms:** 9
+- **Diversity:** alpha median 9 families per zone, gamma 149, Whittaker beta 15.291
+- **Empty tables:** 0 (method available, no table); zones with no table at all: 0
+- **Repeats:** 1 families in more than 25% of zones, 31 in more than 10%
 - **Types:** 18/18 as met, 18/18 with evolutions
-- **Climate mismatch:** wetter than p90 33%, drier than p10 2%, hotter than p90 2%, colder than p10 84% (411 pairs)
-- **Sea temperature mismatch:** warmer than p90 7%, colder than p10 42% (85 pairs)
+- **Climate mismatch:** wetter than p90 35%, drier than p10 2%, hotter than p90 4%, colder than p10 83% (464 pairs)
+- **Sea temperature mismatch:** warmer than p90 9%, colder than p10 38% (105 pairs)
 
 ## Tables per method
 
@@ -19,12 +19,12 @@ Values are min / median / max over every zone and time.
 
 | Method | Tables | Species S | Top share | Pielou J |
 |---|---|---|---|---|
-| grass | 356 | 1 / 6 / 9 | 0.25 / 0.35 / 1 | 0.726 / 0.868 / 0.995 |
-| surf | 130 | 1 / 3 / 4 | 0.61 / 0.65 / 1 | 0.203 / 0.631 / 0.965 |
+| grass | 356 | 1 / 6 / 9 | 0.25 / 0.35 / 1 | 0.682 / 0.867 / 0.995 |
+| surf | 212 | 1 / 3 / 4 | 0.61 / 0.65 / 1 | 0.203 / 0.631 / 0.965 |
 | rockSmash | 128 | 2 / 3 / 4 | 0.65 / 0.65 / 0.9 | 0.303 / 0.631 / 0.893 |
-| oldRod | 118 | 1 / 1 / 2 | 0.7 / 1 / 1 | 0.881 / 0.881 / 0.881 |
-| goodRod | 118 | 1 / 2 / 3 | 0.6 / 0.8 / 1 | 0.722 / 0.722 / 0.865 |
-| superRod | 118 | 1 / 3 / 4 | 0.44 / 0.59 / 1 | 0.203 / 0.67 / 0.977 |
+| oldRod | 212 | 1 / 1 / 2 | 0.7 / 1 / 1 | 0.881 / 0.881 / 0.881 |
+| goodRod | 212 | 1 / 2 / 3 | 0.6 / 0.8 / 1 | 0.722 / 0.722 / 0.865 |
+| superRod | 212 | 1 / 3 / 4 | 0.41 / 0.8 / 1 | 0.081 / 0.67 / 0.99 |
 
 ## Median S by time of day
 
@@ -39,40 +39,40 @@ Values are min / median / max over every zone and time.
 
 Jaccard distance between the family sets of two times, per zone and method (0 same, 1 nothing shared).
 
-- **dayNight:** mean 0.326, median 0.333 (244 tables)
-- **morningDay:** mean 0.015, median 0 (244 tables)
-- **dayEvening:** mean 0.058, median 0 (244 tables)
+- **dayNight:** mean 0.309, median 0.333 (333 tables)
+- **morningDay:** mean 0.009, median 0 (333 tables)
+- **dayEvening:** mean 0.034, median 0 (333 tables)
 
 ## Repeat rates (share of zones per family)
 
-Spread: 0.011 / 0.044 / 0.244.
+Spread: 0.011 / 0.044 / 0.267.
 
 | Family | Zones | Share |
 |---|---|---|
-| zangoose | 22 | 24% |
+| zangoose | 24 | 27% |
+| tympole | 21 | 23% |
 | hatenna | 19 | 21% |
-| cyndaquil | 18 | 20% |
-| magnemite | 17 | 19% |
-| tauros-paldea-combat-breed | 17 | 19% |
-| comfey | 15 | 17% |
-| beldum | 15 | 17% |
+| seel | 19 | 21% |
+| magnemite | 18 | 20% |
+| piplup | 18 | 20% |
+| cyndaquil | 16 | 18% |
+| tauros-paldea-combat-breed | 16 | 18% |
+| electrike | 15 | 17% |
+| oshawott | 15 | 17% |
+| castform | 14 | 16% |
+| comfey | 14 | 16% |
 | nacli | 14 | 16% |
-| electrike | 14 | 16% |
-| castform | 13 | 14% |
-| golett | 13 | 14% |
+| beldum | 14 | 16% |
 | dwebble | 13 | 14% |
-| oshawott | 13 | 14% |
-| sunkern | 13 | 14% |
-| elekid | 12 | 13% |
 
 ## Regional forms placed
 
 | Form family | Share of zones |
 |---|---|
-| tauros-paldea-combat-breed | 19% |
-| voltorb-hisui | 12% |
-| sandshrew-alola | 4% |
-| basculin-white-striped | 3% |
+| tauros-paldea-combat-breed | 18% |
+| voltorb-hisui | 10% |
+| basculin-white-striped | 9% |
+| sandshrew-alola | 6% |
 | darumaka-galar | 3% |
 | corsola-galar | 3% |
 | vulpix-alola | 2% |
@@ -85,54 +85,20 @@ _Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the st
 
 | Tier | Zones | Danger | Families | Types | Missing |
 |---|---|---|---|---|---|
-| low | 30 | 0–0.302 | 106 | 18 | none |
-| mid | 30 | 0.329–0.49 | 99 | 18 | none |
+| low | 30 | 0–0.302 | 117 | 18 | none |
+| mid | 30 | 0.329–0.49 | 102 | 18 | none |
 | high | 30 | 0.497–0.818 | 89 | 18 | none |
 
 ## Life history and niche breadth
 
-- **Pioneer / middle / mature families:** 53 / 64 / 25; zone-weighted mean pm 0.408 (pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.)
+- **Pioneer / middle / mature families:** 53 / 71 / 25; zone-weighted mean pm 0.409 (pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3.)
 
 Generalist and specialist, two measures side by side (not merged):
 
 | Measure | Narrow / specialist | Middle | Wide / generalist | No data | Zone-weighted mean |
 |---|---|---|---|---|---|
-| Habitat labels ≥ 0.1 | 50 | 56 | 36 | 0 | 1.971 labels |
-| Heat IQR (°C) | 23 | 25 | 29 | 65 | 7.305 |
-| Rain IQR (log10 mm) | 23 | 26 | 28 | 65 | 0.271 |
+| Habitat labels ≥ 0.1 | 49 | 57 | 43 | 0 | 2.12 labels |
+| Heat IQR (°C) | 23 | 25 | 33 | 68 | 7.436 |
+| Rain IQR (log10 mm) | 26 | 27 | 28 | 68 | 0.267 |
 
 _Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist. Climate: GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism. Heat terciles 4.3,7.8, rain terciles 0.206,0.281._
-
-## Empty tables
-
-- Reykjavik – 1: surf
-- Reykjavik – 1: fish
-- Reykjavik – 2: surf
-- Reykjavik – 2: fish
-- Eiðar: fish
-- Akureyri: surf
-- Akureyri: fish
-- Brú: surf
-- Brú: fish
-- Djúpivogur: surf
-- Djúpivogur: fish
-- Hvítárvatn: surf
-- Hvítárvatn: fish
-- Hvítá River Walk West – 1: surf
-- Hvítá River Walk West – 1: fish
-- Hvítá River Walk South: fish
-- Hvítá River Crossing – 1: fish
-- Hvítá River Crossing – 3: surf
-- Hvítá River Crossing – 3: fish
-- Greenland Sea Coast West – 1: surf
-- Greenland Sea Coast West – 1: fish
-- Greenland Sea Coast – 2: surf
-- Greenland Sea Coast – 2: fish
-- Greenland Sea Coast – 3: surf
-- Greenland Sea Coast – 3: fish
-- Jökulsá í Fljótsdal River Walk – 1: surf
-- Jökulsá í Fljótsdal River Walk – 1: fish
-- Jökulsá í Fljótsdal River Walk – 2: surf
-- Jökulsá í Fljótsdal River Walk – 2: fish
-- Atlantic Ocean Coast – 1: surf
-- … 13 more

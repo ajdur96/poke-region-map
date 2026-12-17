@@ -499,6 +499,15 @@ The generator answers four separate questions per table (zone × method × time 
 - Calibration: change one value at a time. Record whether each value is sourced, proxy, or gameplay-calibrated.
 - **Validation harness (built 2026-12-15, E1):** `node encounters/validate.js <zones.json …> [--synthetic] [--seed 1]` runs the generator on exported zone files and synthetic cases (`encounters/synthCases.js`: tiny island, fully urban, desert pond) and writes a JSON and Markdown report per region to `encounters/validation/`. It measures only; it changes no setting. Progression = zone danger terciles until the story order exists (owner approved 2026-12-15). Battle-role coverage dropped from validation (owner, 2026-12-15). Generalist/specialist (owner, 2026-12-15): habitat breadth and climate breadth reported side by side, never merged. Habitat = labels weighted ≥ 0.1 (1 specialist, 2 middle, 3+ generalist); climate = the organism's GBIF heat and rain IQRs, classed narrow/middle/wide by roster terciles (terciles are Claude's placeholder). Placeholder: pioneer/mature bins at pm 1/3 and 2/3. Baseline: Cascade seed 1 (no climate in the repo copy).
 - **Working target ranges for M2 (owner approved 2026-12-17, "for now"):** grass S median 5 to 9; grass top share ≤ 0.45; grass Pielou J ≥ 0.7; no family in more than 25% of zones; 18 of 18 types as met; ≤ 10% of family–zone pairs wetter than the organism's p90. Regional dex 150 to 500 as decided. One-value runs: `node encounters/calibrate.js <zones.json> --set key=value`.
+- **Water tables judged within the water present (owner, 2026-12-17; E2).** On surf and fishing tables, Lake and Ocean count as their share of the square's water (capped at 1), and climate fit uses heat only (no rainfall), as sheltered dungeon floors do. Shore labels, land tables and dungeons unchanged. Why: squares with a little water, and a reservoir in the desert, had surf and fishing switched on but empty tables. Seed 1, before → after:
+
+  | Metric | Cascade | Chesapeake | Page | Vatnajökull |
+  |---|---|---|---|---|
+  | Regional dex | 423 → 433 | 371 → 363 | 241 → 269 | 320 → 336 |
+  | Families placed | 198 → 203 | 161 → 148 | 106 → 120 | 142 → 149 |
+  | Empty tables | 7 → 0 | 0 | 28 → 0 | 43 → 0 |
+  | Families > 25% of zones | 0 | 1 → 2 | 5 | 0 → 1 |
+  | Wetter than p90 | n/a | 5% → 5% | 2% → 2% | 33% → 35% |
 
 ---
 

@@ -41,4 +41,16 @@ check('axis fit never drops below the floor', EG.axisFit(80, [5, 8, 10, 12, 15],
   check('regional forms: Perrserker evolves within the Galarian Meowth family', mew && mew.members.includes(PR.species.find(s => s.name === 'perrserker').dex));
   check('regional forms: Alolan Raichu is a branch in the Pichu family', fam('pichu').members.includes(PR.species.find(s => s.name === 'raichu-alola').dex));
 }
+// water tables (owner, 2026-12-17): rainfall ignored on surf and fishing; open water judged within the water present
+{
+  const wet = fams.find(f => f.rep.methods.surf && f.climates.length && f.repClimate);
+  const t = wet.repClimate.heat[2], desert = zone(t, 5);
+  check('water tables ignore rainfall (desert rain hurts land fit only)', EG.familyClimateFit(wet, desert, true) > EG.familyClimateFit(wet, desert), EG.familyClimateFit(wet, desert, true));
+  check('water tables: heat in range and no rain → 1', Math.abs(EG.familyClimateFit(wet, desert, true) - 1) < 1e-9);
+  const hm = { cover:{}, frlg:{}, qualifier:{}, water:{ Lake:0.04, Ocean:0, 'Cave Water':0 } };
+  const pond = { habitatMatch:hm, water:{ total:0.04, lake:0.04, sea:0, fresh:0 } };
+  const lakeOnly = { habitat:{ Lake:1 } };
+  check('a 4% lake square is a full lake for water tables', Math.abs(EG.habitatFit(lakeOnly, pond, true) - 1) < 1e-9);
+  check('dungeon water is not rescaled', Math.abs(EG.habitatFit(lakeOnly, { ...pond, dungeon:{} }, true) - 0.04) < 1e-9);
+}
 if (fails) { console.log(fails + ' failed'); process.exit(1); } else console.log('all climate checks passed');

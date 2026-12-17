@@ -152,13 +152,20 @@ function buildFamilies(profiles){
    water = true: surf/fishing tables use the species' water-related labels only. */
 const WATER_LABELS = new Set(['Lake', 'Ocean', 'Swamp', 'Riverside', 'Beach', "Water's-edge", 'Sea', 'Cave Water']);
 const OPEN_WATER = new Set(['Lake', 'Ocean', 'Sea', 'Cave Water']);   // land tables ignore these (no Lapras on land)
+/* Water tables judge open water within the water that is there (owner, 2026-12-17): on surf and fishing tables
+   the open-water labels (Lake, Ocean) count as their share of the square's water, not of the whole square, so a
+   square that is 4% lake can still hold a lake table. Shore labels and land tables are unchanged; dungeons too. */
+function openWaterMatch(z, label){
+  const v = z.habitatMatch.water[label] || 0, t = z.water && z.water.total;
+  return t > 0 && !z.dungeon ? Math.min(1, v/t) : v;
+}
 function habitatFit(p, z, water = false){
   const m = z.habitatMatch; let wb = 0, cb = 0, qf = 1, qOnly = 0, wq = 0;
   for (const [label, w] of Object.entries(p.habitat || {})){
     if (label === 'Rare') continue;
     if (water ? !WATER_LABELS.has(label) : OPEN_WATER.has(label)) continue;
     if (QUALIFIERS.has(label)){ const mq = m.qualifier[label] || 0; qf *= (1 - w + w*mq); qOnly += w*mq; wq += w; continue; }
-    const v = label in m.cover ? m.cover[label] : label in m.water ? m.water[label] : label in m.frlg ? m.frlg[label] : 0;
+    const v = label in m.cover ? m.cover[label] : label in m.water ? (water ? openWaterMatch(z, label) : m.water[label]) : label in m.frlg ? m.frlg[label] : 0;
     wb += w; cb += w*v;
   }
   if (wb > 0) return (cb/wb)*qf;
@@ -186,8 +193,10 @@ function memberClimateFit(cl, zc){
   const m = zc.annualPrecipMm == null ? 1 : soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
   return h*m;
 }
-function familyClimateFit(f, z){
-  const zc = z.climateWC;
+/* water = true for surf and fishing tables: heat only, no rainfall (owner, 2026-12-17: a reservoir in the desert
+   is not judged by desert rain), the same way sheltered dungeon floors drop rainfall. */
+function familyClimateFit(f, z, water = false){
+  const zc0 = z.climateWC, zc = water && zc0 && !z.dungeon ? { ...zc0, annualPrecipMm:null, sheltered:true } : zc0;
   if (!zc || zc.annualMeanTempC == null || (zc.annualPrecipMm == null && !zc.sheltered) || !f.climates.length) return 1;
   // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
   const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
@@ -216,7 +225,7 @@ function familySeaFit(f, z){
 function fitDetail(fams, repName, z){
   const f = fams.find(x => x.rep.name === repName); if (!f) return null;
   const zc = z.climateWC, cl = f.repClimate, r = v => v == null ? null : r3(v);
-  const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)),
+  const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)), climateWater:r(familyClimateFit(f, z, true)),
     time:r(TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length), apexBoost:f.apexFamily ? APEX_FAMILY_BOOST : 1,
     sea:r(familySeaFit(f, z)), zoneSeaTempC:z.seaTempC == null ? null : z.seaTempC,
     zoneTempC:zc ? zc.annualMeanTempC : null, zoneRainMm:zc ? zc.annualPrecipMm : null, evidence:cl ? r(Math.min(1, cl.ev || 0)) : 0 };
@@ -332,10 +341,11 @@ function generate(profiles, zoneRes, opt = {}){
   const isDg = zones.map(z => !!z.dungeon && !!aff);
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
   const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
+  const climW = zones.map(z => fams.map(f => familyClimateFit(f, z, true)));
   // cave specialists (troglobites) live only in caves (owner, 2026-12-13): no outdoor tables for them
   const caveOnly = fams.map(f => !!(aff && aff.fam && aff.fam[f.rep.dex] && aff.fam[f.rep.dex].c === 'b'));
   const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : caveOnly[j] ? 0 : habitatFit(f.rep, z))*clim[i][j]));
-  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*clim[i][j]*(isDg[i] ? 1 : familySeaFit(f, z))));
+  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*climW[i][j]*(isDg[i] ? 1 : familySeaFit(f, z))));
   /* Regional forms (owner, 2026-12-14): a form line and its normal family can both live in a region but never in the
      same zone. Per zone the better fit (land or water, whichever is higher) keeps its place; the other gets 0 there. */
   const groups = new Map();

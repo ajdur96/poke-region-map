@@ -9,7 +9,7 @@
   "dungeonFloors": 0
  },
  "regionalDex": {
-  "species": 423,
+  "species": 433,
   "range": [
    150,
    500
@@ -17,7 +17,7 @@
   "ok": true
  },
  "placed": {
-  "families": 198,
+  "families": 203,
   "forms": 8,
   "formList": [
    {
@@ -45,12 +45,12 @@
     "zoneShare": 0.054
    },
    {
-    "family": "tauros-paldea-combat-breed",
-    "zoneShare": 0.022
+    "family": "basculin-white-striped",
+    "zoneShare": 0.043
    },
    {
-    "family": "basculin-white-striped",
-    "zoneShare": 0.011
+    "family": "tauros-paldea-combat-breed",
+    "zoneShare": 0.022
    }
   ]
  },
@@ -59,11 +59,11 @@
    "n": 93,
    "min": 6,
    "median": 9,
-   "mean": 10.075,
-   "max": 16
+   "mean": 10.333,
+   "max": 17
   },
-  "gamma": 198,
-  "whittakerBeta": 19.652
+  "gamma": 203,
+  "whittakerBeta": 19.645
  },
  "perMethod": {
   "grass": {
@@ -72,45 +72,45 @@
     "n": 372,
     "min": 3,
     "median": 7,
-    "mean": 6.616,
+    "mean": 6.575,
     "max": 9
    },
    "topShare": {
     "n": 372,
     "min": 0.25,
     "median": 0.3,
-    "mean": 0.319,
+    "mean": 0.314,
     "max": 0.5
    },
    "pielouJ": {
     "n": 372,
-    "min": 0.704,
+    "min": 0.698,
     "median": 0.866,
-    "mean": 0.866,
-    "max": 0.984
+    "mean": 0.869,
+    "max": 0.995
    }
   },
   "surf": {
-   "tables": 124,
+   "tables": 136,
    "species": {
-    "n": 124,
-    "min": 1,
+    "n": 136,
+    "min": 2,
     "median": 3,
-    "mean": 3.298,
+    "mean": 3.36,
     "max": 4
    },
    "topShare": {
-    "n": 124,
+    "n": 136,
     "min": 0.61,
     "median": 0.65,
-    "mean": 0.705,
-    "max": 1
+    "mean": 0.737,
+    "max": 0.95
    },
    "pielouJ": {
-    "n": 120,
-    "min": 0.303,
-    "median": 0.631,
-    "mean": 0.593,
+    "n": 136,
+    "min": 0.203,
+    "median": 0.589,
+    "mean": 0.532,
     "max": 0.965
    }
   },
@@ -139,23 +139,23 @@
    }
   },
   "oldRod": {
-   "tables": 120,
+   "tables": 136,
    "species": {
-    "n": 120,
+    "n": 136,
     "min": 1,
     "median": 2,
-    "mean": 1.967,
+    "mean": 1.971,
     "max": 2
    },
    "topShare": {
-    "n": 120,
+    "n": 136,
     "min": 0.7,
     "median": 0.7,
-    "mean": 0.71,
+    "mean": 0.709,
     "max": 1
    },
    "pielouJ": {
-    "n": 116,
+    "n": 132,
     "min": 0.881,
     "median": 0.881,
     "mean": 0.881,
@@ -163,23 +163,23 @@
    }
   },
   "goodRod": {
-   "tables": 120,
+   "tables": 136,
    "species": {
-    "n": 120,
+    "n": 136,
     "min": 2,
     "median": 2,
-    "mean": 2.358,
+    "mean": 2.36,
     "max": 3
    },
    "topShare": {
-    "n": 120,
+    "n": 136,
     "min": 0.6,
     "median": 0.8,
     "mean": 0.728,
     "max": 0.8
    },
    "pielouJ": {
-    "n": 120,
+    "n": 136,
     "min": 0.722,
     "median": 0.722,
     "mean": 0.773,
@@ -187,26 +187,26 @@
    }
   },
   "superRod": {
-   "tables": 120,
+   "tables": 136,
    "species": {
-    "n": 120,
+    "n": 136,
     "min": 2,
     "median": 3,
-    "mean": 3.192,
+    "mean": 3.191,
     "max": 4
    },
    "topShare": {
-    "n": 120,
+    "n": 136,
     "min": 0.41,
-    "median": 0.575,
-    "mean": 0.688,
+    "median": 0.55,
+    "mean": 0.639,
     "max": 0.99
    },
    "pielouJ": {
-    "n": 120,
+    "n": 136,
     "min": 0.081,
-    "median": 0.634,
-    "mean": 0.555,
+    "median": 0.67,
+    "mean": 0.605,
     "max": 0.99
    }
   }
@@ -222,7 +222,7 @@
   },
   "Day": {
    "grass": 7,
-   "surf": 4,
+   "surf": 3.5,
    "rockSmash": 2,
    "oldRod": 2,
    "goodRod": 2,
@@ -230,7 +230,7 @@
   },
   "Evening": {
    "grass": 7,
-   "surf": 4,
+   "surf": 3.5,
    "rockSmash": 3,
    "oldRod": 2,
    "goodRod": 2,
@@ -246,54 +246,25 @@
   }
  },
  "emptyTables": {
-  "count": 7,
-  "list": [
-   {
-    "zone": "West Woods II – 3",
-    "method": "surf"
-   },
-   {
-    "zone": "West Woods II – 3",
-    "method": "fish"
-   },
-   {
-    "zone": "West Woods II – 4",
-    "method": "fish"
-   },
-   {
-    "zone": "SR-167 Corridor – 1",
-    "method": "surf"
-   },
-   {
-    "zone": "SR-167 Corridor – 1",
-    "method": "fish"
-   },
-   {
-    "zone": "I-90 Corridor – 2",
-    "method": "surf"
-   },
-   {
-    "zone": "I-90 Corridor – 2",
-    "method": "fish"
-   }
-  ],
+  "count": 0,
+  "list": [],
   "zonesWithoutTables": []
  },
  "repeat": {
   "zoneShare": {
-   "n": 198,
+   "n": 203,
    "min": 0.011,
    "median": 0.043,
    "mean": 0.051,
-   "max": 0.237
+   "max": 0.247
   },
   "over25pct": 0,
   "over10pct": 26,
   "top": [
    {
     "family": "toedscool",
-    "zones": 22,
-    "share": 0.237
+    "zones": 23,
+    "share": 0.247
    },
    {
     "family": "foongus",
@@ -306,12 +277,17 @@
     "share": 0.161
    },
    {
-    "family": "heracross",
+    "family": "zigzagoon-galar",
     "zones": 14,
     "share": 0.151
    },
    {
-    "family": "zigzagoon-galar",
+    "family": "yanma",
+    "zones": 14,
+    "share": 0.151
+   },
+   {
+    "family": "komala",
     "zones": 14,
     "share": 0.151
    },
@@ -321,27 +297,17 @@
     "share": 0.151
    },
    {
-    "family": "natu",
-    "zones": 13,
-    "share": 0.14
-   },
-   {
-    "family": "yanma",
-    "zones": 13,
-    "share": 0.14
-   },
-   {
     "family": "pineco",
     "zones": 13,
     "share": 0.14
    },
    {
-    "family": "poltchageist",
+    "family": "heracross",
     "zones": 13,
     "share": 0.14
    },
    {
-    "family": "komala",
+    "family": "natu",
     "zones": 13,
     "share": 0.14
    },
@@ -351,7 +317,7 @@
     "share": 0.14
    },
    {
-    "family": "stantler",
+    "family": "poltchageist",
     "zones": 13,
     "share": 0.14
    },
@@ -362,6 +328,11 @@
    },
    {
     "family": "blitzle",
+    "zones": 12,
+    "share": 0.129
+   },
+   {
+    "family": "stantler",
     "zones": 12,
     "share": 0.129
    }
@@ -391,7 +362,7 @@
      0.177,
      0.403
     ],
-    "families": 139,
+    "families": 149,
     "types": 18,
     "missing": []
    },
@@ -402,7 +373,7 @@
      0.465,
      0.78
     ],
-    "families": 149,
+    "families": 148,
     "types": 18,
     "missing": []
    }
@@ -411,32 +382,32 @@
  },
  "pioneerMature": {
   "families": {
-   "pioneer": 94,
-   "middle": 72,
-   "mature": 32
+   "pioneer": 95,
+   "middle": 75,
+   "mature": 33
   },
   "zoneWeighted": {
-   "n": 937,
+   "n": 961,
    "min": 0,
-   "median": 0.346,
-   "mean": 0.376,
-   "max": 0.922
+   "median": 0.353,
+   "mean": 0.379,
+   "max": 0.95
   },
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
  },
  "generalistSpecialist": {
   "habitat": {
    "families": {
-    "specialist": 82,
-    "middle": 71,
-    "generalist": 45,
+    "specialist": 80,
+    "middle": 72,
+    "generalist": 51,
     "none": 0
    },
    "zoneWeightedLabels": {
-    "n": 937,
+    "n": 961,
     "min": 1,
     "median": 2,
-    "mean": 1.922,
+    "mean": 2.005,
     "max": 6
    },
    "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
@@ -444,16 +415,16 @@
   "climate": {
    "heatIqrC": {
     "families": {
-     "narrow": 47,
+     "narrow": 46,
      "middle": 59,
-     "wide": 40,
-     "none": 52
+     "wide": 43,
+     "none": 55
     },
     "zoneWeighted": {
-     "n": 731,
+     "n": 749,
      "min": 0.8,
-     "median": 5.6,
-     "mean": 5.907,
+     "median": 5.8,
+     "mean": 5.891,
      "max": 18.1
     },
     "rosterTerciles": [
@@ -463,16 +434,16 @@
    },
    "rainIqrLog10": {
     "families": {
-     "narrow": 51,
-     "middle": 51,
-     "wide": 44,
-     "none": 52
+     "narrow": 54,
+     "middle": 52,
+     "wide": 42,
+     "none": 55
     },
     "zoneWeighted": {
-     "n": 731,
+     "n": 749,
      "min": 0.038,
-     "median": 0.232,
-     "mean": 0.243,
+     "median": 0.229,
+     "mean": 0.241,
      "max": 0.578
     },
     "rosterTerciles": [
@@ -485,24 +456,24 @@
  },
  "dayNightTurnover": {
   "dayNight": {
-   "n": 223,
+   "n": 238,
    "min": 0,
-   "median": 0.375,
-   "mean": 0.359,
-   "max": 0.778
+   "median": 0.333,
+   "mean": 0.348,
+   "max": 1
   },
   "morningDay": {
-   "n": 223,
+   "n": 238,
    "min": 0,
    "median": 0,
-   "mean": 0.054,
+   "mean": 0.066,
    "max": 0.667
   },
   "dayEvening": {
-   "n": 223,
+   "n": 238,
    "min": 0,
    "median": 0,
-   "mean": 0.116,
+   "mean": 0.12,
    "max": 0.667
   }
  },

@@ -1,6 +1,6 @@
 {
  "region": "Page",
- "seed": "1",
+ "seed": 1,
  "generator": "encounters-v0",
  "zoneFile": "upload: Page_zones_climate.json",
  "zones": {
@@ -9,7 +9,7 @@
   "dungeonFloors": 54
  },
  "regionalDex": {
-  "species": 241,
+  "species": 269,
   "range": [
    150,
    500
@@ -17,15 +17,15 @@
   "ok": true
  },
  "placed": {
-  "families": 106,
+  "families": 120,
   "forms": 7,
   "formList": [
    {
-    "family": "corsola-galar",
-    "zoneShare": 0.059
+    "family": "growlithe-hisui",
+    "zoneShare": 0.069
    },
    {
-    "family": "growlithe-hisui",
+    "family": "corsola-galar",
     "zoneShare": 0.059
    },
    {
@@ -55,11 +55,11 @@
    "n": 101,
    "min": 2,
    "median": 9,
-   "mean": 8.099,
-   "max": 11
+   "mean": 8.584,
+   "max": 14
   },
-  "gamma": 106,
-  "whittakerBeta": 13.088
+  "gamma": 120,
+  "whittakerBeta": 13.979
  },
  "perMethod": {
   "grass": {
@@ -68,46 +68,46 @@
     "n": 384,
     "min": 1,
     "median": 5,
-    "mean": 5.031,
+    "mean": 4.982,
     "max": 8
    },
    "topShare": {
     "n": 384,
     "min": 0.25,
     "median": 0.35,
-    "mean": 0.365,
+    "mean": 0.368,
     "max": 1
    },
    "pielouJ": {
     "n": 383,
-    "min": 0.683,
-    "median": 0.91,
-    "mean": 0.901,
+    "min": 0.728,
+    "median": 0.913,
+    "mean": 0.904,
     "max": 1
    }
   },
   "surf": {
-   "tables": 28,
+   "tables": 84,
    "species": {
-    "n": 28,
+    "n": 84,
     "min": 1,
-    "median": 1,
-    "mean": 1.25,
+    "median": 2,
+    "mean": 2.44,
     "max": 3
    },
    "topShare": {
-    "n": 28,
-    "min": 0.65,
-    "median": 1,
-    "mean": 0.971,
+    "n": 84,
+    "min": 0.64,
+    "median": 0.94,
+    "mean": 0.823,
     "max": 1
    },
    "pielouJ": {
-    "n": 4,
+    "n": 82,
     "min": 0.203,
-    "median": 0.479,
-    "mean": 0.448,
-    "max": 0.631
+    "median": 0.327,
+    "mean": 0.49,
+    "max": 0.943
    }
   },
   "rockSmash": {
@@ -116,35 +116,35 @@
     "n": 404,
     "min": 1,
     "median": 3,
-    "mean": 2.512,
+    "mean": 2.517,
     "max": 3
    },
    "topShare": {
     "n": 404,
     "min": 0.61,
     "median": 0.65,
-    "mean": 0.683,
+    "mean": 0.684,
     "max": 1
    },
    "pielouJ": {
-    "n": 393,
+    "n": 391,
     "min": 0.203,
     "median": 0.631,
-    "mean": 0.737,
+    "mean": 0.735,
     "max": 0.965
    }
   },
   "oldRod": {
-   "tables": 28,
+   "tables": 84,
    "species": {
-    "n": 28,
+    "n": 84,
     "min": 1,
     "median": 1,
     "mean": 1,
     "max": 1
    },
    "topShare": {
-    "n": 28,
+    "n": 84,
     "min": 1,
     "median": 1,
     "mean": 1,
@@ -159,23 +159,23 @@
    }
   },
   "goodRod": {
-   "tables": 28,
+   "tables": 84,
    "species": {
-    "n": 28,
+    "n": 84,
     "min": 1,
-    "median": 1,
-    "mean": 1.321,
+    "median": 2,
+    "mean": 1.988,
     "max": 2
    },
    "topShare": {
-    "n": 28,
+    "n": 84,
     "min": 0.8,
-    "median": 1,
-    "mean": 0.936,
+    "median": 0.8,
+    "mean": 0.802,
     "max": 1
    },
    "pielouJ": {
-    "n": 9,
+    "n": 83,
     "min": 0.722,
     "median": 0.722,
     "mean": 0.722,
@@ -183,26 +183,26 @@
    }
   },
   "superRod": {
-   "tables": 28,
+   "tables": 84,
    "species": {
-    "n": 28,
+    "n": 84,
     "min": 1,
-    "median": 1,
-    "mean": 1.429,
+    "median": 2,
+    "mean": 2.333,
     "max": 3
    },
    "topShare": {
-    "n": 28,
-    "min": 0.55,
-    "median": 1,
-    "mean": 0.876,
+    "n": 84,
+    "min": 0.44,
+    "median": 0.99,
+    "mean": 0.837,
     "max": 1
    },
    "pielouJ": {
-    "n": 9,
-    "min": 0.203,
-    "median": 0.977,
-    "mean": 0.825,
+    "n": 83,
+    "min": 0.081,
+    "median": 0.081,
+    "mean": 0.336,
     "max": 0.99
    }
   }
@@ -210,165 +210,52 @@
  "medianSpeciesByTime": {
   "Morning": {
    "grass": 5,
-   "surf": 1,
+   "surf": 3,
    "rockSmash": 3,
    "oldRod": 1,
-   "goodRod": 1,
-   "superRod": 1
+   "goodRod": 2,
+   "superRod": 2
   },
   "Day": {
    "grass": 5,
-   "surf": 1,
+   "surf": 3,
    "rockSmash": 3,
    "oldRod": 1,
-   "goodRod": 1,
-   "superRod": 1
+   "goodRod": 2,
+   "superRod": 2
   },
   "Evening": {
-   "grass": 6,
-   "surf": 1,
+   "grass": 5,
+   "surf": 2,
    "rockSmash": 3,
    "oldRod": 1,
-   "goodRod": 1,
-   "superRod": 1
+   "goodRod": 2,
+   "superRod": 2
   },
   "Night": {
    "grass": 4,
-   "surf": 1,
+   "surf": 2,
    "rockSmash": 2,
    "oldRod": 1,
-   "goodRod": 1,
-   "superRod": 1
+   "goodRod": 2,
+   "superRod": 2
   }
  },
  "emptyTables": {
-  "count": 28,
-  "list": [
-   {
-    "zone": "Glen Canyon National Recreation Area",
-    "method": "surf"
-   },
-   {
-    "zone": "Glen Canyon National Recreation Area",
-    "method": "fish"
-   },
-   {
-    "zone": "Billie Flat Top",
-    "method": "surf"
-   },
-   {
-    "zone": "Billie Flat Top",
-    "method": "fish"
-   },
-   {
-    "zone": "Piute Bay",
-    "method": "surf"
-   },
-   {
-    "zone": "Piute Bay",
-    "method": "fish"
-   },
-   {
-    "zone": "West Desert – 1",
-    "method": "surf"
-   },
-   {
-    "zone": "West Desert – 1",
-    "method": "fish"
-   },
-   {
-    "zone": "West Desert – 2",
-    "method": "surf"
-   },
-   {
-    "zone": "West Desert – 2",
-    "method": "fish"
-   },
-   {
-    "zone": "West Desert – 3",
-    "method": "surf"
-   },
-   {
-    "zone": "West Desert – 3",
-    "method": "fish"
-   },
-   {
-    "zone": "West Desert V",
-    "method": "surf"
-   },
-   {
-    "zone": "West Desert V",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 2",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 2",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 3",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 3",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 5",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Crossing West – 5",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Shore – 4",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Shore – 4",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Crossing Central – 4",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Crossing Central – 4",
-    "method": "fish"
-   },
-   {
-    "zone": "East Desert VI – 3",
-    "method": "surf"
-   },
-   {
-    "zone": "East Desert VI – 3",
-    "method": "fish"
-   },
-   {
-    "zone": "Lake Powell Crossing – 2",
-    "method": "surf"
-   },
-   {
-    "zone": "Lake Powell Crossing – 2",
-    "method": "fish"
-   }
-  ],
+  "count": 0,
+  "list": [],
   "zonesWithoutTables": []
  },
  "repeat": {
   "zoneShare": {
-   "n": 106,
+   "n": 120,
    "min": 0.01,
-   "median": 0.05,
-   "mean": 0.076,
+   "median": 0.04,
+   "mean": 0.072,
    "max": 0.337
   },
   "over25pct": 5,
-  "over10pct": 28,
+  "over10pct": 29,
   "top": [
    {
     "family": "baltoy",
@@ -376,14 +263,14 @@
     "share": 0.337
    },
    {
-    "family": "dwebble",
+    "family": "magnemite",
     "zones": 31,
     "share": 0.307
    },
    {
-    "family": "magnemite",
-    "zones": 30,
-    "share": 0.297
+    "family": "dwebble",
+    "zones": 29,
+    "share": 0.287
    },
    {
     "family": "beldum",
@@ -392,8 +279,8 @@
    },
    {
     "family": "nacli",
-    "zones": 27,
-    "share": 0.267
+    "zones": 26,
+    "share": 0.257
    },
    {
     "family": "geodude",
@@ -401,37 +288,37 @@
     "share": 0.218
    },
    {
-    "family": "bagon",
-    "zones": 22,
-    "share": 0.218
-   },
-   {
-    "family": "skorupi",
+    "family": "tympole",
     "zones": 21,
     "share": 0.208
    },
    {
+    "family": "skorupi",
+    "zones": 20,
+    "share": 0.198
+   },
+   {
     "family": "hatenna",
+    "zones": 20,
+    "share": 0.198
+   },
+   {
+    "family": "bagon",
+    "zones": 20,
+    "share": 0.198
+   },
+   {
+    "family": "froakie",
     "zones": 19,
     "share": 0.188
    },
    {
-    "family": "espurr",
-    "zones": 18,
-    "share": 0.178
-   },
-   {
-    "family": "froakie",
-    "zones": 18,
-    "share": 0.178
-   },
-   {
     "family": "nosepass",
-    "zones": 17,
-    "share": 0.168
+    "zones": 18,
+    "share": 0.178
    },
    {
-    "family": "chingling",
+    "family": "morpeko",
     "zones": 17,
     "share": 0.168
    },
@@ -441,7 +328,7 @@
     "share": 0.158
    },
    {
-    "family": "timburr",
+    "family": "espurr",
     "zones": 16,
     "share": 0.158
    }
@@ -449,13 +336,11 @@
  },
  "types": {
   "basicStage": 17,
-  "wholeFamily": 17,
+  "wholeFamily": 18,
   "missingBasic": [
    "Ice"
   ],
-  "missingFamily": [
-   "Ice"
-  ],
+  "missingFamily": [],
   "byDangerTier": [
    {
     "tier": "low",
@@ -464,7 +349,7 @@
      0.032,
      0.282
     ],
-    "families": 68,
+    "families": 77,
     "types": 17,
     "missing": [
      "Ice"
@@ -477,10 +362,11 @@
      0.282,
      0.588
     ],
-    "families": 80,
-    "types": 17,
+    "families": 87,
+    "types": 16,
     "missing": [
-     "Ice"
+     "Ice",
+     "Fairy"
     ]
    },
    {
@@ -490,11 +376,10 @@
      0.588,
      1
     ],
-    "families": 84,
-    "types": 16,
+    "families": 94,
+    "types": 17,
     "missing": [
-     "Ice",
-     "Fairy"
+     "Ice"
     ]
    }
   ],
@@ -502,32 +387,32 @@
  },
  "pioneerMature": {
   "families": {
-   "pioneer": 39,
-   "middle": 51,
-   "mature": 16
+   "pioneer": 42,
+   "middle": 60,
+   "mature": 18
   },
   "zoneWeighted": {
-   "n": 818,
+   "n": 867,
    "min": 0.013,
-   "median": 0.453,
-   "mean": 0.451,
-   "max": 0.866
+   "median": 0.45,
+   "mean": 0.449,
+   "max": 0.95
   },
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
  },
  "generalistSpecialist": {
   "habitat": {
    "families": {
-    "specialist": 37,
-    "middle": 41,
-    "generalist": 28,
+    "specialist": 42,
+    "middle": 43,
+    "generalist": 35,
     "none": 0
    },
    "zoneWeightedLabels": {
-    "n": 818,
+    "n": 867,
     "min": 1,
     "median": 2,
-    "mean": 1.996,
+    "mean": 2.059,
     "max": 5
    },
    "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
@@ -535,16 +420,16 @@
   "climate": {
    "heatIqrC": {
     "families": {
-     "narrow": 14,
-     "middle": 20,
-     "wide": 27,
-     "none": 45
+     "narrow": 16,
+     "middle": 24,
+     "wide": 31,
+     "none": 49
     },
     "zoneWeighted": {
-     "n": 439,
+     "n": 477,
      "min": 1.3,
      "median": 7,
-     "mean": 7.236,
+     "mean": 7.195,
      "max": 17.1
     },
     "rosterTerciles": [
@@ -554,16 +439,16 @@
    },
    "rainIqrLog10": {
     "families": {
-     "narrow": 14,
-     "middle": 18,
+     "narrow": 22,
+     "middle": 20,
      "wide": 29,
-     "none": 45
+     "none": 49
     },
     "zoneWeighted": {
-     "n": 439,
-     "min": 0.126,
-     "median": 0.286,
-     "mean": 0.312,
+     "n": 477,
+     "min": 0.105,
+     "median": 0.276,
+     "mean": 0.299,
      "max": 0.696
     },
     "rosterTerciles": [
@@ -576,34 +461,34 @@
  },
  "dayNightTurnover": {
   "dayNight": {
-   "n": 225,
+   "n": 281,
    "min": 0,
-   "median": 0.333,
-   "mean": 0.307,
+   "median": 0.2,
+   "mean": 0.256,
    "max": 1
   },
   "morningDay": {
-   "n": 225,
+   "n": 281,
    "min": 0,
    "median": 0,
-   "mean": 0.036,
-   "max": 0.75
+   "mean": 0.031,
+   "max": 0.5
   },
   "dayEvening": {
-   "n": 225,
+   "n": 281,
    "min": 0,
    "median": 0,
-   "mean": 0.063,
-   "max": 0.4
+   "mean": 0.069,
+   "max": 0.667
   }
  },
  "climateMismatch": {
   "zonesWithClimate": 101,
-  "pairs": 439,
-  "wetterThanP90": 0.023,
-  "drierThanP10": 0.879,
-  "hotterThanP90": 0.011,
-  "colderThanP10": 0.235,
+  "pairs": 477,
+  "wetterThanP90": 0.021,
+  "drierThanP10": 0.883,
+  "hotterThanP90": 0.027,
+  "colderThanP10": 0.208,
   "seaPairs": 0,
   "seaWarmerThanP90": null,
   "seaColderThanP10": null,
