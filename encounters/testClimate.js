@@ -62,4 +62,18 @@ check('axis fit never drops below the floor', EG.axisFit(80, [5, 8, 10, 12, 15],
   check('a 4% lake square is a full lake for water tables', Math.abs(EG.habitatFit(lakeOnly, pond, true) - 1) < 1e-9);
   check('dungeon water is not rescaled', Math.abs(EG.habitatFit(lakeOnly, { ...pond, dungeon:{} }, true) - 0.04) < 1e-9);
 }
+{ // C3 gate and D1 climate support (owner, 2026-12-17)
+  const strong = fams.find(f => f.repClimate && (f.repClimate.ev || 0) >= EG.SET.gateMinEvidence);
+  const h = strong.repClimate.heat;
+  check('gate: far below the heat range → 0', EG.familyClimateFit(strong, zone(h[0] - EG.SET.gateHeatC - 1, strong.repClimate.moist[2])) === 0);
+  check('gate: inside the heat range → above 0', EG.familyClimateFit(strong, zone(h[2], strong.repClimate.moist[2])) > 0);
+  const g = EG.SET.gateHeatC; EG.SET.gateHeatC = null;
+  check('gate off → never 0', EG.familyClimateFit(strong, zone(h[0] - 30, strong.repClimate.moist[2])) > 0);
+  EG.SET.gateHeatC = g;
+  const mild = { climateWC:{ annualMeanTempC:14, annualPrecipMm:1000 } }, polar = { climateWC:{ annualMeanTempC:-20, annualPrecipMm:200 } };
+  check('climate support: mild zone well supported, polar zone barely', EG.climateSupport(mild, fams) > 0.3 && EG.climateSupport(polar, fams) < 0.05);
+  check('climate support: no climate → null', EG.climateSupport({}, fams) === null);
+  const base = { climate:{ koppen:'Cfb' }, seaAround:0, landcover:{ tree:0.5, grass:0.5 }, water:{ sea:0, lake:0, fresh:0 } };
+  check('harsh climate raises the richness pressure', EG.pressures(base, 0).P > EG.pressures(base, 0.6).P && EG.pressures(base, 0.6).P === EG.pressures(base).P);
+}
 if (fails) { console.log(fails + ' failed'); process.exit(1); } else console.log('all climate checks passed');
