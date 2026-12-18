@@ -10,12 +10,14 @@ on:
       - 'tools/export/**'
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
+      - 'tests/emu/**'
       - '.github/workflows/export.yml'
   pull_request:
     paths:
       - 'tools/export/**'
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
+      - 'tests/emu/**'
       - '.github/workflows/export.yml'
   workflow_dispatch:
 
@@ -50,7 +52,8 @@ jobs:
           python -c "import json,sys; c=json.load(open(sys.argv[1]))['changedFiles']; print(c); sys.exit(1 if c else 0)" "$RUNNER_TEMP/r.json"
 
   build-rom:
-    # The harness end to end: clone the pinned engine, apply the Route 101 fixture, check the budget, make.
+    # The harness end to end: clone the pinned engine, apply the Route 101 fixture, check the budget, make;
+    # then a test build boots in headless mGBA and walks Route 101 (tests/emu/walkTest.py).
     # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
     needs: round-trip
     runs-on: ubuntu-24.04
@@ -63,6 +66,19 @@ jobs:
           sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev pkg-config
       - name: Build the fixture package
         run: python3 tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
+      - name: Headless boot and scripted walk on Route 101
+        run: |
+          sudo apt-get install -y -q mgba-qt xvfb
+          python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
+      - name: Upload the walk screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-test
+          path: |
+            ${{ runner.temp }}/walk/*.png
+            ${{ runner.temp }}/walk/walkResult.json
+          if-no-files-found: ignore
       - name: Upload the build report
         if: always()
         uses: actions/upload-artifact@v4
