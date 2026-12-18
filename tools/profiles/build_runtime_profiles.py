@@ -41,6 +41,10 @@ if niche_path.exists():
                                     moist=[c["annualPrecipMm"][q] for q in QS], ev=sp["evidence"])
 
 
+# Habitat overrides (owner decisions; each logged in docs/decisions/encounters.md). Replace the built weights.
+HABITAT_OVERRIDES = {
+    "snorunt": {"Snowfield": 0.6, "Mountain": 0.3, "Cave": 0.1},   # owner 2026-12-18: snow Pokémon; FRLG Cave had outweighed SV Mountain
+}
 CLASH_OVERRIDES = {"fearow": []}   # owner, 2026-12-10: rough terrain alone isn't a dry-habitat clash for Fearow
 
 
@@ -121,7 +125,8 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
         dex=p["dex"], name=p["name"], constant=p["constant"], types=p["types"],
         family=p["family"], evolvesFrom=p["evolvesFrom"], baby=p["isBaby"], shape=p.get("bodyShape"),
         excluded=any(p["excluded"].values()),
-        habitat=p["habitat"]["weights"], habitatConfidence=p["habitat"]["confidence"],
+        habitat=HABITAT_OVERRIDES.get(p["name"], p["habitat"]["weights"]),
+        habitatConfidence="owner" if p["name"] in HABITAT_OVERRIDES else p["habitat"]["confidence"],
         methods={m: v for m, v in p["methods"].items() if m != "source" and v},
         pm=p["pioneerMature"]["score"],
         diel=d["cls"], dielShares=d["canonShares"],
@@ -141,7 +146,7 @@ for k, p in sorted(src["species"].items(), key=lambda kv: int(kv[0])):
             out[-1]["evo"]["individual"] = True
     if nat in niche and inherit:
         cl = niche[nat]
-        out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(p["habitat"]["weights"], cl)))
+        out[-1]["climate"] = dict(cl, clash=CLASH_OVERRIDES.get(p["name"], clash_flags(HABITAT_OVERRIDES.get(p["name"], p["habitat"]["weights"]), cl)))
     if koppen.get(nat) and inherit:
         out[-1]["koppen"] = koppen[nat]
     if nat in sea_t and inherit:
