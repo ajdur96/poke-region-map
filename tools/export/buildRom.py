@@ -16,6 +16,9 @@ Steps:
                   tools/apply_to_pokeemerald.py
        "maps":    package maps (tools/export/mapFormat.py); each entry {"file": ..., "group": ...},
                   where "group" is needed only for a map the engine doesn't have yet
+       "encounters": a Forge wild-encounter export (tools/export/encounters.py): installs the tables,
+                  switches on time-of-day encounters, and writes encounters_manifest.json next to
+                  the report
   4. Budget check (tools/export/budget.py); new problems stop the run.
   5. make -jN, unless --no-build. Needs arm-none-eabi-gcc on PATH or devkitARM ($DEVKITARM).
   6. Report: printed, and written as JSON to --report (default PACKAGE_DIR/build_report.json).
@@ -36,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import budget  # noqa: E402
+import encounters  # noqa: E402
 import mapFormat as mf  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
@@ -125,6 +129,14 @@ def applyMaps(engine, packageDir, entries, log):
     mf.writeJson(groupsPath, groups)
 
 
+def applyEncounters(engine, packageDir, spec, log):
+    """Install the tables, then build the manifest (EN-03) from the package's Forge log."""
+    try:
+        return encounters.manifest(packageDir, spec, encounters.install(engine, packageDir, spec, log))
+    except (encounters.EncounterError, OSError, ValueError) as err:
+        raise HarnessError(f'encounters: {err}')
+
+
 def findCompiler():
     if shutil.which('arm-none-eabi-gcc'):
         return shutil.which('arm-none-eabi-gcc')
@@ -196,6 +208,11 @@ def main():
             step('townMap', lambda: applyTownMap(engine, packageDir, pkg['townMap'], log))
         if pkg.get('maps'):
             step('maps', lambda: applyMaps(engine, packageDir, pkg['maps'], log))
+        if pkg.get('encounters'):
+            report['encounters'] = step('encounters', lambda: applyEncounters(engine, packageDir, pkg['encounters'], log))
+            manifestPath = os.path.join(os.path.dirname(os.path.abspath(reportPath)), 'encounters_manifest.json')
+            mf.writeJson(manifestPath, report['encounters'])
+            log(f'manifest: {manifestPath}')
         report['changedFiles'] = git(engine, 'status', '--porcelain').splitlines()
         log(f'{len(report["changedFiles"])} engine files changed by the package')
 
