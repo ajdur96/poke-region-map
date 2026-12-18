@@ -38,10 +38,11 @@ python3 tools/export/buildRom.py tests/fixtures/route101-package
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
 resets checkouts it cloned itself.
 
-CI (`.github/workflows/export.yml`) round-trips every vanilla map, checks the budget, and builds the
-fixture ROM on GitHub's runner whenever these files change, or by hand from the Actions tab.
+CI (`.github/workflows/export.yml`) round-trips every vanilla map, checks the budget, builds the
+fixture ROM on GitHub's runner, and then boots a test build in headless mGBA and walks Route 101
+(`tests/emu/walkTest.py`: path, a fence, the Oldale connection both ways, a ledge hop and the blocked
+climb). It runs whenever these files change, or by hand from the Actions tab.
 
 ## Not yet
 
-- Headless emulator boot and scripted walk (rest of X1).
 - New maps (not already in the engine) need `scripts.inc` and build wiring: X4/X5.
