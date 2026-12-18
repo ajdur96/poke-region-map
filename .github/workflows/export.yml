@@ -68,7 +68,7 @@ jobs:
         run: python3 tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
       - name: Headless boot and scripted walk on Route 101
         run: |
-          sudo apt-get install -y -q mgba-qt xvfb
+          sudo apt-get install -y -q libmgba-dev
           python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
       - name: Upload the walk screenshots
         if: always()
@@ -76,7 +76,7 @@ jobs:
         with:
           name: walk-test
           path: |
-            ${{ runner.temp }}/walk/*.png
+            ${{ runner.temp }}/walk/*.ppm
             ${{ runner.temp }}/walk/walkResult.json
           if-no-files-found: ignore
       - name: Upload the build report

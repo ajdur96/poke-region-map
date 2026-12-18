@@ -2,20 +2,21 @@
 """Headless boot and scripted walk (rest of X1): does a harness-built ROM boot and walk Route 101?
 
 Usage (after tools/export/buildRom.py has built the package into ENGINE):
-    python3 tests/emu/walkTest.py ENGINE [--mgba mgba-qt] [--timeout 300] [--out DIR]
+    python3 tests/emu/walkTest.py ENGINE [--timeout 300] [--out DIR]
 
 1. Test build. Copies nothing: patches three lines in ENGINE's C (then rebuilds incrementally) so a
    new game skips Birch's speech and the truck and starts on Route 101 at START. This build is only
    for the walk; the harness's next run resets ENGINE. The patches are in BOOT_PATCHES below.
-2. Writes walkConfig.lua with the addresses of gSaveBlock1Ptr (from arm-none-eabi-nm) and the map
-   IDs of Route 101 and Oldale Town (from the generated include/constants/map_groups.h).
-3. Runs mGBA headless (xvfb-run mgba-qt ROM --script walk.lua). The script presses A until the
-   player stands on Route 101, then walks the STEPS in walk.lua, checking position and map after
+2. Looks up gSaveBlock1Ptr (arm-none-eabi-nm) and the map IDs of Route 101 and Oldale Town (from
+   data/maps/map_groups.json, numbered as mapjson does).
+3. Compiles walkDriver.c against libmgba and runs it: no window, no sound. It presses A until the
+   player stands on Route 101, then walks the steps in walkDriver.c, checking map and position after
    each: path, a fence that blocks, the connection north into Oldale and back, a ledge hop down and
-   the blocked climb back up. It writes walkResult.json and a screenshot per stage.
+   the blocked climb back up. It writes walkResult.json and start.ppm / end.ppm screen grabs.
+   (Released mGBA 0.10.x has no command-line way to run a Lua script, hence the small driver.)
 4. Prints the result; exit code 0 when every step matched.
 
-Needs: arm-none-eabi-nm, mgba-qt built with scripting (0.10+), xvfb-run.
+Needs: arm-none-eabi-nm, a C compiler, libmgba 0.10 with headers (Ubuntu 24.04: libmgba-dev).
 """
 import argparse
 import json
@@ -82,8 +83,7 @@ def mapId(engine, folderName):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('engine')
-    ap.add_argument('--mgba', default='mgba-qt')
-    ap.add_argument('--timeout', type=int, default=300, help='seconds before the emulator is stopped')
+    ap.add_argument('--timeout', type=int, default=300, help='seconds before the driver is stopped')
     ap.add_argument('--out', default=None, help='folder for walkResult.json and screenshots')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
     a = ap.parse_args()
@@ -98,25 +98,23 @@ def main():
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     route101, oldale = mapId(engine, 'Route101'), mapId(engine, 'OldaleTown')
-    with open(os.path.join(out, 'walkConfig.lua'), 'w') as f:
-        f.write(f'SAVEBLOCK1_PTR = 0x{symbolAddress(engine, "gSaveBlock1Ptr"):08X}\n'
-                f'ROUTE101 = {{{route101[0]}, {route101[1]}}}\nOLDALE = {{{oldale[0]}, {oldale[1]}}}\n'
-                f'START = {{{START[0]}, {START[1]}}}\n')
-    shutil.copy2(os.path.join(HERE, 'walk.lua'), out)
-
-    cmd = [a.mgba, os.path.join(engine, 'pokeemerald.gba'), '--script', os.path.join(out, 'walk.lua'), '-l', '0']
-    if shutil.which('xvfb-run'):
-        cmd = ['xvfb-run', '-a'] + cmd
-    env = dict(os.environ, SDL_AUDIODRIVER='dummy', QT_QPA_PLATFORM=os.environ.get('QT_QPA_PLATFORM', 'xcb'))
-    print('running:', ' '.join(cmd))
+    driver = os.path.join(out, 'walkDriver')
+    flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libmgba'], capture_output=True, text=True)
+    libs = flags.stdout.split() if flags.returncode == 0 else ['-lmgba']
+    r = subprocess.run(['cc', '-O1', '-o', driver, os.path.join(HERE, 'walkDriver.c'), *libs], capture_output=True, text=True)
+    if r.returncode:
+        fail('walkDriver.c did not compile:\n' + r.stderr[-3000:])
+    cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), out, f'0x{symbolAddress(engine, "gSaveBlock1Ptr"):08X}',
+           *map(str, route101), *map(str, oldale), str(START[0]), str(START[1])]
+    print('running:', ' '.join(cmd), flush=True)
     try:
-        subprocess.run(cmd, cwd=out, env=env, timeout=a.timeout)
+        subprocess.run(cmd, timeout=a.timeout)
     except subprocess.TimeoutExpired:
-        print(f'emulator stopped after {a.timeout}s')
+        print(f'driver stopped after {a.timeout}s')
 
     resultPath = os.path.join(out, 'walkResult.json')
     if not os.path.exists(resultPath):
-        fail(f'no {resultPath}: the script never finished (is mgba-qt built with scripting?)')
+        fail(f'no {resultPath}: the driver never finished')
     result = json.load(open(resultPath))
     for s in result.get('steps', []):
         print(f'{"PASS" if s["ok"] else "FAIL"}  {s["name"]:<28} expected {s["expected"]}, got {s["got"]}')
