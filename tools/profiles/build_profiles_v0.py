@@ -62,6 +62,8 @@ METHODS = ["grass", "surf", "oldRod", "goodRod", "superRod", "rockSmash"]
 TROPHIC_LEVEL = {"producer": 0, "herbivore": 0, "detritivore": 0, "energy": 0, "parasite": 0.5,
                  "omnivore": 0.5, "mesopredator": 1, "predator": 2, "apex": 3}
 # Species with no habitat from SV or FRLG, read from Pokédex text (dex -> (weights, note)).
+STARTER_BASICS = {1, 4, 7, 152, 155, 158, 252, 255, 258, 387, 390, 393, 495, 498, 501, 650, 653, 656,
+                  722, 725, 728, 810, 813, 816, 906, 909, 912}   # basic stages of the 27 starter lines
 HABITAT_FROM_DEX = {201: ({"Ruins": 1.0}, "Unown: Pokédex links it to hieroglyphs on ancient tablets (ruins)"),
     # Gen 4+ read by Claude from PokeAPI's English Pokédex entries (2026-12-10; owner to review). Only species whose
     # entries say where they live; the rest fall back to their family, then to canon neighbours.
@@ -349,6 +351,22 @@ def main():
     rows, skipped = sv_spawns.parse_folder(a.sv_wikitext)
     report.append(f"SV rows: {len(rows)} ({dict(skipped)})")
     svp = sv_profiles(rows)
+    # The DLC dome ("Terarium" in sv_spawns.region_of) mixes unrelated biomes, so a species seen only there gets a
+    # habitat built entirely from an artificial park. Owner, 2026-12-18: starters seen only in the dome drop their
+    # SV evidence (whole line, so evolutions match) and fall through to the other sources (real-animal land cover,
+    # organism_landcover.py). Every other
+    # dome-only species is listed in the report for review (step d) and left as it is for now.
+    regions_by_dex = defaultdict(set)
+    for r in rows:
+        if not r["regional"]:
+            regions_by_dex[r["dex"]].add(r["region"])
+    dome_only = sorted(d for d, rg in regions_by_dex.items() if rg == {"Terarium"} and d <= MAX_DEX)
+    starter_lines = {d for m in chain_members.values() if STARTER_BASICS & set(m) for d in m}
+    dome_dropped = [d for d in dome_only if d in starter_lines]   # whole starter lines, so evolutions match
+    for d in dome_dropped:
+        svp.pop(d, None)
+    report.append(f"SV dome-only species (Terarium only): {len(dome_only)}: {dome_only}")
+    report.append(f"  dome-only starters, SV dropped (owner, 2026-12-18): {dome_dropped}")
     cw = load_sv_crosswalk(a.sv_crosswalk)
     sv_terrain = defaultdict(Counter)
     sv_time = defaultdict(Counter)
@@ -615,17 +633,18 @@ def main():
         lc = json.loads(lc_path.read_text(encoding="utf-8"))["species"]
         for dex_s, rec in lc.items():
             base = profiles.get(int(dex_s))
-            if not base or base["habitat"]["confidence"] != "low" or not rec["habitat"]:
+            if not base or base["habitat"]["confidence"] not in ("low", "none") or not rec["habitat"]:
                 continue
             for pr in profiles.values():
-                if pr["family"] != base["family"] or pr["habitat"]["confidence"] != "low":
+                if pr["family"] != base["family"] or pr["habitat"]["confidence"] not in ("low", "none"):
                     continue
-                if pr is not base and not any(s.startswith("family") for s in pr["habitat"]["sources"]):
+                if pr is not base and not any(s.startswith(("family", "none")) for s in pr["habitat"]["sources"]):
                     continue
                 w, rd = pr["habitat"]["weights"], rec["habitat"]
-                b = {k: 0.5 * w.get(k, 0) + 0.5 * rd.get(k, 0) for k in set(w) | set(rd)}
+                # no habitat at all (e.g. a dome-only starter after its SV rows were dropped): the land cover alone
+                b = dict(rd) if not w else {k: 0.5 * w.get(k, 0) + 0.5 * rd.get(k, 0) for k in set(w) | set(rd)}
                 pr["habitat"]["weights"] = {k: round(v, 4) for k, v in sorted(b.items(), key=lambda kv: -kv[1]) if v > 0}
-                pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["real-animal land cover (blended half)"]
+                pr["habitat"]["sources"] = pr["habitat"]["sources"] + ["real-animal land cover (" + ("alone" if not w else "blended half") + ")"]
                 pr["habitat"]["confidence"] = "medium"
                 issues["habitat blended with real-animal land cover"] += 1
 
