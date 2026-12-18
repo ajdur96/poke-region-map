@@ -95,7 +95,7 @@ _Approved by the owner 2026-12-05 ("Yes, merge and start step 1"). Merges Claude
   2. make a boundary pattern legal for both sides' tilesets and lock it;
   3. solve the interiors against it;
   4. validate both maps together.
-- **Claude amendment, Emerald vs FRLG tilesets.** FRLG maps use a different primary tileset. The game draws a neighbour's edge with the current map's tiles. So an FRLG square and an Emerald square can't share a seam band. **Open:** either no direct FRLG–Emerald connections, or a buffer rule.
+- **Claude amendment, Emerald vs FRLG tilesets.** FRLG maps use a different primary tileset. The game draws a neighbour's edge with the current map's tiles. So an FRLG square and an Emerald square can't share a seam band. **Open:** either no direct FRLG–Emerald connections, or a buffer rule. **Decided 2026-12-18 (OW-09):** port common FRLG looks into Emerald-family secondaries; true FRLG squares join Emerald ones only through a gatehouse, tunnel or cave warp.
 
 ## Failure and retry
 
