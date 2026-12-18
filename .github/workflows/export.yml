@@ -1,0 +1,99 @@
+name: Export and build
+
+# X1/X2/X3. Runs only when the exporter, the harness or their fixtures change, and by hand from the
+# Actions tab. Not a required check: the ROM build takes several minutes.
+# Pinned to ubuntu-24.04 (GCC 13), the owner's local WSL setup, so both build the same compiler's ROM;
+# ubuntu-latest moved to 26.04 (GCC 14) and gave a different ROM hash.
+on:
+  push:
+    paths:
+      - 'tools/export/**'
+      - 'tools/apply_to_pokeemerald.py'
+      - 'tests/fixtures/**'
+      - 'tests/emu/**'
+      - '.github/workflows/export.yml'
+  pull_request:
+    paths:
+      - 'tools/export/**'
+      - 'tools/apply_to_pokeemerald.py'
+      - 'tests/fixtures/**'
+      - 'tests/emu/**'
+      - '.github/workflows/export.yml'
+  workflow_dispatch:
+
+env:
+  ENGINE_REPO: https://github.com/rh-hideout/pokeemerald-expansion
+  ENGINE_TAG: expansion/1.17.2
+
+jobs:
+  round-trip:
+    # Every vanilla map through the package format and back, plus the budget check on the clean engine.
+    # Needs only the engine's data files, so it clones sparsely (a few MB).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sparse clone of the pinned engine
+        run: |
+          git clone -q --depth 1 --branch "$ENGINE_TAG" --filter=blob:none --sparse "$ENGINE_REPO" "$RUNNER_TEMP/engine"
+          cd "$RUNNER_TEMP/engine"
+          git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
+            '/data/tilesets/**/metatiles.bin' /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/
+      - name: Unit tests and vanilla round trip
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py
+      - name: Budget check on the clean engine
+        run: python tools/export/budget.py "$RUNNER_TEMP/engine"
+      - name: Applying the Route 101 fixture changes no engine file
+        run: |
+          echo "sparse clone for CI" > "$RUNNER_TEMP/engine/.git/poke-region-map-harness"
+          python tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/r.json"
+          python -c "import json,sys; c=json.load(open(sys.argv[1]))['changedFiles']; print(c); sys.exit(1 if c else 0)" "$RUNNER_TEMP/r.json"
+      - name: Applying the encounter slice changes only the tables and the time-of-day switch
+        run: |
+          python tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/e.json"
+          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); sys.exit(0 if c == ['include/config/overworld.h', 'src/data/wild_encounters.json'] else 1)" "$RUNNER_TEMP/e.json"
+
+  build-rom:
+    # The harness end to end: clone the pinned engine, apply the encounter-slice fixture (Forge tables on
+    # Route 101, time-of-day encounters on; the map itself is vanilla), check the budget, make; then a
+    # test build boots in headless mGBA, walks Route 101 (tests/emu/walkTest.py) and rolls encounters in
+    # its grass at four clock times (tests/emu/encounterTest.py).
+    # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
+    needs: round-trip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev pkg-config
+      - name: Build the fixture package
+        run: python3 tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
+      - name: Headless boot and scripted walk on Route 101
+        run: |
+          sudo apt-get install -y -q libmgba-dev
+          python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
+      - name: Time-of-day encounters on Route 101
+        run: python3 tests/emu/encounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/encounter-slice-package --out "$RUNNER_TEMP/encounters"
+      - name: Upload the walk screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-test
+          path: |
+            ${{ runner.temp }}/walk/*.ppm
+            ${{ runner.temp }}/walk/walkResult.json
+            ${{ runner.temp }}/encounters/*.json
+          if-no-files-found: ignore
+      - name: Upload the build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: |
+            ${{ runner.temp }}/build_report.json
+            ${{ runner.temp }}/encounters_manifest.json
+          if-no-files-found: ignore

@@ -105,7 +105,7 @@ _Now: steps 1 and 2 done (Dec 5); legacy generator frozen (OA-06); step 3 is X2.
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
-| O4 Metatile knowledge base | M | X2 | four-way adjacency, structural patterns, attributes and tileset pairings extracted from the source, none invented; each edge set named by its scheme (16-tile, 47-tile or rule-based) |
+| O4 Metatile knowledge base | M | X2 | four-way adjacency, structural patterns, attributes and tileset pairings extracted from the source, none invented; each edge set named by its scheme (16-tile, 47-tile or rule-based); which secondary vanilla routes use for forest and for mangrove (OW-10); whether the engine already has sideways stairs (OW-12) |
 | O5 Feature Atlas: grassland | L | O4 | 15 to 30 grassland structures, every hard stamp validated; candidates mined by clustering Emerald map chunks, then chosen by the owner; owner check-in |
 | O5x Solver spike, optional | S | O4 | one hard piece (feature placement in a square) written for an answer set solver in the browser; kept only if it beats hand-written code |
 | O6 Solver: one square and a neighbour | L | O5 | built to PL-07; all hard gates pass with zero illegal pairs; owner check-in |
@@ -117,7 +117,7 @@ _Now: steps 1 and 2 done (Dec 5); legacy generator frozen (OA-06); step 3 is X2.
 
 **Draws on:** DeBroglie, modifying in blocks, N-WFC, POMS, chiseled paths and path-sketch WFC (O6); hierarchical Markov chains and Roguémon's stamps (O5); tileset classification (O4); Roguémon's checkers, PokéBacon's region checks and Porymap scripting (O7); Editable WFC (O8c); Overwander's town rules (O8a).
 
-**Decisions needed:** the solver design (PL-07), the FRLG and Emerald seam rule (overworld-architecture › Gameplay and seams), the biome to tileset table and combo secondaries, community tile packs and their credits (overworld › Open), and town count (conflict 1).
+**Decisions needed:** the forest and mangrove rows of the biome to tileset table, from O4's measurement (OW-10). Settled: solver design (PL-07), town count (PL-15), FRLG and Emerald seams (OW-09), the tileset table (OW-10), combo secondaries (OW-11), new art sources (OW-12).
 
 ### E. Wild encounters
 _Now: E1 harness built (`encounters/validate.js`, PR 3, Account B); Cascade and synthetic baselines done; Arlington, Salt Lake, Bitterroot wait on the owner's exports. E2 calibration next._
