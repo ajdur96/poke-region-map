@@ -4,7 +4,7 @@
 Usage (after tools/export/buildRom.py has built a package with "encounters" into ENGINE):
     python3 tests/emu/encounterTest.py ENGINE PACKAGE [--map MAP_ROUTE101] [--want 24] [--out DIR]
 
-1. Test build: walkTest.py's boot patches (new game starts on Route 101) plus one more: when the game
+1. Test build: the quick-start patches (tools/export/quickStart.py) plus one more: when the game
    rolls a land encounter it logs (species | timeOfDay << 16) to gEncounterTestLog and skips the battle,
    so one walk can collect many encounters. The roll itself is the game's own: same header lookup,
    time of day and slot odds as a real encounter.
@@ -101,8 +101,7 @@ def main():
         names.setdefault(num, name)  # first name wins: the enum lists the real constant before its aliases
     want = {t: {species[s] for s in v} for t, v in tables.items()}
 
-    walkTest.BOOT_PATCHES[:] = walkTest.BOOT_PATCHES + [GLOBALS_PATCH, ENCOUNTER_PATCH]
-    walkTest.patchEngine(engine)
+    walkTest.patchEngine(engine, [GLOBALS_PATCH, ENCOUNTER_PATCH])
     r = subprocess.run(['make', f'-j{a.jobs}'], cwd=engine, capture_output=True, text=True)
     if r.returncode:
         walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))

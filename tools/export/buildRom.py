@@ -3,6 +3,7 @@
 
 Usage:
     python tools/export/buildRom.py PACKAGE_DIR [--engine DIR] [--jobs N] [--no-build] [--report FILE]
+                                    [--quick-start [--starter SPECIES_X]]
 
 Steps:
   1. Engine. Uses --engine DIR (default ~/.cache/poke-region-map/pokeemerald-expansion). If the folder is
@@ -20,6 +21,8 @@ Steps:
                   switches on time-of-day encounters, and writes encounters_manifest.json next to
                   the report
   4. Budget check (tools/export/budget.py); new problems stop the run.
+     --quick-start then patches the engine so New Game starts on Route 101 with one Pokemon (default
+     Mudkip, Lv 10), for trying a build by hand (tools/export/quickStart.py). Not for release ROMs.
   5. make -jN, unless --no-build. Needs arm-none-eabi-gcc on PATH or devkitARM ($DEVKITARM).
   6. Report: printed, and written as JSON to --report (default PACKAGE_DIR/build_report.json).
 
@@ -41,6 +44,7 @@ sys.path.insert(0, HERE)
 import budget  # noqa: E402
 import encounters  # noqa: E402
 import mapFormat as mf  # noqa: E402
+import quickStart  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
 DEFAULT_ENGINE = os.path.join(os.path.expanduser('~'), '.cache', 'poke-region-map', 'pokeemerald-expansion')
@@ -181,6 +185,9 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
     ap.add_argument('--no-build', action='store_true', help='apply and check the budget, skip make')
     ap.add_argument('--report')
+    ap.add_argument('--quick-start', action='store_true',
+                    help='New Game starts on Route 101 with one Pokemon (for trying a build by hand)')
+    ap.add_argument('--starter', default=quickStart.STARTER, help='quick start Pokemon (default %(default)s)')
     a = ap.parse_args()
     packageDir, engine = os.path.abspath(a.package), os.path.abspath(a.engine)
     reportPath = a.report or os.path.join(packageDir, 'build_report.json')
@@ -223,6 +230,18 @@ def main():
             if not all(r['ok'] for r in results):
                 raise HarnessError('budget check found new problems')
         step('budget', runBudget)
+        if a.quick_start:
+            def runQuickStart():
+                species = encounters.engineSpecies(engine)
+                if a.starter not in species or species[a.starter] == 0:
+                    raise HarnessError(f'--starter {a.starter} is not a species in this engine')
+                try:
+                    quickStart.apply(engine, starter=a.starter, log=log)
+                except quickStart.QuickStartError as e:
+                    raise HarnessError(str(e))
+                report['quickStart'] = {'starter': a.starter, 'level': quickStart.STARTER_LEVEL,
+                                        'start': {'map': 'MAP_ROUTE101', 'x': quickStart.START[0], 'y': quickStart.START[1]}}
+            step('quickStart', runQuickStart)
         if not a.no_build:
             report['build'] = step('build', lambda: build(engine, a.jobs, log))
             b = report['build']

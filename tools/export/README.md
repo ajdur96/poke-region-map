@@ -10,6 +10,7 @@ Python 3 standard library only.
 | `budget.py` | Engine limits: MAPSECs below `METLOC_SPECIAL_EGG`, map groups and numbers in one byte, `(w+15)×(h+14) ≤ 10,240`, tileset metatile slots and every used metatile ID. Vanilla's own 7 breaches are in `budgetBaseline.json` and reported as known. |
 | `buildRom.py` | The harness: clone or reuse the pinned engine, reset it, apply a package, check the budget, `make`, write `build_report.json`. |
 | `encounters.py` | Installs a Forge wild-encounter export (X3): the Forge tables replace the engine's for the chosen maps, every other table stays, `OW_TIME_OF_DAY_ENCOUNTERS` goes TRUE, and a manifest (EN-03: seed, generator, settings, licence) goes next to the build report. Checks slot layout, slot counts, levels, species and map constants, and labels. |
+| `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
 | `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
 | `testMapFormat.py` | Bit-packing unit tests; with `ENGINE_DIR` set, all 935 vanilla maps round-trip. |
 
@@ -46,6 +47,10 @@ python3 tools/export/buildRom.py tests/fixtures/route101-package --no-build
 # with Ubuntu 24.04; an older compiler failed on the engine's C on 2026-12-17) or devkitARM
 python3 tools/export/buildRom.py tests/fixtures/route101-package
 ```
+
+To try a build by hand without the intro, add `--quick-start` (optionally `--starter SPECIES_TREECKO`):
+New Game puts you on Route 101 with one Pokémon. In mGBA, Tools > Game Overrides > Realtime clock sets
+the hour, and with quick start the game's time of day follows it directly. Not for release ROMs.
 
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
 resets checkouts it cloned itself.
