@@ -4,9 +4,9 @@
 Usage (after tools/export/buildRom.py has built the package into ENGINE):
     python3 tests/emu/walkTest.py ENGINE [--timeout 300] [--out DIR]
 
-1. Test build. Copies nothing: patches three lines in ENGINE's C (then rebuilds incrementally) so a
-   new game skips Birch's speech and the truck and starts on Route 101 at START. This build is only
-   for the walk; the harness's next run resets ENGINE. The patches are in BOOT_PATCHES below.
+1. Test build. Copies nothing: applies tools/export/quickStart.py's patches to ENGINE's C (then
+   rebuilds incrementally) so a new game skips Birch's speech and the truck and starts on Route 101
+   at START with one Pokemon. This build is only for the walk; the harness's next run resets ENGINE.
 2. Looks up gSaveBlock1Ptr (arm-none-eabi-nm) and the map IDs of Route 101 and Oldale Town (from
    data/maps/map_groups.json, numbered as mapjson does).
 3. Compiles walkDriver.c against libmgba and runs it: no window, no sound. It presses A until the
@@ -27,22 +27,10 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-START = (8, 3)  # a path tile on Route 101, away from the Birch-rescue triggers (y >= 13)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools', 'export'))
+import quickStart  # noqa: E402
 
-# (file, exact text, replacement): each must match exactly once on the pinned engine
-BOOT_PATCHES = [
-    ('src/main_menu.c',
-     'static void Task_NewGameBirchSpeech_Init(u8 taskId)\n{\n',
-     'static void Task_NewGameBirchSpeech_Init(u8 taskId)\n{\n'
-     '    // walkTest: skip the speech, straight into a new game\n'
-     '    FreeAllWindowBuffers();\n    SetMainCallback2(CB2_NewGame);\n    DestroyTask(taskId);\n    return;\n'),
-    ('src/new_game.c',
-     'SetWarpDestination(MAP_GROUP(MAP_INSIDE_OF_TRUCK), MAP_NUM(MAP_INSIDE_OF_TRUCK), WARP_ID_NONE, -1, -1);',
-     f'SetWarpDestination(MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), WARP_ID_NONE, {START[0]}, {START[1]}); // walkTest'),
-    ('src/overworld.c',
-     '        gFieldCallback = ExecuteTruckSequence;',
-     '        gFieldCallback = FieldCB_WarpExitFadeFromBlack; // walkTest: no truck'),
-]
+START = quickStart.START
 
 
 def fail(msg):
@@ -50,16 +38,11 @@ def fail(msg):
     sys.exit(1)
 
 
-def patchEngine(engine):
-    for rel, old, new in BOOT_PATCHES:
-        path = os.path.join(engine, rel)
-        text = open(path, encoding='utf-8').read()
-        if new in text:
-            continue
-        if text.count(old) != 1:
-            fail(f'{rel}: expected the patch target once, found {text.count(old)} (engine not at the pinned commit?)')
-        open(path, 'w', encoding='utf-8', newline='\n').write(text.replace(old, new))
-        print(f'patched {rel}')
+def patchEngine(engine, extra=()):
+    try:
+        quickStart.apply(engine, extra)
+    except quickStart.QuickStartError as e:
+        fail(str(e))
 
 
 def symbolAddress(engine, name):

@@ -1,4 +1,4 @@
-# Export and build (X1, X2)
+# Export and build (X1, X2, X3)
 
 Turns a package into a ROM built on the pinned engine (pokeemerald-expansion 1.17.2, `79dd436`, EN-01).
 Python 3 standard library only.
@@ -9,6 +9,9 @@ Python 3 standard library only.
 | `exportMap.py` | Engine maps → a package folder (`forge_package.json` + `maps/*.json`). |
 | `budget.py` | Engine limits: MAPSECs below `METLOC_SPECIAL_EGG`, map groups and numbers in one byte, `(w+15)×(h+14) ≤ 10,240`, tileset metatile slots and every used metatile ID. Vanilla's own 7 breaches are in `budgetBaseline.json` and reported as known. |
 | `buildRom.py` | The harness: clone or reuse the pinned engine, reset it, apply a package, check the budget, `make`, write `build_report.json`. |
+| `encounters.py` | Installs a Forge wild-encounter export (X3): the Forge tables replace the engine's for the chosen maps, every other table stays, `OW_TIME_OF_DAY_ENCOUNTERS` goes TRUE, and a manifest (EN-03: seed, generator, settings, licence) goes next to the build report. Checks slot layout, slot counts, levels, species and map constants, and labels. |
+| `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
+| `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
 | `testMapFormat.py` | Bit-packing unit tests; with `ENGINE_DIR` set, all 935 vanilla maps round-trip. |
 
 ## Package
@@ -17,12 +20,22 @@ Python 3 standard library only.
 my-package/
   forge_package.json     {"format": "poke-region-map-package/1", "engine": {...pin...},
                           "townMap": "town_map/",                 (optional: a Forge Town Map export)
-                          "maps": [{"file": "maps/Route101.json"}]}
+                          "maps": [{"file": "maps/Route101.json"}],
+                          "encounters": {"tables": "encounters/wild_encounters.json",
+                                         "log": "encounters/encounters_log.json",     (optional)
+                                         "maps": {"MAP_ROUTE_1_2": "MAP_ROUTE101"}}}  (optional)
   maps/Route101.json
+  encounters/            the two files the Forge's ENCOUNTER TABLES button downloads, unchanged
 ```
+
+`encounters.maps` picks Forge maps and the engine map each replaces. Without it every Forge map must
+already exist in the engine, which only happens once X4/X5 bring the region's own maps.
 
 `tests/fixtures/route101-package/` is vanilla Route 101 exported unchanged. Applying it to a clean engine
 changes no file, which proves the format carries everything that map needs (X2's round trip).
+
+`tests/fixtures/encounter-slice-package/` is the X3 slice: the Forge's tables for the test region's
+"Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day. See its README.
 
 ## Run it
 
@@ -35,14 +48,23 @@ python3 tools/export/buildRom.py tests/fixtures/route101-package --no-build
 python3 tools/export/buildRom.py tests/fixtures/route101-package
 ```
 
+To try a build by hand without the intro, add `--quick-start` (optionally `--starter SPECIES_TREECKO`):
+New Game puts you on Route 101 with one Pokémon. In mGBA, Tools > Game Overrides > Realtime clock sets
+the hour, and with quick start the game's time of day follows it directly. Not for release ROMs.
+
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
 resets checkouts it cloned itself.
 
 CI (`.github/workflows/export.yml`) round-trips every vanilla map, checks the budget, builds the
 fixture ROM on GitHub's runner, and then boots a test build in headless mGBA and walks Route 101
 (`tests/emu/walkTest.py`: path, a fence, the Oldale connection both ways, a ledge hop and the blocked
-climb). It runs whenever these files change, or by hand from the Actions tab.
+climb), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
+23:30 (`tests/emu/encounterTest.py`): each roll must be the game's own time of day and a species from
+that time's Forge table. It runs whenever these files change, or by hand from the Actions tab.
 
 ## Not yet
 
-- New maps (not already in the engine) need `scripts.inc` and build wiring: X4/X5.
+- New maps (not already in the engine) need `scripts.inc` and build wiring: X4/X5. Until then Forge
+  encounter tables go onto existing engine maps through `encounters.maps`.
+- Levels are the Forge's placeholder (5) until badge scaling (C2).
+- The Forge log does not record data versions (profiles, land cover, climate), so the manifest can't.
