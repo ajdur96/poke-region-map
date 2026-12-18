@@ -7,6 +7,8 @@ X1 Build harness (and X2's round trip), branch `claude/project-thread-o6kj5a`, d
 - `tools/export/buildRom.py`: clone/verify the pinned engine (79dd436), reset (only checkouts it cloned), apply package (town map + maps), budget, `make`, `build_report.json`.
 - `tests/fixtures/route101-package/`: vanilla Route 101 exported unchanged; applying it changes no engine file.
 - `.github/workflows/export.yml`: round trip of all 935 vanilla maps, budget, fixture ROM build on GitHub runners (not a required check).
+- Walk (owner, 2026-12-18, mGBA, WSL Ubuntu 24.04 build): Route 101 collision, ledges, border, connections to Oldale and Littleroot, grass encounters and NPC all normal.
+- Reproducible: CI (ubuntu-24.04, GCC 13.2.1) and the owner's local build both give sha1 `c5eabb9`. ubuntu-latest (26.04, GCC 14) gave `0b463d6`, so CI is pinned to 24.04. Ubuntu 22.04's GCC 10.3 fails to compile the engine.
 - Tests run (cloud, sparse engine clone, no compiler): unit tests and 935-map round trip pass; harness `--no-build` passes with zero changed files; a planted bad metatile fails the budget. The real `make` has not run yet; the workflow is its first run.
 
 ## 2. Decisions logged
@@ -21,7 +23,7 @@ None in a section log.
 - None open.
 
 ## 5. Next step
-Read the first export.yml run; fix the build if it fails. Then the headless boot and scripted walk on Route 101 (mGBA), which finishes X1 and X2's "walks in game".
+The headless boot and scripted walk on Route 101 (mGBA) in CI, which finishes X1; X2's walk is done by hand.
 
 ## 6. Sessions spent
 X1: 1.
