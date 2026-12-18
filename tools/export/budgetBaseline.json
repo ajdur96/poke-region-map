@@ -1,0 +1,12 @@
+{
+  "engine": "pokeemerald-expansion 1.17.2 (79dd436)",
+  "problems": [
+    "LAYOUT_MOSSDEEP_CITY_EREADER_TRAINER_HOUSE_1F: gTileset_HoennBuilding has 512 metatiles > secondary slot 384",
+    "LAYOUT_MOSSDEEP_CITY_EREADER_TRAINER_HOUSE_2F: gTileset_HoennBuilding has 512 metatiles > secondary slot 384",
+    "LAYOUT_RS_SAFARI_ZONE_ENTRANCE: metatile IDs [707, 712, 720, 721, 722, 723, 724] not in gTileset_BuildingFrlg (0..639) or gTileset_Mart (640..706)",
+    "LAYOUT_RS_SAFARI_ZONE_NORTHEAST: metatile IDs [717, 784, 791, 792, 794, 799, 803, 807] not in gTileset_General_Frlg (0..639) or gTileset_CinnabarIsland (640..703)",
+    "LAYOUT_RS_SAFARI_ZONE_REST_HOUSE: gTileset_HoennBuilding has 512 metatiles > secondary slot 384",
+    "LAYOUT_RS_SAFARI_ZONE_SOUTHEAST: metatile IDs [784, 786, 787, 788, 789, 790, 792, 795]... not in gTileset_General_Frlg (0..639) or gTileset_CinnabarIsland (640..703)",
+    "LAYOUT_RS_SAFARI_ZONE_SOUTHWEST: metatile IDs [784, 793] not in gTileset_General_Frlg (0..639) or gTileset_CinnabarIsland (640..703)"
+  ]
+}

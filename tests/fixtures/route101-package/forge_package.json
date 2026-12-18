@@ -1,0 +1,13 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Route101.json"
+    }
+  ]
+}
