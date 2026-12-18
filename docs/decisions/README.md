@@ -83,6 +83,10 @@ Full wording and reasons are in the logs. This table only names each decision an
 | OW-06 | "No illegal tiles, period" is the only acceptable final output | 2026-12-04 | overworld › Step 7 |
 | OW-07 | Runs in the browser inside the Forge, so people can do it themselves | 2026-11-24 | overworld › Decided |
 | OW-08 | Landmarks: water shapes its square; peaks and ruins get an entrance; off-route ones get a dead-end route | 2026-12-05 | overworld › Replan step 2 |
+| OW-09 | FRLG and Emerald seams: port common FRLG looks into Emerald-family secondaries; true FRLG squares join Emerald ones only through a gate, tunnel or cave warp | 2026-12-18 | overworld › Open items ruled |
+| OW-10 | Biome → tileset table approved; forest and mangrove rows settled by an O4 measurement | 2026-12-18 | overworld › Open items ruled |
+| OW-11 | Combo secondaries and the incompatible-look fallback approved; 15% minimum share is a placeholder | 2026-12-18 | overworld › Open items ruled |
+| OW-12 | New art: Vanilla With Snow (snow), ghoulslash sideways stairs (side stairs), mud and Rock Climb walls drawn in house; community art used with credit in NOTICE, ask authors where terms aren't written | 2026-12-18 | overworld › Open items ruled |
 | DU-01 | Three floors per dungeon; caves and indoor dungeons Night-only | 2026-12-09 | dungeons › Decided |
 | DU-02 | Placement plan B: OSM point features plus terrain; at most routes × 1.5, capped at 24 | 2026-12-12 | dungeons › Placement |
 | DU-03 | One landmark per route; dungeons, trailheads and lakes share 24 name slots | 2026-12-12, 12-13 | dungeons › Placement |
