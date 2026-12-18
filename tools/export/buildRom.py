@@ -42,7 +42,7 @@ from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 DEFAULT_ENGINE = os.path.join(os.path.expanduser('~'), '.cache', 'poke-region-map', 'pokeemerald-expansion')
 OWNED_MARK = 'poke-region-map-harness'  # file inside .git/ marking a checkout this harness cloned
 ROM_NAME = 'pokeemerald.gba'
-TESTED_GCC = 13  # arm-none-eabi-gcc on GitHub's ubuntu-24.04 runner, where the fixture ROM builds
+TESTED_GCC = 13  # Ubuntu 24.04's arm-none-eabi-gcc: CI's export runner and the owner's WSL build
 
 
 class HarnessError(Exception):

@@ -2,6 +2,8 @@ name: Export and build
 
 # X1/X2. Runs only when the exporter, the harness or their fixtures change, and by hand from the
 # Actions tab. Not a required check: the ROM build takes several minutes.
+# Pinned to ubuntu-24.04 (GCC 13), the owner's local WSL setup, so both build the same compiler's ROM;
+# ubuntu-latest moved to 26.04 (GCC 14) and gave a different ROM hash.
 on:
   push:
     paths:
@@ -25,7 +27,7 @@ jobs:
   round-trip:
     # Every vanilla map through the package format and back, plus the budget check on the clean engine.
     # Needs only the engine's data files, so it clones sparsely (a few MB).
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +53,7 @@ jobs:
     # The harness end to end: clone the pinned engine, apply the Route 101 fixture, check the budget, make.
     # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
     needs: round-trip
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
