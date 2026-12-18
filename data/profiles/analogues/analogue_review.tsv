@@ -1,0 +1,124 @@
+dex	name	priority	reason	types	habitat	currentOrigins	archetype	heatP10	heatP50	heatP90	rainP50	analogues	mode	notes
+81	magnemite	high	no organism	Electric/Steel	Rough-terrain 0.61, Wasteland 0.21, Prairie 0.11	none	magnet; screw							owner 2026-12-18 (4a): blank; dry stand-in from Rough-terrain/Wasteland
+137	porygon	high	no organism	Normal	Urban 0.56, Wasteland 0.32, Snowfield 0.12	none	digital bird/paper crane					Rock pigeon|Columba livia|species|0.5		
+238	smoochum	high	no organism	Ice/Psychic	Urban 1.00	none	gyaru child							owner 2026-12-18 (5): blank; Ice-type stand-in gives a cold range
+299	nosepass	high	no organism	Rock	Cave 0.56, Desert 0.43, Rocky 0.01	none	moai; compass					Moorish gecko|Tarentola mauritanica|species|0.5		
+343	baltoy	high	no organism	Ground/Psychic	Rough-terrain 1.00	none	dogu figurine; balancing toy					Caucasian agama|Paralaudakia caucasia|species|0.5		
+361	snorunt	high	no organism	Ice	Cave 0.96, Snowfield 0.03, Mountain 0.01	none	yukinko snow spirit					Arctic fox|Vulpes lagopus|species|0.4		owner 2026-12-18 (1a): habitat override to Snowfield/Mountain; Arctic fox
+532	timburr	high	no organism	Fighting	Rocky 0.59, Desert 0.41	none	construction worker; carny					Nubian ibex|Capra nubiana|species|0.5		
+554	darumaka	high	no organism	Fire	Desert 1.00	none	daruma doll; roly-poly toy					Fennec fox|Vulpes zerda|species|0.5		
+561	sigilyph	high	no organism	Psychic/Flying	Ruins 0.60, Desert 0.40	none	Nazca lines; kachina; totem pole					Egyptian vulture|Neophron percnopterus|species|0.5		
+562	yamask	high	no organism	Ghost	Ruins 0.70, Desert 0.30	none	ba soul; death mask; deildegast					Egyptian fruit bat|Rousettus aegyptiacus|species|0.5		
+577	solosis	high	no organism	Psychic	Lake 0.41, Snowfield 0.40, Ocean 0.18	none	cell; mitosis							
+582	vanillite	high	no organism	Ice	Snowfield 0.60, Mountain 0.40	none	soft-serve ice cream					Red snow alga (plant)|Sanguina nivaloides|species|0.5		
+605	elgyem	high	no organism	Psychic	Desert 0.60, Rocky 0.40	none	grey alien; Roswell					Common chuckwalla|Sauromalus ater|species|0.5		
+607	litwick	high	no organism	Ghost/Fire	Rocky 1.00	none	candle; onibi will-o'-the-wisp					Darkling beetle|Eleodes|genus|0.45		
+615	cryogonal	high	no organism	Ice	Snowfield 0.60, Cave 0.40	none	snowflake; ice crystal; jötunn					Glacier ice worm|Mesenchytraeus solifugus|species|0.5		
+622	golett	high	no organism	Ground/Ghost	Snowfield 0.80, Rocky 0.20	none	golem; haniwa					Rock ptarmigan|Lagopus muta|species|0.5		
+698	amaura	high	no organism	Rock/Ice	Snowfield 1.00	none	Amargasaurus (extinct); aurora					Muskox|Ovibos moschatus|species|0.5		Claude suggestion: tundra grazer, for a snowfield herbivore
+712	bergmite	high	no organism	Ice	Snowfield 0.55, Lake 0.25, Ocean 0.21	none	iceberg tip; stalagmite					Glacier ice worm|Mesenchytraeus solifugus|species|0.5		
+774	minior	high	no organism		Wasteland 0.63, Rocky 0.21, Snowfield 0.17	none	meteor; konpeitō					Map lichen (fungus)|Rhizocarpon geographicum|species|0.5		
+868	milcery	high	no organism	Fairy	Lake 0.48, Snowfield 0.31, Ocean 0.21	none	cream							
+870	falinks	high	no organism	Fighting	Ruins 0.59, Bamboo 0.41	none	phalanx					Asian weaver ant|Oecophylla smaragdina|species|0.5		
+874	stonjourner	high	no organism	Rock	Grassland 0.50, Desert 0.28, Ruins 0.22	none	Stonehenge megalith					Mound-building termite|Macrotermes bellicosus|species|0.5		
+881	arctozolt	high	no organism	Electric/Ice	Beach 1.00	none	fossil chimera: dromaeosaur, plesiosaur (extinct)					Southern rockhopper penguin|Eudyptes chrysocome|species|0.45		
+883	arctovish	high	no organism	Water/Ice	Ocean 1.00	none	fossil chimera: Dunkleosteus, plesiosaur (extinct)					Arctic cod|Boreogadus saida|species|0.5		
+884	duraludon	high	no organism	Steel/Dragon	Cave 0.57, Snowfield 0.43	none	The Shard; duralumin					Alpine salamander|Salamandra atra|species|0.5		
+935	charcadet	high	no organism	Fire	Rocky 0.46, Forest 0.35, Mountain 0.19	none	burning charcoal; squire					ocellated lizard|Timon lepidus|species|0.4		owner 2026-12-18 (3a): dry Mediterranean rocky scrub and open forest
+996	frigibax	high	no organism	Dragon/Ice	Snowfield 0.50, Rocky 0.25, Forest 0.25	none	Concavenator (extinct); kaiju					Snow leopard|Panthera uncia|species|0.5		Claude suggestion: cold mountain predator
+1012	poltchageist	high	no organism	Grass/Ghost	Bamboo 1.00	none	matcha; tsukumogami					Tea plant (plant)|Camellia sinensis|species|0.5		Claude suggestion: tea-growing climate; GBIF records are mostly cultivated
+27	sandshrew	high	climate clash: moist	Ground	Rough-terrain 0.56, Desert 0.19, Cave 0.17	armadillo (0.6); pangolin (0.6)		15.55	22.75	26.75	1459.2	Screaming hairy armadillo|Chaetophractus vellerosus|species|0.5	replace	Claude suggestion: arid armadillo replaces the wet-forest armadillo/pangolin
+209	snubbull	high	climate clash: heat	Fairy	Urban 0.68, Snowfield 0.32	bulldog (0.7)	cu-sith	9.75	18.25	26.65	839.8	Red fox|Vulpes vulpes|species|0.45		
+228	houndour	high	climate clash: moist	Dark/Fire	Rough-terrain 0.68, Rocky 0.17, Desert 0.15	Dobermann (0.4)	hellhound; black dog	9.75	18.25	26.65	839.6	Kit fox|Vulpes macrotis|species|0.5	replace	Claude suggestion: wild dry-country canid instead of a dog breed
+311	plusle	high	climate clash: moist	Electric	Grassland 0.56, Wasteland 0.44	mouse (0.3); chipmunk (0.3); rabbit (0.3)	cheerleader; positive charge	5.45	10.25	16.75	887.7	Four-striped grass mouse|Rhabdomys pumilio|species|0.5		
+312	minun	high	climate clash: moist	Electric	Grassland 0.56, Wasteland 0.44	mouse (0.3); chipmunk (0.3); rabbit (0.3)	cheerleader; negative charge	5.45	10.25	16.75	887.7	Four-striped grass mouse|Rhabdomys pumilio|species|0.5		
+322	numel	high	climate clash: heat	Fire/Ground	Mountain 0.86, Rocky 0.14	dromedary (0.6)	volcano; piñata	18.45	22.45	26.15	233.4	Wild Bactrian camel|Camelus ferus|species|0.5	replace	Claude suggestion: cold mountain desert camel instead of the dromedary
+324	torkoal	high	climate clash: heat	Fire	Mountain 0.80, Mine 0.10, Rocky 0.10	tortoise (0.7); red-footed tortoise (0.6)	kiln; stove	15.85	22.55	26.55	1209.5	Marginated tortoise|Testudo marginata|species|0.5	replace	
+390	chimchar	high	climate clash: heat	Fire	Snowfield 0.50, Mountain 0.30, Rocky 0.20	chimpanzee (0.7); baboon (0.3)		16.65	24.15	26.45	1354.4	Japanese macaque|Macaca fuscata|species|0.5	replace	Claude suggestion: snow monkey for a snowfield/mountain monkey
+451	skorupi	high	climate clash: moist	Poison/Bug	Desert 1.00	scorpions (0.8); whip scorpions (0.3)		13.55	19.75	25.75	906.5	Giant desert hairy scorpion|Hadrurus arizonensis|species|0.5	replace	Claude suggestion: desert scorpion instead of scorpions as a whole
+513	pansear	high	climate clash: heat	Fire	Cave 0.50, Mountain 0.50	Old World monkeys (0.4)	three wise monkeys	15.25	22.65	26.45	1122.5	Gelada|Theropithecus gelada|species|0.5	replace	Claude suggestion: highland monkey for a mountain monkey
+529	drilbur	high	climate clash: moist	Ground	Wasteland 0.86, Rocky 0.14	moles (0.8)	burr cutter	8.05	9.65	10.65	855.8	Naked mole-rat|Heterocephalus glaber|species|0.5	replace	Claude suggestion: arid burrower instead of moles
+551	sandile	high	climate clash: moist	Ground/Dark	Desert 0.60, Prairie 0.40	slender-snouted crocodile (0.5); Nile crocodile (0.5); spectacled caiman (0.4); sandfish skink (0.3)		21.05	24.85	26.95	1091.7	Sandfish skink|Scincus scincus|species|0.5		Claude suggestion: sand-swimming desert reptile, added alongside the crocodiles
+636	larvesta	high	climate clash: moist	Bug/Fire	Desert 0.50, Mountain 0.50	tiger moths (0.6)	Tower of the Sun; Valais Blacknose sheep	5.05	9.65	11.55	895.6	White-lined sphinx moth|Hyles lineata|species|0.5	replace	
+656	froakie	high	climate clash: moist	Water	Desert 0.82, Ocean 0.18	frogs (0.5); túngara frog (0.3); grey foam-nest tree frog (0.3)	thief with furoshiki	10.05	22.05	26.35	1003.1	Couch's spadefoot|Scaphiopus couchii|species|0.5		PENDING point 2 (habitat source); analogue not final
+677	espurr	high	climate clash: moist	Psychic	Desert 1.00	domestic cat (0.7)	Scottish Fold; nekomata	8.65	14.65	24.65	884.2	Sand cat|Felis margarita|species|0.5	replace	Claude suggestion: desert wild cat instead of the domestic cat
+694	helioptile	high	climate clash: moist	Electric/Normal	Desert 0.45, Prairie 0.18, Forest 0.14	frilled lizard (0.6); secret toad-headed agama (0.4); spotted salamander (0.3); leopard gecko (0.2)	sun	8.85	18.65	26.95	998.6	Thorny devil|Moloch horridus|species|0.5		Claude suggestion: desert lizard, added alongside the frilled lizard
+728	popplio	high	climate clash: moist	Water	Desert 0.73, Ocean 0.27	sea lions (0.6); Hawaiian monk seal (0.5); hooded seal (0.2)	circus clown	8.45	13.45	20.75	876.0	South American sea lion|Otaria flavescens|species|0.5		PENDING point 2 (habitat source); analogue not final
+731	pikipek	high	climate clash: moist	Normal/Flying	Forest 0.50, Desert 0.49, Prairie 0.01	pileated woodpecker (0.7); toco toucan (0.3)		6.95	15.05	23.45	1257.1	Gila woodpecker|Melanerpes uropygialis|species|0.5		Claude suggestion: desert woodpecker, added alongside the pileated woodpecker
+739	crabrawler	high	climate clash: moist	Fighting	Beach 0.49, Desert 0.46, Snowfield 0.05	coconut crab (0.7); boxer crab (0.4)	boxer	23.65	25.85	27.15	2365.7	Atlantic ghost crab|Ocypode quadrata|species|0.5		
+776	turtonator	high	climate clash: heat	Fire/Dragon	Mountain 0.70, Cave 0.30	mata mata (0.5)	land mine; Tarasque	24.85	25.75	26.95	2786.1	Gila monster|Heloderma suspectum|species|0.5	replace	
+810	grookey	high	climate clash: moist	Grass	Desert 1.00	squirrel monkeys (0.5); macaques (0.5)	drummer; caveman	18.25	25.05	26.65	2531.7	Patas monkey|Erythrocebus patas|species|0.5		PENDING point 2 (habitat source); analogue not final
+872	snom	high	climate clash: heat	Ice/Bug	Snowfield 0.74, Mountain 0.26	Dalceridae moths (0.5); Arctic woolly bear moth (0.4)		-16.65	16.05	25.65	1054.3	Arctic woolly bear moth|Gynaephora groenlandica|species|0.5	replace	Claude suggestion: keeps only the Arctic moth; drops the tropical Dalceridae
+877	morpeko	high	climate clash: moist	Electric/Dark	Desert 0.52, Prairie 0.29, Rocky 0.19	golden hamster (0.6); Norway lemming (0.3); guinea pig (0.3)		0.05	10.15	20.15	989.3	Lesser Egyptian jerboa|Jaculus jaculus|species|0.5		Claude suggestion: desert rodent, added alongside the hamster and lemming
+951	capsakid	high	climate clash: moist	Grass	Desert 0.89, Mountain 0.11	chili pepper (0.7)		12.45	24.85	26.45	1830.4	Wild chiltepin (plant)|Capsicum annuum var. glabriusculum|variety|0.5		
+955	flittle	high	climate clash: heat	Psychic	Mountain 0.52, Desert 0.48	common ostrich (0.3)	frilled gown	16.05	19.35	23.25	524.6	Chukar partridge|Alectoris chukar|species|0.5		
+968	orthworm	high	climate clash: moist	Steel	Desert 0.66, Mine 0.31, Rocky 0.03	earthworms (0.6); Iberian worm lizard (0.3)	subway train	8.95	10.65	17.55	847.9	Mexican mole lizard|Bipes biporus|species|0.5		
+971	greavard	high	climate clash: heat	Ghost	Ruins 0.53, Snowfield 0.30, Mountain 0.17	domestic dog (0.6)	Catalan sheepdog; undead	9.85	18.25	26.65	839.6	Gray wolf|Canis lupus|species|0.5		
+66	machop	normal	no organism	Fighting	Mountain 1.00	none	bodybuilder (reptilian traits)					Barbary macaque|Macaca sylvanus|species|0.45		
+88	grimer	normal	no organism	Poison	Town 0.56, Urban 0.44	none	living sludge; pollution; Dorotabo					Tubifex worm|Tubifex tubifex|species|0.5		
+92	gastly	normal	no organism	Ghost/Poison	Cave 0.58, Desert 0.12, Mountain 0.10	none	poison gas; hitodama/onibi					Mexican free-tailed bat|Tadarida brasiliensis|species|0.45		
+100	voltorb	normal	no organism	Electric	Urban 0.80, Mine 0.17, Town 0.03	none	living Poké Ball; mimic					Rock pigeon|Columba livia|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+104	cubone	normal	no organism	Ground	Mountain 1.00	none	bipedal dinosaur (extinct); bone-wearing culture					Bearded vulture|Gypaetus barbatus|species|0.5		
+109	koffing	normal	no organism	Poison	Urban 0.68, Rocky 0.32	none	naval mine; smog/pollution					House sparrow|Passer domesticus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+142	aerodactyl	normal	no organism	Rock/Flying	Mountain 1.00	none	pterosaur (extinct); wyvern					Andean condor|Vultur gryphus|species|0.5		
+173	cleffa	normal	no organism	Fairy	Mountain 0.80, Rocky 0.20	none	fairy/pixie; moon rabbit; alien					American pika|Ochotona princeps|species|0.5		
+174	igglybuff	normal	no organism	Normal/Fairy	Town 0.56, Grassland 0.44	none	balloon; plush toy					House sparrow|Passer domesticus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+200	misdreavus	normal	no organism	Ghost	Lake 0.46, Cave 0.36, Mountain 0.18	none	nukekubi; banshee; teru teru bozu					Daubenton's bat|Myotis daubentonii|species|0.45		
+201	unown	normal	no organism	Psychic	Ruins 1.00	none	letters/glyphs					Moorish gecko|Tarentola mauritanica|species|0.45		
+236	tyrogue	normal	no organism	Fighting	Urban 0.68, Rocky 0.26, Prairie 0.06	none	wrestler					Rhesus macaque|Macaca mulatta|species|0.45		
+280	ralts	normal	no organism	Psychic/Fairy	Urban 0.44, Town 0.34, Prairie 0.22	none	child; empathy					Red fox|Vulpes vulpes|species|0.4		
+296	makuhita	normal	no organism	Fighting	Mountain 0.68, Rocky 0.21, Mine 0.06	none	sumo wrestler					Himalayan tahr|Hemitragus jemlahicus|species|0.5		
+302	sableye	normal	no organism	Dark/Ghost	Cave 1.00	none	Hopkinsville goblin					Olm|Proteus anguinus|species|0.5		
+303	mawile	normal	no organism	Steel/Fairy	Cave 1.00	none	futakuchi-onna					Cave salamander|Hydromantes italicus|species|0.5		
+304	aron	normal	no organism	Steel/Rock	Mountain 1.00	none	Bulgasari; nodosaur (extinct); plate armor					Alpine marmot|Marmota marmota|species|0.5		
+307	meditite	normal	no organism	Fighting/Psychic	Mountain 1.00	none	yoga practitioner					Gelada|Theropithecus gelada|species|0.5		
+337	lunatone	normal	no organism	Rock/Psychic	Cave 1.00	none	crescent moon; meteorite					Cave cricket|Troglophilus|genus|0.45		
+338	solrock	normal	no organism	Rock/Psychic	Cave 1.00	none	sun; meteorite					Blind cave beetle|Leptodirus hochenwartii|species|0.5		
+351	castform	normal	no organism	Normal	Grassland 1.00	none	weather/cloud; teru teru bozu							
+353	shuppet	normal	no organism	Ghost	Town 0.56, Urban 0.44	none	puppet; ghost					House sparrow|Passer domesticus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+355	duskull	normal	no organism	Ghost	Forest 0.68, Rocky 0.32	none	hitodama; grim reaper; namahage					Tawny owl|Strix aluco|species|0.5		
+359	absol	normal	no organism	Dark	Mountain 1.00	none	Bai Ze					Snow leopard|Panthera uncia|species|0.5		
+360	wynaut	normal	no organism	Psychic	Cave 1.00	none	okiagari-koboshi doll					Olm|Proteus anguinus|species|0.5		
+408	cranidos	normal	no organism	Rock	Prairie 0.50, Forest 0.50	none	Pachycephalosaurus (extinct)					Emu|Dromaius novaehollandiae|species|0.5		
+410	shieldon	normal	no organism	Rock/Steel	Prairie 0.50, Forest 0.50	none	ceratopsian, Protoceratops (extinct); shield					White rhinoceros|Ceratotherium simum|species|0.5		
+433	chingling	normal	no organism	Psychic	Rocky 1.00	none	suzu bell					Rock hyrax|Procavia capensis|species|0.5		
+436	bronzor	normal	no organism	Steel/Psychic	Ruins 0.66, Rocky 0.34	none	bronze mirror (rei-kyo); gong					Common wall lizard|Podarcis muralis|species|0.5		
+439	mime-jr	normal	no organism	Psychic/Fairy	Urban 1.00	none	mime; toddler; jester					House sparrow|Passer domesticus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+440	happiny	normal	no organism	Normal	Flower 0.68, Prairie 0.32	none	infant; egg cup					Buff-tailed bumblebee|Bombus terrestris|species|0.5		
+442	spiritomb	normal	no organism	Ghost/Dark	Ruins 0.60, Cave 0.40	none	jibakurei; deildegast; 108 temptations					Egyptian fruit bat|Rousettus aegyptiacus|species|0.4		
+479	rotom	normal	no organism	Electric/Ghost	Town 1.00	none	poltergeist; tsukumogami; ball lightning					House mouse|Mus musculus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+524	roggenrola	normal	no organism	Rock	Mine 0.50, Cave 0.50	none	geode; earth elemental					Cave beetle|Leptodirus hochenwartii|species|0.4		
+538	throh	normal	no organism	Fighting	Mountain 0.29, Forest 0.21, Rocky 0.19	none	judoka; ushi-oni					Himalayan tahr|Hemitragus jemlahicus|species|0.45		
+539	sawk	normal	no organism	Fighting	Mountain 0.70, Forest 0.30	none	karateka; namahage					Japanese macaque|Macaca fuscata|species|0.45		
+566	archen	normal	no organism	Rock/Flying	Forest 1.00	none	Archaeopteryx (extinct)					Ruffed grouse|Bonasa umbellus|species|0.45		
+568	trubbish	normal	no organism	Poison	Urban 1.00	none	trash bag					Housefly|Musca domestica|species|0.5		
+574	gothita	normal	no organism	Psychic	Town 1.00	none	gothic Lolita; witch					Norway rat|Rattus norvegicus|species|0.3		owner 2026-12-18 (5b): worldwide synanthrope at 0.3
+599	klink	normal	no organism	Steel	Cave 1.00	none	gears; perpetual motion					Blind cave beetle|Leptodirus hochenwartii|species|0.45		
+624	pawniard	normal	no organism	Dark/Steel	Riverside 0.70, Rocky 0.30	none	bandit lackey; pawn; kabuto-helmet pun (beetle link removed by owner)					Common kingfisher|Alcedo atthis|species|0.5		
+669	flabebe	normal	no organism		Flower 1.00	none	flower fairy; pollinator					Buff-tailed bumblebee|Bombus terrestris|species|0.5		
+679	honedge	normal	no organism	Steel/Ghost	Grassland 1.00	none	possessed sword; tsukumogami					European adder|Vipera berus|species|0.45		
+682	spritzee	normal	no organism	Fairy	Flower 0.18, Swamp 0.17, Forest 0.14	none	sprite; perfume bottle; powder puff					Hummingbird hawk-moth|Macroglossum stellatarum|species|0.45		
+684	swirlix	normal	no organism	Fairy	Flower 0.18, Swamp 0.17, Forest 0.14	none	cotton candy; fairy food							owner 2026-12-18 (5): blank
+696	tyrunt	normal	no organism	Rock/Dragon	Mountain 0.24, Grassland 0.23, Rocky 0.18	none	Tyrannosaurus (extinct)					Rock monitor|Varanus albigularis|species|0.4		
+703	carbink	normal	no organism	Rock/Fairy	Cave 1.00	none	carbuncle; gemstone ore					Olm|Proteus anguinus|species|0.5		
+707	klefki	normal	no organism	Steel/Fairy	Town 1.00	none	keyring; fairy thief					Eurasian magpie|Pica pica|species|0.5		
+764	comfey	normal	no organism	Fairy	Flower 1.00	none	lei garland					Anna's hummingbird|Calypte anna|species|0.5		
+769	sandygast	normal	no organism	Ghost/Ground	Beach 1.00	none	sandcastle					Atlantic ghost crab|Ocypode quadrata|species|0.5		
+778	mimikyu	normal	no organism	Ghost/Fairy	Rocky 0.50, Ruins 0.31, Forest 0.19	none	Pikachu costume; bedsheet ghost					Common wall lizard|Podarcis muralis|species|0.45		
+780	drampa	normal	no organism	Normal/Dragon	Mountain 1.00	none	Zhulong; Chinese dragon; grandparent					Himalayan monal|Lophophorus impejanus|species|0.45		
+781	dhelmise	normal	no organism	Ghost/Grass	Sea 0.50, Water's-edge 0.18, Riverside 0.12	none	shipwreck anchor; ghost ship					Giant kelp (chromist)|Macrocystis pyrifera|species|0.5		Claude suggestion: kelp-forest anchor for a seaweed-and-anchor Pokémon
+837	rolycoly	normal	no organism	Rock	Mine 0.96, Cave 0.04	none	coal; wheel							
+854	sinistea	normal	no organism	Ghost	Ruins 0.42, Prairie 0.40, Town 0.18	none	poltergeist; teacup					Tea plant (plant)|Camellia sinensis|species|0.45		
+856	hatenna	normal	no organism	Psychic	Lake 0.60, Rocky 0.26, Prairie 0.14	none	baby witch					Common frog|Rana temporaria|species|0.4		
+859	impidimp	normal	no organism	Dark/Fairy	Forest 1.00	none	imp; goblin					European pine marten|Martes martes|species|0.45		
+876	indeedee	normal	no organism	Psychic/Normal	Mountain 1.00	none	lares; brownie					Barbary macaque|Macaca sylvanus|species|0.4		
+880	dracozolt	normal	no organism	Electric/Dragon	Prairie 1.00	none	fossil chimera: dromaeosaur, Stegosaurus (extinct)					Ostrich|Struthio camelus|species|0.5		
+882	dracovish	normal	no organism	Water/Dragon	Ocean 0.50, Riverside 0.50	none	fossil chimera: Stegosaurus, Dunkleosteus (extinct)					Bull shark|Carcharhinus leucas|species|0.5		
+932	nacli	normal	no organism	Rock	Rocky 0.87, Beach 0.13	none	halite; mushroom rock					Glasswort (plant)|Salicornia europaea|species|0.5		
+957	tinkatink	normal	no organism	Fairy/Steel	Ruins 1.00	none	duende; dwarf smith					Eurasian magpie|Pica pica|species|0.45		
+965	varoom	normal	no organism	Steel/Poison	Mine 0.88, Town 0.12	none	engine; tsukumogami							
+978	tatsugiri	normal	no organism	Dragon/Water	Lake 1.00	none	nigiri sushi					Japanese rice fish|Oryzias latipes|species|0.5		
+999	gimmighoul	normal	no organism	Ghost	Ruins 1.00	none	ghoul; treasure chest					Moorish gecko|Tarentola mauritanica|species|0.4		
+56	mankey	normal	climate clash: heat	Fighting	Mountain 0.83, Prairie 0.09, Rocky 0.08	southern pig-tailed macaque (0.6); baboon (0.3); snub-nosed monkey (0.3)		14.75	23.05	26.65	2226.2	Barbary macaque|Macaca sylvanus|species|0.5	replace	
+610	axew	normal	climate clash: heat	Dragon	Mountain 0.81, Prairie 0.12, Riverside 0.07	brown basilisk (0.3)	Saurolophus (extinct); battle axe	22.95	25.45	26.55	1569.4	Caucasian agama|Paralaudakia caucasia|species|0.45	replace	
+848	toxel	normal	climate clash: heat	Electric/Poison	Mountain 0.55, Prairie 0.45	poison dart frogs (0.5)	baby	20.15	24.85	26.05	3230.3	Common lizard|Zootoca vivipara|species|0.45	replace	

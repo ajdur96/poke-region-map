@@ -120,7 +120,7 @@ _Now: steps 1 and 2 done (Dec 5); legacy generator frozen (OA-06); step 3 is X2.
 **Decisions needed:** the forest and mangrove rows of the biome to tileset table, from O4's measurement (OW-10). Settled: solver design (PL-07), town count (PL-15), FRLG and Emerald seams (OW-09), the tileset table (OW-10), combo secondaries (OW-11), new art sources (OW-12).
 
 ### E. Wild encounters
-_Now: built for all generations and regional forms; the next phase is calibration (handoff)._
+_Now: E1 harness built (`encounters/validate.js`, PR 3, Account B); Cascade and synthetic baselines done; Arlington, Salt Lake, Bitterroot wait on the owner's exports. E2 calibration next._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

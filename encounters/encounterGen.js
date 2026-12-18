@@ -49,6 +49,10 @@ const SET = {
   branchCutoff:0.3,             // placeholder: a branched evolution drops out below this share of the best branch's fit
   climateFloor:0.05,            // placeholder: lowest raw climate fit far outside an organism's range (soft, never 0)
   clashStrength:0.25,           // placeholder: strength left on an axis flagged as clashing with the game habitat (decided design)
+  climateSupportRef:0.3,        // placeholder (owner chose the rule 2026-12-17, D1): support at or above this share adds no harshness; null turns it off
+  gateHeatC:6, gateMinEvidence:1,   // placeholders (owner chose the rule 2026-12-17, C3): hard climate gate; gateHeatC null turns it off
+  borrowWeakerMembers:false,   // owner 2026-12-17 (C1): weaker-evidence members no longer widen the family's climate range
+  proxyClimate:true, proxyEvidence:0.4, proxyMinWeight:0.2,   // placeholders (owner chose the rule 2026-12-17): stand-in climate for families with no organism
   heatWidth:[1.5, 4], rainWidth:[0.1, 0.3], seaWidth:[1, 3],   // seaWidth: sea-temperature fade, °C (placeholder, 2026-12-14)   // placeholders: fade width = half the IQR, clamped to [min, max] (°C; log10 mm)
 };
 const QUALIFIERS = new Set(['Mountain', 'Town', 'Riverside', 'Beach']);
@@ -131,6 +135,37 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r3 = v => Math.round(v*1000)/1000;
 
 /* Families: representative = the basic stage, babies included (decided: families, not species; uniform basic stage). */
+/* Stand-in climate for families with no organism at all (owner, 2026-12-17: options A1 + A2 + B1, built as one rule).
+   GBIF organisms of Snowfield species are temperate (median 10.9 °C), so the roster can't supply cold ranges; these
+   anchors are Claude's placeholders (10/25/50/75/90th percentiles; °C and mm), one per climate-telling habitat label
+   or type. Habitat labels weighted ≥ proxyMinWeight set an axis (the heaviest label wins); Ice and Fire types set the
+   heat axis only when no habitat did. Labels that say nothing about climate (Forest, Town, Lake …) set nothing.
+   Fit = 1 − proxyEvidence + proxyEvidence × (product of the anchored axes' fits), and with no anchored axis the
+   family gets 1 − proxyEvidence (B1: an unknown is neutral, not perfect). */
+const PROXY_ANCHORS = {
+  Snowfield:{ heat:[-12, -8, -3, 2, 6] },
+  Desert:{ heat:[10, 15, 20, 24, 28], moist:[30, 80, 180, 300, 450] },
+  'Rough-terrain':{ moist:[100, 200, 350, 550, 800] },
+  Wasteland:{ moist:[100, 200, 350, 550, 800] },
+  Bamboo:{ heat:[12, 16, 20, 24, 27], moist:[1000, 1300, 1700, 2200, 2800] },
+};
+const PROXY_TYPE_HEAT = { Ice:[-8, -4, 1, 5, 9], Fire:[8, 13, 18, 23, 27] };
+function proxyClimateOf(rep){
+  const out = {}, best = {};
+  for (const [label, w] of Object.entries(rep.habitat || {})){
+    const a = PROXY_ANCHORS[label]; if (!a || w < SET.proxyMinWeight) continue;
+    for (const axis of ['heat', 'moist']) if (a[axis] && (!best[axis] || w > best[axis])){ out[axis] = a[axis]; best[axis] = w; }
+  }
+  if (!out.heat) for (const t of rep.types || []) if (PROXY_TYPE_HEAT[t]){ out.heat = PROXY_TYPE_HEAT[t]; break; }
+  return out;
+}
+function proxyClimateFit(pc, zc){
+  let fit = 1, any = false;
+  if (pc.heat){ fit *= axisFit(zc.annualMeanTempC, pc.heat, false, SET.heatWidth); any = true; }
+  if (pc.moist && zc.annualPrecipMm != null){ fit *= axisFit(zc.annualPrecipMm, pc.moist, true, SET.rainWidth); any = true; }
+  return 1 - SET.proxyEvidence + (any ? SET.proxyEvidence*fit : 0);
+}
+
 function buildFamilies(profiles){
   const byFam = new Map();
   for (const p of profiles.species){ if (!byFam.has(p.family)) byFam.set(p.family, []); byFam.get(p.family).push(p); }
@@ -142,6 +177,7 @@ function buildFamilies(profiles){
     fams.push({ id, group:rep.rivalFamily || id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
                 climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
                 seaTemps:members.filter(m => m.seaTemp).map(m => m.seaTemp), repSea:rep.seaTemp || null,
+                proxyClimate:members.some(m => m.climate) ? null : proxyClimateOf(rep),
                 apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
   }
   return fams;
@@ -152,13 +188,20 @@ function buildFamilies(profiles){
    water = true: surf/fishing tables use the species' water-related labels only. */
 const WATER_LABELS = new Set(['Lake', 'Ocean', 'Swamp', 'Riverside', 'Beach', "Water's-edge", 'Sea', 'Cave Water']);
 const OPEN_WATER = new Set(['Lake', 'Ocean', 'Sea', 'Cave Water']);   // land tables ignore these (no Lapras on land)
+/* Water tables judge open water within the water that is there (owner, 2026-12-17): on surf and fishing tables
+   the open-water labels (Lake, Ocean) count as their share of the square's water, not of the whole square, so a
+   square that is 4% lake can still hold a lake table. Shore labels and land tables are unchanged; dungeons too. */
+function openWaterMatch(z, label){
+  const v = z.habitatMatch.water[label] || 0, t = z.water && z.water.total;
+  return t > 0 && !z.dungeon ? Math.min(1, v/t) : v;
+}
 function habitatFit(p, z, water = false){
   const m = z.habitatMatch; let wb = 0, cb = 0, qf = 1, qOnly = 0, wq = 0;
   for (const [label, w] of Object.entries(p.habitat || {})){
     if (label === 'Rare') continue;
     if (water ? !WATER_LABELS.has(label) : OPEN_WATER.has(label)) continue;
     if (QUALIFIERS.has(label)){ const mq = m.qualifier[label] || 0; qf *= (1 - w + w*mq); qOnly += w*mq; wq += w; continue; }
-    const v = label in m.cover ? m.cover[label] : label in m.water ? m.water[label] : label in m.frlg ? m.frlg[label] : 0;
+    const v = label in m.cover ? m.cover[label] : label in m.water ? (water ? openWaterMatch(z, label) : m.water[label]) : label in m.frlg ? m.frlg[label] : 0;
     wb += w; cb += w*v;
   }
   if (wb > 0) return (cb/wb)*qf;
@@ -186,13 +229,25 @@ function memberClimateFit(cl, zc){
   const m = zc.annualPrecipMm == null ? 1 : soften(axisFit(zc.annualPrecipMm, cl.moist, true, SET.rainWidth), 'moist');
   return h*m;
 }
-function familyClimateFit(f, z){
-  const zc = z.climateWC;
-  if (!zc || zc.annualMeanTempC == null || (zc.annualPrecipMm == null && !zc.sheltered) || !f.climates.length) return 1;
+/* water = true for surf and fishing tables: heat only, no rainfall (owner, 2026-12-17: a reservoir in the desert
+   is not judged by desert rain), the same way sheltered dungeon floors drop rainfall. */
+function familyClimateFit(f, z, water = false){
+  const zc0 = z.climateWC, zc = water && zc0 && !z.dungeon ? { ...zc0, annualPrecipMm:null, sheltered:true } : zc0;
+  if (!zc || zc.annualMeanTempC == null || (zc.annualPrecipMm == null && !zc.sheltered)) return 1;
+  if (!f.climates.length) return f.proxyClimate && SET.proxyClimate ? proxyClimateFit(f.proxyClimate, zc) : 1;
+  // C3 hard gate (owner, 2026-12-17): a basic stage with strong evidence is excluded where the zone is more than
+  // gateHeatC beyond its organism's 10th–90th heat range (the only rule that can say "never here")
+  const rc = f.repClimate;
+  if (SET.gateHeatC != null && rc && (rc.ev || 0) >= SET.gateMinEvidence &&
+      (zc.annualMeanTempC < rc.heat[0] - SET.gateHeatC || zc.annualMeanTempC > rc.heat[4] + SET.gateHeatC)) return 0;
   // strictness comes from the basic stage (the Pokémon players meet); if it has no organism, from the strongest member
   const S = f.repClimate ? Math.min(1, f.repClimate.ev || 0) : Math.max(...f.climates.map(c => Math.min(1, c.ev || 0)));
   let support = 0;
-  for (const cl of f.climates) support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
+  // C1 (owner, 2026-12-17): with a basic stage organism, only members whose evidence (uncapped) is at least the basic
+  // stage's widen the range; weaker members no longer lend their range (Cyndaquil borrowed Typhlosion's cold one)
+  const repEv = f.repClimate ? (f.repClimate.ev || 0) : -Infinity;
+  for (const cl of f.climates) if (SET.borrowWeakerMembers || !f.repClimate || cl === f.repClimate || (cl.ev || 0) >= repEv)
+    support = Math.max(support, Math.min(S, Math.min(1, cl.ev || 0))*memberClimateFit(cl, zc));
   return 1 - S + support;
 }
 
@@ -216,7 +271,7 @@ function familySeaFit(f, z){
 function fitDetail(fams, repName, z){
   const f = fams.find(x => x.rep.name === repName); if (!f) return null;
   const zc = z.climateWC, cl = f.repClimate, r = v => v == null ? null : r3(v);
-  const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)),
+  const out = { habitat:r(habitatFit(f.rep, z)), habitatWater:r(habitatFit(f.rep, z, true)), climate:r(familyClimateFit(f, z)), climateWater:r(familyClimateFit(f, z, true)),
     time:r(TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length), apexBoost:f.apexFamily ? APEX_FAMILY_BOOST : 1,
     sea:r(familySeaFit(f, z)), zoneSeaTempC:z.seaTempC == null ? null : z.seaTempC,
     zoneTempC:zc ? zc.annualMeanTempC : null, zoneRainMm:zc ? zc.annualPrecipMm : null, evidence:cl ? r(Math.min(1, cl.ev || 0)) : 0 };
@@ -241,7 +296,19 @@ function dielFactor(p, t){
 }
 
 /* Q1 pressures (stand-ins, labelled) and richness */
-function pressures(z){
+/* D1 (owner, 2026-12-17): climate support of a zone = share of families with a basic-stage organism (evidence ≥ 0.5)
+   whose 10th–90th heat range holds the zone's mean temperature and whose rainfall range holds its rainfall. Few such
+   families → a harsh climate for this roster → smaller tables, instead of filling them with mismatched Pokémon.
+   null when the zone has no climate (then the pressure is left out, as before). */
+function climateSupport(z, fams){
+  const zc = z.climateWC; if (!zc || zc.annualMeanTempC == null) return null;
+  let n = 0, ok = 0;
+  for (const f of fams){ const c = f.repClimate; if (!c || (c.ev || 0) < 0.5) continue; n++;
+    const t = zc.annualMeanTempC, r = zc.annualPrecipMm;
+    if (t >= c.heat[0] && t <= c.heat[4] && (r == null || (r >= c.moist[0] && r <= c.moist[4]))) ok++; }
+  return n ? ok/n : null;
+}
+function pressures(z, support = null){
   const k = z.climate.koppen || '';
   const C = /^EF/.test(k) ? 1 : /^E/.test(k) ? .85 : /^BW/.test(k) ? .8 : /^BS/.test(k) ? .5 : /^D.[cd]/.test(k) ? .6 : /^D/.test(k) ? .35
           : /^C/.test(k) ? .15 : /^A/.test(k) ? .05 : .3;
@@ -250,8 +317,12 @@ function pressures(z){
   const tot = parts.reduce((a, b) => a + b, 0) || 1;
   const H = -parts.reduce((a, v) => a + (v/tot)*Math.log(v/tot), 0);
   const U = clamp(1 - H/Math.log(6), 0, 1);
-  const P = Math.pow((C**SET.powerP + I**SET.powerP + U**SET.powerP)/3, 1/SET.powerP);
-  return { C:r3(C), I:r3(I), U:r3(U), P:r3(P) };
+  // K: climate harshness for this roster (D1); left out when off or when the zone has no climate
+  const K = SET.climateSupportRef != null && support != null ? clamp(1 - support/SET.climateSupportRef, 0, 1) : null;
+  // K joins the climate pressure as max(Köppen C, K), so a benign climate is never made easier than before
+  const Cc = K == null ? C : Math.max(C, K);
+  const P = Math.pow((Cc**SET.powerP + I**SET.powerP + U**SET.powerP)/3, 1/SET.powerP);
+  return { C:r3(C), I:r3(I), U:r3(U), K:K == null ? undefined : r3(K), P:r3(P) };
 }
 const sTarget = (m, P) => Math.round(S_MIN[m] + (S_CAP[m] - S_MIN[m])*(1 - P));
 
@@ -332,10 +403,11 @@ function generate(profiles, zoneRes, opt = {}){
   const isDg = zones.map(z => !!z.dungeon && !!aff);
   // habitat fit per zone × family, and how many zones each family suits (for the opportunity-adjusted repeat penalty)
   const clim = zones.map(z => fams.map(f => familyClimateFit(f, z)));
+  const climW = zones.map(z => fams.map(f => familyClimateFit(f, z, true)));
   // cave specialists (troglobites) live only in caves (owner, 2026-12-13): no outdoor tables for them
   const caveOnly = fams.map(f => !!(aff && aff.fam && aff.fam[f.rep.dex] && aff.fam[f.rep.dex].c === 'b'));
   const fit = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff) : caveOnly[j] ? 0 : habitatFit(f.rep, z))*clim[i][j]));
-  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*clim[i][j]*(isDg[i] ? 1 : familySeaFit(f, z))));
+  const fitW = zones.map((z, i) => fams.map((f, j) => (isDg[i] ? dungeonFit(f, z, aff, true) : caveOnly[j] ? 0 : habitatFit(f.rep, z, true))*climW[i][j]*(isDg[i] ? 1 : familySeaFit(f, z))));
   /* Regional forms (owner, 2026-12-14): a form line and its normal family can both live in a region but never in the
      same zone. Per zone the better fit (land or water, whichever is higher) keeps its place; the other gets 0 there. */
   const groups = new Map();
@@ -348,7 +420,7 @@ function generate(profiles, zoneRes, opt = {}){
   const outdoor = zones.map((z, i) => i).filter(i => !isDg[i]), dgIdx = zones.map((z, i) => i).filter(i => isDg[i]);
   const suitZ = fams.map((f, j) => outdoor.filter(i => fit[i][j] >= SET.minFit).length);
   const suitD = fams.map((f, j) => dgIdx.filter(i => fit[i][j] >= SET.minFit).length/3);     // per dungeon (3 floors)
-  const prs = zones.map((z, i) => { const P = pressures(z); if (!isDg[i]) return P;
+  const prs = zones.map((z, i) => { const P = pressures(z, isDg[i] ? null : climateSupport(z, fams)); if (!isDg[i]) return P;
     const g = z.dungeon.group || dungeonGroup(z.dungeon.archetype);
     return { ...P, dark:r3(DUNGEON.darkness[g]*z.dungeon.floor), P:r3(clamp(P.P + DUNGEON.darkness[g]*z.dungeon.floor, 0, 1)) }; });
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
@@ -699,7 +771,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

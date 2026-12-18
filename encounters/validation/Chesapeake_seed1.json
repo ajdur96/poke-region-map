@@ -1,0 +1,547 @@
+{
+ "region": "Chesapeake",
+ "seed": 1,
+ "generator": "encounters-v0",
+ "zoneFile": "upload: Chesapeake_zones_climate.json",
+ "targets": {
+  "climateSupportMedian": 0.694,
+  "extremeClimate": false,
+  "checks": [
+   {
+    "name": "Regional dex",
+    "value": 336,
+    "target": "150–500",
+    "pass": true
+   },
+   {
+    "name": "Grass S median",
+    "value": 6,
+    "target": "5–9",
+    "pass": true
+   },
+   {
+    "name": "Grass top share median",
+    "value": 0.3,
+    "target": "≤ 0.45",
+    "pass": true
+   },
+   {
+    "name": "Grass Pielou J median",
+    "value": 0.866,
+    "target": "≥ 0.7",
+    "pass": true
+   },
+   {
+    "name": "Most widespread family",
+    "value": 0.25,
+    "target": "≤ 0.25",
+    "pass": true
+   },
+   {
+    "name": "Types as met",
+    "value": 18,
+    "target": "18",
+    "pass": true
+   },
+   {
+    "name": "Wetter than p90",
+    "value": 0.052,
+    "target": "≤ 0.1",
+    "pass": true
+   }
+  ]
+ },
+ "zones": {
+  "outdoor": 104,
+  "withTables": 102,
+  "dungeonFloors": 42
+ },
+ "regionalDex": {
+  "species": 336,
+  "range": [
+   150,
+   500
+  ],
+  "ok": true
+ },
+ "placed": {
+  "families": 139,
+  "forms": 8,
+  "formList": [
+   {
+    "family": "rattata-alola",
+    "zoneShare": 0.154
+   },
+   {
+    "family": "meowth-alola",
+    "zoneShare": 0.135
+   },
+   {
+    "family": "zigzagoon-galar",
+    "zoneShare": 0.106
+   },
+   {
+    "family": "ponyta-galar",
+    "zoneShare": 0.087
+   },
+   {
+    "family": "grimer-alola",
+    "zoneShare": 0.087
+   },
+   {
+    "family": "tauros-paldea-combat-breed",
+    "zoneShare": 0.019
+   },
+   {
+    "family": "voltorb-hisui",
+    "zoneShare": 0.019
+   },
+   {
+    "family": "basculin-white-striped",
+    "zoneShare": 0.01
+   }
+  ]
+ },
+ "diversity": {
+  "alphaFamiliesPerZone": {
+   "n": 102,
+   "min": 6,
+   "median": 8,
+   "mean": 8.265,
+   "max": 15
+  },
+  "gamma": 139,
+  "whittakerBeta": 16.819
+ },
+ "perMethod": {
+  "grass": {
+   "tables": 408,
+   "species": {
+    "n": 408,
+    "min": 4,
+    "median": 6,
+    "mean": 6.475,
+    "max": 9
+   },
+   "topShare": {
+    "n": 408,
+    "min": 0.25,
+    "median": 0.3,
+    "mean": 0.321,
+    "max": 0.5
+   },
+   "pielouJ": {
+    "n": 408,
+    "min": 0.698,
+    "median": 0.866,
+    "mean": 0.868,
+    "max": 0.979
+   }
+  },
+  "surf": {
+   "tables": 52,
+   "species": {
+    "n": 52,
+    "min": 2,
+    "median": 3,
+    "mean": 3.115,
+    "max": 4
+   },
+   "topShare": {
+    "n": 52,
+    "min": 0.64,
+    "median": 0.65,
+    "mean": 0.754,
+    "max": 0.95
+   },
+   "pielouJ": {
+    "n": 52,
+    "min": 0.203,
+    "median": 0.631,
+    "mean": 0.519,
+    "max": 0.893
+   }
+  },
+  "rockSmash": {
+   "tables": 0,
+   "species": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "topShare": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   },
+   "pielouJ": {
+    "n": 0,
+    "min": null,
+    "median": null,
+    "mean": null,
+    "max": null
+   }
+  },
+  "oldRod": {
+   "tables": 52,
+   "species": {
+    "n": 52,
+    "min": 2,
+    "median": 2,
+    "mean": 2,
+    "max": 2
+   },
+   "topShare": {
+    "n": 52,
+    "min": 0.7,
+    "median": 0.7,
+    "mean": 0.7,
+    "max": 0.7
+   },
+   "pielouJ": {
+    "n": 52,
+    "min": 0.881,
+    "median": 0.881,
+    "mean": 0.881,
+    "max": 0.881
+   }
+  },
+  "goodRod": {
+   "tables": 52,
+   "species": {
+    "n": 52,
+    "min": 2,
+    "median": 2,
+    "mean": 2.365,
+    "max": 3
+   },
+   "topShare": {
+    "n": 52,
+    "min": 0.6,
+    "median": 0.8,
+    "mean": 0.727,
+    "max": 0.8
+   },
+   "pielouJ": {
+    "n": 52,
+    "min": 0.722,
+    "median": 0.722,
+    "mean": 0.774,
+    "max": 0.865
+   }
+  },
+  "superRod": {
+   "tables": 52,
+   "species": {
+    "n": 52,
+    "min": 2,
+    "median": 3,
+    "mean": 2.923,
+    "max": 4
+   },
+   "topShare": {
+    "n": 52,
+    "min": 0.44,
+    "median": 0.55,
+    "mean": 0.576,
+    "max": 0.99
+   },
+   "pielouJ": {
+    "n": 52,
+    "min": 0.081,
+    "median": 0.67,
+    "mean": 0.714,
+    "max": 0.99
+   }
+  }
+ },
+ "medianSpeciesByTime": {
+  "Morning": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Day": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Evening": {
+   "grass": 7,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  },
+  "Night": {
+   "grass": 6,
+   "surf": 3,
+   "rockSmash": null,
+   "oldRod": 2,
+   "goodRod": 2,
+   "superRod": 3
+  }
+ },
+ "emptyTables": {
+  "count": 0,
+  "list": [],
+  "zonesWithoutTables": [
+   "Washington, D.C. – 1",
+   "Washington, D.C. – 2"
+  ]
+ },
+ "repeat": {
+  "zoneShare": {
+   "n": 139,
+   "min": 0.01,
+   "median": 0.029,
+   "mean": 0.058,
+   "max": 0.25
+  },
+  "over25pct": 0,
+  "over10pct": 33,
+  "top": [
+   {
+    "family": "poltchageist",
+    "zones": 26,
+    "share": 0.25
+   },
+   {
+    "family": "toedscool",
+    "zones": 26,
+    "share": 0.25
+   },
+   {
+    "family": "foongus",
+    "zones": 26,
+    "share": 0.25
+   },
+   {
+    "family": "abra",
+    "zones": 21,
+    "share": 0.202
+   },
+   {
+    "family": "blitzle",
+    "zones": 19,
+    "share": 0.183
+   },
+   {
+    "family": "doduo",
+    "zones": 18,
+    "share": 0.173
+   },
+   {
+    "family": "fidough",
+    "zones": 17,
+    "share": 0.163
+   },
+   {
+    "family": "squawkabilly",
+    "zones": 16,
+    "share": 0.154
+   },
+   {
+    "family": "eevee",
+    "zones": 16,
+    "share": 0.154
+   },
+   {
+    "family": "rattata-alola",
+    "zones": 16,
+    "share": 0.154
+   },
+   {
+    "family": "natu",
+    "zones": 15,
+    "share": 0.144
+   },
+   {
+    "family": "heracross",
+    "zones": 15,
+    "share": 0.144
+   },
+   {
+    "family": "ditto",
+    "zones": 14,
+    "share": 0.135
+   },
+   {
+    "family": "meowth-alola",
+    "zones": 14,
+    "share": 0.135
+   },
+   {
+    "family": "passimian",
+    "zones": 14,
+    "share": 0.135
+   }
+  ]
+ },
+ "types": {
+  "basicStage": 18,
+  "wholeFamily": 18,
+  "missingBasic": [],
+  "missingFamily": [],
+  "byDangerTier": [
+   {
+    "tier": "low",
+    "zones": 34,
+    "danger": [
+     0,
+     0.16
+    ],
+    "families": 79,
+    "types": 17,
+    "missing": [
+     "Rock"
+    ]
+   },
+   {
+    "tier": "mid",
+    "zones": 35,
+    "danger": [
+     0.16,
+     0.452
+    ],
+    "families": 108,
+    "types": 17,
+    "missing": [
+     "Rock"
+    ]
+   },
+   {
+    "tier": "high",
+    "zones": 35,
+    "danger": [
+     0.452,
+     0.465
+    ],
+    "families": 104,
+    "types": 18,
+    "missing": []
+   }
+  ],
+  "note": "Progression proxy: zone danger terciles (EncounterGen.zoneDangers) until the story order exists."
+ },
+ "pioneerMature": {
+  "families": {
+   "pioneer": 67,
+   "middle": 57,
+   "mature": 15
+  },
+  "zoneWeighted": {
+   "n": 843,
+   "min": 0,
+   "median": 0.316,
+   "mean": 0.361,
+   "max": 0.95
+  },
+  "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
+ },
+ "generalistSpecialist": {
+  "habitat": {
+   "families": {
+    "specialist": 51,
+    "middle": 55,
+    "generalist": 33,
+    "none": 0
+   },
+   "zoneWeightedLabels": {
+    "n": 843,
+    "min": 1,
+    "median": 2,
+    "mean": 1.958,
+    "max": 6
+   },
+   "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
+  },
+  "climate": {
+   "heatIqrC": {
+    "families": {
+     "narrow": 27,
+     "middle": 48,
+     "wide": 45,
+     "none": 19
+    },
+    "zoneWeighted": {
+     "n": 713,
+     "min": 1.6,
+     "median": 6.6,
+     "mean": 6.625,
+     "max": 18.1
+    },
+    "rosterTerciles": [
+     4.3,
+     7.8
+    ]
+   },
+   "rainIqrLog10": {
+    "families": {
+     "narrow": 37,
+     "middle": 42,
+     "wide": 41,
+     "none": 19
+    },
+    "zoneWeighted": {
+     "n": 713,
+     "min": 0.098,
+     "median": 0.243,
+     "mean": 0.257,
+     "max": 0.563
+    },
+    "rosterTerciles": [
+     0.206,
+     0.281
+    ]
+   },
+   "note": "GBIF organism IQRs; narrow/middle/wide by terciles over every family in the roster; none = no organism."
+  }
+ },
+ "dayNightTurnover": {
+  "dayNight": {
+   "n": 154,
+   "min": 0,
+   "median": 0.31,
+   "mean": 0.323,
+   "max": 1
+  },
+  "morningDay": {
+   "n": 154,
+   "min": 0,
+   "median": 0,
+   "mean": 0.039,
+   "max": 0.286
+  },
+  "dayEvening": {
+   "n": 154,
+   "min": 0,
+   "median": 0,
+   "mean": 0.101,
+   "max": 0.5
+  }
+ },
+ "climateMismatch": {
+  "zonesWithClimate": 104,
+  "pairs": 713,
+  "wetterThanP90": 0.052,
+  "drierThanP10": 0.024,
+  "hotterThanP90": 0.072,
+  "colderThanP10": 0.073,
+  "seaPairs": 0,
+  "seaWarmerThanP90": null,
+  "seaColderThanP10": null,
+  "note": null
+ }
+}

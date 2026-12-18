@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real-animal land cover → habitat evidence for low-confidence habitats (owner, 2026-12-12: option 1).
+"""Real-animal land cover → habitat evidence for low- and no-confidence habitats (no-confidence includes starters whose only Scarlet/Violet rows were the DLC dome; owner 2026-12-18) (owner, 2026-12-12: option 1).
 
 For the real organisms behind the low-confidence basic-stage Pokémon, reads ESA WorldCover 2021 (10 m, the same land
 cover the forge uses; CC BY 4.0) in a ~500 m window around each thinned GBIF sighting (the cached sightings from
@@ -124,7 +124,7 @@ def main():
 
     prof = json.load(open(a.profiles, encoding='utf-8'))['species']
     prof = prof.values() if isinstance(prof, dict) else prof
-    targets = {p['dex'] for p in prof if not any(p['excluded'].values()) and p['habitat']['confidence'] == 'low'
+    targets = {p['dex'] for p in prof if not any(p['excluded'].values()) and p['habitat']['confidence'] in ('low', 'none')
                and p['dex'] == p['baseForm']}
     origins = json.load(open(a.origins, encoding='utf-8'))['species']
     niche = json.load(open(a.niche, encoding='utf-8'))['taxa']
