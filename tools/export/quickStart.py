@@ -5,8 +5,10 @@ patches the engine's C after the package is applied, so the harness's next run r
   - Birch's speech is skipped (the player keeps the default name and gender)
   - the truck and the house are skipped: the player starts on Route 101 at START, away from the
     Birch-rescue triggers
-  - one Pokémon (STARTER at STARTER_LEVEL) is in the party and the Pokémon menu is on, so wild
-    battles work
+  - the player is named PLAYER (boy); one Pokémon (STARTER at STARTER_LEVEL) is in the party
+  - the opening story is marked done (Birch rescued, starter, Pokédex, running shoes), so Route 101's
+    and Littleroot's intro triggers stay quiet. Later story (rival, Route 103) is untouched; the
+    Pokédex shows only what you have seen. This is a test sandbox, not a consistent save
 Because the player never sets the wall clock, the game's time of day is the cartridge clock's hour
 (in mGBA: Tools > Game Overrides > Realtime clock).
 """
@@ -15,6 +17,16 @@ import os
 START = (8, 3)  # a path tile on Route 101, away from the Birch-rescue triggers (y >= 13)
 STARTER = 'SPECIES_MUDKIP'
 STARTER_LEVEL = 10
+
+
+# What the Route 101 rescue, Birch's lab and Mom's running shoes leave behind (data/maps/*/scripts.inc on
+# the pinned engine), so no opening-story trigger fires on Route 101 or in Littleroot.
+STORY_FLAGS = ['FLAG_SYS_POKEMON_GET', 'FLAG_SYS_POKEDEX_GET', 'FLAG_SYS_B_DASH', 'FLAG_RESCUED_BIRCH',
+               'FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE', 'FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG',
+               'FLAG_HIDE_ROUTE_101_BIRCH', 'FLAG_HIDE_ROUTE_101_ZIGZAGOON',
+               'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK', 'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK']
+STORY_VARS = [('VAR_ROUTE101_STATE', 3), ('VAR_BIRCH_LAB_STATE', 5), ('VAR_LITTLEROOT_INTRO_STATE', 7),
+              ('VAR_LITTLEROOT_TOWN_STATE', 4), ('VAR_LITTLEROOT_RIVAL_STATE', 4)]
 
 
 class QuickStartError(Exception):
@@ -41,8 +53,14 @@ def patches(starter=STARTER, level=STARTER_LEVEL):
         ('src/new_game.c',
          '    ClearFollowerNPCData();\n}\n',
          '    ClearFollowerNPCData();\n'
-         f'    ScriptGiveMon({starter}, {level}, ITEM_NONE); // quick start: one Pokemon in the party\n'
-         '    FlagSet(FLAG_SYS_POKEMON_GET);\n}\n'),
+         '    { // quick start: named player, one Pokemon, the opening story marked done\n'
+         '        static const u8 sQuickStartName[] = _("PLAYER");\n'
+         '        StringCopy(gSaveBlock2Ptr->playerName, sQuickStartName);\n'
+         '        gSaveBlock2Ptr->playerGender = MALE;\n'
+         f'        ScriptGiveMon({starter}, {level}, ITEM_NONE);\n'
+         + ''.join(f'        FlagSet({f});\n' for f in STORY_FLAGS)
+         + ''.join(f'        VarSet({v}, {n});\n' for v, n in STORY_VARS)
+         + '    }\n}\n'),
     ]
 
 
