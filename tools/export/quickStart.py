@@ -19,14 +19,23 @@ STARTER = 'SPECIES_MUDKIP'
 STARTER_LEVEL = 10
 
 
-# What the Route 101 rescue, Birch's lab and Mom's running shoes leave behind (data/maps/*/scripts.inc on
+# What moving in, the Route 101 rescue, Birch's lab and Mom's running shoes leave behind (data/maps/*/scripts.inc on
 # the pinned engine), so no opening-story trigger fires on Route 101 or in Littleroot.
 STORY_FLAGS = ['FLAG_SYS_POKEMON_GET', 'FLAG_SYS_POKEDEX_GET', 'FLAG_SYS_B_DASH', 'FLAG_RESCUED_BIRCH',
                'FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE', 'FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG',
                'FLAG_HIDE_ROUTE_101_BIRCH', 'FLAG_HIDE_ROUTE_101_ZIGZAGOON',
-               'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK', 'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK']
+               'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK', 'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK',
+               # the houses after moving in, for a boy: no movers, the player's mom only in his house (Brendan's),
+               # the rival's mom only in hers (May's), May out on Route 103
+               'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1', 'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2',
+               'FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_BEDROOM_MOM', 'FLAG_HIDE_PLAYERS_HOUSE_DAD',
+               'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM', 'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING',
+               'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN', 'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM',
+               'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM', 'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY',
+               'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM', 'FLAG_MET_RIVAL_MOM']
 STORY_VARS = [('VAR_ROUTE101_STATE', 3), ('VAR_BIRCH_LAB_STATE', 5), ('VAR_LITTLEROOT_INTRO_STATE', 7),
-              ('VAR_LITTLEROOT_TOWN_STATE', 4), ('VAR_LITTLEROOT_RIVAL_STATE', 4)]
+              ('VAR_LITTLEROOT_TOWN_STATE', 4), ('VAR_LITTLEROOT_RIVAL_STATE', 4),
+              ('VAR_LITTLEROOT_HOUSES_STATE_MAY', 2), ('VAR_LITTLEROOT_HOUSES_STATE_BRENDAN', 2)]
 
 
 class QuickStartError(Exception):
