@@ -1,0 +1,17 @@
+# Overworld tools (O4 onward)
+
+| File | What it does |
+|---|---|
+| `buildMetatileKb.py` | O4 metatile knowledge base from the pinned engine → `overworld/metatileKb.json`: tileset attributes (behaviour, layer), primary/secondary pairings, east and south adjacency per tileset context (west and north are the reverse), seam adjacency across vanilla connections, the collision and elevation each metatile carries in vanilla maps, rigid multi-tile pieces and named edge sets. Standard library only. |
+| `edgeSets.py` | Finds fills (plain, and 2×2 periodic ones like the forest) and the edge sets between pairs of fills, and names each set's scheme: 16-tile, 47-tile or rule-based. Its docstring gives the method and thresholds; the KB repeats them under `edgeSets.params`. |
+| `edgeSetSheet.py` | Review sheet of the edge sets in real art (Pillow). |
+| `measureForestSecondaries.py` | OW-10 numbers for the forest and mangrove rows: tree share, own-art share and wet-tree share per vanilla Emerald route and per secondary → `overworld/forestSecondaries.json`. Needs Pillow (uses the existing route classifier). |
+| `testMetatileKb.py` | Unit tests; with `ENGINE_DIR` set, the committed KB must equal a fresh extraction. |
+
+```
+python3 tools/overworld/buildMetatileKb.py ~/.cache/poke-region-map/pokeemerald-expansion
+python3 tools/overworld/measureForestSecondaries.py ~/.cache/poke-region-map/pokeemerald-expansion
+ENGINE_DIR=~/.cache/poke-region-map/pokeemerald-expansion python3 -m unittest -v tools/overworld/testMetatileKb.py
+```
+
+`metatileKb.json` is generated: don't open it by hand, query it.
