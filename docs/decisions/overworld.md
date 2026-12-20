@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-18 (Open items ruled)_
+_Last updated: 2026-12-20 (O4 metatile knowledge base)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -704,10 +704,25 @@ Owner's picks on decision cards, 2026-12-18. No reasons were given, so there are
   - **Mud / swamp and Rock Climb walls:** no GBA resource found; drawn for the project.
   - Rule: community art is used with credit, each piece logged in NOTICE with author, link and terms; where an author's terms aren't written down, ask the author.
 
+## O4 metatile knowledge base (measured 2026-12-20, engine 79dd436)
+
+Built in `tools/overworld/` (PR 11, Account A); output `overworld/metatileKb.json`. Measurements, not rulings.
+
+- **Source:** 227 maps drawn with the General primary (`layouts.json`), plus 67 vanilla connections read the way the game draws them (a neighbour's secondary ids show the current map's art, so across different secondaries only General pairs count).
+- **Adjacency:** east and south pairs with counts, keyed by tileset context (`general` when both ids are General, else the secondary). West and north are the reverse (OA-05 step 4). Seam pairs are kept apart from in-map pairs.
+- **Cells:** each metatile's vanilla collision and elevation, counted, since they live in the map and not the metatile.
+- **Rigid pieces:** a metatile whose every neighbour on one side (seen at least 4 times) is one fixed partner, and that partner's facing side the same, is linked; linked groups with consistent offsets are pieces. 27 General pieces (houses, Center, Mart, Secret Base tree, berry soil); forest trees are not rigid pieces.
+- **Edge sets and schemes (method in `tools/overworld/edgeSets.py`):** fills are plain (one id, all 8 neighbours equal, 20+ times) or periodic (a 2×2 tiling; Emerald's forest is `468-469-476-477`). Each tile between two fills gets the fill at each corner; a set is named from its core tiles.
+  - **16-tile:** 12 sets, among them sand path on grass (`1|289`), light grass on grass (`1|473`), shallow water on sand (`292|414`), Mauville deep sand (`289|593`). No vanilla set needs all 8 neighbours, so **no 47-tile set was found**.
+  - **Rule-based:** shores on deep water (`292|368`, `368|414`, Mossdeep, Pacifidlog currents) and cave walls, because elevation or collision steps across them; forest on grass, because the forest edge has no corner tiles (tree pieces sit on the grass).
+  - Review sheet: `tools/overworld/edgeSetSheet.py`.
+- **Side stairs (OW-12 check):** expansion 1.17.2 already has the movement code and 6 `MB_SIDEWAYS_STAIRS_*` behaviours (see Engine facts); no metatile in any vanilla tileset uses them. Only art is needed, not ghoulslash's branch.
+- **Forest and mangrove rows (OW-10 numbers, `overworld/forestSecondaries.json`):** route trees are General art almost everywhere (own tree art: Petalburg 0%, Rustboro 0.5%, Fortree 4.5%, Mossdeep 100% but only 0.3% of route trees). Tree share of tiles: Petalburg 38.8%, Rustboro 29.9%, Fortree 31.4%. Trees beside water ("wet trees", the nearest thing to mangrove the classifier sees) are mostly Mauville (Route 110, 55%). No vanilla route shows a mangrove. **Open:** owner picks from these numbers.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
-- Approve the biome → tileset table. **Decided 2026-12-18 (OW-10); forest and mangrove rows measured in O4.**
+- Approve the biome → tileset table. **Decided 2026-12-18 (OW-10); forest and mangrove rows measured in O4.** Numbers in › O4 metatile knowledge base (2026-12-20); owner pick pending.
 - Which community GBA tile packs to use, and their credit terms. **Decided 2026-12-18 (OW-12).**
 - Biome-combo secondaries and the incompatible-look fallback rule: approve. **Decided 2026-12-18 (OW-11); 15% is a placeholder.**
 - Review the prototype implementation choices above (proto-1 and proto-2). **Superseded by the approved architecture (2026-12-05).**

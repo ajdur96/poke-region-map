@@ -101,7 +101,7 @@ _Now: the Town Map export installs into a checkout; wild encounter JSON download
 **Decisions needed:** how v1b delivers a ROM (PL-08).
 
 ### O. Overworld (order of work: OA-05)
-_Now: steps 1 and 2 done (Dec 5); legacy generator frozen (OA-06); step 3 is X2._
+_Now: steps 1 to 3 done (X2 merged Dec 18); O4 knowledge base built (PR 11, Account A); the forest and mangrove rows wait on the owner; O5 next._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

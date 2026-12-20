@@ -12,6 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import buildMetatileKb as kbMod  # noqa: E402
+import edgeSets  # noqa: E402
 
 KB_PATH = os.path.join(HERE, '..', '..', 'overworld', 'metatileKb.json')
 
@@ -45,6 +46,35 @@ class PieceTests(unittest.TestCase):
         self.assertEqual(kbMod.context(1, 512, 'rustboro'), 'rustboro')
 
 
+def tile(i, corners, sides, contradictory=False, step=0.0):
+    return {'tile': i, 'corners': corners, 'sides': sides, 'contradictory': contradictory, 'stepShare': step, 'seen': 9}
+
+
+class SchemeTests(unittest.TestCase):
+    def testCornerFixedIsSixteen(self):
+        tiles = [tile(1, 'AAAB', 'AABB'), tile(2, 'AABB', 'ABBB'), tile(3, 'AABA', 'ABAB'), tile(4, 'BBAA', 'BBBA')]
+        self.assertEqual(edgeSets.nameScheme(tiles)[0], '16-tile')
+
+    def testSameCornersDifferentSidesIsFortySeven(self):
+        tiles = [tile(1, 'AAAB', 'AABB'), tile(2, 'AAAB', 'AAAB'), tile(3, 'AABA', 'ABAB'), tile(4, 'BBAA', 'BBBA')]
+        self.assertEqual(edgeSets.nameScheme(tiles)[0], '47-tile')
+
+    def testHeightStepIsRuleBased(self):
+        tiles = [tile(i, c, 'AABB', step=0.9) for i, c in enumerate(['AAAB', 'AABB', 'AABA', 'BBAA'])]
+        self.assertEqual(edgeSets.nameScheme(tiles)[0], 'rule-based')
+
+    def testDecorationsAreExtrasNotCore(self):
+        tiles = [tile(1, 'AAAB', 'AABB'), tile(2, 'A.AB', 'A..B'), tile(3, 'AAAA', 'AAAA'), tile(4, 'AABB', 'ABBB', True)]
+        self.assertEqual([edgeSets.isCore(t) for t in tiles], [True, False, False, False])
+        self.assertEqual(edgeSets.nameScheme(tiles)[0], 'rule-based')
+
+    def testPeriodicFillFound(self):
+        ids = [[468, 469][x % 2] if y % 2 == 0 else [476, 477][x % 2] for y in range(6) for x in range(6)]
+        m = {'w': 6, 'h': 6, 'ids': ids, 'secondary': 'petalburg'}
+        blocks = {b for _, _, b in edgeSets.periodicBlocks(m)}
+        self.assertEqual(blocks, {(468, 469, 476, 477)})
+
+
 @unittest.skipUnless(os.environ.get('ENGINE_DIR'), 'set ENGINE_DIR to a pinned engine checkout')
 class EngineTests(unittest.TestCase):
     @classmethod
@@ -65,6 +95,10 @@ class EngineTests(unittest.TestCase):
                             self.assertLess(i, len(tilesets['general']), (ctx, i))
                         elif ctx in tilesets:
                             self.assertLess(i - kbMod.NUM_PRIMARY, len(tilesets[ctx]), (ctx, i))
+
+    def testSandPathIsSixteenTile(self):
+        sets = {(s['context'], str(s['fills'])): s for s in self.fresh['edgeSets']['sets']}
+        self.assertEqual(sets[('general', '[1, 289]')]['scheme'], '16-tile')
 
     def testRoute101Pairing(self):
         maps = {e['map'] for e in self.fresh['pairings']['petalburg']}

@@ -8,7 +8,9 @@ Nothing here is invented (overworld-architecture > Rules for the implementer). E
   cells       the collision and elevation each metatile carries in vanilla maps (they live in the map, not the
               metatile, so export sets them on purpose)
   pieces      rigid multi-tile pieces: groups of metatiles that, in every vanilla instance, sit next to one fixed
-              partner (a tree's top and bottom, a sign's halves). Mined from adjacency, not drawn by hand.
+              partner (a house, the Center and Mart, a Secret Base tree). Mined from adjacency, not drawn by hand.
+  edgeSets    the tiles that draw the border between two fills, each set named 16-tile, 47-tile or rule-based
+              (tools/overworld/edgeSets.py says how)
 
 Adjacency is stored for two directions only, east and south (OA-05 step 4: west and north are their reverse).
 A pair is keyed by the tileset context it is legal in:
@@ -31,6 +33,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'export'))
 from exportMap import ENGINE_PIN  # noqa: E402
+sys.path.insert(0, HERE)
+import edgeSets  # noqa: E402
 
 KB_FORMAT = 'poke-region-map-metatile-kb/1'
 NUM_PRIMARY = 512                       # include/fieldmap.h NUM_METATILES_IN_PRIMARY
@@ -188,6 +192,7 @@ def buildKb(engine):
         'seamAdjacency': packPairs(seam),
         'cells': dict(cells),
         'pieces': findPieces(inMap),
+        'edgeSets': edgeSets.findEdgeSets(list(maps.values()), NUM_PRIMARY),
     }
 
 
