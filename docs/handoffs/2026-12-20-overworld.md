@@ -9,18 +9,19 @@ O4 Metatile knowledge base. Branch `claude/project-thread-ochrdy`, PR 11 [O4], A
 - Tests: `tools/overworld/testMetatileKb.py` with `ENGINE_DIR`: 14 pass. Export unit tests still pass. The gallery was not run: no generator code changed.
 
 ## 2. Decisions logged
-`docs/decisions/overworld.md` › O4 metatile knowledge base (measurements; forest/mangrove left Open).
+`docs/decisions/overworld.md` › O4 metatile knowledge base (measurements) and the OW-10 rows: forest Petalburg, mangrove Mossdeep (owner, 2026-12-20).
 
 ## 3. For Hub
+- OW-10 rows decided: forest Petalburg, mangrove Mossdeep (register line can close the open part).
 - OW-12: expansion 1.17.2 already has sideways stairs code; only art is needed. The OW-12 line "Not yet checked" can point to the O4 section.
 - No 47-tile edge set exists in vanilla; shores on deep water and forest edges are rule-based. O5/O6 should treat shores as elevation features and forest edges as tree pieces, not terrain blends.
 - The KB freshness test isn't in CI. Adding `tools/overworld/testMetatileKb.py` to the export workflow's unit-test step (Build and Export's file) would catch drift.
 
 ## 4. Questions for the owner
-- OW-10 forest and mangrove rows: decision card in the O4 thread.
+- None open.
 
 ## 5. Next step
-After the owner's OW-10 pick and the merge: O5 Feature Atlas, grassland (owner check-in before it starts).
+After the merge: O5 Feature Atlas, grassland (owner check-in before it starts).
 
 ## 6. Sessions spent
 O4: 1.

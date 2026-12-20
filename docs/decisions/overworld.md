@@ -717,12 +717,13 @@ Built in `tools/overworld/` (PR 11, Account A); output `overworld/metatileKb.jso
   - **Rule-based:** shores on deep water (`292|368`, `368|414`, Mossdeep, Pacifidlog currents) and cave walls, because elevation or collision steps across them; forest on grass, because the forest edge has no corner tiles (tree pieces sit on the grass).
   - Review sheet: `tools/overworld/edgeSetSheet.py`.
 - **Side stairs (OW-12 check):** expansion 1.17.2 already has the movement code and 6 `MB_SIDEWAYS_STAIRS_*` behaviours (see Engine facts); no metatile in any vanilla tileset uses them. Only art is needed, not ghoulslash's branch.
-- **Forest and mangrove rows (OW-10 numbers, `overworld/forestSecondaries.json`):** route trees are General art almost everywhere (own tree art: Petalburg 0%, Rustboro 0.5%, Fortree 4.5%, Mossdeep 100% but only 0.3% of route trees). Tree share of tiles: Petalburg 38.8%, Rustboro 29.9%, Fortree 31.4%. Trees beside water ("wet trees", the nearest thing to mangrove the classifier sees) are mostly Mauville (Route 110, 55%). No vanilla route shows a mangrove. **Open:** owner picks from these numbers.
+- **Forest and mangrove rows (OW-10 numbers, `overworld/forestSecondaries.json`):** route trees are General art almost everywhere (own tree art: Petalburg 0%, Rustboro 0.5%, Fortree 4.5%, Mossdeep 100% but only 0.3% of route trees). Tree share of tiles: Petalburg 38.8%, Rustboro 29.9%, Fortree 31.4%. Trees beside water ("wet trees", the nearest thing to mangrove the classifier sees) are mostly Mauville (Route 110, 55%). No vanilla route shows a mangrove.
+- **Decided 2026-12-20: forest = Petalburg, mangrove = Mossdeep (OW-10 rows)**, the table as written. Owner's pick on a decision card; no reason given.
 
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
-- Approve the biome → tileset table. **Decided 2026-12-18 (OW-10); forest and mangrove rows measured in O4.** Numbers in › O4 metatile knowledge base (2026-12-20); owner pick pending.
+- Approve the biome → tileset table. **Decided 2026-12-18 (OW-10); forest and mangrove rows measured in O4.** Rows decided 2026-12-20: forest Petalburg, mangrove Mossdeep (› O4 metatile knowledge base).
 - Which community GBA tile packs to use, and their credit terms. **Decided 2026-12-18 (OW-12).**
 - Biome-combo secondaries and the incompatible-look fallback rule: approve. **Decided 2026-12-18 (OW-11); 15% is a placeholder.**
 - Review the prototype implementation choices above (proto-1 and proto-2). **Superseded by the approved architecture (2026-12-05).**
