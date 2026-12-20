@@ -1,0 +1,362 @@
+{
+ "routes": [
+  {
+   "route": "Route101",
+   "secondary": "petalburg",
+   "tiles": 400,
+   "trees": 149,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route102",
+   "secondary": "petalburg",
+   "tiles": 1000,
+   "trees": 464,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route103",
+   "secondary": "petalburg",
+   "tiles": 1760,
+   "trees": 614,
+   "wetTrees": 21,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route104",
+   "secondary": "rustboro",
+   "tiles": 3200,
+   "trees": 1105,
+   "wetTrees": 2,
+   "ownTrees": 8
+  },
+  {
+   "route": "Route105",
+   "secondary": "dewford",
+   "tiles": 3200,
+   "trees": 91,
+   "wetTrees": 12,
+   "ownTrees": 39
+  },
+  {
+   "route": "Route106",
+   "secondary": "dewford",
+   "tiles": 1600,
+   "trees": 42,
+   "wetTrees": 2,
+   "ownTrees": 42
+  },
+  {
+   "route": "Route107",
+   "secondary": "dewford",
+   "tiles": 1200,
+   "trees": 51,
+   "wetTrees": 0,
+   "ownTrees": 51
+  },
+  {
+   "route": "Route108",
+   "secondary": "slateport",
+   "tiles": 1200,
+   "trees": 1,
+   "wetTrees": 1,
+   "ownTrees": 1
+  },
+  {
+   "route": "Route109",
+   "secondary": "slateport",
+   "tiles": 2520,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route110",
+   "secondary": "mauville",
+   "tiles": 4000,
+   "trees": 821,
+   "wetTrees": 239,
+   "ownTrees": 10
+  },
+  {
+   "route": "Route111",
+   "secondary": "mauville",
+   "tiles": 5600,
+   "trees": 419,
+   "wetTrees": 1,
+   "ownTrees": 57
+  },
+  {
+   "route": "Route112",
+   "secondary": "lavaridge",
+   "tiles": 2400,
+   "trees": 774,
+   "wetTrees": 1,
+   "ownTrees": 225
+  },
+  {
+   "route": "Route113",
+   "secondary": "fallarbor",
+   "tiles": 2000,
+   "trees": 184,
+   "wetTrees": 0,
+   "ownTrees": 183
+  },
+  {
+   "route": "Route114",
+   "secondary": "fallarbor",
+   "tiles": 3200,
+   "trees": 90,
+   "wetTrees": 2,
+   "ownTrees": 88
+  },
+  {
+   "route": "Route115",
+   "secondary": "fallarbor",
+   "tiles": 3200,
+   "trees": 527,
+   "wetTrees": 0,
+   "ownTrees": 4
+  },
+  {
+   "route": "Route116",
+   "secondary": "rustboro",
+   "tiles": 2000,
+   "trees": 452,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route117",
+   "secondary": "mauville",
+   "tiles": 1200,
+   "trees": 299,
+   "wetTrees": 5,
+   "ownTrees": 27
+  },
+  {
+   "route": "Route118",
+   "secondary": "mauville",
+   "tiles": 1600,
+   "trees": 321,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route119",
+   "secondary": "fortree",
+   "tiles": 5600,
+   "trees": 1813,
+   "wetTrees": 67,
+   "ownTrees": 73
+  },
+  {
+   "route": "Route120",
+   "secondary": "fortree",
+   "tiles": 4000,
+   "trees": 1199,
+   "wetTrees": 4,
+   "ownTrees": 63
+  },
+  {
+   "route": "Route121",
+   "secondary": "lilycove",
+   "tiles": 1600,
+   "trees": 268,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route122",
+   "secondary": "lilycove",
+   "tiles": 1600,
+   "trees": 2,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route123",
+   "secondary": "lilycove",
+   "tiles": 2800,
+   "trees": 946,
+   "wetTrees": 60,
+   "ownTrees": 2
+  },
+  {
+   "route": "Route124",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route125",
+   "secondary": "mossdeep",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route126",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route127",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "trees": 29,
+   "wetTrees": 29,
+   "ownTrees": 29
+  },
+  {
+   "route": "Route128",
+   "secondary": "mossdeep",
+   "tiles": 4800,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route129",
+   "secondary": "mossdeep",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route131",
+   "secondary": "pacifidlog",
+   "tiles": 2400,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route132",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route133",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route134",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  {
+   "route": "Route130",
+   "secondary": "cave",
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  }
+ ],
+ "bySecondary": {
+  "petalburg": {
+   "routes": 3,
+   "tiles": 3160,
+   "trees": 1227,
+   "wetTrees": 21,
+   "ownTrees": 0
+  },
+  "rustboro": {
+   "routes": 2,
+   "tiles": 5200,
+   "trees": 1557,
+   "wetTrees": 2,
+   "ownTrees": 8
+  },
+  "dewford": {
+   "routes": 3,
+   "tiles": 6000,
+   "trees": 184,
+   "wetTrees": 14,
+   "ownTrees": 132
+  },
+  "slateport": {
+   "routes": 2,
+   "tiles": 3720,
+   "trees": 1,
+   "wetTrees": 1,
+   "ownTrees": 1
+  },
+  "mauville": {
+   "routes": 4,
+   "tiles": 12400,
+   "trees": 1860,
+   "wetTrees": 245,
+   "ownTrees": 94
+  },
+  "lavaridge": {
+   "routes": 1,
+   "tiles": 2400,
+   "trees": 774,
+   "wetTrees": 1,
+   "ownTrees": 225
+  },
+  "fallarbor": {
+   "routes": 3,
+   "tiles": 8400,
+   "trees": 801,
+   "wetTrees": 2,
+   "ownTrees": 275
+  },
+  "fortree": {
+   "routes": 2,
+   "tiles": 9600,
+   "trees": 3012,
+   "wetTrees": 71,
+   "ownTrees": 136
+  },
+  "lilycove": {
+   "routes": 3,
+   "tiles": 6000,
+   "trees": 1216,
+   "wetTrees": 60,
+   "ownTrees": 2
+  },
+  "mossdeep": {
+   "routes": 6,
+   "tiles": 30400,
+   "trees": 29,
+   "wetTrees": 29,
+   "ownTrees": 29
+  },
+  "pacifidlog": {
+   "routes": 4,
+   "tiles": 12000,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  },
+  "cave": {
+   "routes": 1,
+   "tiles": 3200,
+   "trees": 0,
+   "wetTrees": 0,
+   "ownTrees": 0
+  }
+ }
+}
