@@ -14,6 +14,8 @@ Nothing here is invented (overworld-architecture > Rules for the implementer):
               side of every structure cell has a legal neighbour among the free states (placeable in an open field)
   micro       the atlas 2x2 micro-patterns over these states, with counts (soft weights only)
   templates   the atlas soft templates as class grids (composition weights only)
+  road        the road piece: the dirt path's corner-based edge set from the O4 KB, as states keyed by corners
+  pathArt     every metatile of the grassland path edge sets (kept off the open field)
 
 Walkability follows the engine (src/event_object_movement.c, src/field_player_avatar.c): a state is walkable when its
 collision is 0 and its behaviour is not water, a ledge or a directional wall. Ledges (MB_JUMP_*) are jumped over in
@@ -36,6 +38,8 @@ from mineFeatureCandidates import loadRoutes          # noqa: E402
 RULES_FORMAT = 'poke-region-map-solver-rules/1'
 NUM_PRIMARY = 512
 FREE_CLASSES = 'GHTP'
+ROAD_FILL = 289                 # General dirt path fill (class P); its edge set with grass is the road piece
+PATH_SETS = (289, 473)          # both General path fills the grassland routes use (473 is Route 101's light path)
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
 JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
 
@@ -167,6 +171,17 @@ def build(engine, sec):
         q = [(c[0], c[1], c[2]) for c in m['cells']]
         if all(c in index for c in q):
             out['micro'].append([index[c] for c in q] + [m['count']])
+    # the road piece: Emerald's dirt-path edge set (General fills 1 = grass and ROAD_FILL = dirt, O4 KB edgeSets).
+    # Vanilla draws it corner-based (16-tile scheme) with the 4 straight edges and 4 outer corners only: no inner
+    # corner exists, so every dirt patch is a rectangle. pathArt lists every metatile of the path edge sets, so the
+    # solver can keep path art off the open field.
+    sets = {tuple(e['fills']): e for e in kb['edgeSets']['sets'] if e['context'] == 'general'}
+    road = sets[(1, ROAD_FILL)]
+    assert road['scheme'] == '16-tile', road['scheme']
+    fieldKey = lambda m: (m, 0, level['P'][1]) if (m, 0, level['P'][1]) in index else None   # noqa: E731
+    out['road'] = {'fill': ROAD_FILL, 'fillState': index[(ROAD_FILL, 0, level['P'][1])],
+                   'corners': {t['corners']: index[fieldKey(t['tile'])] for t in road['tiles']}}
+    out['pathArt'] = sorted({m for f in PATH_SETS for m in [f] + [t['tile'] for t in sets[(1, f)]['tiles'] + sets[(1, f)]['extras']]})
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]

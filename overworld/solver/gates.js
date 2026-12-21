@@ -90,7 +90,7 @@ function gameplay(kb, sec, maps, seams){
     return new Set([...seen].map(k => (k/16) | 0));
   };
   const openings = [];
-  maps.forEach((m, mi) => { for (const [side, cells] of Object.entries(m.ports)) if (!joined.has(`${mi}${side}`)) openings.push({ map:mi, side, cell:cellOf(mi, cells[1] ?? cells[0]) }); });
+  maps.forEach((m, mi) => { for (const [side, cells] of Object.entries(m.ports)) if (!joined.has(`${mi}${side}`)) openings.push({ map:mi, side, cell:cellOf(mi, cells[cells.length >> 1]) }); });
   // every opening to every other, both ways (ledges are one-way)
   for (const o of openings){
     const r = reach(o.cell);

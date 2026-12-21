@@ -41,6 +41,25 @@ check(r1.ok && r2.ok && JSON.stringify(r1.squares.map(q => q.blocks)) === JSON.s
   check(r3.ok && JSON.stringify(r3.squares.map(q => q.blocks)) !== JSON.stringify(r1.squares.map(q => q.blocks)), 'another seed, other maps, gates still pass');
 }
 
+// open field only uses neighbour pairs the grassland routes show (General 2, a pond bank, can't land under grass)
+if (r1.ok){
+  const N = fx.N, seen = new Set(), free = new Set();
+  for (const [d, list] of [['e', rulesJson.east], ['s', rulesJson.south]]) for (const [a, b, n] of list) if (n > 0) seen.add(`${d}${a}/${b}`);
+  rulesJson.states.forEach((st, i) => { if (st.free) free.add(i); });
+  const idx = new Map(rulesJson.states.map((st, i) => [st.id | (st.coll << 10) | (st.elev << 12), i]));
+  let bad = 0, twos = 0;
+  for (const q of r1.squares){ const st = q.blocks.map(b => idx.get(b));
+    for (let i = 0; i < N*N; i++){ if ((q.blocks[i] & 0x3ff) === 2) twos++;
+      if (i % N + 1 < N && free.has(st[i]) && free.has(st[i + 1]) && !seen.has(`e${st[i]}/${st[i + 1]}`)) bad++;
+      if (i + N < N*N && free.has(st[i]) && free.has(st[i + N]) && !seen.has(`s${st[i]}/${st[i + N]}`)) bad++; } }
+  check(bad === 0 && twos === 0, `open-field pairs all occur in the grassland routes; no pond bank (tile 2) in the field (${bad} unseen, ${twos} tile 2)`);
+  // the road piece: dirt is drawn, and path art appears only as the road's corner-based tiles
+  const roadIds = new Set([rulesJson.road.fill, ...Object.values(rulesJson.road.corners).map(i => rulesJson.states[i].id)]);
+  let dirt = 0, stray = 0;
+  for (const q of r1.squares) for (const b of q.blocks){ const id = b & 0x3ff; if (id === rulesJson.road.fill) dirt++; if (rulesJson.pathArt.includes(id) && !roadIds.has(id)) stray++; }
+  check(dirt > 0 && stray === 0, `road piece drawn (${dirt} dirt fill tiles), no stray path art (${stray})`);
+}
+
 // the gates catch what they claim to catch
 if (r1.ok){
   const N = fx.N, maps = () => r1.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings }));

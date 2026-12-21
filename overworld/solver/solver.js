@@ -4,10 +4,14 @@
 //   1. Topology first. The route plan's path and trail sketch (legacy planRoutes, coarse 4×4-tile cells) becomes
 //      chiseled walkable corridors: an anchor per coarse cell, a seeded least-cost walk between neighbouring anchors,
 //      a brush of the plan's path or trail width. Ports open the border exactly where the plan put them.
-//   2. Domains. Every cell starts as the rule set's free states (rules-<secondary>.json). Reserved corridor cells keep
+//      The road piece: straight dirt rectangles along the path (Emerald's dirt path has no inner-corner tile, so every
+//      patch is a rectangle), one grass tile between runs at bends, running off the map at ports so it crosses seams.
+//   2. Domains. Every cell starts as the rule set's free states (rules-<secondary>.json). Between two free states
+//      only pairs the grassland routes show are used. Reserved corridor cells keep
 //      only walkable states at the field level, so the route stays connected whatever the solver picks (the
 //      connectivity constraint). The border ring outside the openings keeps only non-walkable states (the seam
-//      contract: a square is entered only through its ports). Path art (class P) stays on the plan's path corridor.
+//      contract: a square is entered only through its ports). Road cells are locked to the dirt edge set by corners;
+//      path art appears nowhere else.
 //      Hard stamps lock their structure cells.
 //   3. Solve. Arc-consistent propagation of the pair rules, most constrained cell first, Emerald-derived weights
 //      (state counts, pair counts, 2×2 micro-pattern counts, soft-template class bias), backtracking on a dead end with a change trail.
@@ -27,7 +31,6 @@ const SEAM_DEPTH = 6;
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
-const PATH_BIAS = 40, OFF_PATH_BIAS = 0.1;
 const MICRO_FLOOR = 0.05;                      // weight of a legal 2×2 window the grassland routes never show
 const LADDER = [
   { name:'sub-seed 0', seed:0, stamps:true, templates:true },
@@ -56,8 +59,12 @@ function loadRules(json){
   const set = (b, s) => { b[s >>> 5] |= 1 << (s & 31); };
   const compat = DIRS.map(() => Array.from({ length:nS }, bits));
   const pairW = DIRS.map(() => new Map());
-  for (const [a, b, n] of json.east){ set(compat[0][a], b); set(compat[2][b], a); pairW[0].set(a*nS + b, n); pairW[2].set(b*nS + a, n); }
-  for (const [a, b, n] of json.south){ set(compat[1][a], b); set(compat[3][b], a); pairW[1].set(a*nS + b, n); pairW[3].set(b*nS + a, n); }
+  // Between two free states only pairs the grassland routes actually show are used: a pair the KB attests elsewhere
+  // can carry context the open field lacks (General 2 is a pond's south bank; vanilla puts it under pond water only,
+  // but the KB also has it under grass). Pairs that touch a stamp state keep the KB's legality (stamps are validated).
+  const use = (a, b, n) => n > 0 || !(json.states[a].free && json.states[b].free);
+  for (const [a, b, n] of json.east) if (use(a, b, n)){ set(compat[0][a], b); set(compat[2][b], a); pairW[0].set(a*nS + b, n); pairW[2].set(b*nS + a, n); }
+  for (const [a, b, n] of json.south) if (use(a, b, n)){ set(compat[1][a], b); set(compat[3][b], a); pairW[1].set(a*nS + b, n); pairW[3].set(b*nS + a, n); }
   const mask = pred => { const b = bits(); json.states.forEach((s, i) => { if (pred(s, i)) set(b, i); }); return b; };
   const lv = json.level, fieldElev = lv.G[1];
   const R = {
@@ -66,7 +73,8 @@ function loadRules(json){
     freeWalk:mask(s => s.free && s.walk && (s.elev === fieldElev || s.elev === 0 || s.elev === 15)),
     freeBlock:mask(s => s.free && !s.walk),
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
-    pathArt:mask(s => s.cls === 'P'),
+    pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
+    road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -86,8 +94,9 @@ function chisel(sq, fx, seed){
   const openAt = new Set();
   const portOf = new Map();                                // coarse cell -> side
   for (const [side, t] of Object.entries(sq.ports)){
+    // an opening is the road plus one grass tile each side, so the road's edge never meets the border trees
     const w = fx.pathWidth, cells = [];
-    for (let k = 0; k < w; k++){
+    for (let k = -1; k <= w; k++){
       const a = t*C + k, [x, y] = side === 'E' ? [N - 1, a] : side === 'W' ? [0, a] : side === 'S' ? [a, N - 1] : [a, 0];
       cells.push(y*N + x); openAt.add(y*N + x);
     }
@@ -104,10 +113,12 @@ function chisel(sq, fx, seed){
     if (anchor.has(c)) return anchor.get(c);
     const cx = c % per, cy = (c/per) | 0, side = portOf.get(c), slack = C - w;
     let a;
-    if (side === 'E') a = [N - w, cy*C];
+    if (side && pathSet.has(c)) a = [cx*C, cy*C];             // a port's road reaches the edge through portRun()
+    else if (side === 'E') a = [N - w, cy*C];
     else if (side === 'W') a = [0, cy*C];
     else if (side === 'S') a = [cx*C, N - w];
     else if (side === 'N') a = [cx*C, 0];
+    else if (pathSet.has(c)) a = [cx*C, cy*C];                  // the road runs straight, on the ports' lattice
     else a = [Math.min(N - 1 - w, Math.max(1, cx*C + Math.floor(r()*(slack + 1)))), Math.min(N - 1 - w, Math.max(1, cy*C + Math.floor(r()*(slack + 1))))];
     anchor.set(c, a); return a;
   };
@@ -128,8 +139,10 @@ function chisel(sq, fx, seed){
     let j = idx(b[0], b[1]);
     while (j >= 0){ brush(x0 + j % BW, y0 + ((j/BW) | 0), w, v); j = prev[j]; }
   };
+  const segs = [];
   const link = (c1, c2, w, v) => {
     const a = anchorOf(c1, w), b = anchorOf(c2, w);
+    if (v === 1) segs.push({ a, b, w });
     const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
     walk(a, b, w, v, [x0, y0, x1, y1]);
   };
@@ -142,7 +155,81 @@ function chisel(sq, fx, seed){
     }
   }
   for (const c of all) brush(...anchorOf(c, pathSet.has(c) ? fx.pathWidth : fx.trailWidth), pathSet.has(c) ? fx.pathWidth : fx.trailWidth, pathSet.has(c) ? 1 : 2);
-  return { reserved, openings };
+  // from each port's anchor straight out to its edge
+  for (const [c, side] of portOf){
+    if (!pathSet.has(c)) continue;
+    const w = fx.pathWidth, a = anchorOf(c, w), b = side === 'E' ? [N - w, a[1]] : side === 'W' ? [0, a[1]] : side === 'S' ? [a[0], N - w] : [a[0], 0];
+    for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) brush(x, y, w, 1);
+    // the road's stub at the port: w + 1 long so it reads as a run, open on the edge side
+    const st = side === 'E' ? [[N - w - 1, a[1]], [N - w, a[1]]] : side === 'W' ? [[0, a[1]], [1, a[1]]]
+             : side === 'S' ? [[a[0], N - w - 1], [a[0], N - w]] : [[a[0], 0], [a[0], 1]];
+    segs.push({ a:st[0], b:st[1], w });
+  }
+  return { reserved, openings, road:roadPiece(segs, N, openAt) };
+}
+
+// ---------- the road piece ----------
+// Emerald's dirt path is corner-based with straight edges and outer corners only (no inner corner tile exists), so
+// every dirt patch is a rectangle. The road is drawn as straight rectangles along the plan's path: colinear links
+// merge, a vertical run stops one tile short of a horizontal one (grass between them at bends and junctions), and a
+// run that reaches a port runs on past the map edge so the road continues across the seam. Returns rectangles
+// { x0, y0, x1, y1, open:{ E, W, N, S } } in cells; corners() turns them into per-cell corner keys.
+function roadPiece(segs, N, openAt){
+  const rects = segs.map(({ a, b, w }) => ({ x0:Math.min(a[0], b[0]), y0:Math.min(a[1], b[1]), x1:Math.max(a[0], b[0]) + w - 1, y1:Math.max(a[1], b[1]) + w - 1 }))
+    .filter(q => q.x1 - q.x0 !== q.y1 - q.y0 || q.x1 === q.x0);          // straight links only
+  const horiz = q => q.x1 - q.x0 > q.y1 - q.y0;
+  const merge = list => { let done = false;
+    while (!done){ done = true;
+      for (let i = 0; i < list.length && done; i++) for (let j = i + 1; j < list.length && done; j++){
+        const p = list[i], q = list[j]; if (horiz(p) !== horiz(q)) continue;
+        const same = horiz(p) ? p.y0 === q.y0 && p.y1 === q.y1 && p.x0 <= q.x1 + 1 && q.x0 <= p.x1 + 1
+                              : p.x0 === q.x0 && p.x1 === q.x1 && p.y0 <= q.y1 + 1 && q.y0 <= p.y1 + 1;
+        if (same){ list[i] = { x0:Math.min(p.x0, q.x0), y0:Math.min(p.y0, q.y0), x1:Math.max(p.x1, q.x1), y1:Math.max(p.y1, q.y1) }; list.splice(j, 1); done = false; }
+      } }
+    return list; };
+  const H = merge(rects.filter(horiz)), V0 = merge(rects.filter(q => !horiz(q)));
+  // cut vertical runs around horizontal ones, leaving one grass tile between
+  let V = V0;
+  for (const h of H){
+    const next = [];
+    for (const v of V){
+      if (v.x1 < h.x0 - 1 || v.x0 > h.x1 + 1 || v.y1 < h.y0 - 1 || v.y0 > h.y1 + 1){ next.push(v); continue; }
+      if (v.y0 < h.y0 - 1) next.push({ ...v, y1:h.y0 - 2 });
+      if (v.y1 > h.y1 + 1) next.push({ ...v, y0:h.y1 + 2 });
+    }
+    V = next;
+  }
+  // a side on the map edge stays open only where every cell of it is an opening; otherwise it is clipped off the ring
+  const edgeOpen = (q, side) => { const cells = [];
+    if (side === 'W' || side === 'E') for (let y = q.y0; y <= q.y1; y++) cells.push(y*N + (side === 'W' ? 0 : N - 1));
+    else for (let x = q.x0; x <= q.x1; x++) cells.push((side === 'N' ? 0 : N - 1)*N + x);
+    return cells.every(c => openAt.has(c)); };
+  const out = [];
+  for (const r of [...H, ...V]){
+    const q = { ...r, open:{} };
+    // a closed side keeps one grass tile between the road's edge and the border ring (dirt edge never meets trees)
+    for (const [side, at] of [['W', q.x0 <= 1], ['E', q.x1 >= N - 2], ['N', q.y0 <= 1], ['S', q.y1 >= N - 2]]){
+      if (!at) continue;
+      if ((side === 'W' ? q.x0 : side === 'E' ? q.x1 : side === 'N' ? q.y0 : q.y1) === (side === 'W' || side === 'N' ? 0 : N - 1) && edgeOpen(q, side)) q.open[side] = true;
+      else if (side === 'W') q.x0 = 2; else if (side === 'E') q.x1 = N - 3; else if (side === 'N') q.y0 = 2; else q.y1 = N - 3;
+    }
+    if (q.x1 > q.x0 && q.y1 > q.y0) out.push(q);
+  }
+  // keep only rectangles that touch no other one (two touching rectangles would need an inner corner)
+  return out.filter((q, i) => !out.some((p, j) => j !== i && p.x0 <= q.x1 + 1 && q.x0 <= p.x1 + 1 && p.y0 <= q.y1 + 1 && q.y0 <= p.y1 + 1 && (j < i)));
+}
+// per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt) for the road's cells; vertices inside a rectangle are B
+function roadCorners(rects, N){
+  const cells = new Map();
+  for (const q of rects){
+    const vx0 = q.open.W ? q.x0 : q.x0 + 1, vx1 = q.open.E ? q.x1 + 1 : q.x1, vy0 = q.open.N ? q.y0 : q.y0 + 1, vy1 = q.open.S ? q.y1 + 1 : q.y1;
+    const B = (vx, vy) => vx >= vx0 && vx <= vx1 && vy >= vy0 && vy <= vy1;
+    for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++){
+      const k = [B(x, y), B(x + 1, y), B(x, y + 1), B(x + 1, y + 1)].map(b => b ? 'B' : 'A').join('');
+      if (k !== 'AAAA') cells.set(y*N + x, k);
+    }
+  }
+  return cells;
 }
 
 // ---------- domains for one square ----------
@@ -156,7 +243,7 @@ function squareDomains(R, fx, sq, topo, step, seed){
       let v = base[w];
       if (topo.reserved[c]) v &= R.freeWalk[w];
       else if (ring && !openAt.has(c)) v &= R.freeBlock[w];
-      if (topo.reserved[c] !== 1) v &= ~R.pathArt[w];          // path art only on the plan's path (a plan rule)
+      v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
   }
@@ -174,8 +261,13 @@ function squareDomains(R, fx, sq, topo, step, seed){
       }
     }
   }
-  // path art belongs on the plan's path: strongly preferred there, discouraged elsewhere (weights only, never a rule)
-  for (let c = 0; c < N*N; c++) bias[c*4 + 3] = topo.reserved[c] === 1 ? PATH_BIAS : OFF_PATH_BIAS;
+  // the road piece: its cells are locked to the dirt path edge set by their corners
+  const road = [];
+  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N)){
+    const st = k === 'BBBB' ? R.road.fillState : R.road.corners[k];
+    if (st === undefined) continue;                            // cannot happen for rectangles; left grass if it did
+    dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
+  }
   // hard stamps: seeded spots off the corridors and the ring, structure cells locked
   const placed = [];
   if (step.stamps){
@@ -201,7 +293,7 @@ function squareDomains(R, fx, sq, topo, step, seed){
     }
   }
   const prio = Uint8Array.from(topo.reserved, v => v === 1 ? 1 : 0);
-  return { dom, bias, locked, placed, prio };
+  return { dom, bias, locked, placed, prio, road };
 }
 
 // ---------- the WFC core on any W×H grid ----------

@@ -101,7 +101,7 @@ _Now: the Town Map export installs into a checkout; wild encounter JSON download
 **Decisions needed:** how v1b delivers a ROM (PL-08).
 
 ### O. Overworld (order of work: OA-05)
-_Now: steps 1 to 3 done (X2 merged Dec 18); O4 knowledge base built (PR 11, Account A); OW-10 forest and mangrove rows decided (Petalburg, Mossdeep); O5 grassland Feature Atlas built (PR 12, Account A): 31 features, all 22 hard stamps validated; O6 solver built (PR 13, Account A): fixture pair passes both hard gates, 50 of 50 seeds; waiting on the owner's check-in._
+_Now: steps 1 to 3 done (X2 merged Dec 18); O4 knowledge base built (PR 11, Account A); OW-10 forest and mangrove rows decided (Petalburg, Mossdeep); O5 grassland Feature Atlas built (PR 12, Account A): 31 features, all 22 hard stamps validated; O6 solver built (PR 13, Account A): fixture pair passes both hard gates, 50 of 50 seeds, dirt road piece; waiting on the owner's check-in._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
