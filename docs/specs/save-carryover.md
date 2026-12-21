@@ -84,7 +84,7 @@ Region 1 ROMs carry the same struct with `priorCount` 0 and empty bitsets, so a 
 
 ## 5. The reader
 
-Read only. It never decodes the encrypted Pokémon substructures (carryover › Proposed).
+JavaScript in the Forge (decided 2026-12-21), with tests under the Forge's Node test runner. Read only. It never decodes the encrypted Pokémon substructures (carryover › Proposed).
 
 1. **Load.** Take the first 131072 bytes (32 sectors × 4096). Some emulators append extra bytes such as RTC data; they are ignored. _Which emulators do this, and how much: to be confirmed with real files._
 2. **Pick the slot.** Sectors 0 to 13 are slot 1, 14 to 27 slot 2. Footer at 0xFF4: `id` u16, `checksum` u16, `signature` u32, `counter` u32. A sector is valid when `signature` is `0x08012025` and `checksum` equals the fold of the u32 sum of `data[0:size(id)]`. A slot is valid when all 14 ids appear and are valid. Choose between slots with the engine's own rule in `GetSaveValidStatus`, counter wrap included.
@@ -94,7 +94,7 @@ Read only. It never decodes the encrypted Pokémon substructures (carryover › 
 6. **Read badges** `FLAG_BADGE01_GET` to `FLAG_BADGE08_GET` into an 8 bit mask.
 7. **Read the Dex.** `dexSeen` and `dexCaught` from SaveBlock1, indexed by national dex number.
 8. **Read the Hall of Fame.** Sectors 28 and 29. Here the engine stores the checksum in the `id` field (`TryLoadSaveSector`), so check `signature` and `id == fold(sum)`. Teams are `struct HallofFameMon[6]`; `species` is 15 bits after the `isShiny` bit. Teams are kept oldest first and the newest is the last team whose first species is not `SPECIES_NONE` (checked in `Task_Hof_InitTeamSaveData`). Map species IDs to national dex numbers with the manifest's table, since species IDs move between engine versions.
-9. **Write the carryover record**, a JSON file with: the stamp fields, this region's badges, the union Dex sets, `missionsDone`, `fieldNotes`, prior records and the chosen Hall of Fame team(s). It is the only input the bake step needs, so it can be tested without a save.
+9. **Write the carryover record**, a JSON file with: the stamp fields, this region's badges, the union Dex sets, `missionsDone`, `fieldNotes`, prior records and the most recent Hall of Fame team. It is the only input the bake step needs, so it can be tested without a save.
 
 Every refusal names its reason in plain words, such as "This save is from format version 3; this Forge reads version 4."
 
@@ -105,9 +105,9 @@ The Forge takes the carryover record plus the new region's settings.
 - **Frame overlap.** Rebuild each prior frame and this new one as rectangles with the Forge's own frame math, and refuse any intersection (carryover › Decided: no reuse, no overlap). Today that math lives in `frameBounds()` and depends on the Leaflet view, so it has to be pulled out into a pure function first (extract rule, plan §3), tested against corners the Forge already produces.
 - **Generations.** The new region may use only generations in region 1's `genMaskRegion` or `genMaskStarter`. The UI locks the rest.
 - **Soft bias** toward species not in `lifetimeSeen`, only where the habitat fits. Strength is Open.
-- **Missions.** Every registry mission not in `missionsDone` is included. Each goes through the real-data check (ST-07). One the region can't host moves to the **Safari Zone or an indoor dungeon** (decided 2026-12-21). Which is tried first is Open.
+- **Missions.** Every registry mission not in `missionsDone` is included. Each goes through the real-data check (ST-07). One the region can't host moves to the **Safari Zone**, or to an **indoor dungeon** when its habitat is a cave or indoors (decided 2026-12-21).
 - **Egg** (decided 2026-12-21, systematic and seeded):
-  1. Families of the chosen Hall of Fame team.
+  1. Families of the most recent Hall of Fame team (decided 2026-12-21).
   2. Keep families that can make an egg under the engine's breeding rules. A family whose members are all in the Undiscovered egg group drops out; a baby's family stays when its evolved form can breed.
   3. Drop families found in the new region.
   4. Pick the family whose type is least common in the new region, measured as the starter rule measures it (EN-12).

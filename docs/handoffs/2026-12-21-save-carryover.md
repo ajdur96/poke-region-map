@@ -7,6 +7,6 @@
    - `frameBounds()` depends on the Leaflet view; the overlap check needs it extracted to a pure function.
    - Lifetime Dex is about 129 bytes per set, not about 50 (1025 national dex slots).
    - The Hub's four architecture points are logged as Proposed; merging this PR is the owner's approval of them.
-4. **Questions for the owner:** breeding thresholds final values; reader language (JavaScript in the Forge or Python); which Hall of Fame team feeds the egg; mission fallback order.
+4. **Questions for the owner:** none. Answered 2026-12-21: thresholds are starting values; JavaScript reader; most recent Hall of Fame team; Safari Zone first, dungeon for cave or indoor habitats.
 5. **Next step:** once the owner answers, generate the layout manifest probe against `79dd436` and write the synthetic save fixture writer.
 6. **Sessions spent:** 1.

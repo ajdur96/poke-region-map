@@ -36,7 +36,11 @@ The owner's write-up of 2026-12-20 started in the Claude Project as `claude/carr
 - **Egg is systematic (decided 2026-12-21).** Seeded, so the same region always gives the same egg. The rule is the one proposed on 2026-12-20: from the Hall of Fame families, pick the one whose type is least common in the new region and that isn't found there; fall back to the normal starter rule (EN-12) if none can breed.
 - **"Same Forge version" means a save-format version (decided 2026-12-21).** The stamp carries a save-format version that changes only when the save layout changes, not with every Forge release.
 - **A mission the region can't host moves to the Safari Zone or an indoor dungeon (decided 2026-12-21).** Owner's words: "when a region can't host a needed mission, we could always do it in the safari zone or perhaps even indoors in a dungeon." This replaces the Hub's suggestion to reword the mission to an analogue habitat.
-- **Breeding desk unlocks come in the last stretch (decided 2026-12-21).** Thresholds sit near the end of the regional Dex, not at a raw percentage from the start. The Hub's example was 80%, 90% and 95%; whether those are the final values is Open.
+- **Breeding desk unlocks come in the last stretch (decided 2026-12-21).** Thresholds sit near the end of the regional Dex, not at a raw percentage from the start. The Hub's example was 80%, 90% and 95%. **Starting values (decided 2026-12-21):** owner: "good, tune them later".
+
+- **The reader is JavaScript in the Forge (decided 2026-12-21).** Owner: "yes" to the recommendation.
+- **The egg comes from the most recent Hall of Fame team (decided 2026-12-21).** Owner: "yes" to the recommendation.
+- **Mission fallback order (decided 2026-12-21):** the Safari Zone first, since every region has one; an indoor dungeon only when the mission's habitat is a cave or indoors. Owner: "yes" to the recommendation.
 
 ## Leaning (owner, 2026-12-20)
 
@@ -54,11 +58,8 @@ The owner's write-up of 2026-12-20 started in the Claude Project as `claude/carr
 ## Open
 
 - Which items carry over
-- Breeding desk thresholds: final values; how much reintroduction to add
+- Breeding desk: how much reintroduction to add
 - Soft-bias strength vs. the region-variety slider
 - How legendaries and mythicals are caught
 - Professors and evil teams for regions 2 and 3 (sprite availability)
 - Region 2 and 3 opening and tutorial (region 1 uses "What is ecology?")
-- Which Hall of Fame team feeds the egg when the player entered more than one
-- Mission fallback order: Safari Zone first or indoor dungeon first
-- Reader language: JavaScript in the Forge or Python offline
