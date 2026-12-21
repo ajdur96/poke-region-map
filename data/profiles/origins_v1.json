@@ -7,6 +7,7 @@
   "0.4-0.5": "\"may be based on\" / one of several named candidates",
   "0.1-0.3": "single trait borrowed (crest, tail, colour)"
  },
+ "analogues": "Entries with source \"analogue\" are the owner's ecological analogues (A3, 2026-12-17), not design origins.",
  "notes": "Several organisms per species are allowed, each with its own confidence. \"none\" = no real organism (object, myth, human archetype). Extinct taxa are kept in archetype, not origins, since GBIF has no live occurrences. Legendaries/mythicals are not included (one-time encounters).",
  "species": [
   {
@@ -518,18 +519,12 @@
    "name": "sandshrew",
    "origins": [
     {
-     "common": "armadillo",
-     "taxon": "Cingulata",
-     "rank": "order",
+     "common": "Screaming hairy armadillo",
+     "taxon": "Chaetophractus vellerosus",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.6
-    },
-    {
-     "common": "pangolin",
-     "taxon": "Pholidota",
-     "rank": "order",
-     "kingdom": "Animalia",
-     "confidence": 0.6
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -1053,25 +1048,12 @@
    "name": "mankey",
    "origins": [
     {
-     "common": "southern pig-tailed macaque",
-     "taxon": "Macaca nemestrina",
+     "common": "Barbary macaque",
+     "taxon": "Macaca sylvanus",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.6
-    },
-    {
-     "common": "baboon",
-     "taxon": "Papio",
-     "rank": "genus",
-     "kingdom": "Animalia",
-     "confidence": 0.3
-    },
-    {
-     "common": "snub-nosed monkey",
-     "taxon": "Rhinopithecus",
-     "rank": "genus",
-     "kingdom": "Animalia",
-     "confidence": 0.3
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -1261,7 +1243,16 @@
   {
    "dex": 66,
    "name": "machop",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Barbary macaque",
+     "taxon": "Macaca sylvanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "bodybuilder (reptilian traits)"
   },
   {
@@ -1625,7 +1616,16 @@
   {
    "dex": 88,
    "name": "grimer",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Tubifex worm",
+     "taxon": "Tubifex tubifex",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "living sludge; pollution; Dorotabo"
   },
   {
@@ -1672,7 +1672,16 @@
   {
    "dex": 92,
    "name": "gastly",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Mexican free-tailed bat",
+     "taxon": "Tadarida brasiliensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "poison gas; hitodama/onibi"
   },
   {
@@ -1795,7 +1804,16 @@
   {
    "dex": 100,
    "name": "voltorb",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rock pigeon",
+     "taxon": "Columba livia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "living Poké Ball; mimic"
   },
   {
@@ -1842,7 +1860,16 @@
   {
    "dex": 104,
    "name": "cubone",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Bearded vulture",
+     "taxon": "Gypaetus barbatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "bipedal dinosaur (extinct); bone-wearing culture"
   },
   {
@@ -1887,7 +1914,16 @@
   {
    "dex": 109,
    "name": "koffing",
-   "origins": [],
+   "origins": [
+    {
+     "common": "House sparrow",
+     "taxon": "Passer domesticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "naval mine; smog/pollution"
   },
   {
@@ -2372,7 +2408,16 @@
   {
    "dex": 137,
    "name": "porygon",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rock pigeon",
+     "taxon": "Columba livia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "digital bird/paper crane"
   },
   {
@@ -2434,7 +2479,16 @@
   {
    "dex": 142,
    "name": "aerodactyl",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Andean condor",
+     "taxon": "Vultur gryphus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "pterosaur (extinct); wyvern"
   },
   {
@@ -2935,13 +2989,31 @@
   {
    "dex": 173,
    "name": "cleffa",
-   "origins": [],
+   "origins": [
+    {
+     "common": "American pika",
+     "taxon": "Ochotona princeps",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "fairy/pixie; moon rabbit; alien"
   },
   {
    "dex": 174,
    "name": "igglybuff",
-   "origins": [],
+   "origins": [
+    {
+     "common": "House sparrow",
+     "taxon": "Passer domesticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "balloon; plush toy"
   },
   {
@@ -3401,13 +3473,31 @@
   {
    "dex": 200,
    "name": "misdreavus",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Daubenton's bat",
+     "taxon": "Myotis daubentonii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "nukekubi; banshee; teru teru bozu"
   },
   {
    "dex": 201,
    "name": "unown",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Moorish gecko",
+     "taxon": "Tarentola mauritanica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "letters/glyphs"
   },
   {
@@ -3552,6 +3642,14 @@
      "rank": "species",
      "kingdom": "Animalia",
      "confidence": 0.7
+    },
+    {
+     "common": "Red fox",
+     "taxon": "Vulpes vulpes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
     }
    ],
    "archetype": "cu-sith"
@@ -3946,11 +4044,12 @@
    "name": "houndour",
    "origins": [
     {
-     "common": "Dobermann",
-     "taxon": "Canis familiaris",
+     "common": "Kit fox",
+     "taxon": "Vulpes macrotis",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.4
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "hellhound; black dog"
@@ -4062,7 +4161,16 @@
   {
    "dex": 236,
    "name": "tyrogue",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rhesus macaque",
+     "taxon": "Macaca mulatta",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "wrestler"
   },
   {
@@ -4734,7 +4842,16 @@
   {
    "dex": 280,
    "name": "ralts",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Red fox",
+     "taxon": "Vulpes vulpes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "child; empathy"
   },
   {
@@ -4983,7 +5100,16 @@
   {
    "dex": 296,
    "name": "makuhita",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Himalayan tahr",
+     "taxon": "Hemitragus jemlahicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "sumo wrestler"
   },
   {
@@ -5016,7 +5142,16 @@
   {
    "dex": 299,
    "name": "nosepass",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Moorish gecko",
+     "taxon": "Tarentola mauritanica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "moai; compass"
   },
   {
@@ -5057,19 +5192,46 @@
   {
    "dex": 302,
    "name": "sableye",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Olm",
+     "taxon": "Proteus anguinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Hopkinsville goblin"
   },
   {
    "dex": 303,
    "name": "mawile",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Cave salamander",
+     "taxon": "Hydromantes italicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "futakuchi-onna"
   },
   {
    "dex": 304,
    "name": "aron",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Alpine marmot",
+     "taxon": "Marmota marmota",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Bulgasari; nodosaur (extinct); plate armor"
   },
   {
@@ -5087,7 +5249,16 @@
   {
    "dex": 307,
    "name": "meditite",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Gelada",
+     "taxon": "Theropithecus gelada",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "yoga practitioner"
   },
   {
@@ -5136,6 +5307,14 @@
    "name": "plusle",
    "origins": [
     {
+     "common": "Four-striped grass mouse",
+     "taxon": "Rhabdomys pumilio",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "mouse",
      "taxon": "Muridae",
      "rank": "family",
@@ -5163,6 +5342,14 @@
    "dex": 312,
    "name": "minun",
    "origins": [
+    {
+     "common": "Four-striped grass mouse",
+     "taxon": "Rhabdomys pumilio",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
     {
      "common": "mouse",
      "taxon": "Muridae",
@@ -5353,11 +5540,12 @@
    "name": "numel",
    "origins": [
     {
-     "common": "dromedary",
-     "taxon": "Camelus dromedarius",
+     "common": "Wild Bactrian camel",
+     "taxon": "Camelus ferus",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.6
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "volcano; piñata"
@@ -5388,18 +5576,12 @@
    "name": "torkoal",
    "origins": [
     {
-     "common": "tortoise",
-     "taxon": "Testudinidae",
-     "rank": "family",
-     "kingdom": "Animalia",
-     "confidence": 0.7
-    },
-    {
-     "common": "red-footed tortoise",
-     "taxon": "Chelonoidis carbonarius",
+     "common": "Marginated tortoise",
+     "taxon": "Testudo marginata",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.6
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "kiln; stove"
@@ -5652,13 +5834,31 @@
   {
    "dex": 337,
    "name": "lunatone",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Cave cricket",
+     "taxon": "Troglophilus",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "crescent moon; meteorite"
   },
   {
    "dex": 338,
    "name": "solrock",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Blind cave beetle",
+     "taxon": "Leptodirus hochenwartii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "sun; meteorite"
   },
   {
@@ -5734,7 +5934,16 @@
   {
    "dex": 343,
    "name": "baltoy",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Caucasian agama",
+     "taxon": "Paralaudakia caucasia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "dogu figurine; balancing toy"
   },
   {
@@ -5884,7 +6093,16 @@
   {
    "dex": 353,
    "name": "shuppet",
-   "origins": [],
+   "origins": [
+    {
+     "common": "House sparrow",
+     "taxon": "Passer domesticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "puppet; ghost"
   },
   {
@@ -5896,7 +6114,16 @@
   {
    "dex": 355,
    "name": "duskull",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Tawny owl",
+     "taxon": "Strix aluco",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "hitodama; grim reaper; namahage"
   },
   {
@@ -5928,19 +6155,46 @@
   {
    "dex": 359,
    "name": "absol",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Snow leopard",
+     "taxon": "Panthera uncia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Bai Ze"
   },
   {
    "dex": 360,
    "name": "wynaut",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Olm",
+     "taxon": "Proteus anguinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "okiagari-koboshi doll"
   },
   {
    "dex": 361,
    "name": "snorunt",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Arctic fox",
+     "taxon": "Vulpes lagopus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "yukinko snow spirit"
   },
   {
@@ -6253,18 +6507,12 @@
    "name": "chimchar",
    "origins": [
     {
-     "common": "chimpanzee",
-     "taxon": "Pan troglodytes",
+     "common": "Japanese macaque",
+     "taxon": "Macaca fuscata",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.7
-    },
-    {
-     "common": "baboon",
-     "taxon": "Papio",
-     "rank": "genus",
-     "kingdom": "Animalia",
-     "confidence": 0.3
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -6615,7 +6863,16 @@
   {
    "dex": 408,
    "name": "cranidos",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Emu",
+     "taxon": "Dromaius novaehollandiae",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Pachycephalosaurus (extinct)"
   },
   {
@@ -6627,7 +6884,16 @@
   {
    "dex": 410,
    "name": "shieldon",
-   "origins": [],
+   "origins": [
+    {
+     "common": "White rhinoceros",
+     "taxon": "Ceratotherium simum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "ceratopsian, Protoceratops (extinct); shield"
   },
   {
@@ -6981,7 +7247,16 @@
   {
    "dex": 433,
    "name": "chingling",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rock hyrax",
+     "taxon": "Procavia capensis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "suzu bell"
   },
   {
@@ -7022,7 +7297,16 @@
   {
    "dex": 436,
    "name": "bronzor",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Common wall lizard",
+     "taxon": "Podarcis muralis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "bronze mirror (rei-kyo); gong"
   },
   {
@@ -7040,13 +7324,31 @@
   {
    "dex": 439,
    "name": "mime-jr",
-   "origins": [],
+   "origins": [
+    {
+     "common": "House sparrow",
+     "taxon": "Passer domesticus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "mime; toddler; jester"
   },
   {
    "dex": 440,
    "name": "happiny",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Buff-tailed bumblebee",
+     "taxon": "Bombus terrestris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "infant; egg cup"
   },
   {
@@ -7080,7 +7382,16 @@
   {
    "dex": 442,
    "name": "spiritomb",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Egyptian fruit bat",
+     "taxon": "Rousettus aegyptiacus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "jibakurei; deildegast; 108 temptations"
   },
   {
@@ -7214,18 +7525,12 @@
    "name": "skorupi",
    "origins": [
     {
-     "common": "scorpions",
-     "taxon": "Scorpiones",
-     "rank": "order",
+     "common": "Giant desert hairy scorpion",
+     "taxon": "Hadrurus arizonensis",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.8
-    },
-    {
-     "common": "whip scorpions",
-     "taxon": "Thelyphonidae",
-     "rank": "family",
-     "kingdom": "Animalia",
-     "confidence": 0.3
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -7652,7 +7957,16 @@
   {
    "dex": 479,
    "name": "rotom",
-   "origins": [],
+   "origins": [
+    {
+     "common": "House mouse",
+     "taxon": "Mus musculus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "poltergeist; tsukumogami; ball lightning"
   },
   {
@@ -8017,11 +8331,12 @@
    "name": "pansear",
    "origins": [
     {
-     "common": "Old World monkeys",
-     "taxon": "Cercopithecidae",
-     "rank": "family",
+     "common": "Gelada",
+     "taxon": "Theropithecus gelada",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.4
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "three wise monkeys"
@@ -8168,7 +8483,16 @@
   {
    "dex": 524,
    "name": "roggenrola",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Cave beetle",
+     "taxon": "Leptodirus hochenwartii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "geode; earth elemental"
   },
   {
@@ -8237,11 +8561,12 @@
    "name": "drilbur",
    "origins": [
     {
-     "common": "moles",
-     "taxon": "Talpidae",
-     "rank": "family",
+     "common": "Naked mole-rat",
+     "taxon": "Heterocephalus glaber",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.8
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "burr cutter"
@@ -8277,7 +8602,16 @@
   {
    "dex": 532,
    "name": "timburr",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Nubian ibex",
+     "taxon": "Capra nubiana",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "construction worker; carny"
   },
   {
@@ -8351,13 +8685,31 @@
   {
    "dex": 538,
    "name": "throh",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Himalayan tahr",
+     "taxon": "Hemitragus jemlahicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "judoka; ushi-oni"
   },
   {
    "dex": 539,
    "name": "sawk",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Japanese macaque",
+     "taxon": "Macaca fuscata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "karateka; namahage"
   },
   {
@@ -8631,6 +8983,14 @@
    "name": "sandile",
    "origins": [
     {
+     "common": "Sandfish skink",
+     "taxon": "Scincus scincus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "slender-snouted crocodile",
      "taxon": "Mecistops",
      "rank": "genus",
@@ -8713,7 +9073,16 @@
   {
    "dex": 554,
    "name": "darumaka",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Fennec fox",
+     "taxon": "Vulpes zerda",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "daruma doll; roly-poly toy"
   },
   {
@@ -8795,13 +9164,31 @@
   {
    "dex": 561,
    "name": "sigilyph",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Egyptian vulture",
+     "taxon": "Neophron percnopterus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Nazca lines; kachina; totem pole"
   },
   {
    "dex": 562,
    "name": "yamask",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Egyptian fruit bat",
+     "taxon": "Rousettus aegyptiacus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "ba soul; death mask; deildegast"
   },
   {
@@ -8841,7 +9228,16 @@
   {
    "dex": 566,
    "name": "archen",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Ruffed grouse",
+     "taxon": "Bonasa umbellus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Archaeopteryx (extinct)"
   },
   {
@@ -8853,7 +9249,16 @@
   {
    "dex": 568,
    "name": "trubbish",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Housefly",
+     "taxon": "Musca domestica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "trash bag"
   },
   {
@@ -8921,7 +9326,16 @@
   {
    "dex": 574,
    "name": "gothita",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Norway rat",
+     "taxon": "Rattus norvegicus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.3,
+     "source": "analogue"
+    }
+   ],
    "archetype": "gothic Lolita; witch"
   },
   {
@@ -8992,7 +9406,16 @@
   {
    "dex": 582,
    "name": "vanillite",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Red snow alga",
+     "taxon": "Sanguina nivaloides",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "soft-serve ice cream"
   },
   {
@@ -9276,7 +9699,16 @@
   {
    "dex": 599,
    "name": "klink",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Blind cave beetle",
+     "taxon": "Leptodirus hochenwartii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "gears; perpetual motion"
   },
   {
@@ -9364,7 +9796,16 @@
   {
    "dex": 605,
    "name": "elgyem",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Common chuckwalla",
+     "taxon": "Sauromalus ater",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "grey alien; Roswell"
   },
   {
@@ -9376,7 +9817,16 @@
   {
    "dex": 607,
    "name": "litwick",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Darkling beetle",
+     "taxon": "Eleodes",
+     "rank": "genus",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "candle; onibi will-o'-the-wisp"
   },
   {
@@ -9396,11 +9846,12 @@
    "name": "axew",
    "origins": [
     {
-     "common": "brown basilisk",
-     "taxon": "Basiliscus vittatus",
+     "common": "Caucasian agama",
+     "taxon": "Paralaudakia caucasia",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.3
+     "confidence": 0.45,
+     "source": "analogue"
     }
    ],
    "archetype": "Saurolophus (extinct); battle axe"
@@ -9463,7 +9914,16 @@
   {
    "dex": 615,
    "name": "cryogonal",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Glacier ice worm",
+     "taxon": "Mesenchytraeus solifugus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "snowflake; ice crystal; jötunn"
   },
   {
@@ -9574,7 +10034,16 @@
   {
    "dex": 622,
    "name": "golett",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rock ptarmigan",
+     "taxon": "Lagopus muta",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "golem; haniwa"
   },
   {
@@ -9586,7 +10055,16 @@
   {
    "dex": 624,
    "name": "pawniard",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Common kingfisher",
+     "taxon": "Alcedo atthis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "bandit lackey; pawn; kabuto-helmet pun (beetle link removed by owner)"
   },
   {
@@ -9753,11 +10231,12 @@
    "name": "larvesta",
    "origins": [
     {
-     "common": "tiger moths",
-     "taxon": "Arctia",
-     "rank": "genus",
+     "common": "White-lined sphinx moth",
+     "taxon": "Hyles lineata",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.6
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "Tower of the Sun; Valais Blacknose sheep"
@@ -9906,6 +10385,14 @@
    "dex": 656,
    "name": "froakie",
    "origins": [
+    {
+     "common": "Couch's spadefoot",
+     "taxon": "Scaphiopus couchii",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
     {
      "common": "frogs",
      "taxon": "Anura",
@@ -10171,7 +10658,16 @@
   {
    "dex": 669,
    "name": "flabebe",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Buff-tailed bumblebee",
+     "taxon": "Bombus terrestris",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "flower fairy; pollinator"
   },
   {
@@ -10282,11 +10778,12 @@
    "name": "espurr",
    "origins": [
     {
-     "common": "domestic cat",
-     "taxon": "Felis catus",
+     "common": "Sand cat",
+     "taxon": "Felis margarita",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.7
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "Scottish Fold; nekomata"
@@ -10308,7 +10805,16 @@
   {
    "dex": 679,
    "name": "honedge",
-   "origins": [],
+   "origins": [
+    {
+     "common": "European adder",
+     "taxon": "Vipera berus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "possessed sword; tsukumogami"
   },
   {
@@ -10326,7 +10832,16 @@
   {
    "dex": 682,
    "name": "spritzee",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Hummingbird hawk-moth",
+     "taxon": "Macroglossum stellatarum",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "sprite; perfume bottle; powder puff"
   },
   {
@@ -10534,6 +11049,14 @@
      "confidence": 0.6
     },
     {
+     "common": "Thorny devil",
+     "taxon": "Moloch horridus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "secret toad-headed agama",
      "taxon": "Phrynocephalus mystaceus",
      "rank": "species",
@@ -10588,7 +11111,16 @@
   {
    "dex": 696,
    "name": "tyrunt",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Rock monitor",
+     "taxon": "Varanus albigularis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Tyrannosaurus (extinct)"
   },
   {
@@ -10600,7 +11132,16 @@
   {
    "dex": 698,
    "name": "amaura",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Muskox",
+     "taxon": "Ovibos moschatus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Amargasaurus (extinct); aurora"
   },
   {
@@ -10674,7 +11215,16 @@
   {
    "dex": 703,
    "name": "carbink",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Olm",
+     "taxon": "Proteus anguinus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "carbuncle; gemstone ore"
   },
   {
@@ -10757,7 +11307,16 @@
   {
    "dex": 707,
    "name": "klefki",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Eurasian magpie",
+     "taxon": "Pica pica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "keyring; fairy thief"
   },
   {
@@ -10818,7 +11377,16 @@
   {
    "dex": 712,
    "name": "bergmite",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Glacier ice worm",
+     "taxon": "Mesenchytraeus solifugus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "iceberg tip; stalagmite"
   },
   {
@@ -11028,6 +11596,14 @@
      "confidence": 0.6
     },
     {
+     "common": "South American sea lion",
+     "taxon": "Otaria flavescens",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "Hawaiian monk seal",
      "taxon": "Neomonachus schauinslandi",
      "rank": "species",
@@ -11096,6 +11672,14 @@
      "rank": "species",
      "kingdom": "Animalia",
      "confidence": 0.7
+    },
+    {
+     "common": "Gila woodpecker",
+     "taxon": "Melanerpes uropygialis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
     },
     {
      "common": "toco toucan",
@@ -11250,6 +11834,14 @@
      "rank": "species",
      "kingdom": "Animalia",
      "confidence": 0.7
+    },
+    {
+     "common": "Atlantic ghost crab",
+     "taxon": "Ocypode quadrata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
     },
     {
      "common": "boxer crab",
@@ -11691,7 +12283,16 @@
   {
    "dex": 764,
    "name": "comfey",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Anna's hummingbird",
+     "taxon": "Calypte anna",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "lei garland"
   },
   {
@@ -11760,7 +12361,16 @@
   {
    "dex": 769,
    "name": "sandygast",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Atlantic ghost crab",
+     "taxon": "Ocypode quadrata",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "sandcastle"
   },
   {
@@ -11793,7 +12403,16 @@
   {
    "dex": 774,
    "name": "minior",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Map lichen",
+     "taxon": "Rhizocarpon geographicum",
+     "rank": "species",
+     "kingdom": "Fungi",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "meteor; konpeitō"
   },
   {
@@ -11815,11 +12434,12 @@
    "name": "turtonator",
    "origins": [
     {
-     "common": "mata mata",
-     "taxon": "Chelus fimbriata",
+     "common": "Gila monster",
+     "taxon": "Heloderma suspectum",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.5
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "land mine; Tarasque"
@@ -11855,7 +12475,16 @@
   {
    "dex": 778,
    "name": "mimikyu",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Common wall lizard",
+     "taxon": "Podarcis muralis",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Pikachu costume; bedsheet ghost"
   },
   {
@@ -11882,13 +12511,31 @@
   {
    "dex": 780,
    "name": "drampa",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Himalayan monal",
+     "taxon": "Lophophorus impejanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Zhulong; Chinese dragon; grandparent"
   },
   {
    "dex": 781,
    "name": "dhelmise",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Giant kelp",
+     "taxon": "Macrocystis pyrifera",
+     "rank": "species",
+     "kingdom": "Chromista",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "shipwreck anchor; ghost ship"
   },
   {
@@ -11928,6 +12575,14 @@
    "dex": 810,
    "name": "grookey",
    "origins": [
+    {
+     "common": "Patas monkey",
+     "taxon": "Erythrocebus patas",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
     {
      "common": "squirrel monkeys",
      "taxon": "Saimiri",
@@ -12598,11 +13253,12 @@
    "name": "toxel",
    "origins": [
     {
-     "common": "poison dart frogs",
-     "taxon": "Dendrobatidae",
-     "rank": "family",
+     "common": "Common lizard",
+     "taxon": "Zootoca vivipara",
+     "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.5
+     "confidence": 0.45,
+     "source": "analogue"
     }
    ],
    "archetype": "baby"
@@ -12701,7 +13357,16 @@
   {
    "dex": 854,
    "name": "sinistea",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Tea plant",
+     "taxon": "Camellia sinensis",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "poltergeist; teacup"
   },
   {
@@ -12713,7 +13378,16 @@
   {
    "dex": 856,
    "name": "hatenna",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Common frog",
+     "taxon": "Rana temporaria",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "baby witch"
   },
   {
@@ -12731,7 +13405,16 @@
   {
    "dex": 859,
    "name": "impidimp",
-   "origins": [],
+   "origins": [
+    {
+     "common": "European pine marten",
+     "taxon": "Martes martes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "imp; goblin"
   },
   {
@@ -12829,7 +13512,16 @@
   {
    "dex": 870,
    "name": "falinks",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Asian weaver ant",
+     "taxon": "Oecophylla smaragdina",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "phalanx"
   },
   {
@@ -12851,18 +13543,12 @@
    "name": "snom",
    "origins": [
     {
-     "common": "Dalceridae moths",
-     "taxon": "Dalceridae",
-     "rank": "family",
-     "kingdom": "Animalia",
-     "confidence": 0.5
-    },
-    {
      "common": "Arctic woolly bear moth",
      "taxon": "Gynaephora groenlandica",
      "rank": "species",
      "kingdom": "Animalia",
-     "confidence": 0.4
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -12891,7 +13577,16 @@
   {
    "dex": 874,
    "name": "stonjourner",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Mound-building termite",
+     "taxon": "Macrotermes bellicosus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Stonehenge megalith"
   },
   {
@@ -12911,7 +13606,16 @@
   {
    "dex": 876,
    "name": "indeedee",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Barbary macaque",
+     "taxon": "Macaca sylvanus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "lares; brownie"
   },
   {
@@ -12924,6 +13628,14 @@
      "rank": "species",
      "kingdom": "Animalia",
      "confidence": 0.6
+    },
+    {
+     "common": "Lesser Egyptian jerboa",
+     "taxon": "Jaculus jaculus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
     },
     {
      "common": "Norway lemming",
@@ -12973,31 +13685,76 @@
   {
    "dex": 880,
    "name": "dracozolt",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Ostrich",
+     "taxon": "Struthio camelus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "fossil chimera: dromaeosaur, Stegosaurus (extinct)"
   },
   {
    "dex": 881,
    "name": "arctozolt",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Southern rockhopper penguin",
+     "taxon": "Eudyptes chrysocome",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "fossil chimera: dromaeosaur, plesiosaur (extinct)"
   },
   {
    "dex": 882,
    "name": "dracovish",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Bull shark",
+     "taxon": "Carcharhinus leucas",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "fossil chimera: Stegosaurus, Dunkleosteus (extinct)"
   },
   {
    "dex": 883,
    "name": "arctovish",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Arctic cod",
+     "taxon": "Boreogadus saida",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "fossil chimera: Dunkleosteus, plesiosaur (extinct)"
   },
   {
    "dex": 884,
    "name": "duraludon",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Alpine salamander",
+     "taxon": "Salamandra atra",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "The Shard; duralumin"
   },
   {
@@ -13575,7 +14332,16 @@
   {
    "dex": 932,
    "name": "nacli",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Glasswort",
+     "taxon": "Salicornia europaea",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "halite; mushroom rock"
   },
   {
@@ -13593,7 +14359,16 @@
   {
    "dex": 935,
    "name": "charcadet",
-   "origins": [],
+   "origins": [
+    {
+     "common": "ocellated lizard",
+     "taxon": "Timon lepidus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "burning charcoal; squire"
   },
   {
@@ -13835,6 +14610,14 @@
      "rank": "species",
      "kingdom": "Plantae",
      "confidence": 0.7
+    },
+    {
+     "common": "Wild chiltepin",
+     "taxon": "Capsicum annuum var. glabriusculum",
+     "rank": "variety",
+     "kingdom": "Plantae",
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": null
@@ -13886,6 +14669,14 @@
    "name": "flittle",
    "origins": [
     {
+     "common": "Chukar partridge",
+     "taxon": "Alectoris chukar",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "common ostrich",
      "taxon": "Struthio camelus",
      "rank": "species",
@@ -13912,7 +14703,16 @@
   {
    "dex": 957,
    "name": "tinkatink",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Eurasian magpie",
+     "taxon": "Pica pica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.45,
+     "source": "analogue"
+    }
+   ],
    "archetype": "duende; dwarf smith"
   },
   {
@@ -14070,6 +14870,14 @@
      "confidence": 0.6
     },
     {
+     "common": "Mexican mole lizard",
+     "taxon": "Bipes biporus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    },
+    {
      "common": "Iberian worm lizard",
      "taxon": "Blanus cinereus",
      "rank": "species",
@@ -14131,6 +14939,14 @@
      "rank": "species",
      "kingdom": "Animalia",
      "confidence": 0.6
+    },
+    {
+     "common": "Gray wolf",
+     "taxon": "Canis lupus",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
     }
    ],
    "archetype": "Catalan sheepdog; undead"
@@ -14243,7 +15059,16 @@
   {
    "dex": 978,
    "name": "tatsugiri",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Japanese rice fish",
+     "taxon": "Oryzias latipes",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "nigiri sushi"
   },
   {
@@ -14324,7 +15149,16 @@
   {
    "dex": 996,
    "name": "frigibax",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Snow leopard",
+     "taxon": "Panthera uncia",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "Concavenator (extinct); kaiju"
   },
   {
@@ -14342,7 +15176,16 @@
   {
    "dex": 999,
    "name": "gimmighoul",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Moorish gecko",
+     "taxon": "Tarentola mauritanica",
+     "rank": "species",
+     "kingdom": "Animalia",
+     "confidence": 0.4,
+     "source": "analogue"
+    }
+   ],
    "archetype": "ghoul; treasure chest"
   },
   {
@@ -14368,7 +15211,16 @@
   {
    "dex": 1012,
    "name": "poltchageist",
-   "origins": [],
+   "origins": [
+    {
+     "common": "Tea plant",
+     "taxon": "Camellia sinensis",
+     "rank": "species",
+     "kingdom": "Plantae",
+     "confidence": 0.5,
+     "source": "analogue"
+    }
+   ],
    "archetype": "matcha; tsukumogami"
   },
   {
