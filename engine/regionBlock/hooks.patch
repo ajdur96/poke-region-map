@@ -1,0 +1,125 @@
+diff -ru a/src/fieldmap.c b/src/fieldmap.c
+--- a/src/fieldmap.c
++++ b/src/fieldmap.c
+@@ -236,8 +236,8 @@
+     u16 *dest;
+     s32 mapWidth;
+ 
+-    mapWidth = connectedMapHeader->mapLayout->width;
+-    src = &connectedMapHeader->mapLayout->map[mapWidth * y2 + x2];
++    mapWidth = GetMapLayout(connectedMapHeader->mapLayoutId)->width;
++    src = &GetMapLayout(connectedMapHeader->mapLayoutId)->map[mapWidth * y2 + x2];
+     dest = &gBackupMapLayout.map[gBackupMapLayout.width * y + x];
+ 
+     for (i = 0; i < height; i++)
+@@ -258,9 +258,9 @@
+     if (!connectedMapHeader)
+         return;
+ 
+-    cWidth = connectedMapHeader->mapLayout->width;
++    cWidth = GetMapLayout(connectedMapHeader->mapLayoutId)->width;
+     x = offset + MAP_OFFSET;
+-    y = mapHeader->mapLayout->height + MAP_OFFSET;
++    y = GetMapLayout(mapHeader->mapLayoutId)->height + MAP_OFFSET;
+     if (x < 0)
+     {
+         x2 = -x;
+@@ -293,8 +293,8 @@
+     if (!connectedMapHeader)
+         return;
+ 
+-    cWidth = connectedMapHeader->mapLayout->width;
+-    cHeight = connectedMapHeader->mapLayout->height;
++    cWidth = GetMapLayout(connectedMapHeader->mapLayoutId)->width;
++    cHeight = GetMapLayout(connectedMapHeader->mapLayoutId)->height;
+     x = offset + MAP_OFFSET;
+     y2 = cHeight - MAP_OFFSET;
+     if (x < 0)
+@@ -329,8 +329,8 @@
+     if (!connectedMapHeader)
+         return;
+ 
+-    cWidth = connectedMapHeader->mapLayout->width;
+-    cHeight = connectedMapHeader->mapLayout->height;
++    cWidth = GetMapLayout(connectedMapHeader->mapLayoutId)->width;
++    cHeight = GetMapLayout(connectedMapHeader->mapLayoutId)->height;
+     y = offset + MAP_OFFSET;
+     x2 = cWidth - MAP_OFFSET;
+     if (y < 0)
+@@ -363,8 +363,8 @@
+     if (!connectedMapHeader)
+         return;
+ 
+-    cHeight = connectedMapHeader->mapLayout->height;
+-    x = mapHeader->mapLayout->width + MAP_OFFSET;
++    cHeight = GetMapLayout(connectedMapHeader->mapLayoutId)->height;
++    x = GetMapLayout(mapHeader->mapLayoutId)->width + MAP_OFFSET;
+     y = offset + MAP_OFFSET;
+     if (y < 0)
+     {
+@@ -725,7 +725,7 @@
+         gSaveBlock1Ptr->pos.y -= connection->offset;
+         break;
+     case CONNECTION_WEST:
+-        gSaveBlock1Ptr->pos.x = mapHeader->mapLayout->width;
++        gSaveBlock1Ptr->pos.x = GetMapLayout(mapHeader->mapLayoutId)->width;
+         gSaveBlock1Ptr->pos.y -= connection->offset;
+         break;
+     case CONNECTION_SOUTH:
+@@ -734,7 +734,7 @@
+         break;
+     case CONNECTION_NORTH:
+         gSaveBlock1Ptr->pos.x -= connection->offset;
+-        gSaveBlock1Ptr->pos.y = mapHeader->mapLayout->height;
++        gSaveBlock1Ptr->pos.y = GetMapLayout(mapHeader->mapLayoutId)->height;
+         break;
+     default:
+         errorf("invalid direction: %d", direction);
+@@ -808,10 +808,10 @@
+     {
+     case CONNECTION_SOUTH:
+     case CONNECTION_NORTH:
+-        return IsCoordInIncomingConnectingMap(x, gMapHeader.mapLayout->width, mapHeader->mapLayout->width, connection->offset);
++        return IsCoordInIncomingConnectingMap(x, gMapHeader.mapLayout->width, GetMapLayout(mapHeader->mapLayoutId)->width, connection->offset);
+     case CONNECTION_WEST:
+     case CONNECTION_EAST:
+-        return IsCoordInIncomingConnectingMap(y, gMapHeader.mapLayout->height, mapHeader->mapLayout->height, connection->offset);
++        return IsCoordInIncomingConnectingMap(y, gMapHeader.mapLayout->height, GetMapLayout(mapHeader->mapLayoutId)->height, connection->offset);
+     default:
+         return FALSE;
+     }
+@@ -853,10 +853,10 @@
+     {
+     case CONNECTION_SOUTH:
+     case CONNECTION_NORTH:
+-        return IsCoordInConnectingMap(x - connection->offset, mapHeader->mapLayout->width);
++        return IsCoordInConnectingMap(x - connection->offset, GetMapLayout(mapHeader->mapLayoutId)->width);
+     case CONNECTION_WEST:
+     case CONNECTION_EAST:
+-        return IsCoordInConnectingMap(y - connection->offset, mapHeader->mapLayout->height);
++        return IsCoordInConnectingMap(y - connection->offset, GetMapLayout(mapHeader->mapLayoutId)->height);
+     }
+     return FALSE;
+ }
+diff -ru a/src/overworld.c b/src/overworld.c
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -25,6 +25,7 @@
+ #include "field_tasks.h"
+ #include "field_weather.h"
+ #include "fieldmap.h"
++#include "region_block.h"
+ #include "fldeff.h"
+ #include "follower_npc.h"
+ #include "gpu_regs.h"
+@@ -613,6 +614,10 @@
+ 
+ const struct MapLayout *GetMapLayout(u16 mapLayoutId)
+ {
++    const struct MapLayout *fromBlock = RegionBlock_GetMapLayout(mapLayoutId);  // poke-region-map X7
++
++    if (fromBlock != NULL)
++        return fromBlock;
+     return gMapLayouts[mapLayoutId - 1];
+ }
+ 
