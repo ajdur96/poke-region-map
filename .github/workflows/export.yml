@@ -1,12 +1,13 @@
 name: Export and build
 
-# X1/X2/X3. Runs only when the exporter, the harness or their fixtures change, and by hand from the
+# X1/X2/X3/X4. Runs only when the exporter, the solver, the harness or their fixtures change, and by hand from the
 # Actions tab. Not a required check: the ROM build takes several minutes.
 # Pinned to ubuntu-24.04 (GCC 13), the owner's local WSL setup, so both build the same compiler's ROM;
 # ubuntu-latest moved to 26.04 (GCC 14) and gave a different ROM hash.
 on:
   push:
     paths:
+      - 'overworld/solver/**'
       - 'tools/export/**'
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
@@ -14,6 +15,7 @@ on:
       - '.github/workflows/export.yml'
   pull_request:
     paths:
+      - 'overworld/solver/**'
       - 'tools/export/**'
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
@@ -40,7 +42,7 @@ jobs:
           git clone -q --depth 1 --branch "$ENGINE_TAG" --filter=blob:none --sparse "$ENGINE_REPO" "$RUNNER_TEMP/engine"
           cd "$RUNNER_TEMP/engine"
           git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
-            '/data/tilesets/**/metatiles.bin' /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/
+            '/data/tilesets/**/metatiles.bin' /data/event_scripts.s /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/
       - name: Unit tests and vanilla round trip
         run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py
       - name: Budget check on the clean engine
@@ -50,6 +52,10 @@ jobs:
           echo "sparse clone for CI" > "$RUNNER_TEMP/engine/.git/poke-region-map-harness"
           python tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/r.json"
           python -c "import json,sys; c=json.load(open(sys.argv[1]))['changedFiles']; print(c); sys.exit(1 if c else 0)" "$RUNNER_TEMP/r.json"
+      - name: Applying the 3x3 region adds nine new maps and wires them in (X4)
+        run: |
+          python tools/export/buildRom.py tests/fixtures/grass3x3-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/g.json"
+          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); m=[x for x in c if x.startswith('data/maps/Grass3x3_')]; sys.exit(0 if len(m) == 9 and 'data/event_scripts.s' in c and 'data/maps/map_groups.json' in c else 1)" "$RUNNER_TEMP/g.json"
       - name: Applying the encounter slice changes only the tables and the time-of-day switch
         run: |
           python tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/e.json"
@@ -78,6 +84,20 @@ jobs:
           python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
       - name: Time-of-day encounters on Route 101
         run: python3 tests/emu/encounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/encounter-slice-package --out "$RUNNER_TEMP/encounters"
+      - name: Build the 3x3 region and walk across every square (X4)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/grass3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/region_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package --no-build --out "$RUNNER_TEMP/region"
+      - name: Upload the region walk screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: region-walk
+          path: |
+            ${{ runner.temp }}/region/*.ppm
+            ${{ runner.temp }}/region/walkResult.json
+            ${{ runner.temp }}/region_report.json
+          if-no-files-found: ignore
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4

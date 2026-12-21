@@ -93,5 +93,40 @@ if (r1.ok){
   check(!r.ok && /retry ladder failed/.test(r.reject) && r.log.length === 1, `an unsolvable square is rejected with the reason (${r.reject})`);
 }
 
+// X4: whole regions. Seam lines (every seam on a boundary as one block) for 2×2 and 3×3, gates on the region grid
+{
+  const { REGIONS } = require('./makeFixture.js');
+  for (const name of ['grass2x2', 'grass3x3']){
+    const fxR = load(path.join(__dirname, 'fixtures', `${name}.json`));
+    check(JSON.stringify(REGIONS[name]()) === JSON.stringify(fxR), `${name} fixture equals a fresh makeFixture (legacy planner unchanged)`);
+    const r = runPair(fxR, { kb, atlas, rules:R });
+    check(r.ok && r.gates.technical.pass, `${name} solves with zero illegal pairs (rung "${r.step}", ${r.ms} ms, ${r.ok ? r.gates.technical.pairsChecked : 0} pairs)`);
+    check(r.ok && r.gates.gameplay.pass && r.gates.gameplay.seamOpenings > 0,
+      `${name}: every port reaches every other across the seams (${r.ok ? r.gates.gameplay.openings : 0} ports, ${r.ok ? r.gates.gameplay.seamOpenings : 0} on seams)`);
+    if (name === 'grass3x3' && r.ok){
+      // the committed X4 package is this solve, tile for tile (tools/export/solvedRegion.py)
+      const pkgDir = path.join(ROOT, 'tests', 'fixtures', 'grass3x3-package'), pkg = load(path.join(pkgDir, 'forge_package.json'));
+      let same = pkg.maps.length === r.squares.length;
+      r.squares.forEach((q, i) => {
+        const m = load(path.join(pkgDir, 'maps', `Grass3x3_${q.x}_${q.y}.json`)).blocks, N = q.w;
+        for (let c = 0; c < N*N && same; c++){ const y = (c/N) | 0, x = c % N;
+          if ((m.metatile[y][x] | (m.collision[y][x] << 10) | (m.elevation[y][x] << 12)) !== q.blocks[c]) same = false; }
+      });
+      check(same, 'tests/fixtures/grass3x3-package holds this solve (regenerate: runPair.js + tools/export/solvedRegion.py)');
+      // a south seam opened outside its ports is caught
+      const N = fxR.N, maps = r.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y }));
+      const sm = fxR.seams.find(z => z.side === 'S'), open = new Set((maps[sm.a].ports.S || []).map(c => c % N));
+      let x = 2; while (open.has(x)) x++;
+      const walk = maps[sm.b].blocks[(maps[sm.b].ports.N || maps[sm.b].ports.W || [N + 1])[1]];
+      maps[sm.b].blocks[x] = walk;
+      check(G.gameplay(kb, fxR.secondary, maps, fxR.seams).issues.some(z => z.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a south seam opened outside its ports');
+    }
+  }
+  // a region that isn't a rectangle of squares is refused before solving
+  { const fxR = load(path.join(__dirname, 'fixtures', 'grass2x2.json')), bad = clone(fxR); bad.seams = bad.seams.filter(z => !(z.side === 'S' && z.a === 1));
+    let msg = ''; try { S.seamBlocks(bad); } catch (e){ msg = e.message; }
+    check(/joined only in part/.test(msg), `a boundary joined only in part is refused (${msg})`); }
+}
+
 if (failures.length){ console.log(`\n${failures.length} failed`); process.exit(1); }
 console.log('\nall passed');

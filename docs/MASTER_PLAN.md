@@ -84,7 +84,7 @@ _Now: F1 done 2026-12-15 (CI runs every Node test, MIT LICENSE, NOTICE, README f
 | F5 Demo as an entry point | S | F3 | the demo runs on `src/` with an offline config |
 
 ### X. ROM export and build
-_Now: the Town Map export installs into a checkout; wild encounter JSON downloads separately; no ROM has been built from Forge output._
+_Now: X1 to X3 merged (Dec 18). X4 built (Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps and is walked across every seam in CI; waiting on CI and the owner's look._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

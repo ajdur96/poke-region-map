@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Walk across a generated region in game (X4): do the connected maps load, line up and let the player through?
+
+Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE):
+    python3 tests/emu/regionWalkTest.py ENGINE PACKAGE [--timeout 600] [--out DIR] [--no-build]
+
+1. Test build: tools/export/quickStart.py's patches with the package's own start ("quickStart" in
+   forge_package.json), then an incremental make. Skipped with --no-build (the ROM is already a
+   quick-start build of this package).
+2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
+   square it hasn't visited that is nearest on foot, until every square has been stood in, by shortest
+   paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
+   tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
+   in advance, so the in-game walk is checked tile by tile, seams included.
+3. Runs regionWalkDriver.c in headless mGBA: each step must land exactly where planned; a step that
+   changes map saves seam_<n>.ppm. Exit code 0 when every step matched and every seam the tour
+   needed was crossed.
+
+Needs: arm-none-eabi-nm, a C compiler, libmgba 0.10 with headers (Ubuntu 24.04: libmgba-dev).
+"""
+import argparse
+import collections
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(REPO, 'tools', 'export'))
+sys.path.insert(0, HERE)
+import quickStart  # noqa: E402
+from walkTest import fail, symbolAddress, mapId  # noqa: E402
+
+NUM_PRIMARY = 512
+STEP = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
+
+
+def loadRegion(packageDir):
+    pkg = json.load(open(os.path.join(packageDir, 'forge_package.json'), encoding='utf-8'))
+    if 'region' not in pkg or 'quickStart' not in pkg:
+        fail('package has no "region" / "quickStart": make it with tools/export/solvedRegion.py')
+    maps = {}
+    for e in pkg['maps']:
+        m = json.load(open(os.path.join(packageDir, e['file']), encoding='utf-8'))
+        maps[m['map']['id']] = m
+    return pkg, maps
+
+
+def world(pkg, maps, kb):
+    """One grid over the region: cell -> (passable, elevation), plus where each square sits."""
+    sq = pkg['region']['squares']
+    sec = None
+    first = maps[sq[0]['map']]
+    N, H = first['layout']['width'], first['layout']['height']
+    tilesets = {'gTileset_Petalburg': 'petalburg'}
+    sec = tilesets.get(first['layout']['secondary_tileset'])
+    if sec is None:
+        fail(f'no KB tileset for {first["layout"]["secondary_tileset"]}')
+
+    def behaviour(mid):
+        return kb['tilesets']['general'][mid]['behaviour'] if mid < NUM_PRIMARY else kb['tilesets'][sec][mid - NUM_PRIMARY]['behaviour']
+
+    def passable(coll, beh):
+        return (coll == 0 and not beh.startswith('JUMP_') and not beh.startswith('IMPASSABLE')
+                and not any(w in beh for w in ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT')))
+    x0, y0 = min(s['x'] for s in sq), min(s['y'] for s in sq)
+    W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
+    grid = {}
+    owner = {}
+    for s in sq:
+        b = maps[s['map']]['blocks']
+        ox, oy = (s['x'] - x0)*N, (s['y'] - y0)*H
+        for y in range(H):
+            for x in range(N):
+                mid, coll, elev = b['metatile'][y][x], b['collision'][y][x], b['elevation'][y][x]
+                grid[(ox + x, oy + y)] = (passable(coll, behaviour(mid)), elev)
+                owner[(ox + x, oy + y)] = (s['map'], x, y)
+    return grid, owner, W, Hh, N, H
+
+
+def fits(e, t):
+    return e == 0 or t == 0 or t == 15 or t == e
+
+
+def bfs(grid, start, startElev, goal):
+    """Shortest walk from start to any cell in goal (a set); states carry the mover's elevation."""
+    prev = {(start, startElev): None}
+    q = collections.deque([(start, startElev)])
+    while q:
+        c, e = q.popleft()
+        if c in goal:
+            path, k = [], (c, e)
+            while prev[k] is not None:
+                k, d = prev[k]
+                path.append(d)
+            return path[::-1], c, e
+        for d, (dx, dy) in STEP.items():
+            n = (c[0] + dx, c[1] + dy)
+            t = grid.get(n)
+            if not t or not t[0] or not fits(e, t[1]):
+                continue
+            ne = e if t[1] == 15 else t[1]
+            if (n, ne) not in prev:
+                prev[(n, ne)] = ((c, e), d)
+                q.append((n, ne))
+    return None, None, None
+
+
+def plan(pkg, maps, kb):
+    grid, owner, W, H, N, Hm = world(pkg, maps, kb)
+    qs = pkg['quickStart']
+    sq = {s['map']: s for s in pkg['region']['squares']}
+    x0, y0 = min(s['x'] for s in sq.values()), min(s['y'] for s in sq.values())
+    s0 = sq[qs['map']]
+    cur = ((s0['x'] - x0)*N + qs['x'], (s0['y'] - y0)*Hm + qs['y'])
+    if not grid[cur][0]:
+        fail(f'quick-start tile {qs} is not walkable')
+    elev = grid[cur][1]
+    visited, moves = {qs['map']}, []
+    while len(visited) < len(sq):
+        # interior cells (3 tiles in from every edge) of unvisited squares, so a visit means really inside
+        goal = {c for c, (m, x, y) in owner.items() if m not in visited and grid[c][0] and 3 <= x < N - 3 and 3 <= y < Hm - 3}
+        path, cur2, elev2 = bfs(grid, cur, elev, goal)
+        if path is None:
+            fail(f'no walk from {owner[cur]} reaches the squares not yet visited: {sorted(set(sq) - visited)}')
+        for d in path:
+            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+            moves.append((d, owner[cur]))
+            visited.add(owner[cur][0])
+        elev = elev2
+    return moves
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('engine')
+    ap.add_argument('package')
+    ap.add_argument('--timeout', type=int, default=600)
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
+    ap.add_argument('--no-build', action='store_true')
+    a = ap.parse_args()
+    engine, packageDir = os.path.abspath(a.engine), os.path.abspath(a.package)
+    out = os.path.abspath(a.out or os.path.join(engine, 'region-walk'))
+    pkg, maps = loadRegion(packageDir)
+    kb = json.load(open(os.path.join(REPO, 'overworld', 'metatileKb.json'), encoding='utf-8'))
+    moves = plan(pkg, maps, kb)
+    crossings = sum(1 for i, (_, o) in enumerate(moves) if (moves[i - 1][1][0] if i else pkg['quickStart']['map']) != o[0])
+    print(f'tour: {len(moves)} steps through {len(maps)} squares, {crossings} seam crossings')
+
+    if not a.no_build:
+        try:
+            quickStart.apply(engine, start=pkg['quickStart'])
+        except quickStart.QuickStartError as e:
+            fail(str(e))
+        r = subprocess.run(['make', f'-j{a.jobs}'], cwd=engine, capture_output=True, text=True)
+        if r.returncode:
+            fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))
+
+    os.makedirs(out, exist_ok=True)
+    folder = {mid: m['map']['name'] for mid, m in maps.items()}
+    ids = {mid: mapId(engine, folder[mid]) for mid in maps}
+    stepsPath = os.path.join(out, 'steps.txt')
+    with open(stepsPath, 'w') as f:
+        for i, (d, (mid, x, y)) in enumerate(moves):
+            g, n = ids[mid]
+            f.write(f'{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
+    driver = os.path.join(out, 'regionWalkDriver')
+    flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libmgba'], capture_output=True, text=True)
+    libs = flags.stdout.split() if flags.returncode == 0 else ['-lmgba']
+    r = subprocess.run(['cc', '-O1', '-o', driver, os.path.join(HERE, 'regionWalkDriver.c'), *libs], capture_output=True, text=True)
+    if r.returncode:
+        fail('regionWalkDriver.c did not compile:\n' + r.stderr[-3000:])
+    qs = pkg['quickStart']
+    g, n = ids[qs['map']]
+    cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), out, f'0x{symbolAddress(engine, "gSaveBlock1Ptr"):08X}',
+           str(g), str(n), str(qs['x']), str(qs['y']), stepsPath]
+    print('running:', ' '.join(cmd), flush=True)
+    try:
+        subprocess.run(cmd, timeout=a.timeout)
+    except subprocess.TimeoutExpired:
+        print(f'driver stopped after {a.timeout}s')
+    resultPath = os.path.join(out, 'walkResult.json')
+    if not os.path.exists(resultPath):
+        fail(f'no {resultPath}: the driver never finished')
+    result = json.load(open(resultPath))
+    steps = result.get('steps', [])
+    bad = [s for s in steps if not s['ok']]
+    for s in bad:
+        print(f'FAIL  {s["name"]}: expected {s["expected"]}, got {s["got"]}')
+    if result.get('error'):
+        print('ERROR:', result['error'])
+    ok = result.get('ok') and len(steps) == len(moves) and result.get('seamsCrossed') == crossings
+    print(f'{len(steps) - len(bad)} of {len(moves)} steps matched, {result.get("seamsCrossed", 0)} of {crossings} seam crossings; '
+          f'region walk {"passed" if ok else "FAILED"} (screenshots in {out})')
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()

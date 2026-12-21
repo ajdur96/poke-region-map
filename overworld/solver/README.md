@@ -19,4 +19,10 @@ python3 tools/overworld/renderSolverSheet.py ~/.cache/poke-region-map/pokeemeral
 node overworld/solver/testSolver.js
 ```
 
-Not in O6: export and walking in game (X4, O7), relief, water, towns, forest, other biomes (O8a).
+X4 (2026-12-21) grew the pair into regions: `solveRegion` (seam lines, `seamBlocks`), gates on the region grid, fixtures `grass2x2.json` and `grass3x3.json`. Export: `tools/export/solvedRegion.py`; in game: `tests/emu/regionWalkTest.py`.
+
+```
+node overworld/solver/runPair.js overworld/solver/fixtures/grass3x3.json
+```
+
+Not here yet: relief, water, towns, forest, other biomes (O8a); checkers and Porymap flags (O7).

@@ -1,4 +1,4 @@
-"""Quick start: a new game goes straight onto Route 101 with one Pokémon in the party.
+"""Quick start: a new game goes straight onto Route 101 (or a package's own start map) with one Pokémon in the party.
 
 For trying a build by hand (buildRom.py --quick-start) and for the emulator tests (tests/emu/). It
 patches the engine's C after the package is applied, so the harness's next run resets it:
@@ -14,6 +14,7 @@ Because the player never sets the wall clock, the game's time of day is the cart
 """
 import os
 
+START_MAP = 'MAP_ROUTE101'
 START = (8, 3)  # a path tile on Route 101, away from the Birch-rescue triggers (y >= 13)
 STARTER = 'SPECIES_MUDKIP'
 STARTER_LEVEL = 10
@@ -42,8 +43,13 @@ class QuickStartError(Exception):
     pass
 
 
-def patches(starter=STARTER, level=STARTER_LEVEL):
-    """(file, exact text, replacement): each target must appear exactly once on the pinned engine."""
+def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
+    """(file, exact text, replacement): each target must appear exactly once on the pinned engine.
+    start: {"map": "MAP_...", "x": .., "y": ..}, default Route 101 at START (a package's "quickStart", X4)."""
+    start = start or {'map': START_MAP, 'x': START[0], 'y': START[1]}
+    m, sx, sy = start['map'], int(start['x']), int(start['y'])
+    if not m.startswith('MAP_') or not m[4:].replace('_', '').isalnum():
+        raise QuickStartError(f'quick start map {m!r} is not a MAP_ constant')
     return [
         ('src/main_menu.c',
          'static void Task_NewGameBirchSpeech_Init(u8 taskId)\n{\n',
@@ -52,7 +58,7 @@ def patches(starter=STARTER, level=STARTER_LEVEL):
          '    FreeAllWindowBuffers();\n    SetMainCallback2(CB2_NewGame);\n    DestroyTask(taskId);\n    return;\n'),
         ('src/new_game.c',
          'SetWarpDestination(MAP_GROUP(MAP_INSIDE_OF_TRUCK), MAP_NUM(MAP_INSIDE_OF_TRUCK), WARP_ID_NONE, -1, -1);',
-         f'SetWarpDestination(MAP_GROUP(MAP_ROUTE101), MAP_NUM(MAP_ROUTE101), WARP_ID_NONE, {START[0]}, {START[1]}); // quick start'),
+         f'SetWarpDestination(MAP_GROUP({m}), MAP_NUM({m}), WARP_ID_NONE, {sx}, {sy}); // quick start'),
         ('src/overworld.c',
          '        gFieldCallback = ExecuteTruckSequence;',
          '        gFieldCallback = FieldCB_WarpExitFadeFromBlack; // quick start: no truck'),
@@ -73,9 +79,9 @@ def patches(starter=STARTER, level=STARTER_LEVEL):
     ]
 
 
-def apply(engine, extra=(), starter=STARTER, level=STARTER_LEVEL, log=print):
+def apply(engine, extra=(), starter=STARTER, level=STARTER_LEVEL, start=None, log=print):
     """Apply the quick-start patches (plus any extra (file, old, new) patches). Already-applied ones are skipped."""
-    for rel, old, new in list(patches(starter, level)) + list(extra):
+    for rel, old, new in list(patches(starter, level, start)) + list(extra):
         path = os.path.join(engine, rel)
         with open(path, encoding='utf-8') as f:
             text = f.read()

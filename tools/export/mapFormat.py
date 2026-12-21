@@ -194,3 +194,38 @@ def writeEngineMap(engineRoot, pkgMap, layouts, mapGroups, newMapGroup=None):
     writeJson(mapJsonPath(engineRoot, mapName), header)
     written.append(f'data/maps/{mapName}/map.json')
     return written
+
+
+def wireNewMaps(engineRoot, headers):
+    """Give brand-new maps what the build needs beyond map.json (X4): an empty data/maps/<Name>/scripts.inc
+    (the header points at <Name>_MapScripts) and its .include line in data/event_scripts.s, after the last
+    map's. Maps that already have a scripts.inc are left alone. Returns the files written."""
+    eventScripts = os.path.join(engineRoot, 'data', 'event_scripts.s')
+    with open(eventScripts, encoding='utf-8') as f:
+        text = f.read()
+    marker = '\t.include "data/maps/'
+    last = text.rfind(marker)
+    if last < 0:
+        raise MapFormatError('data/event_scripts.s has no map scripts.inc includes to follow')
+    insertAt = text.index('\n', last) + 1
+    lines, written = [], []
+    for h in headers:
+        name = h['name']
+        if 'shared_scripts_map' in h:
+            continue
+        rel = f'data/maps/{name}/scripts.inc'
+        full = os.path.join(engineRoot, rel)
+        if os.path.exists(full):
+            continue
+        with open(full, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(f'{name}_MapScripts::\n\t.byte 0\n')
+        written.append(rel)
+        inc = f'{marker}{name}/scripts.inc"\n'
+        if inc not in text:
+            lines.append(inc)
+    if lines:
+        text = text[:insertAt] + ''.join(lines) + text[insertAt:]
+        with open(eventScripts, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        written.append('data/event_scripts.s')
+    return written

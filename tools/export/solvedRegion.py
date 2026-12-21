@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Solver output -> a package of new engine maps, one per square, joined by connections (X4).
+
+Usage:
+    python3 tools/export/solvedRegion.py SOLVED_JSON PACKAGE_DIR --name Grass3x3 [--start X,Y]
+
+SOLVED_JSON is what overworld/solver/runPair.js writes (both hard gates must have passed). Each square
+becomes a map named <name>_<x>_<y> (MAP_<NAME>_<X>_<Y>), with its own 36x36 layout on the solver's
+tilesets, a tree border (Route 101's, same primary tileset), no events, and a connection across every
+seam (offset 0: the squares are the same size and line up edge to edge). The maps go into their own map
+group, gMapGroup_<name>, so vanilla map numbers don't move.
+
+Placeholders, until X5 brings the region's own MAPSECs, music and weather: every square uses
+MAPSEC_ROUTE_101 with the map name pop-up off, Route 101's music, sunny weather, map type ROUTE.
+
+--start X,Y picks the square the quick start drops the player in (default: the first square); the
+spot is the middle of the road's widest straight run there, written to forge_package.json as
+"quickStart": {"map": "MAP_...", "x": .., "y": ..} for buildRom.py --quick-start and the walk test.
+
+Standard library only.
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapFormat as mf  # noqa: E402
+from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
+
+TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg')}
+# Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
+BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
+DIRECTION = {'E': ('right', 'left'), 'S': ('down', 'up')}
+
+
+class RegionError(Exception):
+    pass
+
+
+def mapNames(name, x, y):
+    folder = f'{name}_{x}_{y}'
+    const = f'{name}_{x}_{y}'.upper()
+    return folder, f'MAP_{const}', f'LAYOUT_{const}'
+
+
+def splitBlocks(blocks, w, h):
+    grids = {k: [[0]*w for _ in range(h)] for k in ('metatile', 'collision', 'elevation')}
+    for i, b in enumerate(blocks):
+        y, x = divmod(i, w)
+        grids['metatile'][y][x] = b & mf.METATILE_MASK
+        grids['collision'][y][x] = (b >> mf.COLLISION_SHIFT) & mf.COLLISION_MASK
+        grids['elevation'][y][x] = (b >> mf.ELEVATION_SHIFT) & mf.ELEVATION_MASK
+    return grids
+
+
+def startSpot(square, w):
+    """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre."""
+    reserved = square['reserved']
+    cells = [i for i, v in enumerate(reserved) if v == 1]
+    if not cells:
+        raise RegionError(f'square ({square["x"]}, {square["y"]}) has no path corridor to start on')
+    c = (w - 1)/2
+    i = min(cells, key=lambda i: ((i % w) - c)**2 + ((i // w) - c)**2)
+    return i % w, i // w
+
+
+def build(solved, name, start=None):
+    if not solved.get('ok'):
+        raise RegionError('the solver output did not pass its gates; only a passing region is exported')
+    sec = solved['secondary']
+    if sec not in TILESETS:
+        raise RegionError(f'no tileset pair for secondary {sec!r}')
+    primary, secondary = TILESETS[sec]
+    squares = solved['squares']
+    names = [mapNames(name, q['x'], q['y']) for q in squares]
+    conns = [[] for _ in squares]
+    for s in solved['seams']:
+        there, back = DIRECTION[s['side']]
+        conns[s['a']].append({'map': names[s['b']][1], 'offset': 0, 'direction': there})
+        conns[s['b']].append({'map': names[s['a']][1], 'offset': 0, 'direction': back})
+    group = f'gMapGroup_{name}'
+    maps = []
+    for q, (folder, mapId, layoutId), c in zip(squares, names, conns):
+        w, h = q['w'], q['h']
+        maps.append({
+            'format': mf.MAP_FORMAT,
+            'map': {
+                'id': mapId, 'name': folder, 'layout': layoutId,
+                'music': 'MUS_ROUTE101', 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
+                'requires_flash': False, 'weather': 'WEATHER_SUNNY', 'map_type': 'MAP_TYPE_ROUTE',
+                'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
+                'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
+                'connections': sorted(c, key=lambda e: ['up', 'down', 'left', 'right'].index(e['direction'])),
+                'object_events': [], 'warp_events': [], 'coord_events': [], 'bg_events': [],
+            },
+            'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
+                       'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
+            'blocks': splitBlocks(q['blocks'], w, h),
+            'border': BORDER,
+        })
+    si = 0
+    if start is not None:
+        si = next((i for i, q in enumerate(squares) if (q['x'], q['y']) == start), None)
+        if si is None:
+            raise RegionError(f'no square at {start}')
+    sx, sy = startSpot(squares[si], squares[si]['w'])
+    package = {
+        'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
+        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names],
+        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
+        'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings']} for q, n in zip(squares, names)],
+            'seams': solved['seams']},
+    }
+    return package, maps
+
+
+def write(packageDir, package, maps):
+    os.makedirs(os.path.join(packageDir, 'maps'), exist_ok=True)
+    for m in maps:
+        mf.writeJson(os.path.join(packageDir, 'maps', m['map']['name'] + '.json'), m)
+    mf.writeJson(os.path.join(packageDir, 'forge_package.json'), package)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('solved')
+    ap.add_argument('package')
+    ap.add_argument('--name', required=True, help='map name stem, letters and digits, e.g. Grass3x3')
+    ap.add_argument('--start', default=None, help='square X,Y for the quick start (default: the first square)')
+    a = ap.parse_args()
+    if not a.name.isalnum() or not a.name[0].isalpha():
+        sys.exit('--name must be letters and digits, starting with a letter')
+    start = tuple(int(v) for v in a.start.split(',')) if a.start else None
+    solved = json.load(open(a.solved, encoding='utf-8'))
+    try:
+        package, maps = build(solved, a.name, start)
+    except RegionError as e:
+        sys.exit(f'ERROR: {e}')
+    write(a.package, package, maps)
+    print(f'wrote {len(maps)} maps to {a.package} (group gMapGroup_{a.name}); quick start {package["quickStart"]}')
+
+
+if __name__ == '__main__':
+    main()

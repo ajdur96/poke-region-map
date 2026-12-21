@@ -1,0 +1,294 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Grass3x3_0_0.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_1_0.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_2_0.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_0_1.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_1_1.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_2_1.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_0_2.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_1_2.json",
+      "group": "gMapGroup_Grass3x3"
+    },
+    {
+      "file": "maps/Grass3x3_2_2.json",
+      "group": "gMapGroup_Grass3x3"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_GRASS3X3_1_1",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "Grass3x3",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_GRASS3X3_0_0",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_GRASS3X3_1_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_GRASS3X3_2_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_GRASS3X3_0_1",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_GRASS3X3_1_1",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_GRASS3X3_2_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_GRASS3X3_0_2",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_GRASS3X3_1_2",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_GRASS3X3_2_2",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "side": "S"
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "side": "S"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ]
+  }
+}

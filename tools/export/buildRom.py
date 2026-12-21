@@ -16,13 +16,15 @@ Steps:
        "townMap": folder of a Forge Town Map export (region_export.json + graphics/), applied with
                   tools/apply_to_pokeemerald.py
        "maps":    package maps (tools/export/mapFormat.py); each entry {"file": ..., "group": ...},
-                  where "group" is needed only for a map the engine doesn't have yet
+                  where "group" is needed only for a map the engine doesn't have yet; a new map also
+                  gets an empty scripts.inc and its line in data/event_scripts.s (X4)
        "encounters": a Forge wild-encounter export (tools/export/encounters.py): installs the tables,
                   switches on time-of-day encounters, and writes encounters_manifest.json next to
                   the report
   4. Budget check (tools/export/budget.py); new problems stop the run.
      --quick-start then patches the engine so New Game starts on Route 101 with one Pokemon (default
      Mudkip, Lv 10), for trying a build by hand (tools/export/quickStart.py). Not for release ROMs.
+     A package's "quickStart": {"map": "MAP_...", "x": .., "y": ..} starts there instead (X4 regions).
   5. make -jN, unless --no-build. Needs arm-none-eabi-gcc on PATH or devkitARM ($DEVKITARM).
   6. Report: printed, and written as JSON to --report (default PACKAGE_DIR/build_report.json).
 
@@ -122,15 +124,25 @@ def applyMaps(engine, packageDir, entries, log):
     layoutsPath = os.path.join(engine, 'data', 'layouts', 'layouts.json')
     groupsPath = os.path.join(engine, 'data', 'maps', 'map_groups.json')
     layouts, groups = mf.readJson(layoutsPath), mf.readJson(groupsPath)
+    newMaps = []
     for e in entries:
         pkgMap = mf.readJson(os.path.join(packageDir, e['file']))
+        isNew = not os.path.exists(mf.mapJsonPath(engine, pkgMap['map']['name']))
         try:
             mf.writeEngineMap(engine, pkgMap, layouts, groups, e.get('group'))
         except mf.MapFormatError as err:
             raise HarnessError(f'{e["file"]}: {err}')
-        log(f'map {pkgMap["map"]["name"]} written')
+        if isNew:
+            newMaps.append(pkgMap['map'])
+        log(f'map {pkgMap["map"]["name"]} written{" (new)" if isNew else ""}')
     mf.writeJson(layoutsPath, layouts)
     mf.writeJson(groupsPath, groups)
+    if newMaps:
+        try:
+            mf.wireNewMaps(engine, newMaps)
+        except mf.MapFormatError as err:
+            raise HarnessError(str(err))
+        log(f'{len(newMaps)} new maps wired into the build (scripts.inc, data/event_scripts.s)')
 
 
 def applyEncounters(engine, packageDir, spec, log):
@@ -235,12 +247,12 @@ def main():
                 species = encounters.engineSpecies(engine)
                 if a.starter not in species or species[a.starter] == 0:
                     raise HarnessError(f'--starter {a.starter} is not a species in this engine')
+                start = pkg.get('quickStart') or {'map': quickStart.START_MAP, 'x': quickStart.START[0], 'y': quickStart.START[1]}
                 try:
-                    quickStart.apply(engine, starter=a.starter, log=log)
+                    quickStart.apply(engine, starter=a.starter, start=start, log=log)
                 except quickStart.QuickStartError as e:
                     raise HarnessError(str(e))
-                report['quickStart'] = {'starter': a.starter, 'level': quickStart.STARTER_LEVEL,
-                                        'start': {'map': 'MAP_ROUTE101', 'x': quickStart.START[0], 'y': quickStart.START[1]}}
+                report['quickStart'] = {'starter': a.starter, 'level': quickStart.STARTER_LEVEL, 'start': start}
             step('quickStart', runQuickStart)
         if not a.no_build:
             report['build'] = step('build', lambda: build(engine, a.jobs, log))

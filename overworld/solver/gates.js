@@ -6,8 +6,8 @@
 //                     maps (KB cells); every east and south pair inside each map, and every pair across the seam, is
 //                     attested in the KB (General context or the square's secondary; across the seam also KB seam
 //                     pairs). Zero illegal pairs or the map is rejected.
-//   gameplay (hard)   on the joined maps' real collision, elevation and behaviour, every opening reaches every other
-//                     opening (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
+//   gameplay (hard)   on the joined maps' real collision, elevation and behaviour, every port (free edge or seam)
+//                     reaches every other port (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
 //                     0 and 15 match anything; a mover keeps its elevation on 15). The seam is open only at the agreed
 //                     openings: every walkable edge cell on either side faces a walkable cell, and only at openings.
 //                     Every square edge without a neighbour is closed outside its ports.
@@ -36,7 +36,8 @@ function kbIndex(kb, sec){
 
 const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 
-// maps: [{ blocks:[...N*N], w, h, ports:{side:[cell indices on that edge]} }], seams: [{ a, b, side:'E' }]
+// maps: [{ blocks:[...N*N], w, h, ports:{side:[cell indices on that edge]}, x, y }], seams: [{ a, b, side:'E' | 'S' }]
+// (x, y: the square's region position; without them the maps are a row, the O6 pair)
 function technical(kb, sec, maps, seams){
   const K = kbIndex(kb, sec), issues = [];
   let pairsChecked = 0;
@@ -50,11 +51,13 @@ function technical(kb, sec, maps, seams){
     }
   });
   for (const s of seams){
-    const A = maps[s.a], B = maps[s.b];
-    for (let y = 0; y < A.h; y++){
+    const A = maps[s.a], B = maps[s.b], east = s.side !== 'S', n = east ? A.h : A.w;
+    for (let k = 0; k < n; k++){
       pairsChecked++;
-      const a = A.blocks[y*A.w + A.w - 1] & 0x3ff, b = B.blocks[y*B.w] & 0x3ff;
-      if (!K.pairs.east.has(a*1024 + b) && !K.seam.east.has(a*1024 + b)) issues.push({ map:`${s.a}|${s.b}`, x:A.w - 1, y, rule:'unattested pair across the seam', pair:[a, b] });
+      const a = A.blocks[east ? k*A.w + A.w - 1 : (A.h - 1)*A.w + k] & 0x3ff, b = B.blocks[east ? k*B.w : k] & 0x3ff;
+      const d = east ? 'east' : 'south';
+      if (!K.pairs[d].has(a*1024 + b) && !K.seam[d].has(a*1024 + b))
+        issues.push({ map:`${s.a}${east ? '|' : '/'}${s.b}`, x:east ? A.w - 1 : k, y:east ? k : A.h - 1, rule:'unattested pair across the seam', pair:[a, b] });
     }
   }
   return { pass:!issues.length, pairsChecked, issues };
@@ -62,14 +65,17 @@ function technical(kb, sec, maps, seams){
 
 function gameplay(kb, sec, maps, seams){
   const K = kbIndex(kb, sec), issues = [];
-  // lay the maps side by side in one world grid (O6: a row of squares joined east–west)
-  const off = [], H = maps[0].h; let W = 0;
-  maps.forEach(m => { off.push(W); W += m.w; });
-  const cellOf = (mi, i) => ((i/maps[mi].w) | 0)*W + off[mi] + i % maps[mi].w;
-  const world = new Array(W*H);
+  // lay the maps out in one world grid by their region position (x, y); without positions, a row (the O6 pair)
+  const N = maps[0].w, H0 = maps[0].h;
+  if (maps.some(m => m.w !== N || m.h !== H0)) throw new Error('gates: every square must have the same size');
+  const pos = maps.map((m, i) => m.x === undefined ? [i, 0] : [m.x, m.y]);
+  const minX = Math.min(...pos.map(p => p[0])), minY = Math.min(...pos.map(p => p[1]));
+  const W = (Math.max(...pos.map(p => p[0])) - minX + 1)*N, H = (Math.max(...pos.map(p => p[1])) - minY + 1)*H0;
+  const cellOf = (mi, i) => ((pos[mi][1] - minY)*H0 + ((i/N) | 0))*W + (pos[mi][0] - minX)*N + i % N;
+  const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, beh:K.behaviour(u.id) }; }));
-  const joined = new Set(seams.flatMap(s => [`${s.a}E`, `${s.b}W`]));
-  const passable = t => t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh);
+  const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
+  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh);
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
   // state = cell + elevation the mover carries
   const reach = start => {
@@ -82,7 +88,7 @@ function gameplay(kb, sec, maps, seams){
       for (const [side, [dx, dy]] of Object.entries(DIRS)){
         let X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         let t = world[Y*W + X];
-        if (JUMP[t.beh] === side){ X += dx; Y += dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; t = world[Y*W + X]; }
+        if (t && JUMP[t.beh] === side){ X += dx; Y += dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; t = world[Y*W + X]; }
         if (!passable(t) || !fits(e, t)) continue;
         enter(Y*W + X, t.elev === 15 ? e : t.elev);
       }
@@ -90,7 +96,8 @@ function gameplay(kb, sec, maps, seams){
     return new Set([...seen].map(k => (k/16) | 0));
   };
   const openings = [];
-  maps.forEach((m, mi) => { for (const [side, cells] of Object.entries(m.ports)) if (!joined.has(`${mi}${side}`)) openings.push({ map:mi, side, cell:cellOf(mi, cells[cells.length >> 1]) }); });
+  // every port, on a free edge or a seam: in a closed region the seam ports are what holds the route network together
+  maps.forEach((m, mi) => { for (const [side, cells] of Object.entries(m.ports)) openings.push({ map:mi, side, cell:cellOf(mi, cells[cells.length >> 1]), seam:joined.has(`${mi}${side}`) }); });
   // every opening to every other, both ways (ledges are one-way)
   for (const o of openings){
     const r = reach(o.cell);
@@ -98,12 +105,13 @@ function gameplay(kb, sec, maps, seams){
   }
   // seam: walkable edge cells only at the openings, and they face walkable cells
   for (const s of seams){
-    const A = maps[s.a], B = maps[s.b], open = new Set((A.ports.E || []).map(c => (c/A.w) | 0));
-    for (let y = 0; y < H; y++){
-      const a = world[y*W + off[s.a] + A.w - 1], b = world[y*W + off[s.b]];
-      const pa = passable(a), pb = passable(b);
-      if (open.has(y) && !(pa && pb && fits(a.elev, b) && fits(b.elev, a))) issues.push({ rule:'seam opening blocked', y });
-      if (!open.has(y) && (pa || pb)) issues.push({ rule:'seam open outside the agreed openings', y });
+    const A = maps[s.a], east = s.side !== 'S', key = east ? c => (c/N) | 0 : c => c % N;
+    const open = new Set((A.ports[east ? 'E' : 'S'] || []).map(key));
+    for (let k = 0; k < (east ? H0 : N); k++){
+      const a = world[cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k)], b = world[cellOf(s.b, east ? k*N : k)];
+      const pa = passable(a), pb = passable(b), at = `${s.a}${east ? '|' : '/'}${s.b}`;
+      if (open.has(k) && !(pa && pb && fits(a.elev, b) && fits(b.elev, a))) issues.push({ rule:'seam opening blocked', seam:at, k });
+      if (!open.has(k) && (pa || pb)) issues.push({ rule:'seam open outside the agreed openings', seam:at, k });
     }
   }
   // free edges: closed outside the ports
@@ -117,7 +125,7 @@ function gameplay(kb, sec, maps, seams){
       }
     }
   });
-  return { pass:!issues.length, openings:openings.length, issues };
+  return { pass:!issues.length, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }
 
 // visual stats against the six grassland routes' 2×2 windows (featureAtlas micro) and pairs (solver rule counts)
