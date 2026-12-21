@@ -720,6 +720,17 @@ Built in `tools/overworld/` (PR 11, Account A); output `overworld/metatileKb.jso
 - **Forest and mangrove rows (OW-10 numbers, `overworld/forestSecondaries.json`):** route trees are General art almost everywhere (own tree art: Petalburg 0%, Rustboro 0.5%, Fortree 4.5%, Mossdeep 100% but only 0.3% of route trees). Tree share of tiles: Petalburg 38.8%, Rustboro 29.9%, Fortree 31.4%. Trees beside water ("wet trees", the nearest thing to mangrove the classifier sees) are mostly Mauville (Route 110, 55%). No vanilla route shows a mangrove.
 - **Decided 2026-12-20: forest = Petalburg, mangrove = Mossdeep (OW-10 rows)**, the table as written. Owner's pick on a decision card; no reason given.
 
+## O5 Feature Atlas: grassland (built 2026-12-21, engine 79dd436)
+
+Built in `tools/overworld/` (PR 12, Account A); output `overworld/featureAtlas.json`. Method in the docstrings of `mineFeatureCandidates.py` and `buildFeatureAtlas.py`.
+
+- **Grassland routes (owner, 2026-12-21): 101, 102, 116, 117, 121, 123.** Chosen from land cover shares per route (`measureRouteCover.py` → `overworld/routeCover.json`). 113 dropped: its grass is volcanic ash (`MB_ASHGRASS`, classed man-made). 120 left out: Fortree's rainforest set. 116 kept for its cliffs and stairs.
+- **Building footprints wait for O8a towns (owner, 2026-12-21).** Rigid pieces made mostly of man-made cells are left out of the candidates.
+- **Mining (stage 1, `overworld/featureCandidates.json`):** hard stamps anchored on cliff corners, boulders, stair flights, ledge run ends and small man-made groups, cut with a one-tile margin; structure cells keep exact metatile, collision and elevation, the margin records the surrounding class. O4 rigid pieces found in these routes join them. Soft templates: 8×8 and 12×12 class grids on a 4-tile lattice, fills and towny chunks left out, clustered by density leaders (cells differing ≤ 30%, at least 2 members from 2 maps, near repeats within 35% dropped). 2,200 distinct 2×2 micro-patterns, all kept as weights. 33 hard stamps and 18 templates went on the review sheet.
+- **Picks (owner, 2026-12-21): "Adjusted 30" plus H31, so 31 features:** 22 hard stamps (H1 to H13 without H14, H15, H20, H21, H25, H26, H28, H30, H31, H32) and 9 soft templates (T2, T4, T7 to T13). The owner circled 32; Claude proposed adding the plain cliff ends (H4, H5) and side ledge ends (H9, H12) and cutting near repeats (H14, H16, H23, T1, T3, T15); the owner took that set and added H31, the only flight up a two-row cliff. One over the plan's 15 to 30.
+- **Hard stamp validation, all 22 pass:** every source matches the stamp exactly; every cell's collision and elevation occurs on that metatile in vanilla; every pair inside the footprint and every neighbour seen around it is attested in the O4 adjacency (each source checked in its own secondary); every open side of every edge cell has at least one attested neighbour (`borderDomains`, the solver's starting domains); stairs open onto walkable ground above and below; each ledge stamp has a usable jump. Vanilla lets a ledge cell sit against a tree, so the jump check asks for one usable cell, not all.
+- **Tileset needs:** H6, H7 and H31 use Lilycove art; every other feature is General only and works with any secondary.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**

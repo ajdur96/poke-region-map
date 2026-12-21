@@ -1,0 +1,664 @@
+{
+ "classifier": "tools/build_template_atlas.py class_grid",
+ "groups": {
+  "shortGrass": "G",
+  "tallGrass": "H",
+  "trees": "T",
+  "rock": "Cv^<>KS",
+  "ledges": "sew",
+  "path": "P",
+  "sand": "D",
+  "sea": "W",
+  "freshWater": "O",
+  "shallow": "Q",
+  "manMade": "X"
+ },
+ "routes": [
+  {
+   "route": "Route101",
+   "secondary": "petalburg",
+   "tiles": 400,
+   "landTiles": 400,
+   "counts": {
+    "shortGrass": 146,
+    "tallGrass": 91,
+    "trees": 149,
+    "rock": 1,
+    "ledges": 12,
+    "path": 0,
+    "sand": 0,
+    "sea": 0,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 1
+   }
+  },
+  {
+   "route": "Route102",
+   "secondary": "petalburg",
+   "tiles": 1000,
+   "landTiles": 974,
+   "counts": {
+    "shortGrass": 346,
+    "tallGrass": 143,
+    "trees": 464,
+    "rock": 3,
+    "ledges": 16,
+    "path": 0,
+    "sand": 0,
+    "sea": 0,
+    "freshWater": 26,
+    "shallow": 0,
+    "manMade": 2
+   }
+  },
+  {
+   "route": "Route103",
+   "secondary": "petalburg",
+   "tiles": 1760,
+   "landTiles": 1417,
+   "counts": {
+    "shortGrass": 318,
+    "tallGrass": 92,
+    "trees": 614,
+    "rock": 233,
+    "ledges": 23,
+    "path": 70,
+    "sand": 0,
+    "sea": 343,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 67
+   }
+  },
+  {
+   "route": "Route104",
+   "secondary": "rustboro",
+   "tiles": 3200,
+   "landTiles": 2401,
+   "counts": {
+    "shortGrass": 507,
+    "tallGrass": 126,
+    "trees": 1105,
+    "rock": 118,
+    "ledges": 11,
+    "path": 183,
+    "sand": 225,
+    "sea": 517,
+    "freshWater": 261,
+    "shallow": 21,
+    "manMade": 126
+   }
+  },
+  {
+   "route": "Route105",
+   "secondary": "dewford",
+   "tiles": 3200,
+   "landTiles": 883,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 91,
+    "rock": 295,
+    "ledges": 0,
+    "path": 0,
+    "sand": 124,
+    "sea": 2317,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 373
+   }
+  },
+  {
+   "route": "Route106",
+   "secondary": "dewford",
+   "tiles": 1600,
+   "landTiles": 557,
+   "counts": {
+    "shortGrass": 1,
+    "tallGrass": 0,
+    "trees": 42,
+    "rock": 209,
+    "ledges": 0,
+    "path": 1,
+    "sand": 164,
+    "sea": 1043,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 140
+   }
+  },
+  {
+   "route": "Route107",
+   "secondary": "dewford",
+   "tiles": 1200,
+   "landTiles": 383,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 51,
+    "rock": 133,
+    "ledges": 0,
+    "path": 0,
+    "sand": 53,
+    "sea": 817,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 146
+   }
+  },
+  {
+   "route": "Route108",
+   "secondary": "slateport",
+   "tiles": 1200,
+   "landTiles": 252,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 1,
+    "rock": 33,
+    "ledges": 0,
+    "path": 0,
+    "sand": 0,
+    "sea": 843,
+    "freshWater": 0,
+    "shallow": 105,
+    "manMade": 218
+   }
+  },
+  {
+   "route": "Route109",
+   "secondary": "slateport",
+   "tiles": 2520,
+   "landTiles": 937,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 123,
+    "ledges": 0,
+    "path": 0,
+    "sand": 522,
+    "sea": 1550,
+    "freshWater": 0,
+    "shallow": 33,
+    "manMade": 292
+   }
+  },
+  {
+   "route": "Route110",
+   "secondary": "mauville",
+   "tiles": 4000,
+   "landTiles": 2227,
+   "counts": {
+    "shortGrass": 511,
+    "tallGrass": 212,
+    "trees": 821,
+    "rock": 101,
+    "ledges": 0,
+    "path": 175,
+    "sand": 7,
+    "sea": 1242,
+    "freshWater": 0,
+    "shallow": 531,
+    "manMade": 400
+   }
+  },
+  {
+   "route": "Route111",
+   "secondary": "mauville",
+   "tiles": 5600,
+   "landTiles": 5505,
+   "counts": {
+    "shortGrass": 892,
+    "tallGrass": 0,
+    "trees": 419,
+    "rock": 2509,
+    "ledges": 30,
+    "path": 177,
+    "sand": 1355,
+    "sea": 0,
+    "freshWater": 92,
+    "shallow": 3,
+    "manMade": 123
+   }
+  },
+  {
+   "route": "Route112",
+   "secondary": "lavaridge",
+   "tiles": 2400,
+   "landTiles": 2397,
+   "counts": {
+    "shortGrass": 259,
+    "tallGrass": 59,
+    "trees": 774,
+    "rock": 995,
+    "ledges": 40,
+    "path": 71,
+    "sand": 147,
+    "sea": 0,
+    "freshWater": 0,
+    "shallow": 3,
+    "manMade": 52
+   }
+  },
+  {
+   "route": "Route113",
+   "secondary": "fallarbor",
+   "tiles": 2000,
+   "landTiles": 1999,
+   "counts": {
+    "shortGrass": 144,
+    "tallGrass": 0,
+    "trees": 184,
+    "rock": 857,
+    "ledges": 65,
+    "path": 4,
+    "sand": 140,
+    "sea": 0,
+    "freshWater": 0,
+    "shallow": 1,
+    "manMade": 605
+   }
+  },
+  {
+   "route": "Route114",
+   "secondary": "fallarbor",
+   "tiles": 3200,
+   "landTiles": 2811,
+   "counts": {
+    "shortGrass": 198,
+    "tallGrass": 88,
+    "trees": 90,
+    "rock": 1439,
+    "ledges": 50,
+    "path": 18,
+    "sand": 304,
+    "sea": 376,
+    "freshWater": 12,
+    "shallow": 1,
+    "manMade": 624
+   }
+  },
+  {
+   "route": "Route115",
+   "secondary": "fallarbor",
+   "tiles": 3200,
+   "landTiles": 2693,
+   "counts": {
+    "shortGrass": 497,
+    "tallGrass": 20,
+    "trees": 527,
+    "rock": 1038,
+    "ledges": 61,
+    "path": 36,
+    "sand": 118,
+    "sea": 506,
+    "freshWater": 0,
+    "shallow": 1,
+    "manMade": 396
+   }
+  },
+  {
+   "route": "Route116",
+   "secondary": "rustboro",
+   "tiles": 2000,
+   "landTiles": 2000,
+   "counts": {
+    "shortGrass": 421,
+    "tallGrass": 138,
+    "trees": 452,
+    "rock": 865,
+    "ledges": 27,
+    "path": 0,
+    "sand": 68,
+    "sea": 0,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 29
+   }
+  },
+  {
+   "route": "Route117",
+   "secondary": "mauville",
+   "tiles": 1200,
+   "landTiles": 1085,
+   "counts": {
+    "shortGrass": 450,
+    "tallGrass": 65,
+    "trees": 299,
+    "rock": 20,
+    "ledges": 0,
+    "path": 179,
+    "sand": 6,
+    "sea": 0,
+    "freshWater": 97,
+    "shallow": 18,
+    "manMade": 66
+   }
+  },
+  {
+   "route": "Route118",
+   "secondary": "mauville",
+   "tiles": 1600,
+   "landTiles": 1318,
+   "counts": {
+    "shortGrass": 232,
+    "tallGrass": 110,
+    "trees": 321,
+    "rock": 312,
+    "ledges": 84,
+    "path": 25,
+    "sand": 127,
+    "sea": 282,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 107
+   }
+  },
+  {
+   "route": "Route119",
+   "secondary": "fortree",
+   "tiles": 5600,
+   "landTiles": 5059,
+   "counts": {
+    "shortGrass": 922,
+    "tallGrass": 765,
+    "trees": 1813,
+    "rock": 829,
+    "ledges": 4,
+    "path": 184,
+    "sand": 138,
+    "sea": 447,
+    "freshWater": 24,
+    "shallow": 70,
+    "manMade": 404
+   }
+  },
+  {
+   "route": "Route120",
+   "secondary": "fortree",
+   "tiles": 4000,
+   "landTiles": 3459,
+   "counts": {
+    "shortGrass": 1177,
+    "tallGrass": 436,
+    "trees": 1199,
+    "rock": 439,
+    "ledges": 11,
+    "path": 60,
+    "sand": 74,
+    "sea": 0,
+    "freshWater": 389,
+    "shallow": 152,
+    "manMade": 63
+   }
+  },
+  {
+   "route": "Route121",
+   "secondary": "lilycove",
+   "tiles": 1600,
+   "landTiles": 1351,
+   "counts": {
+    "shortGrass": 434,
+    "tallGrass": 140,
+    "trees": 268,
+    "rock": 257,
+    "ledges": 0,
+    "path": 31,
+    "sand": 9,
+    "sea": 249,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 212
+   }
+  },
+  {
+   "route": "Route122",
+   "secondary": "lilycove",
+   "tiles": 1600,
+   "landTiles": 797,
+   "counts": {
+    "shortGrass": 20,
+    "tallGrass": 0,
+    "trees": 2,
+    "rock": 610,
+    "ledges": 0,
+    "path": 0,
+    "sand": 0,
+    "sea": 803,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 165
+   }
+  },
+  {
+   "route": "Route123",
+   "secondary": "lilycove",
+   "tiles": 2800,
+   "landTiles": 2434,
+   "counts": {
+    "shortGrass": 940,
+    "tallGrass": 164,
+    "trees": 946,
+    "rock": 87,
+    "ledges": 80,
+    "path": 127,
+    "sand": 0,
+    "sea": 326,
+    "freshWater": 40,
+    "shallow": 0,
+    "manMade": 90
+   }
+  },
+  {
+   "route": "Route124",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "landTiles": 1662,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 889,
+    "ledges": 0,
+    "path": 0,
+    "sand": 414,
+    "sea": 4586,
+    "freshWater": 0,
+    "shallow": 152,
+    "manMade": 359
+   }
+  },
+  {
+   "route": "Route125",
+   "secondary": "mossdeep",
+   "tiles": 3200,
+   "landTiles": 780,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 611,
+    "ledges": 0,
+    "path": 0,
+    "sand": 48,
+    "sea": 2181,
+    "freshWater": 0,
+    "shallow": 239,
+    "manMade": 121
+   }
+  },
+  {
+   "route": "Route126",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "landTiles": 2019,
+   "counts": {
+    "shortGrass": 32,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 951,
+    "ledges": 0,
+    "path": 0,
+    "sand": 66,
+    "sea": 4373,
+    "freshWater": 0,
+    "shallow": 8,
+    "manMade": 970
+   }
+  },
+  {
+   "route": "Route127",
+   "secondary": "mossdeep",
+   "tiles": 6400,
+   "landTiles": 1775,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 29,
+    "rock": 1376,
+    "ledges": 0,
+    "path": 0,
+    "sand": 282,
+    "sea": 4154,
+    "freshWater": 0,
+    "shallow": 471,
+    "manMade": 88
+   }
+  },
+  {
+   "route": "Route128",
+   "secondary": "mossdeep",
+   "tiles": 4800,
+   "landTiles": 722,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 431,
+    "ledges": 0,
+    "path": 0,
+    "sand": 164,
+    "sea": 3744,
+    "freshWater": 0,
+    "shallow": 334,
+    "manMade": 127
+   }
+  },
+  {
+   "route": "Route129",
+   "secondary": "mossdeep",
+   "tiles": 3200,
+   "landTiles": 532,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 309,
+    "ledges": 0,
+    "path": 0,
+    "sand": 121,
+    "sea": 2668,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 102
+   }
+  },
+  {
+   "route": "Route131",
+   "secondary": "pacifidlog",
+   "tiles": 2400,
+   "landTiles": 710,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 426,
+    "ledges": 0,
+    "path": 0,
+    "sand": 35,
+    "sea": 1690,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 249
+   }
+  },
+  {
+   "route": "Route132",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "landTiles": 716,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 277,
+    "ledges": 0,
+    "path": 0,
+    "sand": 25,
+    "sea": 2180,
+    "freshWater": 0,
+    "shallow": 304,
+    "manMade": 414
+   }
+  },
+  {
+   "route": "Route133",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "landTiles": 728,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 289,
+    "ledges": 0,
+    "path": 0,
+    "sand": 16,
+    "sea": 2095,
+    "freshWater": 0,
+    "shallow": 377,
+    "manMade": 423
+   }
+  },
+  {
+   "route": "Route134",
+   "secondary": "pacifidlog",
+   "tiles": 3200,
+   "landTiles": 575,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 164,
+    "ledges": 0,
+    "path": 0,
+    "sand": 27,
+    "sea": 2242,
+    "freshWater": 0,
+    "shallow": 383,
+    "manMade": 384
+   }
+  },
+  {
+   "route": "Route130",
+   "secondary": "cave",
+   "tiles": 3200,
+   "landTiles": 715,
+   "counts": {
+    "shortGrass": 0,
+    "tallGrass": 0,
+    "trees": 0,
+    "rock": 375,
+    "ledges": 0,
+    "path": 0,
+    "sand": 106,
+    "sea": 2485,
+    "freshWater": 0,
+    "shallow": 0,
+    "manMade": 234
+   }
+  }
+ ]
+}
