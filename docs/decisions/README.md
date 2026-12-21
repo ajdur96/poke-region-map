@@ -16,6 +16,7 @@ The logs were copied here word for word on 2026-12-14. Nothing in them was edite
 | [safari.md](safari.md) | Safari Zone | `claude/safari-zone-decisions.md` |
 | [story.md](story.md) | Story, towns, gyms, HMs, missions, legendaries | Project doc (story log) |
 | [mechanics.md](mechanics.md) | Engine features and extras | Project doc (mechanics log) |
+| [carryover.md](carryover.md) | Save carryover and the three-region trilogy | Owner's write-up of 2026-12-20 (`claude/carryover-decisions.md`) and Hub review answers of 2026-12-21 |
 | [../handoffs/2026-12-14-encounters.md](../handoffs/2026-12-14-encounters.md) | Encounters session handoff | `claude/encounters-handoff.md` |
 
 Not in the repo yet: `overworld-replan-1-problem.md`, `overworld-composition-1-predicament.md`, `overworld-composition-2-solution.md`, `overworld-prior-art.md` and `overworld-detail-measurements.md` (its numbers are also in `docs/detail-report/`).
@@ -53,6 +54,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | **PL-14** | Code licence: MIT. Data derived from Bulbapedia stays CC BY-NC-SA 2.5 (XW-02), named file by file in NOTICE | 2026-12-15 | Owner, Hub kickoff; F1 |
 | **PL-15** | There are 16 towns, no more and no fewer | 2026-12-15 | Owner, Hub kickoff (conflict 1) |
 | **PL-16** | Two accounts: one slot each (A critical path and Hub, B side); a draft PR titled with the phase ID is the claim; PR-only merges to `main` with CI required | 2026-12-15 | Owner, two-account thread |
+| **PL-17** | Carryover is its own track (K) after v1a, parallel to v1b; the K1 save stamp is in v1a and M6 checks it; new milestones M8 Second region and M9 Trilogy | 2026-12-21 | Owner, carryover thread; MASTER_PLAN › K |
 | EN-01 | Engine pinned: pokeemerald-expansion 1.17.2, commit `79dd436` | 2026-11-24 | encounters › Architecture |
 | EN-02 | Two pipelines: offline profile builder (Python), runtime generator (browser) | 2026-11-24 | encounters › Architecture |
 | EN-03 | Explicit stored seed; a manifest records seed, model and data versions, parameters | 2026-11-24 | encounters › Architecture |
@@ -107,6 +109,11 @@ Full wording and reasons are in the logs. This table only names each decision an
 | ME-01 | Aim at middle school | not dated | mechanics › Target age |
 | ME-02 | Custom Field Notes quest menu | 2026-11-27 | mechanics › Quest menu |
 | ME-03 | Pokémon followers are earned rewards (custom C) | not dated | mechanics › Followers |
+| **CO-01** | A Champion save carries into the next region; three regions in all; no Pokémon carry over; the starter is an egg from the Hall of Fame team | 2026-12-20 | carryover › Concept, Decided |
+| **CO-02** | The egg is chosen systematically and seeded | 2026-12-21 | carryover › Decided (Hub review) |
+| **CO-03** | Compatibility is a save-format version that changes only with the save layout | 2026-12-21 | carryover › Decided (Hub review) |
+| **CO-04** | A mission the region can't host moves to the Safari Zone or an indoor dungeon | 2026-12-21 | carryover › Decided (Hub review) |
+| **CO-05** | Breeding desk unlocks sit in the last stretch of the regional Dex; final values Open | 2026-12-21 | carryover › Decided (Hub review) |
 | XW-01 | Qualifier biomes use a soft multiply | 2026-11-24, 11-29 | habitat-crosswalk › Open questions 2 |
 | XW-02 | Scarlet/Violet weights from Bulbapedia (CC BY-NC-SA 2.5); the tool stays non-commercial | 2026-11-24 | habitat-crosswalk › Open questions 6 |
 
