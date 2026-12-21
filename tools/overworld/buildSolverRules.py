@@ -1,0 +1,207 @@
+"""O6: the solver's rule set for one tileset pair, from the O4 knowledge base, the O5 Feature Atlas and the engine.
+
+Nothing here is invented (overworld-architecture > Rules for the implementer):
+  states      every (metatile, collision, elevation) triple that the owner's grassland routes (featureAtlas.json
+              routes) draw with General ids or the chosen secondary's ids, with its route class (the project's route
+              classifier, tools/build_template_atlas.py class_grid), its behaviour (O4 KB) and how often it occurs
+  free        states the solver may pick anywhere: classes FREE_CLASSES (short grass, tall grass, trees, path) at the
+              collision and elevation that class carries most in those routes. Everything else (ledges, rock, stairs,
+              man-made, water, sand) only enters a map inside a hard stamp from the atlas
+  east/south  legal neighbour pairs: both metatiles attested side by side in the O4 KB (General context or the
+              chosen secondary's context). A pair's count is how often the two states meet in the grassland routes
+              (soft weight only; zero is still legal)
+  stamps      the atlas hard stamps this tileset pair can draw, as state indices, with ports and whether every open
+              side of every structure cell has a legal neighbour among the free states (placeable in an open field)
+  micro       the atlas 2x2 micro-patterns over these states, with counts (soft weights only)
+  templates   the atlas soft templates as class grids (composition weights only)
+  road        the road piece: the dirt path's corner-based edge set from the O4 KB, as states keyed by corners
+  pathArt     every metatile of the grassland path edge sets (kept off the open field)
+
+Walkability follows the engine (src/event_object_movement.c, src/field_player_avatar.c): a state is walkable when its
+collision is 0 and its behaviour is not water, a ledge or a directional wall. Ledges (MB_JUMP_*) are jumped over in
+their direction; diagonal ledges count as walls (the gate stays conservative). Elevation 0 (transition) and 15 (multi-level) match any elevation.
+
+Usage: python3 tools/overworld/buildSolverRules.py ENGINE_DIR [SECONDARY] [OUT]
+       (default secondary petalburg, OUT overworld/solver/rules-<secondary>.json; needs Pillow, like the classifier)
+"""
+import collections
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, HERE)
+from measureForestSecondaries import loadClassifier   # noqa: E402
+from mineFeatureCandidates import loadRoutes          # noqa: E402
+
+RULES_FORMAT = 'poke-region-map-solver-rules/1'
+NUM_PRIMARY = 512
+FREE_CLASSES = 'GHTP'
+ROAD_FILL = 289                 # General dirt path fill (class P); its edge set with grass is the road piece
+PATH_SETS = (289, 473)          # both General path fills the grassland routes use (473 is Route 101's light path)
+WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
+JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
+
+
+def log(msg):
+    print(f'[solverRules] {msg}')
+
+
+def keyOf(cell):
+    """A route cell's metatile key: General ids as ints, secondary ids as '<secondary>:<id>'."""
+    return cell[0]
+
+
+def numericId(key):
+    return key if isinstance(key, int) else int(key.split(':')[1])
+
+
+def behaviourOf(kb, sec, mid):
+    if mid < NUM_PRIMARY:
+        return kb['tilesets']['general'][mid]['behaviour']
+    return kb['tilesets'][sec][mid - NUM_PRIMARY]['behaviour']
+
+
+def walkInfo(beh, coll):
+    jump = JUMP.get(beh)
+    wall = beh.startswith('IMPASSABLE') or beh.startswith('JUMP_') or any(w in beh for w in WATER)
+    return (coll == 0 and not jump and not wall), jump
+
+
+def legalPairs(kb, sec, d):
+    pairs = set()
+    for ctx in ('general', sec):
+        for a, b, _n in kb['adjacency'].get(ctx, {}).get(d, []):
+            pairs.add((a, b))
+    return pairs
+
+
+def build(engine, sec):
+    kb = json.load(open(os.path.join(ROOT, 'overworld', 'metatileKb.json')))
+    atlas = json.load(open(os.path.join(ROOT, 'overworld', 'featureAtlas.json')))
+    ns = loadClassifier(engine)
+    routes = loadRoutes(engine, ns)
+    assert [r['route'] for r in routes] == atlas['routes'], 'atlas routes changed'
+
+    ours = lambda k: isinstance(k, int) or k.startswith(sec + ':')   # noqa: E731
+    count, cls = collections.Counter(), {}
+    pairCount = {'east': collections.Counter(), 'south': collections.Counter()}
+    for r in routes:
+        w, h, cells = r['w'], r['h'], r['cells']
+        for i, c in enumerate(cells):
+            if not ours(keyOf(c)):
+                continue
+            count[c] += 1
+            cls.setdefault(c, collections.Counter())[r['cl'][i]] += 1
+            x, y = i % w, i // w
+            for d, (dx, dy) in (('east', (1, 0)), ('south', (0, 1))):
+                if x + dx < w and y + dy < h:
+                    o = cells[(y + dy)*w + x + dx]
+                    if ours(keyOf(o)):
+                        pairCount[d][(c, o)] += 1
+
+    # the collision and elevation each free class carries most: the open field's flat level
+    level = {}
+    for k in FREE_CLASSES:
+        ce = collections.Counter()
+        for c, n in count.items():
+            if cls[c].most_common(1)[0][0] == k:
+                ce[(c[1], c[2])] += n
+        level[k] = ce.most_common(1)[0][0]
+
+    # stamp cells join the alphabet as stamp-only states
+    stampCells = set()
+    usable = []
+    for f in atlas['features']:
+        if f['type'] != 'hardStamp' or (f['secondaries'] and sec not in f['secondaries']):
+            continue
+        usable.append(f)
+        for c in f['cells']:
+            if c != '.':
+                stampCells.add((c[0], c[1], c[2]))
+    keys = sorted(set(count) | stampCells, key=lambda c: (numericId(keyOf(c)), c[1], c[2]))
+    index = {c: i for i, c in enumerate(keys)}
+
+    states = []
+    for c in keys:
+        mid = numericId(keyOf(c))
+        beh = behaviourOf(kb, sec, mid)
+        walk, jump = walkInfo(beh, c[1])
+        k = cls[c].most_common(1)[0][0] if c in cls else '?'
+        free = c in count and k in FREE_CLASSES and (c[1], c[2]) == level[k]
+        states.append({'id': mid, 'coll': c[1], 'elev': c[2], 'cls': k, 'behaviour': beh, 'count': count.get(c, 0),
+                       'walk': walk, 'jump': jump, 'free': free})
+
+    out = {'format': RULES_FORMAT, 'engine': kb['engine'], 'secondary': sec, 'routes': atlas['routes'],
+           'freeClasses': FREE_CLASSES, 'level': {k: list(v) for k, v in level.items()}, 'states': states}
+    for d in ('east', 'south'):
+        legal = legalPairs(kb, sec, d)
+        out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)]
+                  for a in keys for b in keys if (numericId(keyOf(a)), numericId(keyOf(b))) in legal]
+
+    freeIdx = {i for i, s in enumerate(states) if s['free']}
+    nb = {d: collections.defaultdict(set) for d in ('east', 'west', 'south', 'north')}
+    for a, b, _n in out['east']:
+        nb['east'][a].add(b)
+        nb['west'][b].add(a)
+    for a, b, _n in out['south']:
+        nb['south'][a].add(b)
+        nb['north'][b].add(a)
+    step = {'east': (1, 0), 'west': (-1, 0), 'south': (0, 1), 'north': (0, -1)}
+    out['stamps'] = []
+    for f in usable:
+        w, h = f['w'], f['h']
+        grid = [None if c == '.' else index[(c[0], c[1], c[2])] for c in f['cells']]
+        placeable = True
+        for i, s in enumerate(grid):
+            if s is None:
+                continue
+            x, y = i % w, i // w
+            for d, (dx, dy) in step.items():
+                nx, ny = x + dx, y + dy
+                inside = 0 <= nx < w and 0 <= ny < h and grid[ny*w + nx] is not None
+                if not inside and not (nb[d][s] & freeIdx):
+                    placeable = False
+        out['stamps'].append({'id': f['id'], 'kind': f['kind'], 'w': w, 'h': h, 'cells': grid, 'ports': f['ports'],
+                              'count': f['count'], 'placeable': placeable})
+    # 2x2 micro-patterns (atlas micro) whose four cells are all states: soft weights for the solver
+    out['micro'] = []
+    for m in atlas['micro']:
+        q = [(c[0], c[1], c[2]) for c in m['cells']]
+        if all(c in index for c in q):
+            out['micro'].append([index[c] for c in q] + [m['count']])
+    # the road piece: Emerald's dirt-path edge set (General fills 1 = grass and ROAD_FILL = dirt, O4 KB edgeSets).
+    # Vanilla draws it corner-based (16-tile scheme) with the 4 straight edges and 4 outer corners only: no inner
+    # corner exists, so every dirt patch is a rectangle. pathArt lists every metatile of the path edge sets, so the
+    # solver can keep path art off the open field.
+    sets = {tuple(e['fills']): e for e in kb['edgeSets']['sets'] if e['context'] == 'general'}
+    road = sets[(1, ROAD_FILL)]
+    assert road['scheme'] == '16-tile', road['scheme']
+    fieldKey = lambda m: (m, 0, level['P'][1]) if (m, 0, level['P'][1]) in index else None   # noqa: E731
+    out['road'] = {'fill': ROAD_FILL, 'fillState': index[(ROAD_FILL, 0, level['P'][1])],
+                   'corners': {t['corners']: index[fieldKey(t['tile'])] for t in road['tiles']}}
+    out['pathArt'] = sorted({m for f in PATH_SETS for m in [f] + [t['tile'] for t in sets[(1, f)]['tiles'] + sets[(1, f)]['extras']]})
+    out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
+                        for f in atlas['features'] if f['type'] == 'softTemplate'
+                        and (not f['secondaries'] or sec in f['secondaries'])]
+    log(f"{sec}: {len(states)} states ({len(freeIdx)} free), {len(out['east'])} east and {len(out['south'])} south "
+        f"pairs, {len(out['stamps'])} stamps ({sum(s['placeable'] for s in out['stamps'])} placeable in open field), "
+        f"{len(out['micro'])} micro-patterns, {len(out['templates'])} templates")
+    return out
+
+
+def main(engine, sec, outPath):
+    out = build(engine, sec)
+    with open(outPath, 'w') as f:
+        json.dump(out, f, separators=(',', ':'))
+        f.write('\n')
+    log(f'wrote {outPath}')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    sec = sys.argv[2] if len(sys.argv) > 2 else 'petalburg'
+    main(sys.argv[1], sec, sys.argv[3] if len(sys.argv) > 3
+         else os.path.normpath(os.path.join(ROOT, 'overworld', 'solver', f'rules-{sec}.json')))

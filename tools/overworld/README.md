@@ -10,6 +10,9 @@
 | `mineFeatureCandidates.py` | O5 stage 1: mines grassland feature candidates (hard stamps, 8×8 and 12×12 soft templates, 2×2 micro-patterns) from the owner's six grassland routes → `overworld/featureCandidates.json`, plus a numbered review sheet in real art. Needs Pillow and numpy. |
 | `buildFeatureAtlas.py` | O5 stage 2: the owner's picks from the candidates → `overworld/featureAtlas.json` (footprint, surrounds, ports, cells, border domains, sources per feature, plus the 2×2 micro-patterns). Validates every hard stamp against the engine and the O4 KB and refuses to write the atlas if one fails. |
 | `testFeatureAtlas.py` | Unit tests for the atlas and its validator; with `ENGINE_DIR` set, the committed candidates and atlas must equal fresh builds. |
+| `buildSolverRules.py` | O6: the solver's rule set for one tileset pair (default Petalburg) → `overworld/solver/rules-<secondary>.json`: grassland-route states with class, behaviour and walkability, KB-legal pairs, usable stamps, micro-patterns, templates. Needs Pillow (route classifier). |
+| `renderSolverSheet.py` | O6 review sheet: solver output in real art, plus an overlay of corridors, openings, stamps and the seam (Pillow). |
+| `testSolverRules.py` | Unit tests; with `ENGINE_DIR` set, the committed rule set must equal a fresh build. |
 | `testMetatileKb.py` | Unit tests; with `ENGINE_DIR` set, the committed KB must equal a fresh extraction. |
 
 ```
@@ -18,7 +21,8 @@ python3 tools/overworld/measureForestSecondaries.py ~/.cache/poke-region-map/pok
 python3 tools/overworld/measureRouteCover.py ~/.cache/poke-region-map/pokeemerald-expansion
 python3 tools/overworld/mineFeatureCandidates.py ~/.cache/poke-region-map/pokeemerald-expansion overworld/featureCandidates.json /tmp/candidates.png
 python3 tools/overworld/buildFeatureAtlas.py ~/.cache/poke-region-map/pokeemerald-expansion overworld/featureAtlas.json /tmp/atlas.png
-ENGINE_DIR=~/.cache/poke-region-map/pokeemerald-expansion python3 -m unittest -v tools/overworld/testMetatileKb.py tools/overworld/testFeatureAtlas.py
+python3 tools/overworld/buildSolverRules.py ~/.cache/poke-region-map/pokeemerald-expansion
+ENGINE_DIR=~/.cache/poke-region-map/pokeemerald-expansion python3 -m unittest -v tools/overworld/testMetatileKb.py tools/overworld/testFeatureAtlas.py tools/overworld/testSolverRules.py
 ```
 
 `metatileKb.json` is generated: don't open it by hand, query it.

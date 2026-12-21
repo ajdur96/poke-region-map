@@ -1,0 +1,97 @@
+// O6 solver tests (Node, picked up by the node-tests CI job).
+// Usage: node overworld/solver/testSolver.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const S = require('./solver.js'), G = require('./gates.js');
+const { makeFixture } = require('./makeFixture.js');
+const { runPair } = require('./runPair.js');
+
+const ROOT = path.join(__dirname, '..', '..');
+const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+const kb = load(path.join(ROOT, 'overworld', 'metatileKb.json'));
+const atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
+const rulesJson = load(path.join(__dirname, 'rules-petalburg.json'));
+const R = S.loadRules(rulesJson);
+const fx = load(path.join(__dirname, 'fixtures', 'grassPair.json'));
+
+const failures = [];
+const check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// the committed fixture is what the legacy planner gives today
+check(JSON.stringify(makeFixture()) === JSON.stringify(fx), 'fixture equals a fresh makeFixture() (legacy planner unchanged)');
+
+// the rule set never allows a pair the KB doesn't attest (the gates check this independently too)
+{
+  const K = G.kbIndex(kb, rulesJson.secondary); let bad = 0;
+  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]])
+    for (const [a, b] of list) if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++;
+  check(bad === 0, `every rule pair is attested in the O4 KB (${rulesJson.east.length + rulesJson.south.length} pairs)`);
+  check(rulesJson.states.filter(s => s.free).every(s => 'GHTP'.includes(s.cls)), 'free states are grass, tall grass, trees and path only');
+}
+
+// the fixture solves, passes both hard gates, deterministically
+const r1 = runPair(fx, { kb, atlas, rules:R }), r2 = runPair(fx, { kb, atlas, rules:R });
+check(r1.ok, `fixture pair solves (rung "${r1.step}", ${r1.ms} ms)`);
+check(r1.ok && r1.gates.technical.pass && r1.gates.technical.issues.length === 0, `technical gate: zero illegal pairs (${r1.ok ? r1.gates.technical.pairsChecked : 0} checked)`);
+check(r1.ok && r1.gates.gameplay.pass, `gameplay gate: every opening reaches every other (${r1.ok ? r1.gates.gameplay.openings : 0} openings)`);
+check(r1.ok && r2.ok && JSON.stringify(r1.squares.map(q => q.blocks)) === JSON.stringify(r2.squares.map(q => q.blocks)), 'same seed, same maps');
+{
+  const fx2 = clone(fx); fx2.seed = 778; const r3 = runPair(fx2, { kb, atlas, rules:R });
+  check(r3.ok && JSON.stringify(r3.squares.map(q => q.blocks)) !== JSON.stringify(r1.squares.map(q => q.blocks)), 'another seed, other maps, gates still pass');
+}
+
+// open field only uses neighbour pairs the grassland routes show (General 2, a pond bank, can't land under grass)
+if (r1.ok){
+  const N = fx.N, seen = new Set(), free = new Set();
+  for (const [d, list] of [['e', rulesJson.east], ['s', rulesJson.south]]) for (const [a, b, n] of list) if (n > 0) seen.add(`${d}${a}/${b}`);
+  rulesJson.states.forEach((st, i) => { if (st.free) free.add(i); });
+  const idx = new Map(rulesJson.states.map((st, i) => [st.id | (st.coll << 10) | (st.elev << 12), i]));
+  let bad = 0, twos = 0;
+  for (const q of r1.squares){ const st = q.blocks.map(b => idx.get(b));
+    for (let i = 0; i < N*N; i++){ if ((q.blocks[i] & 0x3ff) === 2) twos++;
+      if (i % N + 1 < N && free.has(st[i]) && free.has(st[i + 1]) && !seen.has(`e${st[i]}/${st[i + 1]}`)) bad++;
+      if (i + N < N*N && free.has(st[i]) && free.has(st[i + N]) && !seen.has(`s${st[i]}/${st[i + N]}`)) bad++; } }
+  check(bad === 0 && twos === 0, `open-field pairs all occur in the grassland routes; no pond bank (tile 2) in the field (${bad} unseen, ${twos} tile 2)`);
+  // the road piece: dirt is drawn, and path art appears only as the road's corner-based tiles
+  const roadIds = new Set([rulesJson.road.fill, ...Object.values(rulesJson.road.corners).map(i => rulesJson.states[i].id)]);
+  let dirt = 0, stray = 0;
+  for (const q of r1.squares) for (const b of q.blocks){ const id = b & 0x3ff; if (id === rulesJson.road.fill) dirt++; if (rulesJson.pathArt.includes(id) && !roadIds.has(id)) stray++; }
+  check(dirt > 0 && stray === 0, `road piece drawn (${dirt} dirt fill tiles), no stray path art (${stray})`);
+}
+
+// the gates catch what they claim to catch
+if (r1.ok){
+  const N = fx.N, maps = () => r1.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings }));
+  const tree = r1.squares[0].blocks[0];                         // a ring corner: a non-walkable tree state
+  { const m = maps(); m[0].blocks[5*N + 5] = 1023; check(!G.technical(kb, fx.secondary, m, fx.seams).pass, 'technical gate rejects a metatile id the tileset lacks'); }
+  { const m = maps(), K = G.kbIndex(kb, fx.secondary);
+    // find a General id whose east pair with its neighbour is unattested, put it in the middle of square 0
+    const i = 10*N + 10, right = m[0].blocks[i + 1] & 0x3ff; let id = 0;
+    while (id < 512 && K.pairs.east.has(id*1024 + right)) id++;
+    m[0].blocks[i] = id | (m[0].blocks[i] & ~0x3ff);
+    check(G.technical(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'unattested east pair'), 'technical gate rejects an unattested pair'); }
+  { const m = maps(); for (const c of m[0].ports.W) m[0].blocks[c] = tree;
+    check(G.gameplay(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'opening does not reach opening'), 'gameplay gate rejects a closed opening'); }
+  { const m = maps(), open = new Set(m[0].ports.E.map(c => (c/N) | 0)); let y = 2; while (open.has(y)) y++;
+    m[1].blocks[y*N] = m[1].blocks[m[1].ports.W[1]];
+    check(G.gameplay(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a seam opened outside its ports'); }
+}
+
+// openings agree across the seam, or the pair is rejected before any tile is chosen
+{
+  const fx3 = clone(fx); fx3.squares[1].ports.W = fx3.squares[0].ports.E - 2;
+  const r = S.solvePair(R, fx3);
+  check(!r.ok && /seam openings disagree/.test(r.reject), 'disagreeing seam openings are rejected, not repaired');
+}
+
+// the retry ladder ends in a reported reject, never a repaired map
+{
+  const ladder = [{ name:'impossible', seed:0, stamps:false, templates:false, plain:true }];
+  const R2 = S.loadRules({ ...rulesJson, states:rulesJson.states.map(s => ({ ...s, free:s.free && !s.walk })) });   // no walkable state left
+  const r = S.solvePair(R2, fx, { ladder });
+  check(!r.ok && /retry ladder failed/.test(r.reject) && r.log.length === 1, `an unsolvable square is rejected with the reason (${r.reject})`);
+}
+
+if (failures.length){ console.log(`\n${failures.length} failed`); process.exit(1); }
+console.log('\nall passed');
