@@ -6,11 +6,13 @@
 | `edgeSets.py` | Finds fills (plain, and 2×2 periodic ones like the forest) and the edge sets between pairs of fills, and names each set's scheme: 16-tile, 47-tile or rule-based. Its docstring gives the method and thresholds; the KB repeats them under `edgeSets.params`. |
 | `edgeSetSheet.py` | Review sheet of the edge sets in real art (Pillow). |
 | `measureForestSecondaries.py` | OW-10 numbers for the forest and mangrove rows: tree share, own-art share and wet-tree share per vanilla Emerald route and per secondary → `overworld/forestSecondaries.json`. Needs Pillow (uses the existing route classifier). |
+| `measureRouteCover.py` | O5 input: land cover shares (short and tall grass, trees, rock, ledges, path, sand, water, man-made) for every vanilla Emerald route, of all tiles and of land tiles → `overworld/routeCover.json`. Same classifier as above; needs Pillow. |
 | `testMetatileKb.py` | Unit tests; with `ENGINE_DIR` set, the committed KB must equal a fresh extraction. |
 
 ```
 python3 tools/overworld/buildMetatileKb.py ~/.cache/poke-region-map/pokeemerald-expansion
 python3 tools/overworld/measureForestSecondaries.py ~/.cache/poke-region-map/pokeemerald-expansion
+python3 tools/overworld/measureRouteCover.py ~/.cache/poke-region-map/pokeemerald-expansion
 ENGINE_DIR=~/.cache/poke-region-map/pokeemerald-expansion python3 -m unittest -v tools/overworld/testMetatileKb.py
 ```
 
