@@ -1,0 +1,58 @@
+{
+ "regionName": "Test region (encounters/testRegion.js)",
+ "seed": 7,
+ "exportedAt": "2026-12-18T00:00:00.000Z",
+ "summary": {
+  "version": "encounters-v0",
+  "zones": 8,
+  "tables": 28,
+  "familiesUsed": 47,
+  "regionalDexSpecies": 107,
+  "regionalDexCheck": "outside 150–500 (107)",
+  "zonesWithoutTables": [
+   "Testville"
+  ],
+  "settings": {
+   "T": 0.5,
+   "preyAdmit": 0.1,
+   "preyFull": 0.25,
+   "preyFloor": 0.5,
+   "floorShare": 0.04,
+   "grassAlphaBase": 0.31,
+   "alphaK": 0.2,
+   "grassAlphaMin": 0.2,
+   "grassAlphaMax": 0.45,
+   "grassTopCap": 0.45,
+   "otherAlpha": 0.5,
+   "minFit": 0.05,
+   "minScore": 0.03,
+   "redundancyRho": 0.5,
+   "redundancyTheta": 0.7,
+   "repeatR": 0.75,
+   "powerP": 2,
+   "offTime": 0.25,
+   "branchCutoff": 0.3,
+   "climateFloor": 0.05,
+   "clashStrength": 0.25,
+   "heatWidth": [
+    1.5,
+    4
+   ],
+   "rainWidth": [
+    0.1,
+    0.3
+   ],
+   "seaWidth": [
+    1,
+    3
+   ]
+  },
+  "notes": [
+   "Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.",
+   "Levels are a placeholder (5); badge scaling comes later.",
+   "Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).",
+   "No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults."
+  ],
+  "dungeonFloors": 0
+ }
+}

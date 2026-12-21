@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-05 (Replan step 2)_
+_Last updated: 2026-12-18 (Open items ruled)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -502,7 +502,7 @@ Script: `/home/claude/work/emerald_analysis.py` (reads each route's block data: 
   1. a guaranteed plain-interior fallback before rejecting a square;
   2. the owner approves unseen arrangements by eye;
   3. the Emerald facts inside legacy cleanup passes move into the plan validator and feature definitions;
-  4. FRLG and Emerald squares can't share a seam band (open: no direct connections, or a buffer);
+  4. FRLG and Emerald squares can't share a seam band (open: no direct connections, or a buffer) **(decided 2026-12-18: OW-09)**;
   5. "four directions" adds nothing.
 - **Decided (11:20 am): "Yes, merge and start step 1."** The merged spec is now write-up 2, the approved architecture.
 
@@ -691,12 +691,25 @@ Preview legibility (2026-11-26, commit 6df4b29): tile glyphs (ledge lip + arrow,
 - **"Cartographer" region generator** (PokéCommunity thread 429142, reviewed 2026-11-25): generates a fictional island region for RPG Maker XP / Pokémon Essentials (not GBA). Alpha v1.3 (2023-09-20). No source code shared. Its known issues are test cases for our generator: areas unreachable without manually added stairs; cliffs two tiles high blocking a map's connecting side; tile errors on pond/puddle outlines; unconnected map edges missing a buffer.
 - **Outside "Overworld Map Generation Plan"** (shared by the owner 2026-11-25, not yet reviewed by the owner): source of the adopted items above. Not adopted: its 8-tile seam band (the engine's `MAP_OFFSET` is 7), its 28×28 test size, and its one-archetype-per-square classification with user override.
 
+## Open items ruled (2026-12-18)
+
+Owner's picks on decision cards, 2026-12-18. No reasons were given, so there are no "Why" lines.
+
+- **Decided: FRLG and Emerald seams (OW-09).** Port the FRLG looks used often into Emerald-family secondaries, so those squares share the General primary and keep open seams. Anything left as a true FRLG square joins Emerald squares only through a gatehouse, tunnel or cave warp. Closes the open line in overworld-architecture › Gameplay and seams.
+- **Decided: biome → tileset table approved (OW-10)**, except two rows. Step 7 (2026-12-04) draws forest with Rustboro (table: Petalburg) and mangrove with Fortree (table: Mossdeep). For those two, O4 measures which secondary the vanilla routes with that cover use, and the owner picks from the numbers.
+- **Decided: biome-combo secondaries and the incompatible-look fallback rule approved (OW-11).** The 15% minimum share is a placeholder to calibrate (EN-14). Combo secondaries are built only when a region needs one.
+- **Decided: new art sources (OW-12).**
+  - **Snow and snowy ground:** "Vanilla With Snow" by Ryu, Archie and Pawkkie (Team Aqua's Asset Repo, The Great Tileset Exchange); credit required.
+  - **Side stairs:** ghoulslash's `sideways_stairs` branch for pokeemerald, art credited to Spherical Ice / Pokémon Gaia. No terms are written, so ask the author. Not yet checked: whether expansion 1.17.2 already has it.
+  - **Mud / swamp and Rock Climb walls:** no GBA resource found; drawn for the project.
+  - Rule: community art is used with credit, each piece logged in NOTICE with author, link and terms; where an author's terms aren't written down, ask the author.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
-- Approve the biome → tileset table.
-- Which community GBA tile packs to use, and their credit terms.
-- Biome-combo secondaries and the incompatible-look fallback rule: approve.
+- Approve the biome → tileset table. **Decided 2026-12-18 (OW-10); forest and mangrove rows measured in O4.**
+- Which community GBA tile packs to use, and their credit terms. **Decided 2026-12-18 (OW-12).**
+- Biome-combo secondaries and the incompatible-look fallback rule: approve. **Decided 2026-12-18 (OW-11); 15% is a placeholder.**
 - Review the prototype implementation choices above (proto-1 and proto-2). **Superseded by the approved architecture (2026-12-05).**
 - 80% off-path target: off-path content alone doesn't reach it (median ~71%). Options: narrower paths in open land, fewer waypoints, or count wild squares' unmarked trails as off-path. **Superseded: step 4 measured 88 to 89% off path; the approved architecture replaced the target.**
 - Verify NDVI loads on the live site (Salt Lake / Arlington).

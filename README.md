@@ -132,6 +132,10 @@ Names are shown in Latin letters. The forge first uses OpenStreetMap's English o
 2. `pip install shapely`
 3. `python tools/build_static_data.py <that folder>`
 
+## License
+
+The code is under the MIT License (see [LICENSE](LICENSE)). Some data files are not: files derived from Bulbapedia are under CC BY-NC-SA 2.5, which keeps the Forge non-commercial. [NOTICE](NOTICE) lists those files and credits every outside source. Pokémon names and game assets are © Nintendo / Creatures Inc. / GAME FREAK inc.; this is a non-commercial fan project, not affiliated with or endorsed by them.
+
 ## Status
 
 Prototype. The region map already exports to pokeemerald (see Export to pokeemerald). Next is M1 First boot, a ROM built and booted from Forge output.
