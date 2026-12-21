@@ -199,15 +199,24 @@ def writeEngineMap(engineRoot, pkgMap, layouts, mapGroups, newMapGroup=None):
 def wireNewMaps(engineRoot, headers):
     """Give brand-new maps what the build needs beyond map.json (X4): an empty data/maps/<Name>/scripts.inc
     (the header points at <Name>_MapScripts) and its .include line in data/event_scripts.s, after the last
-    map's. Maps that already have a scripts.inc are left alone. Returns the files written."""
+    map's outside an .if block. Maps that already have a scripts.inc are left alone. Returns the files written."""
     eventScripts = os.path.join(engineRoot, 'data', 'event_scripts.s')
     with open(eventScripts, encoding='utf-8') as f:
         text = f.read()
     marker = '\t.include "data/maps/'
-    last = text.rfind(marker)
-    if last < 0:
-        raise MapFormatError('data/event_scripts.s has no map scripts.inc includes to follow')
-    insertAt = text.index('\n', last) + 1
+    # after the last map include outside any .if block (the FRLG maps sit inside .if IS_FRLG, which Emerald skips)
+    depth, pos, insertAt = 0, 0, -1
+    for line in text.splitlines(keepends=True):
+        word = line.strip().split(' ')[0]
+        if word in ('.if', '.ifdef', '.ifndef'):
+            depth += 1
+        elif word == '.endif':
+            depth -= 1
+        pos += len(line)
+        if depth == 0 and line.startswith(marker):
+            insertAt = pos
+    if insertAt < 0:
+        raise MapFormatError('data/event_scripts.s has no map scripts.inc includes outside an .if block to follow')
     lines, written = [], []
     for h in headers:
         name = h['name']
