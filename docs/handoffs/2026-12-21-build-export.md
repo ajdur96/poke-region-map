@@ -3,7 +3,7 @@
 ## 1. Phase, branch, PR, account
 Town Map check for M1 (owner: yes, 2026-12-21). Branch `claude/project-thread-m16i01`, PR [M1], Account A.
 - First committed the Hub check-in Update block (PR 17, `7fd34e5`).
-- `tests/fixtures/encounter-slice-package/townMap/`: a Forge Town Map export, fictional region "Nimbus" (offline demo, seed 1), made by `tests/fixtures/makeTownMap.js`. The one CI ROM now holds a walkable vanilla route, Forge encounter tables and a Forge Town Map.
+- `tests/fixtures/encounter-slice-package/townMap/`: a Forge Town Map export, fictional region "Nimbus" (offline demo, seed 1), made by `tools/export/makeTownMapFixture.js`. The one CI ROM now holds a walkable vanilla route, Forge encounter tables and a Forge Town Map.
 - `tools/export/quickStart.py`: the quick start also gives the PokéNav.
 - `tests/emu/townMapTest.py` + `townMapDriver.c`: opens the region map from the PokéNav in headless mGBA. All 28,559 map pixels not under a panel or the cursor match the export; Route 101 and one town, route and landmark show the Forge's names. A changed tile and a changed name both fail it.
 - Tests run here (GCC 13.2.1): harness build, Town Map test, exporter unit tests. The full emulator suite runs in CI on the PR.

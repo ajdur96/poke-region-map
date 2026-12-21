@@ -11,6 +11,7 @@ Python 3 standard library only.
 | `buildRom.py` | The harness: clone or reuse the pinned engine, reset it, apply a package, check the budget, `make`, write `build_report.json`. |
 | `encounters.py` | Installs a Forge wild-encounter export (X3): the Forge tables replace the engine's for the chosen maps, every other table stays, `OW_TIME_OF_DAY_ENCOUNTERS` goes TRUE, and a manifest (EN-03: seed, generator, settings, licence) goes next to the build report. Checks slot layout, slot counts, levels, species and map constants, and labels. |
 | `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
+| `makeTownMapFixture.js` | Makes the slice fixture's Town Map with the Forge's own export code (needs Playwright). |
 | `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
 | `testMapFormat.py` | Bit-packing unit tests; with `ENGINE_DIR` set, all 935 vanilla maps round-trip. |
 

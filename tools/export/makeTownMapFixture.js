@@ -1,5 +1,5 @@
 // Makes the Town Map in tests/fixtures/encounter-slice-package/townMap/ with the Forge's own pokeemerald export.
-//   node tests/fixtures/makeTownMap.js [seed] [outDir]          (needs Playwright with Chromium)
+//   node tools/export/makeTownMapFixture.js [seed] [outDir]          (needs Playwright with Chromium)
 // Opens demo/index.html (the offline Forge: fictional regions, same town picking, routing, drawing and export
 // code as the full version), forges the seed, and runs exportPokeemerald. The clock and time zone are fixed, so
 // the same seed gives the same files.
@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const seed = Number(process.argv[2] ?? 1);
-const outDir = path.resolve(process.argv[3] ?? path.join(__dirname, 'encounter-slice-package', 'townMap'));
+const outDir = path.resolve(process.argv[3] ?? path.join(ROOT, 'tests', 'fixtures', 'encounter-slice-package', 'townMap'));
 const KEEP = ['region_export.json', 'graphics/map.png', 'graphics/map.pal', 'graphics/map.bin', 'preview.png'];
 
 (async () => {
