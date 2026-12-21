@@ -7,7 +7,8 @@
 //   2. Domains. Every cell starts as the rule set's free states (rules-<secondary>.json). Reserved corridor cells keep
 //      only walkable states at the field level, so the route stays connected whatever the solver picks (the
 //      connectivity constraint). The border ring outside the openings keeps only non-walkable states (the seam
-//      contract: a square is entered only through its ports). Hard stamps lock their structure cells.
+//      contract: a square is entered only through its ports). Path art (class P) stays on the plan's path corridor.
+//      Hard stamps lock their structure cells.
 //   3. Solve. Arc-consistent propagation of the pair rules, most constrained cell first, Emerald-derived weights
 //      (state counts, pair counts, 2×2 micro-pattern counts, soft-template class bias), backtracking on a dead end with a change trail.
 //   4. The neighbour. The two squares' seam is solved first as one overlapping block (SEAM_DEPTH columns each side)
@@ -23,8 +24,9 @@
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
-const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs'];
+const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
+const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
 const PATH_BIAS = 40, OFF_PATH_BIAS = 0.1;
 const MICRO_FLOOR = 0.05;                      // weight of a legal 2×2 window the grassland routes never show
 const LADDER = [
@@ -64,6 +66,7 @@ function loadRules(json){
     freeWalk:mask(s => s.free && s.walk && (s.elev === fieldElev || s.elev === 0 || s.elev === 15)),
     freeBlock:mask(s => s.free && !s.walk),
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
+    pathArt:mask(s => s.cls === 'P'),
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -153,17 +156,21 @@ function squareDomains(R, fx, sq, topo, step, seed){
       let v = base[w];
       if (topo.reserved[c]) v &= R.freeWalk[w];
       else if (ring && !openAt.has(c)) v &= R.freeBlock[w];
+      if (topo.reserved[c] !== 1) v &= ~R.pathArt[w];          // path art only on the plan's path (a plan rule)
       dom[c*nW + w] = v;
     }
   }
-  // soft templates: tile the interior with seeded template class grids (weights only)
+  // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
+  // the 8-tile lattice from showing as blocks
   if (step.templates && R.templates.length){
     const r = rng(hash32(seed, 0x7E3));
-    for (let ty = 0; ty < N; ty += 8) for (let tx = 0; tx < N; tx += 8){
+    for (let ty = -4; ty < N; ty += TEMPLATE_STRIDE) for (let tx = -4; tx < N; tx += TEMPLATE_STRIDE){
       const t = R.templates[Math.floor(r()*R.templates.length)], ox = Math.floor(r()*Math.max(1, t.w - 7)), oy = Math.floor(r()*Math.max(1, t.h - 7));
-      for (let y = 0; y < 8 && ty + y < N; y++) for (let x = 0; x < 8 && tx + x < N; x++){
-        const k = t.classes[(oy + y)*t.w + ox + x], j = 'GHTP'.indexOf(k), c = (ty + y)*N + tx + x;
-        if (j >= 0) bias[c*4 + j] = 4;
+      const jx = tx + Math.floor(r()*5) - 2, jy = ty + Math.floor(r()*5) - 2;
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){
+        const X = jx + x, Y = jy + y; if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        const j = 'GHTP'.indexOf(t.classes[(oy + y)*t.w + ox + x]);
+        if (j >= 0) bias[(Y*N + X)*4 + j] *= TEMPLATE_VOTE;
       }
     }
   }
@@ -172,7 +179,7 @@ function squareDomains(R, fx, sq, topo, step, seed){
   // hard stamps: seeded spots off the corridors and the ring, structure cells locked
   const placed = [];
   if (step.stamps){
-    // cliff corners and stairs belong to relief; the O6 squares are flat, so only open-field pieces are placed
+    // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N);
     for (let c = 0; c < N*N; c++) if (topo.reserved[c]) busy[c] = 1;
@@ -193,12 +200,13 @@ function squareDomains(R, fx, sq, topo, step, seed){
       placed.push({ id:s.id, x:x0, y:y0 });
     }
   }
-  return { dom, bias, locked, placed };
+  const prio = Uint8Array.from(topo.reserved, v => v === 1 ? 1 : 0);
+  return { dom, bias, locked, placed, prio };
 }
 
 // ---------- the WFC core on any W×H grid ----------
 // dom: Uint32Array W*H*words (modified in place); bias: per cell G/H/T/P multipliers. Returns { ok, cells, backtracks, why }.
-function solveGrid(R, W, H, dom, bias, seed, maxBacktracks = MAX_BACKTRACKS, checkOnly = false){
+function solveGrid(R, W, H, dom, bias, seed, maxBacktracks = MAX_BACKTRACKS, checkOnly = false, prio = null){
   const nW = R.words, nS = R.nS, cells = new Int32Array(W*H).fill(-1), r = rng(seed);
   const trail = [];                                         // [cell, ...old words]
   const stamp = new Int32Array(W*H).fill(-1);               // decision level that last saved this cell
@@ -249,8 +257,10 @@ function solveGrid(R, W, H, dom, bias, seed, maxBacktracks = MAX_BACKTRACKS, che
   if (checkOnly) return { ok:true, backtracks };
   for (;;){
     // most constrained undecided cell; seeded tie-break
-    let best = -1, bestN = Infinity, bestT = 0;
-    for (let c = 0; c < W*H; c++){ const n = count(c); if (n > 1 && (n < bestN || (n === bestN && (hash32(seed, c) > bestT)))){ best = c; bestN = n; bestT = hash32(seed, c); } }
+    // cells with a higher priority go first (the path corridor, so the road is laid as one piece)
+    let best = -1, bestN = Infinity, bestT = 0, bestP = -1;
+    for (let c = 0; c < W*H; c++){ const n = count(c); if (n <= 1) continue; const p = prio ? prio[c] : 0, t = hash32(seed, c);
+      if (p > bestP || (p === bestP && (n < bestN || (n === bestN && t > bestT)))){ best = c; bestN = n; bestT = t; bestP = p; } }
     if (best < 0) break;
     const opts = []; let tot = 0;
     forEachBit(dom.subarray(best*nW, best*nW + nW), s => { const w = weightOf(best, s); opts.push([s, w]); tot += w; });
@@ -289,14 +299,14 @@ function solvePair(R, fx, opts = {}){
     const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i)));
     // the seam block first: SEAM_DEPTH columns of A's east edge + SEAM_DEPTH of B's west edge, one grid
     if (seam){
-      const K = SEAM_DEPTH, BW = 2*K, bdom = new Uint32Array(BW*N*nW), bbias = new Float32Array(BW*N*4);
+      const K = SEAM_DEPTH, BW = 2*K, bdom = new Uint32Array(BW*N*nW), bbias = new Float32Array(BW*N*4), bprio = new Uint8Array(BW*N);
       const A = dd[seam.a], B = dd[seam.b];
       for (let y = 0; y < N; y++) for (let x = 0; x < BW; x++){
         const [src, sx] = x < K ? [A, N - K + x] : [B, x - K], c = y*N + sx, b = y*BW + x;
-        bdom.set(src.dom.subarray(c*nW, c*nW + nW), b*nW); bbias.set(src.bias.subarray(c*4, c*4 + 4), b*4);
+        bdom.set(src.dom.subarray(c*nW, c*nW + nW), b*nW); bbias.set(src.bias.subarray(c*4, c*4 + 4), b*4); bprio[b] = src.prio[c];
       }
       // the seam's own two columns are the shared edge: outside the openings they stay closed on both sides
-      const res = solveGrid(R, BW, N, bdom, bbias, hash32(seed, 0xB10C));
+      const res = solveGrid(R, BW, N, bdom, bbias, hash32(seed, 0xB10C), MAX_BACKTRACKS, false, bprio);
       if (!res.ok){ lastWhy = `seam block: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); continue; }
       for (let y = 0; y < N; y++) for (let x = 0; x < BW; x++){
         const [src, sx] = x < K ? [A, N - K + x] : [B, x - K], c = y*N + sx, s = res.cells[y*BW + x];
@@ -306,7 +316,7 @@ function solvePair(R, fx, opts = {}){
     }
     const out = []; let failed = false;
     for (let i = 0; i < fx.squares.length; i++){
-      const res = solveGrid(R, N, N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50));
+      const res = solveGrid(R, N, N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50), MAX_BACKTRACKS, false, dd[i].prio);
       if (!res.ok){ lastWhy = `square ${i}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true; break; }
       log.push(`${step.name}: square ${i} solved (${res.backtracks} backtracks, stamps ${dd[i].placed.map(p => p.id).join(' ') || 'none'})`);
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });

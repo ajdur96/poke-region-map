@@ -17,7 +17,7 @@ O6 Solver: one square and a neighbour. Branch `claude/project-thread-fty4ss`, dr
 - Still open from O5: atlas has 31 features (one over 15 to 30); Python freshness tests (KB, atlas, solver rules) aren't in CI.
 
 ## 4. Questions for the owner
-- Review the sheet (look issues: path reads as a clearing, lone ledges, blocky trees) and say whether O6 merges or wants tuning first (owner check-in).
+- After the light tuning pass (ledges out, softer trees, path art on the path only): merge O6, or ask for a road stamp so the road draws as continuous dirt (owner check-in).
 
 ## 5. Next step
 After the check-in: X4 (2×2 then 3×3 connected maps in game) using `blocks()` output, then O7.
