@@ -84,7 +84,7 @@ _Now: F1 done 2026-12-15 (CI runs every Node test, MIT LICENSE, NOTICE, README f
 | F5 Demo as an entry point | S | F3 | the demo runs on `src/` with an offline config |
 
 ### X. ROM export and build
-_Now: X1 to X3 merged (Dec 18). X4 built (Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps and is walked across every seam in CI; waiting on CI and the owner's look._
+_Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge encounter tables in the ROM with time of day checked in CI); X4 built (PR 14, Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps, walked across all 16 seam crossings in CI; X7 delivery spike built Dec 21: one build, then Route 101 written into the ROM's data block with no recompiling, walked in CI; PL-08 waits on the Hub review._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

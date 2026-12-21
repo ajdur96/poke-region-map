@@ -3,7 +3,9 @@
  * presses A until the player stands on Route 101 at the start tile, then walks a fixed route and
  * checks the player's map and position after every step.
  *
- * Usage: walkDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM OLDALE_GROUP OLDALE_NUM START_X START_Y
+ * Usage: walkDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM OLDALE_GROUP OLDALE_NUM START_X START_Y [STEPS_FILE]
+ * STEPS_FILE (optional) replaces the built-in steps: one step per line, "name|KEY|x|y|toOldale" with KEY one of
+ * UP, DOWN, LEFT, RIGHT (tests/emu/regionBlockTest.py uses it for an edited Route 101).
  * Writes OUT_DIR/walkResult.json and OUT_DIR/start.ppm, OUT_DIR/end.ppm. Exit 0 when every step matches.
  *
  * gSaveBlock1Ptr->pos (s16 x, y) is at +0 and location.mapGroup / mapNum (s8) at +4 / +5 (include/global.h).
@@ -23,7 +25,7 @@ enum { KEY_A = 0, KEY_B, KEY_SELECT, KEY_START, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY
 struct Step { const char* name; int key; int x, y; int toOldale; };
 
 /* x, y are Route 101 coordinates; toOldale steps check only the map */
-static const struct Step STEPS[] = {
+static const struct Step DEFAULT_STEPS[] = {
     {"path east 1", KEY_RIGHT, 9, 3, 0},
     {"path east 2", KEY_RIGHT, 10, 3, 0},
     {"path east 3", KEY_RIGHT, 11, 3, 0},
@@ -44,7 +46,11 @@ static const struct Step STEPS[] = {
     {"ledge hop down", KEY_DOWN, 8, 7, 0},
     {"ledge blocks climbing up", KEY_UP, 8, 7, 0},
 };
-#define NUM_STEPS (sizeof(STEPS) / sizeof(STEPS[0]))
+#define MAX_STEPS 64
+static struct Step fileSteps[MAX_STEPS];
+static char fileNames[MAX_STEPS][64];
+static const struct Step* STEPS = DEFAULT_STEPS;
+static size_t NUM_STEPS = sizeof(DEFAULT_STEPS) / sizeof(DEFAULT_STEPS[0]);
 #define HOLD_MAX 40
 #define SETTLE 48
 #define BOOT_MAX 7200
@@ -55,6 +61,35 @@ static struct mCore* core;
 static color_t* video;
 static unsigned width, height;
 static unsigned saveBlockPtr;
+
+static int loadSteps(const char* path) {
+    static const char* keys[] = {"A", "B", "SELECT", "START", "RIGHT", "LEFT", "UP", "DOWN"};
+    FILE* f = fopen(path, "r");
+    char line[256], key[16];
+    size_t n = 0;
+    if (!f)
+        return 0;
+    while (n < MAX_STEPS && fgets(line, sizeof(line), f)) {
+        struct Step* st = &fileSteps[n];
+        if (sscanf(line, "%63[^|]|%15[^|]|%d|%d|%d", fileNames[n], key, &st->x, &st->y, &st->toOldale) != 5)
+            continue;
+        st->key = -1;
+        for (int k = 0; k < 8; k++)
+            if (!strcmp(key, keys[k]))
+                st->key = k;
+        if (st->key < 0) {
+            fclose(f);
+            return 0;
+        }
+        st->name = fileNames[n++];
+    }
+    fclose(f);
+    if (!n)
+        return 0;
+    STEPS = fileSteps;
+    NUM_STEPS = n;
+    return 1;
+}
 
 static void quietLog(struct mLogger* logger, int category, enum mLogLevel level, const char* format, va_list args) {
     (void) logger; (void) category; (void) level; (void) format; (void) args;
@@ -102,8 +137,12 @@ static void fmtState(char* buf, size_t n, struct State s) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 10) {
-        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM OLDALE_GROUP OLDALE_NUM START_X START_Y\n", argv[0]);
+    if (argc != 10 && argc != 11) {
+        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM OLDALE_GROUP OLDALE_NUM START_X START_Y [STEPS_FILE]\n", argv[0]);
+        return 2;
+    }
+    if (argc == 11 && !loadSteps(argv[10])) {
+        fprintf(stderr, "cannot read steps from %s\n", argv[10]);
         return 2;
     }
     const char* rom = argv[1];

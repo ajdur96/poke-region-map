@@ -1,6 +1,6 @@
 name: Export and build
 
-# X1/X2/X3/X4. Runs only when the exporter, the solver, the harness or their fixtures change, and by hand from the
+# X1/X2/X3/X4/X7. Runs only when the exporter, the solver, the harness or their fixtures change, and by hand from the
 # Actions tab. Not a required check: the ROM build takes several minutes.
 # Pinned to ubuntu-24.04 (GCC 13), the owner's local WSL setup, so both build the same compiler's ROM;
 # ubuntu-latest moved to 26.04 (GCC 14) and gave a different ROM hash.
@@ -12,6 +12,7 @@ on:
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
       - 'tests/emu/**'
+      - 'engine/**'
       - '.github/workflows/export.yml'
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - 'tools/apply_to_pokeemerald.py'
       - 'tests/fixtures/**'
       - 'tests/emu/**'
+      - 'engine/**'
       - '.github/workflows/export.yml'
   workflow_dispatch:
 
@@ -44,7 +46,7 @@ jobs:
           git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
             '/data/tilesets/**/metatiles.bin' /data/event_scripts.s /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/
       - name: Unit tests and vanilla round trip
-        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -98,6 +100,10 @@ jobs:
             ${{ runner.temp }}/region/walkResult.json
             ${{ runner.temp }}/region_report.json
           if-no-files-found: ignore
+      - name: Delivery spike (X7), one build, maps written into the ROM afterwards
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/region-block-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/region_block_build.json"
+          python3 tests/emu/regionBlockTest.py "$RUNNER_TEMP/engine" tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/regionBlock"
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -107,6 +113,8 @@ jobs:
             ${{ runner.temp }}/walk/*.ppm
             ${{ runner.temp }}/walk/walkResult.json
             ${{ runner.temp }}/encounters/*.json
+            ${{ runner.temp }}/regionBlock/regionBlockResult.json
+            ${{ runner.temp }}/regionBlock/*/*.ppm
           if-no-files-found: ignore
       - name: Upload the build report
         if: always()
