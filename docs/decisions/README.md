@@ -71,6 +71,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | EN-14 | Calibrate one value at a time; record each as sourced, proxy or gameplay-calibrated | 2026-11-24 | encounters › Stage 8 |
 | EN-15 | Every ecological variable must earn its place | 2026-11-24 | encounters › Background |
 | EN-16 | Vertical slice first (Arlington, end to end, before the ecological layers); narrowed to JSON export | 2026-11-24, 11-29 | encounters › Architecture |
+| **EN-17** | Starters: "least represented type" counts families; each type that appears at any stage of a family counts once | 2026-12-18 | Owner, Hub check-in; encounters › Scope (Starters) |
 | OA-01 | Five layers; zero illegal output; no repair passes | 2026-12-05 | overworld-architecture › Principle |
 | OA-02 | Only neighbour pairs are strict; 2×2 and 3×3 windows are guidance | 2026-12-05 | overworld-architecture › Legality |
 | OA-03 | Arrangements Emerald never shows need the owner's approval by eye | 2026-12-05 | overworld-architecture › Legality |
