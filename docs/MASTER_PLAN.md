@@ -209,7 +209,7 @@ _Now: builders work; several runs happen only on the owner's machine._
 ### A. Companion apps and release
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
-| A1 Starter questions | S | E2 | families or species for "least represented", and the homogeneity measure |
+| A1 Starter questions | S | E2 | the homogeneity measure settled (families vs species decided: EN-17) |
 | A2 Pyramid and Safari | S | S2 | Safari families in the pyramid; Safari settings in share links |
 | A3 Methodology and credits | M | E2 | the Sources tab write-up; credits for every data source, all art and every borrowed technique |
 | A4 Release checks (v1b) | M | X6, R3, O9 | licences, tile policy, load time on a phone, docs |

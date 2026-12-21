@@ -267,12 +267,12 @@ The generator answers four separate questions per table (zone × method × time 
 - **Seasons:** parked. Why: not sure it's wanted.
 - **Starters (decided 2026-12-03, owner's rule; no build work yet):**
   1. Run after every native Pokémon is placed — all outdoor encounter tables **and** dungeon tables.
-  2. **Starter type** = the type least proportionally represented in the region: (families of that type in the region) ÷ (all families of that type in the roster). Open: count families or individual species.
+  2. **Starter type** = the type least proportionally represented in the region: (families of that type in the region) ÷ (all families of that type in the roster). ~~Open: count families or individual species.~~ **Decided 2026-12-18 (EN-17): families; each type that appears at any stage of a family counts once** (e.g. the Charmander family counts once for Fire and once for Flying).
   3. Pick **3 Pokémon from families not present in the region**.
   4. All three evolve **the same number of times** — all once or all twice, no mixing.
   5. The starter type is present **through the whole evolution line**.
   6. Among all valid trios, choose the one with the **most homogeneous base stat totals** (first and final forms).
-  - **Refinements (decided 2026-12-03):** ties between types are broken **at random**; if a type has **no valid trio, fall back to the next least-represented type**; **branching lines use the average** of their final forms. How "most homogeneous" is measured: **later**. Still open: families vs individual species in step 2; the generation toggle.
+  - **Refinements (decided 2026-12-03):** ties between types are broken **at random**; if a type has **no valid trio, fall back to the next least-represented type**; **branching lines use the average** of their final forms. How "most homogeneous" is measured: **later**. Still open: the generation toggle. (Families vs species in step 2: decided 2026-12-18, EN-17.)
   - Earlier rules (changed): random pure Normal type not in the region (2026-12-01); before that, the player chose the starters' generation or Random.
 
 ---
