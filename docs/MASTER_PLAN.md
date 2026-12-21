@@ -10,6 +10,7 @@ Pick a real place on Earth and get a pokeemerald-expansion ROM hack region built
 
 - **v1a, a playable region.** *Proposed:* Arlington (the slice region in EN-16), playable from a new game to Champion: the tutorial, eight habitat gyms, the missions that carry the story (ST-06), calibrated wild encounters, and the dungeons the region gets. It is built by the same pipeline the public tool uses. Changes go through the Forge's editor, never into the ROM by hand, so v1a also proves the tool. Which missions are required to reach the League is still open (story › Open), so N1 settles the v1a mission list.
 - **v1b, the public tool.** *Proposed:* anyone forges any region in the browser (OW-07) and downloads a package that builds a ROM on a clean checkout of the pinned engine (EN-01). It is validated on the encounters test areas (Arlington, Salt Lake, Amazon, Sahara, Scottish Highlands, Hawaii, Antarctica, plus the synthetic cases), with licences and credits in order.
+- **Carryover trilogy (PL-17, Decided 2026-12-21).** A Champion save carries into a second and third region (decisions/carryover.md). It is its own track after v1a, parallel to v1b, and does not gate v1b. Only the save stamp (K1) is part of v1a, so Arlington saves can carry forward.
 - **Not in v1** *(Proposed)*: the long-run subjects (story › Ideas being workshopped, "NOT version 1.0"), seasons (parked), and the undecided gimmicks such as Mega, Z-Moves and Dynamax (mechanics › Open).
 
 ## 2. Principles
@@ -38,6 +39,7 @@ src/
   forge/                framing, fetchers, terrain, towns, routes, landmarks, naming, editor, io
   render/               town map styles, themes, animation, posters
   overworld/            plan/ (masses, routes, levels, validator), atlas/, solver/, audit/, legacy/ (frozen)
+  carryover/            save reader, bake step for the next region (docs/specs/save-carryover.md)
   progression/          gating graph (badges, HMs, story events) and the completability checker
   encounters/           zones, fit, select, slots, levels, dungeons, safari
   export/pokeemerald/   region map, MAPSECs, wild encounters, layouts, map.json, connections, manifest, budgets
@@ -175,7 +177,7 @@ _Now: nothing built; the designs live in the story, mechanics and encounters log
 | C1 Config pass | S | X1 | Rock Climb, the repeat pop-up, mud as `MB_NO_RUNNING` and the `FREE_*` choices set (mechanics › Open) |
 | C2 Levels, unlocks, evolution roll | L | X3 | EN-09 and EN-10 and the evolution roll working in game, as one work item, through runtime hooks over one static table per zone (PL-09) |
 | C3 Gyms and HMs | L | C1, N1 | habitat gyms, the one-Pokémon gauntlet, the field move for the winner, single-use HM items, HM compatibility, trade evolutions (conflict 8) |
-| C4 Missions engine | L | C1, N1 | Field Notes, Match Call delivery, the objective library, the follower NPC |
+| C4 Missions engine | L | C1, N1 | Field Notes, Match Call delivery, the objective library, the follower NPC; finishing a mission or Field Notes entry sets its carryover bit (K2) |
 | C5 Rewards and guards | M | C3 | earned Pokémon followers, soft-lock guards backed by N7's checker, Safari stage swaps through the same hooks as C2 |
 
 **Draws on:** Roguémon's wild-table hooks (C2, C5).
@@ -211,6 +213,20 @@ _Now: builders work; several runs happen only on the owner's machine._
 | A2 Pyramid and Safari | S | S2 | Safari families in the pyramid; Safari settings in share links |
 | A3 Methodology and credits | M | E2 | the Sources tab write-up; credits for every data source, all art and every borrowed technique |
 | A4 Release checks (v1b) | M | X6, R3, O9 | licences, tile policy, load time on a phone, docs |
+
+### K. Carryover (PL-17)
+_Now: decisions logged (CO-01 to CO-05) and the spec written (docs/specs/save-carryover.md); no code._
+
+K1 is part of v1a. K3 to K6 run in the side slot after v1a, parallel to v1b.
+
+| Phase | Size | Needs | Done when |
+|---|---|---|---|
+| K1 Save stamp | S | C1, X1 | `CarryoverSave` is in SaveBlock3, New Game writes it, and the generated layout manifest and its CI guard exist |
+| K2 Registries | S | N1, N3 | missions, Field Notes, professors and teams have stable IDs; finishing a mission sets its bit (through C4) |
+| K3 Save reader | M | K1, F2 | the JavaScript reader passes the synthetic saves and one real CI save |
+| K4 Bake the next region | M | K3, X5, E2 | frame overlap check (`frameBounds()` pulled out of the map view), generation lock, soft bias, carried missions with the Safari Zone or dungeon fallback, the egg, and the new blob |
+| K5 Regions 2 and 3 content | L | K4, N5 | new professors and teams, region 2 and 3 openings, the egg hatching after the tutorial, the badge trophy case and the lifetime Dex screen |
+| K6 Breeding desk | M | K5, S3 | last-stretch unlocks and ambassador animals in the Safari Zone |
 
 ## 5. Roadmap
 
@@ -279,6 +295,13 @@ gantt
     A1 Starter questions             :a1, after e2, 2d
     A2 Pyramid and Safari            :a2, after s2, 2d
     A3 Methodology and credits       :a3, after e2, 5d
+    section Carryover
+    K1 Save stamp                    :crit, k1, after c1 x1, 2d
+    K2 Registries                    :k2, after n1 n3, 2d
+    K3 Save reader                   :k3, after k1 f2, 5d
+    K4 Bake the next region          :k4, after k3 x5 e2, 5d
+    K5 Regions 2 and 3 content       :k5, after k4 n5, 10d
+    K6 Breeding desk                 :k6, after k5 s3, 5d
     section Milestones
     M0 Foundation                    :milestone, m0, after f2 x1, 0d
     M1 First boot                    :crit, milestone, m1, after x2 x3, 0d
@@ -286,7 +309,7 @@ gantt
     M3 Generated maps walk           :crit, milestone, m3, after o7, 0d
     M4 Arlington walkable            :milestone, m4, after x5 d4, 0d
     M5 Systems ready                 :milestone, m5, after c2 c4 c5, 0d
-    M6 v1a playable Arlington        :crit, milestone, m6, after n5 m4 s3 e2 n6 o8c n7, 0d
+    M6 v1a playable Arlington        :crit, milestone, m6, after n5 m4 s3 e2 n6 o8c n7 k1, 0d
     section v1b
     O8b Expand for v1b               :crit, o8b, after m6, 20d
     O9 Scoring and scale             :crit, o9, after o8b, 10d
@@ -298,6 +321,8 @@ gantt
     X6 Public package                :x6, after x5 f4, 5d
     A4 Release checks                :crit, a4, after x6 r3 o9, 5d
     M7 v1b public tool               :crit, milestone, m7, after a4, 0d
+    M8 Second region                 :milestone, m8, after k5, 0d
+    M9 Trilogy                       :milestone, m9, after k6, 0d
 ```
 
 **Start here.** **F1** first: it is two sessions, and everything after it leans on CI. **E1** can run beside it from day one (the validation harness the encounters session was about to build), and **X1**, the build harness that leads to M1, follows F1. N1, D1, S1, R1 and P2 are mostly owner decisions and reviews that can fill gaps between sessions.
@@ -312,8 +337,10 @@ gantt
 | **M3 Generated maps walk** | a solver-made 3×3 window with zero illegal pairs, walked in game |
 | **M4 Arlington walkable** | every square and the dungeons it needs, connected, with Fly and heal locations |
 | **M5 Systems ready** | levels, unlocks, gyms and the missions engine working on test maps |
-| **M6 v1a: playable Arlington** | the progression checker passes; new game to Champion with no blockers, played through by the owner |
+| **M6 v1a: playable Arlington** | the progression checker passes; new game to Champion with no blockers, played through by the owner; an Arlington save holds a valid carryover stamp, checked by the reader in CI |
 | **M7 v1b: public tool** | the test areas forge and build from a clean checkout; credits complete; usable on a phone |
+| **M8 Second region** | an Arlington Champion save forges a region 2 ROM that doesn't overlap, with the egg, the carried missions and the lifetime Dex, played through the tutorial |
+| **M9 Trilogy** | region 3 plays to Champion and the breeding desk is open |
 
 ## 7. Fix now
 

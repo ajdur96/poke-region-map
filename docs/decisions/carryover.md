@@ -42,6 +42,12 @@ The owner's write-up of 2026-12-20 started in the Claude Project as `claude/carr
 - **The egg comes from the most recent Hall of Fame team (decided 2026-12-21).** Owner: "yes" to the recommendation.
 - **Mission fallback order (decided 2026-12-21):** the Safari Zone first, since every region has one; an indoor dungeon only when the mission's habitat is a cave or indoors. Owner: "yes" to the recommendation.
 
+## Plan (owner, 2026-12-21; PL-17)
+
+- **Carryover is its own track after v1a, parallel to v1b (decided 2026-12-21).** It does not become part of v1b.
+- **The save stamp (K1) is part of v1a (decided 2026-12-21),** and M6 gains a stamp check, so Arlington Champion saves can carry forward.
+- **Phases K1 to K6 and milestones M8 Second region and M9 Trilogy approved as written (2026-12-21).** See MASTER_PLAN › K.
+
 ## Leaning (owner, 2026-12-20)
 
 - **Breeding program is a simple breeding desk** (an NPC gives an egg of a missing species), maybe with some of the reintroduction idea. New species unlock as the regional Dex fills up.
