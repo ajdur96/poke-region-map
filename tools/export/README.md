@@ -12,6 +12,7 @@ Python 3 standard library only.
 | `encounters.py` | Installs a Forge wild-encounter export (X3): the Forge tables replace the engine's for the chosen maps, every other table stays, `OW_TIME_OF_DAY_ENCOUNTERS` goes TRUE, and a manifest (EN-03: seed, generator, settings, licence) goes next to the build report. Checks slot layout, slot counts, levels, species and map constants, and labels. |
 | `solvedRegion.py` | X4: solver output (`overworld/solver/runPair.js`) → a package of new maps, one per square, `<Name>_<x>_<y>` in their own map group, joined by connections across every seam, with a `quickStart` spot on the road. New maps get an empty `scripts.inc` and their include line from `buildRom.py`. |
 | `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
+| `makeTownMapFixture.js` | Makes the slice fixture's Town Map with the Forge's own export code (needs Playwright). |
 | `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
 | `testMapFormat.py` | Bit-packing unit tests; with `ENGINE_DIR` set, all 935 vanilla maps round-trip. |
 
@@ -46,7 +47,8 @@ python3 tools/export/solvedRegion.py overworld/solver/out/grass3x3.json tests/fi
 and `node overworld/solver/testSolver.js` checks the committed package still matches the solver.
 
 `tests/fixtures/encounter-slice-package/` is the X3 slice: the Forge's tables for the test region's
-"Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day. See its README.
+"Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day, plus a Forge Town Map
+(fictional region "Nimbus") as the game's region map. See its README.
 
 ## Run it
 
@@ -60,7 +62,7 @@ python3 tools/export/buildRom.py tests/fixtures/route101-package
 ```
 
 To try a build by hand without the intro, add `--quick-start` (optionally `--starter SPECIES_TREECKO`):
-New Game puts you on Route 101 with one Pokémon. In mGBA, Tools > Game Overrides > Realtime clock sets
+New Game puts you on Route 101 with one Pokémon and the PokéNav (Start > PokéNav > map shows the Town Map). In mGBA, Tools > Game Overrides > Realtime clock sets
 the hour, and with quick start the game's time of day follows it directly. Not for release ROMs.
 
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
@@ -69,7 +71,8 @@ resets checkouts it cloned itself.
 CI (`.github/workflows/export.yml`) round-trips every vanilla map, checks the budget, builds the
 fixture ROM on GitHub's runner, and then boots a test build in headless mGBA and walks Route 101
 (`tests/emu/walkTest.py`: path, a fence, the Oldale connection both ways, a ledge hop and the blocked
-climb), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
+climb), opens the region map from the PokéNav and compares it with the Forge's export, picture and names
+(`tests/emu/townMapTest.py`), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
 23:30 (`tests/emu/encounterTest.py`): each roll must be the game's own time of day and a species from
 that time's Forge table. Last, it builds the 3×3 region with the quick start on its centre square and walks a
 tour through all nine squares (`tests/emu/regionWalkTest.py`), checking map and tile after every step and saving
@@ -77,6 +80,7 @@ a screenshot at every seam crossing. It runs whenever these files change, or by 
 
 ## Not yet
 
+- The game still titles the region map "HOENN MAP"; the Forge's region name isn't written into the ROM yet.
 - New maps carry placeholder MAPSEC, music and weather, and no encounter tables, until X5. Until then Forge
   encounter tables go onto existing engine maps through `encounters.maps`.
 - Levels are the Forge's placeholder (5) until badge scaling (C2).
