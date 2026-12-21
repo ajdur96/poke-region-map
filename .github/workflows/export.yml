@@ -52,16 +52,18 @@ jobs:
           echo "sparse clone for CI" > "$RUNNER_TEMP/engine/.git/poke-region-map-harness"
           python tools/export/buildRom.py tests/fixtures/route101-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/r.json"
           python -c "import json,sys; c=json.load(open(sys.argv[1]))['changedFiles']; print(c); sys.exit(1 if c else 0)" "$RUNNER_TEMP/r.json"
-      - name: Applying the encounter slice changes only the tables and the time-of-day switch
+      - name: Applying the Forge slice changes only the encounter tables, the time-of-day switch and the region map
         run: |
+          git -C "$RUNNER_TEMP/engine" sparse-checkout add /graphics/pokenav/region_map/ /src/region_map.c
           python tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/e.json"
-          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); sys.exit(0 if c == ['include/config/overworld.h', 'src/data/wild_encounters.json'] else 1)" "$RUNNER_TEMP/e.json"
+          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); sys.exit(0 if c == ['graphics/pokenav/region_map/map.bin', 'graphics/pokenav/region_map/map.pal', 'graphics/pokenav/region_map/map.png', 'include/config/overworld.h', 'src/data/region_map/region_map_layout.h', 'src/data/region_map/region_map_sections.json', 'src/data/wild_encounters.json', 'src/region_map.c'] else 1)" "$RUNNER_TEMP/e.json"
 
   build-rom:
     # The harness end to end: clone the pinned engine, apply the encounter-slice fixture (Forge tables on
-    # Route 101, time-of-day encounters on; the map itself is vanilla), check the budget, make; then a
-    # test build boots in headless mGBA, walks Route 101 (tests/emu/walkTest.py) and rolls encounters in
-    # its grass at four clock times (tests/emu/encounterTest.py).
+    # Route 101, time-of-day encounters on, a Forge Town Map as the region map; Route 101 itself is
+    # vanilla), check the budget, make; then a test build boots in headless mGBA, walks Route 101
+    # (tests/emu/walkTest.py), opens the region map (tests/emu/townMapTest.py) and rolls encounters in
+    # the grass at four clock times (tests/emu/encounterTest.py).
     # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
     needs: round-trip
     runs-on: ubuntu-24.04
@@ -78,6 +80,8 @@ jobs:
         run: |
           sudo apt-get install -y -q libmgba-dev
           python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
+      - name: The Forge Town Map on the PokéNav's region map
+        run: python3 tests/emu/townMapTest.py "$RUNNER_TEMP/engine" tests/fixtures/encounter-slice-package --out "$RUNNER_TEMP/townMap"
       - name: Time-of-day encounters on Route 101
         run: python3 tests/emu/encounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/encounter-slice-package --out "$RUNNER_TEMP/encounters"
       - name: Delivery spike (X7), one build, maps written into the ROM afterwards
@@ -92,6 +96,8 @@ jobs:
           path: |
             ${{ runner.temp }}/walk/*.ppm
             ${{ runner.temp }}/walk/walkResult.json
+            ${{ runner.temp }}/townMap/*.png
+            ${{ runner.temp }}/townMap/townMapResult.json
             ${{ runner.temp }}/encounters/*.json
             ${{ runner.temp }}/regionBlock/regionBlockResult.json
             ${{ runner.temp }}/regionBlock/*/*.ppm
