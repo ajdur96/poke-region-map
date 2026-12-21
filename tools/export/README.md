@@ -35,7 +35,8 @@ already exist in the engine, which only happens once X4/X5 bring the region's ow
 changes no file, which proves the format carries everything that map needs (X2's round trip).
 
 `tests/fixtures/encounter-slice-package/` is the X3 slice: the Forge's tables for the test region's
-"Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day. See its README.
+"Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day, plus a Forge Town Map
+(fictional region "Nimbus") as the game's region map. See its README.
 
 ## Run it
 
@@ -49,7 +50,7 @@ python3 tools/export/buildRom.py tests/fixtures/route101-package
 ```
 
 To try a build by hand without the intro, add `--quick-start` (optionally `--starter SPECIES_TREECKO`):
-New Game puts you on Route 101 with one Pokémon. In mGBA, Tools > Game Overrides > Realtime clock sets
+New Game puts you on Route 101 with one Pokémon and the PokéNav (Start > PokéNav > map shows the Town Map). In mGBA, Tools > Game Overrides > Realtime clock sets
 the hour, and with quick start the game's time of day follows it directly. Not for release ROMs.
 
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
@@ -58,12 +59,14 @@ resets checkouts it cloned itself.
 CI (`.github/workflows/export.yml`) round-trips every vanilla map, checks the budget, builds the
 fixture ROM on GitHub's runner, and then boots a test build in headless mGBA and walks Route 101
 (`tests/emu/walkTest.py`: path, a fence, the Oldale connection both ways, a ledge hop and the blocked
-climb), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
+climb), opens the region map from the PokéNav and compares it with the Forge's export, picture and names
+(`tests/emu/townMapTest.py`), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
 23:30 (`tests/emu/encounterTest.py`): each roll must be the game's own time of day and a species from
 that time's Forge table. It runs whenever these files change, or by hand from the Actions tab.
 
 ## Not yet
 
+- The game still titles the region map "HOENN MAP"; the Forge's region name isn't written into the ROM yet.
 - New maps (not already in the engine) need `scripts.inc` and build wiring: X4/X5. Until then Forge
   encounter tables go onto existing engine maps through `encounters.maps`.
 - Levels are the Forge's placeholder (5) until badge scaling (C2).

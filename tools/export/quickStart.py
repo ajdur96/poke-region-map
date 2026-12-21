@@ -6,6 +6,7 @@ patches the engine's C after the package is applied, so the harness's next run r
   - the truck and the house are skipped: the player starts on Route 101 at START, away from the
     Birch-rescue triggers
   - the player is named PLAYER (boy); one Pokémon (STARTER at STARTER_LEVEL) is in the party
+  - the PokéNav is in the Start menu, so the region map (the Forge's Town Map) can be looked at
   - the opening story is marked done (Birch rescued, starter, Pokédex, running shoes), so Route 101's
     and Littleroot's intro triggers stay quiet. Later story (rival, Route 103) is untouched; the
     Pokédex shows only what you have seen. This is a test sandbox, not a consistent save
@@ -32,7 +33,9 @@ STORY_FLAGS = ['FLAG_SYS_POKEMON_GET', 'FLAG_SYS_POKEDEX_GET', 'FLAG_SYS_B_DASH'
                'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM', 'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING',
                'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_BRENDAN', 'FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM',
                'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM', 'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MAY',
-               'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM', 'FLAG_MET_RIVAL_MOM']
+               'FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM', 'FLAG_MET_RIVAL_MOM',
+               # not opening story: the PokéNav (Devon's gift in Rustboro), so the region map can be opened
+               'FLAG_SYS_POKENAV_GET']
 STORY_VARS = [('VAR_ROUTE101_STATE', 3), ('VAR_BIRCH_LAB_STATE', 5), ('VAR_LITTLEROOT_INTRO_STATE', 7),
               ('VAR_LITTLEROOT_TOWN_STATE', 4), ('VAR_LITTLEROOT_RIVAL_STATE', 4),
               ('VAR_LITTLEROOT_HOUSES_STATE_MAY', 2), ('VAR_LITTLEROOT_HOUSES_STATE_BRENDAN', 2)]
