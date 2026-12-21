@@ -20,6 +20,9 @@ Steps:
        "encounters": a Forge wild-encounter export (tools/export/encounters.py): installs the tables,
                   switches on time-of-day encounters, and writes encounters_manifest.json next to
                   the report
+       "enginePatches": names of engine patch sets under engine/ (engine/enginePatches.py), such as
+                  "regionBlock" (X7: map layouts read from a data block written after the build by
+                  tools/export/regionBlock.py)
   4. Budget check (tools/export/budget.py); new problems stop the run.
      --quick-start then patches the engine so New Game starts on Route 101 with one Pokemon (default
      Mudkip, Lv 10), for trying a build by hand (tools/export/quickStart.py). Not for release ROMs.
@@ -41,8 +44,10 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, 'engine'))
 import budget  # noqa: E402
 import encounters  # noqa: E402
+import enginePatches  # noqa: E402
 import mapFormat as mf  # noqa: E402
 import quickStart  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
@@ -141,6 +146,14 @@ def applyEncounters(engine, packageDir, spec, log):
         raise HarnessError(f'encounters: {err}')
 
 
+def applyEnginePatches(engine, names, log):
+    try:
+        for name in names:
+            enginePatches.apply(engine, name, log)
+    except enginePatches.EnginePatchError as err:
+        raise HarnessError(str(err))
+
+
 def findCompiler():
     if shutil.which('arm-none-eabi-gcc'):
         return shutil.which('arm-none-eabi-gcc')
@@ -211,6 +224,8 @@ def main():
     try:
         report['engineCommit'] = step('engine', lambda: prepareEngine(engine, log))
         pkg = step('package', lambda: loadPackage(packageDir))
+        if pkg.get('enginePatches'):
+            step('enginePatches', lambda: applyEnginePatches(engine, pkg['enginePatches'], log))
         if pkg.get('townMap'):
             step('townMap', lambda: applyTownMap(engine, packageDir, pkg['townMap'], log))
         if pkg.get('maps'):
