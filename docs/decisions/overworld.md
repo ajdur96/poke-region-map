@@ -731,6 +731,20 @@ Built in `tools/overworld/` (PR 12, Account A); output `overworld/featureAtlas.j
 - **Hard stamp validation, all 22 pass:** every source matches the stamp exactly; every cell's collision and elevation occurs on that metatile in vanilla; every pair inside the footprint and every neighbour seen around it is attested in the O4 adjacency (each source checked in its own secondary); every open side of every edge cell has at least one attested neighbour (`borderDomains`, the solver's starting domains); stairs open onto walkable ground above and below; each ledge stamp has a usable jump. Vanilla lets a ledge cell sit against a tree, so the jump check asks for one usable cell, not all.
 - **Tileset needs:** H6, H7 and H31 use Lilycove art; every other feature is General only and works with any secondary.
 
+## O6 Solver: one square and a neighbour (built 2026-12-21, engine 79dd436)
+
+Built in `overworld/solver/` and `tools/overworld/` (PR 13, Account A); method in `solver.js`, `gates.js` and `buildSolverRules.py` docstrings.
+
+- **Language: JavaScript (owner, 2026-12-21)**, so the Forge can run the same solver for O8c and v1b. Extraction stays in Python.
+- **Rule set (`rules-petalburg.json`):** 231 states from the six O5 grassland routes drawn with General or Petalburg ids, 6,052 KB-attested pairs. 74 are **free** (short grass, tall grass, trees, path at each class's most common collision and elevation); ledges, rock, stairs, man-made, water and sand enter only inside atlas hard stamps.
+- **Fixture:** legacy `planMasses` + `planRoutes` on a 3×3 all-grassland region (seed 777, 36×36 squares): A = junction (W, E, N), B = its east neighbour (W, S).
+- **Topology first:** path (3 wide) and trail (2 wide) corridors chiseled along the plan's coarse sketch; corridor cells keep only walkable field-level states, which is the connectivity constraint. The border ring outside ports keeps only non-walkable states (seam contract).
+- **Stamps:** 3 to 5 placeable stamps per square at seeded spots off the corridors, kept only if the domains stay arc consistent. Cliff corners and stairs are left out of flat squares (they belong to relief, O8a).
+- **Weights (soft):** state counts, pair counts, 2×2 micro-pattern counts, template class bias, path art strongly preferred on the path corridor and discouraged off it.
+- **Seam:** six columns each side solved as one block first, then locked; both interiors solve against it; openings must agree or the pair is rejected before any tile is picked.
+- **Results:** fixture passes technical (5,076 pairs, zero illegal) and gameplay gates; 50 of 50 seeds pass (40 on the first rung), median 0.34 s per pair in Node; 94% of 2×2 windows also occur in the grassland routes.
+- **Known look issues for the owner's review:** the path reads as a dirt clearing at the junction, not a continuous road; lone ledge pieces in open grass; tree masses are blocky. Visual scoring is O9; these are tuning, not legality.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**

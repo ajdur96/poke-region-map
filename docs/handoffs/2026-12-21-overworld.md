@@ -1,26 +1,26 @@
-# Overworld handoff, 2026-12-21 (O5)
+# Overworld handoff, 2026-12-21 (O6)
 
 ## 1. Phase, branch, PR, account
-O5 Feature Atlas: grassland. Branch `claude/project-thread-vdcs0f`, PR 12 [O5], Account A.
-- `tools/overworld/measureRouteCover.py` → `overworld/routeCover.json`: land cover shares per vanilla route (route pick).
-- `tools/overworld/mineFeatureCandidates.py` → `overworld/featureCandidates.json` + numbered review sheet (stage 1).
-- `tools/overworld/buildFeatureAtlas.py` → `overworld/featureAtlas.json` (stage 2): 31 features, 22 hard stamps (all validated), 9 soft templates, 2,200 micro-patterns. Picks pinned by id and first source, so a re-mine that renumbers fails loudly.
-- Pure Python over engine files (about 1 s each): runs in the cloud, no ROM compile.
-- Tests: `testFeatureAtlas.py` + `testMetatileKb.py` with `ENGINE_DIR`: 23 pass. The gallery was not run: no generator code changed.
+O6 Solver: one square and a neighbour. Branch `claude/project-thread-fty4ss`, draft PR 13 [O6], Account A.
+- `tools/overworld/buildSolverRules.py` → `overworld/solver/rules-petalburg.json` (states, KB-legal pairs, stamps, micro-patterns, templates).
+- `overworld/solver/makeFixture.js` → `fixtures/grassPair.json` (legacy planner intent: junction square + east neighbour).
+- `overworld/solver/solver.js` (topology first, domains, WFC with backtracking, seam block, retry ladder), `gates.js` (technical + gameplay, independent of the rule set), `runPair.js`.
+- `tools/overworld/renderSolverSheet.py`: review sheet in real art with corridor, opening, stamp and seam overlay.
+- Tests: `node overworld/solver/testSolver.js` (14 pass, in CI); `testSolverRules.py` + KB + atlas tests with `ENGINE_DIR`: 26 pass. Gallery not run: no legacy generator code changed.
 
 ## 2. Decisions logged
-`docs/decisions/overworld.md` › O5 Feature Atlas: grassland: routes 101, 102, 116, 117, 121, 123; house footprints wait for O8a; picks "Adjusted 30" plus H31 (owner, 2026-12-21).
+`docs/decisions/overworld.md` › O6 Solver: JavaScript (owner, 2026-12-21); free states vs stamp-only states; cliff corners and stairs kept out of flat squares.
 
 ## 3. For Hub
-- The atlas has 31 features, one over the plan's "15 to 30" (owner added H31, the two-row stair flight, after picking 30).
-- H6, H7 and H31 need the Lilycove secondary; everything else is General only.
-- Freshness tests (`testMetatileKb.py`, `testFeatureAtlas.py`) still aren't in CI; adding them to the export workflow's unit-test step would catch drift.
+- Results: fixture passes both hard gates with zero illegal pairs; 50 of 50 seeds pass, median 0.34 s per pair.
+- Connectivity is enforced by reserving the chiseled corridors before solving (fixed path, not a movable path constraint). Fine for O6; a movable constraint is an option if O8a needs it.
+- Still open from O5: atlas has 31 features (one over 15 to 30); Python freshness tests (KB, atlas, solver rules) aren't in CI.
 
 ## 4. Questions for the owner
-- Merge PR 12 (O5 has an owner check-in, so it merges on his word).
+- Review the sheet (look issues: path reads as a clearing, lone ledges, blocky trees) and say whether O6 merges or wants tuning first (owner check-in).
 
 ## 5. Next step
-O6 solver to PL-07, starting from `featureAtlas.json` (stamps lock first; `borderDomains` seed the border cells). Owner check-in before it starts.
+After the check-in: X4 (2×2 then 3×3 connected maps in game) using `blocks()` output, then O7.
 
 ## 6. Sessions spent
-O5: 1.
+O6: 1.

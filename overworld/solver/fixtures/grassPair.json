@@ -1,0 +1,93 @@
+{
+ "format": "poke-region-map-solver-fixture/1",
+ "source": "overworld/solver/makeFixture.js (legacy planMasses + planRoutes, seed 777)",
+ "N": 36,
+ "per": 9,
+ "cell": 4,
+ "seed": 777,
+ "secondary": "petalburg",
+ "pathWidth": 3,
+ "trailWidth": 2,
+ "squares": [
+  {
+   "x": 1,
+   "y": 1,
+   "role": "junction",
+   "ports": {
+    "W": 6,
+    "E": 6,
+    "N": 4
+   },
+   "path": [
+    54,
+    55,
+    56,
+    57,
+    58,
+    49,
+    40,
+    62,
+    53,
+    52,
+    43,
+    42,
+    41,
+    4,
+    13,
+    22,
+    31
+   ],
+   "trail": [
+    12,
+    11,
+    67,
+    68
+   ],
+   "junction": [
+    4,
+    4
+   ],
+   "portCells": [
+    54,
+    62,
+    4
+   ]
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "role": "traverse",
+   "ports": {
+    "W": 6,
+    "S": 3
+   },
+   "path": [
+    54,
+    63,
+    72,
+    73,
+    74,
+    75
+   ],
+   "trail": [
+    66,
+    57,
+    48,
+    45,
+    46
+   ],
+   "junction": null,
+   "portCells": [
+    54,
+    75
+   ]
+  }
+ ],
+ "seams": [
+  {
+   "a": 0,
+   "b": 1,
+   "side": "E"
+  }
+ ]
+}
