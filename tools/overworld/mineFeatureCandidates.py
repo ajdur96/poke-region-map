@@ -275,15 +275,16 @@ def drawWindow(render, routes, src, ww, hh, mask=None):
     return im
 
 
-def sheet(render, routes, stamps, templates, outPath):
+def sheet(render, routes, stamps, templates, outPath, ids=None):
     items = []
+    ids = ids or [f'H{i}' for i in range(1, len(stamps) + 1)] + [f'T{i}' for i in range(1, len(templates) + 1)]
     for i, c in enumerate(stamps, 1):
         mask = [cell != '.' for cell in c['cells']]
         img = drawWindow(render, routes, c['sources'][0], c['w'], c['h'], mask)
-        items.append((f"H{i} {c['kind']}", f"x{c['count']} / {len(c['maps'])} maps", img.resize((img.width*2, img.height*2), Image.NEAREST)))
+        items.append((f"{ids[i - 1]} {c['kind']}", f"x{c['count']} / {len(c['maps'])} maps", img.resize((img.width*2, img.height*2), Image.NEAREST)))
     for i, c in enumerate(templates, 1):
         img = drawWindow(render, routes, c['lead'], c['w'], c['h'])
-        items.append((f"T{i} {c['kind']}", f"x{c['count']} / {len(c['maps'])} maps", img))
+        items.append((f"{ids[len(stamps) + i - 1]} {c['kind']}", f"x{c['count']} / {len(c['maps'])} maps", img))
     colW, pad, cols = 160, 8, 8
     rows, x, y, rowH = [], 0, 0, 0
     pos = []
@@ -291,7 +292,7 @@ def sheet(render, routes, stamps, templates, outPath):
         cw = max(colW, img.width + pad)
         if x + cw > cols*colW:
             x, y, rowH = 0, y + rowH, 0
-        if name.startswith('T1 ') and x:
+        if name.startswith('T') and pos and not items[len(pos) - 1][0].startswith('T') and x:
             x, y, rowH = 0, y + rowH, 0
         pos.append((x, y))
         x += cw
