@@ -18,6 +18,7 @@ Nothing here is invented (overworld-architecture > Rules for the implementer):
   pathArt     every metatile of the grassland path edge sets (kept off the open field)
   water       (rustboro only, O8a) pond and river water: its tile for each shape of bank, and the land tiles that carry
               the bank below it
+  buildings   (rustboro only, O8a) whole vanilla buildings as states, with their door; overworld/solver/town.js places them
   bridge      (rustboro only, O8a) Route 104's wooden bridge. Its pairs on plain water and its east-west ends
               (engine/bridgeEnds) come from overworld/approvedPairs.json, the only pairs here that vanilla doesn't show
 
@@ -31,6 +32,7 @@ Usage: python3 tools/overworld/buildSolverRules.py ENGINE_DIR [SECONDARY] [OUT]
 import collections
 import json
 import os
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +58,9 @@ BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489,
 # east-west rows are [middle, west end, east end]; the ends are this project's own metatiles (engine/bridgeEnds)
 BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863], 'ewBottom': [844, 864, 865],
                 'ewShadow': [845, 866, 867]}
+# O8a town buildings, cut whole from vanilla maps: map, x, y, w, h, door column and row. All General tiles, so they fit any Emerald-family secondary.
+BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
+             'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
 JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
 
@@ -96,6 +101,20 @@ def legalPairs(kb, sec, d):
 def loadApproved(sec):
     sets = json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets']
     return {d: {tuple(p) for a in sets if a['secondary'] in ('general', sec) for p in a[d]} for d in ('east', 'south')}
+
+
+def buildingCells(engine):
+    """{id: building} with its cells as (metatile, collision, elevation), row by row, straight from the vanilla map."""
+    layouts = {v['name']: v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if 'name' in v}
+    out = {}
+    for name, (town, x0, y0, w, h, dx, dy) in BUILDINGS.items():
+        lay = layouts[f'{town}_Layout']
+        data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
+        blocks = struct.unpack(f'<{len(data)//2}H', data)
+        cells = [(v & 0x3FF, v >> 10 & 3, v >> 12) for y in range(h) for v in blocks[(y0 + y)*lay['width'] + x0:][:w]]
+        assert all(c[0] < NUM_PRIMARY for c in cells), f'{name} uses secondary tiles'
+        out[name] = {'w': w, 'h': h, 'door': [dx, dy], 'cells': cells}
+    return out
 
 
 def waterCells(kb, sec):
@@ -155,7 +174,9 @@ def build(engine, sec):
                 stampCells.add((c[0], c[1], c[2]))
     wet = waterCells(kb, sec) if sec == BRIDGE_SECONDARY else {}
     bank = set(BANK_CELLS) if wet else set()
-    keys = sorted(set(count) | stampCells | set(wet), key=lambda c: (numericId(keyOf(c)), c[1], c[2]))
+    kit = buildingCells(engine) if wet else {}
+    walls = {c for b in kit.values() for c in b['cells']}
+    keys = sorted(set(count) | stampCells | set(wet) | walls, key=lambda c: (numericId(keyOf(c)), c[1], c[2]))
     index = {c: i for i, c in enumerate(keys)}
 
     states = []
@@ -163,8 +184,8 @@ def build(engine, sec):
         mid = numericId(keyOf(c))
         beh = behaviourOf(kb, sec, mid)
         walk, jump = walkInfo(beh, c[1])
-        k = wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else '?'
-        free = c in count and c not in wet and k in FREE_CLASSES and (c[1], c[2]) == level[k]
+        k = 'M' if c in walls else wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else '?'
+        free = c in count and c not in wet and c not in walls and k in FREE_CLASSES and (c[1], c[2]) == level[k]
         states.append({'id': mid, 'coll': c[1], 'elev': c[2], 'cls': k, 'behaviour': beh, 'count': count.get(c, 0),
                        'walk': walk, 'jump': jump, 'free': free})
 
@@ -223,6 +244,8 @@ def build(engine, sec):
         out['water'] = {'shapes': {k: at(m, 1) for k, m in WATER_SHAPES.items()}, 'bank': sorted(index[c] for c in bank),
                         'edgeOnly': [index[(2, 1, 0)]]}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
+    if kit:
+        out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]

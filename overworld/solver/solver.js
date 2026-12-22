@@ -31,6 +31,7 @@
 
 const Water = typeof module !== 'undefined' && module.exports ? require('./water.js') : root.OverworldWater;
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
+const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
@@ -84,7 +85,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    water:json.water || null, bridge:json.bridge || null,
+    buildings:json.buildings || null, water:json.water || null, bridge:json.bridge || null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -311,6 +312,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       if (ground && ground[c] === Open.OPEN && !topo.reserved[c]) v &= below ? R.walkable[w] : R.freeWalk[w];
       else if (ground && ground[c] === Open.CLOSED) v &= R.blocking[w];
       else if (ground && ground[c] === Open.APART) v &= ~R.tall[w];      // no tall grass out of reach
+      if (topo.walls) v &= ~R.tall[w];                              // Emerald's towns have no tall grass
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
@@ -348,13 +350,15 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
     if (st === undefined) throw new Error(`road cell (${c % N}, ${(c/N) | 0}) has no tile for corners ${k}`);
     dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
   }
+  // a town's buildings
+  if (topo.walls) for (const [c, s] of topo.walls){ lock(dom, c, s); locked[c] = s; }
   // hard stamps: seeded spots off the corridors and the ring, structure cells locked
   const placed = [];
   if (step.stamps){
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N), stood = new Set();                      // stood: tiles the stamps so far block
-    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
+    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || (topo.walls && topo.walls.has(c)) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
@@ -557,6 +561,21 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
   }
   return `open ground: ${freed} closed tiles set free`;
 }
+// a town square: the openings of any square, but its streets and buildings come from town.js
+function townTopo(R, fx, sq, seed, water, edge){
+  const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
+  if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
+  const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
+  const t = Town.layTown(sq, N, fx.cell, R.buildings, clear, hash32(seed, 0x7043)); if (t.why) return t;
+  topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1;
+  topo.buildings = t.buildings; topo.walls = new Map();
+  for (const b of t.buildings){
+    const kit = R.buildings[b.id];
+    for (let y = -1; y <= b.h; y++) for (let x = -1; x <= b.w; x++){ const c = (b.y + y)*N + b.x + x;
+      if (x >= 0 && y >= 0 && x < b.w && y < b.h) topo.walls.set(c, kit.cells[y*b.w + x]); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+  }
+  return topo;
+}
 // the scenery's trees need a tile above for their crown and one below for their trunk
 function nearScenery(patch, N){
   return c => [0, -N, N, -1, 1].some(d => patch.has(c + d));
@@ -577,13 +596,19 @@ function solveRegion(R, fx, opts = {}){
   const land = Water.layWater(R, fx);
   if (land.why) return { ok:false, log, reject:land.why };
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
-  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70), water[i]));
+  const edges = fx.squares.map((sq, i) => scenery(R, fx, i)), topo = [];
+  for (const [i, sq] of fx.squares.entries()){
+    const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : chisel(sq, fx, seed, water[i]);
+    if (t.why) return { ok:false, log, reject:t.why };
+    topo.push(t);
+  }
   const disagree = seamContracts(fx, topo);
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
-  const blocksToSolve = seamBlocks(fx), edges = fx.squares.map((sq, i) => scenery(R, fx, i));
+  const blocksToSolve = seamBlocks(fx);
+  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), walls = topo[i].walls; return c => near(c) || !!(walls && walls.has(c)); };
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
-  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], nearScenery(edges[i].patch, fx.N), water[i], hash32(fx.seed, i, 0x09E2)); });
+  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
@@ -609,7 +634,7 @@ function solveRegion(R, fx, opts = {}){
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
     }
     if (failed) continue;
-    return { ok:true, step:step.name, log, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved })) };
+    return { ok:true, step:step.name, log, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }

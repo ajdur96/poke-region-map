@@ -31,7 +31,7 @@ function runPair(fx, opts = {}){
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
-      secondary:maps[i].sec, openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), backtracks:q.backtracks })),
+      secondary:maps[i].sec, openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), backtracks:q.backtracks })),
     secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}),
   };
 }
