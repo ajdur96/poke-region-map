@@ -2,7 +2,9 @@
  * Headless mGBA driver for tests/emu/townMapTest.py: boots a quick-start ROM, opens the region map from the
  * PokeNav (Start menu > PokeNav > map) and moves its cursor to given squares.
  *
- * Usage: townMapDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [X,Y ...]
+ * Usage: townMapDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [@ADDR=ID] [X,Y ...]
+ * @ADDR=ID writes the byte ID to ADDR once the player stands on Route 101, before any menu opens: the test puts the
+ * player "in" another map section by changing gMapHeader's.
  * REGION_MAP_PTR is the address of region_map.c's sRegionMap; MENU_DOWNS is PokeNav's row in the Start menu;
  * X,Y are region map cursor squares (the grid starts at 1,2: MAPCURSOR_X_MIN / Y_MIN).
  * Writes OUT_DIR/startMenu.ppm, map.ppm (as opened), cursor<N>.ppm per square and townMapDriver.json. Exit 0 when
@@ -94,7 +96,7 @@ static int moveCursor(int x, int y) {
 
 int main(int argc, char** argv) {
     if (argc < 10) {
-        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [X,Y ...]\n", argv[0]);
+        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [@ADDR=ID] [X,Y ...]\n", argv[0]);
         return 2;
     }
     const char* rom = argv[1];
@@ -102,7 +104,10 @@ int main(int argc, char** argv) {
     saveBlockPtr = (unsigned) strtoul(argv[3], NULL, 0);
     int group = atoi(argv[4]), num = atoi(argv[5]), startX = atoi(argv[6]), startY = atoi(argv[7]);
     regionMapPtr = (unsigned) strtoul(argv[8], NULL, 0);
-    int menuDowns = atoi(argv[9]);
+    int menuDowns = atoi(argv[9]), firstSquare = 10;
+    unsigned pokeAddr = 0, pokeValue = 0;
+    if (argc > 10 && sscanf(argv[10], "@%x=%u", &pokeAddr, &pokeValue) == 2)
+        firstSquare = 11;
 
     static struct mLogger logger = { .log = quietLog };
     mLogSetDefaultLogger(&logger);
@@ -142,6 +147,8 @@ int main(int argc, char** argv) {
         error = "never reached Route 101 at the start tile";
     } else {
         frames(180, 0); /* fade-in and map load */
+        if (pokeAddr)
+            core->busWrite8(core, pokeAddr, (uint8_t) pokeValue);
         tap(KEY_START, 40);
         for (int i = 0; i < menuDowns; i++)
             tap(KEY_DOWN, 12);
@@ -157,7 +164,7 @@ int main(int argc, char** argv) {
             frames(240, 0); /* graphics load, header slides in, fade from black */
             savePpm("map.ppm");
             writeState(json, "map.ppm");
-            for (int i = 10; i < argc && !error; i++) {
+            for (int i = firstSquare; i < argc && !error; i++) {
                 int x, y;
                 char shot[32];
                 if (sscanf(argv[i], "%d,%d", &x, &y) != 2 || !moveCursor(x, y)) {
@@ -165,7 +172,7 @@ int main(int argc, char** argv) {
                     break;
                 }
                 frames(40, 0); /* name window redraw */
-                snprintf(shot, sizeof(shot), "cursor%d.ppm", i - 9);
+                snprintf(shot, sizeof(shot), "cursor%d.ppm", i - firstSquare + 1);
                 savePpm(shot);
                 fprintf(json, ", ");
                 writeState(json, shot);

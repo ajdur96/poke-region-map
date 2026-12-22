@@ -18,17 +18,23 @@ What it changes (each file is backed up once as <file>.forge-backup before the f
   src/data/region_map/region_map_layout.h         the 28x15 grid of map sections
   graphics/pokenav/region_map/map.png, map.pal, map.bin   the region map picture
   src/region_map.c (or graphics_file_rules.mk)    the -num_tiles value for map.png
+  include/regions.h (expansion only)              only when a landmark borrows a Kanto section: an Emerald
+                                                  build stops treating Kanto sections as FireRed's Kanto, which
+                                                  would open the Kanto map while the player stands in one
 
 Why reuse IDs: map section IDs (MAPSEC_*) are referenced all over the game (map headers, Fly
 destinations, met locations) and must fit in one byte, so the export renames and moves existing
 Hoenn sections instead of adding new ones. Your towns take the Hoenn town slots in journey order,
-routes take ROUTE_101 onward, landmarks take cave/landmark slots. region_export.json lists the mapping.
+routes take ROUTE_101 onward, landmarks take cave/landmark slots and then Kanto dungeons that
+Emerald never visits. region_export.json lists the mapping.
 
 Then rebuild with `make` as usual (the build regenerates the headers from the JSON).
 """
 import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+KANTO_CHECK = 'if (sectionId >= KANTO_MAPSEC_START'
+KANTO_CHECK_FRLG = 'if (IS_FRLG && sectionId >= KANTO_MAPSEC_START'
 
 
 def fail(msg):
@@ -82,6 +88,26 @@ def main():
             tiles_file = (cand, pattern)
             break
 
+    # borrowed Kanto sections: pokeemerald-expansion picks the region map (and regional forms, battle music) from the
+    # section the player stands in. pret/pokeemerald has no regions.h and needs no change.
+    order = [s['id'] for s in sections['map_sections']]
+    borrowed = []
+    if 'MAPSEC_PALLET_TOWN' in order and 'MAPSEC_SPECIAL_AREA' in order:
+        kanto = set(order[order.index('MAPSEC_PALLET_TOWN'):order.index('MAPSEC_SPECIAL_AREA')])
+        borrowed = [e['id'] for e in exp['sections'] if e['id'] in kanto]
+    regions_path = os.path.join(root, 'include', 'regions.h')
+    regions_text = regions_msg = None
+    if borrowed and os.path.exists(regions_path):
+        text = open(regions_path, encoding='utf-8').read()
+        if KANTO_CHECK in text:
+            regions_text = text.replace(KANTO_CHECK, KANTO_CHECK_FRLG)
+            regions_msg = 'include/regions.h: Kanto sections count as Kanto only in FireRed/LeafGreen builds'
+        elif KANTO_CHECK_FRLG in text:
+            regions_msg = 'include/regions.h already has the borrowed-section change'
+        else:
+            fail(f'{regions_path} is not the version this script knows, and {len(borrowed)} landmarks borrow Kanto sections '
+                 f'({", ".join(borrowed)}). Without a change there, the game shows the Kanto map inside those landmarks.')
+
     # ---- region_map_sections.json ----
     backup(sec_path)
     for e in exp['sections']:
@@ -115,6 +141,11 @@ def main():
     else:
         tiles_msg = f'could not find -num_tiles for map.png; set it to {n} by hand where map.png is converted'
 
+    # ---- borrowed Kanto sections ----
+    if regions_text:
+        backup(regions_path)
+        open(regions_path, 'w', encoding='utf-8').write(regions_text)
+
     # ---- optional: weather on every map that belongs to one of the region's sections ----
     weather_msg = None
     if want_weather:
@@ -144,6 +175,10 @@ def main():
           f'{sum(1 for e in exp["sections"] if e["kind"] == "route")} routes, {sum(1 for e in exp["sections"] if e["kind"] == "landmark")} landmarks)')
     print('  region_map_layout.h rewritten (28x15)')
     print(f'  map.png / map.pal / map.bin installed ({n} tiles); {tiles_msg}')
+    if borrowed:
+        print(f'  {len(borrowed)} landmarks borrow Kanto sections: ' + ', '.join(borrowed))
+    if regions_msg:
+        print('  ' + regions_msg)
     if exp.get('shortenedNames'):
         print('  names shortened to fit 16 characters:')
         for s in exp['shortenedNames']:
