@@ -58,11 +58,11 @@ jobs:
         run: |
           python tools/export/buildRom.py tests/fixtures/grass3x3-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/g.json"
           python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); m=[x for x in c if x.startswith('data/maps/Grass3x3_')]; sys.exit(0 if len(m) == 9 and 'data/event_scripts.s' in c and 'data/maps/map_groups.json' in c else 1)" "$RUNNER_TEMP/g.json"
-      - name: Applying the Forge slice changes only the encounter tables, the time-of-day switch and the region map
+      - name: Applying the Forge slice changes only the encounter tables, the time-of-day switch, the region map and its borrowed-section switch
         run: |
           git -C "$RUNNER_TEMP/engine" sparse-checkout add /graphics/pokenav/region_map/ /src/region_map.c
           python tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --no-build --report "$RUNNER_TEMP/e.json"
-          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); sys.exit(0 if c == ['graphics/pokenav/region_map/map.bin', 'graphics/pokenav/region_map/map.pal', 'graphics/pokenav/region_map/map.png', 'include/config/overworld.h', 'src/data/region_map/region_map_layout.h', 'src/data/region_map/region_map_sections.json', 'src/data/wild_encounters.json', 'src/region_map.c'] else 1)" "$RUNNER_TEMP/e.json"
+          python -c "import json,sys; c=sorted(x.split()[-1] for x in json.load(open(sys.argv[1]))['changedFiles']); print(c); sys.exit(0 if c == ['graphics/pokenav/region_map/map.bin', 'graphics/pokenav/region_map/map.pal', 'graphics/pokenav/region_map/map.png', 'include/config/overworld.h', 'include/regions.h', 'src/data/region_map/region_map_layout.h', 'src/data/region_map/region_map_sections.json', 'src/data/wild_encounters.json', 'src/region_map.c'] else 1)" "$RUNNER_TEMP/e.json"
 
   build-rom:
     # The harness end to end: clone the pinned engine, apply the encounter-slice fixture (Forge tables on
@@ -117,6 +117,7 @@ jobs:
             ${{ runner.temp }}/walk/*.ppm
             ${{ runner.temp }}/walk/walkResult.json
             ${{ runner.temp }}/townMap/*.png
+            ${{ runner.temp }}/townMap/insideBorrowed/*.png
             ${{ runner.temp }}/townMap/townMapResult.json
             ${{ runner.temp }}/encounters/*.json
             ${{ runner.temp }}/regionBlock/regionBlockResult.json
