@@ -12,6 +12,9 @@
 const fs = require('fs'), path = require('path');
 const OG = require('../overworldGen.js');
 
+// O7: the trees past the region's edge, the 2×2 border block of Routes 119, 120 and 123 (General column trees)
+const BORDER = [[198, 199], [199, 198]];
+
 function makeRegion(){
   const gridW = 3, gridH = 3, sub = 4, SW = gridW*sub, SH = gridH*sub;
   const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH);       // land, grassland everywhere
@@ -62,7 +65,7 @@ function makeRegionFixture(name, gridW, gridH, linkList, seed){
   return {
     format:'poke-region-map-solver-fixture/1',
     source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed})`,
-    N, per:rp.per, cell:N/rp.per, seed, secondary:'petalburg', pathWidth:3, trailWidth:2, gridW, gridH, squares, seams
+    N, per:rp.per, cell:N/rp.per, seed, secondary:'petalburg', pathWidth:3, trailWidth:2, border:BORDER, gridW, gridH, squares, seams
   };
 }
 const REGIONS = {

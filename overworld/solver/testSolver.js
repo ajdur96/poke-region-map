@@ -122,6 +122,47 @@ if (r1.ok){
       check(G.gameplay(kb, fxR.secondary, maps, fxR.seams).issues.some(z => z.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a south seam opened outside its ports');
     }
   }
+  // the road is one piece: every dirt tile of a region joins every other, turns and seams included, over 6 seeds
+  for (const name of ['grass2x2', 'grass3x3']){
+    const road = new Set([rulesJson.road.fill, ...Object.values(rulesJson.road.corners).map(i => rulesJson.states[i].id)]);
+    const parts = [], crooks = []; let thin = 0;
+    for (let k = 0; k < 6; k++){
+      const fxR = load(path.join(__dirname, 'fixtures', `${name}.json`)), N = fxR.N; fxR.seed += k;
+      const topo = fxR.squares.map((sq, i) => S.chisel(sq, fxR, S.hash32(fxR.seed, i, 0x70))); S.agreeRoads(fxR, topo);
+      const left = new Set(); let crook = 0;
+      topo.forEach((t, i) => { for (const c of t.road) left.add(`${fxR.squares[i].x*N + c % N},${fxR.squares[i].y*N + ((c/N) | 0)}`); });
+      const all = new Set(left), at = (x, y) => all.has(`${x},${y}`);
+      for (const key of all){ const [x, y] = key.split(',').map(Number);
+        if ((!at(x - 1, y) && !at(x + 1, y)) || (!at(x, y - 1) && !at(x, y + 1))) thin++;
+        for (const dx of [-1, 1]) for (const dy of [-1, 1]) if (at(x + dx, y) && at(x, y + dy) && !at(x + dx, y + dy)) crook++; }
+      let n = 0;
+      while (left.size){ n++; const q = [left.values().next().value]; left.delete(q[0]);
+        while (q.length){ const [x, y] = q.pop().split(',').map(Number);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const o = `${x + dx},${y + dy}`; if (left.delete(o)) q.push(o); } } }
+      parts.push(n); crooks.push(crook);
+    }
+    check(parts.every(n => n === 1) && crooks.every(n => n > 0) && thin === 0, `${name}: the road is one joined piece that turns (pieces ${parts.join(' ')}; crooks ${crooks.join(' ')})`);
+  }
+  // O7: the region's outer edge and its four-square corners are solved against the border block the game draws there
+  {
+    const fxR = load(path.join(__dirname, 'fixtures', 'grass3x3.json')), N = fxR.N, r = runPair(fxR, { kb, atlas, rules:R });
+    const K = G.kbIndex(kb, fxR.secondary), id = (q, x, y) => q.blocks[y*N + x] & 0x3ff, edge = (x, y) => fxR.border[y % 2][x % 2];
+    let bad = 0, off = 0, corners = 0;
+    if (r.ok) for (const q of r.squares){
+      for (let k = 0; k < N; k++){
+        if (q.x === 0 && !K.pairs.east.has(edge(1, k)*1024 + id(q, 0, k))) bad++;
+        if (q.x === 2 && !K.pairs.east.has(id(q, N - 1, k)*1024 + edge(0, k))) bad++;
+        if (q.y === 0 && !K.pairs.south.has(edge(k, 1)*1024 + id(q, k, 0))) bad++;
+        if (q.y === 2 && !K.pairs.south.has(id(q, k, N - 1)*1024 + edge(k, 0))) bad++;
+      }
+      const { patch } = S.scenery(R, fxR, r.squares.indexOf(q)); corners += patch.size;
+      for (const [c, s] of patch) if (!q.reserved[c] && (q.blocks[c] & 0x3ff) !== R.states[s].id) off++;   // a trail may clip a patch
+    }
+    check(r.ok && bad === 0, `grass3x3: every outer edge cell meets the border block legally (${bad} illegal)`);
+    check(r.ok && corners === 16*36 && off === 0, `grass3x3: the four-square corners hold the border's own trees (${corners} cells, ${off} off)`);
+    let msg = ''; try { S.scenery(R, { ...fxR, border:[[1, 1], [1, 1]] }, 0); } catch (e){ msg = e.message; }
+    check(/not a blocking field state/.test(msg), `a border the player could walk on is refused (${msg})`);
+  }
   // a region that isn't a rectangle of squares is refused before solving
   { const fxR = load(path.join(__dirname, 'fixtures', 'grass2x2.json')), bad = clone(fxR); bad.seams = bad.seams.filter(z => !(z.side === 'S' && z.a === 1));
     let msg = ''; try { S.seamBlocks(bad); } catch (e){ msg = e.message; }

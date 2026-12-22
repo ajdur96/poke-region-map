@@ -25,7 +25,7 @@ function runPair(fx, opts = {}){
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams,
+    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}),
   };
 }
 

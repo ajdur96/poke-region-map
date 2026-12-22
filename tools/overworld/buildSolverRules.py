@@ -173,7 +173,7 @@ def build(engine, sec):
             out['micro'].append([index[c] for c in q] + [m['count']])
     # the road piece: Emerald's dirt-path edge set (General fills 1 = grass and ROAD_FILL = dirt, O4 KB edgeSets).
     # Vanilla draws it corner-based (16-tile scheme) with the 4 straight edges and 4 outer corners only: no inner
-    # corner exists, so every dirt patch is a rectangle. pathArt lists every metatile of the path edge sets, so the
+    # corner exists, so where a path turns the cell in the crook is plain dirt (Route 117). pathArt lists every metatile of the path edge sets, so the
     # solver can keep path art off the open field.
     sets = {tuple(e['fills']): e for e in kb['edgeSets']['sets'] if e['context'] == 'general'}
     road = sets[(1, ROAD_FILL)]

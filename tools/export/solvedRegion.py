@@ -6,7 +6,8 @@ Usage:
 
 SOLVED_JSON is what overworld/solver/runPair.js writes (both hard gates must have passed). Each square
 becomes a map named <name>_<x>_<y> (MAP_<NAME>_<X>_<Y>), with its own 36x36 layout on the solver's
-tilesets, a tree border (Route 101's, same primary tileset), no events, and a connection across every
+tilesets, the tree border the solver planned its edges against ("border" in SOLVED_JSON; Route 101's without
+one), no events, and a connection across every
 seam (offset 0: the squares are the same size and line up edge to edge). The maps go into their own map
 group, gMapGroup_<name>, so vanilla map numbers don't move.
 
@@ -36,6 +37,11 @@ DIRECTION = {'E': ('right', 'left'), 'S': ('down', 'up')}
 
 class RegionError(Exception):
     pass
+
+
+def borderBlock(solved):
+    ids = solved.get('border')
+    return BORDER if ids is None else {'metatile': ids, 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 
 
 def mapNames(name, x, y):
@@ -97,7 +103,7 @@ def build(solved, name, start=None):
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
             'blocks': splitBlocks(q['blocks'], w, h),
-            'border': BORDER,
+            'border': borderBlock(solved),
         })
     si = 0
     if start is not None:

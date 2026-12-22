@@ -59,9 +59,13 @@ def openRegion(package, regionPath, out):
     north = next(c for c in route['connections'] if c['direction'] == 'up')
     blocks, height = maps[north['map']]['blocks'], maps[north['map']]['layout']['height']
     entry = TO_NORTH_EDGE[-1][1] - north['offset'], height - 1
-    for x in range(entry[0] - 1, entry[0] + 3):
+    columns = range(entry[0] - 1, entry[0] + 3)
+    top = height - 1  # the highest row of trees over the gap: open it, everything below, and the tree tops above it
+    while top > 0 and any(blocks['collision'][top - 1][x] for x in columns):
+        top -= 1
+    for x in columns:
         for grid, value in zip(('metatile', 'collision', 'elevation'), OPEN_GROUND):
-            for y in (height - 2, height - 1):  # the tree tops and the trees
+            for y in range(top - 1, height):
                 blocks[grid][y][x] = value
     paths = []
     for m in maps.values():
