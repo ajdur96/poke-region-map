@@ -1,7 +1,44 @@
-diff -ru a/src/fieldmap.c b/src/fieldmap.c
+diff --git a/include/data.h b/include/data.h
+index 40aefb6a..ad315601 100644
+--- a/include/data.h
++++ b/include/data.h
+@@ -7,6 +7,7 @@
+ #include "constants/pokeball.h"
+ #include "difficulty.h"
+ #include "debug.h"
++#include "region_block.h"
+ 
+ #define MAX_TRAINER_ITEMS 4
+ 
+@@ -290,6 +291,10 @@ static inline const struct Trainer *GetTrainerStructFromId(u16 trainerId)
+     }
+     else
+     {
++        const struct Trainer *fromBlock = RegionBlock_GetTrainer(trainerId);  // poke-region-map X8
++
++        if (fromBlock != NULL)
++            return fromBlock;
+         difficulty = GetTrainerDifficultyLevel(trainerId);
+         return &gTrainers[difficulty][SanitizeTrainerId(trainerId)];
+     }
+diff --git a/include/regions.h b/include/regions.h
+index bfe680f5..4fa8b60b 100644
+--- a/include/regions.h
++++ b/include/regions.h
+@@ -8,7 +8,7 @@ enum KantoSubRegion GetKantoSubregion(u32 mapSecId);
+ 
+ static inline enum Region GetRegionForSectionId(u32 sectionId)
+ {
+-    if (sectionId >= KANTO_MAPSEC_START && sectionId < MAPSEC_SPECIAL_AREA)
++    if (IS_FRLG && sectionId >= KANTO_MAPSEC_START && sectionId < MAPSEC_SPECIAL_AREA)
+         return REGION_KANTO;
+     return REGION_HOENN;
+ }
+diff --git a/src/fieldmap.c b/src/fieldmap.c
+index b3451193..8b2b71ff 100644
 --- a/src/fieldmap.c
 +++ b/src/fieldmap.c
-@@ -236,8 +236,8 @@
+@@ -236,8 +236,8 @@ static void FillConnection(s32 x, s32 y, const struct MapHeader *connectedMapHea
      u16 *dest;
      s32 mapWidth;
  
@@ -12,7 +49,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      dest = &gBackupMapLayout.map[gBackupMapLayout.width * y + x];
  
      for (i = 0; i < height; i++)
-@@ -258,9 +258,9 @@
+@@ -258,9 +258,9 @@ static void FillSouthConnection(const struct MapHeader *mapHeader, const struct
      if (!connectedMapHeader)
          return;
  
@@ -24,7 +61,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      if (x < 0)
      {
          x2 = -x;
-@@ -293,8 +293,8 @@
+@@ -293,8 +293,8 @@ static void FillNorthConnection(const struct MapHeader *mapHeader, const struct
      if (!connectedMapHeader)
          return;
  
@@ -35,7 +72,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      x = offset + MAP_OFFSET;
      y2 = cHeight - MAP_OFFSET;
      if (x < 0)
-@@ -329,8 +329,8 @@
+@@ -329,8 +329,8 @@ static void FillWestConnection(const struct MapHeader *mapHeader, const struct M
      if (!connectedMapHeader)
          return;
  
@@ -46,7 +83,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      y = offset + MAP_OFFSET;
      x2 = cWidth - MAP_OFFSET;
      if (y < 0)
-@@ -363,8 +363,8 @@
+@@ -363,8 +363,8 @@ static void FillEastConnection(const struct MapHeader *mapHeader, const struct M
      if (!connectedMapHeader)
          return;
  
@@ -57,7 +94,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      y = offset + MAP_OFFSET;
      if (y < 0)
      {
-@@ -725,7 +725,7 @@
+@@ -725,7 +725,7 @@ static void SetPositionFromConnection(const struct MapConnection *connection, en
          gSaveBlock1Ptr->pos.y -= connection->offset;
          break;
      case CONNECTION_WEST:
@@ -66,7 +103,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
          gSaveBlock1Ptr->pos.y -= connection->offset;
          break;
      case CONNECTION_SOUTH:
-@@ -734,7 +734,7 @@
+@@ -734,7 +734,7 @@ static void SetPositionFromConnection(const struct MapConnection *connection, en
          break;
      case CONNECTION_NORTH:
          gSaveBlock1Ptr->pos.x -= connection->offset;
@@ -75,7 +112,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
          break;
      default:
          errorf("invalid direction: %d", direction);
-@@ -808,10 +808,10 @@
+@@ -808,10 +808,10 @@ static bool8 IsPosInIncomingConnectingMap(enum Connection direction, s32 x, s32
      {
      case CONNECTION_SOUTH:
      case CONNECTION_NORTH:
@@ -88,7 +125,7 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      default:
          return FALSE;
      }
-@@ -853,10 +853,10 @@
+@@ -853,10 +853,10 @@ static s32 IsPosInConnectingMap(const struct MapConnection *connection, s32 x, s
      {
      case CONNECTION_SOUTH:
      case CONNECTION_NORTH:
@@ -101,7 +138,8 @@ diff -ru a/src/fieldmap.c b/src/fieldmap.c
      }
      return FALSE;
  }
-diff -ru a/src/overworld.c b/src/overworld.c
+diff --git a/src/overworld.c b/src/overworld.c
+index 4d01b45e..0011fbdb 100644
 --- a/src/overworld.c
 +++ b/src/overworld.c
 @@ -25,6 +25,7 @@
@@ -112,7 +150,7 @@ diff -ru a/src/overworld.c b/src/overworld.c
  #include "fldeff.h"
  #include "follower_npc.h"
  #include "gpu_regs.h"
-@@ -613,6 +614,10 @@
+@@ -613,6 +614,10 @@ static void InitMapView(void)
  
  const struct MapLayout *GetMapLayout(u16 mapLayoutId)
  {
@@ -123,3 +161,32 @@ diff -ru a/src/overworld.c b/src/overworld.c
      return gMapLayouts[mapLayoutId - 1];
  }
  
+@@ -657,6 +662,10 @@ static bool32 IsDummyWarp(struct WarpData *warp)
+ 
+ struct MapHeader const *const Overworld_GetMapHeaderByGroupAndId(u16 mapGroup, u16 mapNum)
+ {
++    const struct MapHeader *fromBlock = RegionBlock_GetMapHeader(mapGroup, mapNum);  // poke-region-map X8
++
++    if (fromBlock != NULL)
++        return fromBlock;
+     return gMapGroups[mapGroup][mapNum];
+ }
+ 
+diff --git a/src/pokemon.c b/src/pokemon.c
+index 4f75db15..542929c5 100644
+--- a/src/pokemon.c
++++ b/src/pokemon.c
+@@ -4812,7 +4812,13 @@ u8 GetTrainerEncounterMusicId(u16 trainerOpponentId)
+     else if (InTrainerHillChallenge())
+         return GetTrainerEncounterMusicIdInTrainerHill(trainerOpponentId);
+     else
++    {
++        const struct Trainer *fromBlock = RegionBlock_GetTrainer(sanitizedTrainerId);  // poke-region-map X8
++
++        if (fromBlock != NULL)
++            return fromBlock->encounterMusic;
+         return gTrainers[difficulty][sanitizedTrainerId].encounterMusic;
++    }
+ }
+ 
+ u16 ModifyStatByNature(u8 nature, u16 stat, enum Stat statIndex)
