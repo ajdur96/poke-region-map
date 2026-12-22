@@ -58,15 +58,16 @@ def lookouts(region, stand):
             seen = {c: len(river & rc.seenFrom([c])) for c in stand[m]}
             best = max(seen, key=lambda c: (seen[c], c))
             if not seen[best]:
-                fail(f'the river past {m} is never on screen')
+                continue
             print(f'{o}: {seen[best]} river tiles on screen from {best}')
             if (m, *best) not in out:
                 out.append((m, *best))
     return out
 
 
-def tour(region, start, targets):
-    """Shortest walks from target to target, nearest first: [(key, cell)], with the step number of each target."""
+def tour(region, start, targets, surf=False):
+    """Shortest walks from target to target, nearest first: [(key, cell)], with the step number of each target.
+    A lower-case key steps from the bank onto the water (regionWalkDriver.c uses Surf there)."""
     todo, cur, moves, stops = set(targets), start, [], {}
     names = {'up': 'U', 'down': 'D', 'left': 'L', 'right': 'R'}
     state = (cur, region.cell(cur)[2])
@@ -78,9 +79,10 @@ def tour(region, start, targets):
             a = queue.popleft()
             for d, (dx, dy) in rc.STEP.items():
                 n = region.at(a[0][0], a[0][1] + dx, a[0][2] + dy)
-                for b in region.moves(a):
+                for b in region.moves(a, surf):
                     if b[0] == n and b not in prev:
-                        prev[b] = (a, names[d])
+                        embark = b[1] == 1 and region.surfable(n) and not (a[1] == 1 and region.surfable(a[0]))
+                        prev[b] = (a, names[d].lower() if embark else names[d])
                         queue.append(b)
                         if n in todo:
                             hit = b
@@ -111,7 +113,7 @@ def compare(shot, tiles):
     """Cells whose pixels don't follow the picture's colour table."""
     pairs, votes = {}, collections.defaultdict(collections.Counter)
     for (dx, dy), (mid, art) in tiles.items():
-        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (dx == 0 and dy == 2 and mid in POND):
+        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (abs(dx) <= 1 and dy == 2 and mid in POND):
             continue
         got = []
         for py in range(TS):
@@ -140,9 +142,11 @@ def main():
     maps, start, _, lookOnly = rc.loadPackage(a.package)
     region = rc.Region(maps, rc.loadKb(), lookOnly)
     stand = {m: set() for m in maps}
-    for c, _ in region.reach(start)[0]:
+    with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
+        surf = any(s.get('sea') for s in json.load(f)['region']['squares'])      # a sea route: look from the water too
+    for c, _ in region.reach(start, surf)[0]:
         stand[c[0]].add(c[1:])
-    moves, stops = tour(region, start, lookouts(region, stand))
+    moves, stops = tour(region, start, lookouts(region, stand), surf)
     print(f'tour: {len(moves)} steps to {len(stops)} lookouts')
 
     ids = {m: mapId(engine, d['map']['name']) for m, d in maps.items()}

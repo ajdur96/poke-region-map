@@ -122,8 +122,12 @@ function layTown(sq, N, C, kit, clear, seed){
     if (!ok) continue;
     // a square with one opening: its main street must end at a door too
     if (ports < 2 && !trimEnd(road, built, N, sq, C)){ why = 'the main street ends at no door'; continue; }
-    if (built.length === sq.town.buildings.length) return { road, buildings:built };
-    if (built.some(b => b.id === 'house') && (!most || built.length > most.buildings.length)) most = { road, buildings:built };
+    // towards a grass trail the street stops at the last door or side street; the way on to the opening is grass
+    const before = new Set(road); for (let k = 0; k < 3; k++) for (const s of sq.quiet || []) trimEdge(road, built, N, sq.ports[s], s, C);
+    const grass = new Set([...before].filter(c => !road.has(c)));
+    if (grass.size && !(road.size && tidy(road, N) && built.every(o => o.front === 'grass' ? road.has((o.door[1] + 2)*N + o.door[0]) : touches(kit, o, road, N)))){ why = 'a street that ends at a door'; continue; }
+    if (built.length === sq.town.buildings.length) return { road, grass, buildings:built };
+    if (built.some(b => b.id === 'house') && (!most || built.length > most.buildings.length)) most = { road, grass, buildings:built };
     why = 'no place for a house';
   }
   if (most) return most;
@@ -171,6 +175,19 @@ function trimEnd(road, built, N, sq, C){
     for (const [X, Y] of cells) road.delete(Y*N + X);
   }
   return false;
+}
+
+// the street running in from this opening, taken back from the edge to where something joins it
+function trimEdge(road, built, N, t, side, C){
+  const a = Math.min(N - 2 - WIDE, Math.max(2, t*C)), down = side === 'N' || side === 'S', has = ([x, y]) => road.has(y*N + x);
+  const line = k => { const j = side === 'N' || side === 'W' ? k : N - 1 - k; return Array.from({ length:WIDE }, (_, i) => down ? [a + i, j] : [j, a + i]); };
+  const [i, j] = down ? [1, 0] : [0, 1];
+  let k = 0; while (k < N && !line(k).every(has)) k++;
+  for (; k < N && line(k).every(has); k++){
+    const cells = line(k); if (has([cells[0][0] - i, cells[0][1] - j]) || has([cells[2][0] + i, cells[2][1] + j])) return;
+    if (cells.some(([x, y]) => built.some(b => x >= b.x - 1 && x <= b.x + b.w && y > b.door[1] && y - b.door[1] <= (b.front === 'grass' ? 4 : 3)))) return;
+    for (const [x, y] of cells) road.delete(y*N + x);
+  }
 }
 
 const api = { layTown, mainStreet, WIDE };

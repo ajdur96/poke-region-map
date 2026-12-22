@@ -28,13 +28,14 @@
 
 enum { KEY_A = 0, KEY_B, KEY_SELECT, KEY_START, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_DOWN };
 
-struct Step { char name[64]; int key; int group, num, x, y; };
+struct Step { char name[64]; int key; int surf; int group, num, x, y; };
 #define MAX_STEPS 40000
 static struct Step STEPS[MAX_STEPS];
 static size_t NUM_STEPS;
 
 #define HOLD_MAX 40
 #define SETTLE 48
+#define SURF_MAX 1200
 #define BOOT_MAX 7200
 
 struct State { int valid, x, y, group, num; };
@@ -117,6 +118,9 @@ int main(int argc, char** argv) {
     char k;
     struct Step st;
     while (NUM_STEPS < MAX_STEPS && fscanf(sf, "%63s %c %d %d %d %d", st.name, &k, &st.group, &st.num, &st.x, &st.y) == 6) {
+        st.surf = k >= 'a';            // a lower-case direction: from the bank onto the water, by using Surf
+        if (st.surf)
+            k -= 'a' - 'A';
         st.key = k == 'U' ? KEY_UP : k == 'D' ? KEY_DOWN : k == 'L' ? KEY_LEFT : KEY_RIGHT;
         STEPS[NUM_STEPS++] = st;
     }
@@ -181,6 +185,14 @@ int main(int argc, char** argv) {
             now = readState();
             if (now.x != before.x || now.y != before.y || now.group != before.group || now.num != before.num)
                 break;
+        }
+        if (s->surf) {                 // facing the water now: A opens the question, A again says yes
+            for (int t = 0; t < SURF_MAX && now.x == before.x && now.y == before.y; t += 20) {
+                frames(2, 1u << KEY_A);
+                frames(18, 0);
+                now = readState();
+            }
+            frames(SETTLE, 0);
         }
         frames(SETTLE, 0);
         now = readState();

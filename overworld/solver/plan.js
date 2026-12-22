@@ -96,6 +96,10 @@ function crossWater(q, mass, per, newPorts = q.ports){
     const [x, y] = xy(c), order = [...N].filter(p => !wet(p)).sort((a, b) => { const d = p => Math.abs(xy(p)[0] - x) + Math.abs(xy(p)[1] - y); return d(a) - d(b) || a - b; });
     for (const p of order.slice(0, 6)){ try { for (const s of route(p, c, false)) if (!path.has(s)) trail.add(s); break; } catch (e){ /* the next nearest */ } }
   }
+  // every opening is on the one net of paths and trails
+  { const N = net(), start = ports.find(c => N.has(c)), got = new Set([start]), todo = [start];
+    while (todo.length){ const [x, y] = xy(todo.pop()); for (const [dx, dy] of DIRS){ const n = id(x + dx, y + dy); if (inside(x + dx, y + dy) && N.has(n) && !got.has(n)){ got.add(n); todo.push(n); } } }
+    for (const [i, c] of ports.entries()) if (!got.has(c)) throw new Error(`square (${q.x}, ${q.y}): no way to its ${sides[i]} opening that crosses the water straight`); }
   // a river that cuts the square off from its own far bank: a trail crosses it, largest cut-off bank first, until the
   // paths are on banks holding MIN_BANKS of the land (the player must be able to reach a share of every square)
   const land = Array.from({ length:per*per }, (_, c) => c).filter(c => !wet(c)), bankOf = new Map();

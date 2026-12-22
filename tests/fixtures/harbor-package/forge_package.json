@@ -1,0 +1,310 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "bridgeEnds"
+  ],
+  "maps": [
+    {
+      "file": "maps/Harbor_1_1.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_2_1.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_3_1.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_1_2.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_1_3.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_2_3.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_3_3.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_4_3.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_2_0.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_2_2.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_3_2.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_4_2.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_2_4.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_3_4.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_4_4.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_5_2.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_5_3.json",
+      "group": "gMapGroup_Harbor"
+    },
+    {
+      "file": "maps/Harbor_5_4.json",
+      "group": "gMapGroup_Harbor"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_HARBOR_1_1",
+    "x": 20,
+    "y": 24
+  },
+  "region": {
+    "name": "Harbor",
+    "source": "",
+    "squares": [
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_HARBOR_1_1",
+        "openings": {
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ],
+          "S": [
+            1279,
+            1280,
+            1281,
+            1282,
+            1283
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_HARBOR_2_1",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "map": "MAP_HARBOR_3_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_HARBOR_1_2",
+        "openings": {
+          "N": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "S": [
+            1279,
+            1280,
+            1281,
+            1282,
+            1283
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "map": "MAP_HARBOR_1_3",
+        "openings": {
+          "N": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "map": "MAP_HARBOR_2_3",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "map": "MAP_HARBOR_3_3",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ]
+        },
+        "sea": [
+          "E"
+        ]
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "map": "MAP_HARBOR_4_3",
+        "openings": {},
+        "sea": [
+          "W"
+        ]
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "side": "E"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_HARBOR_2_0"
+      },
+      {
+        "map": "MAP_HARBOR_2_2"
+      },
+      {
+        "map": "MAP_HARBOR_3_2"
+      },
+      {
+        "map": "MAP_HARBOR_4_2"
+      },
+      {
+        "map": "MAP_HARBOR_2_4"
+      },
+      {
+        "map": "MAP_HARBOR_3_4"
+      },
+      {
+        "map": "MAP_HARBOR_4_4"
+      },
+      {
+        "map": "MAP_HARBOR_5_2"
+      },
+      {
+        "map": "MAP_HARBOR_5_3"
+      },
+      {
+        "map": "MAP_HARBOR_5_4"
+      }
+    ]
+  }
+}

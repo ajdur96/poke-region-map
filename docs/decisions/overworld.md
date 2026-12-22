@@ -822,7 +822,18 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Shape:** real regions are squares strung along routes. A boundary with gaps now gives one seam block for each run of joined squares; where three squares meet round a missing one, all three hold the border's trees at that corner, as four do. Water at a missing square carries on from the square looking at it.
 - **Retries touch only what failed:** each square stands on its own rung of the ladder and each seam block has its own sub-seed. Before, one stubborn square in 89 made all of them start over, and the region was refused.
 - **Tried on the real Arlington (owner's export, 28×15, 0.53 km per square; not in the repo):** the 89 squares without water, 11 of them towns, solve in about 16 s and pass both gates. `regionCheck.py`: 64,357 cells reached, 0 fails. In game: 4,298 of 4,298 steps, 121 seam crossings, every square entered.
-- **Left for Arlington:** 34 squares with water or cut off by it: the Potomac on square corners, wider than a bridge, and three sea route squares; then landmarks (22, none a peak).
+
+### Dirt from town to town, wide water and sea routes (built 2026-12-22)
+
+- **Owner, on the whole-region picture:** "the paths look a little funny when they go nowhere. I think we need a rule that paths must connect at least 2 towns or landmarks."
+- **Dirt rule:** a route's dirt runs its whole length, from one town or landmark to the next, or the route is a grass trail. A route gets dirt when 25% or more of it follows real roads (`ROAD_SHARE`, Claude's starting value; 9 of Arlington's 23 routes). Towards a grass trail a town's street ends at its last door or side street.
+- **`fromPlan.js`** makes the whole plan into the solver's input. It tidies the coarse water before any tile is chosen: no two bodies touch only at a corner, openings get dry ground, and where no bridge fits a little water gives way. An opening that can't be joined is now an error; it used to be left out silently.
+- **Wet corners:** the engine draws the border block diagonally past a square's corner, which would put trees in the water. Squares that meet at a wet corner get a second connection, moved a whole map sideways; the engine fills the corner from it and nobody can cross it.
+- **Past the edge:** a missing square the player sees water in is solved like any other, from the plan's own water, and every tile blocks. This does what the scenery strips do, corners included; the strips stay for `rivers3x3`.
+- **Banks on an edge:** where water ends exactly on a square's edge there is no blocking bank tile, so one side may be walkable. The tile across still blocks.
+- **Sea routes:** a boundary between two sea route squares is crossed by surfing. The gate and `regionCheck.py` follow the engine's rule: on and off the water only from ground at elevation 3. The quick start's Pokémon now knows Surf, for the emulator tests.
+- **Arlington, all 123 squares:** both gates pass, `regionCheck.py` 0 fails, 7,617 of 7,617 steps and 210 seam crossings in game (121 squares on foot; the other two are sea squares).
+- **Left for Arlington:** landmarks (22, none a peak). A map group holds at most 127 maps the player can enter (the save keeps the number in a signed byte), so interiors need a second group.
 
 ## Open
 

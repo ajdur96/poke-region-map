@@ -145,6 +145,11 @@ class Region:
                 out[(x, y)] = (self.cells[c[0]][c[2]][c[1]][0], c) if c else (border[y % len(border)][x % len(border[0])], None)
         return out
 
+    def byWater(self, c):
+        """Within two cells of water: a bank that ends at a map's edge may be walkable on one side of it."""
+        near = (self.at(c[0], c[1] + i, c[2] + j) for j in range(-3, 4) for i in range(-3, 4))
+        return any(n and any(w in self.cell(n)[3] for w in WET) for n in near)
+
     def cell(self, c):
         return self.cells[c[0]][c[2]][c[1]]
 
@@ -152,25 +157,41 @@ class Region:
         _, coll, _, beh = self.cell(c)
         return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and not any(w in beh for w in WET)
 
-    def moves(self, state):
+    def surfable(self, c):
+        _, coll, elev, beh = self.cell(c)
+        return coll == 0 and elev == 1 and any(w in beh for w in WET)
+
+    def moves(self, state, surf=False):
+        """Steps from (cell, elevation). surf: also onto open water from field ground (elevation 3), over it, and back."""
         c, elev = state
+        afloat = surf and elev == 1 and self.surfable(c)
         for d, (dx, dy) in STEP.items():
             n = self.at(c[0], c[1] + dx, c[2] + dy)
             if n and JUMP.get(self.cell(n)[3]) == d:
                 n = self.at(n[0], n[1] + dx, n[2] + dy)
-            if n is None or not self.walkable(n):
+            if n is None:
+                continue
+            if surf and self.surfable(n):
+                if afloat or elev == 3:
+                    yield n, 1
+                continue
+            if not self.walkable(n):
                 continue
             e = self.cell(n)[2]
+            if afloat:
+                if e == 3:
+                    yield n, 3
+                continue
             if elev == 0 or e in (0, 15, elev):
                 yield n, elev if e == 15 else e
 
-    def reach(self, start):
+    def reach(self, start, surf=False):
         """Every (cell, elevation) the player can stand in from `start`, and the steps between them, reversed."""
         s = (start, self.cell(start)[2])
         seen, back, queue = {s}, collections.defaultdict(list), collections.deque([s])
         while queue:
             a = queue.popleft()
-            for b in self.moves(a):
+            for b in self.moves(a, surf):
                 back[b].append(a)
                 if b not in seen:
                     seen.add(b)
@@ -258,7 +279,7 @@ def checkSeams(region, stand):
             odd = []
             for x, y in edge:
                 n = region.at(m, x + STEP[d][0], y + STEP[d][1])
-                if n and n[0] == other and region.walkable((m, x, y)) != region.walkable(n):
+                if n and n[0] == other and region.walkable((m, x, y)) != region.walkable(n) and not region.byWater((m, x, y)):
                     odd.append((x, y))
             for g in groups(odd):
                 out.append(flag('seam', 'fail', 'open on one side only', m, *box(g), other=other))
@@ -342,16 +363,21 @@ def checkPolish(region, stand):
     return out
 
 
-def check(region, start, ports=()):
-    """start: (map, x, y). ports: [(map, side, [(x, y), ..])], the openings the plan asked for."""
+def check(region, start, ports=(), sea=()):
+    """start: (map, x, y). ports: [(map, side, [(x, y), ..])], the openings the plan asked for. sea: maps on a sea route,
+    which only have to be reached over water. Trees and corners are judged from wherever the player can walk or surf."""
     if not region.walkable(start):
         raise ValueError(f'the start {start} is not walkable')
     seen, home = region.reach(start)
     stand = {m: set() for m in region.maps}
     for c, _ in seen:
         stand[c[0]].add(c[1:])
-    trees, hidden = checkTrees(region, stand)
-    flags = checkFinish(region, stand, seen, home, ports) + checkSeams(region, stand) + trees + checkPolish(region, stand)
+    afloat = {m: set() for m in region.maps}
+    for c, _ in region.reach(start, surf=True)[0]:
+        afloat[c[0]].add(c[1:])
+    trees, hidden = checkTrees(region, afloat)
+    onFoot = {m: afloat[m] if m in sea else stand[m] for m in region.maps}
+    flags = checkFinish(region, onFoot, seen, home, ports) + checkSeams(region, afloat) + trees + checkPolish(region, onFoot)
     fails = sum(f['level'] == 'fail' for f in flags)
     counts = collections.Counter(f'{f["check"]}: {f["rule"]}' for f in flags)
     return {'format': REPORT_FORMAT, 'pass': not fails, 'fails': fails, 'flagCount': len(flags) - fails,
@@ -382,7 +408,9 @@ def main():
     ap.add_argument('--out', default=None, help='write the full report here (JSON); porymapFlags.py reads it')
     a = ap.parse_args()
     maps, start, ports, lookOnly = loadPackage(a.package)
-    report = check(Region(maps, loadKb(), lookOnly), start, ports)
+    with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
+        sea = [s['map'] for s in json.load(f)['region']['squares'] if s.get('sea')]
+    report = check(Region(maps, loadKb(), lookOnly), start, ports, sea)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(report, f, indent=1)

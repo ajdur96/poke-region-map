@@ -17,7 +17,7 @@ const edgeCell = (N, side, k) => side === 'E' ? k*N + N - 1 : side === 'W' ? k*N
 // free edges the water runs over: [{ square, side, wet:[k, ...] }]
 function openRivers(fx, water){
   const at = new Set(fx.squares.map(q => `${q.x},${q.y}`)), out = [];
-  fx.squares.forEach((q, i) => { for (const [side, [dx, dy]] of Object.entries(OUT)){
+  fx.squares.forEach((q, i) => { if (!q.look) for (const [side, [dx, dy]] of Object.entries(OUT)){
     if (at.has(`${q.x + dx},${q.y + dy}`) || !water[i].any) continue;
     const wet = []; for (let k = 0; k < fx.N; k++){ const c = edgeCell(fx.N, side, k); if (water[i].wet(c % fx.N, (c/fx.N) | 0)) wet.push(k); }
     if (wet.length) out.push({ square:i, side, wet });

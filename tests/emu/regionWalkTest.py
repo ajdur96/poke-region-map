@@ -139,6 +139,10 @@ def plan(pkg, maps, kb):
         # interior cells (3 tiles in from every edge) of unvisited squares, so a visit means really inside
         goal = {c for c, (m, x, y) in owner.items() if m not in visited and grid[c][0] and 3 <= x < N - 3 and 3 <= y < Hm - 3}
         path, cur2, elev2 = bfs(grid, cur, elev, goal)
+        left = set(sq) - visited
+        if path is None and all(sq[m].get('sea') for m in left):
+            print(f'not walked, only reached by surfing: {" ".join(sorted(left))}')
+            break
         if path is None:
             fail(f'no walk from {owner[cur]} reaches the squares not yet visited: {sorted(set(sq) - visited)}')
         for d in path:

@@ -85,6 +85,7 @@ def build(solved, name, start=None):
     if not solved.get('ok'):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
     squares = solved['squares']
+    real = [i for i, q in enumerate(squares) if not q.get('look')]              # the others are only seen, past the edge
     tilesets = [q.get('secondary', solved['secondary']) for q in squares]       # O8a: a bridge square brings its own
     for sec in tilesets:
         if sec not in TILESETS:
@@ -93,8 +94,16 @@ def build(solved, name, start=None):
     conns = [[] for _ in squares]
     for s in solved['seams']:
         there, back = DIRECTION[s['side']]
-        conns[s['a']].append({'map': names[s['b']][1], 'offset': 0, 'direction': there})
-        conns[s['b']].append({'map': names[s['a']][1], 'offset': 0, 'direction': back})
+        for a, b, direction in ((s['a'], s['b'], there), (s['b'], s['a'], back)):
+            if a in real:
+                conns[a].append({'map': names[b][1], 'offset': 0, 'direction': direction})
+    # squares that meet at a wet corner see each other past it: a second connection, moved a whole map sideways. The engine
+    # fills the corner from it (src/fieldmap.c, FillNorthConnection), and nobody can cross it
+    for s in solved.get('diagonals', []):
+        w = squares[s['a']]['w'] * (1 if s['side'] == 'SE' else -1)
+        for a, b, direction, offset in ((s['a'], s['b'], 'down', w), (s['b'], s['a'], 'up', -w)):
+            if a in real:
+                conns[a].append({'map': names[b][1], 'offset': offset, 'direction': direction})
     # look-only maps where a river leaves the region (sceneryMaps.js): joined from the square's side only, drawn with its tileset
     scenery, look = solved.get('scenery', []), []
     for s in scenery:
@@ -116,7 +125,7 @@ def build(solved, name, start=None):
                 'requires_flash': False, 'weather': 'WEATHER_SUNNY', 'map_type': 'MAP_TYPE_ROUTE',
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
-                'connections': sorted(c, key=lambda e: ['up', 'down', 'left', 'right'].index(e['direction'])),
+                'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right'].index(e['direction']), abs(e['offset']))),
                 'object_events': [], 'warp_events': [], 'coord_events': [], 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
@@ -124,21 +133,26 @@ def build(solved, name, start=None):
             'blocks': splitBlocks(q['blocks'], w, h),
             'border': borderBlock(solved),
         })
-    si = 0
+    si = real[0]
     if start is not None:
-        si = next((i for i, q in enumerate(squares) if (q['x'], q['y']) == start), None)
+        si = next((i for i, q in enumerate(squares) if i in real and (q['x'], q['y']) == start), None)
         if si is None:
             raise RegionError(f'no square at {start}')
     sx, sy = startSpot(squares[si], squares[si]['w'])
+    beyond = [{'map': n[1], 'square': names[s['square']][1], 'side': s['side']} for n, s in zip(look, scenery)] + \
+             [{'map': n[1]} for q, n in zip(squares, names) if q.get('look')]
+    if real != list(range(len(real))):
+        raise RegionError('squares past the edge must come after the region\'s own')
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': ['bridgeEnds']} if usesAdded(squares) else {}),
         'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
-            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings']} for q, n in zip(squares, names)],
-            'seams': solved['seams'],
-            **({'scenery': [{'map': n[1], 'square': names[s['square']][1], 'side': s['side']} for n, s in zip(look, scenery)]} if look else {})},
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {})}
+            for q, n in zip(squares, names) if not q.get('look')],
+            'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
+            **({'scenery': beyond} if beyond else {})},
     }
     return package, maps
 

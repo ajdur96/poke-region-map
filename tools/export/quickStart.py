@@ -6,6 +6,7 @@ patches the engine's C after the package is applied, so the harness's next run r
   - the truck and the house are skipped: the player starts on Route 101 at START, away from the
     Birch-rescue triggers
   - the player is named PLAYER (boy); one Pokémon (STARTER at STARTER_LEVEL) is in the party
+  - the party's Pokémon knows Surf in its last move slot and the player has the badge for it, so sea routes can be tried
   - the PokéNav is in the Start menu, so the region map (the Forge's Town Map) can be looked at
   - the opening story is marked done (Birch rescued, starter, Pokédex, running shoes), so Route 101's
     and Littleroot's intro triggers stay quiet. Later story (rival, Route 103) is untouched; the
@@ -67,7 +68,7 @@ def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
          '        gFieldCallback = FieldCB_WarpExitFadeFromBlack; // quick start: no truck'),
         ('src/new_game.c',
          '#include "rtc.h"\n',
-         '#include "rtc.h"\n#include "script_pokemon_util.h" // quick start\n'),
+         '#include "rtc.h"\n#include "script_pokemon_util.h" // quick start\n#include "constants/moves.h"\n'),
         ('src/new_game.c',
          '    ClearFollowerNPCData();\n}\n',
          '    ClearFollowerNPCData();\n'
@@ -76,6 +77,8 @@ def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
          '        StringCopy(gSaveBlock2Ptr->playerName, sQuickStartName);\n'
          '        gSaveBlock2Ptr->playerGender = MALE;\n'
          f'        ScriptGiveMon({starter}, {level}, ITEM_NONE);\n'
+         '        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], MOVE_SURF, MAX_MON_MOVES - 1);\n'
+         '        FlagSet(FLAG_BADGE05_GET);\n'
          + ''.join(f'        FlagSet({f});\n' for f in STORY_FLAGS)
          + ''.join(f'        VarSet({v}, {n});\n' for v, n in STORY_VARS)
          + '    }\n}\n'),
