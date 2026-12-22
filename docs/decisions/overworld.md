@@ -799,7 +799,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Model (Claude): Petalburg City.** `town.js` lays streets and buildings before the solver runs. Dirt streets three tiles wide with square corners; the main street joins the square's openings, and every other street runs from a building's door to a street already there, straight or with one corner. So a street ends at a door or leaves the square (the plan row's rule).
 - **Buildings:** Emerald's own, cut whole from vanilla maps: Petalburg's gym, house and Pokémon Center, Slateport's Mart. All are General tiles, so they fit any Emerald-family secondary. Bigger towns' tilesets (Rustboro, Lilycove, Mauville, Slateport) come later.
 - **Rules:** a ring of open ground around each building, one tile of grass between a street and a door, no tall grass in town. The gym, Pokémon Center and Mart must fit, and at least one house; else the square is refused.
-- **Proposed, waiting for the owner's eye (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
+- **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
 - **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
 - **Not yet:** doors don't open (interiors and warps), town signs, people, towns over more than one square, water in town, floating towns.
 

@@ -29,7 +29,7 @@
   {
    "id": "gym-on-grass",
    "secondary": "general",
-   "status": "proposed 2026-12-22",
+   "status": "approved 2026-12-22",
    "why": "The gym's roof and side walls beside plain grass. Emerald's gyms always stand between hedges or beside other tiles there.",
    "east": [[1, 426], [1, 434], [452, 1], [460, 1]],
    "south": []
