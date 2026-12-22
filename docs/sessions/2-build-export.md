@@ -29,7 +29,7 @@ Build in the smallest steps that boot. Prove each format with a vanilla round tr
 2. **X1:** a script that checks out the pinned engine, applies a Forge package, builds and reports; a budget checker for MAPSECs, map groups and numbers, map data size and tileset limits; CI builds a committed fixture package and boots it in headless mGBA with scripted steps.
 3. **X2:** round-trip a vanilla route through our exporter: block data with collision and elevation, headers, `map.json`, border. Walk it.
 4. **X3:** the apply script installs `wild_encounters.json` with per-table rates and the manifest; time-of-day encounters switched on and seen in game.
-5. **Later, X5 and X6:** the whole-region package in the form PL-08 chose, then the public package.
+5. **Later, X5 and X6:** the whole-region package written as data through X8 (PL-08, PL-18), then the public package (PL-19).
 
 ## Endpoint
 
