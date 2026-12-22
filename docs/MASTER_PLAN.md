@@ -184,7 +184,7 @@ _Now: C1 to C5 not started; the designs live in the story, mechanics and encount
 **Draws on:** Roguémon's wild-table hooks (C2, C5).
 
 ### N. Story and missions
-_Now: much of the design is decided; no code._
+_Now: N1 part 1 decided 2026-12-22 (ST-11 to ST-19, EN-18); Part 2 waits on the owner's region 1 outline; no code._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
