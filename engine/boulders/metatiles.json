@@ -1,0 +1,17 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "approved by the owner 2026-12-22",
+ "note": "One-tile boulders at the edge of the water. General already has the boulder in fresh water (189, 197, 205), though no Emerald map uses it; these five put the same boulder (top layer of 197) on the other shores' own water (bottom layer of the shore tile): no new pixels. General is full, so they take the place of five metatiles that no Emerald map or script uses; 'was' is what stood there.",
+ "tileset": "gTileset_General",
+ "secondary": "general",
+ "folder": "data/tilesets/primary/general",
+ "vanillaCount": 512,
+ "replaces": true,
+ "metatiles": [
+  {"id": 227, "name": "boulder beside a west bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 0, 12353, 12368, 12369], "entries": [270, 4382, 270, 4382, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 228, "name": "boulder beside an east bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 12356, 0, 12372, 12373], "entries": [4382, 270, 4382, 270, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 229, "name": "boulder below a north shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12408, 12424], "entries": [16840, 16841, 16839, 16838, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 230, "name": "boulder beside a west shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12425, 12409], "entries": [16840, 16839, 16841, 16838, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 231, "name": "boulder beside an east shore, sea", "like": 197, "was": [8194, 8195, 8195, 8194, 12418, 12419, 12434, 12435], "entries": [16838, 16841, 16839, 16840, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0}
+ ]
+}

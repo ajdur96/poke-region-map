@@ -137,6 +137,7 @@ const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5
 // O8a landmarks: a square for every look (overworld/landmarks.json), in forest and in meadow
 const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1, 'great tree'], [2, 1, 'big rock with a sign'], [0, 2, 'power-plant'], [1, 1, 'desert-ruins'], [1, 2, 'swamp'], [2, 2, 'ruins']];
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
+const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansion', 'devon'], [1, 1, 'landfill']];      // looks cut from Emerald's cities, set on grass
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
 function makeLandmarkFixture(name, seed, marks, opts){
@@ -150,6 +151,7 @@ const REGIONS = {
   landmarks:() => makeLandmarkFixture('landmarks', 8202, MARKS, NINE),
   openSea:() => makeHarborFixture('openSea', 9202, { sea:AT_SEA }).fixture,
   moreLandmarks:() => makeLandmarkFixture('moreLandmarks', 8303, MORE_MARKS, FOUR),
+  cityLandmarks:() => makeLandmarkFixture('cityLandmarks', 8404, CITY_MARKS, FOUR),
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),

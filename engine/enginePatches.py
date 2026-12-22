@@ -101,9 +101,30 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
+def replaceMetatiles(engine, name):
+    """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full. Each must still be what 'was' says."""
+    with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    paths = [os.path.join(engine, added['folder'], t) for t in ('metatiles.bin', 'metatile_attributes.bin')]
+    tables = [bytearray(open(p, 'rb').read()) for p in paths]
+    for m in added['metatiles']:
+        i = m['id']
+        if tables[0][16*i:16*i + 16] != struct.pack('<8H', *m['was']):
+            raise EnginePatchError(f'{name}: metatile {i} is not what this patch knows (applied twice?)')
+        tables[0][16*i:16*i + 16] = struct.pack('<8H', *m['entries'])
+        tables[1][2*i:2*i + 2] = struct.pack('<H', m['attributes'])
+    for p, t in zip(paths, tables):
+        with open(p, 'wb') as f:
+            f.write(t)
+    return f'{len(added["metatiles"])} metatiles replaced in {added["tileset"]}'
+
+
 GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
-              'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof')}
+              'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
+              'junkyard': lambda engine: addMetatiles(engine, 'junkyard'),
+              'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
+              'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 
 def apply(engine, name, log=print):

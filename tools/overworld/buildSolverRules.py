@@ -58,11 +58,11 @@ WATER_SHAPES = {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186,
 # the sea, shape by shape as above; its south bank is the pond's (Routes 103 to 115)
 OCEAN_SHAPES = {'fill': 368, 'n': 393, 'nw': 392, 'ne': 394, 'w': 400, 'e': 402, 'cnw': 408, 'cne': 410, 'wBelow': 377, 'eBelow': 376}
 # rocks that stand in the water where the region ends, row by row. small: two tiles square, as Emerald's sea routes line them
-# up (Routes 105, 108, 134). block: a rock of any size from nine parts (corners, sides, middle), each drawn over the ground it
-# stands on; in fresh water as Route 120's rock mound, at sea as Route 134's, on land as any General mound
+# up (Routes 105, 108, 134). block: a rock of any size from nine parts (corners, sides, middle), drawn over the water it
+# stands in: in fresh water as Route 120's rock mound, at sea as Route 134's. boulder: one tile, for each shape of shore (engine/boulders)
 SMALL_ROCKS = {'sea': [[336, 337, 344, 345], [373, 374, 381, 382]], 'pond': [[152, 154, 168, 170]]}
-BLOCK_ROCKS = {'land': [104, 105, 106, 112, 113, 114, 120, 121, 122], 'pond': [152, 153, 154, 160, 113, 162, 168, 121, 170],
-               'sea': [370, 371, 372, 378, 113, 380, 386, 121, 388]}
+BLOCK_ROCKS = {'pond': [152, 153, 154, 160, 113, 162, 168, 121, 170], 'sea': [370, 371, 372, 378, 113, 380, 386, 121, 388]}
+BOULDERS = {'pond': {'fill': 197, 'n': 189, 'w': 227, 'e': 228}, 'sea': {'fill': 396, 'n': 229, 'w': 230, 'e': 231}}
 # land right below water: bank edge, its two ends, and tree crowns in front of it (walkable, and blocked ones the solver
 # uses only on a closed map edge)
 BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (488, 1, 0), (489, 1, 0)]
@@ -114,6 +114,15 @@ def loadApproved(sec):
     return {d: {tuple(p) for a in sets if a['secondary'] in ('general', sec) for p in a[d]} for d in ('east', 'south')}
 
 
+def standIns(pairs):
+    """pairs plus the approved 'as' metatiles: each may stand wherever another one may (a boulder in the same water)."""
+    sets, like = json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets'], collections.defaultdict(list)
+    for a in sets:
+        for m, other in a.get('as', []):
+            like[other].append(m)
+    return pairs | {(x, y) for a, b in pairs if a in like or b in like for x in [a, *like[a]] for y in [b, *like[b]]}
+
+
 def approvedFor(sec, d):
     """The approved pairs of one landmark tileset alone."""
     sets = json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets']
@@ -154,7 +163,8 @@ def landmarkLooks(kb):
         def cell(m):
             seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
             c = max(seen, key=lambda t: t[2])
-            return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], c[1], 'landmark')   # noqa: B023
+            elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
+            return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
         out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
@@ -172,9 +182,12 @@ def waterCells(kb, sec):
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
     out.update({c: 'G' for c in BANK_CELLS})
     out.update({rockCell(kb, m): 'X' for m in {m for rs in [*SMALL_ROCKS.values(), [*BLOCK_ROCKS.values()]] for r in rs for m in r}})
+    out.update({(m, 1, 0, 'landmark'): 'X' for b in BOULDERS.values() for m in b.values()})
     for part, ids in BRIDGE_CELLS.items():
         out.update({(f'{sec}:{m}', 0, 1 if part == 'ewShadow' else 3): 'B' for m in ids})
-    for m, c, e, *_ in out:
+    for m, c, e, *mark in out:
+        if m in {v for b in BOULDERS.values() for v in b.values()}:
+            continue        # no Emerald map has them: approved with 'as' and 'cells'
         seen = kb['cells']['general' if isinstance(m, int) else sec][str(numericId(m))]
         assert any((x[0], x[1]) == (c, e) for x in seen), f'{m} never carries collision {c}, elevation {e}'
     return out
@@ -249,7 +262,7 @@ def build(engine, sec):
     approved = loadApproved(sec) if wet else {'east': set(), 'south': set()}
     for d in ('east', 'south'):
         # a tile of another tileset only ever meets General tiles and its own, by that tileset's pairs
-        legal = {s: legalPairs(kb, s or sec, d) | (approved[d] if not s else approvedFor(s, d)) for s in {secOf(c) for c in keys}}
+        legal = {s: standIns(legalPairs(kb, s or sec, d) | (approved[d] if not s else approvedFor(s, d))) for s in {secOf(c) for c in keys}}
         ids = [(c, numericId(keyOf(c)), secOf(c)) for c in keys]
         out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)] for a, i, s in ids for b, j, t in ids
                   if (i, j) in legal[s or t] and (s == t or min(i, j) < NUM_PRIMARY)]
@@ -302,7 +315,8 @@ def build(engine, sec):
                         'edgeOnly': [index[(2, 1, 0)]],
                         'ocean': {k: at(m, 1) for k, m in OCEAN_SHAPES.items()},
                         'rocks': {'small': {k: [[index[rockCell(kb, m)] for m in r] for r in rs] for k, rs in SMALL_ROCKS.items()},
-                                  'block': {k: [index[rockCell(kb, m)] for m in r] for k, r in BLOCK_ROCKS.items()}}}
+                                  'block': {k: [index[rockCell(kb, m)] for m in r] for k, r in BLOCK_ROCKS.items()},
+                                  'boulder': {k: {shape: index[(m, 1, 0, 'landmark')] for shape, m in b.items()} for k, b in BOULDERS.items()}}}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}

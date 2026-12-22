@@ -10,7 +10,7 @@
 //            widening is kept only if every water tile around it still has legal neighbours; it never touches a path.
 //   rocks    where the region ends on water, a staggered line of Emerald's sea rocks a few tiles before the edge, as on Routes 105,
 //            108 and 134 (owner, 2026-12-22: the player must not surf off the map, and must see why). Water from the line
-//            outwards is shut (blocked). At a bank the line starts on land, and a river gets one rock from bank to bank.
+//            outwards is shut (blocked). At a bank the line ends in a boulder, and a river gets stones from bank to bank.
 //   bridges  Route 104's wooden bridge, two tiles wide, bank to bank. North–south, or east–west with our own end tiles (engine/bridgeEnds).
 // Everything is worked out on the region grid, so both sides of a seam agree by construction.
 (function (root){
@@ -18,7 +18,7 @@
 
 const WIDEN = 0.45;                             // chance a free side of a water cell is widened by one tile
 const ROCK_DEPTH = [1, 5];                      // tiles from the edge a rock's outer side may lie; the line wanders in between
-const DAM = 8;                                  // the widest river one rock closes from bank to bank
+const STONES = 8;                               // the widest river closed with boulders alone
 const STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const SIDES = { N:[0, -1], S:[0, 1], W:[-1, 0], E:[1, 0] };
 
@@ -138,8 +138,9 @@ function layWater(R, fx){
 // One square's side the region ends on. A tile along the edge is k, a tile's distance from the edge is d. What may stand there:
 //   small    Emerald's two-tile rocks, in open water only
 //   merged   in fresh water, rocks three or four tiles long and two or three deep, for variety
-//   anchor   a rock that starts on land and reaches into the water, where the line meets a bank
-//   dam      across a river up to DAM tiles wide: one rock from bank to bank
+//   boulder  one tile, where the line meets a bank, and now and then in between. A river up to STONES tiles wide gets nothing else: stones
+//            from bank to bank, one step up or down from each to the next, with the water running on between them
+// A rock stands in the water or on land, never across a bank (owner, 2026-12-22).
 // The line takes the cheapest way (dynamic programming over k): rocks end to end, each a little nearer or farther than the
 // last, next to nothing but tiles Emerald (or an approved pair) puts them with. It meets a neighbouring square's line at depth
 // 2, where that square ends on the same side.
@@ -151,35 +152,34 @@ function rockLine(R, fx, L, q, side, has){
   if (!Array.from({ length:N }, (_, k) => wet(k, 0)).some(v => v)) return;
   const runs = []; for (let k = 0; k < N; k++) if (wet(k, 2)){ let e = k; while (e + 1 < N && wet(e + 1, 2)) e++; runs.push([k, e]); k = e; }
   const pick = (...v) => hash(fx.seed, ox, oy, side.charCodeAt(0), ...v) % 1000/1000;
-  // a rock's tiles, or null where it doesn't fit. len along the edge, dep across it; t: which small rock, -1 a block built from its nine parts
-  const rock = (k, len, d, dep, t, land) => {
+  const shapeOf = s => { for (const [kind, set] of [['pond', R.water.shapes], ['sea', R.water.ocean]]) for (const [n, v] of Object.entries(set || {})) if (v === s) return [kind, n]; return null; };
+  // a rock's tiles, or null where it doesn't fit. len along the edge, dep across it; t: which small rock, -1 a block built from its nine parts, -3 a boulder
+  const rock = (k, len, d, dep, t) => {
     const p = at(k, d), z = at(k + len - 1, d + dep - 1), x0 = Math.min(p[0], z[0]), y0 = Math.min(p[1], z[1]), w = flat ? len : dep, h = flat ? dep : len, own = new Map();
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
-      const X = x0 + x, Y = y0 + y, kind = seen(X, Y) ? seen.kind(X, Y) === 2 ? 'sea' : 'pond' : 'land', now = state(X, Y);
-      if (kind === 'land' ? !land : !land && now !== (kind === 'sea' ? R.water.ocean : R.water.shapes).fill) return null;
+      const X = x0 + x, Y = y0 + y, kind = seen(X, Y) ? seen.kind(X, Y) === 2 ? 'sea' : 'pond' : null, now = state(X, Y);
+      if (!kind || (t !== -3 && now !== (kind === 'sea' ? R.water.ocean : R.water.shapes).fill)) return null;
       if (L.rocks.has(`${X},${Y}`) || L.bridges.has(`${X},${Y}`)) return null;
-      const s = t >= 0 ? rocks.small[kind][t] && rocks.small[kind][t][y*2 + x] : rocks.block[kind][(y === 0 ? 0 : y === h - 1 ? 6 : 3) + (x === 0 ? 0 : x === w - 1 ? 2 : 1)];
+      const s = t === -3 ? rocks.boulder[kind][(shapeOf(now) || [])[1]] : t >= 0 ? rocks.small[kind][t] && rocks.small[kind][t][y*2 + x] : rocks.block[kind][(y === 0 ? 0 : y === h - 1 ? 6 : 3) + (x === 0 ? 0 : x === w - 1 ? 2 : 1)];
       if (s === undefined) return null;
       own.set(`${X},${Y}`, s);
     }
     for (const [c, s] of own){ const [x, y] = c.split(',').map(Number);
-      for (let i = 0; i < 4; i++){ const [dx, dy] = STEPS[i], n = own.get(`${x + dx},${y + dy}`) ?? state(x + dx, y + dy); if (n < 0 ? !land : !has(i, s, n)) return null; } }
+      for (let i = 0; i < 4; i++){ const [dx, dy] = STEPS[i], n = own.get(`${x + dx},${y + dy}`) ?? state(x + dx, y + dy); if (n < 0 ? t !== -3 : !has(i, s, n)) return null; } }
     return own;
   };
   const meets = (A, B) => { for (const [c, s] of B){ const [x, y] = c.split(',').map(Number); for (let i = 0; i < 4; i++){ const n = A.get(`${x + STEPS[i][0]},${y + STEPS[i][1]}`); if (n !== undefined && !has(i, s, n)) return false; } } return true; };
   // every rock that may start at tile k
   const options = k => {
-    const out = [], add = (len, d, dep, t, land, cost) => { if (k + len > N || ((k === 0 || k + len === N) && (d !== 2 || dep !== 2))) return; const cells = land && d < 2 ? null : rock(k, len, d, dep, t, land); if (cells) out.push({ len, d, dep, t, cells, cost }); };
-    const [lo, hi] = ROCK_DEPTH, run = runs.find(([a, e]) => k === a - 1 || (k > a && k <= e) || (k === 0 && a === 0));
+    const out = [], add = (len, d, dep, t, cost) => { if (k + len > N || ((k === 0 || k + len === N) && !(d <= 3 && d + dep > 2))) return; const cells = rock(k, len, d, dep, t); if (cells) out.push({ len, d, dep, t, cells, cost }); };
+    const [lo, hi] = ROCK_DEPTH, run = runs.find(([a, e]) => k >= a && k <= e);
     if (!run) return out;
-    const [a, e] = run, starts = k === a - 1 && k > 0, bank = e < N - 1;
+    const stones = run[0] > 0 && run[1] < N - 1 && run[1] - run[0] < STONES, bank = (k === run[0] && k > 0) || (k === run[1] && k < N - 1);
     for (let d = lo; d <= hi; d++){
-      if (starts && bank && e - a < DAM) for (const dep of [2, 3]) add(e - a + 3, d, dep, -1, true, 3*pick(k, d, dep));
-      else if (starts) for (const len of [3, 4]) add(len, d, 2, -1, true, 2*pick(k, d, len));
-      if (starts) continue;
-      if (bank && (k + 3 === e + 2 || k + 4 === e + 2)) add(e + 2 - k, d, 2, -1, true, 2*pick(k, d));
-      for (let t = 0; t < 2; t++) add(2, d, 2, t, false, 2*pick(k, d, t));
-      for (const [len, dep] of [[3, 2], [3, 3], [4, 3], [4, 2]]) if (d + dep <= hi + 2 && pick(k, len, 7) < 0.4) add(len, d, dep, -1, false, 1.6*pick(k, d, len, dep));
+      if (stones || bank || pick(k, 5) < 0.12) add(1, d, 1, -3, stones ? 2*pick(k, d) : 1 + 2*pick(k, d));
+      if (stones) continue;
+      for (let t = 0; t < 2; t++) add(2, d, 2, t, 2*pick(k, d, t));
+      for (const [len, dep] of [[3, 2], [3, 3], [4, 3], [4, 2]]) if (d + dep <= hi + 2 && pick(k, len, 7) < 0.4) add(len, d, dep, -1, 1.6*pick(k, d, len, dep));
     }
     return out;
   };
@@ -191,8 +191,8 @@ function rockLine(R, fx, L, q, side, has){
     for (const e of best[k].values()){
       put(k + 1, { ...e, cost:e.cost + (wet(k, 2) ? 12 : 0) });
       for (const o of next){
-        if (e.end === k && (o.d > e.d + e.dep - 1 || e.d > o.d + o.dep - 1 || Math.abs(o.d - e.d) > 1 || !meets(e.cells, o.cells))) continue;
-        put(k + o.len, { ...o, cost:e.cost + o.cost + (e.end === k && o.d === e.d ? 1 : 0) + (e.t === o.t ? 0.5 : 0), k, end:k + o.len, prev:e });
+        if (e.end === k && (o.d > e.d + e.dep || e.d > o.d + o.dep || Math.abs(o.d - e.d) > 1 || !meets(e.cells, o.cells))) continue;
+        put(k + o.len, { ...o, cost:e.cost + o.cost + (e.end === k && o.d === e.d ? o.t === -3 ? 3 : 1 : 0) + (e.t === o.t ? 0.5 : 0), k, end:k + o.len, prev:e });
       }
     }
   }

@@ -33,8 +33,14 @@ function kbIndex(kb, sec, approved = null){
   const extra = new Set();
   for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general')
     for (const d of ['east', 'south']) for (const [a, b] of set[d]){ if (!pairs[d].has(a*1024 + b)) extra.add(`${d}${a}/${b}`); pairs[d].add(a*1024 + b); }
+  // as: [metatile, another] may stand wherever that other one may (a boulder in the same water)
+  const as = new Map(); for (const set of approved ? approved.sets : []) for (const [m, o] of set.as || []) as.set(o, [...(as.get(o) || []), m]);
+  if (as.size) for (const d of ['east', 'south']) for (const p of [...pairs[d]]){ const a = (p/1024) | 0, b = p % 1024;
+    for (const x of [a, ...(as.get(a) || [])]) for (const y of [b, ...(as.get(b) || [])]) if (!pairs[d].has(x*1024 + y)){ pairs[d].add(x*1024 + y); extra.add(`${d}${x}/${y}`); } }
   const triple = new Set();
   for (const ctx of ['general', sec]) for (const [id, list] of Object.entries(kb.cells[ctx] || {})) for (const [c, e] of list) triple.add(`${id}:${c}:${e}`);
+  // and tiles at another height than Emerald's, for a look brought down to the field
+  for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general') for (const c of set.cells || []) triple.add(c.join(':'));
   const nSec = kb.tilesets[sec].length;
   const behaviour = id => id < NUM_PRIMARY ? kb.tilesets.general[id].behaviour : kb.tilesets[sec][id - NUM_PRIMARY].behaviour;
   return { pairs, seam, extra, triple, valid:id => id >= 0 && (id < NUM_PRIMARY ? id < kb.tilesets.general.length : id - NUM_PRIMARY < nSec), behaviour };
@@ -45,6 +51,10 @@ function kbIndex(kb, sec, approved = null){
 function withAdded(kb, added){
   const sec = added.secondary, tiles = kb.tilesets[sec].slice(), cells = { ...kb.cells[sec] };
   for (const m of added.metatiles){
+    if (added.replaces){                      // General is full: takes the place of a metatile no map uses
+      if (cells[m.id]) throw new Error(`${sec}: metatile ${m.id} stands in a vanilla map`);
+      tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
+    }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
     tiles.push({ ...tiles[m.like - NUM_PRIMARY] }); cells[m.id] = [[m.collision, m.elevation, 0]];
   }
@@ -61,7 +71,7 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // other shores of the same water may be blocked too, there and nowhere else.
 const SHUT_BAND = 7;
 // rocks standing in water aren't land; the middle and foot of a larger one are any mound's, so those count only on a sea route
-const WATER_ROCKS = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388, 152, 153, 154, 160, 162, 168, 170]), ROCK_MIDDLE = new Set([113, 121]);
+const WATER_ROCKS = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388, 152, 153, 154, 160, 162, 168, 170, 189, 197, 205, 227, 228, 229, 230, 231, 396]), ROCK_MIDDLE = new Set([113, 121]);
 const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math.min(x, y, m.w - 1 - x, m.h - 1 - y) < SHUT_BAND;
 const SEAM_BAND = 8;
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot

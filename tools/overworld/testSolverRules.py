@@ -48,7 +48,7 @@ class FreshnessTests(unittest.TestCase):
 
         def table(name, size, fmt):
             out = {}
-            for first, sub in ((0, 'primary/general'), (512, 'secondary/' + added['secondary'])):
+            for first, sub in ((0, 'primary/general'), (512, 'secondary/' + added['secondary']))[:1 if added.get('replaces') else 2]:
                 data = open(os.path.join(folder, sub, name), 'rb').read()
                 out.update({first + i: struct.unpack_from(fmt, data, i*size) for i in range(len(data)//size)})
             return out
@@ -58,6 +58,19 @@ class FreshnessTests(unittest.TestCase):
         for m in added['metatiles']:
             self.assertLessEqual({plain(e) for e in m['entries']}, pieces, m['name'])
             self.assertEqual((m['attributes'],), attrs[m['like']], m['name'])
+            if added.get('replaces'):
+                self.assertEqual(tuple(m['was']), entries[m['id']], m['name'])
+                self.assertNotIn(m['id'], self.used(), 'a vanilla map draws it')
+
+    def used(self):
+        """Every General metatile an Emerald layout or its border draws."""
+        engine, out = os.environ['ENGINE_DIR'], set()
+        for lay in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts']:
+            if lay.get('primary_tileset') == 'gTileset_General':
+                for k in ('blockdata_filepath', 'border_filepath'):
+                    data = open(os.path.join(engine, lay[k]), 'rb').read()
+                    out |= {v & 0x3FF for v in struct.unpack(f'<{len(data)//2}H', data)}
+        return out
 
     def testRulesFresh(self):
         for sec in ('petalburg', 'rustboro'):
