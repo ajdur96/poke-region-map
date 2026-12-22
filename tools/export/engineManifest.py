@@ -25,10 +25,11 @@ import sys
 import tempfile
 
 FORMAT = 'poke-region-map-engine/1'
-HEADERS = ['event_bg', 'event_object_movement', 'event_objects', 'flags', 'items', 'map_event_ids', 'maps', 'opponents',
-           'secret_bases', 'species', 'trainer_hill', 'trainer_types', 'vars', 'weather', 'berry']
-PREFIXES = ('BERRY_TREE_', 'BG_EVENT_', 'COORD_EVENT_WEATHER_', 'FLAG_', 'ITEM_', 'LOCALID_', 'MAP_', 'MOVEMENT_TYPE_',
-            'OBJ_EVENT_GFX_', 'SECRET_BASE_', 'SPECIES_', 'TRAINER_', 'TRIGGER_RUN_', 'VAR_', 'WARP_ID_')
+HEADERS = ['event_bg', 'event_object_movement', 'event_objects', 'flags', 'items', 'map_event_ids', 'map_types', 'maps',
+           'opponents', 'region_map_sections', 'secret_bases', 'songs', 'species', 'trainer_hill', 'trainer_types', 'vars', 'weather', 'berry']
+PREFIXES = ('BERRY_TREE_', 'BG_EVENT_', 'COORD_EVENT_WEATHER_', 'FLAG_', 'ITEM_', 'LOCALID_', 'MAP_', 'MAPSEC_',
+            'MOVEMENT_TYPE_', 'MUS_', 'OBJ_EVENT_GFX_', 'SECRET_BASE_', 'SPECIES_', 'TRAINER_', 'TRIGGER_RUN_', 'VAR_',
+            'WARP_ID_', 'WEATHER_')
 CPP_FLAGS = ['-iquote', 'include', '-DMODERN=1', '-DTESTING=0', '-DEMERALD', '-std=gnu17']
 
 

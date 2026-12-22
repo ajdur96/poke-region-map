@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""X8 events check: people, signs, triggers and warps written into a built ROM as data, with no recompiling.
+"""X8 maps check: headers, connections, people, signs, triggers and warps written into a built ROM as data, with no recompiling.
 
 Usage (after tools/export/buildRom.py has built tests/fixtures/region-block-package into ENGINE):
-    python3 tests/emu/regionEventTest.py ENGINE REGION_JSON MAP_JSON [--out DIR] [--timeout 300]
+    python3 tests/emu/regionEventTest.py ENGINE REGION_JSON LINKS_JSON MAP_JSON [--out DIR] [--timeout 300]
 
-REGION_JSON is tests/fixtures/region-events/route101Events.json, MAP_JSON the package map of Route 101.
+REGION_JSON is tests/fixtures/region-events/route101Events.json, LINKS_JSON route101Links.json beside it,
+MAP_JSON the package map of Route 101.
 
 1. Test build: walkTest's quick start patches, then make (nothing to do after regionBlockTest.py), then
    tools/export/engineManifest.py.
-2. Every compiled map: its map.json through regionEvents.encodeEvents must give the ROM's own event tables,
-   byte for byte. That proves the encoder and the manifest on everything vanilla uses.
-3. Two ROMs from the build by tools/export/regionBlock.py alone:
+2. Every compiled map: its map.json through regionEvents' encoders must give the ROM's own event tables, header
+   fields and connections, byte for byte. That proves them and the manifest on everything vanilla uses.
+3. Three ROMs from the build by tools/export/regionBlock.py alone:
      compiled  empty block: Route 101 is as built, the old sign shows its compiled text
      written   Route 101 with a new sign and a door in the fence (its layout) and the events of REGION_JSON:
                a trigger speaks once; the new sign reads right; a new person blocks the way and talks; the door
                leads into a house in Oldale whose exit now leads back to the door; a new trainer sees the
                player, walks up, and battles under the file's name with the file's Pokemon; losing sets the
                trainer flag; spoken to again, they say the "after" text
-4. Both run in headless mGBA (scriptDriver.c), which reads texts, opponent and flag from memory.
+     linked    with LINKS_JSON: Route 101 has other music, rain and another name, and its north edge leads to
+               Route 103 instead of Oldale, and back
+4. All run in headless mGBA (scriptDriver.c), which reads texts, opponent, flag and header from memory.
    The ROMs must differ only inside the block.
 Writes regionEventResult.json in --out; exit code 0 when everything holds.
 """
@@ -66,7 +69,7 @@ def editedMap(pkgMap):
 
 
 def compareCompiledMaps(engine, rom, manifest):
-    """Names of the maps whose events the encoder gets wrong, and how many it gets right."""
+    """Names of the maps the encoders get wrong, and how many it gets right."""
     at, _ = regionBlock.findBlock(rom)
     mapGroups, reader, names = regionBlock.compiledTables(rom, at)['mapGroups'], regionEvents.Rom(rom), regionEvents.Names(manifest)
     wrong, right = [], 0
@@ -74,11 +77,16 @@ def compareCompiledMaps(engine, rom, manifest):
         header = regionEvents.compiledHeader(reader, mapGroups, group, num)
         if header is None:
             continue  # FireRed and LeafGreen's maps are not in an Emerald build
-        source = mf.readJson(os.path.join(engine, 'data', 'maps', name, 'map.json'))
+        source = mapJson = mf.readJson(os.path.join(engine, 'data', 'maps', name, 'map.json'))
         if 'shared_events_map' in source:
             source = mf.readJson(os.path.join(engine, 'data', 'maps', source['shared_events_map'], 'map.json'))
         try:
             same = regionEvents.encodeEvents(source, names, names.script, name) == regionEvents.compiledEvents(reader, header)
+            # over zeros, so a field the encoder misses shows; pointers and the layout ID (18) are not its job
+            fields = regionEvents.encodeHeader({'night_music': 'MUS_NONE', **mapJson}, bytes(len(header)), names, name)
+            same = same and fields[16:18] == header[16:18] and fields[20:] == header[20:]
+            connections = [] if 'connections_no_include' in mapJson else mapJson['connections'] or []
+            same = same and regionEvents.encodeConnections(connections, names, name) == regionEvents.compiledConnections(reader, header)
         except regionEvents.RegionEventError as e:
             same = print(e)
         right += bool(same)
@@ -106,6 +114,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('engine')
     ap.add_argument('region')
+    ap.add_argument('links')
     ap.add_argument('mapJson')
     ap.add_argument('--timeout', type=int, default=300)
     ap.add_argument('--out', default=None)
@@ -151,6 +160,19 @@ def main():
     flag, species = TRAINER_FLAGS_START + names[battle['trainer']], names[trainer['party'][0]['species']]
     routeId, houseId = walkTest.mapId(engine, 'Route101'), walkTest.mapId(engine, 'OldaleTown_House1')
 
+    # the header in memory once Route 101 has loaded, from the file and the compiled map
+    links = mf.readJson(a.links)['maps'][0]
+    rom = regionEvents.Rom(open(base, 'rb').read())
+    mapGroups = regionBlock.compiledTables(rom.data, regionBlock.findBlock(rom.data)[0])['mapGroups']
+    oldHeader = regionEvents.compiledHeader(rom, mapGroups, *routeId)
+    newHeader = regionEvents.encodeHeader(links, oldHeader, regionEvents.Names(manifest), 'Route101')
+    north, oldale = walkTest.mapId(engine, 'Route103'), walkTest.mapId(engine, 'OldaleTown')
+
+    def headerIs(header):
+        return [f'mem|header in memory|{address("gMapHeader", 16)}|0|{header[16:].hex()}|-|1',
+                f'mem|music playing|{address("sCurrentMapMusic")}|0|{header[16:18].hex()}|-|60']
+    toNorthEdge = steps(*[('RIGHT', x, 3) for x in range(9, 12)], *[('UP', 11, y) for y in (2, 1, 0)])
+
     def text(s):
         return regionEvents.encodeText(s, charmap, 'test')
 
@@ -159,6 +181,12 @@ def main():
         'compiled': ([], None, OVER_THE_LEDGE + steps(('LEFT', 7, 8), ('LEFT', 6, 8), ('LEFT', 5, 8), ('DOWN', 5, 8))
                      + read('old sign', var4, compiledText(engine, 'Route101_Text_RouteSign', charmap))
                      + steps(*[('RIGHT', x, 8) for x in range(6, 11)])),  # nobody at 10,8
+        'compiledNorth': ([], None, headerIs(oldHeader) + toNorthEdge
+                          + [f'go|north into Oldale|UP|11|19|{oldale[0]}|{oldale[1]}|200']),
+        'linked': ([], a.links, headerIs(newHeader) + toNorthEdge
+                   + [f'go|north into Route 103|UP|11|21|{north[0]}|{north[1]}|200',
+                      f'go|back to Route 101|DOWN|11|0|{routeId[0]}|{routeId[1]}|200'] + headerIs(newHeader)
+                   + steps(('DOWN', 11, 1))),
         'written': ([editedPath], a.region, OVER_THE_LEDGE
                     + read('trigger speaks', var4, text(message['message']), press=False)
                     + steps(('LEFT', 7, 8), ('DOWN', 7, 8)) + read('new sign', var4, text(sign), sign.count('\n\n') + 1)

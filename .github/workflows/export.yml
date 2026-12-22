@@ -108,8 +108,8 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/region-block-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/region_block_build.json"
           python3 tests/emu/regionBlockTest.py "$RUNNER_TEMP/engine" tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/regionBlock"
-      - name: People, signs, triggers and warps as data (X8), written into the same build
-        run: python3 tests/emu/regionEventTest.py "$RUNNER_TEMP/engine" tests/fixtures/region-events/route101Events.json tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/regionEvents"
+      - name: Headers, connections and events as data (X8), written into the same build
+        run: python3 tests/emu/regionEventTest.py "$RUNNER_TEMP/engine" tests/fixtures/region-events/route101Events.json tests/fixtures/region-events/route101Links.json tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/regionEvents"
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4

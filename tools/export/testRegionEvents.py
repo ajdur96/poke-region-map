@@ -1,4 +1,4 @@
-"""Unit tests for events and trainers as data (X8). Needs a pinned engine checkout in $ENGINE_DIR (the CI
+"""Unit tests for headers, connections, events and trainers as data (X8). Needs a pinned engine checkout in $ENGINE_DIR (the CI
 sparse clone is enough) for charmap.txt and map numbers; no compiler. The ROM and the manifest are
 stand-ins with two maps and a trainer table.
 
@@ -32,7 +32,7 @@ MANIFEST = {
         'MOVEMENT_TYPE_FACE_LEFT': 9, 'TRAINER_TYPE_NONE': 0, 'TRAINER_TYPE_NORMAL': 1, 'BG_EVENT_PLAYER_FACING_ANY': 0,
         'VAR_TEMP_1': 0x4001, 'TRAINER_ALLEN': ALLEN, 'TRAINER_SAWYER_1': 1, 'SPECIES_WURMPLE': 265, 'FLAG_HIDDEN_ITEMS_START': 500,
         'FLAG_HIDDEN_ITEM_X': 503, 'ITEM_POTION': 28, 'MAP_DYNAMIC': 0x7F7F, 'SECRET_BASE_RED_CAVE1_1': 1,
-        'COORD_EVENT_WEATHER_SUNNY': 2},
+        'COORD_EVENT_WEATHER_SUNNY': 2, 'MUS_ROUTE120': 361, 'WEATHER_RAIN': 3, 'MAPSEC_ROUTE_120': 35},
     'scripts': {'Route101_EventScript_RouteSign': OLD_SIGN, 'OldaleTown_House1_EventScript_Woman': WOMAN}}
 
 
@@ -47,8 +47,10 @@ def fakeRom(numbers):
         table = GROUP_AT + 0x100 * i
         put(GROUPS_AT + 4 * group, 'I', rb.ROM_BASE + table)
         put(table + 4 * num, 'I', rb.ROM_BASE + HEADERS_AT + 28 * i)
-        put(HEADERS_AT + 28 * i, 'IIIIHH', 0x08AAAAAA, rb.ROM_BASE + EVENTS_AT + 20 * i, 0x08BBBBBB, 0x08CCCCCC, 359, 17)
+        put(HEADERS_AT + 28 * i, 'IIIIHH', 0x08AAAAAA, rb.ROM_BASE + EVENTS_AT + 20 * i, 0x08BBBBBB, 0, 359, 17)
         put(EVENTS_AT + 20 * i, '4B4I', 0, 1, 0, 0, 0, rb.ROM_BASE + WARPS_AT, 0, 0)
+    # the one warp both share leads to warp 0 of Route 101
+    put(WARPS_AT, 'hhBBBB', 1, 1, 0, 0, numbers['Route101'][1], numbers['Route101'][0])
     at = TRAINERS_AT + 52 * ALLEN
     rom[at:at + 52] = bytes(range(100, 152))
     rom[BLOCK_AT:BLOCK_AT + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
@@ -117,7 +119,7 @@ class RegionEventsTest(unittest.TestCase):
         self.assertEqual((group, num), self.route101)
         self.assertEqual(header % 4, 0)
         layout, events, scripts, connections, music, layoutId = at(header, 'IIIIHH')
-        self.assertEqual((layout, scripts, connections, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 0x08CCCCCC, 359, 17))
+        self.assertEqual((layout, scripts, connections, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 0, 359, 17))
         *counts, objects, warps, coords, bgs = at(events, '4B4I')
         self.assertEqual(counts, [2, 1, 1, 2])
         route = self.spec['maps'][0]
@@ -169,6 +171,34 @@ class RegionEventsTest(unittest.TestCase):
         self.assertEqual(struct.unpack('<hhBxHH2xI', coords), (1, 2, 3, 2, 0, 0))
         self.assertEqual(struct.unpack('<hhBB2xI', bgs[:12]), (1, 2, 3, 7, 28 | 3 << 11 | 5 << 24 | 1 << 31))
         self.assertEqual(struct.unpack('<hhBB2xI', bgs[12:]), (1, 2, 3, 8, 1))
+
+    def testHeaderAndConnections(self):
+        road = {'map': 'MAP_OLDALE_TOWN_HOUSE1', 'offset': -4, 'direction': 'up'}
+        back = {'map': 'MAP_ROUTE101', 'offset': 4, 'direction': 'down'}
+        spec = {'format': re_.FORMAT, 'maps': [
+            {'map': 'Route101', 'music': 'MUS_ROUTE120', 'weather': 'WEATHER_RAIN', 'region_map_section': 'MAPSEC_ROUTE_120',
+             'allow_running': True, 'connections': [road]},
+            {'map': 'OldaleTown_House1', 'connections': [back]}]}
+        _, rom = self.write(spec)
+        header = struct.unpack_from('<I', rom, BLOCK_AT + struct.unpack_from('<I', rom, BLOCK_AT + 0x14)[0] + 4)[0] - rb.ROM_BASE
+        layout, events, scripts, connections, music, layoutId, *rest = struct.unpack_from('<IIIIHHBBBbHBB', rom, header)
+        self.assertEqual((layout, scripts, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 361, 17))
+        self.assertEqual(rest, [35, 3, 0, 0, 0, 4, 0])
+        count, array = struct.unpack_from('<iI', rom, connections - rb.ROM_BASE)
+        self.assertEqual((count, struct.unpack_from('<B3xiBB', rom, array - rb.ROM_BASE)), (1, (2, -4, *self.house)))
+        # events left out stay as compiled
+        counts = struct.unpack_from('<4B', rom, events - rb.ROM_BASE)
+        warps = struct.unpack_from('<I', rom, events - rb.ROM_BASE + 8)[0] - rb.ROM_BASE
+        self.assertEqual(counts, (0, 1, 0, 0))
+        self.assertEqual(rom[warps:warps + 8], self.rom[WARPS_AT:WARPS_AT + 8])
+
+        for name, change in {'one way': {'connections': []}, 'offset': {'connections': [dict(back, offset=3)]},
+                             'direction': {'connections': [dict(back, direction='north')]}, 'layout': {'layout': 'LAYOUT_ROUTE101'},
+                             'flag': {'allow_running': 1}}.items():
+            bad = copy.deepcopy(spec)
+            bad['maps'][1].update(change)
+            with self.subTest(name), self.assertRaises(re_.RegionEventError):
+                self.write(bad)
 
     def testManifestOfAnotherRomRefused(self):
         with self.assertRaises(rb.RegionBlockError):

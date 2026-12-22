@@ -1,0 +1,23 @@
+{
+  "format": "poke-region-map-region/1",
+  "maps": [
+    {
+      "map": "Route101",
+      "music": "MUS_ROUTE120",
+      "weather": "WEATHER_RAIN",
+      "region_map_section": "MAPSEC_ROUTE_120",
+      "allow_running": false,
+      "connections": [
+        {"map": "MAP_ROUTE103", "offset": 0, "direction": "up"},
+        {"map": "MAP_LITTLEROOT_TOWN", "offset": 0, "direction": "down"}
+      ]
+    },
+    {
+      "map": "Route103",
+      "connections": [
+        {"map": "MAP_ROUTE101", "offset": 0, "direction": "down"},
+        {"map": "MAP_ROUTE110", "offset": -60, "direction": "right"}
+      ]
+    }
+  ]
+}
