@@ -6,11 +6,14 @@
  * ACTIONS_FILE, one action per line:
  *   step|NAME|KEY|X|Y                    hold KEY until the player moves (or 40 frames), then expect X,Y on the current map
  *   go|NAME|KEY|X|Y|GROUP|NUM|FRAMES     hold KEY until the map changes, then wait to stand at X,Y on map GROUP.NUM
+ *   at|NAME|X|Y|GROUP|NUM|FRAMES         wait to stand at X,Y on map GROUP.NUM, wherever that leads from
  *   tap|NAME|KEY|FRAMES                  press KEY, then let FRAMES pass
  *   mem|NAME|ADDR|SPAN|HEX|KEY|FRAMES    wait until HEX appears within SPAN bytes from ADDR (SPAN 0: exactly at ADDR)
  *   flag|NAME|ID|VALUE|KEY|FRAMES        wait until save flag ID reads VALUE
+ *   shot|NAME|FRAMES                     let FRAMES pass, then grab the screen
+ *   setflag|NAME|ID                      set save flag ID
  *   poke|NAME|OFFSET|VALUE               write the u16 VALUE at OFFSET in SaveBlock1
- * KEY is A, B, UP, DOWN, LEFT or RIGHT; "-" in a wait presses nothing, otherwise KEY is tapped every 20 frames.
+ * KEY is A, B, START, UP, DOWN, LEFT or RIGHT; "-" in a wait presses nothing, otherwise KEY is tapped every 20 frames.
  * Writes OUT_DIR/scriptResult.json and a <N>.ppm screen grab after every go, mem and flag action. Stops at the first
  * failure; exit 0 when every action held.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
@@ -183,9 +186,29 @@ int main(int argc, char** argv) {
             char shot[32];
             snprintf(shot, sizeof(shot), "%02d.ppm", n);
             savePpm(shot);
+        } else if (!strcmp(f[0], "at") && count == 7) {
+            group = atoi(f[4]);
+            num = atoi(f[5]);
+            for (ok = 0; !ok && waited <= atoi(f[6]); waited++) {
+                frames(1, 0);
+                struct State now = readState();
+                ok = now.group == group && now.num == num && now.x == atoi(f[2]) && now.y == atoi(f[3]);
+            }
+            frames(150, 0); /* fade in */
+            char shot[32];
+            snprintf(shot, sizeof(shot), "%02d.ppm", n);
+            savePpm(shot);
         } else if (!strcmp(f[0], "tap") && count == 4) {
             frames(4, keyMask(f[2]));
             frames(atoi(f[3]), 0);
+        } else if (!strcmp(f[0], "shot") && count == 3) {
+            frames(atoi(f[2]), 0);
+            char shot[32];
+            snprintf(shot, sizeof(shot), "%02d.ppm", n);
+            savePpm(shot);
+        } else if (!strcmp(f[0], "setflag") && count == 3) {
+            unsigned id = (unsigned) atoi(f[2]), at = core->busRead32(core, saveBlockPtr) + flagsOffset + id / 8;
+            core->busWrite8(core, at, core->busRead8(core, at) | (uint8_t) (1u << (id % 8)));
         } else if (!strcmp(f[0], "poke") && count == 4) {
             core->busWrite16(core, core->busRead32(core, saveBlockPtr) + (unsigned) strtoul(f[2], NULL, 0), (uint16_t) atoi(f[3]));
         } else if ((!strcmp(f[0], "mem") && count == 7) || (!strcmp(f[0], "flag") && count == 6)) {

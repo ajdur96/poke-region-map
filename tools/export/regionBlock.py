@@ -16,7 +16,8 @@ Each MAP_JSON is a package map (poke-region-map-map/1, tools/export/mapFormat.py
   header, connections and events come from the file's "map" part.
 REGION_JSON (poke-region-map-region/1, tools/export/regionEvents.py) changes the header, connections and
 events of any map, compiled or new, gives trainers parties of their own, and names the Forge's wild encounter
-tables (tools/export/regionEncounters.py) and Town Map (tools/export/regionTownMap.py). MANIFEST_JSON is
+tables (tools/export/regionEncounters.py) and Town Map (tools/export/regionTownMap.py), and moves Fly and heal
+locations (tools/export/regionHealing.py). MANIFEST_JSON is
 tools/export/engineManifest.py's for BASE_ROM, needed for new maps and with --region.
 Tileset graphics still come from the build.
 
@@ -41,11 +42,12 @@ import mapFormat as mf  # noqa: E402
 import encounters  # noqa: E402
 import regionEncounters  # noqa: E402
 import regionEvents  # noqa: E402
+import regionHealing  # noqa: E402
 import regionTownMap  # noqa: E402
 from enginePatches import EnginePatchError, tilesetNames  # noqa: E402
 
 MAGIC = b'PRMBLK01'
-VERSION = 5  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
+VERSION = 6  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
 HEADER_SIZE = 0x60
 MAP_DATA_LIMIT = 10240  # (width + 15) * (height + 14), overworld > Engine facts
 ROM_BASE = 0x08000000
@@ -136,7 +138,7 @@ def buildBlock(maps, region, manifest, rom, at, capacity, engine, folder='.'):
         if isNew:
             newMaps.append((pkgMap['map'], ids[name], layouts[ids[name]]))
 
-    headers, trainers, wildOffset, townMapOffset = [], [], 0, 0
+    headers, trainers, healing, wildOffset, townMapOffset = [], [], [], 0, 0
     if region or newMaps:
         headers, trainers, constants = regionEvents.build(region, rom, info, engine, manifest, place, newMaps)
         if region and 'encounters' in region:
@@ -146,15 +148,19 @@ def buildBlock(maps, region, manifest, rom, at, capacity, engine, folder='.'):
         if region and 'townMap' in region:
             townMapOffset = regionTownMap.build(os.path.join(folder, region['townMap']), regionEvents.Rom(rom), info,
                                                 regionEvents.loadCharmap(engine), constants, place) - ROM_BASE - at
+        if region:
+            healing = regionHealing.build(region.get('healLocations', []), constants, place)
 
     def table(entries):
         entries = sorted(entries)
         return place(b''.join(struct.pack('<HHI', i, 0, address) for i, address in entries), 4) - ROM_BASE - at
     tables = [table(layouts.items()), table(headers), table(trainers)]
-    header = MAGIC + struct.pack('<IHHHHIIIIIIHHHHIIIIIHH20x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
+    healingOffset = table(healing)
+    header = MAGIC + struct.pack('<IHHHHIIIIIIHHHHIIIIIHHI16x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
                                  info['mapGroups'], info['trainers'], info['tilesets'], info['trainersCount'],
-                                 info['tilesetsCount'], VERSION, 0, info['wildHeaders'], wildOffset, townMapOffset,
-                                 info['mapSections'], info['regionMaps'], info['mapSectionsCount'], info['regionMapsCount'])
+                                 info['tilesetsCount'], VERSION, len(healing), info['wildHeaders'], wildOffset, townMapOffset,
+                                 info['mapSections'], info['regionMaps'], info['mapSectionsCount'], info['regionMapsCount'],
+                                 healingOffset)
     if len(header) + len(data) > capacity:
         raise RegionBlockError(f'the region needs {len(header) + len(data)} bytes; the block holds {capacity}')
     return header + bytes(data)

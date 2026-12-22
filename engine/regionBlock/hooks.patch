@@ -199,6 +199,103 @@ index b3451193..8b2b71ff 100644
      }
      return FALSE;
  }
+diff --git a/src/heal_location.c b/src/heal_location.c
+index 73f2e036..bea0cd5d 100644
+--- a/src/heal_location.c
++++ b/src/heal_location.c
+@@ -1,6 +1,7 @@
+ #include "global.h"
+ #include "event_data.h"
+ #include "heal_location.h"
++#include "region_block.h"
+ #include "constants/event_objects.h"
+ #include "constants/heal_locations.h"
+ #include "constants/maps.h"
+@@ -13,7 +14,9 @@ u32 GetHealLocationIndexByMap(u16 mapGroup, u16 mapNum)
+ 
+     for (i = 0; i < ARRAY_COUNT(sHealLocations); i++)
+     {
+-        if (sHealLocations[i].mapGroup == mapGroup && sHealLocations[i].mapNum == mapNum)
++        const struct HealLocation *healLocation = GetHealLocation(i + 1);  // poke-region-map X8
++
++        if (healLocation->mapGroup == mapGroup && healLocation->mapNum == mapNum)
+             return i + 1;
+     }
+     return HEAL_LOCATION_NONE;
+@@ -26,7 +29,7 @@ const struct HealLocation *GetHealLocationByMap(u16 mapGroup, u16 mapNum)
+     if (index == HEAL_LOCATION_NONE)
+         return NULL;
+     else
+-        return &sHealLocations[index - 1];
++        return GetHealLocation(index);  // poke-region-map X8
+ }
+ 
+ u32 GetHealLocationIndexByWarpData(struct WarpData *warp)
+@@ -34,10 +37,12 @@ u32 GetHealLocationIndexByWarpData(struct WarpData *warp)
+     u32 i;
+     for (i = 0; i < ARRAY_COUNT(sHealLocations); i++)
+     {
+-        if (sHealLocations[i].mapGroup == warp->mapGroup
+-        && sHealLocations[i].mapNum == warp->mapNum
+-        && sHealLocations[i].x == warp->x
+-        && sHealLocations[i].y == warp->y)
++        const struct HealLocation *healLocation = GetHealLocation(i + 1);  // poke-region-map X8
++
++        if (healLocation->mapGroup == warp->mapGroup
++        && healLocation->mapNum == warp->mapNum
++        && healLocation->x == warp->x
++        && healLocation->y == warp->y)
+             return i + 1;
+     }
+     return HEAL_LOCATION_NONE;
+@@ -45,6 +50,10 @@ u32 GetHealLocationIndexByWarpData(struct WarpData *warp)
+ 
+ const struct HealLocation *GetHealLocation(u32 index)
+ {
++    const struct RegionBlockHealLocation *fromBlock = RegionBlock_GetHealLocation(index);  // poke-region-map X8
++
++    if (fromBlock != NULL)
++        return &fromBlock->location;
+     if (index == HEAL_LOCATION_NONE)
+         return NULL;
+     else if (index > ARRAY_COUNT(sHealLocations))
+@@ -79,6 +88,10 @@ bool32 IsLastHealLocationPlayerHouse()
+ 
+ u32 GetHealNpcLocalId(u32 healLocationId)
+ {
++    const struct RegionBlockHealLocation *fromBlock = RegionBlock_GetHealLocation(healLocationId);  // poke-region-map X8
++
++    if (fromBlock != NULL)
++        return fromBlock->healerLocalId;
+     if (healLocationId == HEAL_LOCATION_NONE || healLocationId >= NUM_HEAL_LOCATIONS)
+         return LOCALID_NONE;
+ 
+@@ -89,6 +102,8 @@ void SetWhiteoutRespawnWarpAndHealerNPC(struct WarpData *warp)
+ {
+     u32 healLocationId = GetHealLocationIndexByWarpData(&gSaveBlock1Ptr->lastHealLocation);
+     u32 healNpcLocalId = GetHealNpcLocalId(healLocationId);
++    const struct RegionBlockHealLocation *fromBlock = RegionBlock_GetHealLocation(healLocationId);  // poke-region-map X8
++    const u16 *healCenter;
+ 
+     if (!healNpcLocalId)
+     {
+@@ -96,11 +111,12 @@ void SetWhiteoutRespawnWarpAndHealerNPC(struct WarpData *warp)
+         return;
+     }
+ 
+-    warp->mapGroup = sWhiteoutRespawnHealCenterMapIdxs[healLocationId - 1][0];
+-    warp->mapNum = sWhiteoutRespawnHealCenterMapIdxs[healLocationId - 1][1];
++    healCenter = fromBlock != NULL ? fromBlock->healCenter : sWhiteoutRespawnHealCenterMapIdxs[healLocationId - 1];
++    warp->mapGroup = healCenter[0];
++    warp->mapNum = healCenter[1];
+     warp->warpId = WARP_ID_NONE;
+-    warp->x = sWhiteoutRespawnHealCenterMapIdxs[healLocationId - 1][2];
+-    warp->y = sWhiteoutRespawnHealCenterMapIdxs[healLocationId - 1][3];
++    warp->x = healCenter[2];
++    warp->y = healCenter[3];
+     gSpecialVar_LastTalked = healNpcLocalId;
+     gSpecialVar_0x800B = healNpcLocalId;
+ }
 diff --git a/src/item_use.c b/src/item_use.c
 index d6ab7971..38728134 100644
 --- a/src/item_use.c

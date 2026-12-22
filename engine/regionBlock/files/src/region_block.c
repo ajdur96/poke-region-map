@@ -10,6 +10,8 @@
 //   gRegionMapEntries, gRegionMapInfos (region_map.h)  names and positions of map sections; Town Map and Pokedex
 //                                                      area pictures
 //   GetMapSecIdAt (region_map.c)                       the Town Map's grid
+//   GetHealLocation, GetHealNpcLocalId and SetWhiteoutRespawnWarpAndHealerNPC (heal_location.c)
+//                                                      where Fly lands and a blackout ends
 // With a Town Map in the block, the PokeNav's zoomed map leaves out Hoenn's landmark names and street maps
 // (landmark.c, pokenav_region_map.c).
 //
@@ -23,10 +25,11 @@
 //
 // Block format, little-endian (keep in step with tools/export/regionBlock.py):
 //   struct RegionBlockHeader (below), 0x60 bytes, then everything it points to, in any order:
-//   three tables of struct RegionBlockEntry, each sorted by id, and what their entries point to
+//   four tables of struct RegionBlockEntry, each sorted by id, and what their entries point to
 //         layouts    id = layout ID                     -> struct MapLayout
 //         maps       id = map group << 8 | map number   -> struct MapHeader
 //         trainers   id = trainer ID                    -> struct Trainer
+//         heal locations  id = HEAL_LOCATION_*          -> struct RegionBlockHealLocation
 //   one array of struct WildPokemonHeader, closed by MAP_UNDEFINED as the engine's own is
 //   and one struct RegionBlockTownMap, whose arrays are as long as the engine's own
 #include "global.h"
@@ -39,12 +42,13 @@
 #include "wild_encounter.h"
 #include "constants/event_bg.h"
 #include "constants/event_objects.h"
+#include "constants/map_scripts.h"
 #include "constants/region_map_sections.h"
 #include "constants/script_commands.h"
 
 // A 36x36 map takes about 2.7 KB, so this holds over a thousand squares. The build without it ends near 25.6 MB of 32.
 #define REGION_BLOCK_SIZE    0x400000
-#define REGION_BLOCK_VERSION 5
+#define REGION_BLOCK_VERSION 6
 #define REGION_BLOCK_HEADER  0x60
 
 // Every tileset header in src/data/tilesets/headers.h, in file order (generated when the patch is applied).
@@ -70,7 +74,7 @@ struct RegionBlockHeader
     /*0x2C*/ u16 trainersCount;
     /*0x2E*/ u16 tilesetsCount;
     /*0x30*/ u16 engineVersion;  // the format this engine reads (REGION_BLOCK_VERSION)
-    /*0x32*/ u16 unused;
+    /*0x32*/ u16 healLocationCount; // set by the writer
     /*0x34*/ const struct WildPokemonHeader *wildHeaders;
     /*0x38*/ u32 wildHeadersOffset; // set by the writer, from the start of the block; 0 = use the compiled tables
     /*0x3C*/ u32 townMapOffset;     // the same, to struct RegionBlockTownMap
@@ -79,7 +83,8 @@ struct RegionBlockHeader
     /*0x44*/ const struct RegionMapInfo *regionMaps;
     /*0x48*/ u16 mapSectionsCount;
     /*0x4A*/ u16 regionMapsCount;
-    /*0x4C*/ u32 unused2[5];
+    /*0x4C*/ u32 healLocationsOffset; // set by the writer
+    /*0x50*/ u32 unused[4];
 };
 
 struct RegionBlockTownMap
@@ -122,7 +127,7 @@ const struct RegionDataBlock gRegionDataBlock __attribute__((aligned(4))) =
     },
 };
 
-// The struct layouts tools/export/regionBlock.py, regionEvents.py, regionEncounters.py and regionTownMap.py write. An engine update that moves a field stops the
+// The struct layouts tools/export/regionBlock.py, regionEvents.py, regionEncounters.py, regionTownMap.py and regionHealing.py write. An engine update that moves a field stops the
 // build here instead of shipping a writer that puts bytes in the wrong place.
 #define CHECK_OFFSET(type, field, offset) _Static_assert(offsetof(type, field) == (offset), #type "." #field " moved: update regionEvents.py")
 #define CHECK_VALUE(expr, value) _Static_assert((expr) == (value), #expr " changed: update regionEvents.py")
@@ -210,6 +215,11 @@ CHECK_VALUE(sizeof(struct RegionBlockTownMap), 12);
 CHECK_VALUE(sizeof(struct RegionMapLocation), 8);
 CHECK_OFFSET(struct RegionMapLocation, name, 4);
 CHECK_VALUE(sizeof(mapsec_u8_t), 1);
+CHECK_VALUE(sizeof(struct RegionBlockHealLocation), 20);
+CHECK_OFFSET(struct RegionBlockHealLocation, healerLocalId, 16);
+CHECK_OFFSET(struct RegionBlockHealLocation, healCenter, 8);
+CHECK_OFFSET(struct HealLocation, x, 2);
+CHECK_VALUE(LOCALID_NONE, 0);
 CHECK_VALUE(sizeof(struct RegionMapInfo), 28);
 CHECK_OFFSET(struct RegionMapInfo, dexMapGfx, 4);
 CHECK_OFFSET(struct RegionMapInfo, dexMapPalette, 8);
@@ -220,6 +230,10 @@ CHECK_OFFSET(struct RegionMapInfo, dexMapPaletteSize, 24);
 CHECK_VALUE(REGION_MAP_HOENN, 0);
 CHECK_VALUE(MAP_NAME_LENGTH, 16);
 CHECK_VALUE(SCR_OP_END, 0x02);
+CHECK_VALUE(SCR_OP_GOTO, 0x05);
+CHECK_VALUE(SCR_OP_SETFLAG, 0x29);
+CHECK_VALUE(SCR_OP_SETRESPAWN, 0x9F);
+CHECK_VALUE(MAP_SCRIPT_ON_TRANSITION, 3);
 CHECK_VALUE(SCR_OP_CALL_STD, 0x09);
 CHECK_VALUE(SCR_OP_LOAD_WORD, 0x0F);
 CHECK_VALUE(SCR_OP_TRAINERBATTLE, 0x5C);
@@ -323,4 +337,11 @@ const mapsec_u8_t *RegionBlock_GetRegionMapLayout(void)
     const struct RegionBlockTownMap *townMap = GetTownMap();
 
     return townMap == NULL ? NULL : townMap->layout;
+}
+
+const struct RegionBlockHealLocation *RegionBlock_GetHealLocation(u32 healLocationId)
+{
+    const struct RegionBlockHeader *block = GetBlock();
+
+    return block == NULL ? NULL : FindEntry(block, block->healLocationsOffset, block->healLocationCount, healLocationId);
 }
