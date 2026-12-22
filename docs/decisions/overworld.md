@@ -758,6 +758,7 @@ Built in `overworld/solver/`, `tools/export/solvedRegion.py` and `tests/emu/regi
 - **O6 pair changed:** the margin and the fixes above give the O6 fixture different (still passing) maps than the owner's review sheet; nothing in O6's rules changed.
 - **Results:** 2×2: 20 of 20 seeds pass, median 1.3 s; 3×3: 19 of 20 (one reject, a dead end in an interior on every rung; rejected, not repaired), median 4.5 s in Node.
 - **Export:** one new map per square, `<Name>_<x>_<y>` in its own map group, General + Petalburg, Route 101's tree border, a connection across every seam (offset 0), no events; new maps get an empty `scripts.inc` and their line in `data/event_scripts.s`. **Placeholders (Claude) until X5:** MAPSEC_ROUTE_101 with the name pop-up off, Route 101's music, sunny, map type ROUTE; no wild encounters on the new maps.
+- **Banner fix (2026-12-22):** the ROUTE 101 banner opened at every seam. A map's `show_map_name` only counts on warps; crossing a connection always opens the banner. `buildRom.py` now sets `OW_HIDE_REPEAT_MAP_POPUP` TRUE for packages with new maps, the owner's idea and the switch proposed for it above (› Owner ideas, › Proposed), and the walk fails if a crossing opens it.
 - **In game (CI):** the quick start drops the player on the 3×3's centre square (the package's `quickStart`); a tour planned on the package's own collision visits all nine squares (388 steps, 16 seam crossings) and every step must land on its planned map and tile; each crossing saves a screenshot.
 
 ## Open

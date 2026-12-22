@@ -4,7 +4,10 @@
  * the player's map and position after every step. A step that changes map (a seam crossed) also saves a screen
  * grab, seam_<n>.ppm, a few frames after the crossing, so the seam can be checked by eye.
  *
- * Usage: regionWalkDriver ROM OUT_DIR SAVEBLOCK1_PTR START_GROUP START_NUM START_X START_Y STEPS_FILE
+ * The squares share one name, so a crossing that opens the map name banner fails too: the banner's task
+ * (Task_MapNamePopUpWindow, include/task.h: 16 tasks of 40 bytes, func at +0, isActive at +4) must not be running.
+ *
+ * Usage: regionWalkDriver ROM OUT_DIR SAVEBLOCK1_PTR START_GROUP START_NUM START_X START_Y STEPS_FILE GTASKS BANNER_TASK
  * STEPS_FILE: one step per line, "NAME KEY GROUP NUM X Y" (KEY: U D L R; NAME without spaces).
  * Writes OUT_DIR/walkResult.json, start.ppm, end.ppm, seam_<n>.ppm. Exit 0 when every step matches.
  *
@@ -37,7 +40,7 @@ struct State { int valid, x, y, group, num; };
 static struct mCore* core;
 static color_t* video;
 static unsigned width, height;
-static unsigned saveBlockPtr;
+static unsigned saveBlockPtr, tasksPtr, bannerFunc;
 
 static void quietLog(struct mLogger* logger, int category, enum mLogLevel level, const char* format, va_list args) {
     (void) logger; (void) category; (void) level; (void) format; (void) args;
@@ -54,6 +57,15 @@ static struct State readState(void) {
     s.group = (int8_t) core->busRead8(core, p + 4);
     s.num = (int8_t) core->busRead8(core, p + 5);
     return s;
+}
+
+static int bannerOpen(void) {
+    for (unsigned t = 0; t < 16; t++) {
+        unsigned p = tasksPtr + t * 40;
+        if (core->busRead8(core, p + 4) && (core->busRead32(core, p) & ~1u) == (bannerFunc & ~1u))
+            return 1;
+    }
+    return 0;
 }
 
 static void frames(int n, unsigned keys) {
@@ -85,13 +97,15 @@ static void fmtState(char* buf, size_t n, struct State s) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 9) {
-        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR START_GROUP START_NUM START_X START_Y STEPS_FILE\n", argv[0]);
+    if (argc != 11) {
+        fprintf(stderr, "usage: %s ROM OUT_DIR SAVEBLOCK1_PTR START_GROUP START_NUM START_X START_Y STEPS_FILE GTASKS BANNER_TASK\n", argv[0]);
         return 2;
     }
     const char* rom = argv[1];
     const char* out = argv[2];
     saveBlockPtr = (unsigned) strtoul(argv[3], NULL, 0);
+    tasksPtr = (unsigned) strtoul(argv[9], NULL, 0);
+    bannerFunc = (unsigned) strtoul(argv[10], NULL, 0);
     int sGroup = atoi(argv[4]), sNum = atoi(argv[5]), startX = atoi(argv[6]), startY = atoi(argv[7]);
     FILE* sf = fopen(argv[8], "r");
     if (!sf) {
@@ -169,12 +183,17 @@ int main(int argc, char** argv) {
         frames(SETTLE, 0);
         now = readState();
         int ok = now.valid && now.group == s->group && now.num == s->num && now.x == s->x && now.y == s->y;
+        int crossed = now.group != before.group || now.num != before.num;
+        int banner = crossed && bannerOpen();
+        ok = ok && !banner;
         char expected[64];
         snprintf(expected, sizeof(expected), "map %d.%d (%d, %d)", s->group, s->num, s->x, s->y);
         fmtState(got, sizeof(got), now);
+        if (banner)
+            strncat(got, ", name banner open", sizeof(got) - strlen(got) - 1);
         fprintf(json, "%s{\"name\": \"%s\", \"ok\": %s, \"expected\": \"%s\", \"got\": \"%s\"}",
                 i ? ", " : "", s->name, ok ? "true" : "false", expected, got);
-        if (ok && (now.group != before.group || now.num != before.num)) {
+        if (ok && crossed) {
             char shot[32];
             snprintf(shot, sizeof(shot), "seam_%d.ppm", ++seams);
             savePpm(out, shot);
