@@ -35,5 +35,19 @@ const noClash = list => list.every((a, i) => list.every((b, j) => i === j || !cl
   check(ok, 'swaps keep the gap, never lose a town and stop at 16');
   check(after > before, `more maps reach 16 towns: ${after} of 200, up from ${before}`);
 }
+{ // short regions: move, then borrow
+  const { fillTowns, MAX_SHIFT } = TownPacking, grid = (w, h) => Array.from({ length:w*h }, (_, i) => ({ x:1 + i % w, y:1 + Math.floor(i/w) }));
+  const a = { name:'Big', x:5, y:5, score:9 }, b = { name:'Crowded', x:6, y:5, score:1 };
+  const two = fillTowns([a], [a, b], [], grid(26, 13), 2);
+  check(two.length === 2 && two[0] === a && two[1].name === 'Crowded' && two[1].moved >= 1 && two[1].moved <= MAX_SHIFT, 'a crowded place moves to a free square nearby; the others stay put');
+  const outside = Array.from({ length:40 }, (_, i) => ({ name:'Out' + i, x:-10 - i, y:i, score:0 }));
+  const empty = fillTowns([], [], outside, grid(26, 13), 16);
+  check(empty.length === 16 && noClash(empty) && empty.every(t => t.borrowed) && new Set(empty.map(t => t.name)).size === 16, 'an empty frame gets 16 spread-out towns with real names from outside it');
+  const kept = fillTowns([a], [a, b], outside, grid(26, 13), 16);
+  check(kept.length === 16 && kept.includes(a) && kept.filter(t => t.borrowed).length === 14, 'places inside the frame come before names from outside it');
+  const islet = fillTowns([], [], outside, grid(5, 5), 16);
+  check(islet.length === 4 && noClash(islet), 'too little land stays short (a 5×5 island holds 4 towns)');
+  check(fillTowns([], [], outside.slice(0, 3), grid(26, 13), 16).length === 3, 'no name is made up when real ones run out');
+}
 console.log(failed ? `${failed} FAILED` : 'All forge slot tests passed');
 process.exit(failed ? 1 : 0);

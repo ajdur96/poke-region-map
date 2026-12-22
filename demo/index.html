@@ -3933,7 +3933,49 @@ function swapInTowns(chosen, pool, want){
   return chosen;
 }
 
-const TownPacking = { TOWN_COUNT, TOWN_GAP, clash, swapInTowns };
+// Fills a region that comes up short, with real names only:
+//   1. a crowded-out place moves to the nearest free square, up to MAX_SHIFT squares away
+//   2. any town still missing gets the free square farthest from the others, and the name of the nearest place not on
+//      the map yet: one inside the frame first, then one outside it
+// chosen, names, outside: [{ name, x, y, score }] with true positions (outside ones lie off the grid); land: free squares
+// [{ x, y }] a town may stand on. Moved towns get `moved` (squares), names from outside the frame get `borrowed`.
+// Returns fewer than `want` only when the land or the names run out.
+const MAX_SHIFT = 4;
+const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function fillTowns(chosen, names, outside, land, want){
+  let towns = chosen.slice();
+  const free = () => land.filter(q => !towns.some(o => clash(o, q)));
+  const onMap = c => towns.some(t => t.name === c.name);
+  while (towns.length < want){
+    let best = null; const squares = free();
+    for (const c of names) if (!onMap(c)) for (const q of squares){
+      const d = apart(c, q); if (d <= MAX_SHIFT && (!best || d < best.d || (d === best.d && c.score > best.c.score))) best = { c, q, d };
+    }
+    if (!best) break;
+    towns.push({ ...best.c, x:best.q.x, y:best.q.y, moved:Math.round(best.d) });
+  }
+  while (towns.length < want){
+    const squares = free();
+    if (squares.length){
+      const room = q => towns.length ? Math.min(...towns.map(t => apart(t, q))) : 0;
+      const q = squares.reduce((a, b) => room(b) > room(a) ? b : a);
+      towns.push({ x:q.x, y:q.y, score:0 });
+    } else {                                        // boxed in: a rearranged region may hold more
+      const more = swapInTowns(towns, land.map(q => ({ x:q.x, y:q.y, score:0 })), want);
+      if (more.length === towns.length) break;
+      towns = more;
+    }
+  }
+  for (const list of [names, outside]) for (;;){
+    let best = null;
+    for (const t of towns) if (!t.name) for (const c of list) if (!onMap(c)){ const d = apart(c, t); if (!best || d < best.d) best = { c, t, d }; }
+    if (!best) break;
+    towns[towns.indexOf(best.t)] = { ...best.c, x:best.t.x, y:best.t.y, ...(list === outside ? { borrowed:true } : { moved:Math.round(best.d) }) };
+  }
+  return towns.filter(t => t.name);
+}
+
+const TownPacking = { TOWN_COUNT, TOWN_GAP, MAX_SHIFT, clash, swapInTowns, fillTowns };
 if (typeof module !== 'undefined' && module.exports) module.exports = TownPacking;
 if (typeof window !== 'undefined') window.TownPacking = TownPacking;
 })();
@@ -5445,7 +5487,7 @@ const footprint = (t, x = t.x, y = t.y, dir = t.dir) =>
 const occupiedIn = (list, x, y, except) => list.find(o => o !== except && footprint(o).some(f => f.x === x && f.y === y));
 // The town count and gap live in src/forge/townPacking.js. Landmarks are exempt from the gap: notable ones may sit
 // right beside a town.
-const { TOWN_COUNT, TOWN_GAP, swapInTowns } = TownPacking;
+const { TOWN_COUNT, TOWN_GAP, swapInTowns, fillTowns } = TownPacking;
 const gapOK = (sq, list, except) => list.every(o => o === except || o.kind === 'landmark' || footprint(o).every(f => cheb(f, sq) >= TOWN_GAP));
 // Try to grow a city to 2 squares around its current square. strict = only on flat land, keeping the town gap.
 function makeBig(t, list, strict, onlyDir){
@@ -6073,10 +6115,9 @@ async function loadStatic(b, onBytes, tracker){
     for (let ty = Math.floor(b.s/10); ty <= Math.floor(b.n/10); ty++)
       if (staticIndex.has(`${tx}_${ty}`)) keys.push(`${tx}_${ty}`);
   if (tracker) tracker.total += keys.length;
-  const tiles = await Promise.all(keys.map(k => fetch(STATIC_DIR + k + '.json')
-    .then(r => r.ok ? readJson(r, onBytes) : null)
-    .finally(() => { if (tracker){ tracker.done++; tracker.onTick(); } })));
-  const out = { roads:[], rivers:[], lakes:[], places:[], peaks:[], seas:[], regions:[] }, seen = new Set();
+  const load = k => fetch(STATIC_DIR + k + '.json').then(r => r.ok ? readJson(r, onBytes) : null);
+  const tiles = await Promise.all(keys.map(k => load(k).finally(() => { if (tracker){ tracker.done++; tracker.onTick(); } })));
+  const out = { roads:[], rivers:[], lakes:[], places:[], nearby:[], peaks:[], seas:[], regions:[] }, seen = new Set();
   const m = 0.2;                                 // keep features slightly outside the frame so edges connect
   const nearFrame = pts => pts.some(p => p.lat > b.s - m && p.lat < b.n + m && p.lon > b.w - m && p.lon < b.e + m);
   for (const t of tiles){
@@ -6095,6 +6136,20 @@ async function loadStatic(b, onBytes, tracker){
     for (const [name, lat, lon, ele] of t.peaks)
       if (lat > b.s && lat < b.n && lon > b.w && lon < b.e) out.peaks.push({ name, lat, lon, ele });
   }
+  // the closest places outside the frame: they lend names when too few are inside it. Empty country also looks one tile out.
+  if (out.places.length < TOWN_COUNT*4){
+    const lat0 = (b.s + b.n)/2, lon0 = (b.w + b.e)/2, k = Math.cos(lat0*Math.PI/180);
+    const around = list => list.filter(Boolean).flatMap(t => t.places).filter(([, lat, lon]) => !(lat > b.s && lat < b.n && lon > b.w && lon < b.e));
+    let near = around(tiles);
+    if (near.length < TOWN_COUNT*2){
+      const more = [];
+      for (let tx = Math.floor(b.w/10) - 1; tx <= Math.floor(b.e/10) + 1; tx++) for (let ty = Math.floor(b.s/10) - 1; ty <= Math.floor(b.n/10) + 1; ty++)
+        if (staticIndex.has(`${tx}_${ty}`) && !keys.includes(`${tx}_${ty}`)) more.push(`${tx}_${ty}`);
+      near = near.concat(around(await Promise.all(more.map(q => load(q).catch(() => null)))));
+    }
+    out.nearby = near.map(([name, lat, lon, pop, cap]) => ({ name, lat, lon, pop, cap, d:Math.hypot(lat - lat0, (lon - lon0)*k) }))
+      .sort((p, q) => p.d - q.d).slice(0, TOWN_COUNT*4);
+  }
   return out;
 }
 // Reshape bundled data into the same forms the Overpass code produced, so the rest of the app is unchanged.
@@ -6112,7 +6167,7 @@ function staticToApp(st, b){
       return { name:l.attr, lat:c.lat, lon:c.lon, score:1.5, natural:true };
     }).filter(l => l.lat > b.s && l.lat < b.n && l.lon > b.w && l.lon < b.e)
   ];
-  return { roads, rivers, places, landmarks, lakes:st.lakes.map(l => l.pts),
+  return { roads, rivers, places, nearby:st.nearby.map(({ name, lat, lon, pop }) => ({ name, lat, lon, pop })), landmarks, lakes:st.lakes.map(l => l.pts),
            named:{ lakes:st.lakes.filter(l => l.attr).map(l => ({ name:l.attr, pts:l.pts })), seas:st.seas, regions:st.regions,
                    peaks:st.peaks.map(p => ({ name:p.name, lat:p.lat, lon:p.lon })) } };
 }
@@ -6439,12 +6494,20 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
       if (!chosen.includes(c) && [...chosen, ...anchors].every(o => cheb(o, c) >= TOWN_GAP && dist(o, c) >= gap)) chosen.push(c);
     }
     if (chosen.length < want) chosen = swapInTowns(chosen, [...cands.filter(open), ...spots], want);
+    // Still short: real places move to a free square nearby, then places outside the frame lend their names
+    if (chosen.length < want){
+      const land = [], inFrame = new Set([...cands, ...spots].map(c => c.name)), lockedNow = new Set(locked.map(t => t.name));
+      for (let y = 1; y <= MH - 2; y++) for (let x = 1; x <= MW - 2; x++) if (sqKind(x, y) !== 'water' && open({ x, y })) land.push({ x, y });
+      const outside = (opts.nearby || []).filter(p => p.name && !inFrame.has(p.name) && !lockedNow.has(p.name))
+        .map(p => { const f = toSqF(p.lat, p.lon); return { ...p, x:f.x, y:f.y, score:0 }; });
+      chosen = fillTowns(chosen, [...cands, ...spots], outside, land, want);
+    }
   }
 
   const nCities = Math.max(lockedT.length ? 0 : 1, Math.round(count/5) - lockedT.filter(t => t.kind === 'city').length);
   chosen.sort((a, b) => b.score - a.score);          // city status goes to the biggest, not the first placed
   const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon,
-                                        namedAfter:c.namedAfter, local:c.local, romanized:c.romanized }));
+                                        namedAfter:c.namedAfter, moved:c.moved, borrowed:c.borrowed, local:c.local, romanized:c.romanized }));
   const towns = [...locked, ...fresh];
   // The biggest new cities get 2 squares, like Emerald's larger cities
   fresh.filter(t => t.kind === 'city').slice(0, Math.ceil(nCities/2)).forEach(t => makeBig(t, towns, true));
@@ -6452,9 +6515,12 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
   const nTowns = () => towns.filter(t => t.kind !== 'landmark').length;
   const nAfter = fresh.filter(t => t.namedAfter).length;
   if (nAfter) state.notes.push(`${nAfter} town${nAfter > 1 ? 's are' : ' is'} named after nearby real features (hills, dams, parks), since too few towns were found.`);
-  // No made-up placeholders: if real names run out, the region simply has fewer towns
+  const nMoved = fresh.filter(t => t.moved).length, nBorrowed = fresh.filter(t => t.borrowed).length;
+  if (nMoved) state.notes.push(`${nMoved} crowded town${nMoved > 1 ? 's' : ''} moved to the nearest free square, so the region has room for ${count}.`);
+  if (nBorrowed) state.notes.push(`${nBorrowed} town${nBorrowed > 1 ? 's are' : ' is'} named after real places just outside the frame, since too few are inside it.`);
+  // No made-up placeholders: if land or real names run out, the region has fewer towns and says so
   if (!places.length && !landmarks.length) state.notes.push('No place data loaded for this frame (bundled data, Wikidata and OpenStreetMap all came back empty), so the map has no towns. Try FORGE again; if it keeps happening, tell me the place and grid.');
-  else if (nTowns() < count) state.notes.push(`Only ${nTowns()} real place${nTowns() === 1 ? "" : "s"} fit${nTowns() === 1 ? "s" : ""} this area, so the map has ${nTowns()} town${nTowns() === 1 ? '' : 's'} instead of ${count}. A bigger frame finds more.`);
+  else if (nTowns() < count) state.notes.push(`Only ${nTowns()} town${nTowns() === 1 ? '' : 's'} fit${nTowns() === 1 ? 's' : ''} the land in this frame, and every region needs ${count}. Use a bigger frame (more km per square).`);
   // Blue landmarks (owner, 2026-12-12): every landmark is a dungeon or a trailhead into wild squares — placed
   // with the routes (placeDungeonSites, placeTrailheads). Lakes are the one exception: a few notable lakes stay.
   if (wantLandmarks){
@@ -7701,7 +7767,7 @@ function showInfo(){
       : dg ? `Dungeon: ${(DK[dg.kind] || { word:dg.kind }).word.toLowerCase()} · ${dg.floors} floors · look: ${dg.look}<br>From ${dg.source === 'terrain' ? 'terrain (no real feature found)' : esc(dg.source)}${dg.trailhead ? ' · also the trailhead into wild squares' : ''}${dg.weak ? ' · weak fit (its route had nothing better)' : ''}`
       : t.trailhead ? `Trailhead (${esc(t.trailhead.feature)}) into a wild square`
       : t.lake ? 'Lake (landmark)' : { city:'City', town:'Town', landmark:'Landmark' }[t.kind];
-    box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
+    box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.moved ? `<br>Moved ${t.moved} square${t.moved > 1 ? 's' : ''} from its real position to fit` : ''}${t.borrowed ? '<br>Named after a real place just outside the frame' : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
     actionBtn(t.locked ? 'UNLOCK' : 'LOCK', () => { t.locked = !t.locked; });
     actionBtn('RENAME', async () => { const v = await askText('New name:', t.name); if (v) t.name = v.trim(); });
     actionBtn('SIZE', () => {      // city → big city → town → landmark → city
@@ -7982,10 +8048,10 @@ async function forge(opts = {}){
     render(); startReveal('terrain');              // show the new terrain (sweeping in) while towns load
 
     // Roads and rivers come straight from the bundled data: no waiting on Overpass.
-    let places = [], landmarks = [];
+    let places = [], landmarks = [], nearby = [];
     if (app){
       ingestRoads(app.roads); ingestRivers(app.rivers);
-      places = app.places; landmarks = app.landmarks;
+      places = app.places; landmarks = app.landmarks; nearby = app.nearby;
     } else state.notes.push('Bundled data unavailable (open the site over http, not as a file) — using Overpass only.');
     // dungeon features are asked for on every forge (not only when towns are thin); awaited later with a deadline
     const dgDeadline = Date.now() + 25000, dgTask = timed('OSM dungeons', ob => fetchDungeonFeatures(b, ob, dgDeadline), onBytes)
@@ -8036,10 +8102,10 @@ async function forge(opts = {}){
     if (!dgFeatures) state.notes.push('OpenStreetMap dungeon features unavailable — dungeons placed from terrain and known landmarks only.');
     setProgress(92, 'route', '');
     await new Promise(r => setTimeout(r, 30));     // let the bar paint before the heavy work
-    await normalizeNames([...places, ...landmarks, ...(dgFeatures || []).filter(f => f.name)]);
+    await normalizeNames([...places, ...landmarks, ...nearby, ...(dgFeatures || []).filter(f => f.name)]);
     computeNameMaps(app && app.named, landmarks);
-    state.source = { places, landmarks, dungeonFeatures:dgFeatures || [] }; state.variant = opts.variant || 0;     // kept so REROLL needs no new downloads
-    state.towns = pickTowns(places, TOWN_COUNT, true, landmarks, { variant:state.variant });
+    state.source = { places, landmarks, nearby, dungeonFeatures:dgFeatures || [] }; state.variant = opts.variant || 0;     // kept so REROLL needs no new downloads
+    state.towns = pickTowns(places, TOWN_COUNT, true, landmarks, { variant:state.variant, nearby });
     layRoutes();
     renumber();
     if (opts.regionName){ state.regionName = opts.regionName; state.regionNameCustom = true; } else suggestRegionName();
@@ -8089,7 +8155,7 @@ $('rerollBtn').onclick = () => {
   state.variant = 1 + Math.floor(Math.random()*99998);
   state.notes = state.notes.filter(n => !n.startsWith('Only '));
   state.towns = pickTowns(state.source.places, TOWN_COUNT, true, state.source.landmarks,
-                          { variant:state.variant, locked });
+                          { variant:state.variant, locked, nearby:state.source.nearby });
   rebuildRoutesKeepingNames();
   if (!locked.some(t => t.id === state.startId)) state.startId = null;
   state.sel = null; renumber();
@@ -8500,7 +8566,8 @@ function serialize(){
     startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant || 0, notes:state.notes,
     regionName:state.regionName, regionNameCustom:!!state.regionNameCustom,
     source:state.source ? { places:state.source.places.map(p => [p.name, p.lat, p.lon, p.pop || 0, p.place || '', p.capital || '', p.local || '', p.romanized ? 1 : 0]),
-                            landmarks:state.source.landmarks.map(l => [l.name, l.lat, l.lon, l.score, l.natural ? 1 : 0, l.kind || '', l.local || '', l.romanized ? 1 : 0]) } : null,
+                            landmarks:state.source.landmarks.map(l => [l.name, l.lat, l.lon, l.score, l.natural ? 1 : 0, l.kind || '', l.local || '', l.romanized ? 1 : 0]),
+                            nearby:(state.source.nearby || []).map(p => [p.name, p.lat, p.lon, p.pop || 0, p.local || '', p.romanized ? 1 : 0]) } : null,
     ui:{ flavor:$('flavorNames').checked, bendy:+$('bendy').value, theme:$('theme').value,
          extraCount:+$('extraCount').value, landmarks:$('landmarks').checked, style:mapStyle(), routeOpacity:+$('routeOpacity').value, cover:$('showCover').checked }
   };
@@ -8518,7 +8585,8 @@ function deserialize(o){
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
       gen:o.gen, notes:o.notes || [], timings:{},
       source:o.source ? { places:o.source.places.map(([name, lat, lon, pop, place, capital, local, rom]) => ({ name, lat, lon, pop, place, capital, local:local || undefined, romanized:!!rom })),
-                          landmarks:o.source.landmarks.map(([name, lat, lon, score, natural, kind, local, rom]) => ({ name, lat, lon, score, natural:!!natural, kind, local:local || undefined, romanized:!!rom })) } : null }
+                          landmarks:o.source.landmarks.map(([name, lat, lon, score, natural, kind, local, rom]) => ({ name, lat, lon, score, natural:!!natural, kind, local:local || undefined, romanized:!!rom })),
+                          nearby:(o.source.nearby || []).map(([name, lat, lon, pop, local, rom]) => ({ name, lat, lon, pop, local:local || undefined, romanized:!!rom })) } : null }
   };
 }
 

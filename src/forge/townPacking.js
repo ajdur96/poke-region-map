@@ -26,7 +26,49 @@ function swapInTowns(chosen, pool, want){
   return chosen;
 }
 
-const TownPacking = { TOWN_COUNT, TOWN_GAP, clash, swapInTowns };
+// Fills a region that comes up short, with real names only:
+//   1. a crowded-out place moves to the nearest free square, up to MAX_SHIFT squares away
+//   2. any town still missing gets the free square farthest from the others, and the name of the nearest place not on
+//      the map yet: one inside the frame first, then one outside it
+// chosen, names, outside: [{ name, x, y, score }] with true positions (outside ones lie off the grid); land: free squares
+// [{ x, y }] a town may stand on. Moved towns get `moved` (squares), names from outside the frame get `borrowed`.
+// Returns fewer than `want` only when the land or the names run out.
+const MAX_SHIFT = 4;
+const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function fillTowns(chosen, names, outside, land, want){
+  let towns = chosen.slice();
+  const free = () => land.filter(q => !towns.some(o => clash(o, q)));
+  const onMap = c => towns.some(t => t.name === c.name);
+  while (towns.length < want){
+    let best = null; const squares = free();
+    for (const c of names) if (!onMap(c)) for (const q of squares){
+      const d = apart(c, q); if (d <= MAX_SHIFT && (!best || d < best.d || (d === best.d && c.score > best.c.score))) best = { c, q, d };
+    }
+    if (!best) break;
+    towns.push({ ...best.c, x:best.q.x, y:best.q.y, moved:Math.round(best.d) });
+  }
+  while (towns.length < want){
+    const squares = free();
+    if (squares.length){
+      const room = q => towns.length ? Math.min(...towns.map(t => apart(t, q))) : 0;
+      const q = squares.reduce((a, b) => room(b) > room(a) ? b : a);
+      towns.push({ x:q.x, y:q.y, score:0 });
+    } else {                                        // boxed in: a rearranged region may hold more
+      const more = swapInTowns(towns, land.map(q => ({ x:q.x, y:q.y, score:0 })), want);
+      if (more.length === towns.length) break;
+      towns = more;
+    }
+  }
+  for (const list of [names, outside]) for (;;){
+    let best = null;
+    for (const t of towns) if (!t.name) for (const c of list) if (!onMap(c)){ const d = apart(c, t); if (!best || d < best.d) best = { c, t, d }; }
+    if (!best) break;
+    towns[towns.indexOf(best.t)] = { ...best.c, x:best.t.x, y:best.t.y, ...(list === outside ? { borrowed:true } : { moved:Math.round(best.d) }) };
+  }
+  return towns.filter(t => t.name);
+}
+
+const TownPacking = { TOWN_COUNT, TOWN_GAP, MAX_SHIFT, clash, swapInTowns, fillTowns };
 if (typeof module !== 'undefined' && module.exports) module.exports = TownPacking;
 if (typeof window !== 'undefined') window.TownPacking = TownPacking;
 })();
