@@ -1,0 +1,219 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Winding_0_0.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_1_0.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_1_1.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_2_1.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_0_2.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_1_2.json",
+      "group": "gMapGroup_Winding"
+    },
+    {
+      "file": "maps/Winding_2_2.json",
+      "group": "gMapGroup_Winding"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_WINDING_1_1",
+    "x": 24,
+    "y": 17
+  },
+  "region": {
+    "name": "Winding",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_WINDING_0_0",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_WINDING_1_0",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_WINDING_1_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_WINDING_2_1",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_WINDING_0_2",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_WINDING_1_2",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ],
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_WINDING_2_2",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "side": "E"
+      }
+    ]
+  }
+}

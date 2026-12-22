@@ -65,6 +65,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/woods3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/town3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
+          python tools/overworld/regionCheck.py tests/fixtures/winding-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file

@@ -33,6 +33,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 |---|---|
 | `plan.js` | Readies the kept planner's routes for water: ports slide to dry ground, paths cross water only straight, bank to bank. |
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
+| `testShape.js` | Tests: regions that aren't a rectangle of squares (fixture `winding`). |
 | `sceneryMaps.js` | Look-only maps where a river leaves the region. Browser-loadable (`OverworldSceneryMaps`). Tests: `testScenery.js`. |
 | `town.js` | Lays a town's streets and buildings, every street to a door. Browser-loadable (`OverworldTown`). Tests: `testTown.js`. |
 | `open.js` | Plans which tiles are walkable: clearings joined to the paths, up to a share of each square. Browser-loadable (`OverworldOpen`). |
