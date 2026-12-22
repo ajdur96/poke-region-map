@@ -29,9 +29,8 @@
 #include "fieldmap.h"
 #include "region_block.h"
 #include "constants/event_bg.h"
-#include "constants/event_object_movement.h"
+#include "constants/event_objects.h"
 #include "constants/script_commands.h"
-#include "constants/trainer_types.h"
 
 #define REGION_BLOCK_SIZE    0x10000
 #define REGION_BLOCK_VERSION 2
@@ -96,10 +95,10 @@ const struct RegionDataBlock gRegionDataBlock __attribute__((aligned(4))) =
     },
 };
 
-// The struct layouts tools/export/regionScripts.py writes. An engine update that moves a field stops the
+// The struct layouts tools/export/regionEvents.py writes. An engine update that moves a field stops the
 // build here instead of shipping a writer that puts bytes in the wrong place.
-#define CHECK_OFFSET(type, field, offset) _Static_assert(offsetof(type, field) == (offset), #type "." #field " moved: update regionScripts.py")
-#define CHECK_VALUE(expr, value) _Static_assert((expr) == (value), #expr " changed: update regionScripts.py")
+#define CHECK_OFFSET(type, field, offset) _Static_assert(offsetof(type, field) == (offset), #type "." #field " moved: update regionEvents.py")
+#define CHECK_VALUE(expr, value) _Static_assert((expr) == (value), #expr " changed: update regionEvents.py")
 CHECK_VALUE(sizeof(struct RegionBlockHeader), REGION_BLOCK_HEADER);
 CHECK_VALUE(sizeof(struct RegionDataBlock), REGION_BLOCK_SIZE);
 CHECK_VALUE(sizeof(struct RegionBlockMap), 8);
@@ -108,6 +107,8 @@ CHECK_VALUE(sizeof(struct MapHeader), 28);
 CHECK_OFFSET(struct MapHeader, events, 4);
 CHECK_VALUE(sizeof(struct MapEvents), 20);
 CHECK_OFFSET(struct MapEvents, objectEvents, 4);
+CHECK_OFFSET(struct MapEvents, warps, 8);
+CHECK_OFFSET(struct MapEvents, coordEvents, 12);
 CHECK_OFFSET(struct MapEvents, bgEvents, 16);
 CHECK_VALUE(sizeof(struct ObjectEventTemplate), 24);
 CHECK_OFFSET(struct ObjectEventTemplate, kind, 3);
@@ -115,6 +116,15 @@ CHECK_OFFSET(struct ObjectEventTemplate, movementType, 9);
 CHECK_OFFSET(struct ObjectEventTemplate, trainerType, 12);
 CHECK_OFFSET(struct ObjectEventTemplate, trainerRange_berryTreeId, 14);
 CHECK_OFFSET(struct ObjectEventTemplate, script, 16);
+CHECK_OFFSET(struct ObjectEventTemplate, flagId, 20);
+CHECK_VALUE(OBJECT_EVENT_TEMPLATES_COUNT, 64);
+CHECK_VALUE(sizeof(struct WarpEvent), 8);
+CHECK_OFFSET(struct WarpEvent, warpId, 5);
+CHECK_OFFSET(struct WarpEvent, mapGroup, 7);
+CHECK_VALUE(sizeof(struct CoordEvent), 16);
+CHECK_OFFSET(struct CoordEvent, trigger, 6);
+CHECK_OFFSET(struct CoordEvent, index, 8);
+CHECK_OFFSET(struct CoordEvent, script, 12);
 CHECK_VALUE(sizeof(struct BgEvent), 12);
 CHECK_OFFSET(struct BgEvent, kind, 5);
 CHECK_OFFSET(struct BgEvent, bgUnion, 8);
@@ -132,16 +142,17 @@ CHECK_OFFSET(struct TrainerMon, tags, 32);
 CHECK_VALUE(TRAINER_MON_RANDOM_GENDER, 3);
 CHECK_VALUE(POKEBALL_COUNT, 28);
 CHECK_VALUE(MAX_DYNAMAX_LEVEL, 10);
-CHECK_VALUE(TRAINER_TYPE_NONE, 0);
-CHECK_VALUE(TRAINER_TYPE_NORMAL, 1);
 CHECK_VALUE(SCR_OP_END, 0x02);
 CHECK_VALUE(SCR_OP_CALL_STD, 0x09);
 CHECK_VALUE(SCR_OP_LOAD_WORD, 0x0F);
 CHECK_VALUE(SCR_OP_TRAINERBATTLE, 0x5C);
 CHECK_VALUE(sizeof(TrainerBattleParameter), 40);
-CHECK_VALUE(BG_EVENT_PLAYER_FACING_WEST, 4);
-CHECK_VALUE(MOVEMENT_TYPE_FACE_UP, 7);
-CHECK_VALUE(MOVEMENT_TYPE_FACE_RIGHT, 10);
+CHECK_VALUE(SCR_OP_SETVAR, 0x16);
+CHECK_VALUE(SCR_OP_LOCKALL, 0x69);
+CHECK_VALUE(SCR_OP_RELEASEALL, 0x6B);
+CHECK_VALUE(BG_EVENT_HIDDEN_ITEM, 7);
+CHECK_VALUE(BG_EVENT_SECRET_BASE, 8);
+CHECK_VALUE(OBJ_KIND_CLONE, 255);
 
 // Filled from the block on every lookup, so nothing depends on EWRAM being cleared at boot or after a
 // soft reset; entry i always fills slot i, so a pointer handed out stays valid.

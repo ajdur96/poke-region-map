@@ -1,16 +1,17 @@
 /*
- * Headless mGBA driver for tests/emu/regionScriptTest.py: boots a quick-start ROM, then runs a list of
+ * Headless mGBA driver for tests/emu/regionEventTest.py: boots a quick-start ROM, then runs a list of
  * actions (walk, press, wait for bytes in memory, wait for a flag) and records whether each held.
  *
  * Usage: scriptDriver ROM OUT_DIR SAVEBLOCK1_PTR FLAGS_OFFSET GROUP NUM START_X START_Y ACTIONS_FILE
  * ACTIONS_FILE, one action per line:
- *   step|NAME|KEY|X|Y                    hold KEY until the player moves (or 40 frames), then expect X,Y on the start map
+ *   step|NAME|KEY|X|Y                    hold KEY until the player moves (or 40 frames), then expect X,Y on the current map
+ *   go|NAME|KEY|X|Y|GROUP|NUM|FRAMES     hold KEY until the map changes, then wait to stand at X,Y on map GROUP.NUM
  *   tap|NAME|KEY|FRAMES                  press KEY, then let FRAMES pass
  *   mem|NAME|ADDR|SPAN|HEX|KEY|FRAMES    wait until HEX appears within SPAN bytes from ADDR (SPAN 0: exactly at ADDR)
  *   flag|NAME|ID|VALUE|KEY|FRAMES        wait until save flag ID reads VALUE
  *   poke|NAME|OFFSET|VALUE               write the u16 VALUE at OFFSET in SaveBlock1
  * KEY is A, B, UP, DOWN, LEFT or RIGHT; "-" in a wait presses nothing, otherwise KEY is tapped every 20 frames.
- * Writes OUT_DIR/scriptResult.json and a <N>.ppm screen grab after every mem and flag action. Stops at the first
+ * Writes OUT_DIR/scriptResult.json and a <N>.ppm screen grab after every go, mem and flag action. Stops at the first
  * failure; exit 0 when every action held.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
  */
@@ -27,7 +28,7 @@
 #define HOLD_MAX 40
 #define SETTLE 48
 #define MAX_BYTES 512
-#define MAX_FIELDS 7
+#define MAX_FIELDS 8
 
 static struct mCore* core;
 static color_t* video;
@@ -167,6 +168,21 @@ int main(int argc, char** argv) {
             frames(SETTLE, 0);
             now = readState();
             ok = now.group == group && now.num == num && now.x == atoi(f[3]) && now.y == atoi(f[4]);
+        } else if (!strcmp(f[0], "go") && count == 8) {
+            struct State before = readState(), now = before;
+            int max = atoi(f[7]);
+            group = atoi(f[5]);
+            num = atoi(f[6]);
+            for (ok = 0; !ok && waited <= max; waited++) {
+                int left = now.group != before.group || now.num != before.num;
+                frames(1, left ? 0 : keyMask(f[2]));
+                now = readState();
+                ok = left && now.group == group && now.num == num && now.x == atoi(f[3]) && now.y == atoi(f[4]);
+            }
+            frames(150, 0); /* fade in */
+            char shot[32];
+            snprintf(shot, sizeof(shot), "%02d.ppm", n);
+            savePpm(shot);
         } else if (!strcmp(f[0], "tap") && count == 4) {
             frames(4, keyMask(f[2]));
             frames(atoi(f[3]), 0);
