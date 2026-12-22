@@ -67,7 +67,7 @@ def world(pkg, maps, kb):
 
     def passable(coll, beh):
         return (coll == 0 and not beh.startswith('JUMP_') and not beh.startswith('IMPASSABLE')
-                and not any(w in beh for w in ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT')))
+                and (beh == 'SHALLOW_WATER' or not any(w in beh for w in ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT'))))
     x0, y0 = min(s['x'] for s in sq), min(s['y'] for s in sq)
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
@@ -161,7 +161,7 @@ def plan(pkg, maps, kb):
         onBridge(cur)
     # then into every landmark's doorway (the doors lead nowhere until X5 gives them interiors)
     doors = {((s['x'] - x0)*N + s['landmark']['door'][0], (s['y'] - y0)*Hm + s['landmark']['door'][1])
-             for s in sq.values() if 'door' in s.get('landmark', {})}
+             for s in sq.values() if 'door' in s.get('landmark', {}) and not s['landmark'].get('sea')}
     doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
     if doors:
         print(f'{len(doors)} landmark doors to walk to')

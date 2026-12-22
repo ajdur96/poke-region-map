@@ -5,6 +5,7 @@
 //             edge, because the game draws a neighbour's edge with the tileset of the map the player is in
 //   route     the square's planned corridor stays where it is if the look fits beside it; if not, it is planned again round
 //             the look on the same coarse cells, from the same openings
+//   at sea    a look marked `sea` stands in open sea, with sea on every side; it has no trail
 //   approach  a trail two tiles wide from the door to the nearest corridor
 (function (root){
 'use strict';
@@ -57,6 +58,22 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
   return { x:X0, y:Y0, body, ring, hold, start, path:plan.path, trail:plan.trail };
 }
 
+// A look in open sea: its own tiles and one row round it lie on plain sea (sea(x, y)); its plain sea tiles are null, like grass on land.
+function placeAtSea(sq, fx, look, foreign, sea, seed){
+  const { N } = fx, { w, h, cells } = look, solid = [];
+  cells.forEach((s, i) => { if (s !== null) solid.push([i % w, (i/w) | 0, s]); });
+  let best = null;
+  for (let y0 = EDGE; y0 + h <= N - EDGE; y0++) for (let x0 = EDGE; x0 + w <= N - EDGE; x0++){
+    if (solid.some(([x, y, s]) => foreign(s) && (x0 + x < SEAM || y0 + y < SEAM || x0 + x >= N - SEAM || y0 + y >= N - SEAM))) continue;
+    let ok = true; for (let y = -1; y <= h && ok; y++) for (let x = -1; x <= w && ok; x++) ok = sea(x0 + x, y0 + y);
+    if (!ok) continue;
+    const score = Math.abs(x0 + w/2 - N/2) + Math.abs(y0 + h/2 - N/2) + (hash(seed, x0, y0) % 1000)/125;
+    if (!best || score < best.score) best = { score, x:x0, y:y0 };
+  }
+  if (!best) return { why:`square (${sq.x}, ${sq.y}): no open sea wide enough for its landmark (${sq.landmark.kind})` };
+  return { x:best.x, y:best.y, body:new Map(solid.map(([x, y, s]) => [(best.y + y)*N + best.x + x, s])), ring:new Set(), hold:new Set(), start:null, path:sq.path, trail:sq.trail };
+}
+
 // The corridor on coarse cells, kept if nothing blocks it, else planned again: dirt openings joined to each other first,
 // then each trail opening to what is there. Null when an opening can't be joined.
 function reroute(sq, per, blocked, dry){
@@ -98,7 +115,7 @@ function approach(at, reserved, N, clear){
   return false;
 }
 
-const api = { placeLandmark, approach };
+const api = { placeLandmark, placeAtSea, approach };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldLandmark = api;
 })(typeof self !== 'undefined' ? self : this);

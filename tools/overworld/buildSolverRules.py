@@ -17,7 +17,7 @@ Nothing here is invented (overworld-architecture > Rules for the implementer):
   road        the road piece: the dirt path's corner-based edge set from the O4 KB, as states keyed by corners
   pathArt     every metatile of the grassland path edge sets (kept off the open field)
   water       (rustboro only, O8a) pond and river water: its tile for each shape of bank, and the land tiles that carry
-              the bank below it
+              the bank below it; the rocks that stand in it where the region ends
   buildings   (rustboro only, O8a) whole vanilla buildings as states, with their door; overworld/solver/town.js places them
   landmarks   (rustboro only, O8a) what stands at a landmark (overworld/landmarks.json). Some looks need tiles of another
               secondary: those states carry 'sec', and their square uses that tileset instead
@@ -55,6 +55,12 @@ BRIDGE_SECONDARY = 'rustboro'
 WATER_SHAPES = {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186,     # land on these sides
                 'cnw': 192, 'cne': 194,                                              # land only diagonally
                 'wBelow': 204, 'eBelow': 203}                                        # w / e with water diagonally above
+# the sea, shape by shape as above; its south bank is the pond's (Routes 103 to 115)
+OCEAN_SHAPES = {'fill': 368, 'n': 393, 'nw': 392, 'ne': 394, 'w': 400, 'e': 402, 'cnw': 408, 'cne': 410, 'wBelow': 377, 'eBelow': 376}
+# rocks two tiles square that stand in the water where the region ends, row by row: Emerald's sea routes line them up
+# (Routes 105, 108, 134); in fresh water the outer tiles of Route 120's rock mound, whose pair side by side is approved
+ROCKS = {'sea': [[336, 337, 344, 345], [373, 374, 381, 382]], 'pond': [[152, 154, 168, 170]]}
+ROCK_ELEV = {'sea': 0, 'pond': 1}        # as Emerald carries them; they block either way
 # land right below water: bank edge, its two ends, and tree crowns in front of it (walkable, and blocked ones the solver
 # uses only on a closed map edge)
 BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (488, 1, 0), (489, 1, 0)]
@@ -89,7 +95,7 @@ def behaviourOf(kb, sec, mid):
 
 def walkInfo(beh, coll):
     jump = JUMP.get(beh)
-    wall = beh.startswith('IMPASSABLE') or beh.startswith('JUMP_') or any(w in beh for w in WATER)
+    wall = beh.startswith('IMPASSABLE') or beh.startswith('JUMP_') or (beh != 'SHALLOW_WATER' and any(w in beh for w in WATER))
     return (coll == 0 and not jump and not wall), jump
 
 
@@ -129,15 +135,15 @@ def buildingCells(engine):
 def landmarkLooks(kb):
     """{look: spec} from overworld/landmarks.json, its cells as (key, collision, elevation) with the collision and elevation
     each metatile carries most in vanilla ('landmark' keeps them apart from the field's own states: they only stand in a look);
-    plain grass is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset, or approved for it."""
+    plain grass (plain sea for a look at sea) is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset, or approved for it."""
     looks = json.load(open(os.path.join(ROOT, 'overworld', 'landmarks.json')))['looks']
     out = {}
     for name, look in looks.items():
         sec, rows, legal = look['secondary'] or 'petalburg', look['cells'], {}
         for d in ('east', 'south'):
             legal[d] = legalPairs(kb, sec, d) | approvedFor(sec, d)
-        h, w = len(rows), len(rows[0])
-        at = lambda x, y: rows[y][x] if 0 <= x < w and 0 <= y < h else GRASS   # noqa: E731, B023
+        h, w, ground = len(rows), len(rows[0]), OCEAN_SHAPES['fill'] if look.get('sea') else GRASS
+        at = lambda x, y: rows[y][x] if 0 <= x < w and 0 <= y < h else ground   # noqa: E731, B023
         for y in range(-1, h):
             for x in range(-1, w):
                 for d, (dx, dy) in (('east', (1, 0)), ('south', (0, 1))):
@@ -147,15 +153,16 @@ def landmarkLooks(kb):
             seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
             c = max(seen, key=lambda t: t[2])
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], c[1], 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring') if k in look}, 'w': w, 'h': h,
-                     'cells': [None if m == GRASS else cell(m) for r in rows for m in r]}
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+                     'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 
 
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
-    out = {(m, 0, 1): 'W' for m in WATER_SHAPES.values()}
+    out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
     out.update({c: 'G' for c in BANK_CELLS})
+    out.update({(m, 1, ROCK_ELEV[k]): 'X' for k, rs in ROCKS.items() for r in rs for m in r})
     for part, ids in BRIDGE_CELLS.items():
         out.update({(f'{sec}:{m}', 0, 1 if part == 'ewShadow' else 3): 'B' for m in ids})
     for m, c, e in out:
@@ -283,7 +290,9 @@ def build(engine, sec):
     if wet:
         at = lambda m, e: index[(m if m < NUM_PRIMARY else f'{sec}:{m}', 0, e)]   # noqa: E731
         out['water'] = {'shapes': {k: at(m, 1) for k, m in WATER_SHAPES.items()}, 'bank': sorted(index[c] for c in bank),
-                        'edgeOnly': [index[(2, 1, 0)]]}
+                        'edgeOnly': [index[(2, 1, 0)]],
+                        'ocean': {k: at(m, 1) for k, m in OCEAN_SHAPES.items()},
+                        'rocks': {k: [[index[(m, 1, ROCK_ELEV[k])] for m in r] for r in rs] for k, rs in ROCKS.items()}}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}

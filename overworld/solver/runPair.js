@@ -13,6 +13,9 @@ const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 // collision on, elevation 0: how Mt. Pyre's summit blocks its pond water
 const sceneryBlocks = blocks => blocks.map(b => (b & 0x3ff) | (1 << 10));
 
+// water past the line of rocks at the region's edge: collision on, as Emerald blocks the sea at the edge of its routes
+const shutBlocks = (blocks, shut) => { const out = blocks.slice(); for (const c of shut) if (!((out[c] >> 10) & 3)) out[c] = (out[c] & 0x3ff) | (1 << 10); return out; };
+
 function runPair(fx, opts = {}){
   const kb = opts.kb || loadKb();
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
@@ -20,7 +23,7 @@ function runPair(fx, opts = {}){
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
-  const maps = res.squares.map((q, i) => ({ blocks:S.blocks(R, q.cells), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
+  const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
     ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there

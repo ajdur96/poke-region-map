@@ -10,6 +10,7 @@
 //                     reaches every other port (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
 //                     0 and 15 match anything; a mover keeps its elevation on 15). The seam is open only at the agreed
 //                     openings: every walkable edge cell on either side faces a walkable cell, and only at openings.
+//                     Nobody surfs off the region: water on an edge with no square behind it, or only scenery, is blocked.
 //                     Every square edge without a neighbour is closed outside its ports. A square planned from masses
 //                     has at least MIN_REACHED of its land, and all of its tall grass, within reach.
 //   visual (score)    share of pairs and 2×2 windows also seen in the six grassland routes; reported, not a gate yet.
@@ -56,6 +57,11 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // (x, y: the square's region position; without them the maps are a row, the O6 pair)
 // Squares may use different secondaries (m.sec, else sec). The game draws a neighbour's edge with the current map's
 // tiles, so where two squares differ, cells within SEAM_BAND of their seam must be General tiles.
+// Water blocked near an edge the region ends on. Emerald blocks pond fill, sea fill and most sea shores this way, so the
+// other shores of the same water may be blocked too, there and nowhere else.
+const SHUT_BAND = 7;
+const WATER_ROCKS = new Set([336, 337, 344, 345, 373, 374, 381, 382, 152, 154, 168, 170]);      // rocks standing in water aren't land
+const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math.min(x, y, m.w - 1 - x, m.h - 1 - y) < SHUT_BAND;
 const SEAM_BAND = 8;
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
 // scenery: look-only strips past a free edge, [{ square, side, w, h, blocks }] (sceneryMaps.js). The square's own tileset draws them,
@@ -74,7 +80,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
       else if (m.look){                                                    // a square past the edge: seen, never entered
         if (coll === 0) issues.push({ map:mi, x, y, rule:'scenery tile the player could enter', id });
         if (id >= NUM_PRIMARY) issues.push({ map:mi, x, y, rule:'secondary tile in a scenery map', id });
-      } else if (!K.triple.has(`${id}:${coll}:${elev}`)) issues.push({ map:mi, x, y, rule:'collision/elevation never seen on this metatile', id, coll, elev });
+      } else if (!K.triple.has(`${id}:${coll}:${elev}`) && !(coll === 1 && elev === 0 && shutShore(K, id, m, x, y))) issues.push({ map:mi, x, y, rule:'collision/elevation never seen on this metatile', id, coll, elev });
       if (x + 1 < m.w){ pairsChecked++; const o = m.blocks[i + 1] & 0x3ff; if (!pair(K, 'east', id, o)) issues.push({ map:mi, x, y, rule:'unattested east pair', pair:[id, o] }); }
       if (y + 1 < m.h){ pairsChecked++; const o = m.blocks[i + m.w] & 0x3ff; if (!pair(K, 'south', id, o)) issues.push({ map:mi, x, y, rule:'unattested south pair', pair:[id, o] }); }
     }
@@ -124,7 +130,7 @@ function gameplay(kb, sec, maps, seams){
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, beh:of(m.sec || sec).behaviour(u.id) }; }));
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
-  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh);
+  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
   // state = cell + elevation the mover carries
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
@@ -173,6 +179,15 @@ function gameplay(kb, sec, maps, seams){
       if (!open.has(k) && ((pa && pb) || ((pa || pb) && !byWater(cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k))))) issues.push({ rule:'seam open outside the agreed openings', seam:at, k });
     }
   }
+  // the region's end on water: no edge tile a surfer could cross
+  maps.forEach((m, mi) => {
+    if (m.look) return;
+    for (const [side, [dx, dy]] of Object.entries(DIRS)){
+      if (m.x !== undefined && maps.some(o => !o.look && o.x === m.x + dx && o.y === m.y + dy)) continue;
+      if (joined.has(`${mi}${side}`) && m.x === undefined) continue;
+      for (let k = 0; k < (dy ? m.w : m.h); k++) if (surfable(world[cellOf(mi, side === 'N' ? k : side === 'S' ? (m.h - 1)*m.w + k : side === 'W' ? k*m.w : k*m.w + m.w - 1)])) issues.push({ rule:'open water at the edge of the region', map:mi, side, k });
+    }
+  });
   // free edges: closed outside the ports
   maps.forEach((m, mi) => {
     const portCells = new Set(Object.values(m.ports).flat());
@@ -189,11 +204,14 @@ function gameplay(kb, sec, maps, seams){
   const onFoot = openings.length ? reach(openings[0].cell) : new Set();
   const ground = maps.map((m, mi) => {
     const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
-    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot; if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
+    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot, L = m.landmark;
+      if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
+      if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
+      if (t.coll && WATER_ROCKS.has(t.id)) continue;
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
     if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it
-      if (!onFoot.has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
+      if (!(m.landmark.sea ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });
     if (m.planned && g.reached < MIN_REACHED*g.land) issues.push({ rule:'too little of the square can be reached', map:mi, reached:g.reached, land:g.land });
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });

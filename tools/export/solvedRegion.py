@@ -35,6 +35,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'fortree': ('gTileset_General', 'gTileset_Fortree'), 'facility': ('gTileset_General', 'gTileset_Facility'),
             'mauville': ('gTileset_General', 'gTileset_Mauville'),
             'lavaridge': ('gTileset_General', 'gTileset_Lavaridge'), 'fallarbor': ('gTileset_General', 'gTileset_Fallarbor'),
+            'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -164,7 +165,7 @@ def build(solved, name, start=None):
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
-             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door') if k in q['landmark']}} if q.get('landmark') else {})}
+             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}} if q.get('landmark') else {})}
             for q, n in zip(squares, names) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

@@ -116,21 +116,24 @@ const RIVERS = [[2, 0, 2, 2], [2, 2, 6, 2], [6, 2, 6, 5], [6, 5, 11, 5], [0, 9, 
 const WINDING = { water:false, missing:[[2, 0], [0, 1]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 2, 1], [2, 1, 2, 2], [2, 2, 1, 2], [1, 2, 0, 2]] };
 // O8a harbor: a bay over the corners of the squares round it. Two towns with a dirt road over a river between
 // them, a grass trail round to the shore, and an island reached only by sea; the squares past the edge are drawn (fromPlan.js)
-function makeHarborFixture(name, seed){
-  const gridW = 6, gridH = 5, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36, SEA = 0;
+function makeHarborFixture(name, seed, opts = {}){
+  const gridW = opts.sea ? 7 : 6, gridH = 5, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36, SEA = 0;
   const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), river = new Uint8Array(SW*SH), lake = new Uint8Array(SW*SH);
   const put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
-  put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, 23, 19, SEA); put(terrain, 13, 9, 23, 10, SEA); put(river, 10, 6, 10, 11, 1); put(river, 10, 3, 10, 5, 1);
-  put(terrain, 17, 13, 18, 14, 1);
-  const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3]]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
+  put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, SW - 1, 19, SEA); put(terrain, 13, 9, SW - 1, 10, SEA); put(river, 10, 6, 10, opts.sea ? 7 : 11, 1); put(river, 10, 3, 10, 5, 1);
+  if (!opts.sea) put(terrain, 17, 13, 18, 14, 1);
+  const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3], ...(opts.sea ? [[5, 3]] : [])]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
   const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
   const inp = { gridW, gridH, sub, terrain, cover, river, lake, elev:new Float32Array(SW*SH).fill(60), links, roads:[], kmPerSquare:2, seed, N, routes };
   const plan = OG.planMasses(inp), rp = OG.planRoutes(inp, plan);
   const houses = ['pokemonCenter', 'mart', 'house', 'house'];
   return fromPlan({ per:rp.per, cw:plan.CW, ch:plan.CH, mass:Array.from(plan.mass), squares:rp.squares, towns:[{ x:1, y:1, buildings:houses }, { x:3, y:1, buildings:houses }],
-    routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })) },
+    routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })), ...(opts.sea ? { landmarks:opts.sea } : {}) },
   { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; fromPlan.js)` });
 }
+// O8a openSea: the harbor with open sea drawn as sea, a look that stands in it in each of its three squares, and a river of
+// its own that never meets it
+const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5, y:3, kind:'dive-spot' }];
 // O8a landmarks: a square for every look (overworld/landmarks.json), in forest and in meadow
 const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1, 'great tree'], [2, 1, 'big rock with a sign'], [0, 2, 'power-plant'], [1, 1, 'desert-ruins'], [1, 2, 'swamp'], [2, 2, 'ruins']];
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
@@ -145,6 +148,7 @@ function makeLandmarkFixture(name, seed, marks, opts){
 }
 const REGIONS = {
   landmarks:() => makeLandmarkFixture('landmarks', 8202, MARKS, NINE),
+  openSea:() => makeHarborFixture('openSea', 9202, { sea:AT_SEA }).fixture,
   moreLandmarks:() => makeLandmarkFixture('moreLandmarks', 8303, MORE_MARKS, FOUR),
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),

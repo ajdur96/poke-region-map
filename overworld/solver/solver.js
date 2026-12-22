@@ -646,13 +646,16 @@ function landmarkTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, shut = nearScenery(edge.patch, N), look = (R.looks || {})[sq.landmark.look];
   if (!look) return { why:`square (${sq.x}, ${sq.y}): the ${R.json.secondary} rule set has no landmark look "${sq.landmark.look}"` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
-  const at = Landmark.placeLandmark(sq, fx, look, s => R.states[s].id >= 512, clear, (x, y) => !(water && water.any && !water.dry(x, y)), seed); if (at.why) return at;
+  const foreign = s => R.states[s].id >= 512;
+  const at = look.sea ? Landmark.placeAtSea(sq, fx, look, foreign, (x, y) => !!(water && water.any && R.water.ocean) && water.wet(x, y) && water.state(x, y) === R.water.ocean.fill && !water.shut(x, y), seed)
+    : Landmark.placeLandmark(sq, fx, look, foreign, clear, (x, y) => !(water && water.any && !water.dry(x, y)), seed);
+  if (at.why) return at;
   const topo = chisel({ ...sq, path:at.path, trail:at.trail }, fx, seed, water);
   for (const c of at.body.keys()) if (topo.reserved[c] || topo.road.has(c)) return { why:`square (${sq.x}, ${sq.y}): its route runs into its landmark` };
   if (at.start && !Landmark.approach(at, topo.reserved, N, clear)) return { why:`square (${sq.x}, ${sq.y}): no way to its landmark's door` };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
-  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}) };
+  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}) };
   return topo;
 }
 // the scenery's trees need a tile above for their crown and one below for their trunk
@@ -743,10 +746,12 @@ function solveRegion(R, fx, opts = {}){
     }
     if (stop) continue;
     for (const d of done) log.push(`${ladder[top].name}: ${d}`);
-    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}) })) };
+    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, shut:shutWater(water[i], fx.N), ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}) })) };
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }
+// the square's water tiles nobody may enter (water.js rocks)
+function shutWater(water, N){ const out = []; if (water.any) for (let c = 0; c < N*N; c++) if (water.shut(c % N, (c/N) | 0)) out.push(c); return out; }
 function digest(a){ let h = 0x811c9dc5, g = 0x9E3779B9; for (let i = 0; i < a.length; i++){ h = Math.imul(h ^ a[i], 0x01000193); g = Math.imul(g ^ (a[i] + i), 0x5bd1e995); g ^= g >>> 15; } return `${h >>> 0}.${g >>> 0}`; }
 const solvePair = solveRegion;          // O6 name: one square and its neighbour is the smallest region
 

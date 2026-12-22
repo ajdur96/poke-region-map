@@ -69,6 +69,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/more-landmarks-package
+          python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -158,6 +159,11 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/more-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/moreLandmarks_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/more-landmarks-package --no-build --out "$RUNNER_TEMP/moreLandmarks"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/more-landmarks-package --out "$RUNNER_TEMP/moreLandmarks_views"
+      - name: Build the region with open sea, walk it, then surf to the wreck, the island cave and the dive spot (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/open-sea-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/openSea_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/open-sea-package --no-build --out "$RUNNER_TEMP/openSea"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/open-sea-package --out "$RUNNER_TEMP/openSea_views"
       - name: Upload the region walk screenshots
         if: always()
         uses: actions/upload-artifact@v4

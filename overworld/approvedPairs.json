@@ -73,6 +73,14 @@
    "why": "Sky Pillar standing on General sand, away from its island, and its roof closed with the four metatiles in engine/skyPillarRoof.",
    "east": [[289, 688], [289, 715], [676, 289], [684, 289], [692, 289], [715, 716], [716, 716], [716, 717], [717, 718], [718, 289]],
    "south": [[289, 715], [289, 716], [289, 717], [289, 718], [688, 289], [689, 289], [691, 289], [692, 289], [714, 289], [715, 672], [716, 674], [717, 674], [718, 676]]
+  },
+  {
+   "id": "pond-rocks",
+   "secondary": "general",
+   "status": "proposed 2026-12-22, waits for the owner",
+   "why": "The brown rock of the sea routes in fresh water: Route 120 draws the same four tiles on pond water, with a wider mound between them. The pairs are the ones the sea routes show, tile for tile, plus the rock beside a river's side banks.",
+   "east": [[152, 154], [154, 152], [154, 168], [154, 186], [168, 170], [170, 161], [170, 168], [170, 186], [184, 152], [184, 168], [192, 152]],
+   "south": [[152, 168], [154, 170], [168, 152], [168, 154], [168, 161], [170, 152], [170, 154], [170, 161], [177, 152], [177, 154], [192, 152], [194, 152]]
   }
  ]
 }

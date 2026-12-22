@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-landmarks/1",
- "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn. door: the tile the player walks into; ring: open grass kept on every side, or only in front.",
- "kinds": {"ruins": "stones", "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "mound", "landfill": "mound", "deep-forest": "woodsGate", "power-plant": "institute", "mansion": "institute", "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
+ "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn, but one with a look at sea takes that where the sea is wide enough, else its next. door: the tile the player walks into; sea: stands in open sea, plain sea tiles left to the solver; ring: open grass kept on every side, or only in front.",
+ "kinds": {"ruins": "stones", "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "mound", "landfill": "mound", "deep-forest": "woodsGate", "power-plant": "institute", "mansion": "institute", "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "wreck": "shipwreck", "ice-cave": ["islandCave", "mound"], "dive-spot": "diveSpot", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
  "looks": {
   "stones": {
    "secondary": "fortree",
@@ -181,5 +181,51 @@
     [288, 289, 680, 681, 706, 683, 684, 289, 290],
     [288, 289, 688, 689, 714, 691, 692, 289, 290],
     [288, 289, 289, 289, 289, 289, 289, 289, 290],
-    [296, 297, 297, 297, 297, 297, 297, 297, 298]]}}
+    [296, 297, 297, 297, 297, 297, 297, 297, 298]]},
+  "shipwreck": {
+   "secondary": "slateport",
+   "source": "Abandoned Ship and the shoal round it, Route 108 (18 to 34, 0 to 7)",
+   "sea": true,
+   "door": [11, 6],
+   "cells": [
+    [368, 368, 429, 430, 430, 430, 430, 430, 430, 430, 430, 430, 430, 430, 430, 431, 368],
+    [368, 429, 411, 414, 404, 414, 414, 350, 351, 414, 404, 350, 351, 414, 414, 354, 337],
+    [336, 355, 350, 351, 414, 404, 404, 366, 367, 404, 414, 366, 367, 404, 404, 362, 345],
+    [344, 363, 366, 367, 414, 414, 414, 350, 351, 414, 849, 850, 851, 852, 404, 439, 368],
+    [368, 445, 446, 446, 446, 446, 419, 366, 367, 856, 857, 858, 859, 860, 861, 439, 368],
+    [368, 368, 368, 368, 368, 368, 445, 419, 414, 864, 865, 866, 867, 868, 869, 439, 368],
+    [368, 368, 368, 368, 368, 368, 368, 445, 446, 419, 873, 874, 875, 420, 446, 447, 368],
+    [368, 368, 368, 368, 368, 368, 368, 368, 368, 445, 446, 446, 446, 447, 368, 368, 368]]},
+  "islandCave": {
+   "secondary": "dewford",
+   "source": "Island Cave and its ring of rocks, Route 105 (5 to 14, 15 to 24), without the next ring's rock",
+   "sea": true,
+   "door": [4, 5],
+   "cells": [
+    [373, 374, 368, 368, 368, 368, 368, 373, 374, 368],
+    [381, 382, 368, 368, 368, 368, 368, 381, 382, 368],
+    [368, 368, 368, 370, 379, 372, 368, 368, 368, 368],
+    [368, 368, 370, 833, 113, 834, 372, 368, 368, 368],
+    [368, 283, 136, 123, 100, 125, 138, 285, 368, 368],
+    [368, 291, 144, 121, 167, 145, 146, 293, 368, 368],
+    [368, 291, 292, 292, 292, 292, 292, 293, 368, 368],
+    [368, 299, 325, 292, 292, 292, 326, 301, 368, 368],
+    [373, 374, 299, 300, 300, 300, 301, 373, 374, 368],
+    [381, 382, 368, 368, 368, 368, 368, 381, 382, 368]]},
+  "diveSpot": {
+   "secondary": null,
+   "source": "the dive to the Sealed Chamber, Route 134 (58 to 61, 30 to 33), its four rocks drawn closer and the currents left out",
+   "sea": true,
+   "door": [4, 4],
+   "cells": [
+    [373, 374, 368, 368, 368, 368, 368, 368, 373, 374],
+    [381, 382, 368, 368, 368, 368, 368, 368, 381, 382],
+    [368, 368, 368, 368, 368, 368, 368, 368, 368, 368],
+    [368, 368, 368, 368, 342, 342, 368, 368, 368, 368],
+    [368, 368, 368, 342, 327, 327, 342, 368, 368, 368],
+    [368, 368, 368, 342, 327, 327, 342, 368, 368, 368],
+    [368, 368, 368, 368, 342, 342, 368, 368, 368, 368],
+    [368, 368, 368, 368, 368, 368, 368, 368, 368, 368],
+    [373, 374, 368, 368, 368, 368, 368, 368, 373, 374],
+    [381, 382, 368, 368, 368, 368, 368, 368, 381, 382]]}}
 }
