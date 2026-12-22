@@ -17,7 +17,8 @@ Steps:
                   tools/apply_to_pokeemerald.py
        "maps":    package maps (tools/export/mapFormat.py); each entry {"file": ..., "group": ...},
                   where "group" is needed only for a map the engine doesn't have yet; a new map also
-                  gets an empty scripts.inc and its line in data/event_scripts.s (X4)
+                  gets an empty scripts.inc and its line in data/event_scripts.s (X4), and the name
+                  banner then shows only when the name changes (OW_HIDE_REPEAT_MAP_POPUP)
        "encounters": a Forge wild-encounter export (tools/export/encounters.py): installs the tables,
                   switches on time-of-day encounters, and writes encounters_manifest.json next to
                   the report
@@ -145,9 +146,11 @@ def applyMaps(engine, packageDir, entries, log):
     if newMaps:
         try:
             mf.wireNewMaps(engine, newMaps)
+            mf.hideRepeatPopup(engine)
         except mf.MapFormatError as err:
             raise HarnessError(str(err))
-        log(f'{len(newMaps)} new maps wired into the build (scripts.inc, data/event_scripts.s)')
+        log(f'{len(newMaps)} new maps wired into the build (scripts.inc, data/event_scripts.s); '
+            f'the name banner shows only when the name changes')
 
 
 def applyEncounters(engine, packageDir, spec, log):

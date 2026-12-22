@@ -11,7 +11,7 @@ seam (offset 0: the squares are the same size and line up edge to edge). The map
 group, gMapGroup_<name>, so vanilla map numbers don't move.
 
 Placeholders, until X5 brings the region's own MAPSECs, music and weather: every square uses
-MAPSEC_ROUTE_101 with the map name pop-up off, Route 101's music, sunny weather, map type ROUTE.
+MAPSEC_ROUTE_101 (one shared name, so buildRom.py's banner switch hides it at the seams), Route 101's music, sunny weather, map type ROUTE.
 
 --start X,Y picks the square the quick start drops the player in (default: the first square); the
 spot is the middle of the road's widest straight run there, written to forge_package.json as

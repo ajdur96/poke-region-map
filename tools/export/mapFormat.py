@@ -14,6 +14,7 @@ Standard library only, so it runs on a clean machine and in CI.
 """
 import json
 import os
+import re
 import struct
 
 MAP_FORMAT = 'poke-region-map-map/1'
@@ -194,6 +195,23 @@ def writeEngineMap(engineRoot, pkgMap, layouts, mapGroups, newMapGroup=None):
     writeJson(mapJsonPath(engineRoot, mapName), header)
     written.append(f'data/maps/{mapName}/map.json')
     return written
+
+
+def hideRepeatPopup(engineRoot):
+    """Show the map name banner only when the name changes (docs/decisions/overworld.md, X4 › Banner fix): sets
+    OW_HIDE_REPEAT_MAP_POPUP TRUE. A map's own show_map_name can't do this: the engine reads it on warps only,
+    and always shows the banner when the player walks across a connection. Returns True if the file changed."""
+    path = os.path.join(engineRoot, 'include', 'config', 'overworld.h')
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    new, n = re.subn(r'(#define OW_HIDE_REPEAT_MAP_POPUP\s+)FALSE\b', r'\1TRUE ', text)
+    if n == 0:
+        if re.search(r'#define OW_HIDE_REPEAT_MAP_POPUP\s+TRUE\b', text):
+            return False
+        raise MapFormatError('include/config/overworld.h: OW_HIDE_REPEAT_MAP_POPUP not found')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(new)
+    return True
 
 
 def wireNewMaps(engineRoot, headers):
