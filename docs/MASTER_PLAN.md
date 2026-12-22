@@ -160,7 +160,7 @@ _Now: areas, pools and stages built; no tables per stage yet._
 | S3 Safari maps | M | O8a, C5 | areas built as maps; tables swap by stage in game |
 
 ### R. Forge core
-_Now: region map, editor and Town Map export are mature._
+_Now: region map, editor and Town Map export are mature. R1 built Dec 22 (PR 20): 24 landmark names, nine borrowed from Kanto, checked in game; 16 towns wherever enough real places fit; what fills a region that comes up short waits on the owner._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

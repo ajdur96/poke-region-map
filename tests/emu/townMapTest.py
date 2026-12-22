@@ -7,13 +7,16 @@ Usage (after tools/export/buildRom.py has built a package with a "townMap" into 
 1. Test build: tools/export/quickStart.py's patches (New Game starts on Route 101 with the PokeNav), then
    an incremental make. The harness's next run resets ENGINE.
 2. townMapDriver.c boots it in headless libmgba and opens the region map from the PokeNav. It then moves
-   the map cursor to one town, one route and one landmark of the export. A screenshot is saved each time.
+   the map cursor to one town, one route, one landmark and one landmark with a borrowed Kanto name (PL-20)
+   of the export. A screenshot is saved each time.
 3. Checks:
    - the picture: every map pixel on screen that no panel, header or cursor covers equals the export's
      map.png + map.bin + map.pal (at the GBA's 5 bits per channel)
    - Route 101, where the player stands, shows the Forge's name for that map section
    - at each cursor square the game reads the map section and the name the Forge put there
-4. Writes the screenshots, also as PNG, and townMapResult.json to --out; exit code 0 when all pass.
+4. A second run stands the player in the borrowed section (gMapHeader's section byte is changed in RAM) and
+   opens the map again: it must still be the Forge's map, not FireRed's Kanto, with the landmark's name.
+5. Writes the screenshots, also as PNG, and townMapResult.json to --out; exit code 0 when all pass.
 
 Needs what walkTest.py needs.
 """
@@ -40,6 +43,7 @@ COVERED = [(128, 0, 240, 24),    # title, top right
 CURSOR_PAD = 12                 # the cursor and the player icon are drawn around their square's centre
 PAL_START = 112                 # region_map.c loads map.pal at BG palette 7
 MIN_COMPARED = 0.5              # of the screen
+HEADER_SECTION = 0x14           # struct MapHeader's regionMapSectionId (include/global.fieldmap.h)
 
 
 def readPpm(path):
@@ -120,11 +124,22 @@ def decodeName(codes):
     return out.rstrip()
 
 
-def cursorTargets(export):
-    """One square each for a town, a route and a landmark: the first section of each kind the layout shows."""
+def sectionIds(engine):
+    """Section ID -> number: the enum follows the JSON's order."""
+    path = os.path.join(engine, 'src', 'data', 'region_map', 'region_map_sections.json')
+    return {s['id']: i for i, s in enumerate(json.load(open(path, encoding='utf-8'))['map_sections'])}
+
+
+def borrowedSections(ids):
+    return {i for i, n in ids.items() if ids['MAPSEC_PALLET_TOWN'] <= n < ids['MAPSEC_SPECIAL_AREA']}
+
+
+def cursorTargets(export, borrowed):
+    """One square each for a town, a route, a landmark and a borrowed landmark: the first section of each the layout shows."""
     out = []
-    for kind in ('town', 'route', 'landmark'):
-        for s in export['sections']:
+    for kind, sections in (('town', export['sections']), ('route', export['sections']), ('landmark', export['sections']),
+                           ('landmark', [s for s in export['sections'] if s['id'] in borrowed])):
+        for s in sections:
             if kind == 'route' and s['id'] == 'MAPSEC_ROUTE_101':
                 continue  # already checked when the map opens
             cells = [(x, y) for y, row in enumerate(export['layout']) for x, sec in enumerate(row) if sec == s['id']]
@@ -164,40 +179,61 @@ def main():
     if r.returncode:
         walkTest.fail('townMapDriver.c did not compile:\n' + r.stderr[-3000:])
 
-    targets = cursorTargets(export)
-    cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), out, f'0x{walkTest.symbolAddress(engine, "gSaveBlock1Ptr"):08X}',
-           *map(str, walkTest.mapId(engine, 'Route101')), *map(str, walkTest.START),
-           f'0x{walkTest.symbolAddress(engine, "sRegionMap"):08X}', str(MENU_DOWNS),
-           *(f'{x + GRID_X},{y + GRID_Y}' for _, (x, y) in targets)]
-    print('running:', ' '.join(cmd), flush=True)
-    try:
-        subprocess.run(cmd, timeout=a.timeout)
-    except subprocess.TimeoutExpired:
-        print(f'driver stopped after {a.timeout}s')
-    for f in sorted(os.listdir(out)):
-        if f.endswith('.ppm'):
-            writePng(os.path.join(out, f[:-4] + '.png'), SCREEN_W, SCREEN_H, readPpm(os.path.join(out, f)))
+    ids = sectionIds(engine)
+    borrowed = borrowedSections(ids)
+    targets = cursorTargets(export, borrowed)
+    graphics = os.path.join(townMap, 'graphics')
 
-    try:
-        result = json.load(open(os.path.join(out, 'townMapDriver.json')))
-    except (OSError, ValueError):
-        walkTest.fail('the driver never finished')
+    def run(folder, *extra):
+        """Drive the ROM once; screenshots and townMapDriver.json go to folder. Returns the driver's result."""
+        os.makedirs(folder, exist_ok=True)
+        cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), folder, f'0x{walkTest.symbolAddress(engine, "gSaveBlock1Ptr"):08X}',
+               *map(str, walkTest.mapId(engine, 'Route101')), *map(str, walkTest.START),
+               f'0x{walkTest.symbolAddress(engine, "sRegionMap"):08X}', str(MENU_DOWNS), *extra]
+        print('running:', ' '.join(cmd), flush=True)
+        try:
+            subprocess.run(cmd, timeout=a.timeout)
+        except subprocess.TimeoutExpired:
+            print(f'driver stopped after {a.timeout}s')
+        for f in sorted(os.listdir(folder)):
+            if f.endswith('.ppm'):
+                writePng(os.path.join(folder, f[:-4] + '.png'), SCREEN_W, SCREEN_H, readPpm(os.path.join(folder, f)))
+        try:
+            return json.load(open(os.path.join(folder, 'townMapDriver.json')))
+        except (OSError, ValueError):
+            walkTest.fail('the driver never finished')
+
+    def pictureCheck(folder, state, label):
+        compared, wrong = comparePicture(readPpm(os.path.join(folder, state['shot'])), exportedScreen(graphics), [(state['x'], state['y'])])
+        return (f'{label}: {compared - len(wrong)} of {compared} uncovered map pixels match the export'
+                + (f'; first differences at {wrong[:5]}' if wrong else ''), compared >= MIN_COMPARED * SCREEN_W * SCREEN_H and not wrong)
+
+    result = run(out, *(f'{x + GRID_X},{y + GRID_Y}' for _, (x, y) in targets))
     states, checks = result['states'], [('the region map opens and the cursor moves'
                                          + (f': {result["error"]}' if result['error'] else ''), result['ok'])]
     if states:
-        first = states[0]
-        compared, wrong = comparePicture(readPpm(os.path.join(out, first['shot'])),
-                                         exportedScreen(os.path.join(townMap, 'graphics')), [(first['x'], first['y'])])
-        enough = compared >= MIN_COMPARED * SCREEN_W * SCREEN_H
-        checks.append((f'picture: {compared - len(wrong)} of {compared} uncovered map pixels match the export'
-                       + (f'; first differences at {wrong[:5]}' if wrong else ''), enough and not wrong))
+        checks.append(pictureCheck(out, states[0], 'picture'))
         route101 = next(s['name'] for s in export['sections'] if s['id'] == 'MAPSEC_ROUTE_101')
-        got = decodeName(first['name'])
+        got = decodeName(states[0]['name'])
         checks.append((f'player on Route 101: the map says {got!r}, the Forge named it {route101!r}', got == route101))
     for (section, (x, y)), state in zip(targets, states[1:]):
         got = decodeName(state['name'])
-        checks.append((f'{section["kind"]} at grid {x},{y}: the map says {got!r}, the Forge put {section["name"]!r} there',
+        checks.append((f'{section["kind"]} {section["id"]} at grid {x},{y}: the map says {got!r}, the Forge put {section["name"]!r} there',
                        got == section['name'] and (state['x'], state['y']) == (x + GRID_X, y + GRID_Y)))
+    kanto = next(((s, sq) for s, sq in targets if s['id'] in borrowed), None)
+    if kanto:
+        section, (x, y) = kanto
+        folder = os.path.join(out, 'insideBorrowed')
+        inside = run(folder, f'@{walkTest.symbolAddress(engine, "gMapHeader") + HEADER_SECTION:x}={ids[section["id"]]}')
+        if inside['states']:
+            state = inside['states'][0]
+            got = decodeName(state['name'])
+            checks.append(pictureCheck(folder, state, f'player inside {section["id"]}, picture'))
+            checks.append((f'player inside {section["id"]}: the map says {got!r} at grid {state["x"] - GRID_X},{state["y"] - GRID_Y}, '
+                           f'the Forge put {section["name"]!r} at {x},{y}',
+                           got == section['name'] and (state['x'], state['y']) == (x + GRID_X, y + GRID_Y)))
+        else:
+            checks.append((f'player inside {section["id"]}: {inside["error"]}', False))
     allOk = len(states) == len(targets) + 1 and all(ok for _, ok in checks)
     for name, ok in checks:
         print(f'{"PASS" if ok else "FAIL"}  {name}')

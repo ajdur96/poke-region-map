@@ -213,7 +213,6 @@
         <option value="johto">HGSS (Johto only) · 26×17</option>
         <option value="hgss">HGSS (Johto + Kanto) · 45×17</option>
       </select></div>
-    <div class="row">Towns <input type="range" id="townCount" min="3" max="24" value="10"><output id="townOut">10</output></div>
     <div class="row">Extra routes <input type="range" id="extraCount" min="0" max="6" value="2"><output id="extraOut">2</output></div>
     <div class="row"><label title="Blue landmarks are dungeons (caves, ruins, forests, cemeteries…), trailheads into wild squares, and a few lakes. Unticking only hides them on the map: they stay in the region, its encounters and its export."><input type="checkbox" id="landmarks" checked> Show landmarks (hiding keeps them)</label></div>
     <button class="primary" id="forgeBtn">FORGE REGION ▶</button>
@@ -380,6 +379,8 @@
 <script src="overworld/overworldGen.js"></script>
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/dungeonPlace.js"></script>
+<script src="src/forge/townPacking.js"></script>
+<script src="src/export/pokeemerald/slots.js"></script>
 <script src="encounters/dungeonData.js"></script>
 <script src="encounters/profilesData.js"></script>
 <script src="encounters/encounterGen.js"></script>
@@ -571,9 +572,9 @@ const newId = () => state.nextId++;
 const footprint = (t, x = t.x, y = t.y, dir = t.dir) =>
   t.kind === 'city' && t.size === 2 ? (dir === 'v' ? [{x, y}, {x, y:y+1}] : [{x, y}, {x:x+1, y}]) : [{x, y}];
 const occupiedIn = (list, x, y, except) => list.find(o => o !== except && footprint(o).some(f => f.x === x && f.y === y));
-// Towns and cities keep at least two empty squares between them (Chebyshev distance ≥ 3 between footprints),
-// so every pair has room for a route. Landmarks are exempt: notable ones may sit right beside a town.
-const TOWN_GAP = 3;
+// The town count and gap live in src/forge/townPacking.js. Landmarks are exempt from the gap: notable ones may sit
+// right beside a town.
+const { TOWN_COUNT, TOWN_GAP, swapInTowns } = TownPacking;
 const gapOK = (sq, list, except) => list.every(o => o === except || o.kind === 'landmark' || footprint(o).every(f => cheb(f, sq) >= TOWN_GAP));
 // Try to grow a city to 2 squares around its current square. strict = only on flat land, keeping the town gap.
 function makeBig(t, list, strict, onlyDir){
@@ -1543,38 +1544,42 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
   const want = Math.max(0, count - lockedT.length);
   const spacing = Math.max(TOWN_GAP, Math.sqrt(MW*MH/count) * 0.65);
   const free = c => !locked.some(o => footprint(o).some(f => f.x === c.x && f.y === c.y));
-  const chosen = [];
+  let chosen = [];
   for (const c of cands){ if (chosen.length >= want) break;
     if (free(c) && chosen.every(o => dist(o, c) >= spacing && cheb(o, c) >= TOWN_GAP) && anchors.every(o => dist(o, c) >= spacing && cheb(o, c) >= TOWN_GAP)) chosen.push(c); }
   for (const c of cands){ if (chosen.length >= want) break;
     if (free(c) && !chosen.includes(c) && chosen.every(o => cheb(o, c) >= TOWN_GAP) && anchors.every(o => cheb(o, c) >= TOWN_GAP)) chosen.push(c); }
 
+  // boxed in: rearrange before turning to places that aren't settlements
+  const open = c => free(c) && anchors.every(o => cheb(o, c) >= TOWN_GAP);
+  if (chosen.length < want) chosen = swapInTowns(chosen, cands.filter(open), want);
+  // Not enough towns? Found towns at real named places that aren't settlements (a hill, a dam, a park),
+  // so the map keeps real names: "Katjieskop", like a town named after the mountain beside it.
+  if (chosen.length < want){
+    const townNames = new Set([...locked, ...cands].map(t => t.name));
+    const spots = landmarks.filter(l => l.name && !townNames.has(l.name)).map(l => {
+      const f = toSqF(l.lat, l.lon); return { ...l, x:Math.floor(f.x), y:Math.floor(f.y) };
+    }).filter(c => inSq(c.x, c.y)).map(pullIn).map(c => ({ ...c, ...snapToLand(c) }))
+      .filter(c => sqKind(c.x, c.y) !== 'water' && open(c) && !townNames.has(c.name) && townNames.add(c.name))
+      .sort((a, b) => (b.natural - a.natural) || (b.score - a.score))
+      .map(c => ({ ...c, score:0, namedAfter:c.kind || (c.natural ? 'natural feature' : 'landmark') }));
+    for (const gap of [spacing*0.8, 0]) for (const c of spots){
+      if (chosen.length >= want) break;
+      if (!chosen.includes(c) && [...chosen, ...anchors].every(o => cheb(o, c) >= TOWN_GAP && dist(o, c) >= gap)) chosen.push(c);
+    }
+    if (chosen.length < want) chosen = swapInTowns(chosen, [...cands.filter(open), ...spots], want);
+  }
+
   const nCities = Math.max(lockedT.length ? 0 : 1, Math.round(count/5) - lockedT.filter(t => t.kind === 'city').length);
   chosen.sort((a, b) => b.score - a.score);          // city status goes to the biggest, not the first placed
-  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon, local:c.local, romanized:c.romanized }));
+  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon,
+                                        namedAfter:c.namedAfter, local:c.local, romanized:c.romanized }));
   const towns = [...locked, ...fresh];
   // The biggest new cities get 2 squares, like Emerald's larger cities
   fresh.filter(t => t.kind === 'city').slice(0, Math.ceil(nCities/2)).forEach(t => makeBig(t, towns, true));
 
-  // Not enough towns? Found towns at real named places that aren't settlements (a hill, a dam, a park),
-  // so the map keeps real names: "Katjieskop", like a town named after the mountain beside it.
   const nTowns = () => towns.filter(t => t.kind !== 'landmark').length;
-  if (nTowns() < count){
-    const usedNames = new Set(towns.map(t => t.name));
-    const spots = landmarks.filter(l => l.name && !usedNames.has(l.name)).map(l => {
-      const f = toSqF(l.lat, l.lon); return { ...l, x:Math.floor(f.x), y:Math.floor(f.y) };
-    }).filter(c => inSq(c.x, c.y)).map(pullIn).map(c => ({ ...c, ...snapToLand(c) }))
-      .sort((a, b) => (b.natural - a.natural) || (b.score - a.score));
-    for (const pass of [true, false]) for (const c of spots){
-      if (nTowns() >= count) break;
-      if (usedNames.has(c.name) || sqKind(c.x, c.y) === 'water' || !gapOK(c, towns)) continue;
-      if (pass && !towns.every(o => footprint(o).every(f => dist(f, c) >= spacing*0.8))) continue;
-      usedNames.add(c.name);
-      towns.push({ id:newId(), name:c.name, x:c.x, y:c.y, kind:'town', size:1, score:0, lat:c.lat, lon:c.lon,
-                   namedAfter:c.kind || (c.natural ? 'natural feature' : 'landmark'), local:c.local, romanized:c.romanized });
-    }
-  }
-  const nAfter = towns.filter(t => t.namedAfter && fresh.indexOf(t) < 0).length;
+  const nAfter = fresh.filter(t => t.namedAfter).length;
   if (nAfter) state.notes.push(`${nAfter} town${nAfter > 1 ? 's are' : ' is'} named after nearby real features (hills, dams, parks), since too few towns were found.`);
   // No made-up placeholders: if real names run out, the region simply has fewer towns
   if (!places.length && !landmarks.length) state.notes.push('No place data loaded for this frame (bundled data, Wikidata and OpenStreetMap all came back empty), so the map has no towns. Try FORGE again; if it keeps happening, tell me the place and grid.');
@@ -1925,11 +1930,18 @@ function connectLandmarks(){
   const nearest = l => towns.reduce((a, t) => dist(t, l) < dist(a, l) ? t : a);
   const lms = state.towns.filter(t => t.kind === 'landmark').sort((a, b) => dist(nearest(a), a) - dist(nearest(b), b));
   let on = covered();
+  const dropped = [];
   for (const l of lms){
     if (on.has(l.y*MW + l.x)) continue;
+    // the game has 34 route names: a generated landmark that would need a 35th route is left out
+    if (state.routes.length >= EmeraldSlots.ROUTE_SLOTS.length && (l.auto || l.lake) && !l.locked){ dropped.push(l); continue; }
     state.routes.push({ a:nearest(l).id, b:l.id });
     on = covered();
   }
+  if (!dropped.length) return;
+  state.towns = state.towns.filter(t => !dropped.includes(t));
+  if (state.dungeonReport){ state.dungeonReport.count -= dropped.filter(l => l.dungeon).length;
+    state.dungeonReport.notes.push(`Left out ${dropped.map(l => l.name).join(', ')}: all ${EmeraldSlots.ROUTE_SLOTS.length} route names are used.`); }
 }
 // The whole route-laying sequence: town network, landmarks nudged onto nearby routes, spurs to the rest
 function layRoutes(){
@@ -1973,7 +1985,7 @@ function trailheadPairs(prof, wild){
   } });
   return out;
 }
-const LANDMARK_SLOTS = 24;    // 16 spare landmark map-name slots plus borrowed unused Kanto ones (dungeon decisions log)
+const LANDMARK_SLOTS = EmeraldSlots.LANDMARK_SLOTS.length;    // 24: one map name per landmark (DU-03)
 function placeDungeonSites(){
   if (!state.source || !state.terrain) return;                 // loaded regions keep the dungeons they were saved with
   state.towns = state.towns.filter(t => !t.auto || t.locked);   // drop the previous automatic dungeons and trailheads
@@ -3110,7 +3122,7 @@ async function forge(opts = {}){
 
     // Optional extras from OpenStreetMap: villages, neighborhoods and more landmarks.
     // Only asked for when the bundled towns are thin or the frame is zoomed in, with a hard time limit.
-    const count = +$('townCount').value, km = frameKm(b), tier = roadTier(b);
+    const count = TOWN_COUNT, km = frameKm(b), tier = roadTier(b);
     // Count only places that can actually be spread out: a big list bunched in one valley still leaves most of a
     // large grid empty, so ask for more whenever fewer than 1.5× the wanted towns fit the town gap.
     const spread = list => { const kept = [];
@@ -3156,7 +3168,7 @@ async function forge(opts = {}){
     await normalizeNames([...places, ...landmarks, ...(dgFeatures || []).filter(f => f.name)]);
     computeNameMaps(app && app.named, landmarks);
     state.source = { places, landmarks, dungeonFeatures:dgFeatures || [] }; state.variant = opts.variant || 0;     // kept so REROLL needs no new downloads
-    state.towns = pickTowns(places, +$('townCount').value, true, landmarks, { variant:state.variant });
+    state.towns = pickTowns(places, TOWN_COUNT, true, landmarks, { variant:state.variant });
     layRoutes();
     renumber();
     if (opts.regionName){ state.regionName = opts.regionName; state.regionNameCustom = true; } else suggestRegionName();
@@ -3197,7 +3209,7 @@ $('rerouteBtn').onclick = () => {
   rebuildRoutesKeepingNames();
   state.sel = null; renumber(); render(); showInfo();
 };
-// Same area, different towns and landmarks. Locked towns stay; uses the current Towns / Extra routes / landmark settings.
+// Same area, different towns and landmarks. Locked towns stay; uses the current Extra routes / landmark settings.
 $('rerollBtn').onclick = () => {
   if (!state.terrain || state.forging) return;
   if (!state.source){ setStatus('Reroll needs the downloaded place data: forge this area again first.'); return; }
@@ -3205,7 +3217,7 @@ $('rerollBtn').onclick = () => {
   const locked = state.towns.filter(t => t.locked);
   state.variant = 1 + Math.floor(Math.random()*99998);
   state.notes = state.notes.filter(n => !n.startsWith('Only '));
-  state.towns = pickTowns(state.source.places, +$('townCount').value, true, state.source.landmarks,
+  state.towns = pickTowns(state.source.places, TOWN_COUNT, true, state.source.landmarks,
                           { variant:state.variant, locked });
   rebuildRoutesKeepingNames();
   if (!locked.some(t => t.id === state.startId)) state.startId = null;
@@ -3484,7 +3496,7 @@ $('overlayOpacity').oninput = updateOverlay;
 function shareUrl(){
   const b = state.gen.b, c = b.corners, ctr = b.center || { lat:(c.tl.lat + c.br.lat)/2, lng:(c.tl.lng + c.br.lng)/2 };
   const q = new URLSearchParams({ lat:ctr.lat.toFixed(6), lng:ctr.lng.toFixed(6), kps:String(+b.kmPerSquare), rot:String(b.rot || 0),
-    seed:String(state.seed), layout:String(state.variant || 0), towns:$('townCount').value, extra:$('extraCount').value,
+    seed:String(state.seed), layout:String(state.variant || 0), extra:$('extraCount').value,
     lm:$('landmarks').checked ? '1' : '0', bendy:$('bendy').value, style:$('flavorNames').checked ? '1' : '0', theme:$('theme').value });
   if ((state.grid || 'emerald') !== 'emerald') q.set('grid', state.grid);
   if (state.regionNameCustom) q.set('name', state.regionName);
@@ -3505,7 +3517,7 @@ function openShareLink(){
   if (!q.has('lat') || !q.has('lng') || !q.has('kps')) return false;
   const num = (k, d) => { const v = parseFloat(q.get(k)); return isFinite(v) ? v : d; };
   const setSlider = (id, v) => { if (v == null) return; $(id).value = v; const o = $(id.replace('Count', 'Out')); if (o && o !== $(id)) o.textContent = v; };
-  setSlider('townCount', q.get('towns')); setSlider('extraCount', q.get('extra'));
+  setSlider('extraCount', q.get('extra'));
   if (q.has('lm')) $('landmarks').checked = q.get('lm') === '1';
   if (q.has('bendy')){ $('bendy').value = q.get('bendy'); setBendyLabel(); }
   if (q.has('style')) $('flavorNames').checked = q.get('style') === '1';
@@ -3618,7 +3630,7 @@ function serialize(){
     regionName:state.regionName, regionNameCustom:!!state.regionNameCustom,
     source:state.source ? { places:state.source.places.map(p => [p.name, p.lat, p.lon, p.pop || 0, p.place || '', p.capital || '', p.local || '', p.romanized ? 1 : 0]),
                             landmarks:state.source.landmarks.map(l => [l.name, l.lat, l.lon, l.score, l.natural ? 1 : 0, l.kind || '', l.local || '', l.romanized ? 1 : 0]) } : null,
-    ui:{ flavor:$('flavorNames').checked, bendy:+$('bendy').value, townCount:+$('townCount').value, theme:$('theme').value,
+    ui:{ flavor:$('flavorNames').checked, bendy:+$('bendy').value, theme:$('theme').value,
          extraCount:+$('extraCount').value, landmarks:$('landmarks').checked, style:mapStyle(), routeOpacity:+$('routeOpacity').value, cover:$('showCover').checked }
   };
 }
@@ -3688,8 +3700,7 @@ function loadRegion(o, howLabel){
   if (ui && typeof ui.cover === 'boolean') $('showCover').checked = ui.cover;
   if (ui?.style && [...$('mapStyle').options].some(o => o.value === ui.style)) $('mapStyle').value = ui.style;
   if (ui?.routeOpacity){ $('routeOpacity').value = ui.routeOpacity; $('routeOpacityOut').textContent = ui.routeOpacity + '%'; }
-  if (ui){ $('townCount').value = ui.townCount; $('townOut').textContent = ui.townCount;
-           $('extraCount').value = ui.extraCount; $('extraOut').textContent = ui.extraCount; $('landmarks').checked = ui.landmarks; }
+  if (ui){ $('extraCount').value = ui.extraCount; $('extraOut').textContent = ui.extraCount; $('landmarks').checked = ui.landmarks; }
   viewRegion(state.gen);
   setStatus(howLabel);
   if (typeof railOpen === 'object' && railOpen) setLayout(null, 'region');   // dashboard ready: show the town map
@@ -3889,17 +3900,7 @@ $('pngBtn').onclick = async () => {
 // ROUTE_101 onward, landmarks take cave/landmark slots, then borrowed Kanto ones. Builds the region map picture in Emerald's
 // exact format: an affine 64×64 tilemap (one byte per tile), 8-bit tiles (max 256) and a 48-colour
 // palette loaded at index 112. Packs everything with an install script into a ZIP.
-const EM_TOWN_SLOTS = ['LITTLEROOT_TOWN', 'OLDALE_TOWN', 'PETALBURG_CITY', 'RUSTBORO_CITY', 'DEWFORD_TOWN', 'SLATEPORT_CITY',
-  'MAUVILLE_CITY', 'VERDANTURF_TOWN', 'FALLARBOR_TOWN', 'LAVARIDGE_TOWN', 'FORTREE_CITY', 'LILYCOVE_CITY', 'MOSSDEEP_CITY',
-  'SOOTOPOLIS_CITY', 'PACIFIDLOG_TOWN', 'EVER_GRANDE_CITY'].map(s => 'MAPSEC_' + s);
-const EM_ROUTE_SLOTS = Array.from({ length:34 }, (_, i) => `MAPSEC_ROUTE_${101 + i}`);
-// 24 landmark names, matching LANDMARK_SLOTS: 15 Hoenn ones, then 9 Kanto dungeons an Emerald game never visits (PL-20).
-// SAFARI_ZONE is left out: the Safari Zone itself needs it. A borrowed ID needs the regions.h change the install script
-// makes, or the game shows FireRed's Kanto map while the player stands in that landmark.
-const EM_LANDMARK_SLOTS = ['GRANITE_CAVE', 'MT_CHIMNEY', 'PETALBURG_WOODS', 'RUSTURF_TUNNEL', 'METEOR_FALLS', 'MT_PYRE',
-  'SHOAL_CAVE', 'VICTORY_ROAD', 'SKY_PILLAR', 'DESERT_RUINS', 'ANCIENT_TOMB', 'ISLAND_CAVE', 'JAGGED_PASS', 'FIERY_PATH', 'NEW_MAUVILLE',
-  'VIRIDIAN_FOREST', 'MT_MOON', 'DIGLETTS_CAVE', 'ROCK_TUNNEL', 'SEAFOAM_ISLANDS', 'POKEMON_TOWER', 'CERULEAN_CAVE', 'POWER_PLANT',
-  'POKEMON_MANSION'].map(s => 'MAPSEC_' + s);
+const { TOWN_SLOTS:EM_TOWN_SLOTS, ROUTE_SLOTS:EM_ROUTE_SLOTS, LANDMARK_SLOTS:EM_LANDMARK_SLOTS } = EmeraldSlots;   // src/export/pokeemerald/slots.js
 const EM_NAME_MAX = 16;                                // MAP_NAME_LENGTH in pokeemerald
 const EM_PAL_START = 112, EM_PAL_SIZE = 48;            // LoadPalette(sRegionMapBg_Pal, BG_PLTT_ID(7), 3 * PLTT_SIZE_4BPP)
 
@@ -4466,7 +4467,6 @@ function drawOverworld(){
 $('owBtn').onclick = () => setLayout('ecology');
 
 // ===== Slider labels + first paint =====
-$('townCount').oninput = e => $('townOut').textContent = e.target.value;
 $('extraCount').oninput = e => $('extraOut').textContent = e.target.value;
 document.fonts && document.fonts.ready.then(() => { if (!state.terrain) render(); });
 render(); showInfo();
