@@ -15,7 +15,8 @@ FILE (poke-region-map-region/1):
                "object_events": [...], "warp_events": [...], "coord_events": [...], "bg_events": [...]}],
      "trainers": [{"id": "TRAINER_ALLEN", "like": "TRAINER_ALLEN", "name": "WREN",
                    "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}],
-     "encounters": {"tables": "wild_encounters.json"}}               (regionEncounters.py)
+     "encounters": {"tables": "wild_encounters.json"},               (regionEncounters.py)
+     "townMap": "townMap"}                                           (regionTownMap.py)
 
 - A map takes the engine's own map.json fields and constant names (Porymap writes the same). A list replaces
   all of the map's events of that kind. Whatever is left out stays as compiled,

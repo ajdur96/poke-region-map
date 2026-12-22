@@ -2,13 +2,19 @@
  * Headless mGBA driver for tests/emu/townMapTest.py: boots a quick-start ROM, opens the region map from the
  * PokeNav (Start menu > PokeNav > map) and moves its cursor to given squares.
  *
- * Usage: townMapDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [@ADDR=ID] [X,Y ...]
+ * Usage: townMapDriver ROM OUT_DIR SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y REGION_MAP_PTR MENU_DOWNS [@ADDR=ID] [+OFFSET=BITS ...] [X,Y ...] [zoom]
+ *        townMapDriver ... MENU_DOWNS dex=ROW
  * @ADDR=ID writes the byte ID to ADDR once the player stands on Route 101, before any menu opens: the test puts the
  * player "in" another map section by changing gMapHeader's.
  * REGION_MAP_PTR is the address of region_map.c's sRegionMap; MENU_DOWNS is PokeNav's row in the Start menu;
  * X,Y are region map cursor squares (the grid starts at 1,2: MAPCURSOR_X_MIN / Y_MIN).
  * Writes OUT_DIR/startMenu.ppm, map.ppm (as opened), cursor<N>.ppm per square and townMapDriver.json. Exit 0 when
  * the map opened and the cursor reached every square; the Python side judges the picture and the names.
+ *
+ * +OFFSET=BITS sets those bits of the byte OFFSET into SaveBlock1 at the same moment: flags, such as a town visited.
+ * zoom as the last argument, after the squares, zooms in on the last one and writes zoom.ppm.
+ * dex=ROW as the only extra argument opens a Pokemon's area page in the Pokedex instead (MENU_DOWNS is then the
+ * Pokedex's row): down ROW rows in its list, the Pokemon's page, AREA. Writes dex.ppm.
  *
  * struct RegionMap (include/region_map.h): mapSecId u16 +0, mapSecType u8 +2, mapSecName u8[20] +4,
  * cursorPosX / Y u16 +0x54 / +0x56, zoomed u8 +0x78.
@@ -21,6 +27,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum { KEY_A = 0, KEY_B, KEY_SELECT, KEY_START, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_DOWN };
 #define BOOT_MAX 7200
@@ -105,9 +112,15 @@ int main(int argc, char** argv) {
     int group = atoi(argv[4]), num = atoi(argv[5]), startX = atoi(argv[6]), startY = atoi(argv[7]);
     regionMapPtr = (unsigned) strtoul(argv[8], NULL, 0);
     int menuDowns = atoi(argv[9]), firstSquare = 10;
+    int zoom = strcmp(argv[argc - 1], "zoom") == 0;
+    argc -= zoom;
     unsigned pokeAddr = 0, pokeValue = 0;
     if (argc > 10 && sscanf(argv[10], "@%x=%u", &pokeAddr, &pokeValue) == 2)
         firstSquare = 11;
+    int firstBits = firstSquare;
+    unsigned offset, bits;
+    while (firstSquare < argc && sscanf(argv[firstSquare], "+%x=%u", &offset, &bits) == 2)
+        firstSquare++;
 
     static struct mLogger logger = { .log = quietLog };
     mLogSetDefaultLogger(&logger);
@@ -149,10 +162,26 @@ int main(int argc, char** argv) {
         frames(180, 0); /* fade-in and map load */
         if (pokeAddr)
             core->busWrite8(core, pokeAddr, (uint8_t) pokeValue);
+        for (int i = firstBits; i < firstSquare; i++) {
+            sscanf(argv[i], "+%x=%u", &offset, &bits);
+            unsigned at = core->busRead32(core, saveBlockPtr) + offset;
+            core->busWrite8(core, at, core->busRead8(core, at) | (uint8_t) bits);
+        }
         tap(KEY_START, 40);
         for (int i = 0; i < menuDowns; i++)
             tap(KEY_DOWN, 12);
         savePpm("startMenu.ppm");
+    }
+    int dexRow;
+    if (!error && argc > 10 && sscanf(argv[10], "dex=%d", &dexRow) == 1) {
+        tap(KEY_A, 240); /* the list */
+        for (int i = 0; i < dexRow; i++)
+            tap(KEY_DOWN, 40);
+        tap(KEY_A, 300); /* the Pokemon's page */
+        savePpm("dexPage.ppm");
+        tap(KEY_A, 300);
+        savePpm("dex.ppm");
+    } else if (!error) {
         tap(KEY_A, 240); /* fade out, PokeNav opens on its main menu with the map entry selected */
         tap(KEY_A, 0);
         for (frame = 0; !inRam(core->busRead32(core, regionMapPtr)) && frame < OPEN_MAX; frame++)
@@ -176,6 +205,10 @@ int main(int argc, char** argv) {
                 savePpm(shot);
                 fprintf(json, ", ");
                 writeState(json, shot);
+            }
+            if (zoom && !error) {
+                tap(KEY_A, 120);
+                savePpm("zoom.ppm");
             }
         }
     }

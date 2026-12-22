@@ -16,7 +16,7 @@ Each MAP_JSON is a package map (poke-region-map-map/1, tools/export/mapFormat.py
   header, connections and events come from the file's "map" part.
 REGION_JSON (poke-region-map-region/1, tools/export/regionEvents.py) changes the header, connections and
 events of any map, compiled or new, gives trainers parties of their own, and names the Forge's wild encounter
-tables (tools/export/regionEncounters.py). MANIFEST_JSON is
+tables (tools/export/regionEncounters.py) and Town Map (tools/export/regionTownMap.py). MANIFEST_JSON is
 tools/export/engineManifest.py's for BASE_ROM, needed for new maps and with --region.
 Tileset graphics still come from the build.
 
@@ -41,11 +41,12 @@ import mapFormat as mf  # noqa: E402
 import encounters  # noqa: E402
 import regionEncounters  # noqa: E402
 import regionEvents  # noqa: E402
+import regionTownMap  # noqa: E402
 from enginePatches import EnginePatchError, tilesetNames  # noqa: E402
 
 MAGIC = b'PRMBLK01'
-VERSION = 4  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
-HEADER_SIZE = 0x40
+VERSION = 5  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
+HEADER_SIZE = 0x60
 MAP_DATA_LIMIT = 10240  # (width + 15) * (height + 14), overworld > Engine facts
 ROM_BASE = 0x08000000
 
@@ -72,10 +73,12 @@ def findBlock(rom):
 
 
 def compiledTables(rom, at):
-    """What the build left in the block's header: where its own maps, trainers, tilesets and wild tables are."""
+    """What the build left in the block's header: where its own maps, trainers, tilesets, wild tables and Town Map are."""
     mapGroups, trainers, tilesets, trainersCount, tilesetsCount, _, _, wildHeaders = struct.unpack_from('<IIIHHHHI', rom, at + 0x20)
+    mapSections, regionMaps, mapSectionsCount, regionMapsCount = struct.unpack_from('<IIHH', rom, at + 0x40)
     return {'mapGroups': mapGroups, 'trainers': trainers, 'tilesets': tilesets, 'trainersCount': trainersCount,
-            'tilesetsCount': tilesetsCount, 'wildHeaders': wildHeaders}
+            'tilesetsCount': tilesetsCount, 'wildHeaders': wildHeaders, 'mapSections': mapSections,
+            'regionMaps': regionMaps, 'mapSectionsCount': mapSectionsCount, 'regionMapsCount': regionMapsCount}
 
 
 def layoutIds(engine):
@@ -133,21 +136,25 @@ def buildBlock(maps, region, manifest, rom, at, capacity, engine, folder='.'):
         if isNew:
             newMaps.append((pkgMap['map'], ids[name], layouts[ids[name]]))
 
-    headers, trainers, wildOffset = [], [], 0
+    headers, trainers, wildOffset, townMapOffset = [], [], 0, 0
     if region or newMaps:
         headers, trainers, constants = regionEvents.build(region, rom, info, engine, manifest, place, newMaps)
         if region and 'encounters' in region:
             wildAt, _ = regionEncounters.build(region['encounters'], folder, regionEvents.Rom(rom), info['wildHeaders'], engine,
                                                constants, [m['id'] for m, _, _ in newMaps], place)
             wildOffset = wildAt - ROM_BASE - at
+        if region and 'townMap' in region:
+            townMapOffset = regionTownMap.build(os.path.join(folder, region['townMap']), regionEvents.Rom(rom), info,
+                                                regionEvents.loadCharmap(engine), constants, place) - ROM_BASE - at
 
     def table(entries):
         entries = sorted(entries)
         return place(b''.join(struct.pack('<HHI', i, 0, address) for i, address in entries), 4) - ROM_BASE - at
     tables = [table(layouts.items()), table(headers), table(trainers)]
-    header = MAGIC + struct.pack('<IHHHHIIIIIIHHHHII4x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
+    header = MAGIC + struct.pack('<IHHHHIIIIIIHHHHIIIIIHH20x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
                                  info['mapGroups'], info['trainers'], info['tilesets'], info['trainersCount'],
-                                 info['tilesetsCount'], VERSION, 0, info['wildHeaders'], wildOffset)
+                                 info['tilesetsCount'], VERSION, 0, info['wildHeaders'], wildOffset, townMapOffset,
+                                 info['mapSections'], info['regionMaps'], info['mapSectionsCount'], info['regionMapsCount'])
     if len(header) + len(data) > capacity:
         raise RegionBlockError(f'the region needs {len(header) + len(data)} bytes; the block holds {capacity}')
     return header + bytes(data)
@@ -196,7 +203,8 @@ def main():
     try:
         r = writeRom(a.baseRom, a.outRom, a.maps, os.path.abspath(a.engine), a.region,
                      mf.readJson(a.manifest) if a.manifest else None)
-    except (RegionBlockError, EnginePatchError, encounters.EncounterError, regionEvents.RegionEventError, mf.MapFormatError) as e:
+    except (RegionBlockError, EnginePatchError, encounters.EncounterError, regionEvents.RegionEventError,
+            regionTownMap.TownMapError, mf.MapFormatError) as e:
         print(f'ERROR: {e}')
         sys.exit(1)
     print(f'region block at {r["blockAddress"]}: {r["used"]} of {r["capacity"]} bytes used by {", ".join(r["maps"]) or "no layouts"}, '
