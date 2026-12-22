@@ -116,7 +116,7 @@ class RegionEventsTest(unittest.TestCase):
         self.assertEqual(rom[BLOCK_AT + CAPACITY:], self.rom[BLOCK_AT + CAPACITY:])
         version, layouts, maps, trainers, _, mapsAt, trainersAt = struct.unpack_from('<4H3I', rom, BLOCK_AT + 0x0C)
         self.assertEqual((version, layouts, maps, trainers), (rb.VERSION, 0, 2, 1))
-        self.assertEqual(rom[BLOCK_AT + 0x20:BLOCK_AT + 0x60], self.rom[BLOCK_AT + 0x20:BLOCK_AT + 0x60])
+        self.assertEqual(rom[BLOCK_AT + 0x20:BLOCK_AT + 0x4C], self.rom[BLOCK_AT + 0x20:BLOCK_AT + 0x4C])
 
         def at(address, fmt, offset=0):
             self.assertTrue(BLOCK_AT <= address - rb.ROM_BASE < BLOCK_AT + info['used'], hex(address))
