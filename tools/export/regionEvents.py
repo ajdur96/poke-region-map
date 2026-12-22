@@ -14,7 +14,8 @@ FILE (poke-region-map-region/1):
                "connections": [{"map": "MAP_OLDALE_TOWN", "offset": 0, "direction": "up"}],
                "object_events": [...], "warp_events": [...], "coord_events": [...], "bg_events": [...]}],
      "trainers": [{"id": "TRAINER_ALLEN", "like": "TRAINER_ALLEN", "name": "WREN",
-                   "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}]}
+                   "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}],
+     "encounters": {"tables": "wild_encounters.json"}}               (regionEncounters.py)
 
 - A map takes the engine's own map.json fields and constant names (Porymap writes the same). A list replaces
   all of the map's events of that kind. Whatever is left out stays as compiled,
@@ -414,7 +415,7 @@ def build(spec, rom, info, engine, manifest, place, newMaps=()):
 
     rom: the built ROM's bytes. info: the block header's mapGroups, trainers and trainersCount.
     manifest: engineManifest.py's, from the same build. newMaps: [(map.json, layout ID, layout address)].
-    Returns ([(group << 8 | num, header address)], [(trainer id, address)]).
+    Returns ([(group << 8 | num, header address)], [(trainer id, address)], the constants with the new maps').
     """
     spec = spec or {'format': FORMAT}
     if spec.get('format') != FORMAT:
@@ -521,4 +522,4 @@ def build(spec, rom, info, engine, manifest, place, newMaps=()):
         struct.pack_into('<I', header, 4, eventsAt)
         struct.pack_into('<I', header, 12, connectionsAt)
         maps.append((group << 8 | num, place(bytes(header), 4)))
-    return maps, list(trainers.items())
+    return maps, list(trainers.items()), names.constants

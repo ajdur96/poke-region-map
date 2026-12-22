@@ -112,6 +112,8 @@ jobs:
         run: python3 tests/emu/regionEventTest.py "$RUNNER_TEMP/engine" tests/fixtures/region-events/route101Events.json tests/fixtures/region-events/route101Links.json tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/regionEvents"
       - name: New maps and layouts (X8), written into the same build and walked from Route 101
         run: python3 tests/emu/regionNewMapTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package tests/fixtures/region-events/newMaps.json --no-build --out "$RUNNER_TEMP/regionNewMaps"
+      - name: Forge encounter tables as data (X8), rolled on a new map and on Route 101 (last, it rebuilds with a roll log)
+        run: python3 tests/emu/regionEncounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package tests/fixtures/region-events/newMaps.json tests/fixtures/encounter-slice-package/encounters/wild_encounters.json --out "$RUNNER_TEMP/regionEncounters"
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -130,6 +132,7 @@ jobs:
             ${{ runner.temp }}/regionEvents/*/*.ppm
             ${{ runner.temp }}/regionNewMaps/*/*.ppm
             ${{ runner.temp }}/regionNewMaps/*/*Result.json
+            ${{ runner.temp }}/regionEncounters/regionEncounterResult.json
           if-no-files-found: ignore
       - name: Upload the build report
         if: always()

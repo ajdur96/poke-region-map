@@ -139,19 +139,26 @@ def validateTable(e, fields, species, where):
                 raise EncounterError(f'{where} {k}: {sp} is not a species in this engine')
 
 
-def install(engine, packageDir, spec, log=print):
-    """Apply spec (the package's "encounters" entry) to engine. Returns a summary dict for the report."""
+def switchOnTimeOfDay(engine):
+    """Sets OW_TIME_OF_DAY_ENCOUNTERS TRUE. Tables without a time keep working through the engine's fallback."""
+    configPath = os.path.join(engine, CONFIG_REL)
+    cfg = readText(configPath)
+    new, n = re.subn(rf'(#define {TOD_DEFINE}\s+)FALSE\b', r'\1TRUE ', cfg)
+    if n == 0 and not re.search(rf'#define {TOD_DEFINE}\s+TRUE\b', cfg):
+        raise EncounterError(f'{CONFIG_REL}: {TOD_DEFINE} not found')
+    if n:
+        writeText(configPath, new)
+
+
+def pickTables(packageDir, spec, engineFields, species, maps):
+    """The Forge tables that spec asks for, checked, each under its engine map: [table], {engine map: {Forge maps}}."""
     if not spec.get('tables'):
         raise EncounterError('"encounters" needs "tables" (the Forge\'s wild_encounters.json)')
     forge = readJson(os.path.join(packageDir, spec['tables']))
     forgeGroup = mapsGroup(forge, spec['tables'])
-    tablesPath = os.path.join(engine, TABLES_REL)
-    eng = readJson(tablesPath)
-    engGroup = mapsGroup(eng, TABLES_REL)
-    if forgeGroup.get('fields') != engGroup.get('fields'):
+    if forgeGroup.get('fields') != engineFields:
         raise EncounterError(f'{spec["tables"]}: slot layout ("fields") differs from the engine\'s; '
                              f'the Forge and engine slot rates must match')
-    species, maps = engineSpecies(engine), engineMaps(engine)
     remap = spec.get('maps')
     if remap is not None and (not isinstance(remap, dict) or not remap):
         raise EncounterError('"maps" must be an object of Forge map -> engine map')
@@ -180,19 +187,29 @@ def install(engine, packageDir, spec, log=print):
     if not picked:
         raise EncounterError(f'{spec["tables"]}: no tables to install')
 
-    targets = {e['map'] for _, e in picked}
     sources = {}
     for s, e in picked:
         sources.setdefault(e['map'], set()).add(s)
     for dst, srcs in sources.items():
         if len(srcs) > 1:
             raise EncounterError(f'{dst} would get tables from more than one Forge map: {", ".join(sorted(srcs))}')
+    return [e for _, e in picked], sources
+
+
+def install(engine, packageDir, spec, log=print):
+    """Apply spec (the package's "encounters" entry) to engine. Returns a summary dict for the report."""
+    tablesPath = os.path.join(engine, TABLES_REL)
+    eng = readJson(tablesPath)
+    engGroup = mapsGroup(eng, TABLES_REL)
+    species, maps = engineSpecies(engine), engineMaps(engine)
+    picked, sources = pickTables(packageDir, spec, engGroup.get('fields'), species, maps)
+    targets = set(sources)
     kept = [e for e in engGroup['encounters'] if e.get('map') not in targets]
     removed = len(engGroup['encounters']) - len(kept)
     labels = {e['base_label'] for g in eng['wild_encounter_groups'] for e in g['encounters']
               if g is not engGroup or e.get('map') not in targets}
     seen = set()
-    for _, e in picked:
+    for e in picked:
         lb = e['base_label']
         if lb in labels or lb in seen:
             raise EncounterError(f'base label {lb} is used twice (or by a table the engine keeps)')
@@ -200,19 +217,13 @@ def install(engine, packageDir, spec, log=print):
         # the engine strips the time suffix to pair tables of one map; stems must not collide with kept labels
         if splitLabel(lb)[0] in labels:
             raise EncounterError(f'base label stem {splitLabel(lb)[0]} is also a label the engine keeps')
-    engGroup['encounters'] = kept + [e for _, e in picked]
+    engGroup['encounters'] = kept + picked
     writeJson(tablesPath, eng)
 
-    configPath = os.path.join(engine, CONFIG_REL)
-    cfg = readText(configPath)
-    new, n = re.subn(rf'(#define {TOD_DEFINE}\s+)FALSE\b', r'\1TRUE ', cfg)
-    if n == 0 and not re.search(rf'#define {TOD_DEFINE}\s+TRUE\b', cfg):
-        raise EncounterError(f'{CONFIG_REL}: {TOD_DEFINE} not found')
-    if n:
-        writeText(configPath, new)
+    switchOnTimeOfDay(engine)
 
     byMap = {}
-    for _, e in picked:
+    for e in picked:
         t = splitLabel(e['base_label'])[1]
         byMap.setdefault(e['map'], {})[t] = [k for k in MON_TYPES if k in e]
     log(f'{len(picked)} Forge tables installed on {len(targets)} map(s) ({", ".join(sorted(targets))}); '

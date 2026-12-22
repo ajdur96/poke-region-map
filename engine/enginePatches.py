@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
+import encounters  # noqa: E402
 import mapFormat  # noqa: E402
 
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
@@ -68,10 +69,12 @@ def writeTilesetTable(engine):
 
 
 def prepareRegionBlock(engine):
-    """The tileset table, and the name banner only where the name changes: a region's new maps share names."""
+    """The tileset table; the name banner only where the name changes (a region's new maps share names); and wild
+    tables by time of day, as the Forge exports them."""
     try:
         mapFormat.hideRepeatPopup(engine)
-    except mapFormat.MapFormatError as err:
+        encounters.switchOnTimeOfDay(engine)
+    except (mapFormat.MapFormatError, encounters.EncounterError) as err:
         raise EnginePatchError(str(err))
     return writeTilesetTable(engine)
 

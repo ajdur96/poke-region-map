@@ -86,7 +86,7 @@ _Now: F1 done 2026-12-15 (CI runs every Node test, MIT LICENSE, NOTICE, README f
 | F5 Demo as an entry point | S | F3 | the demo runs on `src/` with an offline config |
 
 ### X. ROM export and build
-_Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge encounter tables in the ROM with time of day checked in CI); Dec 21: a Forge Town Map in the ROM, opened from the PokéNav and compared with the export in CI, the last M1 box; X4 built (PR 14, Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps, walked across all 16 seam crossings in CI; X7 delivery spike built Dec 21: one build, then Route 101 written into the ROM's data block with no recompiling, walked in CI; PL-08 decided Dec 21: engine built once, regions written in as data (X8); X8 first five steps built Dec 22: scripts, events and warps, headers, connections, new maps and layouts written into a built ROM and played in CI; next, wild tables (PL-09)._
+_Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge encounter tables in the ROM with time of day checked in CI); Dec 21: a Forge Town Map in the ROM, opened from the PokéNav and compared with the export in CI, the last M1 box; X4 built (PR 14, Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps, walked across all 16 seam crossings in CI; X7 delivery spike built Dec 21: one build, then Route 101 written into the ROM's data block with no recompiling, walked in CI; PL-08 decided Dec 21: engine built once, regions written in as data (X8); X8 first six steps built Dec 22: scripts, events and warps, headers, connections, new maps and layouts, wild tables written into a built ROM and played in CI; next, the Town Map._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
@@ -171,7 +171,7 @@ _Now: region map, editor and Town Map export are mature. R1 done Dec 22 (PR 20):
 **Draws on:** Arnis's per-element OSM processing (R3).
 
 ### C. Custom C and engine config
-_Now: C1 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts load from data; wild tables (PL-09) next._
+_Now: C1 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts, wild tables load from data; Town Map next._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

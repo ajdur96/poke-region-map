@@ -9,7 +9,9 @@
  * the battle, so pacing goes on.
  *
  * Usage: encounterDriver ROM OUT_JSON SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y
- *                        LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT
+ *                        LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST]
+ * PATH (U D L R, one letter a step) leads from the start tile to other grass, on any map, which is then paced from
+ * x = GRASS_WEST to GRASS_EAST; encounters logged on the way are dropped. "arrived" is where the path ended.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
  */
 #include <mgba/core/core.h>
@@ -73,9 +75,9 @@ static int step(int key) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 13) {
+    if (argc != 13 && argc != 16) {
         fprintf(stderr, "usage: %s ROM OUT_JSON SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y "
-                        "LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT\n", argv[0]);
+                        "LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST]\n", argv[0]);
         return 2;
     }
     const char* rom = argv[1];
@@ -84,6 +86,8 @@ int main(int argc, char** argv) {
     int rGroup = atoi(argv[4]), rNum = atoi(argv[5]), startX = atoi(argv[6]), startY = atoi(argv[7]);
     unsigned logAddr = (unsigned) strtoul(argv[8], NULL, 0), countAddr = (unsigned) strtoul(argv[9], NULL, 0);
     int logMax = atoi(argv[10]), hour = atoi(argv[11]), want = atoi(argv[12]);
+    const char* path = argc == 16 ? argv[13] : NULL;
+    int west = path ? atoi(argv[14]) : GRASS_WEST, east = path ? atoi(argv[15]) : GRASS_EAST;
     if (want > logMax)
         want = logMax;
 
@@ -134,19 +138,28 @@ int main(int argc, char** argv) {
     frames(180, 0);
 
     int steps = 0, dir = KEY_LEFT;
-    while (readState().x > GRASS_EAST && steps < 20) {
-        step(KEY_LEFT);
-        steps++;
+    if (path) {
+        for (const char* p = path; *p; p++) {
+            int key = *p == 'U' ? KEY_UP : *p == 'D' ? KEY_DOWN : *p == 'L' ? KEY_LEFT : KEY_RIGHT;
+            for (int tries = 0; tries < 3 && !step(key); tries++) {}
+        }
+        core->busWrite32(core, countAddr, 0);
+    } else {
+        while (readState().x > GRASS_EAST && steps < 20) {
+            step(KEY_LEFT);
+            steps++;
+        }
     }
+    struct State arrivedAt = readState();
     unsigned count = 0;
     while (steps < STEP_BUDGET) {
         count = core->busRead32(core, countAddr);
         if ((int) count >= want)
             break;
         int x = readState().x;
-        if (x <= GRASS_WEST)
+        if (x <= west)
             dir = KEY_RIGHT;
-        else if (x >= GRASS_EAST)
+        else if (x >= east)
             dir = KEY_LEFT;
         if (!step(dir))
             dir = dir == KEY_LEFT ? KEY_RIGHT : KEY_LEFT;
@@ -156,7 +169,8 @@ int main(int argc, char** argv) {
     if ((int) count > logMax)
         count = (unsigned) logMax;
     struct State end = readState();
-    fprintf(out, "{\"hour\": %d, \"steps\": %d, \"end\": [%d, %d, %d, %d], \"encounters\": [", hour, steps,
+    fprintf(out, "{\"hour\": %d, \"steps\": %d, \"arrived\": [%d, %d, %d, %d], \"end\": [%d, %d, %d, %d], \"encounters\": [", hour, steps,
+            arrivedAt.group, arrivedAt.num, arrivedAt.x, arrivedAt.y,
             end.group, end.num, end.x, end.y);
     for (unsigned i = 0; i < count; i++) {
         unsigned v = core->busRead32(core, logAddr + 4 * i);
