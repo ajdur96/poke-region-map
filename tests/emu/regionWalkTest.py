@@ -162,8 +162,9 @@ def plan(pkg, maps, kb):
     # then into every landmark's doorway (the doors lead nowhere until X5 gives them interiors)
     doors = {((s['x'] - x0)*N + s['landmark']['door'][0], (s['y'] - y0)*Hm + s['landmark']['door'][1])
              for s in sq.values() if 'door' in s.get('landmark', {})}
+    doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
     if doors:
-        print(f'{len(doors)} landmark doors to walk into')
+        print(f'{len(doors)} landmark doors to walk to')
     while doors:
         path, cur2, elev = bfs(grid, cur, elev, doors)
         if path is None:

@@ -133,15 +133,19 @@ function makeHarborFixture(name, seed){
 }
 // O8a landmarks: a square for every look (overworld/landmarks.json), in forest and in meadow
 const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1, 'great tree'], [2, 1, 'big rock with a sign'], [0, 2, 'power-plant'], [1, 1, 'desert-ruins'], [1, 2, 'swamp'], [2, 2, 'ruins']];
-function makeLandmarkFixture(name, seed){
+const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
+const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
+const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
+function makeLandmarkFixture(name, seed, marks, opts){
   const { kinds } = require('../landmarks.json');
-  const fx = makeWoodsFixture(name, seed, { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] });
+  const fx = makeWoodsFixture(name, seed, opts);
   for (const q of fx.squares){ q.trail = [...new Set([...q.path, ...q.trail])]; q.path = []; q.junction = null; }     // grass trails: no towns to join
-  for (const [x, y, kind] of MARKS) fx.squares.find(q => q.x === x && q.y === y).landmark = { kind, look:kinds[kind] };
+  for (const [x, y, kind, look] of marks) fx.squares.find(q => q.x === x && q.y === y).landmark = { kind, look:look || [kinds[kind]].flat()[0] };
   return fx;
 }
 const REGIONS = {
-  landmarks:() => makeLandmarkFixture('landmarks', 8202),
+  landmarks:() => makeLandmarkFixture('landmarks', 8202, MARKS, NINE),
+  moreLandmarks:() => makeLandmarkFixture('moreLandmarks', 8303, MORE_MARKS, FOUR),
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),

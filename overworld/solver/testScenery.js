@@ -3,10 +3,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js'), Beyond = require('./sceneryMaps.js');
+const { loadKb } = require('./loadKb.js');
 const { REGIONS, makeWoodsFixture, RIVERS } = require('./makeFixture.js'), { runPair } = require('./runPair.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const kb = G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')));
+const kb = loadKb();
 const atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json')), approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
 const R = S.loadRules(load(path.join(__dirname, 'rules-rustboro.json'))), fx = load(path.join(__dirname, 'fixtures', 'rivers3x3.json')), N = fx.N;
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };

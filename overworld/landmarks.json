@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-landmarks/1",
- "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald (tools/overworld/buildSolverRules.py checks). door: the tile the player walks into; ring: open grass kept on every side, or only in front.",
- "kinds": {"ruins": "stones", "cemetery": "graves", "cave": "mound", "sea-cave": "mound", "mine": "mound", "sewer": "mound", "landfill": "mound", "deep-forest": "woodsGate", "power-plant": "institute", "mansion": "institute", "desert-ruins": "mirageTower", "swamp": "swampGate", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
+ "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn. door: the tile the player walks into; ring: open grass kept on every side, or only in front.",
+ "kinds": {"ruins": "stones", "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "mound", "landfill": "mound", "deep-forest": "woodsGate", "power-plant": "institute", "mansion": "institute", "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
  "looks": {
   "stones": {
    "secondary": "fortree",
@@ -133,5 +133,53 @@
    "ring": "all",
    "cells": [
     [560, 562,   1,   1],
-    [576, 578,   1,   3]]}}
+    [576, 578,   1,   3]]},
+  "trickHouse": {
+   "secondary": "mauville",
+   "source": "Trick House, Route 110 (9 to 13, 61 to 66), without the hedge at its side",
+   "door": [2, 5],
+   "ring": "all",
+   "cells": [
+    [  1, 643, 644, 645,   1],
+    [643, 651, 652, 653, 645],
+    [651, 651, 652, 653, 653],
+    [651, 628, 626, 629, 653],
+    [672, 675, 676, 675, 674],
+    [680, 683, 684, 683, 682]]},
+  "lavaCave": {
+   "secondary": "lavaridge",
+   "source": "red cliff and doorway of the Lavaridge tileset, closed into a mound of its own",
+   "door": [3, 3],
+   "ring": "all",
+   "cells": [
+    [  1,   1, 619, 620, 621,   1,   1],
+    [619, 620, 638, 625, 626, 621,   1],
+    [627, 633, 628, 598, 634, 639, 621],
+    [  1, 627, 628, 606, 628, 628, 629]]},
+  "brownCave": {
+   "secondary": "fallarbor",
+   "source": "brown cliff and doorway of the Fallarbor tileset, closed into a mound of its own",
+   "door": [2, 3],
+   "ring": "all",
+   "cells": [
+    [568, 569, 569, 569, 570],
+    [576, 577, 577, 577, 578],
+    [576, 577, 601, 577, 578],
+    [584, 613, 609, 613, 586]]},
+  "tower": {
+   "secondary": "pacifidlog",
+   "source": "Sky Pillar (12 to 16, 1 to 5) on a patch of General sand; its far roof edge is engine/skyPillarRoof. The door is the closed one, which Emerald opens by script",
+   "door": [4, 7],
+   "ring": "all",
+   "cells": [
+    [280, 281, 281, 281, 281, 281, 281, 281, 282],
+    [288, 289, 289, 289, 289, 289, 289, 289, 290],
+    [288, 289, 715, 716, 716, 717, 718, 289, 290],
+    [288, 289, 672, 674, 674, 674, 676, 289, 290],
+    [288, 289, 672, 673, 674, 675, 676, 289, 290],
+    [288, 289, 672, 674, 674, 674, 676, 289, 290],
+    [288, 289, 680, 681, 706, 683, 684, 289, 290],
+    [288, 289, 688, 689, 714, 691, 692, 289, 290],
+    [288, 289, 289, 289, 289, 289, 289, 289, 290],
+    [296, 297, 297, 297, 297, 297, 297, 297, 298]]}}
 }

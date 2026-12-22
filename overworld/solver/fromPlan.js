@@ -38,9 +38,10 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
+  const shown = {}, nextLook = k => { const all = [LOOKS[k]].flat(); shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
-    if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:LOOKS[l.kind], ...(l.cell === undefined ? {} : { cell:l.cell }) };
+    if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind), ...(l.cell === undefined ? {} : { cell:l.cell }) };
     else notes.push(`square (${l.x}, ${l.y}): no look for a ${l.kind} yet`);
   }
   if (opts.keep) squares = squares.filter(opts.keep);

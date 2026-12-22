@@ -38,13 +38,17 @@ class UnitTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get('ENGINE_DIR'), 'set ENGINE_DIR to compare with a fresh build')
 class FreshnessTests(unittest.TestCase):
-    def testBridgeEndsUseVanillaPieces(self):
-        added = addedMetatiles.readJson(addedMetatiles.ADDED)
+    def testAddedMetatilesUseVanillaPieces(self):
+        for path in addedMetatiles.ADDED:
+            with self.subTest(path):
+                self.checkPieces(addedMetatiles.readJson(path))
+
+    def checkPieces(self, added):
         folder = os.path.join(os.environ['ENGINE_DIR'], 'data', 'tilesets')
 
         def table(name, size, fmt):
             out = {}
-            for first, sub in ((0, 'primary/general'), (512, 'secondary/rustboro')):
+            for first, sub in ((0, 'primary/general'), (512, 'secondary/' + added['secondary'])):
                 data = open(os.path.join(folder, sub, name), 'rb').read()
                 out.update({first + i: struct.unpack_from(fmt, data, i*size) for i in range(len(data)//size)})
             return out

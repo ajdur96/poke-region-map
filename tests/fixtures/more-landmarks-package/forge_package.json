@@ -1,0 +1,164 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "skyPillarRoof"
+  ],
+  "maps": [
+    {
+      "file": "maps/MoreLandmarks_0_0.json",
+      "group": "gMapGroup_MoreLandmarks"
+    },
+    {
+      "file": "maps/MoreLandmarks_1_0.json",
+      "group": "gMapGroup_MoreLandmarks"
+    },
+    {
+      "file": "maps/MoreLandmarks_0_1.json",
+      "group": "gMapGroup_MoreLandmarks"
+    },
+    {
+      "file": "maps/MoreLandmarks_1_1.json",
+      "group": "gMapGroup_MoreLandmarks"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_MORELANDMARKS_0_0",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "MoreLandmarks",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_MORELANDMARKS_0_0",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        },
+        "landmark": {
+          "kind": "volcanic",
+          "look": "lavaCave",
+          "door": [
+            21,
+            13
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_MORELANDMARKS_1_0",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ]
+        },
+        "landmark": {
+          "kind": "trick-house",
+          "look": "trickHouse",
+          "door": [
+            21,
+            26
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_MORELANDMARKS_0_1",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "landmark": {
+          "kind": "cave",
+          "look": "brownCave",
+          "door": [
+            17,
+            18
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_MORELANDMARKS_1_1",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        },
+        "landmark": {
+          "kind": "tower",
+          "look": "tower",
+          "door": [
+            19,
+            16
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

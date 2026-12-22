@@ -106,6 +106,12 @@ def loadApproved(sec):
     return {d: {tuple(p) for a in sets if a['secondary'] in ('general', sec) for p in a[d]} for d in ('east', 'south')}
 
 
+def approvedFor(sec, d):
+    """The approved pairs of one landmark tileset alone."""
+    sets = json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets']
+    return {tuple(p) for a in sets if a['secondary'] == sec for p in a[d]}
+
+
 def buildingCells(engine):
     """{id: building} with its cells as (metatile, collision, elevation), row by row, straight from the vanilla map."""
     layouts = {v['name']: v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if 'name' in v}
@@ -123,20 +129,20 @@ def buildingCells(engine):
 def landmarkLooks(kb):
     """{look: spec} from overworld/landmarks.json, its cells as (key, collision, elevation) with the collision and elevation
     each metatile carries most in vanilla ('landmark' keeps them apart from the field's own states: they only stand in a look);
-    plain grass is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset."""
+    plain grass is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset, or approved for it."""
     looks = json.load(open(os.path.join(ROOT, 'overworld', 'landmarks.json')))['looks']
     out = {}
     for name, look in looks.items():
         sec, rows, legal = look['secondary'] or 'petalburg', look['cells'], {}
         for d in ('east', 'south'):
-            legal[d] = legalPairs(kb, sec, d)
+            legal[d] = legalPairs(kb, sec, d) | approvedFor(sec, d)
         h, w = len(rows), len(rows[0])
         at = lambda x, y: rows[y][x] if 0 <= x < w and 0 <= y < h else GRASS   # noqa: E731, B023
         for y in range(-1, h):
             for x in range(-1, w):
                 for d, (dx, dy) in (('east', (1, 0)), ('south', (0, 1))):
                     p = (at(x, y), at(x + dx, y + dy))
-                    assert p in legal[d], f'landmark {name}: {d} pair {p} at ({x}, {y}) never occurs in Emerald'
+                    assert p in legal[d], f'landmark {name}: {d} pair {p} at ({x}, {y}) never occurs in Emerald and is not approved'
         def cell(m):
             seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
             c = max(seen, key=lambda t: t[2])
@@ -227,7 +233,7 @@ def build(engine, sec):
     approved = loadApproved(sec) if wet else {'east': set(), 'south': set()}
     for d in ('east', 'south'):
         # a tile of another tileset only ever meets General tiles and its own, by that tileset's pairs
-        legal = {s: legalPairs(kb, s or sec, d) | (approved[d] if not s else set()) for s in {secOf(c) for c in keys}}
+        legal = {s: legalPairs(kb, s or sec, d) | (approved[d] if not s else approvedFor(s, d)) for s in {secOf(c) for c in keys}}
         ids = [(c, numericId(keyOf(c)), secOf(c)) for c in keys]
         out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)] for a, i, s in ids for b, j, t in ids
                   if (i, j) in legal[s or t] and (s == t or min(i, j) < NUM_PRIMARY)]

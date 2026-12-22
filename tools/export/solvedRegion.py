@@ -30,10 +30,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapFormat as mf  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
-BRIDGE_ENDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine', 'bridgeEnds', 'metatiles.json')
+ENGINE_SETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine')
 TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro'),
             'fortree': ('gTileset_General', 'gTileset_Fortree'), 'facility': ('gTileset_General', 'gTileset_Facility'),
-            'mauville': ('gTileset_General', 'gTileset_Mauville')}
+            'mauville': ('gTileset_General', 'gTileset_Mauville'),
+            'lavaridge': ('gTileset_General', 'gTileset_Lavaridge'), 'fallarbor': ('gTileset_General', 'gTileset_Fallarbor'),
+            'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -44,11 +46,19 @@ class RegionError(Exception):
     pass
 
 
-def usesAdded(squares):
-    """Does any square draw a metatile this project adds (engine/bridgeEnds)? Then the build needs that engine patch."""
-    with open(BRIDGE_ENDS, encoding='utf-8') as f:
-        ids = {m['id'] for m in json.load(f)['metatiles']}
-    return any(b & mf.METATILE_MASK in ids for q in squares for b in q['blocks'])
+def addedSets(solved):
+    """The engine patches a region needs because a square draws a metatile this project adds (engine/<set>/metatiles.json)."""
+    out = []
+    for name in sorted(os.listdir(ENGINE_SETS)):
+        path = os.path.join(ENGINE_SETS, name, 'metatiles.json')
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding='utf-8') as f:
+            added = json.load(f)
+        ids = {m['id'] for m in added['metatiles']}
+        if any(b & mf.METATILE_MASK in ids for q in solved['squares'] if q.get('secondary', solved['secondary']) == added['secondary'] for b in q['blocks']):
+            out.append(name)
+    return out
 
 
 def borderBlock(solved):
@@ -146,9 +156,10 @@ def build(solved, name, start=None):
              [{'map': n[1]} for q, n in zip(squares, names) if q.get('look')]
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
+    patches = addedSets(solved)
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
-        **({'enginePatches': ['bridgeEnds']} if usesAdded(squares) else {}),
+        **({'enginePatches': patches} if patches else {}),
         'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [

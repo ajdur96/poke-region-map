@@ -3,10 +3,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
+const { loadKb } = require('./loadKb.js');
 const { REGIONS, makeHarborFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const kb = G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')));
+const kb = loadKb();
 const R = S.loadRules(load(path.join(__dirname, 'rules-rustboro.json'))), fx = load(path.join(__dirname, 'fixtures', 'harbor.json')), N = fx.N, per = fx.per;
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 const at = (f, x, y) => f.squares.find(q => q.x === x && q.y === y), clone = o => JSON.parse(JSON.stringify(o));

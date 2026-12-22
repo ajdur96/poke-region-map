@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
+const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -13,7 +14,7 @@ const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const sceneryBlocks = blocks => blocks.map(b => (b & 0x3ff) | (1 << 10));
 
 function runPair(fx, opts = {}){
-  const kb = opts.kb || G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')));
+  const kb = opts.kb || loadKb();
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
