@@ -316,7 +316,8 @@ function scenery(R, fx, i, rivers = []){
     if (!has(0, -1) && !past('N')) facing.push([k, 3, B[1][k % 2]]);
   }
   for (const dx of [-1, 1]) for (const dy of [-1, 1]){
-    if (!has(dx, 0) || !has(0, dy)) continue;
+    // four squares meet, or three round a missing one: some square here is seen as the border block from another
+    if (has(dx, 0) + has(0, dy) + has(dx, dy) < 2) continue;
     for (let y = 0; y < CORNER_H; y++) for (let x = 0; x < CORNER_W; x++){
       const X = dx < 0 ? x : N - 1 - x, Y = dy < 0 ? y : N - 1 - y;
       patch.set(Y*N + X, B[Y % 2][X % 2]);
@@ -512,7 +513,8 @@ function lockBlock(dd, nW, B, cells){
 // square (or a corner solved alone) can lock a cell the far end of the line can't follow. East–west lines first, then
 // north–south lines, whose crossing cells are already locked. Each block has SEAM_MARGIN cells of context on both
 // sides, solved but not locked, so a locked cell always has a follow-up in the interior next to it.
-// Squares need region positions (x, y); the region must be a rectangle of squares, every neighbour pair seam-joined.
+// Squares need region positions (x, y). A region may have any shape: a boundary with gaps gives one block for each run of
+// joined squares.
 function seamBlocks(fx){
   const N = fx.N, K = SEAM_DEPTH, M = SEAM_MARGIN, D = K + M, out = [];
   const at = new Map(fx.squares.map((q, i) => [`${q.x},${q.y}`, i]));
@@ -525,24 +527,19 @@ function seamBlocks(fx){
       throw new Error(`seam ${sm.a}${sm.side}${sm.b}: b must be the square east (E) or south (S) of a`);
     seamSet.add(`${sm.a}${sm.side}${sm.b}`);
   }
-  const sq = (x, y) => { const i = at.get(`${x},${y}`); if (i === undefined) throw new Error(`no square at (${x}, ${y}): regions must be rectangles of squares`); return i; };
-  // a line exists where its first pair is seam-joined; then every pair along it must be
-  for (let x = x0; x < x1; x++){
-    const rows = []; for (let y = y0; y <= y1; y++) rows.push([sq(x, y), sq(x + 1, y)]);
-    const joined = rows.map(([a, b]) => seamSet.has(`${a}E${b}`));
-    if (!joined.some(Boolean)) continue;
-    if (!joined.every(Boolean)) throw new Error(`boundary x=${x}|${x + 1} is joined only in part`);
+  // the squares joined over one boundary, in runs: a run ends where a square is missing or two neighbours aren't joined
+  const runs = (from, to, pair) => {
+    const all = []; let run = null;
+    for (let k = from; k <= to; k++){ const p = pair(k); if (p){ if (!run) all.push(run = []); run.push(p); } else run = null; }
+    return all;
+  };
+  const joined = (a, side, b) => a !== undefined && b !== undefined && seamSet.has(`${a}${side}${b}`) ? [a, b] : null;
+  for (let x = x0; x < x1; x++) for (const rows of runs(y0, y1, y => joined(at.get(`${x},${y}`), 'E', at.get(`${x + 1},${y}`))))
     out.push({ name:`seam line x ${x}|${x + 1}`, W:2*D, H:rows.length*N, core:xx => xx >= M && xx < M + 2*K,
       at:(xx, yy) => { const [a, b] = rows[(yy/N) | 0], r = yy % N; return xx < D ? [a, r*N + N - D + xx] : [b, r*N + xx - D]; } });
-  }
-  for (let y = y0; y < y1; y++){
-    const cols = []; for (let x = x0; x <= x1; x++) cols.push([sq(x, y), sq(x, y + 1)]);
-    const joined = cols.map(([a, b]) => seamSet.has(`${a}S${b}`));
-    if (!joined.some(Boolean)) continue;
-    if (!joined.every(Boolean)) throw new Error(`boundary y=${y}/${y + 1} is joined only in part`);
+  for (let y = y0; y < y1; y++) for (const cols of runs(x0, x1, x => joined(at.get(`${x},${y}`), 'S', at.get(`${x},${y + 1}`))))
     out.push({ name:`seam line y ${y}/${y + 1}`, W:cols.length*N, H:2*D, core:(xx, yy) => yy >= M && yy < M + 2*K,
       at:(xx, yy) => { const [a, b] = cols[(xx/N) | 0], c = xx % N; return yy < D ? [a, (N - D + yy)*N + c] : [b, (yy - D)*N + c]; } });
-  }
   return out;
 }
 
@@ -646,37 +643,53 @@ function solveRegion(R, fx, opts = {}){
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
   fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
+  // Retry only what failed: every square stands on its own rung of the ladder, every seam block and scenery strip has its own
+  // sub-seed. A failure moves up the squares it touches; everything else comes out as before (and out of the cache).
+  const ladder = opts.ladder || LADDER, rung = fx.squares.map(() => 0), shake = blocksToSolve.map(() => 0), seedOf = k => hash32(fx.seed, (ladder[k] || { seed:k }).seed, 0x5EED);
+  const touching = blocksToSolve.map(B => { const t = new Set(); for (let y = 0; y < B.H; y += fx.N/2) for (let x = 0; x < B.W; x++) t.add(B.at(x, y)[0]); for (let x = 0; x < B.W; x += fx.N/2) for (let y = 0; y < B.H; y++) t.add(B.at(x, y)[0]); return t; });
+  const cache = new Map(), cached = (key, dom, bias, prio, W, H, seed) => {
+    const mark = `${key}:${seed}:${digest(dom)}:${digest(new Uint32Array(bias.buffer, bias.byteOffset, bias.length))}`;
+    if (!cache.has(mark)) cache.set(mark, solveGrid(R, W, H, dom, bias, seed, MAX_BACKTRACKS, false, prio));
+    return cache.get(mark);
+  };
   let lastWhy = '';
-  for (const step of opts.ladder || LADDER){
-    const seed = hash32(fx.seed, step.seed, 0x5EED);
-    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i], water[i]));
-    let failed = false;
-    const beyond = rivers.map((r, k) => Beyond.strip(R, fx, r, dd[r.square], water[r.square], borderStates(R, fx.border), solveGrid, hash32(seed, 0xBE1, k)));
-    const stuck = beyond.find(b => b.why); if (stuck){ lastWhy = stuck.why; log.push(`${step.name}: ${lastWhy}`); continue; }
+  const failed = (name, why, i, blocks) => {
+    lastWhy = `${name}: ${why}`; log.push(`${ladder[rung[i]].name}: ${lastWhy}`);
+    rung[i]++; for (const b of blocks) shake[b]++;
+  };
+  while (rung.every(k => k < ladder.length)){
+    const top = Math.max(...rung), seeds = rung.map(seedOf), dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], ladder[rung[i]], hash32(seeds[i], i), edges[i], water[i]));
+    const beyond = rivers.map((r, k) => Beyond.strip(R, fx, r, dd[r.square], water[r.square], borderStates(R, fx.border), solveGrid, hash32(seeds[r.square], 0xBE1, k)));
+    const stuck = beyond.findIndex(b => b.why); if (stuck >= 0){ failed('scenery', beyond[stuck].why, rivers[stuck].square, []); continue; }
     for (const b of beyond) for (const [c, s] of b.locks){ const d = dd[b.square].dom; d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); }
-    for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
-      const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);
+    const done = [];
+    let stop = false;
+    for (let bi = 0; bi < blocksToSolve.length && !stop; bi++){
+      const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at), seed = seedOf(shake[bi]);
       // the pair's single seam keeps its O6 seed so the O6 fixture's maps don't change
-      const bseed = blocksToSolve.length === 1 ? hash32(seed, 0xB10C) : hash32(seed, 0xB10C, bi);
-      const res = solveGrid(R, B.W, B.H, dom, bias, bseed, MAX_BACKTRACKS, false, prio);
-      if (!res.ok){ lastWhy = `${B.name}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true; break; }
+      const res = cached(`b${bi}`, dom, bias, prio, B.W, B.H, blocksToSolve.length === 1 ? hash32(seed, 0xB10C) : hash32(seed, 0xB10C, bi));
+      if (!res.ok){ const [i, c] = B.at((res.at || 0) % B.W, ((res.at || 0)/B.W) | 0); setFree(topo[i].ground, fx.N, c, 2);
+        failed(B.name, res.why, i, [bi]); stop = true; break; }
       lockBlock(dd, nW, B, res.cells);
-      log.push(`${step.name}: ${B.name} solved (${res.backtracks} backtracks)`);
+      done.push(`${B.name} solved (${res.backtracks} backtracks)`);
     }
-    if (failed) continue;
+    if (stop) continue;
+    // every square is tried, so one round finds all that fail
     const out = [];
     for (let i = 0; i < fx.squares.length; i++){
-      const res = solveGrid(R, fx.N, fx.N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50), MAX_BACKTRACKS, false, dd[i].prio);
-      if (!res.ok){ lastWhy = `square ${i}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true;
-        setFree(topo[i].ground, fx.N, res.at, 2); break; }      // the next rung may go either way there
-      log.push(`${step.name}: square ${i} solved (${res.backtracks} backtracks, stamps ${dd[i].placed.map(p => p.id).join(' ') || 'none'})`);
+      const res = cached(`s${i}`, dd[i].dom, dd[i].bias, dd[i].prio, fx.N, fx.N, hash32(seeds[i], i, 0x50));
+      if (!res.ok){ setFree(topo[i].ground, fx.N, res.at, 2);      // the next rung may go either way there
+        failed(`square ${i}`, res.why, i, touching.flatMap((t, b) => t.has(i) ? [b] : [])); stop = true; continue; }
+      done.push(`square ${i} solved (${res.backtracks} backtracks, stamps ${dd[i].placed.map(p => p.id).join(' ') || 'none'})`);
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
     }
-    if (failed) continue;
-    return { ok:true, step:step.name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
+    if (stop) continue;
+    for (const d of done) log.push(`${ladder[top].name}: ${d}`);
+    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }
+function digest(a){ let h = 0x811c9dc5, g = 0x9E3779B9; for (let i = 0; i < a.length; i++){ h = Math.imul(h ^ a[i], 0x01000193); g = Math.imul(g ^ (a[i] + i), 0x5bd1e995); g ^= g >>> 15; } return `${h >>> 0}.${g >>> 0}`; }
 const solvePair = solveRegion;          // O6 name: one square and its neighbour is the smallest region
 
 function blocks(R, cells){ return Array.from(cells, s => { const st = R.states[s]; return st.id | (st.coll << 10) | (st.elev << 12); }); }

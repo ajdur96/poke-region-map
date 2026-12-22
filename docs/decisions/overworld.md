@@ -817,6 +817,13 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Results:** fixture `rivers3x3` (one river north to east, one west to south) passes both gates. In game 674 of 674 steps, 22 seam crossings, every bridge walked.
 - **Not yet:** surfing up to the edge in the emulator, cliffs that leave the region (they come with relief). The region data system refuses one-way connections (`regionEvents.py`), so whole-region packaging (X5) has to allow these.
 
+### Regions of any shape (built 2026-12-22)
+
+- **Shape:** real regions are squares strung along routes. A boundary with gaps now gives one seam block for each run of joined squares; where three squares meet round a missing one, all three hold the border's trees at that corner, as four do. Water at a missing square carries on from the square looking at it.
+- **Retries touch only what failed:** each square stands on its own rung of the ladder and each seam block has its own sub-seed. Before, one stubborn square in 89 made all of them start over, and the region was refused.
+- **Tried on the real Arlington (owner's export, 28×15, 0.53 km per square; not in the repo):** the 89 squares without water, 11 of them towns, solve in about 16 s and pass both gates. `regionCheck.py`: 64,357 cells reached, 0 fails. In game: 4,298 of 4,298 steps, 121 seam crossings, every square entered.
+- **Left for Arlington:** 34 squares with water or cut off by it: the Potomac on square corners, wider than a bridge, and three sea route squares; then landmarks (22, none a peak).
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**

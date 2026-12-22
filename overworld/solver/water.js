@@ -51,9 +51,17 @@ function layWater(R, fx){
   const tile = new Uint8Array(GW*GH);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) tile[y*GW + x] = cell[((y/C) | 0)*CW + ((x/C) | 0)];
   const clamp = (v, hi) => v < 0 ? 0 : v >= hi ? hi - 1 : v;
-  const wet = (x, y) => tile[clamp(y, GH)*GW + clamp(x, GW)] === 1;          // past the region's edge the water carries on
+  // is it water, seen from square (sx, sy)? Where the region has no square, that square's own edge carries on
+  const real = new Uint8Array(W*H); for (const q of fx.squares) real[(q.y - y0)*W + q.x - x0] = 1;
+  const wetFrom = (sx, sy) => (x, y) => {
+    const X = Math.floor(x/N), Y = Math.floor(y/N);
+    if (X >= 0 && Y >= 0 && X < W && Y < H && real[Y*W + X]) return tile[y*GW + x] === 1;
+    return tile[Math.min(sy*N + N - 1, Math.max(sy*N, y))*GW + Math.min(sx*N + N - 1, Math.max(sx*N, x))] === 1;
+  };
+  const views = Array.from({ length:W*H }, (_, i) => wetFrom(i % W, (i/W) | 0));
+  const wet = (x, y) => views[clamp((y/N) | 0, H)*W + clamp((x/N) | 0, W)](x, y);
   const has = (d, a, b) => (R.compat[d][a][b >>> 5] >>> (b & 31)) & 1;
-  const stateAt = (x, y) => { const k = shapeAt(wet, x, y); return k === null ? -1 : R.water.shapes[k]; };
+  const stateAt = (x, y, seen = views[clamp((y/N) | 0, H)*W + clamp((x/N) | 0, W)]) => { const k = shapeAt(seen, x, y); return k === null ? -1 : R.water.shapes[k]; };
   const landOk = (x, y) => {                                                // some land tile fits between its water neighbours
     const around = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy], d) => [d, x + dx, y + dy]).filter(([, X, Y]) => wet(X, Y)).map(([d, X, Y]) => [d, stateAt(X, Y)]);
     if (!around.length) return true;
@@ -68,7 +76,8 @@ function layWater(R, fx){
     for (const [d, dx, dy] of [[0, 1, 0], [1, 0, 1]]) if (wet(x + dx, y + dy)){ const t = stateAt(x + dx, y + dy); if (t < 0 || !has(d, s, t)) return false; }
     return true;
   };
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (!okAt(x, y)) return { ...none, why:`the plan's water has a shape Emerald never draws at tile (${x}, ${y})` };
+  const isReal = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && real[((y/N) | 0)*W + ((x/N) | 0)];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (isReal(x, y) && !okAt(x, y)) return { ...none, why:`the plan's water has a shape Emerald never draws at tile (${x}, ${y})` };
   for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++){
     if (!cell[cy*CW + cx] || kept[cy*CW + cx]) continue;
     for (const [side, [dx, dy]] of Object.entries(SIDES)){
@@ -79,7 +88,7 @@ function layWater(R, fx){
       const add = strip.filter(([x, y]) => !tile[y*GW + x]);
       for (const [x, y] of add) tile[y*GW + x] = 1;
       let ok = true;
-      for (const [x, y] of strip) for (let j = -2; j <= 2 && ok; j++) for (let i = -2; i <= 2 && ok; i++) if (!okAt(clamp(x + i, GW), clamp(y + j, GH))) ok = false;
+      for (const [x, y] of strip) for (let j = -2; j <= 2 && ok; j++) for (let i = -2; i <= 2 && ok; i++) if (isReal(x + i, y + j) && !okAt(x + i, y + j)) ok = false;
       if (!ok) for (const [x, y] of add) tile[y*GW + x] = 0;
     }
   }
@@ -101,17 +110,18 @@ function layWater(R, fx){
         put(x + k, y, B.ewTop[e]); put(x + k, y + 1, B.ewBottom[e]); put(x + k, y + 2, B.ewShadow[e]); }
     }
   }
-  return { wet, bridges, any:true, x0, y0, stateAt, why:null };
+  return { wet, wetFrom, bridges, any:true, x0, y0, stateAt, why:null };
 }
 
 // one square's view of the region's water, in the square's own tiles
 function squareWater(L, fx, sq, R){
   const ox = (sq.x - L.x0)*fx.N, oy = (sq.y - L.y0)*fx.N;
-  const wet = (x, y) => L.wet(ox + x, oy + y), over = (x, y) => L.bridges.get(`${ox + x},${oy + y}`);
+  const seen = L.wetFrom ? L.wetFrom(sq.x - L.x0, sq.y - L.y0) : L.wet;
+  const wet = (x, y) => seen(ox + x, oy + y), over = (x, y) => L.bridges.get(`${ox + x},${oy + y}`);
   const deck = (x, y) => { const s = over(x, y); return s !== undefined && R.states[s].walk; };
   const near = (x, y, d) => { for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) if (wet(x + i, y + j)) return true; return false; };
   return { any:L.any, wet, deck, span:(x, y) => over(x, y) !== undefined, near, dry:(x, y) => !wet(x, y) || deck(x, y),
-    state:(x, y) => { const s = over(x, y); return s !== undefined ? s : L.stateAt(ox + x, oy + y); } };
+    state:(x, y) => { const s = over(x, y); return s !== undefined ? s : L.stateAt(ox + x, oy + y, seen); } };
 }
 
 const api = { layWater, squareWater, shapeAt };

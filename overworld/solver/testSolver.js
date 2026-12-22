@@ -163,10 +163,10 @@ if (r1.ok){
     let msg = ''; try { S.scenery(R, { ...fxR, border:[[1, 1], [1, 1]] }, 0); } catch (e){ msg = e.message; }
     check(/not a blocking field state/.test(msg), `a border the player could walk on is refused (${msg})`);
   }
-  // a region that isn't a rectangle of squares is refused before solving
+  // a boundary joined only in part gives a block for the joined run
   { const fxR = load(path.join(__dirname, 'fixtures', 'grass2x2.json')), bad = clone(fxR); bad.seams = bad.seams.filter(z => !(z.side === 'S' && z.a === 1));
-    let msg = ''; try { S.seamBlocks(bad); } catch (e){ msg = e.message; }
-    check(/joined only in part/.test(msg), `a boundary joined only in part is refused (${msg})`); }
+    const names = S.seamBlocks(bad).map(b => `${b.name} ${b.W}x${b.H}`).join(', ');
+    check(S.seamBlocks(bad).length === 2 && /y 0\/1 36x28/.test(names), `a boundary joined only in part gives a block for the joined run (${names})`); }
 }
 
 if (failures.length){ console.log(`\n${failures.length} failed`); process.exit(1); }
