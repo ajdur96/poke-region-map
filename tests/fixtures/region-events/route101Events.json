@@ -1,0 +1,37 @@
+{
+  "format": "poke-region-map-region/1",
+  "maps": [
+    {
+      "map": "Route101",
+      "object_events": [
+        {"graphics_id": "OBJ_EVENT_GFX_WOMAN_2", "x": 10, "y": 8, "elevation": 3, "movement_type": "MOVEMENT_TYPE_FACE_LEFT", "movement_range_x": 0, "movement_range_y": 0, "trainer_type": "TRAINER_TYPE_NONE", "trainer_sight_or_berry_tree_id": "0", "script": {"talk": "I moved here after the ROM\nwas built. Rent is 24 bytes."}, "flag": "0"},
+        {"graphics_id": "OBJ_EVENT_GFX_YOUNGSTER", "x": 10, "y": 11, "elevation": 3, "movement_type": "MOVEMENT_TYPE_FACE_UP", "movement_range_x": 0, "movement_range_y": 0, "trainer_type": "TRAINER_TYPE_NORMAL", "trainer_sight_or_berry_tree_id": "3", "script": {"trainer": "TRAINER_ALLEN", "intro": "I was written into this ROM\nafter it was built!", "defeat": "Overwritten!", "after": "No compiler was harmed in the\nmaking of this battle."}, "flag": "0"}
+      ],
+      "warp_events": [
+        {"x": 9, "y": 6, "elevation": 0, "dest_map": "MAP_OLDALE_TOWN_HOUSE1", "dest_warp_id": "0"}
+      ],
+      "coord_events": [
+        {"type": "trigger", "x": 8, "y": 8, "elevation": 3, "var": "VAR_TEMP_1", "var_value": "0", "script": {"message": "You feel watched by\nstructured data.", "set": ["VAR_TEMP_1", 1]}}
+      ],
+      "bg_events": [
+        {"type": "sign", "x": 5, "y": 9, "elevation": 0, "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY", "script": "Route101_EventScript_RouteSign"},
+        {"type": "sign", "x": 7, "y": 9, "elevation": 0, "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY", "script": {"sign": "NIMBUS TRAIL\n{UP_ARROW} DATA CITY\n\nThis sign was never compiled."}}
+      ]
+    },
+    {
+      "map": "OldaleTown_House1",
+      "object_events": [
+        {"graphics_id": "OBJ_EVENT_GFX_WOMAN_2", "x": 6, "y": 4, "elevation": 3, "movement_type": "MOVEMENT_TYPE_FACE_DOWN", "movement_range_x": 0, "movement_range_y": 0, "trainer_type": "TRAINER_TYPE_NONE", "trainer_sight_or_berry_tree_id": "0", "script": "OldaleTown_House1_EventScript_Woman", "flag": "0"}
+      ],
+      "warp_events": [
+        {"x": 3, "y": 8, "elevation": 0, "dest_map": "MAP_ROUTE101", "dest_warp_id": "0"},
+        {"x": 4, "y": 8, "elevation": 0, "dest_map": "MAP_ROUTE101", "dest_warp_id": "0"}
+      ],
+      "coord_events": [],
+      "bg_events": []
+    }
+  ],
+  "trainers": [
+    {"id": "TRAINER_ALLEN", "name": "WREN", "party": [{"species": "SPECIES_WURMPLE", "level": 3}]}
+  ]
+}

@@ -1,0 +1,225 @@
+"""Unit tests for events and trainers as data (X8). Needs a pinned engine checkout in $ENGINE_DIR (the CI
+sparse clone is enough) for charmap.txt and map numbers; no compiler. The ROM and the manifest are
+stand-ins with two maps and a trainer table.
+
+    ENGINE_DIR=... python -m unittest tools/export/testRegionEvents.py
+"""
+import copy
+import hashlib
+import json
+import os
+import struct
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import mapFormat as mf  # noqa: E402
+import regionBlock as rb  # noqa: E402
+import regionEvents as re_  # noqa: E402
+
+ENGINE = os.environ.get('ENGINE_DIR')
+REGION = os.path.join(REPO, 'tests', 'fixtures', 'region-events', 'route101Events.json')
+CAPACITY, BLOCK_AT = 0x10000, 0x20000
+ALLEN = 333
+GROUPS_AT, GROUP_AT, HEADERS_AT, EVENTS_AT, WARPS_AT, TRAINERS_AT = 0x100, 0x200, 0x600, 0x680, 0x700, 0x1000
+OLD_SIGN, WOMAN = 0x08111111, 0x08222222
+MANIFEST = {
+    'constants': {
+        'OBJ_EVENT_GFX_WOMAN_2': 11, 'OBJ_EVENT_GFX_YOUNGSTER': 12, 'MOVEMENT_TYPE_FACE_UP': 7, 'MOVEMENT_TYPE_FACE_DOWN': 8,
+        'MOVEMENT_TYPE_FACE_LEFT': 9, 'TRAINER_TYPE_NONE': 0, 'TRAINER_TYPE_NORMAL': 1, 'BG_EVENT_PLAYER_FACING_ANY': 0,
+        'VAR_TEMP_1': 0x4001, 'TRAINER_ALLEN': ALLEN, 'TRAINER_SAWYER_1': 1, 'SPECIES_WURMPLE': 265, 'FLAG_HIDDEN_ITEMS_START': 500,
+        'FLAG_HIDDEN_ITEM_X': 503, 'ITEM_POTION': 28, 'MAP_DYNAMIC': 0x7F7F, 'SECRET_BASE_RED_CAVE1_1': 1,
+        'COORD_EVENT_WEATHER_SUNNY': 2},
+    'scripts': {'Route101_EventScript_RouteSign': OLD_SIGN, 'OldaleTown_House1_EventScript_Woman': WOMAN}}
+
+
+def fakeRom(numbers):
+    """Route 101 and the house, each with a header and one warp; trainer ALLEN."""
+    rom = bytearray(0x40000)
+
+    def put(at, fmt, *values):
+        struct.pack_into('<' + fmt, rom, at, *values)
+    for i, name in enumerate(('Route101', 'OldaleTown_House1')):
+        group, num = numbers[name]
+        table = GROUP_AT + 0x100 * i
+        put(GROUPS_AT + 4 * group, 'I', rb.ROM_BASE + table)
+        put(table + 4 * num, 'I', rb.ROM_BASE + HEADERS_AT + 28 * i)
+        put(HEADERS_AT + 28 * i, 'IIIIHH', 0x08AAAAAA, rb.ROM_BASE + EVENTS_AT + 20 * i, 0x08BBBBBB, 0x08CCCCCC, 359, 17)
+        put(EVENTS_AT + 20 * i, '4B4I', 0, 1, 0, 0, 0, rb.ROM_BASE + WARPS_AT, 0, 0)
+    at = TRAINERS_AT + 52 * ALLEN
+    rom[at:at + 52] = bytes(range(100, 152))
+    rom[BLOCK_AT:BLOCK_AT + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
+    put(BLOCK_AT + 0x1C, 'IIHH', rb.ROM_BASE + GROUPS_AT, rb.ROM_BASE + TRAINERS_AT, 855, rb.VERSION)
+    return bytes(rom)
+
+
+@unittest.skipUnless(ENGINE, 'set ENGINE_DIR to a pinned engine checkout')
+class RegionEventsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.charmap = re_.loadCharmap(ENGINE)
+        numbers = re_.mapNumbers(ENGINE)
+        cls.route101, cls.house = numbers['Route101'], numbers['OldaleTown_House1']
+        cls.rom = fakeRom(numbers)
+        constants = dict(MANIFEST['constants'], MAP_ROUTE101=cls.route101[0] << 8 | cls.route101[1],
+                         MAP_OLDALE_TOWN_HOUSE1=cls.house[0] << 8 | cls.house[1])
+        cls.manifest = dict(MANIFEST, constants=constants, romSha1=hashlib.sha1(cls.rom).hexdigest())
+        cls.spec = mf.readJson(REGION)
+
+    def write(self, spec, manifest=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            base, out, region = (os.path.join(tmp, n) for n in ('base.gba', 'out.gba', 'region.json'))
+            with open(base, 'wb') as f:
+                f.write(self.rom)
+            with open(region, 'w', encoding='utf-8') as f:
+                json.dump(spec, f)
+            info = rb.writeRom(base, out, [], ENGINE, region, manifest or self.manifest)
+            with open(out, 'rb') as f:
+                return info, f.read()
+
+    def text(self, rom, address):
+        at = address - rb.ROM_BASE
+        return rom[at:rom.index(b'\xFF', at) + 1]
+
+    def testText(self):
+        def encode(s):
+            return re_.encodeText(s, self.charmap, 'test')
+        a, b, c, d = (self.charmap[0][x] for x in 'abcd')
+        self.assertEqual(encode('a\nb\nc\n\nd'), a + b'\xFE' + b + b'\xFA' + c + b'\xFB' + d + b'\xFF')
+        self.assertEqual(encode('{PLAYER}\''), b'\xFD\x01\xB4\xFF')
+        for bad in ('snow ☃', '{NOBODY}', 'cost $5', ' \n '):
+            with self.subTest(bad), self.assertRaises(re_.RegionEventError):
+                encode(bad)
+
+    def testRegion(self):
+        info, rom = self.write(self.spec)
+        self.assertEqual(rom[:BLOCK_AT], self.rom[:BLOCK_AT])
+        self.assertEqual(rom[BLOCK_AT + CAPACITY:], self.rom[BLOCK_AT + CAPACITY:])
+        version, layouts, maps, trainers, mapsAt, trainersAt = struct.unpack_from('<4H2I', rom, BLOCK_AT + 0x0C)
+        self.assertEqual((version, layouts, maps, trainers), (rb.VERSION, 0, 2, 1))
+        self.assertEqual(rom[BLOCK_AT + 0x1C:BLOCK_AT + 0x28], self.rom[BLOCK_AT + 0x1C:BLOCK_AT + 0x28])
+
+        def at(address, fmt, offset=0):
+            self.assertTrue(BLOCK_AT <= address - rb.ROM_BASE < BLOCK_AT + info['used'], hex(address))
+            return struct.unpack_from('<' + fmt, rom, address - rb.ROM_BASE + offset)
+
+        def message(script, std, offset=0):
+            op, bank, text, call, kind = at(script, 'BBIBB', offset)
+            self.assertEqual((op, bank, call, kind), (0x0F, 0, 0x09, std))
+            return self.text(rom, text)
+
+        def encoded(s):
+            return re_.encodeText(s, self.charmap, '')
+        group, num, header = struct.unpack_from('<BBxxI', rom, BLOCK_AT + mapsAt)
+        self.assertEqual((group, num), self.route101)
+        self.assertEqual(header % 4, 0)
+        layout, events, scripts, connections, music, layoutId = at(header, 'IIIIHH')
+        self.assertEqual((layout, scripts, connections, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 0x08CCCCCC, 359, 17))
+        *counts, objects, warps, coords, bgs = at(events, '4B4I')
+        self.assertEqual(counts, [2, 1, 1, 2])
+        route = self.spec['maps'][0]
+
+        self.assertEqual(at(warps, 'hhBBBB'), (9, 6, 0, 0, self.house[1], self.house[0]))
+        self.assertEqual(at(bgs, 'hhBBxxI'), (5, 9, 0, 0, OLD_SIGN))
+        x, y, script = at(bgs, 'hh4xI', 12)
+        self.assertEqual((x, y, message(script, 3)), (7, 9, encoded(route['bg_events'][1]['script']['sign'])))
+        *trigger, script = at(coords, 'hhBxHHxxI')
+        self.assertEqual(trigger, [8, 8, 3, 0x4001, 0])
+        self.assertEqual(at(script, 'BBHH'), (0x69, 0x16, 0x4001, 1))
+        self.assertEqual(message(script, 4, 6), encoded(route['coord_events'][0]['script']['message']))
+        self.assertEqual(at(script, 'BB', 14), (0x6B, 0x02))
+
+        *person, script, flag = at(objects, 'BHBhhBBBxHHIH')
+        self.assertEqual((person, flag), ([1, 11, 0, 10, 8, 3, 9, 0, 0, 0], 0))
+        self.assertEqual(message(script, 2), encoded(route['object_events'][0]['script']['talk']))
+        *person, script, flag = at(objects, 'BHBhhBBBxHHIH', 24)
+        self.assertEqual((person, flag), ([2, 12, 0, 10, 11, 3, 7, 0, 1, 3], 0))
+        battle = route['object_events'][1]['script']
+        op, flags, _, opponent, intro, defeat, own = at(script, 'BBBHIII')
+        self.assertEqual((op, flags, opponent, own), (0x5C, 0x24, ALLEN, 0))
+        self.assertEqual(self.text(rom, intro), encoded(battle['intro']))
+        self.assertEqual(self.text(rom, defeat), encoded(battle['defeat']))
+        self.assertEqual(message(script, 6, 41), encoded(battle['after']))
+
+        header = struct.unpack_from('<I', rom, BLOCK_AT + mapsAt + 12)[0]
+        *counts, objects, warps, coords, bgs = at(at(header, 'I', 4)[0], '4B4I')
+        self.assertEqual((counts, coords, bgs), ([1, 2, 0, 0], 0, 0))
+        self.assertEqual(at(objects, 'I', 16)[0], WOMAN)
+
+        tid, trainer = struct.unpack_from('<HxxI', rom, BLOCK_AT + trainersAt)
+        self.assertEqual(tid, ALLEN)
+        self.assertEqual(at(trainer, '8B'), tuple(range(100, 108)))  # AI flags kept
+        self.assertEqual(at(trainer, 'B', 30)[0], 1 << 5 | 130 & 0x1F)
+        self.assertEqual(at(trainer, '11s', 33)[0], re_.encodeLine('WREN', self.charmap, '') + b'\xFF' * 7)
+        self.assertEqual(at(at(trainer, 'I', 8)[0], 'HHHBB', 20), (265, 0, 0, 3, 28))
+
+    def testOtherEvents(self):
+        names = re_.Names(self.manifest)
+        objects, _, coords, bgs = re_.encodeEvents({
+            'object_events': [{'type': 'clone', 'graphics_id': '0', 'x': -1, 'y': 2, 'target_local_id': 4, 'target_map': 'MAP_ROUTE101'}],
+            'coord_events': [{'type': 'weather', 'x': 1, 'y': 2, 'elevation': 3, 'weather': 'COORD_EVENT_WEATHER_SUNNY'}],
+            'bg_events': [{'type': 'hidden_item', 'x': 1, 'y': 2, 'elevation': 3, 'item': 'ITEM_POTION', 'flag': 'FLAG_HIDDEN_ITEM_X',
+                           'quantity': 5, 'underfoot': True},
+                          {'type': 'secret_base', 'x': 1, 'y': 2, 'elevation': 3, 'secret_base_id': 'SECRET_BASE_RED_CAVE1_1'}],
+        }, names, names.script, 'test')
+        self.assertEqual(struct.unpack('<BHBhhB3xHH8x', objects), (1, 0, 255, -1, 2, 4, self.route101[1], self.route101[0]))
+        self.assertEqual(struct.unpack('<hhBxHH2xI', coords), (1, 2, 3, 2, 0, 0))
+        self.assertEqual(struct.unpack('<hhBB2xI', bgs[:12]), (1, 2, 3, 7, 28 | 3 << 11 | 5 << 24 | 1 << 31))
+        self.assertEqual(struct.unpack('<hhBB2xI', bgs[12:]), (1, 2, 3, 8, 1))
+
+    def testManifestOfAnotherRomRefused(self):
+        with self.assertRaises(rb.RegionBlockError):
+            self.write(self.spec, dict(self.manifest, romSha1='0' * 40))
+
+    def testTrainersAreSorted(self):
+        spec = copy.deepcopy(self.spec)
+        other = dict(spec['trainers'][0], id='TRAINER_SAWYER_1')  # a lower ID, listed after
+        spec['trainers'].append(other)
+        _, rom = self.write(spec)
+        at = struct.unpack_from('<I', rom, BLOCK_AT + 0x18)[0] + BLOCK_AT
+        ids = [struct.unpack_from('<H', rom, at + 8 * i)[0] for i in range(2)]
+        self.assertEqual(ids, sorted(ids))
+
+    def testRefusals(self):
+        def change(path, value):
+            spec = copy.deepcopy(self.spec)
+            at = spec
+            for key in path[:-1]:
+                at = at[key]
+            at[path[-1]] = value
+            return spec
+        route, trainer = ('maps', 0), ('trainers', 0)
+        person, battle = (*route, 'object_events', 0), (*route, 'object_events', 1)
+        warp, sign = (*route, 'warp_events', 0), (*route, 'bg_events', 1)
+        objects = self.spec['maps'][0]['object_events']
+        cases = {
+            'format': change(('format',), 'x'),
+            'unknown map': change((*route, 'map'), 'Nowhere'),
+            'misspelt list': change((*route, 'object_event'), []),
+            'unknown graphics': change((*person, 'graphics_id'), 'OBJ_EVENT_GFX_NOBODY'),
+            'number too big': change((*person, 'elevation'), 256),
+            'unknown engine script': change((*person, 'script'), 'Route101_EventScript_Nobody'),
+            'unknown script kind': change((*person, 'script'), {'shout': 'a'}),
+            'extra script field': change((*person, 'script'), {'talk': 'a', 'set': ['VAR_TEMP_1', 1]}),
+            'sign type': change((*sign, 'type'), 'poster'),
+            'warp to a missing warp': change((*warp, 'dest_warp_id'), 2),
+            'warp to an unknown map': change((*warp, 'dest_map'), 'MAP_NOWHERE'),
+            '65 people': change((*route, 'object_events'), objects[:1] * 65),
+            'unknown trainer': change((*battle, 'script', 'trainer'), 'TRAINER_NOBODY'),
+            'one trainer, two people': change((*route, 'object_events'), objects[1:] * 2),
+            'long name': change((*trainer, 'name'), 'ABCDEFGHIJK'),
+            'empty party': change((*trainer, 'party'), []),
+            'seven Pokemon': change((*trainer, 'party'), self.spec['trainers'][0]['party'] * 7),
+            'species': change((*trainer, 'party', 0, 'species'), 'SPECIES_MISSINGNO'),
+            'level': change((*trainer, 'party', 0, 'level'), 101),
+        }
+        for name, spec in cases.items():
+            with self.subTest(name), self.assertRaises(re_.RegionEventError):
+                self.write(spec)
+
+
+if __name__ == '__main__':
+    unittest.main()

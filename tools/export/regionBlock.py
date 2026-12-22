@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Region block writer (X7, X8): maps, signs and trainers into an already built ROM, with no recompiling.
+"""Region block writer (X7, X8): maps, events and trainers into an already built ROM, with no recompiling.
 
 Usage:
-    python tools/export/regionBlock.py BASE_ROM OUT_ROM [MAP_JSON ...] [--scripts SCRIPTS_JSON] --engine ENGINE
+    python tools/export/regionBlock.py BASE_ROM OUT_ROM [MAP_JSON ...] [--region REGION_JSON --manifest MANIFEST_JSON]
+                                         --engine ENGINE
 
 BASE_ROM is a ROM built with the engine patch set "regionBlock" (engine/regionBlock). The engine keeps
 reserved space in ROM (gRegionDataBlock, found here by its magic "PRMBLK01"). Each MAP_JSON is a package
 map (poke-region-map-map/1, tools/export/mapFormat.py); its layout replaces the compiled layout with the
-same layout ID, for the map itself and wherever a connected map draws it. SCRIPTS_JSON
-(poke-region-map-scripts/1, tools/export/regionScripts.py) gives signs their text and turns people into
-trainers with parties of their own. Connections, warps, the rest of the headers and tileset graphics still
-come from the build.
+same layout ID, for the map itself and wherever a connected map draws it. REGION_JSON
+(poke-region-map-region/1, tools/export/regionEvents.py) gives maps their people, signs, triggers and warps,
+and trainers parties of their own. MANIFEST_JSON is tools/export/engineManifest.py's for BASE_ROM. Connections,
+the rest of the headers and tileset graphics still come from the build.
 
 ENGINE is the checkout the ROM was built from: layout IDs come from data/layouts/layouts.json and
-tileset indexes from src/data/tilesets/headers.h, the same lists the build compiled. Signs and trainers
-also use charmap.txt, the trainer and species constants and map_groups.json.
+tileset indexes from src/data/tilesets/headers.h, the same lists the build compiled. Events also
+use charmap.txt and map_groups.json.
 
 Writes OUT_ROM and prints how many bytes changed and where. Standard library only.
 """
@@ -30,7 +31,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, 'engine'))
 import mapFormat as mf  # noqa: E402
-import regionScripts  # noqa: E402
+import regionEvents  # noqa: E402
 from enginePatches import tilesetNames  # noqa: E402
 
 MAGIC = b'PRMBLK01'
@@ -78,8 +79,8 @@ def align4(n):
     return (n + 3) & ~3
 
 
-def buildBlock(maps, scripts, rom, at, capacity, engine):
-    """Package maps and scripts -> the block's bytes (exactly capacity long) and how many are used."""
+def buildBlock(maps, region, manifest, rom, at, capacity, engine):
+    """Package maps and a region file -> the block's bytes (exactly capacity long) and how many are used."""
     if len(maps) > MAX_LAYOUTS:
         raise RegionBlockError(f'{len(maps)} maps; the spike engine holds at most {MAX_LAYOUTS}')
     ids, tilesets = layoutIds(engine), {n: i for i, n in enumerate(tilesetNames(engine))}
@@ -123,7 +124,7 @@ def buildBlock(maps, scripts, rom, at, capacity, engine):
         return ROM_BASE + at + offset
 
     info = compiledTables(rom, at)
-    mapHeaders, trainers = regionScripts.build(scripts, rom, info, engine, place) if scripts else ([], [])
+    mapHeaders, trainers = regionEvents.build(region, rom, info, engine, manifest, place) if region else ([], [])
     mapsAt = place(b''.join(struct.pack('<BBHI', g, n, 0, a) for g, n, a in mapHeaders), 4) - ROM_BASE - at
     trainersAt = place(b''.join(struct.pack('<HHI', t, 0, a) for t, a in trainers), 4) - ROM_BASE - at
 
@@ -139,13 +140,15 @@ def buildBlock(maps, scripts, rom, at, capacity, engine):
     return bytes(out + bytes(capacity - len(out))), len(out)
 
 
-def writeRom(baseRom, outRom, mapPaths, engine, scriptsPath=None):
+def writeRom(baseRom, outRom, mapPaths, engine, regionPath=None, manifest=None):
     rom = bytearray(open(baseRom, 'rb').read())
     at, capacity = findBlock(rom)
     maps = [mf.readJson(p) for p in mapPaths]
-    scripts = mf.readJson(scriptsPath) if scriptsPath else None
+    region = mf.readJson(regionPath) if regionPath else None
     before = bytes(rom)
-    block, used = buildBlock(maps, scripts, before, at, capacity, engine)
+    if region and (not manifest or manifest['romSha1'] != hashlib.sha1(before).hexdigest()):
+        raise RegionBlockError('a region file needs the engine manifest of this very ROM (tools/export/engineManifest.py)')
+    block, used = buildBlock(maps, region, manifest, before, at, capacity, engine)
     rom[at:at + capacity] = block
     open(outRom, 'wb').write(rom)
     changed = [i for i in range(at, at + capacity) if rom[i] != before[i]]
@@ -155,8 +158,8 @@ def writeRom(baseRom, outRom, mapPaths, engine, scriptsPath=None):
         'capacity': capacity,
         'used': used,
         'maps': [m['layout']['id'] for m in maps],
-        'scripts': len((scripts or {}).get('maps', [])),
-        'trainers': len((scripts or {}).get('trainers', [])),
+        'eventMaps': len((region or {}).get('maps', [])),
+        'trainers': len((region or {}).get('trainers', [])),
         'changedBytes': len(changed),
         'changedRange': [changed[0], changed[-1]] if changed else None,
         'romSize': len(rom),
@@ -169,16 +172,18 @@ def main():
     ap.add_argument('baseRom')
     ap.add_argument('outRom')
     ap.add_argument('maps', nargs='*')
-    ap.add_argument('--scripts', help='signs and trainers (tools/export/regionScripts.py)')
+    ap.add_argument('--region', help='events and trainers (tools/export/regionEvents.py)')
+    ap.add_argument('--manifest', help='engine_manifest.json of BASE_ROM, needed with --region')
     ap.add_argument('--engine', required=True)
     a = ap.parse_args()
     try:
-        r = writeRom(a.baseRom, a.outRom, a.maps, os.path.abspath(a.engine), a.scripts)
-    except (RegionBlockError, regionScripts.RegionScriptError, mf.MapFormatError) as e:
+        r = writeRom(a.baseRom, a.outRom, a.maps, os.path.abspath(a.engine), a.region,
+                     mf.readJson(a.manifest) if a.manifest else None)
+    except (RegionBlockError, regionEvents.RegionEventError, mf.MapFormatError) as e:
         print(f'ERROR: {e}')
         sys.exit(1)
     print(f'region block at {r["blockAddress"]}: {r["used"]} of {r["capacity"]} bytes used by {", ".join(r["maps"]) or "no layouts"}, '
-          f'scripts on {r["scripts"]} maps, {r["trainers"]} trainers')
+          f'events on {r["eventMaps"]} maps, {r["trainers"]} trainers')
     print(f'{r["changedBytes"]} bytes changed' + (f' (0x{r["changedRange"][0]:X} to 0x{r["changedRange"][1]:X})' if r['changedRange'] else ''))
     print(f'wrote {a.outRom} (sha1 {r["sha1"][:7]})')
 
