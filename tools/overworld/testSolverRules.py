@@ -1,15 +1,17 @@
 """Tests for the O6 solver rule set. Unit tests run anywhere; with ENGINE_DIR set, the committed
-overworld/solver/rules-petalburg.json must equal a fresh build from the pinned engine.
+overworld/solver/rules-<secondary>.json files must equal a fresh build from the pinned engine.
 
 Usage: python3 -m unittest -v tools/overworld/testSolverRules.py
 """
 import json
 import os
+import struct
 import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import addedMetatiles  # noqa: E402
 import buildSolverRules as sr  # noqa: E402
 
 RULES = os.path.join(HERE, '..', '..', 'overworld', 'solver', 'rules-petalburg.json')
@@ -36,9 +38,28 @@ class UnitTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get('ENGINE_DIR'), 'set ENGINE_DIR to compare with a fresh build')
 class FreshnessTests(unittest.TestCase):
+    def testBridgeEndsUseVanillaPieces(self):
+        added = addedMetatiles.readJson(addedMetatiles.ADDED)
+        folder = os.path.join(os.environ['ENGINE_DIR'], 'data', 'tilesets')
+
+        def table(name, size, fmt):
+            out = {}
+            for first, sub in ((0, 'primary/general'), (512, 'secondary/rustboro')):
+                data = open(os.path.join(folder, sub, name), 'rb').read()
+                out.update({first + i: struct.unpack_from(fmt, data, i*size) for i in range(len(data)//size)})
+            return out
+        entries, attrs = table('metatiles.bin', 16, '<8H'), table('metatile_attributes.bin', 2, '<H')
+        plain = lambda e: e & ~0xC00   # noqa: E731  (tile and palette, whichever way it is flipped)
+        pieces = {plain(e) for es in entries.values() for e in es}
+        for m in added['metatiles']:
+            self.assertLessEqual({plain(e) for e in m['entries']}, pieces, m['name'])
+            self.assertEqual((m['attributes'],), attrs[m['like']], m['name'])
+
     def testRulesFresh(self):
-        fresh = json.loads(json.dumps(sr.build(os.environ['ENGINE_DIR'], 'petalburg'), separators=(',', ':')))
-        self.assertEqual(fresh, json.load(open(RULES)))
+        for sec in ('petalburg', 'rustboro'):
+            with self.subTest(sec):
+                fresh = json.loads(json.dumps(sr.build(os.environ['ENGINE_DIR'], sec)))
+                self.assertEqual(fresh, json.load(open(RULES.replace('petalburg', sec))))
 
 
 if __name__ == '__main__':

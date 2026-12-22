@@ -774,6 +774,22 @@ Built in `tools/overworld/regionCheck.py`, `porymapFlags.py`, `tests/emu/regionV
 - **In game:** the 394-step tour passes; 31 pictures at the spots that show the most past each corner match the checkers' model, 4,742 of 4,742 tiles.
 - **Flags left for a person:** signs with nothing to read (11; X5 or story gives them text), walkable pockets the player sees and never reaches (3), two stretches where the whole screen is bare grass. Scoring looks is O9.
 
+## O8a Everything Arlington's squares need (started 2026-12-22, engine 79dd436)
+
+Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/overworld/buildSolverRules.py`; method in their docstrings. Order: forest, rivers and bridges first, then towns, borders and scenery, landmarks.
+
+### Forest, rivers and bridges (built 2026-12-22)
+
+- **Water:** rivers and lakes are General pond water (`161`), laid on the region grid before the solver runs, each bank tile read off its neighbours the way Petalburg City and Routes 102, 104 and 120 draw them. Banks vary by one tile where that stays legal; never on a square's edge or beside a crossing.
+- **Bridges:** Route 104's wooden bridge (Rustboro secondary), two tiles wide, on both axes. A square with a bridge uses Rustboro; the others stay Petalburg (OW-10). A neighbour that would draw planks over the seam uses Rustboro too, and the gate rejects a secondary tile in a strip another tileset draws.
+- **Crossings (Claude):** the kept planner draws paths over river cells without saying how they cross. `plan.js` re-routes each square so water is only crossed straight, bank to bank, at most 8 tiles; ports in or behind water slide along the edge to dry ground (proto-1's rule). A plan that can't be joined this way is refused.
+- **Forest:** where the plan's mass is forest, trees are weighted up and templates and stamps stay out. Weights are starting values (Claude).
+- **Approved by the owner on review sheets, 2026-12-22 (OA-03): `overworld/approvedPairs.json`,** neighbour pairs vanilla never shows. (1) The bridge on plain water; Route 104's rippled water exists only in Rustboro, so a neighbouring square would show garbage. (2) East-west planks landing on a bank, with end tiles of our own (next point). (3) A tree crown or column tree on a west bank; vanilla has them on east banks. The technical gate counts every use.
+- **East-west bridge ends (owner, 2026-12-22):** the first version joined vanilla planks straight to the bank. The owner saw that the shadow stopped short and the bank edge was missing. Vanilla has no tile for it: Route 104's east-west planks only ever join its north-south part, and the one low bridge with real east-west ends, on Route 119, lands on cliffs. The owner chose six added metatiles (862 to 867, `engine/bridgeEnds`) over rivers that step sideways. They are assembled from Emerald's own 8×8 tiles and palettes, appended after Rustboro's 350, so no vanilla id moves. `metatileKb.json` stays vanilla; `gates.js` `withAdded` and `addedMetatiles.py` join them at load.
+- **Results:** fixture `woods3x3` (forest, meadow, a river from pond to lake, three bridges) passes both gates (every pair vanilla or approved), about 2 s; 18 of 18 seeds solve; `regionCheck.py` finds no fails (27 pockets of ground seen and never reached, flagged for a person).
+- **In game:** the tour of `woods3x3` passes, 355 of 355 steps, 14 seam crossings, all three bridges walked; 26 pictures match the checkers' model, 3,976 of 3,976 tiles. Surfing the river isn't tested.
+- **Not yet:** rivers that leave the region (scenery maps), sea coast, bridges longer than 8 tiles, relief.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**

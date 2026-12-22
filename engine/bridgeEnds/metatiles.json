@@ -1,0 +1,17 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "approved by the owner 2026-12-22",
+ "note": "Ends for Route 104's east-west planks, which vanilla never lands on a bank. Each metatile is eight tile entries (tile | flip << 10 | palette << 12; bottom layer, then top) from vanilla metatiles 184, 186, 836, 844 and 845, no new pixels, no new palettes. One entry differs: the bank behind the last plank's top edge in 863 is a General cliff tile (118, flipped), because the pond bank's own tile has holes there and the game showed them black. Appended after the tileset's own metatiles, so no vanilla id moves. 'like' is the vanilla metatile whose attributes, collision and elevation each one takes.",
+ "tileset": "gTileset_Rustboro",
+ "secondary": "rustboro",
+ "folder": "data/tilesets/secondary/rustboro",
+ "vanillaCount": 350,
+ "metatiles": [
+  {"id": 862, "name": "deck top, west bank", "like": 836, "entries": [270, 4382, 270, 270, 45616, 45616, 45632, 45632], "attributes": 4139, "collision": 0, "elevation": 3},
+  {"id": 863, "name": "deck top, east bank", "like": 836, "entries": [4382, 15478, 270, 12431, 45616, 45616, 45632, 45632], "attributes": 4139, "collision": 0, "elevation": 3},
+  {"id": 864, "name": "deck bottom, west bank", "like": 844, "entries": [270, 270, 270, 270, 45632, 45632, 45648, 45648], "attributes": 4139, "collision": 0, "elevation": 3},
+  {"id": 865, "name": "deck bottom, east bank", "like": 844, "entries": [270, 12415, 270, 12431, 45632, 45632, 45648, 45648], "attributes": 4139, "collision": 0, "elevation": 3},
+  {"id": 866, "name": "shadow, west bank", "like": 845, "entries": [270, 270, 270, 4382, 12412, 8769, 12428, 0], "attributes": 4112, "collision": 0, "elevation": 1},
+  {"id": 867, "name": "shadow, east bank", "like": 845, "entries": [270, 270, 4382, 270, 8769, 12415, 0, 12431], "attributes": 4112, "collision": 0, "elevation": 1}
+ ]
+}

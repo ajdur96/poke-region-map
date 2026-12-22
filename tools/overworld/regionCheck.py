@@ -29,6 +29,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import addedMetatiles  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 REPORT_FORMAT = 'poke-region-map-region-check/1'
 NUM_PRIMARY = 512
@@ -354,8 +357,7 @@ def check(region, start, ports=()):
 
 
 def loadKb():
-    with open(os.path.join(ROOT, 'overworld', 'metatileKb.json'), encoding='utf-8') as f:
-        return json.load(f)
+    return addedMetatiles.loadKb()
 
 
 def loadPackage(packageDir):

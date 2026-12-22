@@ -5,12 +5,13 @@
 // east seam.
 // X4 adds two whole regions, every square on the route network so every square can be walked into:
 //   grass2x2  a 2×2 region, route (0,0)–(1,0), (0,0)–(0,1), (0,1)–(1,1)
+//   woods3x3  O8a: forest, a river and bridges (makeWoodsFixture below)
 //   grass3x3  a 3×3 region, a comb: rows 0 and 2 west–east, row 1 west–east, column 1 north–south
 // Every pair of side-by-side squares shares a seam (a closed one where no route crosses it).
-// Usage: node overworld/solver/makeFixture.js            (writes all three into overworld/solver/fixtures/)
+// Usage: node overworld/solver/makeFixture.js            (writes them all into overworld/solver/fixtures/)
 'use strict';
 const fs = require('fs'), path = require('path');
-const OG = require('../overworldGen.js');
+const OG = require('../overworldGen.js'), { crossWater, slidePorts } = require('./plan.js');
 
 // O7: the trees past the region's edge, the 2×2 border block of Routes 119, 120 and 123 (General column trees)
 const BORDER = [[198, 199], [199, 198]];
@@ -68,10 +69,41 @@ function makeRegionFixture(name, gridW, gridH, linkList, seed){
     N, per:rp.per, cell:N/rp.per, seed, secondary:'petalburg', pathWidth:3, trailWidth:2, border:BORDER, gridW, gridH, squares, seams
   };
 }
+// O8a woods3x3: a 3×3 of forest and meadow with a river running from a pond in the north-west to a lake in the
+// south-east, crossed by the route's bridges. The squares carry the plan's masses and water, and their paths are
+// re-routed so water is only crossed where a bridge fits (plan.js). The river stays inside the region: rivers that
+// leave it need scenery maps.
+function makeWoodsFixture(name, seed){
+  const gridW = 3, gridH = 3, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36;
+  const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), river = new Uint8Array(SW*SH), lake = new Uint8Array(SW*SH);
+  const F = 1, put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
+  put(cover, 0, 0, 3, 11, F); put(cover, 4, 8, 7, 11, F); put(cover, 8, 0, 11, 2, F); put(cover, 10, 3, 11, 5, F);
+  put(lake, 1, 1, 1, 1, 1); put(river, 2, 1, 6, 1, 1); put(river, 6, 1, 6, 6, 1); put(river, 6, 6, 9, 6, 1); put(river, 9, 6, 9, 9, 1); put(lake, 9, 10, 10, 10, 1);
+  const links = [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 1, 1], [1, 1, 1, 2], [0, 1, 1, 1], [1, 1, 2, 1], [0, 2, 1, 2], [1, 2, 2, 2]];
+  const region = { gridW, gridH, sub, terrain, cover, river, lake, elev:new Float32Array(SW*SH).fill(60),
+    links:links.map(([ax, ay, bx, by]) => ({ a:{ x:ax, y:ay }, b:{ x:bx, y:by } })), roads:[], kmPerSquare:2 };
+  const all = []; for (let y = 0; y < gridH; y++) for (let x = 0; x < gridW; x++) all.push({ x, y });
+  const inp = { ...region, seed, N, routes:[{ id:0, name:'Fixture route', squares:all }] }, plan = OG.planMasses(inp), rp = OG.planRoutes(inp, plan), per = rp.per;
+  const planned = all.map(({ x, y }) => ({ ...rp.squares.find(s => s.x === x && s.y === y),
+    mass:Array.from({ length:per*per }, (_, c) => plan.mass[(y*per + ((c/per) | 0))*plan.CW + x*per + c % per]) }));
+  const ports = slidePorts(planned, per);
+  const squares = planned.map((q, i) => {
+    const { x, y, mass } = q, r = crossWater(q, mass, per, ports[i]);
+    return { x, y, role:q.role, ports:ports[i], ...r, mass:mass.join(''), water:mass.map(m => m === 4 ? 1 : 0).join('') };
+  });
+  const at = (x, y) => y*gridW + x, seams = [];
+  for (const q of squares){
+    if (q.x + 1 < gridW) seams.push({ a:at(q.x, q.y), b:at(q.x + 1, q.y), side:'E' });
+    if (q.y + 1 < gridH) seams.push({ a:at(q.x, q.y), b:at(q.x, q.y + 1), side:'S' });
+  }
+  return { format:'poke-region-map-solver-fixture/1', source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; crossings from plan.js)`,
+    N, per, cell:N/per, seed, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, gridW, gridH, squares, seams };
+}
 const REGIONS = {
   grass2x2:() => makeRegionFixture('grass2x2', 2, 2, [[0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 1, 1]], 2202),
   grass3x3:() => makeRegionFixture('grass3x3', 3, 3, [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 1, 1], [1, 1, 1, 2],
     [0, 1, 1, 1], [1, 1, 2, 1], [0, 2, 1, 2], [1, 2, 2, 2]], 3303),
+  woods3x3:() => makeWoodsFixture('woods3x3', 5101),
 };
 
 if (require.main === module){
@@ -81,4 +113,4 @@ if (require.main === module){
   write('grassPair', makeFixture());
   for (const [name, fn] of Object.entries(REGIONS)) write(name, fn());
 }
-module.exports = { makeFixture, makeRegionFixture, REGIONS };
+module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, REGIONS };

@@ -27,4 +27,18 @@ node overworld/solver/runPair.js overworld/solver/fixtures/grass3x3.json
 
 O7 (2026-12-22): a fixture's `border` (2×2 metatiles) makes the solver plan the region's outer edge and its four-square corners against the border block the game draws there (`scenery`). Checkers and Porymap flags: `tools/overworld/regionCheck.py`, `porymapFlags.py`; in game: `tests/emu/regionViewTest.py`.
 
-Not here yet: relief, water, towns, forest, other biomes (O8a).
+O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
+
+| File | What it does |
+|---|---|
+| `plan.js` | Readies the kept planner's routes for water: ports slide to dry ground, paths cross water only straight, bank to bank. |
+| `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
+| `../approvedPairs.json` | Neighbour pairs vanilla never shows, all approved by the owner; the end tiles they use are in `engine/bridgeEnds`. |
+| `testWoods.js` | Node tests for all of it, and that `tests/fixtures/woods3x3-package` is the current solve. |
+
+```
+node overworld/solver/runPair.js overworld/solver/fixtures/woods3x3.json
+python3 tools/export/solvedRegion.py overworld/solver/out/woods3x3.json tests/fixtures/woods3x3-package --name Woods3x3 --start 1,1
+```
+
+Not here yet: relief, towns, scenery maps, landmarks, other biomes.

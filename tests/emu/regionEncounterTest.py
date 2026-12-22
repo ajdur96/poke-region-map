@@ -73,7 +73,7 @@ def nearestGrass(pkg, maps, entryMap, entry, blocked):
             if row[x:x + GRASS_RUN] == [TALL_GRASS] * GRASS_RUN for i in range(GRASS_RUN)}
     for x, y in blocked:
         maps[entryMap]['blocks']['collision'][y][x] = 1  # for the planner only; the ROM is written already
-    kb = mf.readJson(os.path.join(REPO, 'overworld', 'metatileKb.json'))
+    kb = regionWalkTest.addedMetatiles.loadKb()
     grid, owner = regionWalkTest.world(pkg, maps, kb)[:2]
     cells = {o: c for c, o in owner.items()}
     start = cells[entryMap, *entry]

@@ -104,7 +104,7 @@ _Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge enco
 **Decisions needed:** none open (PL-08 decided 2026-12-21).
 
 ### O. Overworld (order of work: OA-05)
-_Now: O4, O5, O6 and X4 merged; O7 built (checkers, Porymap flags, edges and corners solved against the border block): the 3×3 passes every checker and walks in game; the owner approved it at the check-in (PR 30). Next: O8a._
+_Now: O4, O5, O6 and X4 merged; O7 built (checkers, Porymap flags, edges and corners solved against the border block): the 3×3 passes every checker and walks in game; the owner approved it at the check-in (PR 30); O8a started Dec 22: forest, rivers and bridges built (PR 33), walked in game; next in O8a, towns, then borders and scenery, landmarks._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

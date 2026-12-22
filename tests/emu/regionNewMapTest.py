@@ -78,7 +78,7 @@ def tourOf(pkg, maps, entry, entryMap, blocked):
     """Moves from the entry cell through every square and back to the entry: [(key, (map id, x, y))]."""
     for x, y in blocked:
         maps[entryMap]['blocks']['collision'][y][x] = 1  # for the planner only; the ROM is written already
-    kb = mf.readJson(os.path.join(REPO, 'overworld', 'metatileKb.json'))
+    kb = regionWalkTest.addedMetatiles.loadKb()
     moves = regionWalkTest.plan(dict(pkg, quickStart={'map': entryMap, 'x': entry[0], 'y': entry[1]}), maps, kb)
     grid, owner = regionWalkTest.world(pkg, maps, kb)[:2]
     cells = {o: c for c, o in owner.items()}
