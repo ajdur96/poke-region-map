@@ -78,9 +78,17 @@
    "id": "pond-rocks",
    "secondary": "general",
    "status": "proposed 2026-12-22, waits for the owner",
-   "why": "The brown rock of the sea routes in fresh water: Route 120 draws the same four tiles on pond water, with a wider mound between them. The pairs are the ones the sea routes show, tile for tile, plus the rock beside a river's side banks.",
-   "east": [[152, 154], [154, 152], [154, 168], [154, 186], [168, 170], [170, 161], [170, 168], [170, 186], [184, 152], [184, 168], [192, 152]],
-   "south": [[152, 168], [154, 170], [168, 152], [168, 154], [168, 161], [170, 152], [170, 154], [170, 161], [177, 152], [177, 154], [192, 152], [194, 152]]
+   "why": "The brown rocks of the sea routes in fresh water, two to four tiles long: Route 120 draws the same tiles on pond water. The pairs are the ones the sea routes show, tile for tile, and those of a mound of any size.",
+   "east": [[152, 154], [153, 153], [154, 152], [154, 160], [154, 168], [154, 194], [160, 162], [162, 152], [162, 160], [162, 168], [168, 170], [170, 160], [170, 161], [170, 168], [184, 152], [184, 168], [192, 152]],
+   "south": [[121, 152], [121, 154], [121, 161], [152, 168], [153, 121], [154, 170], [161, 153], [168, 152], [168, 154], [168, 161], [168, 203], [170, 152], [170, 154], [170, 161], [177, 152], [177, 154], [192, 152], [194, 152], [194, 154]]
+  },
+  {
+   "id": "rocks-at-a-bank",
+   "secondary": "general",
+   "status": "proposed 2026-12-22, waits for the owner",
+   "why": "A rock that stands half on land and half in the water, from one bank or right across a river, so nobody can go round it. Emerald has mounds on grass and mounds in water, but none across a bank.",
+   "east": [[2, 120], [104, 153], [104, 371], [106, 2], [122, 2], [153, 106], [162, 177], [177, 160], [371, 106], [380, 393], [393, 378]],
+   "south": [[104, 160], [104, 378], [106, 162], [106, 380], [121, 184], [121, 186], [121, 400], [152, 112], [154, 114], [160, 120], [161, 104], [161, 106], [162, 122], [184, 153], [186, 153], [368, 104], [368, 106], [370, 112], [400, 371], [402, 371]]
   }
  ]
 }

@@ -380,7 +380,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
   const wetCell = c => W !== null && W.wet(c % N, (c/N) | 0);
-  if (W) for (let c = 0; c < N*N; c++) if (wetCell(c)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
+  if (W) for (let c = 0; c < N*N; c++) if (wetCell(c) || W.rock(c % N, (c/N) | 0)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
   if (look && edge.border) for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0; if (!(W && W.near(x, y, Beyond.NEAR))) lock(dom, c, edge.border[y & 1][x & 1]); }
   for (const [c, d, s] of edge.facing) if (!wetCell(c)) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
   const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
@@ -690,7 +690,7 @@ function solveRegion(R, fx, opts = {}){
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
   const blocksToSolve = seamBlocks(fx);
-  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
+  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(water[i].any && water[i].rock(c % fx.N, (c/fx.N) | 0)) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
   fx.squares.forEach((sq, i) => { if (sq.mass && !sq.look) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));

@@ -57,10 +57,12 @@ WATER_SHAPES = {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186,
                 'wBelow': 204, 'eBelow': 203}                                        # w / e with water diagonally above
 # the sea, shape by shape as above; its south bank is the pond's (Routes 103 to 115)
 OCEAN_SHAPES = {'fill': 368, 'n': 393, 'nw': 392, 'ne': 394, 'w': 400, 'e': 402, 'cnw': 408, 'cne': 410, 'wBelow': 377, 'eBelow': 376}
-# rocks two tiles square that stand in the water where the region ends, row by row: Emerald's sea routes line them up
-# (Routes 105, 108, 134); in fresh water the outer tiles of Route 120's rock mound, whose pair side by side is approved
-ROCKS = {'sea': [[336, 337, 344, 345], [373, 374, 381, 382]], 'pond': [[152, 154, 168, 170]]}
-ROCK_ELEV = {'sea': 0, 'pond': 1}        # as Emerald carries them; they block either way
+# rocks that stand in the water where the region ends, row by row. small: two tiles square, as Emerald's sea routes line them
+# up (Routes 105, 108, 134). block: a rock of any size from nine parts (corners, sides, middle), each drawn over the ground it
+# stands on; in fresh water as Route 120's rock mound, at sea as Route 134's, on land as any General mound
+SMALL_ROCKS = {'sea': [[336, 337, 344, 345], [373, 374, 381, 382]], 'pond': [[152, 154, 168, 170]]}
+BLOCK_ROCKS = {'land': [104, 105, 106, 112, 113, 114, 120, 121, 122], 'pond': [152, 153, 154, 160, 113, 162, 168, 121, 170],
+               'sea': [370, 371, 372, 378, 113, 380, 386, 121, 388]}
 # land right below water: bank edge, its two ends, and tree crowns in front of it (walkable, and blocked ones the solver
 # uses only on a closed map edge)
 BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (488, 1, 0), (489, 1, 0)]
@@ -158,14 +160,21 @@ def landmarkLooks(kb):
     return out
 
 
+def rockCell(kb, m):
+    """(metatile, collision, elevation) of a rock's tile: what Emerald gives it most, blocked;
+    'landmark' keeps it apart from the field's own state of that tile."""
+    _, elev, _ = max((t for t in kb['cells']['general'][str(m)] if t[0]), key=lambda t: t[2])
+    return m, 1, elev, 'landmark'
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
     out.update({c: 'G' for c in BANK_CELLS})
-    out.update({(m, 1, ROCK_ELEV[k]): 'X' for k, rs in ROCKS.items() for r in rs for m in r})
+    out.update({rockCell(kb, m): 'X' for m in {m for rs in [*SMALL_ROCKS.values(), [*BLOCK_ROCKS.values()]] for r in rs for m in r}})
     for part, ids in BRIDGE_CELLS.items():
         out.update({(f'{sec}:{m}', 0, 1 if part == 'ewShadow' else 3): 'B' for m in ids})
-    for m, c, e in out:
+    for m, c, e, *_ in out:
         seen = kb['cells']['general' if isinstance(m, int) else sec][str(numericId(m))]
         assert any((x[0], x[1]) == (c, e) for x in seen), f'{m} never carries collision {c}, elevation {e}'
     return out
@@ -292,7 +301,8 @@ def build(engine, sec):
         out['water'] = {'shapes': {k: at(m, 1) for k, m in WATER_SHAPES.items()}, 'bank': sorted(index[c] for c in bank),
                         'edgeOnly': [index[(2, 1, 0)]],
                         'ocean': {k: at(m, 1) for k, m in OCEAN_SHAPES.items()},
-                        'rocks': {k: [[index[(m, 1, ROCK_ELEV[k])] for m in r] for r in rs] for k, rs in ROCKS.items()}}
+                        'rocks': {'small': {k: [[index[rockCell(kb, m)] for m in r] for r in rs] for k, rs in SMALL_ROCKS.items()},
+                                  'block': {k: [index[rockCell(kb, m)] for m in r] for k, r in BLOCK_ROCKS.items()}}}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}

@@ -39,7 +39,7 @@ check(r.ok, `openSea solves and passes both gates (${r.ms} ms)`);
   check(p.fixture.squares[0].landmark.look === 'mound' && !p.fixture.squares[1].landmark && p.notes.some(n => /no open sea wide enough for its wreck/.test(n)), 'inland, an ice cave takes a look on land and a wreck is reported');
 }
 { // the region ends on water (owner: the player must not surf off the map, and must see why)
-  const ROCK = new Set([336, 337, 344, 345, 373, 374, 381, 382]), dirs = { N:[0, -1], S:[0, 1], W:[-1, 0], E:[1, 0] };
+  const ROCK = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388]), dirs = { N:[0, -1], S:[0, 1], W:[-1, 0], E:[1, 0] };
   const edge = (side, k) => side === 'N' ? k : side === 'S' ? (N - 1)*N + k : side === 'W' ? k*N : k*N + N - 1, inward = { N:N, S:-N, W:1, E:-1 };
   let sides = 0, tiles = 0, behindRock = 0, open = 0;
   for (const q of r.squares) if (!q.look) for (const [side, [dx, dy]] of Object.entries(dirs)){

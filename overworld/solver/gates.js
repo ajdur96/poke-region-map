@@ -60,7 +60,8 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // Water blocked near an edge the region ends on. Emerald blocks pond fill, sea fill and most sea shores this way, so the
 // other shores of the same water may be blocked too, there and nowhere else.
 const SHUT_BAND = 7;
-const WATER_ROCKS = new Set([336, 337, 344, 345, 373, 374, 381, 382, 152, 154, 168, 170]);      // rocks standing in water aren't land
+// rocks standing in water aren't land; the middle and foot of a larger one are any mound's, so those count only on a sea route
+const WATER_ROCKS = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388, 152, 153, 154, 160, 162, 168, 170]), ROCK_MIDDLE = new Set([113, 121]);
 const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math.min(x, y, m.w - 1 - x, m.h - 1 - y) < SHUT_BAND;
 const SEAM_BAND = 8;
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
@@ -207,7 +208,7 @@ function gameplay(kb, sec, maps, seams){
     for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot, L = m.landmark;
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
       if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
-      if (t.coll && WATER_ROCKS.has(t.id)) continue;
+      if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
     if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it

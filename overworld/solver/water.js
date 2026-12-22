@@ -10,7 +10,7 @@
 //            widening is kept only if every water tile around it still has legal neighbours; it never touches a path.
 //   rocks    where the region ends on water, a staggered line of Emerald's sea rocks a few tiles before the edge, as on Routes 105,
 //            108 and 134 (owner, 2026-12-22: the player must not surf off the map, and must see why). Water from the line
-//            outwards is shut (blocked), so a gap of a tile at a bank doesn't let anyone past either.
+//            outwards is shut (blocked). At a bank the line starts on land, and a river gets one rock from bank to bank.
 //   bridges  Route 104's wooden bridge, two tiles wide, bank to bank. North–south, or east–west with our own end tiles (engine/bridgeEnds).
 // Everything is worked out on the region grid, so both sides of a seam agree by construction.
 (function (root){
@@ -18,6 +18,8 @@
 
 const WIDEN = 0.45;                             // chance a free side of a water cell is widened by one tile
 const ROCK_DEPTH = [1, 5];                      // tiles from the edge a rock's outer side may lie; the line wanders in between
+const DAM = 8;                                  // the widest river one rock closes from bank to bank
+const STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const SIDES = { N:[0, -1], S:[0, 1], W:[-1, 0], E:[1, 0] };
 
 function hash(...vals){
@@ -37,6 +39,9 @@ function shapeAt(wet, x, y){
   return nw ? 'cnw' : ne ? 'cne' : 'fill';
 }
 
+// does the region end on this side of a square the player can be in?
+function endsAt(fx, q, dx, dy){ const o = fx.squares.find(p => p.x === q.x + dx && p.y === q.y + dy); return !q.look && (!o || !!o.look); }
+
 // Region water. Returns { wet(gx, gy), bridges:Map 'gx,gy' → state, why } in region tiles (0,0 = the first square's corner).
 function layWater(R, fx){
   const N = fx.N, C = fx.cell, per = fx.per;
@@ -50,6 +55,8 @@ function layWater(R, fx){
     const at = c => ((q.y - y0)*per + ((c/per) | 0))*CW + (q.x - x0)*per + c % per;
     for (let c = 0; c < per*per; c++) if (q.water && q.water[c] === '1') cell[at(c)] = 1;
     for (let c = 0; c < per*per; c++) if (c % per === 0 || c % per === per - 1 || c < per || c >= per*(per - 1)) kept[at(c)] = 1;   // no steps on a seam
+    for (const [dx, dy] of Object.values(SIDES)) if (endsAt(fx, q, dx, dy)) for (let c = 0; c < per*per; c++)      // straight banks for the rocks to meet
+      if ((dx ? dx < 0 ? c % per : per - 1 - c % per : dy < 0 ? (c/per) | 0 : per - 1 - ((c/per) | 0)) < 3) kept[at(c)] = 1;
     for (const c of [...q.path, ...q.trail]) kept[at(c)] = 1;
     for (const x of q.crossings || []) for (const c of x.cells) for (const d of [-per - 1, -per, -per + 1, -1, 0, 1, per - 1, per, per + 1])
       if (c % per + ((d + per + 1) % per) - 1 >= 0 && c % per + ((d + per + 1) % per) - 1 < per && c + d >= 0 && c + d < per*per) kept[at(c + d)] = 1;
@@ -123,51 +130,74 @@ function layWater(R, fx){
   }
   const L = { wet, wetFrom, bridges, any:true, x0, y0, stateAt, rocks:new Map(), shut:new Set(), why:null };
   for (const q of fx.squares) if (!q.look) for (const side of 'NSWE'){
-    const [dx, dy] = SIDES[side], o = fx.squares.find(p => p.x === q.x + dx && p.y === q.y + dy);
-    if (!o || o.look) rockLine(R, fx, L, q, side, has);
+    if (endsAt(fx, q, ...SIDES[side])) rockLine(R, fx, L, q, side, has);
   }
   return L;
 }
 
-// One square's side the region ends on. A rock is two tiles square; a tile along the edge is k, a tile's distance from the edge is d.
-// The line takes the cheapest way (dynamic programming over k): rocks end to end, each up to one tile nearer or farther than
-// the last, next to nothing but tiles Emerald pairs them with. It meets a neighbouring square's line at depth 2, where that
-// square ends on the same side.
+// One square's side the region ends on. A tile along the edge is k, a tile's distance from the edge is d. What may stand there:
+//   small    Emerald's two-tile rocks, in open water only
+//   merged   in fresh water, rocks three or four tiles long and two or three deep, for variety
+//   anchor   a rock that starts on land and reaches into the water, where the line meets a bank
+//   dam      across a river up to DAM tiles wide: one rock from bank to bank
+// The line takes the cheapest way (dynamic programming over k): rocks end to end, each a little nearer or farther than the
+// last, next to nothing but tiles Emerald (or an approved pair) puts them with. It meets a neighbouring square's line at depth
+// 2, where that square ends on the same side.
 function rockLine(R, fx, L, q, side, has){
-  const N = fx.N, ox = (q.x - L.x0)*N, oy = (q.y - L.y0)*N, seen = L.wetFrom(q.x - L.x0, q.y - L.y0);
+  const N = fx.N, ox = (q.x - L.x0)*N, oy = (q.y - L.y0)*N, seen = L.wetFrom(q.x - L.x0, q.y - L.y0), rocks = R.water.rocks, flat = side === 'N' || side === 'S';
   const at = (k, d) => side === 'N' ? [ox + k, oy + d] : side === 'S' ? [ox + k, oy + N - 1 - d] : side === 'W' ? [ox + d, oy + k] : [ox + N - 1 - d, oy + k];
   const wet = (k, d) => { const [x, y] = at(k, d); return seen(x, y); };
   const state = (x, y) => { const c = `${x},${y}`; return L.rocks.has(c) ? L.rocks.get(c) : L.bridges.has(c) ? L.bridges.get(c) : seen(x, y) ? L.stateAt(x, y, seen) : -1; };
   if (!Array.from({ length:N }, (_, k) => wet(k, 0)).some(v => v)) return;
-  const salt = (k, d) => { const [x, y] = at(k, d); return seen.kind(x, y) === 2; };
-  const sets = { true:R.water.rocks.sea, false:R.water.rocks.pond }, [lo, hi] = ROCK_DEPTH;
-  // the four tiles of rock t at (k, d..d+1), and whether it stands on open water with legal neighbours
-  const tiles = (k, d, t) => { const a = at(k, d), b = at(k + 1, d + 1), x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); return sets[salt(k, d)][t].map((s, i) => [x + i % 2, y + (i >> 1), s]); };
-  const fits = (k, d, t) => {
-    const cells = tiles(k, d, t), own = new Map(cells.map(([x, y, s]) => [`${x},${y}`, s])), plain = (salt(k, d) ? R.water.ocean : R.water.shapes).fill;
-    return cells.every(([x, y, s]) => state(x, y) === plain && [[1, 0], [0, 1], [-1, 0], [0, -1]].every(([dx, dy], i) => {
-      const c = `${x + dx},${y + dy}`, n = own.has(c) ? own.get(c) : state(x + dx, y + dy); return n >= 0 && has(i, s, n); }));
-  };
-  const meets = (k, d, t, k0, d0, t0) => { const A = new Map(tiles(k0, d0, t0).map(([x, y, s]) => [`${x},${y}`, s]));
-    return tiles(k, d, t).every(([x, y, s]) => [[1, 0], [0, 1], [-1, 0], [0, -1]].every(([dx, dy], i) => { const n = A.get(`${x + dx},${y + dy}`); return n === undefined || has(i, s, n); })); };
+  const runs = []; for (let k = 0; k < N; k++) if (wet(k, 2)){ let e = k; while (e + 1 < N && wet(e + 1, 2)) e++; runs.push([k, e]); k = e; }
   const pick = (...v) => hash(fx.seed, ox, oy, side.charCodeAt(0), ...v) % 1000/1000;
-  // best[k]: the lines that have dealt with every tile before k, by where their last rock stands
-  const best = Array.from({ length:N + 1 }, () => new Map()), put = (k, e) => { const key = `${e.d},${e.t},${e.end === k}`, o = best[k].get(key); if (!o || e.cost < o.cost) best[k].set(key, e); };
-  put(0, { cost:0, d:2, t:-1, end:-9, prev:null });
-  for (let k = 0; k < N; k++) for (const e of best[k].values()){
-    put(k + 1, { ...e, cost:e.cost + (wet(k, e.d) ? 12 : 0) });
-    if (k + 1 >= N) continue;
-    for (let d = Math.max(lo, e.d - (e.end === k ? 1 : 9)); d <= Math.min(hi, e.d + (e.end === k ? 1 : 9)); d++){
-      if ((k === 0 || k + 2 === N) && d !== 2) continue;
-      if (!wet(k, d)) continue;
-      for (let t = 0; t < sets[salt(k, d)].length; t++){
-        if (!fits(k, d, t) || (e.end === k && !meets(k, d, t, k - 2, e.d, e.t))) continue;
-        put(k + 2, { cost:e.cost + 2*pick(k, d, t) + (e.end === k && d === e.d ? 1 : 0) + (e.t === t ? 0.5 : 0), d, t, k, end:k + 2, prev:e });
+  // a rock's tiles, or null where it doesn't fit. len along the edge, dep across it; t: which small rock, -1 a block built from its nine parts
+  const rock = (k, len, d, dep, t, land) => {
+    const p = at(k, d), z = at(k + len - 1, d + dep - 1), x0 = Math.min(p[0], z[0]), y0 = Math.min(p[1], z[1]), w = flat ? len : dep, h = flat ? dep : len, own = new Map();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const X = x0 + x, Y = y0 + y, kind = seen(X, Y) ? seen.kind(X, Y) === 2 ? 'sea' : 'pond' : 'land', now = state(X, Y);
+      if (kind === 'land' ? !land : !land && now !== (kind === 'sea' ? R.water.ocean : R.water.shapes).fill) return null;
+      if (L.rocks.has(`${X},${Y}`) || L.bridges.has(`${X},${Y}`)) return null;
+      const s = t >= 0 ? rocks.small[kind][t] && rocks.small[kind][t][y*2 + x] : rocks.block[kind][(y === 0 ? 0 : y === h - 1 ? 6 : 3) + (x === 0 ? 0 : x === w - 1 ? 2 : 1)];
+      if (s === undefined) return null;
+      own.set(`${X},${Y}`, s);
+    }
+    for (const [c, s] of own){ const [x, y] = c.split(',').map(Number);
+      for (let i = 0; i < 4; i++){ const [dx, dy] = STEPS[i], n = own.get(`${x + dx},${y + dy}`) ?? state(x + dx, y + dy); if (n < 0 ? !land : !has(i, s, n)) return null; } }
+    return own;
+  };
+  const meets = (A, B) => { for (const [c, s] of B){ const [x, y] = c.split(',').map(Number); for (let i = 0; i < 4; i++){ const n = A.get(`${x + STEPS[i][0]},${y + STEPS[i][1]}`); if (n !== undefined && !has(i, s, n)) return false; } } return true; };
+  // every rock that may start at tile k
+  const options = k => {
+    const out = [], add = (len, d, dep, t, land, cost) => { if (k + len > N || ((k === 0 || k + len === N) && (d !== 2 || dep !== 2))) return; const cells = land && d < 2 ? null : rock(k, len, d, dep, t, land); if (cells) out.push({ len, d, dep, t, cells, cost }); };
+    const [lo, hi] = ROCK_DEPTH, run = runs.find(([a, e]) => k === a - 1 || (k > a && k <= e) || (k === 0 && a === 0));
+    if (!run) return out;
+    const [a, e] = run, starts = k === a - 1 && k > 0, bank = e < N - 1;
+    for (let d = lo; d <= hi; d++){
+      if (starts && bank && e - a < DAM) for (const dep of [2, 3]) add(e - a + 3, d, dep, -1, true, 3*pick(k, d, dep));
+      else if (starts) for (const len of [3, 4]) add(len, d, 2, -1, true, 2*pick(k, d, len));
+      if (starts) continue;
+      if (bank && (k + 3 === e + 2 || k + 4 === e + 2)) add(e + 2 - k, d, 2, -1, true, 2*pick(k, d));
+      for (let t = 0; t < 2; t++) add(2, d, 2, t, false, 2*pick(k, d, t));
+      for (const [len, dep] of [[3, 2], [3, 3], [4, 3], [4, 2]]) if (d + dep <= hi + 2 && pick(k, len, 7) < 0.4) add(len, d, dep, -1, false, 1.6*pick(k, d, len, dep));
+    }
+    return out;
+  };
+  // best[k]: the lines that have dealt with every tile before k, by the last rock and whether it ends right there
+  const best = Array.from({ length:N + 1 }, () => new Map()), put = (k, e) => { const key = `${e.d},${e.dep},${e.t},${e.end === k}`, o = best[k].get(key); if (!o || e.cost < o.cost) best[k].set(key, e); };
+  put(0, { cost:0, d:2, dep:2, t:-2, end:-9, cells:null, prev:null });
+  for (let k = 0; k < N; k++){
+    const next = options(k);
+    for (const e of best[k].values()){
+      put(k + 1, { ...e, cost:e.cost + (wet(k, 2) ? 12 : 0) });
+      for (const o of next){
+        if (e.end === k && (o.d > e.d + e.dep - 1 || e.d > o.d + o.dep - 1 || Math.abs(o.d - e.d) > 1 || !meets(e.cells, o.cells))) continue;
+        put(k + o.len, { ...o, cost:e.cost + o.cost + (e.end === k && o.d === e.d ? 1 : 0) + (e.t === o.t ? 0.5 : 0), k, end:k + o.len, prev:e });
       }
     }
   }
-  let e = [...best[N].values()].reduce((a, b) => b.cost < a.cost ? b : a); const depth = new Array(N).fill(-1);
-  for (; e; e = e.prev) if (e.k !== undefined && depth[e.k] < 0){ depth[e.k] = depth[e.k + 1] = e.d + 1; for (const [x, y, s] of tiles(e.k, e.d, e.t)) L.rocks.set(`${x},${y}`, s); }
+  const depth = new Array(N).fill(-1);
+  for (let e = [...best[N].values()].reduce((a, b) => b.cost < a.cost ? b : a); e && e.cells; e = e.prev){ for (let j = 0; j < e.len; j++) depth[e.k + j] = e.d + e.dep - 1; for (const [c, s] of e.cells) L.rocks.set(c, s); }
   // shut the water from the line outwards; beside a gap, as deep as the nearest rock
   for (let k = 0; k < N; k++){
     let g = 0; while (g < N && !((depth[k - g] ?? -1) >= 0 || (depth[k + g] ?? -1) >= 0)) g++;
@@ -184,7 +214,7 @@ function squareWater(L, fx, sq, R){
   const deck = (x, y) => { const s = over(x, y); return s !== undefined && R.states[s].walk; };
   const near = (x, y, d) => { for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) if (wet(x + i, y + j)) return true; return false; };
   const rock = (x, y) => L.rocks && L.rocks.get(`${ox + x},${oy + y}`), shut = (x, y) => !!L.shut && L.shut.has(`${ox + x},${oy + y}`);
-  return { any:L.any, wet, deck, shut, span:(x, y) => over(x, y) !== undefined, near, dry:(x, y) => !wet(x, y) || deck(x, y),
+  return { any:L.any, wet, deck, shut, span:(x, y) => over(x, y) !== undefined, near, rock:(x, y) => rock(x, y) !== undefined, dry:(x, y) => (!wet(x, y) || deck(x, y)) && rock(x, y) === undefined,
     state:(x, y) => { const s = over(x, y); return s !== undefined ? s : rock(x, y) ?? L.stateAt(ox + x, oy + y, seen); } };
 }
 
