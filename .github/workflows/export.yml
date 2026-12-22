@@ -99,7 +99,7 @@ jobs:
           download() {
             sudo timeout -k 10 "$1" sh -c "apt-get update -q && apt-get install -y -q --no-install-recommends --download-only $packages"
           }
-          if ! download 5s; then
+          if ! download 3m; then
             echo "::warning::Package download failed or passed its time limit; trying again without the azure mirror"
             sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
             download 8m
