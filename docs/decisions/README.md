@@ -113,13 +113,14 @@ Full wording and reasons are in the logs. This table only names each decision an
 | **ST-11** | Region 1 keeps the Emerald cast's Aqua and Magma, Groudon and Kyogre; the plot is a new ecology plot the owner outlines | 2026-12-22 | Owner, story design; story › Concept |
 | **ST-12** | Villain team pairs in fixed order: Aqua/Magma, Rocket/Plasma, Galactic/Flare; two parallel chains per region | 2026-12-22 | Owner, story design; story › Villain teams |
 | **ST-13** | Story legendaries: Groudon/Kyogre, Reshiram/Zekrom, Xerneas/Yveltal; a drawn legendary at each finale's restored site; no Sky Pillar | 2026-12-22 | Owner, story design; story › Legendaries |
-| **ST-14** | Trilogy cast: gym generation from the Pokédex selection; champion, Elite Four from any generation; professor from the starter selection; one person, one role, across the trilogy | 2026-12-22 | Owner, story design; story › Trilogy cast |
+| **ST-14** | Trilogy cast: gym generation from the Pokédex selection; champion, Elite Four from any generation; professor from the starter selection; one person, one role, across the trilogy *(gym rosters fixed per generation, ST-20)* | 2026-12-22 | Owner, story design; story › Trilogy cast |
 | **ST-15** | League opens after 8 badges and the finale; Arlington ships the tutorial, story missions and finale | 2026-12-22 | Owner, story design; story › Field research |
 | **ST-16** | Start town: trigger tiles at every exit; Old Rod Surfer guaranteed; no release guard, floaties in water-only towns | 2026-12-22 | Owner, story design; story › Start town, Gyms |
 | **ST-17** | Gym fallback tops up to 6 species from the nearest related habitat | 2026-12-22 | Owner, story design; story › Gyms |
 | **ST-18** | Trade evolutions use the engine's items (Linking Cord, held items used directly) | 2026-12-22 | Owner, story design (conflict 8); story › Gyms |
 | **ST-19** | Regions 2 and 3 open with a short welcome-back mission; the egg hatches at its end | 2026-12-22 | Owner, story design; story › Tutorial |
 | **EN-18** | The player selects at least 3 generations | 2026-12-22 | Owner, story design; encounters › Species pool |
+| **ST-20** | Gym leaders: one fixed roster of eight per generation, each mapped to a habitat (story › Gym leaders by generation); replaces drawing 8 by seed | 2026-12-22 | Owner, story design; story › Trilogy cast |
 | ME-01 | Aim at middle school | not dated | mechanics › Target age |
 | ME-02 | Custom Field Notes quest menu | 2026-11-27 | mechanics › Quest menu |
 | ME-03 | Pokémon followers are earned rewards (custom C) | not dated | mechanics › Followers |
