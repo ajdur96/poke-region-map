@@ -18,7 +18,7 @@ O7 In-game test. Branch `claude/project-thread-4ffzu3`, PR [O7], Account A.
 - The region data writer (X8) should be fed the regenerated package when it next uses this 3×3.
 
 ## 4. Questions for the owner
-- Check-in: does the fixed 3×3 look right, and may O7 merge?
+None. The owner approved the check-in on 2026-12-22 ("Merge when green").
 
 ## 5. Next step
 O8a, starting with what Arlington's squares need first.
