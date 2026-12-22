@@ -12,19 +12,21 @@ R1. Branch `claude/project-thread-rx3lwe`, PR 20, Account A. First committed the
 - Demo seeds 1 to 60: 16 towns each, all export. Before the swap step, seeds 1, 5 and 11 had 15, 15 and 13.
 
 ## 2. Decisions logged
-None new. PL-15 and PL-20 are built.
+How short regions are filled: story › Towns (Decided 2026-12-21). PL-15 and PL-20 are built.
 
 ## 3. For Hub
+- **Register:** give the short-region order an ID (story › Towns). `fillTowns` in `src/forge/townPacking.js` builds it.
+- **Overworld:** town maps now include floating towns, which need a Pacifidlog-style layout.
 - **X8:** the prebuilt engine needs the `include/regions.h` change built in, since any region may borrow Kanto names.
 - **X5:** `region_map.c` redirects Petalburg Woods, Jagged Pass, Mt. Pyre and Sky Pillar to the Hoenn route beside them (`sRegionMap_SpecialPlaceLocations`), which the Pokédex area map uses. Landmarks with those names need that table cleared.
 - Real frames, bundled place data only (Wikidata and OpenStreetMap were blocked here): Arlington at 1, 2 and 5 km per square makes 16 without help. With the short-region step, Salt Lake (13 before), the Bahamas (10), Page (2) and Central Nevada (0) make 16. Faroe and Hawaii run out of land at 11 and 6; the rest float, so they make 16 too.
 - Names cut to 16 characters can turn a landmark into a town: "Umberford Town Trailhead" becomes "UMBERFORD TN.".
 
 ## 4. Questions for the owner
-- What fills a region with fewer than 16 real towns (asked in the thread, 2026-12-22). Built as recommended, `fillTowns`: crowded places move up to 4 squares, then real places outside the frame lend names, then towns float on the water (owner's idea, 2026-12-21). Not logged as a decision until the owner answers.
+None open.
 
 ## 5. Next step
-The owner's answer on short regions: log it, or change `fillTowns`. That closes R1.
+R1 is done. Engine C: X8, starting with one sign's script loaded as data. This section's next phase is F2.
 
 ## 6. Sessions spent
 R1: 1.

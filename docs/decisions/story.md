@@ -1,6 +1,6 @@
 # Story — Decisions Log
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-21_
 
 A living record of story decisions for this project. "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -35,6 +35,7 @@ A living record of story decisions for this project. "Why" lines record only rea
 ## Towns
 
 - Minimum 12 towns, maximum 24. **Superseded by PL-15 (2026-12-15): 16 towns.**
+- **Decided 2026-12-21:** a region with fewer than 16 real towns is filled in this order: crowded towns move to nearby free land, places outside the frame lend their names, then towns float on the water like Pacifidlog. No names are made up.
 - One gym per town (never two gyms in one town).
 - Gym towns are chosen at random.
 - No rule for maximum distance between Pokémon Centers.
