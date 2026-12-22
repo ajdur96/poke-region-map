@@ -4,8 +4,8 @@
 //   1. Topology first. The route plan's path and trail sketch (legacy planRoutes, coarse 4×4-tile cells) becomes
 //      chiseled walkable corridors: an anchor per coarse cell, a seeded least-cost walk between neighbouring anchors,
 //      a brush of the plan's path or trail width. Ports open the border exactly where the plan put them.
-//      The road piece: straight dirt rectangles along the path (Emerald's dirt path has no inner-corner tile, so every
-//      patch is a rectangle), one grass tile between runs at bends, running off the map at ports so it crosses seams.
+//      The road piece: one joined dirt road along the path, turning in steps and meeting at junctions the way
+//      Route 117's does, running off the map at ports so it crosses seams.
 //   2. Domains. Every cell starts as the rule set's free states (rules-<secondary>.json). Between two free states
 //      only pairs the grassland routes show are used. Reserved corridor cells keep
 //      only walkable states at the field level, so the route stays connected whatever the solver picks (the
@@ -116,13 +116,15 @@ function chisel(sq, fx, seed){
   const anchorOf = (c, w) => {
     if (anchor.has(c)) return anchor.get(c);
     const cx = c % per, cy = (c/per) | 0, side = portOf.get(c), slack = C - w;
+    // the road keeps one grass tile off the border ring, so a path along the outer cells runs 2 tiles in
+    const off = v => Math.min(N - 2 - w, Math.max(2, v*C));
     let a;
-    if (side && pathSet.has(c)) a = [cx*C, cy*C];             // a port's road reaches the edge through portRun()
+    if (side && pathSet.has(c)) a = [off(cx), off(cy)];         // a port's road goes straight out to the edge below
     else if (side === 'E') a = [N - w, cy*C];
     else if (side === 'W') a = [0, cy*C];
     else if (side === 'S') a = [cx*C, N - w];
     else if (side === 'N') a = [cx*C, 0];
-    else if (pathSet.has(c)) a = [cx*C, cy*C];                  // the road runs straight, on the ports' lattice
+    else if (pathSet.has(c)) a = [off(cx), off(cy)];            // the road runs straight, on the ports' lattice
     else a = [Math.min(N - 1 - w, Math.max(1, cx*C + Math.floor(r()*(slack + 1)))), Math.min(N - 1 - w, Math.max(1, cy*C + Math.floor(r()*(slack + 1))))];
     anchor.set(c, a); return a;
   };
@@ -164,76 +166,74 @@ function chisel(sq, fx, seed){
     if (!pathSet.has(c)) continue;
     const w = fx.pathWidth, a = anchorOf(c, w), b = side === 'E' ? [N - w, a[1]] : side === 'W' ? [0, a[1]] : side === 'S' ? [a[0], N - w] : [a[0], 0];
     for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) brush(x, y, w, 1);
-    // the road's stub at the port: w + 1 long so it reads as a run, open on the edge side
-    const st = side === 'E' ? [[N - w - 1, a[1]], [N - w, a[1]]] : side === 'W' ? [[0, a[1]], [1, a[1]]]
-             : side === 'S' ? [[a[0], N - w - 1], [a[0], N - w]] : [[a[0], 0], [a[0], 1]];
-    segs.push({ a:st[0], b:st[1], w });
+    segs.push({ a, b, w });
   }
-  return { reserved, openings, road:roadPiece(segs, N, openAt) };
+  return { reserved, openings, road:roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD))) };
 }
 
 // ---------- the road piece ----------
-// Emerald's dirt path is corner-based with straight edges and outer corners only (no inner corner tile exists), so
-// every dirt patch is a rectangle. The road is drawn as straight rectangles along the plan's path: colinear links
-// merge, a vertical run stops one tile short of a horizontal one (grass between them at bends and junctions), and a
-// run that reaches a port runs on past the map edge so the road continues across the seam. Returns rectangles
-// { x0, y0, x1, y1, open:{ E, W, N, S } } in cells; corners() turns them into per-cell corner keys.
-function roadPiece(segs, N, openAt){
-  const rects = segs.map(({ a, b, w }) => ({ x0:Math.min(a[0], b[0]), y0:Math.min(a[1], b[1]), x1:Math.max(a[0], b[0]) + w - 1, y1:Math.max(a[1], b[1]) + w - 1 }))
-    .filter(q => q.x1 - q.x0 !== q.y1 - q.y0 || q.x1 === q.x0);          // straight links only
-  const horiz = q => q.x1 - q.x0 > q.y1 - q.y0;
-  const merge = list => { let done = false;
-    while (!done){ done = true;
-      for (let i = 0; i < list.length && done; i++) for (let j = i + 1; j < list.length && done; j++){
-        const p = list[i], q = list[j]; if (horiz(p) !== horiz(q)) continue;
-        const same = horiz(p) ? p.y0 === q.y0 && p.y1 === q.y1 && p.x0 <= q.x1 + 1 && q.x0 <= p.x1 + 1
-                              : p.x0 === q.x0 && p.x1 === q.x1 && p.y0 <= q.y1 + 1 && q.y0 <= p.y1 + 1;
-        if (same){ list[i] = { x0:Math.min(p.x0, q.x0), y0:Math.min(p.y0, q.y0), x1:Math.max(p.x1, q.x1), y1:Math.max(p.y1, q.y1) }; list.splice(j, 1); done = false; }
-      } }
-    return list; };
-  const H = merge(rects.filter(horiz)), V0 = merge(rects.filter(q => !horiz(q)));
-  // cut vertical runs around horizontal ones, leaving one grass tile between
-  let V = V0;
-  for (const h of H){
-    const next = [];
-    for (const v of V){
-      if (v.x1 < h.x0 - 1 || v.x0 > h.x1 + 1 || v.y1 < h.y0 - 1 || v.y0 > h.y1 + 1){ next.push(v); continue; }
-      if (v.y0 < h.y0 - 1) next.push({ ...v, y1:h.y0 - 2 });
-      if (v.y1 > h.y1 + 1) next.push({ ...v, y0:h.y1 + 2 });
+// Emerald's dirt path has straight edges and outer corners but no inner-corner tile. Where a path turns or meets
+// another (Route 117), the cell in the crook is plain dirt, and turns are cut into steps. So the road is any set of
+// cells, and a cell's tile follows from which of its four neighbours are road too. The set is built from the plan's
+// path links, all joined up: strips as wide as the path, one-tile grass slits between them closed, then at each turn
+// the outer corner stepped off and the crook filled, one or two tiles deep. Returns a Set of cells.
+const inRoad = (road, N, x, y, open) => {
+  // past the map edge the road goes on wherever it runs off through an opening
+  const X = Math.max(0, Math.min(N - 1, x)), Y = Math.max(0, Math.min(N - 1, y));
+  return X === x && Y === y ? road.has(y*N + x) : road.has(Y*N + X) && open.has(Y*N + X);
+};
+function roadPiece(segs, N, openAt, r){
+  let road = new Set();
+  const inner = (x, y) => x >= 2 && y >= 2 && x <= N - 3 && y <= N - 3;     // one grass tile before the border ring
+  // each edge's opening without its two grass tiles: the only place the road may run to the edge
+  const lane = new Map();
+  for (const c of openAt){ const x = c % N, y = (c/N) | 0;
+    const side = x === 0 ? 'W' : x === N - 1 ? 'E' : y === 0 ? 'N' : 'S', k = side === 'W' || side === 'E' ? y : x;
+    const q = lane.get(side) || [N, -1]; lane.set(side, [Math.min(q[0], k), Math.max(q[1], k)]); }
+  const onLane = (x, y) => [['W', x < 2, y], ['E', x > N - 3, y], ['N', y < 2, x], ['S', y > N - 3, x]]
+    .every(([side, out, k]) => !out || (lane.has(side) && k > lane.get(side)[0] && k < lane.get(side)[1]));
+  for (const { a, b, w } of segs)
+    for (let y = Math.min(a[1], b[1]); y < Math.max(a[1], b[1]) + w; y++) for (let x = Math.min(a[0], b[0]); x < Math.max(a[0], b[0]) + w; x++)
+      if (x >= 0 && y >= 0 && x < N && y < N && (inner(x, y) || onLane(x, y))) road.add(y*N + x);
+  const has = (x, y) => inRoad(road, N, x, y, openAt);
+  for (let grew = true; grew;){ grew = false;
+    for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++)
+      if (!has(x, y) && ((has(x - 1, y) && has(x + 1, y)) || (has(x, y - 1) && has(x, y + 1)))){ road.add(y*N + x); grew = true; } }
+  road = threeWide(road, N, openAt);
+  // turns: find every outer corner and crook first, then step them, so one turn can't feed another
+  const turns = [];
+  for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) for (const dx of [-1, 1]) for (const dy of [-1, 1]){
+    const run = (sx, sy, ox, oy, on) => { let n = 0; while (n < 6 && has(x + sx*n, y + sy*n) === on && has(x + sx*n + ox, y + sy*n + oy) !== on) n++; return n; };
+    if (has(x, y) && !has(x - dx, y) && !has(x, y - dy)){                      // outer corner, long sides only (not a road's end)
+      if (run(dx, 0, 0, -dy, true) >= 4 && run(0, dy, -dx, 0, true) >= 4) turns.push([x, y, dx, dy, false]);
+    } else if (!has(x, y) && has(x - dx, y) && has(x, y - dy)){                // crook: grass with road on two sides
+      if (run(dx, 0, 0, -dy, false) >= 4 && run(0, dy, -dx, 0, false) >= 4) turns.push([x, y, dx, dy, true]);
     }
-    V = next;
   }
-  // a side on the map edge stays open only where every cell of it is an opening; otherwise it is clipped off the ring
-  const edgeOpen = (q, side) => { const cells = [];
-    if (side === 'W' || side === 'E') for (let y = q.y0; y <= q.y1; y++) cells.push(y*N + (side === 'W' ? 0 : N - 1));
-    else for (let x = q.x0; x <= q.x1; x++) cells.push((side === 'N' ? 0 : N - 1)*N + x);
-    return cells.every(c => openAt.has(c)); };
-  const out = [];
-  for (const r of [...H, ...V]){
-    const q = { ...r, open:{} };
-    // a closed side keeps one grass tile between the road's edge and the border ring (dirt edge never meets trees)
-    for (const [side, at] of [['W', q.x0 <= 1], ['E', q.x1 >= N - 2], ['N', q.y0 <= 1], ['S', q.y1 >= N - 2]]){
-      if (!at) continue;
-      if ((side === 'W' ? q.x0 : side === 'E' ? q.x1 : side === 'N' ? q.y0 : q.y1) === (side === 'W' || side === 'N' ? 0 : N - 1) && edgeOpen(q, side)) q.open[side] = true;
-      else if (side === 'W') q.x0 = 2; else if (side === 'E') q.x1 = N - 3; else if (side === 'N') q.y0 = 2; else q.y1 = N - 3;
-    }
-    // at least 3 cells each way: a 2-cell strip has edge tiles back to back and no fill, which Emerald never draws
-    // (a run clipped at the border ring can come out that thin; it stays plain walkable grass instead)
-    if (q.x1 - q.x0 >= 2 && q.y1 - q.y0 >= 2) out.push(q);
+  const deep = r() < 0.5 ? 1 : 2;                                               // one depth per square, so a turn keeps its width
+  for (const [x, y, dx, dy, fill] of turns) for (let j = 0; j < deep; j++) for (let i = 0; i + j < deep; i++){
+    const X = x + dx*i, Y = y + dy*j; if (!inner(X, Y)) continue;
+    if (fill) road.add(Y*N + X); else road.delete(Y*N + X);
   }
-  // keep only rectangles that touch no other one (two touching rectangles would need an inner corner)
-  return out.filter((q, i) => !out.some((p, j) => j !== i && p.x0 <= q.x1 + 1 && q.x0 <= p.x1 + 1 && p.y0 <= q.y1 + 1 && q.y0 <= p.y1 + 1 && (j < i)));
+  return road;
 }
-// per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt) for the road's cells; vertices inside a rectangle are B
-function roadCorners(rects, N){
+// keep only cells that lie in some 3×3 block of road: a thinner strip has edge tiles back to back and no plain dirt
+function threeWide(road, N, open){
+  const keep = new Set(), has = (x, y) => inRoad(road, N, x, y, open);
+  for (let y = -2; y < N; y++) for (let x = -2; x < N; x++){
+    let all = true;
+    for (let j = 0; j < 3 && all; j++) for (let i = 0; i < 3 && all; i++) if (!has(x + i, y + j)) all = false;
+    if (!all) continue;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (road.has((y + j)*N + x + i) && x + i >= 0 && x + i < N) keep.add((y + j)*N + x + i);
+  }
+  return keep;
+}
+// per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt): a corner is dirt where both sides next to it are road
+function roadCorners(road, N, open){
   const cells = new Map();
-  for (const q of rects){
-    const vx0 = q.open.W ? q.x0 : q.x0 + 1, vx1 = q.open.E ? q.x1 + 1 : q.x1, vy0 = q.open.N ? q.y0 : q.y0 + 1, vy1 = q.open.S ? q.y1 + 1 : q.y1;
-    const B = (vx, vy) => vx >= vx0 && vx <= vx1 && vy >= vy0 && vy <= vy1;
-    for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++){
-      const k = [B(x, y), B(x + 1, y), B(x, y + 1), B(x + 1, y + 1)].map(b => b ? 'B' : 'A').join('');
-      if (k !== 'AAAA') cells.set(y*N + x, k);
-    }
+  for (const c of road){
+    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open));
+    cells.set(c, [n && w, n && e, s && w, s && e].map(b => b ? 'B' : 'A').join(''));
   }
   return cells;
 }
@@ -243,7 +243,7 @@ function roadCorners(rects, N){
 // (src/fieldmap.c). So past a free edge the border block is the neighbour, and near a corner where four squares meet
 // the square diagonally across is drawn as the border block too. Returns a map of ring cells to the states facing them
 // (free edges: [direction, state]) and the cells that must hold the border's own pattern (corners), where all four
-// squares then show the same trees whichever one the player stands in. Corridors win over the pattern.
+// squares then show the same trees whichever one the player stands in. Corridors, and the tile beside a road, win over the pattern.
 function borderStates(R, border){
   return border.map(row => row.map(id => { const s = R.states.findIndex(t => t.id === id && t.free && !t.walk);
     if (s < 0) throw new Error(`border metatile ${id} is not a blocking field state of this rule set`); return s; }));
@@ -287,7 +287,8 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
   for (const [c, d, s] of edge.facing) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
-  for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c)) lock(dom, c, s);
+  const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
+  for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c)) lock(dom, c, s);   // dirt never meets a trunk
   // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
   // the 8-tile lattice from showing as blocks
   if (step.templates && R.templates.length){
@@ -304,9 +305,9 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   // the road piece: its cells are locked to the dirt path edge set by their corners
   const road = [];
-  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N)){
+  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt)){
     const st = k === 'BBBB' ? R.road.fillState : R.road.corners[k];
-    if (st === undefined) continue;                            // cannot happen for rectangles; left grass if it did
+    if (st === undefined) throw new Error(`road cell (${c % N}, ${(c/N) | 0}) has no tile for corners ${k}`);
     dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
   }
   // hard stamps: seeded spots off the corridors and the ring, structure cells locked
@@ -315,7 +316,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N);
-    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || edge.patch.has(c)) busy[c] = 1;
+    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c)) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
@@ -473,23 +474,20 @@ function seamBlocks(fx){
 }
 
 // The road crosses a seam only where both squares run it off the same edge cells; a run open on one side only would
-// leave dirt edge tiles facing grass across the seam. Such a run is closed one tile short of the border instead (a
+// leave dirt facing grass across the seam. Such a run is pulled back to one grass tile before the border instead (a
 // topology choice made before any tile is picked; the corridor underneath stays). Changes topo[i].road in place.
 function agreeRoads(fx, topo){
   const N = fx.N;
-  const spans = (t, side) => t.road.filter(q => q.open[side]).map(q => side === 'E' || side === 'W' ? `${q.y0}-${q.y1}` : `${q.x0}-${q.x1}`);
-  const close = (t, side, keep) => {
-    t.road = t.road.filter(q => {
-      if (!q.open[side] || keep.has(side === 'E' || side === 'W' ? `${q.y0}-${q.y1}` : `${q.x0}-${q.x1}`)) return true;
-      delete q.open[side];
-      if (side === 'W') q.x0 = 2; else if (side === 'E') q.x1 = N - 3; else if (side === 'N') q.y0 = 2; else q.y1 = N - 3;
-      return q.x1 - q.x0 >= 2 && q.y1 - q.y0 >= 2;
-    });
-  };
   for (const sm of fx.seams){
-    const [sa, sb] = sm.side === 'E' ? ['E', 'W'] : ['S', 'N'], A = topo[sm.a], B = topo[sm.b];
-    const a = new Set(spans(A, sa)), b = new Set(spans(B, sb)), both = new Set([...a].filter(k => b.has(k)));
-    close(A, sa, both); close(B, sb, both);
+    const A = topo[sm.a], B = topo[sm.b], east = sm.side === 'E';
+    const edge = (t, far, k) => t.road.has(east ? k*N + (far ? N - 1 : 0) : (far ? N - 1 : 0)*N + k);
+    let same = true;
+    for (let k = 0; k < N; k++) if (edge(A, true, k) !== edge(B, false, k)) same = false;
+    if (same) continue;
+    for (const [t, far] of [[A, true], [B, false]]){
+      for (let k = 0; k < N; k++) for (let d = 0; d < 2; d++){ const e = far ? N - 1 - d : d; t.road.delete(east ? k*N + e : e*N + k); }
+      t.road = threeWide(t.road, N, new Set(Object.values(t.openings).flat()));
+    }
   }
 }
 // seam contract: both sides open on the same rows (E) or columns (S)

@@ -122,6 +122,27 @@ if (r1.ok){
       check(G.gameplay(kb, fxR.secondary, maps, fxR.seams).issues.some(z => z.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a south seam opened outside its ports');
     }
   }
+  // the road is one piece: every dirt tile of a region joins every other, turns and seams included, over 6 seeds
+  for (const name of ['grass2x2', 'grass3x3']){
+    const road = new Set([rulesJson.road.fill, ...Object.values(rulesJson.road.corners).map(i => rulesJson.states[i].id)]);
+    const parts = [], crooks = []; let thin = 0;
+    for (let k = 0; k < 6; k++){
+      const fxR = load(path.join(__dirname, 'fixtures', `${name}.json`)), N = fxR.N; fxR.seed += k;
+      const topo = fxR.squares.map((sq, i) => S.chisel(sq, fxR, S.hash32(fxR.seed, i, 0x70))); S.agreeRoads(fxR, topo);
+      const left = new Set(); let crook = 0;
+      topo.forEach((t, i) => { for (const c of t.road) left.add(`${fxR.squares[i].x*N + c % N},${fxR.squares[i].y*N + ((c/N) | 0)}`); });
+      const all = new Set(left), at = (x, y) => all.has(`${x},${y}`);
+      for (const key of all){ const [x, y] = key.split(',').map(Number);
+        if ((!at(x - 1, y) && !at(x + 1, y)) || (!at(x, y - 1) && !at(x, y + 1))) thin++;
+        for (const dx of [-1, 1]) for (const dy of [-1, 1]) if (at(x + dx, y) && at(x, y + dy) && !at(x + dx, y + dy)) crook++; }
+      let n = 0;
+      while (left.size){ n++; const q = [left.values().next().value]; left.delete(q[0]);
+        while (q.length){ const [x, y] = q.pop().split(',').map(Number);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const o = `${x + dx},${y + dy}`; if (left.delete(o)) q.push(o); } } }
+      parts.push(n); crooks.push(crook);
+    }
+    check(parts.every(n => n === 1) && crooks.every(n => n > 0) && thin === 0, `${name}: the road is one joined piece that turns (pieces ${parts.join(' ')}; crooks ${crooks.join(' ')})`);
+  }
   // O7: the region's outer edge and its four-square corners are solved against the border block the game draws there
   {
     const fxR = load(path.join(__dirname, 'fixtures', 'grass3x3.json')), N = fxR.N, r = runPair(fxR, { kb, atlas, rules:R });

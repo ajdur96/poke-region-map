@@ -4,8 +4,9 @@
 O7 In-game test. Branch `claude/project-thread-4ffzu3`, PR [O7], Account A.
 - `tools/overworld/regionCheck.py`: finish, seam, tree and polish checks on an exported package, seen from inside each map. `porymapFlags.py`: the flags as a Porymap script (tried in Porymap 6.3.1).
 - `overworld/solver/solver.js` `scenery`: outer edges and four-square corners solved against the border block; `border` in the 2×2 and 3×3 fixtures; `solvedRegion.py` exports it. The 3×3 package is regenerated.
+- Paths turn and join: `roadPiece` in `solver.js` (owner ask, 2026-12-22); the O6 pair changes with it.
 - `tests/emu/regionViewTest.py`: the game's screen against the checkers' model of it.
-- Tests: `testSolver.js` passes; `testRegionCheck.py` 9 pass; region walk 388 of 388 steps; view test 4,437 of 4,437 tiles. Gallery not run: no legacy generator code changed.
+- Tests: `testSolver.js` passes; `testRegionCheck.py` 9 pass; region walk 394 of 394 steps; view test 4,742 of 4,742 tiles. Gallery not run: no legacy generator code changed.
 
 ## 2. Decisions logged
 `docs/decisions/overworld.md` › O7 In-game test.
