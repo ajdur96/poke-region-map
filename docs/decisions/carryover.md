@@ -1,6 +1,6 @@
 # Save Carryover — Decisions Log
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-22_
 
 A living record of decisions about carrying a finished save into the next Forge region, and the three-region trilogy. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -67,5 +67,5 @@ The owner's write-up of 2026-12-20 started in the Claude Project as `claude/carr
 - Breeding desk: how much reintroduction to add
 - Soft-bias strength vs. the region-variety slider
 - How legendaries and mythicals are caught
-- Professors and evil teams for regions 2 and 3 (sprite availability)
-- Region 2 and 3 opening and tutorial (region 1 uses "What is ecology?")
+- Professors and evil teams for regions 2 and 3 (sprite availability) **Decided 2026-12-22 (story › Trilogy cast, ST-12, ST-14); sprites still open in story › Open.**
+- Region 2 and 3 opening and tutorial (region 1 uses "What is ecology?") **Decided 2026-12-22 (ST-19): short welcome-back opening.**
