@@ -12,7 +12,7 @@ How poke-region-map is split across Claude sessions. Each numbered file is the p
 | 4 | Encounters and Data | code | E1 to E4, P1 to P3, A1 | [4-encounters-data.md](4-encounters-data.md) |
 | 5 | Dungeons and Safari | code | D1 to D6, S1 to S3 | [5-dungeons-safari.md](5-dungeons-safari.md) |
 | 6 | Story and Progression | Project chat for design, code for building | N1 to N7 | [6-story-progression.md](6-story-progression.md) |
-| 7 | Engine C | code | C1 to C5, X7 | [7-engine-c.md](7-engine-c.md) |
+| 7 | Engine C | code | C1 to C5, X7, X8 | [7-engine-c.md](7-engine-c.md) |
 | 8 | Forge and Release | code | R1 to R3, F2 to F5, A2 to A4 | [8-forge-release.md](8-forge-release.md) |
 
 ## Set up once
@@ -127,7 +127,7 @@ gantt
 | Hub | now, for the kickoff | every milestone; before O5, O6 and O7 (check-ins); when a handoff lists items for Hub; when PL-08 and PL-10 fall due |
 | Build and Export | now: F1, then X1 | X2 and X3 next; X5 once Arlington's overworld is done (O8a); X6 in v1b; whenever the harness or CI breaks |
 | Overworld | after X2 | it runs straight through to O8a; then O8c; O8b and O9 in v1b |
-| Engine C | after X1 | C4 first; X7 after X2; support while Story builds N4 and N5; X5 and X6 if PL-08 picks a data block |
+| Engine C | after X1 | C4 first; X7 after X2; X8 after X7, alongside Overworld; support while Story builds N4 and N5 |
 | Story and Progression | now: N1 in a design chat | N3 sheets after N1; build mode for N7 after R2; N4 and N5 once C4 and O8a are done |
 | Encounters and Data | now: E1 | E2 right after; P2 review sheets when Hub schedules them; E3 only if E2 shows a need; E4 in v1b |
 | Dungeons and Safari | after E1 | D2 and D3 after E1; S2 after E2; D4 and S3 after O8a; D5 and D6 in v1b |
@@ -148,7 +148,7 @@ Three at once is the sweet spot. v1a then waits only on the critical path, not o
 ## If only two run at once
 
 1. **Critical path slot:** Build and Export until X2, then Overworld until O8a, then Story build (N4, N5).
-2. **Side slot,** in this order: Encounters and Data (E1, E2), Engine C (C4 first), Story design (N1, N3), Forge and Release (R1, F2), Dungeons and Safari.
+2. **Side slot,** in this order: Forge and Release (R1 only), Encounters and Data (E1, E2), Engine C (X8, then C4), Story design (N1, N3), Forge and Release (F2), Dungeons and Safari.
 
 With two accounts, each account owns one slot (RULES.md › Two accounts).
 

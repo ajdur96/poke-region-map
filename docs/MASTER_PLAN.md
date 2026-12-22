@@ -86,7 +86,7 @@ _Now: F1 done 2026-12-15 (CI runs every Node test, MIT LICENSE, NOTICE, README f
 | F5 Demo as an entry point | S | F3 | the demo runs on `src/` with an offline config |
 
 ### X. ROM export and build
-_Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge encounter tables in the ROM with time of day checked in CI); Dec 21: a Forge Town Map in the ROM, opened from the PokéNav and compared with the export in CI, the last M1 box; X4 built (PR 14, Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps, walked across all 16 seam crossings in CI; X7 delivery spike built Dec 21: one build, then Route 101 written into the ROM's data block with no recompiling, walked in CI; PL-08 waits on the Hub review._
+_Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge encounter tables in the ROM with time of day checked in CI); Dec 21: a Forge Town Map in the ROM, opened from the PokéNav and compared with the export in CI, the last M1 box; X4 built (PR 14, Account A, Dec 21): a solver-made 3×3 region exports as nine connected maps, walked across all 16 seam crossings in CI; X7 delivery spike built Dec 21: one build, then Route 101 written into the ROM's data block with no recompiling, walked in CI; PL-08 decided Dec 21: engine built once, regions written in as data (X8)._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
@@ -95,12 +95,13 @@ _Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge enco
 | X3 Encounter slice | S | X1 | the apply script installs `wild_encounters.json` with per-table rates and the manifest (EN-03); time-of-day encounters switched on and seen in game |
 | X4 Connected maps (Milestone B) | M | X2, O6 | generated 2×2, then 3×3 maps connect, seams draw right, the player walks across |
 | X7 Delivery spike | S | X2 | one map loads from a data block through engine hooks in a harness-built ROM; the result settles PL-08 at the Hub review right after X7 |
-| X5 Whole-region package | L | O8a, R1, X7 | every square exported in the form PL-08 chose, with connections, warps, heal locations, Fly, MAPSECs and the Pokédex area map |
-| X6 Public package (v1b) | M | X5, F4 | the v1b areas build into ROMs the way PL-08 chose, with clear errors |
+| X8 Region data system | L | X7 | the engine loads a region from the data block with no recompiling, in this order: scripts first (one sign, one trainer), then events and warps, headers, connections, new maps and layouts, wild tables (PL-09), Town Map, Fly and heal locations; each step checked in the emulator in CI |
+| X5 Whole-region package | L | O8a, R1, X8 | every square written into the ROM as data (PL-08, PL-18), with connections, warps, heal locations, Fly, MAPSECs and the Pokédex area map |
+| X6 Public package (v1b) | M | X5, F4 | in the browser, the player loads their own Emerald and gets a finished ROM, with clear errors; the engine reaches the page as a BPS patch (the ROM is past the 16 MB IPS limit); a region file carries the Forge and engine versions, warns when they differ, and is tested to make the same ROM again (PL-19) |
 
 **Draws on:** Roguémon's engine glue (X2, X4, X5, X7); PokéBacon's headless mGBA driver and capacity review (X1), decomp reader (X2) and WebAssembly build (X6); Porygion (X5).
 
-**Decisions needed:** how v1b delivers a ROM (PL-08).
+**Decisions needed:** none open (PL-08 decided 2026-12-21).
 
 ### O. Overworld (order of work: OA-05)
 _Now: steps 1 to 3 done (X2 merged Dec 18); O4 knowledge base built (PR 11, Account A); OW-10 forest and mangrove rows decided (Petalburg, Mossdeep); O5 grassland Feature Atlas built (PR 12, Account A): 31 features, all 22 hard stamps validated; O6 solver built (PR 13, Account A): fixture pair passes both hard gates, 50 of 50 seeds, dirt road piece; waiting on the owner's check-in._
@@ -163,7 +164,7 @@ _Now: region map, editor and Town Map export are mature._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
-| R1 Slot budgets | S | none | conflicts 1 and 2 resolved; Forge, exporter and logs agree on towns, routes (34 slots) and landmarks; story and feature MAPSECs reserved |
+| R1 Slot budgets | S | none | the exporter takes 24 landmarks with borrowed Kanto names, leaving `MAPSEC_SAFARI_ZONE` for the Safari Zone (PL-20); a borrowed name is checked on the in-game Town Map; the Forge makes exactly 16 towns (PL-15), with the owner deciding what fills a region that comes up short; routes stay within 34 slots; every demo seed 1 to 12 exports |
 | R2 Game layout inputs | S | N1 | start town (the Surf gym town), random gym towns and the Safari site set in the Forge |
 | R3 Input hardening (v1b) | M | v1a | *Proposed:* land cover read as raw classes rather than by colour, water from geometry rather than map tile colours, and the OpenStreetMap tile policy checked; same data sources |
 
@@ -257,7 +258,8 @@ gantt
     X2 Prove map export              :crit, x2, after x1, 5d
     X3 Encounter slice               :x3, after x1, 2d
     X7 Delivery spike                :x7, after x2, 2d
-    X5 Whole-region package          :x5, after o8a r1 x7, 10d
+    X8 Region data system            :x8, after x7, 10d
+    X5 Whole-region package          :x5, after o8a r1 x8, 10d
     section Encounters
     E1 Validation harness            :e1, 2000-01-01, 5d
     E2 Calibration                   :e2, after e1, 10d
