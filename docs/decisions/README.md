@@ -100,7 +100,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | DU-05 | One cast per dungeon; the knob is floor overlap | 2026-12-13 | dungeons › Encounters |
 | SA-01 | The player establishes the Safari Zone, in the start town | 2026-12-14 | safari › Concept |
 | SA-02 | Equal swaps per area per stage; families per area is the knob | 2026-12-14 | safari › Concept |
-| ST-01 | Simplified Emerald story; open world after the tutorial; badge gates only | not dated | story › Concept |
+| ST-01 | Simplified Emerald story; open world after the tutorial; badge gates only *(story depth superseded by ST-11)* | not dated | story › Concept |
 | ST-02 | 12 to 24 towns, one gym each; the user picks the start town, which is the Surf gym town *(town range superseded by PL-15)* | not dated | story › Towns, Start town |
 | ST-03 | Gyms by habitat; one-Pokémon gauntlet; the winning Pokémon gets the field move | not dated | story › Gyms and HMs |
 | ST-04 | Final eight HMs and their single-use items | not dated | story › HM list |
@@ -108,8 +108,18 @@ Full wording and reasons are in the logs. This table only names each decision an
 | ST-06 | Aqua/Magma events folded into the missions | 2026-11-29 | story › Villain teams |
 | ST-07 | The generator checks the region's data agrees with each mission's lesson | 2026-11-29 | story › Mission template |
 | ST-08 | Every story event has a fallback location that works anywhere on Earth | not dated | story › Story event locations |
-| ST-09 | Legendaries: Kyogre and Groudon keep their roles; Rayquaza and the other slots are drawn | 2026-11-24 | story › Legendaries |
+| ST-09 | Legendaries: Kyogre and Groudon keep their roles; Rayquaza and the other slots are drawn *(Sky Pillar dropped, ST-13)* | 2026-11-24 | story › Legendaries |
 | ST-10 | Main goal is filling the Pokédex; no trading required | not dated | story › Main goal |
+| **ST-11** | Region 1 keeps the Emerald cast's Aqua and Magma, Groudon and Kyogre; the plot is a new ecology plot the owner outlines | 2026-12-22 | Owner, story design; story › Concept |
+| **ST-12** | Villain team pairs in fixed order: Aqua/Magma, Rocket/Plasma, Galactic/Flare; two parallel chains per region | 2026-12-22 | Owner, story design; story › Villain teams |
+| **ST-13** | Story legendaries: Groudon/Kyogre, Reshiram/Zekrom, Xerneas/Yveltal; a drawn legendary at each finale's restored site; no Sky Pillar | 2026-12-22 | Owner, story design; story › Legendaries |
+| **ST-14** | Trilogy cast: gym generation from the Pokédex selection; champion, Elite Four from any generation; professor from the starter selection; one person, one role, across the trilogy | 2026-12-22 | Owner, story design; story › Trilogy cast |
+| **ST-15** | League opens after 8 badges and the finale; Arlington ships the tutorial, story missions and finale | 2026-12-22 | Owner, story design; story › Field research |
+| **ST-16** | Start town: trigger tiles at every exit; Old Rod Surfer guaranteed; no release guard, floaties in water-only towns | 2026-12-22 | Owner, story design; story › Start town, Gyms |
+| **ST-17** | Gym fallback tops up to 6 species from the nearest related habitat | 2026-12-22 | Owner, story design; story › Gyms |
+| **ST-18** | Trade evolutions use the engine's items (Linking Cord, held items used directly) | 2026-12-22 | Owner, story design (conflict 8); story › Gyms |
+| **ST-19** | Regions 2 and 3 open with a short welcome-back mission; the egg hatches at its end | 2026-12-22 | Owner, story design; story › Tutorial |
+| **EN-18** | The player selects at least 3 generations | 2026-12-22 | Owner, story design; encounters › Species pool |
 | ME-01 | Aim at middle school | not dated | mechanics › Target age |
 | ME-02 | Custom Field Notes quest menu | 2026-11-27 | mechanics › Quest menu |
 | ME-03 | Pokémon followers are earned rewards (custom C) | not dated | mechanics › Followers |
@@ -128,11 +138,11 @@ Found while building the plan. Each needs the owner's call before the phase that
 | # | Conflict or gap | Proposed resolution (Claude) | Blocks | Owner's call |
 |---|---|---|---|---|
 | 1 | **Town count.** ST-02 allows up to 24 towns. overworld › Decided accepts a cap of 16 "if necessary" and lists "town count above 16" as Open. The exporter stops above 16 town slots. | v1a caps at 16; R1 decides for v1b between borrowing Kanto sections and adding MAPSECs. | R1 | 2026-12-15: "just 16." Then: "let's just say that there is 16 towns. I don't want more or less." PL-15. |
-| 2 | **Landmark slots.** DU-03 gives 24 landmark name slots (16 plus borrowed Kanto ones). The exporter has 16, and two of them are `MAPSEC_SAFARI_ZONE` and `MAPSEC_SKY_PILLAR`, which the Safari Zone and the Sky Pillar story site need for themselves. | R1 reserves the MAPSECs that story and features need, then adds Kanto borrowing to the exporter. | R1, X5 | 2026-12-15: "Safari zone will be located in a city, and I'm reconsidering borrowing so heavily from the emerald story so I'm not sure if sky pillar will exist or be central." R1 reserves no Sky Pillar MAPSEC until N1 decides. 2026-12-21: "4. A" (24 slots with borrowed Kanto names). PL-20. |
+| 2 | **Landmark slots.** DU-03 gives 24 landmark name slots (16 plus borrowed Kanto ones). The exporter has 16, and two of them are `MAPSEC_SAFARI_ZONE` and `MAPSEC_SKY_PILLAR`, which the Safari Zone and the Sky Pillar story site need for themselves. | R1 reserves the MAPSECs that story and features need, then adds Kanto borrowing to the exporter. | R1, X5 | 2026-12-15: "Safari zone will be located in a city, and I'm reconsidering borrowing so heavily from the emerald story so I'm not sure if sky pillar will exist or be central." R1 reserves no Sky Pillar MAPSEC until N1 decides. 2026-12-21: "4. A" (24 slots with borrowed Kanto names). PL-20. 2026-12-22: no Sky Pillar (ST-13). |
 | 3 | **Climate.** encounters › Stage 2 still lists WorldClim variables as decided, and Data sources still lists WorldClim. EN-11 replaced it. | Mark both lines Superseded by EN-11. | none | 2026-12-15: approve. Marked in place. |
 | 4 | **Starter lines.** encounters › Stage 3 hard filters and the slice roster still exclude the offered starter lines. Scope (2026-12-01) says they are no longer excluded, and EN-12 takes starters from absent families. | Mark the Stage 3 line Superseded. | none | 2026-12-15: approve. Marked in place. |
 | 5 | **Overworld log status.** Corridor Option C (11-25) was replaced by OW-05; the 2×2 tree lattice (11-28) by 1×2 columns (12-05). Neither old line is marked. The header says 11-27 but entries run to 12-05. The Open list still has items the approved architecture replaced, such as the 80% off-path target (step 4 measured 88 to 89%) and the proto-1 and proto-2 reviews. | Mark the replaced lines, refresh the header and Open list. | none | 2026-12-15: approve. Marked in place. |
 | 6 | **Crosswalk status.** It is titled DRAFT, yet all six owner questions are decided. encounters › Open still says it awaits review. | Approve it (weights stay placeholders to calibrate), or name what is still draft. | E2 | 2026-12-15: approve. Crosswalk approved; weights are placeholders for E2. |
 | 7 | **Milestone order.** EN-16 put the ROM vertical slice before the ecological layers. The layers came first and no ROM has been built. | PL-04. | M1 | 2026-12-15: approved. PL-04. |
-| 8 | **Trade evolutions.** ST-10 says no trading is required, but nothing decides how trade evolutions (Kadabra, Machoke, Graveler, Haunter and later ones) work for the player's own Pokémon. | Add to the C3 design questions. | C3 | 2026-12-15: approved. On C3's list. |
+| 8 | **Trade evolutions.** ST-10 says no trading is required, but nothing decides how trade evolutions (Kadabra, Machoke, Graveler, Haunter and later ones) work for the player's own Pokémon. | Add to the C3 design questions. | C3 | 2026-12-15: approved. On C3's list. 2026-12-22: engine items (ST-18). |
 | 9 | **Stale handoff rules.** `docs/handoffs/2026-12-14-encounters.md` says to log decisions in `claude/wild-encounters-decisions.md` and that pushing straight to `main` is fine. | Mark both lines superseded by PL-05 and PL-12. | E1 | 2026-12-15: approve. Marked in place. |

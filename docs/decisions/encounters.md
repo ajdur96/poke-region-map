@@ -246,7 +246,7 @@ The generator answers four separate questions per table (zone × method × time 
 
 # Scope
 
-- **Species pool:** all generations (pokeemerald-expansion), filtered by the generation toggle.
+- **Species pool:** all generations (pokeemerald-expansion), filtered by the generation toggle. **Minimum 3 generations (owner, 2026-12-22, EN-18).**
 - **Excluded from the wild:** legendaries and mythicals; **Paradox Pokémon and Ultra Beasts (decided 2026-11-24, for now)**. **Starter lines are no longer excluded (decided 2026-12-01):** traditional starters can appear in the wild.
   - Earlier rule (changed): the offered starters' lines were excluded from the wild.
 - **Legendaries and mythicals outside the wild tables (decided 2026-11-24):**

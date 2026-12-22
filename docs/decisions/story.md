@@ -1,6 +1,6 @@
 # Story — Decisions Log
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-22_
 
 A living record of story decisions for this project. "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -8,10 +8,11 @@ A living record of story decisions for this project. "Why" lines record only rea
 
 ## Concept
 
-- A simplified version of Pokémon Emerald's story.
+- A simplified version of Pokémon Emerald's story. **Superseded 2026-12-22 by ST-11: the Emerald cast in region 1 is Aqua and Magma plus Groudon and Kyogre; the plot is a new ecology plot.**
 - Open world from the start: the player can immediately wander anywhere on the map (after the tutorial — see below).
 - No HM gates to the story, only badge gates.
 - Generally educational about ecology, plus geography and local history.
+- **Story depth (decided 2026-12-22, ST-11):** "Emerald cast, new ecology plot". The owner then confirmed the cast for region 1: "Correct, those 2 pairs for region 1 cast." (Aqua and Magma; Groudon and Kyogre.) Professor, gym leaders, champion and Elite Four are drawn (see "Trilogy cast"). The owner writes the region 1 plot outline himself; its event list replaces the realignment table.
 
 ## Audience
 
@@ -44,31 +45,37 @@ A living record of story decisions for this project. "Why" lines record only rea
 ## Start town
 
 - The start town is chosen by the user (in the generator).
-- The player starts in the town with the gym that gives access to Surf (Brawly's water's edge gym).
+- The player starts in the town with the gym that gives access to Surf (Brawly's water's edge gym). *(Brawly: leaders are now drawn, ST-14; the start town keeps the water's edge gym.)*
 - That town also gives the Old Rod.
   - Why: so a player who starts on an island won't be soft locked.
 - The start town's Poké Mart sells the pool floaty.
+- **Exits closed until the tutorial ends (decided 2026-12-22, ST-16):** "Trigger tiles at every exit." The exporter places an invisible trigger on every exit of the start town, land and water; stepping on it plays a line and walks the player back. The tutorial's flag clears them.
+- **A Surfer before the first gym (decided 2026-12-22, ST-16):** "Guarantee an Old Rod Surfer." The generator makes sure the start town's Old Rod table holds at least one species that can learn Surf.
 
 ## Tutorial
 
 - The "What is ecology?" mission serves as the tutorial for the game.
-- Based on Emerald's beginning: save Birch from a Poochyena, then go fight the rival.
+- Based on Emerald's beginning: save Birch from a Poochyena, then go fight the rival. *(Birch becomes the region's professor slot, ST-14.)*
 - The player must complete it before starting to wander.
 - What it teaches (approved): time of day (clock), first battle, starter choice, type matchups (rival battle), Pokédex / field research intro, catching, Pokémon Center, Poké Mart, Old Rod, gym rules, open world / local history signs.
 - Running Shoes: removed from the tutorial — the player has them from the beginning.
+- **Regions 2 and 3 (decided 2026-12-22, ST-19):** "Short welcome-back opening." A brief mission: meet the new professor, get the egg (CO-01), see the region's teams; the egg hatches at the end. The start-town exit triggers apply until it ends.
 
 ## Villain teams
 
-- Keep Team Aqua and Team Magma.
+- Keep Team Aqua and Team Magma. *(Region 1. Regions 2 and 3: ST-12.)*
 - Field research is tied in with the Aqua/Magma story.
-- **Aqua/Magma events are folded into the research missions (decided 2026-11-29).** Events are being rearranged so they match the mission subjects better (see "Proposed realignment" below).
+- **Aqua/Magma events are folded into the research missions (decided 2026-11-29).** Events are being rearranged so they match the mission subjects better (see "Proposed realignment" below). *(Still holds; which events, from the owner's outline, Part 2.)*
 - Direction (to try): make many story events happen indoors, so what happens can be controlled better (e.g., when Maxie or Archie walks in, no custom walking route through generated maps is needed).
 - Two parallel chains (Aqua and Magma). The paths are separate, so neither locks the other until Mt. Pyre.
 - Maxie's and Archie's introductions are in one section, both after 2 badges.
-- The Weather Institute and volcano summit events share one badge stage. (Under review in the realignment.)
+- The Weather Institute and volcano summit events share one badge stage. (Under review in the realignment.) *(Pending the owner's outline, Part 2.)*
 - Petalburg Woods and the Devon Goods theft are NOT merged (for now).
 - The Groudon/Kyogre crisis stays outdoors: a heavy storm all over the region.
   - The clash site could still be functionally indoors as a repeated map with an entrance and an exit (e.g., a crater, forest grotto, mountain peak) — the same way Petalburg Woods is essentially indoors.
+- **Team pairs, fixed order (decided 2026-12-22, ST-12):** owner: "the two pairs I have decided right now are aqua/magma, and rocket/plasma. I'd like to get another pair too." Order: "Fixed order." Third pair: "Galactic and Flare."
+  - Region 1: Aqua and Magma. Region 2: Rocket and Plasma. Region 3: Galactic and Flare.
+  - Each pair runs as two parallel chains, like Aqua and Magma.
 
 ### Event timeline (approved 2026-11-24; under review in the realignment)
 
@@ -84,7 +91,7 @@ A living record of story decisions for this project. "Why" lines record only rea
 | 7 | Region-wide storm | ← |
 | 8 | Sky Pillar + finale mission, then the League | ← |
 
-### Proposed realignment: story events inside missions (2026-11-29, not decided)
+### Proposed realignment: story events inside missions (2026-11-29, not decided) *(Replaced by the owner's outline, Part 2.)*
 
 Mission order is unchanged; story events move to the mission whose subject they fit.
 
@@ -110,7 +117,7 @@ Mission order is unchanged; story events move to the mission whose subject they 
 
 - Note: the Magma chain before Mt. Pyre becomes thin (the intro plus the joint fight); the Aqua and Magma chains meet at badge 3 without either locking the other.
 
-- Submarine replacement: undecided. Options considered: drilling rig from a water facility; research dive probe; a crate of air canisters.
+- Submarine replacement: undecided. Options considered: drilling rig from a water facility; research dive probe; a crate of air canisters. *(Pending the owner's outline, Part 2.)*
 
 ## Story event locations
 
@@ -148,13 +155,15 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 | Space Center | Planetarium, observatory, airport | Radio telescope, communications tower | Fictional research station in a town |
 | Kyogre site | Deepest ocean (via Dive) | Deepest/largest lake | Generated underground aquifer cave |
 | Storm clash site | Impact crater | Caldera, basin, lowest point | Generated crater/grotto map |
-| Sky Pillar | **Decided:** random location with no other dungeon | — | Generated tower map at that location |
+| Sky Pillar | **Decided:** random location with no other dungeon | — | Generated tower map at that location **Superseded 2026-12-22 by ST-13: no Sky Pillar.** |
+| Finale site (drawn legendary) | Decided with Part 2 | | |
 
 ## Legendaries
 
 - Kyogre and Groudon are NOT switched; they keep their story roles.
-- **Rayquaza can be switched (decided 2026-11-24).** Its replacement settles Groudon and Kyogre's clash. **Pool: any legendary or mythical that isn't part of a group** (Victini and Heatran were only examples). **Picked at random** (decided). The Sky Pillar location does not follow the replacement (decided).
+- **Rayquaza can be switched (decided 2026-11-24).** Its replacement settles Groudon and Kyogre's clash. **Pool: any legendary or mythical that isn't part of a group** (Victini and Heatran were only examples). **Picked at random** (decided). The Sky Pillar location does not follow the replacement (decided). **The Sky Pillar is dropped (2026-12-22, ST-13): the drawn legendary appears at the finale mission's site, a habitat the player helped restore.**
   - Earlier rule (changed): no story legendary was switched.
+- **Story legendaries per region (decided 2026-12-22, ST-13):** "Reshiram/Zekrom, Xerneas/Yveltal." Region 1: Groudon and Kyogre. Region 2: Reshiram and Zekrom. Region 3: Xerneas and Yveltal. Each region still ends with its own drawn legendary at the finale site.
 - Non-story legendary slots are filled with other legendaries and mythicals as one-time encounters (decided 2026-11-24):
   - **Count:** Emerald's number of one-time legendary/mythical slots.
   - **Mythicals included.**
@@ -183,6 +192,8 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Rewards: story progress for sure; perhaps key items and other bonuses.
 - Rival: a friendly research partner.
 - Missions needing some custom C (e.g., per-action research tasks) are fine — included for now, to be tested when it's time to code.
+- **League gate (decided 2026-12-22, ST-15):** "8 badges and the finale." The League opens after eight badges and the Saving habitats finale, so both villain chains must be finished. Other missions stay optional.
+- **Missions in the first Arlington build (decided 2026-12-22, ST-15):** "Tutorial, story ones, finale." The count follows the owner's outline (Part 2).
 
 ### Mission template (decided 2026-11-28; steps revised 2026-11-29)
 
@@ -191,11 +202,11 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Mission progress is shown in a custom UI (the "Field Notes" quest menu — see the mechanics decisions log).
 - **Each mission follows six scientific-method steps (decided 2026-11-29):**
   1. **Observe:** the player stumbles upon some scene.
-  2. **Question:** Birch's Match Call — he poses a question about what the player saw and tells them to visit the expert.
+  2. **Question:** Birch's Match Call — he poses a question about what the player saw and tells them to visit the expert. *(Birch: the region's professor, ST-14.)*
   3. **Hypothesis:** the player talks to the expert and receives the main mission.
   4. **Experiment:** the primary mission, several objectives.
   5. **Analyze:** the NPC follower, more objectives, a climactic battle.
-  6. **Conclude:** final quiz, Birch's review, mission finished.
+  6. **Conclude:** final quiz, Birch's review, mission finished. *(Birch: the region's professor, ST-14.)*
   - Steps 1, 4 and 5 (the doing steps) can each happen in different squares.
   - Earlier version (changed): 7 objectives per mission, one per scientific-method step; the follower appeared only in the last step.
 - The final quiz / Birch's check is required, but the player can retry.
@@ -218,9 +229,9 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Field moves (used by Pokémon) still need badges to work. Single-use HM items are the exception (see below).
 - Each gym is based on a habitat rather than a type. Each habitat has an HM associated with it.
 - Gyms don't need to be located in the habitat they specialize in (e.g., a desert town can give out the Surf HM).
-- Same gym leaders as Emerald.
+- Same gym leaders as Emerald. **Superseded 2026-12-22 by ST-14: leaders are drawn per region.**
 - Leaders don't keep their Emerald types; their Pokémon come from their habitat.
-- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28).
+- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28). **Trigger decided 2026-12-22 (ST-17): "Top up to 6 from nearest habitat." If the gym's habitat has fewer than 6 regional species, species from the nearest related habitat are added until there are 6; the gym keeps its own species.**
 - Entering a gym: the player chooses one of their Pokémon that can learn that gym's HM (habitat of origin is NOT required) and can only use that Pokémon through a gauntlet of one-on-one battles (each trainer also has only one Pokémon) until reaching the gym leader.
   - Earlier idea (dropped): the Pokémon had to be from that habitat AND able to learn the HM.
 - Tate & Liza: 2-vs-1 (their two Pokémon against the player's one).
@@ -232,10 +243,14 @@ Each event walks down its ladder until something fits: ① ideal real feature �
   - Why: encounter levels also scale with badges.
 - Pokémon data will be changed to make HMs far more commonly teachable.
 - Why (overall): makes it feel like a gym really is a place of learning and training.
+- **No release guard (decided 2026-12-22, ST-16):** "No guard, floaties only." Every Poké Mart in a town reachable only by water sells the pool floaty. Known gap: a player with no money could still be stuck; the progression checker (N7) reports it.
+- **Trade evolutions (decided 2026-12-22, ST-18):** "Use the engine's items as is." pokeemerald-expansion 1.17.2 already has the Linking Cord (Kadabra, Machoke, Graveler, Haunter) and item routes for held-item trade evolutions (Metal Coat, King's Rock, Dragon Scale, Up-Grade, Protector, Electirizer, Magmarizer). Where they are found and their prices: C3.
 
 ### Gym leaders → habitat → HM (decided)
 
 The 8 FRLG habitats are gym "umbrellas"; Scarlet/Violet biomes are grouped under them (decided). See the habitat–land cover crosswalk doc for the biomes themselves.
+
+_Leader names are region 1's Emerald defaults; leaders are now drawn (ST-14). Habitat → HM stands._
 
 | Leader | Habitat | HM | SV biomes under it |
 |---|---|---|---|
@@ -285,6 +300,19 @@ The 8 FRLG habitats are gym "umbrellas"; Scarlet/Violet biomes are grouped under
 
 ---
 
+## Trilogy cast (decided 2026-12-22, ST-14)
+
+Each region has a cast sheet: professor, two villain teams (ST-12), story legendaries (ST-13), eight gym leaders, champion, Elite Four.
+
+- **Gym leaders:** owner: "we will systematically pick one generation to keep all of the gym leaders, and the generation will be one of the generations selected for the Pokédex." A different generation each region.
+  - **Gen 7 (decided):** "4 kahunas and 4 trial captains."
+  - Generations with more than 8 leaders: 8 are drawn with the region's seed.
+- **Minimum generations:** owner: "let's set a minimum of 3 generations the player must include." (EN-18)
+- **Champion and Elite Four:** owner: "Let's rotate professor and champ/elite 4 on their own." Then: "Perhaps the champion can rotate separately from the elite 4 too." And: "Elite 4 and champ not limited to selected generations."
+- **Professor:** owner: "Select professors from the regions selected for starters (separate from Dex selection), and add random ones if they select less than 3 generations." Region 1's professor is drawn too ("No fixed Birch; any gen").
+- **No person in two roles (decided):** "Gyms first, then skip used people." One registry of people, each with one ID and every role they have held (e.g. Koga, Wallace, Blue, Lance, Kukui). Roles fill in order: the gym generation's leaders, then the champion, then the Elite Four, then the professor. Each pick skips anyone already used in this region or an earlier one; the carryover stamp carries the used IDs (K2).
+- Engine note (checked in 1.17.2): battle sprites ship for the Hoenn cast and the FRLG Kanto cast (Oak, Rocket, the eight Kanto leaders, Elite Four, Champion rival). Everyone else needs sprites (PL-11 for imports). Overworld sprites not checked.
+
 # Missions (approved for now)
 
 27 concepts merged into 17 missions. Missions unlock by badge count (any badges, since gyms are in any order). Names are placeholders.
@@ -313,14 +341,14 @@ The 8 FRLG habitats are gym "umbrellas"; Scarlet/Violet biomes are grouped under
 
 # Open
 
-- Approve or edit the proposed realignment of story events into missions
-- Whether story-carrying missions are required to reach the League
+- Approve or edit the proposed realignment of story events into missions *(Replaced: owner's outline, Part 2.)*
+- Whether story-carrying missions are required to reach the League **Decided 2026-12-22 (ST-15).**
 - Concurrent missions; future subjects (being workshopped)
 - Objective library expansion (tabled)
-- Gym fallback: what triggers it (e.g., fewer than N regional species in a gym's habitat)
+- Gym fallback: what triggers it (e.g., fewer than N regional species in a gym's habitat) **Decided 2026-12-22 (ST-17).**
 - Submarine replacement (drilling rig / dive probe / air canister crate / other)
 - Approve or edit the proposed location ladders
-- How start-town exits are blocked until the tutorial is done
+- How start-town exits are blocked until the tutorial is done **Decided 2026-12-22 (ST-16).**
 - Detailed plan for each mission; which local expert leads each mission
 - Which Pokémon get added HM compatibility (and how much)
 - Single-use items: prices; which Poké Marts sell which items
@@ -328,8 +356,11 @@ The 8 FRLG habitats are gym "umbrellas"; Scarlet/Violet biomes are grouped under
 - Rock Climb: where climbable walls are placed
   - Field-move implementation: resolved (2026-11-27) — Rock Climb (ghoulslash's version) is already in pokeemerald-expansion (merged in 1.13.0). See the mechanics decisions log.
 - Waterfalls: decide in the map design phase (if included, Surf scales them automatically)
-- Start gym: how the player gets a Surf-capable Pokémon before the first gym (e.g., guarantee an Old Rod species that can learn Surf)
-- Soft-lock guard: prevent releasing the last Pokémon able to Surf (and maybe Fly)
+- Start gym: how the player gets a Surf-capable Pokémon before the first gym (e.g., guarantee an Old Rod species that can learn Surf) **Decided 2026-12-22 (ST-16).**
+- Soft-lock guard: prevent releasing the last Pokémon able to Surf (and maybe Fly) **Decided 2026-12-22 (ST-16): no guard; floaties in water-only towns.**
 - Follower NPC for missions: check what pokeemerald-expansion supports
 - Wikidata text template
 - Legendaries: where drawn (non-story) legendaries are placed (location ladders?)
+- Which drawn leader takes which habitat gym, and what replaces Tate & Liza's 2-vs-1 when Gen 3 isn't drawn
+- Gen 8 has no Elite Four (harmless while the Elite Four draws from every generation)
+- Sprites for casts beyond Hoenn and Kanto, and for Plasma, Galactic and Flare
