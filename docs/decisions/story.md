@@ -250,7 +250,7 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 
 The 8 FRLG habitats are gym "umbrellas"; Scarlet/Violet biomes are grouped under them (decided). See the habitat–land cover crosswalk doc for the biomes themselves.
 
-_Leader names are region 1's Emerald defaults; leaders are now drawn (ST-14). Habitat → HM stands._
+_Leader names are region 1's Emerald defaults; leaders are now drawn (ST-14). Habitat → HM stands._ *The Gen 3 row of the table in "Gym leaders by generation" below gives the same mapping.*
 
 | Leader | Habitat | HM | SV biomes under it |
 |---|---|---|---|
@@ -306,12 +306,35 @@ Each region has a cast sheet: professor, two villain teams (ST-12), story legend
 
 - **Gym leaders:** owner: "we will systematically pick one generation to keep all of the gym leaders, and the generation will be one of the generations selected for the Pokédex." A different generation each region.
   - **Gen 7 (decided):** "4 kahunas and 4 trial captains."
-  - Generations with more than 8 leaders: 8 are drawn with the region's seed.
+  - Generations with more than 8 leaders: 8 are drawn with the region's seed. **Superseded 2026-12-22 by ST-20: each generation uses one fixed roster of eight, mapped below.**
 - **Minimum generations:** owner: "let's set a minimum of 3 generations the player must include." (EN-18)
 - **Champion and Elite Four:** owner: "Let's rotate professor and champ/elite 4 on their own." Then: "Perhaps the champion can rotate separately from the elite 4 too." And: "Elite 4 and champ not limited to selected generations."
 - **Professor:** owner: "Select professors from the regions selected for starters (separate from Dex selection), and add random ones if they select less than 3 generations." Region 1's professor is drawn too ("No fixed Birch; any gen").
 - **No person in two roles (decided):** "Gyms first, then skip used people." One registry of people, each with one ID and every role they have held (e.g. Koga, Wallace, Blue, Lance, Kukui). Roles fill in order: the gym generation's leaders, then the champion, then the Elite Four, then the professor. Each pick skips anyone already used in this region or an earlier one; the carryover stamp carries the used IDs (K2).
 - Engine note (checked in 1.17.2): battle sprites ship for the Hoenn cast and the FRLG Kanto cast (Oak, Rocket, the eight Kanto leaders, Elite Four, Champion rival). Everyone else needs sprites (PL-11 for imports). Overworld sprites not checked.
+
+### Gym leaders by generation (decided 2026-12-22, ST-20)
+
+One fixed roster of eight per generation, mapped to the habitats one by one with the owner. Leaders' Pokémon still come from the habitat (ST-03), so the mapping is character and hometown, not type.
+
+| Habitat (HM) | Gen 1 | Gen 2 | Gen 3 | Gen 4 | Gen 5 | Gen 6 | Gen 7 | Gen 8 | Gen 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Water's edge (Surf, start town) | Misty | Chuck | Brawly | Crasher Wake | Elesa | Valerie | Lana | Bea | Kofu |
+| Sea (Dive) | Blaine | Pryce | Juan | Candice | Marlon | Wulfric | Hala | Nessa | Iono |
+| Grassland (Fly) | Blue | Falkner | Winona | Fantina | Skyla | Viola | Hapu | Milo | Brassius |
+| Urban (Defog) | Lt. Surge | Whitney | Wattson | Volkner | Cheren | Clemont | Nanu | Piers | Larry |
+| Rough terrain (Rock Smash) | Brock | Jasmine | Roxanne | Byron | Clay | Korrina | Olivia | Raihan | Ryme |
+| Mountain (Rock Climb) | Koga | Clair | Norman | Maylene | Drayden | Grant | Kiawe | Kabu | Grusha |
+| Cave (Strength) | Sabrina | Morty | Tate & Liza | Roark | Roxie | Olympia | Ilima | Gordie | Tulip |
+| Forest (Cut) | Erika | Bugsy | Flannery | Gardenia | Burgh | Ramos | Mallow | Opal | Katy |
+
+- **Gen 1:** Blue leads instead of Giovanni (owner: "Let's use Blue for the viridian gym leader instead of Giovanni"), so Rocket's boss is never also a leader.
+- **Gen 2:** Johto's eight only (owner: "yes on johto only"); the Kanto leaders in Gold and Silver stay Gen 1, and Janine is left out.
+- **Gen 3:** "juan only. keep 2 v 1." Wallace is only in the champion pool; Tate & Liza keep their 2-vs-1.
+- **Gen 5:** Black 2 and White 2's roster. Owner: "don't use the trio ... or iris"; "keep iris only is the champion pool and not the gym pool, like we did with wallace". Final layout: "Layout B but swap skyla and elesa." Brycen and Lenora are left out.
+- **Gen 7:** the four kahunas (Hala, Olivia, Nanu, Hapu) and four trial captains (Lana, Kiawe, Ilima, Mallow). Sophocles, Acerola and Mina are left out.
+- **Gen 8:** Sword's roster (Bea, Gordie); Shield's Allister and Melony are left out.
+- People who also hold other roles (Koga, Blue, Hala, Olivia, Larry and others) are leaders first and skipped for later roles (ST-14).
 
 # Missions (approved for now)
 
@@ -361,6 +384,6 @@ Each region has a cast sheet: professor, two villain teams (ST-12), story legend
 - Follower NPC for missions: check what pokeemerald-expansion supports
 - Wikidata text template
 - Legendaries: where drawn (non-story) legendaries are placed (location ladders?)
-- Which drawn leader takes which habitat gym, and what replaces Tate & Liza's 2-vs-1 when Gen 3 isn't drawn
+- Which drawn leader takes which habitat gym, and what replaces Tate & Liza's 2-vs-1 when Gen 3 isn't drawn **Decided 2026-12-22 (ST-20).**
 - Gen 8 has no Elite Four (harmless while the Elite Four draws from every generation)
 - Sprites for casts beyond Hoenn and Kanto, and for Plasma, Galactic and Flare
