@@ -3571,7 +3571,8 @@ else root.ZoneProfiles = api;
  *   - any dungeon type may sit in a town square;
  *   - a kind of dungeon repeats only up to its number of distinct looks (LOOKS below; e.g. two cemeteries
  *     because Mt. Pyre and Pokémon Tower look different, one swamp); looks shared by two kinds (a mine dug like
- *     Rusturf Tunnel) are used up once;
+ *     Rusturf Tunnel) are used up once. Wrecks are the exception: they repeat freely (REPEATS);
+ *   - a route that runs mostly over open water gets its landmark out there, a real wreck or a stand-in one;
  *   - names: the real feature's name; terrain sites take the nearest real feature's name plus the type.
  * Claude's choices (starting values, to tune): detector formulas and weights below; caves are treated as
  * non-karst until karst data is in, so no two cave-type dungeons sit next to each other; extras need a score of
@@ -3602,6 +3603,8 @@ const LOOKS = {
   landfill:    ['landfill'],
   wreck:       ['abandoned-ship'],
 };
+// Kinds that share one look as often as needed (owner, 2026-12-21: wrecks give water routes texture and keep land uncrowded)
+const REPEATS = new Set(['wreck']);
 // kind → encounter archetype (dungeon_affinity_v1.json) and the word added to a borrowed name
 const KINDS = {
   cave:        { archetype:'cave',        word:'Cave',        caveLike:true },
@@ -3628,6 +3631,8 @@ const TRAILHEAD_BONUS = 0.15;    // a dungeon where a route's path meets a wild 
 const REPEAT_FACTOR = 0.8;       // extras: each earlier dungeon of the same kind lowers the score
 const NEW_KIND_BONUS = 1.25;     // extras: kinds the region doesn't have yet
 const OFF_ROUTE_FACTOR = 0.85;   // extras off the routes need a short dead-end route, so they rank a little lower
+const OPEN_WATER = 0.9;          // sea share from which a square counts as open water
+const WRECK_SCORE = 0.5;         // a stand-in wreck on a water route; real wrecks score FEATURE_SCORE
 const MAX_SPUR = 3;              // …and stay within this many squares of a route
 
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -3640,7 +3645,7 @@ function terrainScores(z){
   const relief = clamp01(0.5*(t.hill || 0) + (t.mountain || 0) + (t.peak || 0));
   const bare = lc.bare || 0, land = 1 - (t.sea || 0);
   const out = {};
-  if (land < 0.1) return out;
+  if (land < 1 - OPEN_WATER) return out;
   out.cave = clamp01(0.85*relief + 0.3*bare*(0.4 + relief));
   const coastal = (w.sea || 0) > 0.05 && (z.seaAround || 0) > 0.12 && (z.seaAround || 0) < 0.9;
   if (coastal) out['sea-cave'] = clamp01((0.6*relief + 0.6*bare + 0.15)*(0.5 + (sh.beach || 0)));
@@ -3721,7 +3726,7 @@ function placeDungeons(inp){
 
   // --- placement state ---
   const used = new Set(), lookUsed = new Set(), placed = [], kindCount = {};
-  const freeLook = kind => LOOKS[kind].find(l => !lookUsed.has(l));
+  const freeLook = kind => REPEATS.has(kind) ? LOOKS[kind][0] : LOOKS[kind].find(l => !lookUsed.has(l));
   const caveNear = (x, y) => placed.some(d => KINDS[d.kind].caveLike && Math.max(Math.abs(d.square.x - x), Math.abs(d.square.y - y)) <= 1);
   const allowed = (k, kind) => {
     if (used.has(k) || reserved.has(k) || !freeLook(kind)) return false;
@@ -3751,13 +3756,22 @@ function placeDungeons(inp){
 
   // --- 1) one per route, most constrained routes first ---
   const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))].filter(k => !townSq.has(k));
+  const openWater = k => sq.has(k) && (sq.get(k).terrain.sea || 0) >= OPEN_WATER;
+  const mostlyWater = r => { const all = routeKeys(r); return all.length > 0 && all.filter(openWater).length*2 >= all.length; };
+  // stand-in wrecks only along the routes that cross open water, never as extras: empty sea stays empty.
+  // The middle of the crossing scores highest, so a wreck stands clear of both shores.
+  for (const r of routes){
+    if (!mostlyWater(r)) continue;
+    const own = routeKeys(r).filter(k => openWater(k) && routeOf.get(k).length === 1);
+    own.forEach((k, i) => put(k % W, Math.floor(k/W), 'wreck', r3(WRECK_SCORE - 0.1*Math.abs(2*(i + 0.5)/own.length - 1)), null, 'terrain', false));
+  }
   const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
   const unmet = [];
   const later = [], shared = [];
   // One landmark per route (owner, 2026-12-13): the route's dungeon goes on a square no other route uses, at the
   // route's trailhead (where its path meets a wild square) when it has one.
   const tiers = r => { const all = routeKeys(r), own = all.filter(k => routeOf.get(k).length === 1), th = own.filter(k => trail.has(k));
-    return [th, own].filter(t => t.length); };     // never a square another route also uses (it would be theirs too)
+    return [mostlyWater(r) ? own.filter(openWater) : [], th, own].filter(t => t.length); };     // never a square another route also uses (it would be theirs too)
   for (const { r } of order){                      // pass 1: routes with a good fit
     const keys = routeKeys(r);
     if (placed.some(d => keys.includes(key(d.square.x, d.square.y)))) continue;   // already has one on its squares

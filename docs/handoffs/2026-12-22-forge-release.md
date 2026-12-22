@@ -15,6 +15,7 @@ R1. Branch `claude/project-thread-rx3lwe`, PR 20, Account A. First committed the
 How short regions are filled: story › Towns (Decided 2026-12-21). PL-15 and PL-20 are built.
 
 ## 3. For Hub
+- **Wrecks repeat** and sit on water routes (dungeons › Placement, 2026-12-21). Their encounter tables are thin: some floors have one walking species, one has none. For Encounters.
 - **Register:** give the short-region order an ID (story › Towns). `fillTowns` in `src/forge/townPacking.js` builds it.
 - **Overworld:** town maps now include floating towns, which need a Pacifidlog-style layout.
 - **X8:** the prebuilt engine needs the `include/regions.h` change built in, since any region may borrow Kanto names.

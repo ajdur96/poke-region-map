@@ -25,6 +25,8 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Peaks become caves. Parks** either become deep forests, give a name to something else, or are not landmarks.
 - **Repeats: every kind may repeat up to its number of distinct looks** (owner, 2026-12-12). Sewer and landfill are different kinds.
 - **Cave cap = the looks rule (owner, 2026-12-13):** caves get no separate cap; like every dungeon, each must have a unique look. So the number of caves is set by how many distinct cave looks the contact sheet confirms.
+- **Wrecks are not held to the looks rule (owner, 2026-12-21):** they may repeat with the one Abandoned Ship look. Why: "that gives more texture to water routes and keeps land from being too crowded by trying to cram all the landmarks on."
+  - Built the same day (Claude's starting values): a route that is at least half open water gets its landmark on the water. A real OpenStreetMap wreck comes first, else a stand-in named after the nearest real place. Stand-ins never go off the routes. Wrecks still use the 24 landmark names.
 - **Off-route dungeons get a short dead-end route.**
 - Owner did **not** pick "one dungeon counts for every route touching its square".
 - **Routes with no good fit (owner, 2026-12-12):** "It doesn't need to be its best fit, just do something that the region doesn't already have."
