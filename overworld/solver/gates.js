@@ -3,7 +3,7 @@
 // buildSolverRules.py can't vouch for itself.
 //
 //   technical (hard)  every metatile id exists in its tileset; every (metatile, collision, elevation) occurs in vanilla
-//                     maps (KB cells); every east and south pair inside each map, and every pair across the seam, is
+//                     maps (KB cells) or on a metatile this project added (withAdded); every east and south pair inside each map, and every pair across the seam, is
 //                     attested in the KB (General context or the square's secondary; across the seam also KB seam
 //                     pairs) or approved by the owner (overworld/approvedPairs.json; counted in the report). Zero illegal pairs or the map is rejected.
 //   gameplay (hard)   on the joined maps' real collision, elevation and behaviour, every port (free edge or seam)
@@ -36,6 +36,17 @@ function kbIndex(kb, sec, approved = null){
   const nSec = kb.tilesets[sec].length;
   const behaviour = id => id < NUM_PRIMARY ? kb.tilesets.general[id].behaviour : kb.tilesets[sec][id - NUM_PRIMARY].behaviour;
   return { pairs, seam, extra, triple, valid:id => id >= 0 && (id < NUM_PRIMARY ? id < kb.tilesets.general.length : id - NUM_PRIMARY < nSec), behaviour };
+}
+
+// The O4 knowledge base plus the metatiles this project adds to a tileset (engine/bridgeEnds/metatiles.json). Returns a
+// new object; the file itself stays vanilla. tools/overworld/addedMetatiles.py does the same in Python.
+function withAdded(kb, added){
+  const sec = added.secondary, tiles = kb.tilesets[sec].slice(), cells = { ...kb.cells[sec] };
+  for (const m of added.metatiles){
+    if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
+    tiles.push({ ...tiles[m.like - NUM_PRIMARY] }); cells[m.id] = [[m.collision, m.elevation, 0]];
+  }
+  return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }
 
 const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
@@ -152,7 +163,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { SEAM_BAND, technical, gameplay, visual, kbIndex, unpack };
+const api = { SEAM_BAND, technical, gameplay, visual, kbIndex, withAdded, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

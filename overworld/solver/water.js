@@ -6,7 +6,7 @@
 //            to the land tile below it (rules.water.bank).
 //   banks    a side of a cell may be widened by one tile, so banks don't run dead straight for a whole square. A
 //            widening is kept only if every water tile around it still has legal neighbours; it never touches a path.
-//   bridges  Route 104's wooden bridge, two tiles wide, bank to bank. North–south or east–west.
+//   bridges  Route 104's wooden bridge, two tiles wide, bank to bank. North–south, or east–west with our own end tiles (engine/bridgeEnds).
 // Everything is worked out on the region grid, so both sides of a seam agree by construction.
 (function (root){
 'use strict';
@@ -97,8 +97,8 @@ function layWater(R, fx){
     } else {
       const y = oy + lane(cy), x = ox + cx*C, r0 = run(x, y, 1, 0);
       if ([-1, 1, 2, 3].some(k => run(x, y + k, 1, 0).join() !== r0.join())) return { ...none, why:`square (${q.x}, ${q.y}): the banks under the bridge at cell ${mid} don't line up` };
-      for (let k = -r0[0]; k <= r0[1]; k++){ put(x + k, y, B.ewTop[0]); put(x + k, y + 1, B.ewBottom[0]);
-        if (k > -r0[0] && k < r0[1]) put(x + k, y + 2, B.ewShadow[0]); }
+      for (let k = -r0[0]; k <= r0[1]; k++){ const e = k === -r0[0] ? 1 : k === r0[1] ? 2 : 0;     // middle, west end, east end
+        put(x + k, y, B.ewTop[e]); put(x + k, y + 1, B.ewBottom[e]); put(x + k, y + 2, B.ewShadow[e]); }
     }
   }
   return { wet, bridges, any:true, x0, y0, stateAt, why:null };

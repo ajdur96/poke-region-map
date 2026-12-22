@@ -18,8 +18,8 @@ Nothing here is invented (overworld-architecture > Rules for the implementer):
   pathArt     every metatile of the grassland path edge sets (kept off the open field)
   water       (rustboro only, O8a) pond and river water: its tile for each shape of bank, and the land tiles that carry
               the bank below it
-  bridge      (rustboro only, O8a) Route 104's wooden bridge. Its pairs on plain water and against an east or west
-              bank come from overworld/approvedPairs.json, the only pairs here that vanilla doesn't show
+  bridge      (rustboro only, O8a) Route 104's wooden bridge. Its pairs on plain water and its east-west ends
+              (engine/bridgeEnds) come from overworld/approvedPairs.json, the only pairs here that vanilla doesn't show
 
 Walkability follows the engine (src/event_object_movement.c, src/field_player_avatar.c): a state is walkable when its
 collision is 0 and its behaviour is not water, a ledge or a directional wall. Ledges (MB_JUMP_*) are jumped over in
@@ -38,6 +38,7 @@ ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
 from measureForestSecondaries import loadClassifier   # noqa: E402
 from mineFeatureCandidates import loadRoutes          # noqa: E402
+from addedMetatiles import loadKb                     # noqa: E402
 
 RULES_FORMAT = 'poke-region-map-solver-rules/1'
 NUM_PRIMARY = 512
@@ -52,7 +53,9 @@ WATER_SHAPES = {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186,
 # land right below water: bank edge, its two ends, and tree crowns in front of it (walkable, and blocked ones the solver
 # uses only on a closed map edge)
 BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (488, 1, 0), (489, 1, 0)]
-BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836], 'ewBottom': [844], 'ewShadow': [845]}
+# east-west rows are [middle, west end, east end]; the ends are this project's own metatiles (engine/bridgeEnds)
+BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863], 'ewBottom': [844, 864, 865],
+                'ewShadow': [845, 866, 867]}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
 JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
 
@@ -96,19 +99,19 @@ def loadApproved(sec):
 
 
 def waterCells(kb, sec):
-    """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla."""
+    """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in WATER_SHAPES.values()}
     out.update({c: 'G' for c in BANK_CELLS})
     for part, ids in BRIDGE_CELLS.items():
         out.update({(f'{sec}:{m}', 0, 1 if part == 'ewShadow' else 3): 'B' for m in ids})
     for m, c, e in out:
         seen = kb['cells']['general' if isinstance(m, int) else sec][str(numericId(m))]
-        assert any((x[0], x[1]) == (c, e) for x in seen), f'{m} never carries collision {c}, elevation {e} in vanilla'
+        assert any((x[0], x[1]) == (c, e) for x in seen), f'{m} never carries collision {c}, elevation {e}'
     return out
 
 
 def build(engine, sec):
-    kb = json.load(open(os.path.join(ROOT, 'overworld', 'metatileKb.json')))
+    kb = loadKb()
     atlas = json.load(open(os.path.join(ROOT, 'overworld', 'featureAtlas.json')))
     ns = loadClassifier(engine)
     routes = loadRoutes(engine, ns)

@@ -11,9 +11,11 @@ The harness applies them when a package lists them: "enginePatches": ["regionBlo
 
 Standard library only.
 """
+import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -22,6 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
 import encounters  # noqa: E402
 import mapFormat  # noqa: E402
 
+NUM_PRIMARY = 512  # metatiles in an Emerald primary tileset; secondary ids start here
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
 TILESET_TABLE = os.path.join('src', 'data', 'region_block_tilesets.h')
 
@@ -79,7 +82,26 @@ def prepareRegionBlock(engine):
     return writeTilesetTable(engine)
 
 
-GENERATORS = {'regionBlock': prepareRegionBlock}
+def addBridgeEnds(engine):
+    """Append bridgeEnds/metatiles.json to its tileset's metatiles and attributes. No tile, palette or vanilla id changes."""
+    with open(os.path.join(HERE, 'bridgeEnds', 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    count = added['vanillaCount']
+    if [m['id'] for m in added['metatiles']] != [NUM_PRIMARY + count + i for i in range(len(added['metatiles']))]:
+        raise EnginePatchError('bridgeEnds: metatile ids do not follow the tileset\'s own')
+    data = {'metatiles.bin': (16, [struct.pack('<8H', *m['entries']) for m in added['metatiles']]),
+            'metatile_attributes.bin': (2, [struct.pack('<H', m['attributes']) for m in added['metatiles']])}
+    for name, (size, _) in data.items():        # check both files before changing either
+        path = os.path.join(engine, added['folder'], name)
+        if os.path.getsize(path) != count*size:
+            raise EnginePatchError(f'{added["folder"]}/{name} is not the {count} metatiles this patch knows (applied twice?)')
+    for name, (_, rows) in data.items():
+        with open(os.path.join(engine, added['folder'], name), 'ab') as f:
+            f.write(b''.join(rows))
+    return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
+
+
+GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table', 'bridgeEnds': addBridgeEnds}
 
 
 def apply(engine, name, log=print):
@@ -102,7 +124,7 @@ def apply(engine, name, log=print):
             raise EnginePatchError(f'{name}/hooks.patch does not apply:\n{r.stderr.strip()}')
     extra = ''
     if name in GENERATORS:
-        extra = f', {GENERATORS[name](engine)} tilesets in the table'
+        extra = f', {GENERATORS[name](engine)}'
     log(f'engine patch {name}: {copied} files copied{", hooks applied" if os.path.exists(patch) else ""}{extra}')
 
 

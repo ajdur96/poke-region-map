@@ -33,7 +33,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 |---|---|
 | `plan.js` | Readies the kept planner's routes for water: ports slide to dry ground, paths cross water only straight, bank to bank. |
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
-| `../approvedPairs.json` | Neighbour pairs vanilla never shows, each waiting for or holding the owner's approval. |
+| `../approvedPairs.json` | Neighbour pairs vanilla never shows, all approved by the owner; the end tiles they use are in `engine/bridgeEnds`. |
 | `testWoods.js` | Node tests for all of it, and that `tests/fixtures/woods3x3-package` is the current solve. |
 
 ```

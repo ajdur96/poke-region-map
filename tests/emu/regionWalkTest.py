@@ -30,6 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, 'tools', 'export'))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, 'tools', 'overworld'))
+import addedMetatiles  # noqa: E402
 import quickStart  # noqa: E402
 from walkTest import fail, symbolAddress, mapId  # noqa: E402
 
@@ -179,7 +181,7 @@ def main():
     engine, packageDir = os.path.abspath(a.engine), os.path.abspath(a.package)
     out = os.path.abspath(a.out or os.path.join(engine, 'region-walk'))
     pkg, maps = loadRegion(packageDir)
-    kb = json.load(open(os.path.join(REPO, 'overworld', 'metatileKb.json'), encoding='utf-8'))
+    kb = addedMetatiles.loadKb()
     moves = plan(pkg, maps, kb)
     crossings = sum(1 for i, (_, o) in enumerate(moves) if (moves[i - 1][1][0] if i else pkg['quickStart']['map']) != o[0])
     print(f'tour: {len(moves)} steps through {len(maps)} squares, {crossings} seam crossings')

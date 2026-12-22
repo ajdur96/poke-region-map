@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 sys.path.insert(0, HERE)
 from measureForestSecondaries import loadClassifier   # noqa: E402
+from addedMetatiles import addToRenderer               # noqa: E402
 
 TS = 16
 
@@ -58,6 +59,7 @@ def overlay(base, solved):
 def main(engine, solvedPath, outPath):
     solved = json.load(open(solvedPath))
     ns = loadClassifier(engine)
+    addToRenderer(ns)
     base = drawMaps(ns['render'], solved)
     ov = overlay(base, solved)
     pad = 24

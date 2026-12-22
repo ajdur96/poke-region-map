@@ -6,7 +6,7 @@ const S = require('./solver.js'), G = require('./gates.js'), W = require('./wate
 const { REGIONS, makeWoodsFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const kb = load(path.join(ROOT, 'overworld', 'metatileKb.json')), atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
+const added = load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')), kb = G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), added), atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
 const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json')), rulesJson = load(path.join(__dirname, 'rules-rustboro.json'));
 const R = S.loadRules(rulesJson), fx = load(path.join(__dirname, 'fixtures', 'woods3x3.json')), N = fx.N;
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
@@ -27,15 +27,22 @@ const r = runPair(fx, { kb, atlas, approved, rules:R });
 check(r.ok && r.gates.technical.pass && r.gates.gameplay.pass, `woods3x3 solves, zero illegal pairs, every port reached (${r.ms} ms)`);
 check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without the approved pairs the technical gate rejects it');
 {
-  const deck = new Set([836, 844, 846, 847, 848, 849]), beh = id => (id < 512 ? kb.tilesets.general[id] : kb.tilesets.rustboro[id - 512]).behaviour;
+  const deck = new Set([836, 844, 862, 863, 864, 865, 846, 847, 848, 849]), shade = new Set([845, 866, 867]), beh = id => (id < 512 ? kb.tilesets.general[id] : kb.tilesets.rustboro[id - 512]).behaviour;
   const world = (x, y) => { const q = r.squares.find(s => s.x === ((x/N) | 0) && s.y === ((y/N) | 0)); return q ? q.blocks[(y % N)*N + x % N] : null; };
   let decks = 0, afloat = 0, thin = 0;
-  const water = (x, y) => { const b = world(x, y); return b !== null && (/POND/.test(beh(b & 0x3ff)) || deck.has(b & 0x3ff) || (b & 0x3ff) === 845); };
+  const water = (x, y) => { const b = world(x, y); return b !== null && (/POND/.test(beh(b & 0x3ff)) || deck.has(b & 0x3ff) || shade.has(b & 0x3ff)); };
   for (let y = 0; y < 3*N; y++) for (let x = 0; x < 3*N; x++){ const b = world(x, y), id = b & 0x3ff;
     if (deck.has(id)){ decks++; if ((b >> 12) !== 3 || ((b >> 10) & 3)) afloat++; }
     if (water(x, y) && ((!water(x - 1, y) && !water(x + 1, y)) || (!water(x, y - 1) && !water(x, y + 1)))) thin++; }
   check(decks > 0 && afloat === 0, `bridges can be walked on, at ground level (${decks} planks)`);
   check(thin === 0, 'no water is one tile wide');
+  // an east–west bridge ends on both banks with its own end tiles, and its shadow runs the whole width of the water
+  let rows = 0, wrong = 0;
+  for (let y = 0; y < 3*N; y++) for (let x = 0; x < 3*N; x++){ if ((world(x, y) & 0x3ff) !== 862) continue; rows++;
+    let w = 1; while ((world(x + w, y) & 0x3ff) === 836) w++;
+    const row = (dy, a, m, b) => Array.from({ length:w + 1 }, (_, k) => world(x + k, y + dy) & 0x3ff).join() === [a, ...Array(w - 1).fill(m), b].join();
+    if (!row(0, 862, 836, 863) || !row(1, 864, 844, 865) || !row(2, 866, 845, 867) || water(x - 1, y) || water(x + w + 1, y)) wrong++; }
+  check(rows > 0 && wrong === 0, `east–west bridges end on both banks, shadow included (${rows})`);
   // forest cells are mostly trees, meadow cells mostly not
   const share = m => { let n = 0, t = 0; r.squares.forEach((q, i) => q.blocks.forEach((b, c) => { if (+fx.squares[i].mass[(((c/N) | 0)/4 | 0)*9 + ((c % N)/4 | 0)] !== m) return; n++; if ((b >> 10) & 3) t++; })); return t/n; };
   check(share(1) > 0.6 && share(0) < 0.5, `forest is dense and meadow open (trees ${(100*share(1)).toFixed(0)}% and ${(100*share(0)).toFixed(0)}%)`);

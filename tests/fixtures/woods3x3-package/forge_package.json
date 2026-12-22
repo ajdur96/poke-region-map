@@ -5,6 +5,9 @@
     "tag": "expansion/1.17.2",
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
+  "enginePatches": [
+    "bridgeEnds"
+  ],
   "maps": [
     {
       "file": "maps/Woods3x3_0_0.json",

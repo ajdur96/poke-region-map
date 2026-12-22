@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 function runPair(fx, opts = {}){
-  const kb = opts.kb || load(path.join(ROOT, 'overworld', 'metatileKb.json'));
+  const kb = opts.kb || G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')));
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));

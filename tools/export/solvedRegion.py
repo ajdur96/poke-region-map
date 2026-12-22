@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapFormat as mf  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
+BRIDGE_ENDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine', 'bridgeEnds', 'metatiles.json')
 TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -37,6 +38,13 @@ DIRECTION = {'E': ('right', 'left'), 'S': ('down', 'up')}
 
 class RegionError(Exception):
     pass
+
+
+def usesAdded(squares):
+    """Does any square draw a metatile this project adds (engine/bridgeEnds)? Then the build needs that engine patch."""
+    with open(BRIDGE_ENDS, encoding='utf-8') as f:
+        ids = {m['id'] for m in json.load(f)['metatiles']}
+    return any(b & mf.METATILE_MASK in ids for q in squares for b in q['blocks'])
 
 
 def borderBlock(solved):
@@ -114,6 +122,7 @@ def build(solved, name, start=None):
     sx, sy = startSpot(squares[si], squares[si]['w'])
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
+        **({'enginePatches': ['bridgeEnds']} if usesAdded(squares) else {}),
         'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
