@@ -17,7 +17,8 @@ FILE (poke-region-map-region/1):
                    "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}]}
 
 - A map takes the engine's own map.json fields and constant names (Porymap writes the same). A list replaces
-  all of the map's events of that kind. Whatever is left out stays as compiled. The layout can't change yet.
+  all of the map's events of that kind. Whatever is left out stays as compiled,
+  or for a new map (regionBlock.py's MAP_JSON) as in its own file. Layouts come from MAP_JSON only.
 - Header fields: music, night_music, region_map_section, weather, map_type, floor_number, battle_scene,
   allow_cycling, allow_escaping, allow_running, show_map_name, write_specialvar_iseffect, requires_flash.
 - A connection needs its way back: the other map must connect to this one from the opposite side, with the
@@ -68,6 +69,10 @@ CONNECTION_SIZE = 12
 DIRECTIONS = {'down': 1, 'up': 2, 'left': 3, 'right': 4, 'dive': 5, 'emerge': 6}  # CONNECTION_*
 OPPOSITE = {1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5}
 TRAINER_NAME_LENGTH = 10
+NEW_MAP_FIELDS = ('music', 'region_map_section', 'weather', 'map_type', 'battle_scene', 'allow_cycling', 'allow_escaping',
+                  'allow_running', 'show_map_name', 'requires_flash')  # no default in mapjson either
+MAPS_PER_GROUP = 128  # the save keeps map group and number as signed bytes
+MAX_GROUPS = 127      # MAP_DYNAMIC is group 127
 PARTY_SIZE = 6
 MAX_LEVEL = 100
 RANDOM_GENDER, CLASS_BALL, MAX_DYNAMAX_LEVEL = 3, 28, 10
@@ -191,6 +196,14 @@ def mapNumbers(engine):
     """Map folder name -> (group, number), numbered as mapjson does."""
     groups = mf.readJson(os.path.join(engine, 'data', 'maps', 'map_groups.json'))
     return {name: (g, n) for g, group in enumerate(groups['group_order']) for n, name in enumerate(groups[group])}
+
+
+def newMapNumbers(engine, count):
+    """Numbers for maps the build doesn't have: from the first group after the engine's own."""
+    first = len(mf.readJson(os.path.join(engine, 'data', 'maps', 'map_groups.json'))['group_order'])
+    if count > (MAX_GROUPS - first) * MAPS_PER_GROUP:
+        raise RegionEventError(f'{count} new maps; there are numbers for {(MAX_GROUPS - first) * MAPS_PER_GROUP}')
+    return [(first + i // MAPS_PER_GROUP, i % MAPS_PER_GROUP) for i in range(count)]
 
 
 class Rom:
@@ -396,16 +409,34 @@ def checkWarps(maps, names, rom, mapGroups):
 
 # ---- the block's part ----
 
-def build(spec, rom, info, engine, manifest, place):
-    """Place the spec's events and trainers with place(bytes, align) -> address.
+def build(spec, rom, info, engine, manifest, place, newMaps=()):
+    """Place the spec's maps and trainers, and new maps, with place(bytes, align) -> address.
 
     rom: the built ROM's bytes. info: the block header's mapGroups, trainers and trainersCount.
-    manifest: engineManifest.py's, from the same build.
-    Returns ([(group, num, header address)], [(trainer id, address)]), trainers sorted by ID.
+    manifest: engineManifest.py's, from the same build. newMaps: [(map.json, layout ID, layout address)].
+    Returns ([(group << 8 | num, header address)], [(trainer id, address)]).
     """
+    spec = spec or {'format': FORMAT}
     if spec.get('format') != FORMAT:
         raise RegionEventError(f'format is {spec.get("format")!r}, expected {FORMAT!r}')
     rom, charmap, names, numbers = Rom(rom), loadCharmap(engine), Names(manifest), mapNumbers(engine)
+    changes = {m['map']: m for m in spec.get('maps', [])}
+    if len(changes) != len(spec.get('maps', [])):
+        raise RegionEventError('a map is in the file twice')
+    new = {}
+    names.constants = dict(names.constants)
+    for (mapJson, layoutId, layoutAddress), number in zip(newMaps, newMapNumbers(engine, len(newMaps))):
+        name, mapId = mapJson['name'], mapJson.get('id')
+        if name in numbers or mapId in names.constants or not str(mapId).startswith('MAP_'):
+            raise RegionEventError(f'{name}: the name or the id {mapId} is already taken, or the id is missing')
+        missing = [key for key in NEW_MAP_FIELDS if key not in mapJson]
+        if missing:
+            raise RegionEventError(f'{name} is new, so it needs {", ".join(missing)}')
+        new[name] = layoutId, layoutAddress
+        numbers[name] = number
+        names.constants[mapId] = number[0] << 8 | number[1]
+        own = {key: value for key, value in mapJson.items() if key not in ('id', 'name', 'layout', 'region')}
+        changes[name] = {'night_music': 'MUS_NONE', **own, **changes.get(name, {}), 'map': name}
 
     def trainerId(name, where):
         tid = names.constants.get(name, 0) if str(name).startswith('TRAINER_') else 0
@@ -456,24 +487,25 @@ def build(spec, rom, info, engine, manifest, place):
         fought[tid] = where
         return place(trainerScript(tid, *(text(script[k], f'{where} {k}') for k in ('intro', 'defeat', 'after'))), 1)
 
-    encoded, seen = [], set()
-    for m in spec.get('maps', []):
-        name = m['map']
+    encoded = []
+    for name, m in changes.items():
         if name not in numbers:
-            raise RegionEventError(f'{name} is not a map in this engine')
-        if name in seen:
-            raise RegionEventError(f'{name} is in the file twice')
+            raise RegionEventError(f'{name} is not a map in this engine, and no map file for it was given')
         unknown = set(m) - {'map', 'connections', *EVENT_LISTS, *HEADER_FIELDS, *HEADER_FLAGS}
         if unknown:
             raise RegionEventError(f'{name}: unknown or not supported yet: {", ".join(sorted(unknown))}')
-        seen.add(name)
-        compiled = compiledHeader(rom, info['mapGroups'], *numbers[name])
-        if compiled is None:
-            raise RegionEventError(f'{name} is not in this build')
-        events = tuple(new if key in m else old for key, new, old in zip(
-            EVENT_LISTS, encodeEvents(m, names, scriptAddress, name), compiledEvents(rom, compiled)))
-        connections = encodeConnections(m['connections'] or [], names, name) if 'connections' in m else compiledConnections(rom, compiled)
-        encoded.append((*numbers[name], name, events, connections, encodeHeader(m, compiled, names, name)))
+        if name in new:  # no map scripts, and nothing else until its own file fills it in
+            header = struct.pack('<IIIIHH8x', new[name][1], 0, 0, 0, 0, new[name][0])
+            oldEvents, oldConnections = (b'',) * len(EVENT_LISTS), b''
+        else:
+            header = compiledHeader(rom, info['mapGroups'], *numbers[name])
+            if header is None:
+                raise RegionEventError(f'{name} is not in this build')
+            oldEvents, oldConnections = compiledEvents(rom, header), compiledConnections(rom, header)
+        events = tuple(changed if key in m else old for key, changed, old in zip(
+            EVENT_LISTS, encodeEvents(m, names, scriptAddress, name), oldEvents))
+        connections = encodeConnections(m['connections'] or [], names, name) if 'connections' in m else oldConnections
+        encoded.append((*numbers[name], name, events, connections, encodeHeader(m, header, names, name)))
     checkWarps([e[:4] for e in encoded], names, rom, info['mapGroups'])
     checkConnections([(*e[:3], e[4]) for e in encoded], rom, info['mapGroups'])
 
@@ -488,5 +520,5 @@ def build(spec, rom, info, engine, manifest, place):
         header = bytearray(header)
         struct.pack_into('<I', header, 4, eventsAt)
         struct.pack_into('<I', header, 12, connectionsAt)
-        maps.append((group, num, place(bytes(header), 4)))
-    return maps, sorted(trainers.items())
+        maps.append((group << 8 | num, place(bytes(header), 4)))
+    return maps, list(trainers.items())

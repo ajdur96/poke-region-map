@@ -7,21 +7,20 @@
 //   Overworld_GetMapHeaderByGroupAndId (overworld.c)   map headers, and through them events and scripts
 //   GetTrainerStructFromId (data.h)                    trainers and their parties
 //
-// The block's ROM address never moves once the engine is built, so map headers, events, scripts, texts and
-// trainers are written as the engine's own structs and script bytecode with absolute pointers. Nothing is
-// unpacked or relocated at run time. The writer needs two compiled tables as its starting point (it copies a
-// map's compiled header and events, then changes them), so the block's header points at them.
+// The block's ROM address never moves once the engine is built, so layouts, map headers, events, scripts, texts
+// and trainers are written as the engine's own structs and script bytecode with absolute pointers. Nothing is
+// unpacked or relocated at run time, and nothing takes RAM. The writer needs three tables from the build: the
+// compiled maps and trainers (it copies those, then changes them) and the tilesets a layout can point to, so
+// the block's header points at them.
+//
+// A map or layout with a number the build doesn't have is a new one; only the block knows it.
 //
 // Block format, little-endian (keep in step with tools/export/regionBlock.py):
-//   struct RegionBlockHeader (below), 0x30 bytes, then
-//   layout entries at 0x30, 24 bytes each:
-//         u16 layoutId, u16 width, u16 height, u8 borderWidth, u8 borderHeight,
-//         u16 primaryTileset, u16 secondaryTileset   (indexes into sRegionBlockTilesets)
-//         u32 blockOffset, u32 borderOffset          (from the start of the block, 4-aligned)
-//         u8 isFrlg, u8 pad[3]
-//   struct RegionBlockMap entries at mapsOffset
-//   struct RegionBlockTrainer entries at trainersOffset
-//   everything those point to
+//   struct RegionBlockHeader (below), 0x40 bytes, then everything it points to, in any order:
+//   three tables of struct RegionBlockEntry, each sorted by id, and what their entries point to
+//         layouts    id = layout ID                     -> struct MapLayout
+//         maps       id = map group << 8 | map number   -> struct MapHeader
+//         trainers   id = trainer ID                    -> struct Trainer
 #include "global.h"
 #include "battle.h"
 #include "battle_setup.h"
@@ -32,11 +31,10 @@
 #include "constants/event_objects.h"
 #include "constants/script_commands.h"
 
-#define REGION_BLOCK_SIZE    0x10000
-#define REGION_BLOCK_VERSION 2
-#define REGION_BLOCK_HEADER  0x30
-#define REGION_BLOCK_ENTRY   24
-#define REGION_BLOCK_MAX_LAYOUTS 16
+// A 36x36 map takes about 2.7 KB, so this holds over a thousand squares. The build without it ends near 25.6 MB of 32.
+#define REGION_BLOCK_SIZE    0x400000
+#define REGION_BLOCK_VERSION 3
+#define REGION_BLOCK_HEADER  0x40
 
 // Every tileset header in src/data/tilesets/headers.h, in file order (generated when the patch is applied).
 #include "data/region_block_tilesets.h"
@@ -51,29 +49,24 @@ struct RegionBlockHeader
     /*0x0E*/ u16 layoutCount;
     /*0x10*/ u16 mapCount;
     /*0x12*/ u16 trainerCount;
-    /*0x14*/ u32 mapsOffset;     // from the start of the block
-    /*0x18*/ u32 trainersOffset; // from the start of the block
+    /*0x14*/ u32 layoutsOffset;  // from the start of the block, as the next two
+    /*0x18*/ u32 mapsOffset;
+    /*0x1C*/ u32 trainersOffset;
     // Set by the build and kept by the writer:
-    /*0x1C*/ const struct MapHeader *const *const *mapGroups;
-    /*0x20*/ const struct Trainer *trainers;
-    /*0x24*/ u16 trainersCount;
-    /*0x26*/ u16 engineVersion;  // the format this engine reads (REGION_BLOCK_VERSION)
-    /*0x28*/ u8 unused[8];
+    /*0x20*/ const struct MapHeader *const *const *mapGroups;
+    /*0x24*/ const struct Trainer *trainers;
+    /*0x28*/ const struct Tileset *const *tilesets; // sRegionBlockTilesets
+    /*0x2C*/ u16 trainersCount;
+    /*0x2E*/ u16 tilesetsCount;
+    /*0x30*/ u16 engineVersion;  // the format this engine reads (REGION_BLOCK_VERSION)
+    /*0x32*/ u8 unused[14];
 };
 
-struct RegionBlockMap
+struct RegionBlockEntry
 {
-    u8 mapGroup;
-    u8 mapNum;
+    u16 id;
     u16 unused;
-    const struct MapHeader *header;
-};
-
-struct RegionBlockTrainer
-{
-    u16 trainerId;
-    u16 unused;
-    const struct Trainer *trainer;
+    const void *data;
 };
 
 struct RegionDataBlock
@@ -90,23 +83,33 @@ const struct RegionDataBlock gRegionDataBlock __attribute__((aligned(4))) =
         .capacity = REGION_BLOCK_SIZE,
         .mapGroups = gMapGroups,
         .trainers = &gTrainers[DIFFICULTY_NORMAL][0],
+        .tilesets = sRegionBlockTilesets,
         .trainersCount = TRAINERS_COUNT,
+        .tilesetsCount = ARRAY_COUNT(sRegionBlockTilesets),
         .engineVersion = REGION_BLOCK_VERSION,
     },
 };
 
-// The struct layouts tools/export/regionEvents.py writes. An engine update that moves a field stops the
+// The struct layouts tools/export/regionBlock.py and regionEvents.py write. An engine update that moves a field stops the
 // build here instead of shipping a writer that puts bytes in the wrong place.
 #define CHECK_OFFSET(type, field, offset) _Static_assert(offsetof(type, field) == (offset), #type "." #field " moved: update regionEvents.py")
 #define CHECK_VALUE(expr, value) _Static_assert((expr) == (value), #expr " changed: update regionEvents.py")
 CHECK_VALUE(sizeof(struct RegionBlockHeader), REGION_BLOCK_HEADER);
 CHECK_VALUE(sizeof(struct RegionDataBlock), REGION_BLOCK_SIZE);
-CHECK_VALUE(sizeof(struct RegionBlockMap), 8);
-CHECK_VALUE(sizeof(struct RegionBlockTrainer), 8);
+CHECK_VALUE(sizeof(struct RegionBlockEntry), 8);
+CHECK_VALUE(sizeof(struct MapLayout), 28);
+CHECK_OFFSET(struct MapLayout, border, 8);
+CHECK_OFFSET(struct MapLayout, map, 12);
+CHECK_OFFSET(struct MapLayout, primaryTileset, 16);
+CHECK_OFFSET(struct MapLayout, secondaryTileset, 20);
+CHECK_OFFSET(struct MapLayout, isFrlg, 24);
+CHECK_OFFSET(struct MapLayout, borderWidth, 25);
+CHECK_OFFSET(struct MapLayout, borderHeight, 26);
 CHECK_VALUE(sizeof(struct MapHeader), 28);
 CHECK_OFFSET(struct MapHeader, events, 4);
 CHECK_OFFSET(struct MapHeader, connections, 12);
 CHECK_OFFSET(struct MapHeader, music, 16);
+CHECK_OFFSET(struct MapHeader, mapLayoutId, 18);
 CHECK_OFFSET(struct MapHeader, regionMapSectionId, 20);
 CHECK_OFFSET(struct MapHeader, weather, 21);
 CHECK_OFFSET(struct MapHeader, mapType, 22);
@@ -169,20 +172,6 @@ CHECK_VALUE(BG_EVENT_HIDDEN_ITEM, 7);
 CHECK_VALUE(BG_EVENT_SECRET_BASE, 8);
 CHECK_VALUE(OBJ_KIND_CLONE, 255);
 
-// Filled from the block on every lookup, so nothing depends on EWRAM being cleared at boot or after a
-// soft reset; entry i always fills slot i, so a pointer handed out stays valid.
-static EWRAM_DATA struct MapLayout sBlockLayouts[REGION_BLOCK_MAX_LAYOUTS] = {0};
-
-static inline u16 Read16(const u8 *p)
-{
-    return p[0] | (p[1] << 8);
-}
-
-static inline u32 Read32(const u8 *p)
-{
-    return p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
-}
-
 // The block, or NULL while it is empty.
 static const struct RegionBlockHeader *GetBlock(void)
 {
@@ -195,80 +184,45 @@ static const struct RegionBlockHeader *GetBlock(void)
     return block;
 }
 
-const struct MapLayout *RegionBlock_GetMapLayout(u16 mapLayoutId)
+static const void *FindEntry(const struct RegionBlockHeader *block, u32 offset, u32 count, u32 id)
 {
-    const struct RegionBlockHeader *header = GetBlock();
-    const u8 *block = (const u8 *)header;
-    u32 i, count;
+    const struct RegionBlockEntry *entries = (const struct RegionBlockEntry *)((const u8 *)block + offset);
+    u32 low = 0, high = count;
 
-    if (header == NULL)
-        return NULL;
-    count = header->layoutCount;
-    if (count > REGION_BLOCK_MAX_LAYOUTS)
-        count = REGION_BLOCK_MAX_LAYOUTS;
-    for (i = 0; i < count; i++)
-    {
-        const u8 *e = block + REGION_BLOCK_HEADER + i * REGION_BLOCK_ENTRY;
-        u16 primary = Read16(e + 8), secondary = Read16(e + 10);
-        struct MapLayout *layout = &sBlockLayouts[i];
-
-        if (Read16(e) != mapLayoutId)
-            continue;
-        if (primary >= ARRAY_COUNT(sRegionBlockTilesets) || secondary >= ARRAY_COUNT(sRegionBlockTilesets))
-            return NULL;
-        layout->width = Read16(e + 2);
-        layout->height = Read16(e + 4);
-        layout->borderWidth = e[6];
-        layout->borderHeight = e[7];
-        layout->primaryTileset = sRegionBlockTilesets[primary];
-        layout->secondaryTileset = sRegionBlockTilesets[secondary];
-        layout->map = (const u16 *)(block + Read32(e + 12));
-        layout->border = (const u16 *)(block + Read32(e + 16));
-        layout->isFrlg = e[20];
-        return layout;
-    }
-    return NULL;
-}
-
-const struct MapHeader *RegionBlock_GetMapHeader(u16 mapGroup, u16 mapNum)
-{
-    const struct RegionBlockHeader *block = GetBlock();
-    const struct RegionBlockMap *maps;
-    u32 i;
-
-    if (block == NULL)
-        return NULL;
-    maps = (const struct RegionBlockMap *)((const u8 *)block + block->mapsOffset);
-    for (i = 0; i < block->mapCount; i++)
-    {
-        if (maps[i].mapGroup == mapGroup && maps[i].mapNum == mapNum)
-            return maps[i].header;
-    }
-    return NULL;
-}
-
-const struct Trainer *RegionBlock_GetTrainer(u16 trainerId)
-{
-    const struct RegionBlockHeader *block = GetBlock();
-    const struct RegionBlockTrainer *trainers;
-    u32 low, high;
-
-    if (block == NULL)
-        return NULL;
-    // Sorted by trainerId: battles look trainers up often, and a region can hold hundreds.
-    trainers = (const struct RegionBlockTrainer *)((const u8 *)block + block->trainersOffset);
-    low = 0;
-    high = block->trainerCount;
     while (low < high)
     {
         u32 mid = (low + high) / 2;
 
-        if (trainers[mid].trainerId == trainerId)
-            return trainers[mid].trainer;
-        if (trainers[mid].trainerId < trainerId)
+        if (entries[mid].id == id)
+            return entries[mid].data;
+        if (entries[mid].id < id)
             low = mid + 1;
         else
             high = mid;
     }
     return NULL;
+}
+
+const struct MapLayout *RegionBlock_GetMapLayout(u16 mapLayoutId)
+{
+    const struct RegionBlockHeader *block = GetBlock();
+
+    return block == NULL ? NULL : FindEntry(block, block->layoutsOffset, block->layoutCount, mapLayoutId);
+}
+
+const struct MapHeader *RegionBlock_GetMapHeader(u16 mapGroup, u16 mapNum)
+{
+    const struct RegionBlockHeader *block = GetBlock();
+
+    // Callers pass s8 fields, so "no map" arrives as 0xFFFF; it must not match a real map's low byte.
+    if (block == NULL || mapGroup > 0xFF || mapNum > 0xFF)
+        return NULL;
+    return FindEntry(block, block->mapsOffset, block->mapCount, mapGroup << 8 | mapNum);
+}
+
+const struct Trainer *RegionBlock_GetTrainer(u16 trainerId)
+{
+    const struct RegionBlockHeader *block = GetBlock();
+
+    return block == NULL ? NULL : FindEntry(block, block->trainersOffset, block->trainerCount, trainerId);
 }

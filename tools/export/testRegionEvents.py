@@ -1,5 +1,5 @@
-"""Unit tests for headers, connections, events and trainers as data (X8). Needs a pinned engine checkout in $ENGINE_DIR (the CI
-sparse clone is enough) for charmap.txt and map numbers; no compiler. The ROM and the manifest are
+"""Unit tests for new maps, headers, connections, events and trainers as data (X8). Needs a pinned engine
+checkout in $ENGINE_DIR (the CI sparse clone is enough) for charmap.txt and map numbers; no compiler. The ROM and the manifest are
 stand-ins with two maps and a trainer table.
 
     ENGINE_DIR=... python -m unittest tools/export/testRegionEvents.py
@@ -22,6 +22,7 @@ import regionEvents as re_  # noqa: E402
 
 ENGINE = os.environ.get('ENGINE_DIR')
 REGION = os.path.join(REPO, 'tests', 'fixtures', 'region-events', 'route101Events.json')
+NEW_MAPS = os.path.join(REPO, 'tests', 'fixtures', 'grass3x3-package', 'maps')
 CAPACITY, BLOCK_AT = 0x10000, 0x20000
 ALLEN = 333
 GROUPS_AT, GROUP_AT, HEADERS_AT, EVENTS_AT, WARPS_AT, TRAINERS_AT = 0x100, 0x200, 0x600, 0x680, 0x700, 0x1000
@@ -32,7 +33,8 @@ MANIFEST = {
         'MOVEMENT_TYPE_FACE_LEFT': 9, 'TRAINER_TYPE_NONE': 0, 'TRAINER_TYPE_NORMAL': 1, 'BG_EVENT_PLAYER_FACING_ANY': 0,
         'VAR_TEMP_1': 0x4001, 'TRAINER_ALLEN': ALLEN, 'TRAINER_SAWYER_1': 1, 'SPECIES_WURMPLE': 265, 'FLAG_HIDDEN_ITEMS_START': 500,
         'FLAG_HIDDEN_ITEM_X': 503, 'ITEM_POTION': 28, 'MAP_DYNAMIC': 0x7F7F, 'SECRET_BASE_RED_CAVE1_1': 1,
-        'COORD_EVENT_WEATHER_SUNNY': 2, 'MUS_ROUTE120': 361, 'WEATHER_RAIN': 3, 'MAPSEC_ROUTE_120': 35},
+        'COORD_EVENT_WEATHER_SUNNY': 2, 'MUS_ROUTE120': 361, 'WEATHER_RAIN': 3, 'MAPSEC_ROUTE_120': 35,
+        'MUS_NONE': 65535},
     'scripts': {'Route101_EventScript_RouteSign': OLD_SIGN, 'OldaleTown_House1_EventScript_Woman': WOMAN}}
 
 
@@ -54,7 +56,8 @@ def fakeRom(numbers):
     at = TRAINERS_AT + 52 * ALLEN
     rom[at:at + 52] = bytes(range(100, 152))
     rom[BLOCK_AT:BLOCK_AT + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
-    put(BLOCK_AT + 0x1C, 'IIHH', rb.ROM_BASE + GROUPS_AT, rb.ROM_BASE + TRAINERS_AT, 855, rb.VERSION)
+    put(BLOCK_AT + 0x20, 'IIIHHH', rb.ROM_BASE + GROUPS_AT, rb.ROM_BASE + TRAINERS_AT, rb.ROM_BASE, 855,
+        len(rb.tilesetNames(ENGINE)), rb.VERSION)
     return bytes(rom)
 
 
@@ -71,14 +74,14 @@ class RegionEventsTest(unittest.TestCase):
         cls.manifest = dict(MANIFEST, constants=constants, romSha1=hashlib.sha1(cls.rom).hexdigest())
         cls.spec = mf.readJson(REGION)
 
-    def write(self, spec, manifest=None):
+    def write(self, spec, manifest=None, maps=()):
         with tempfile.TemporaryDirectory() as tmp:
             base, out, region = (os.path.join(tmp, n) for n in ('base.gba', 'out.gba', 'region.json'))
             with open(base, 'wb') as f:
                 f.write(self.rom)
             with open(region, 'w', encoding='utf-8') as f:
                 json.dump(spec, f)
-            info = rb.writeRom(base, out, [], ENGINE, region, manifest or self.manifest)
+            info = rb.writeRom(base, out, maps, ENGINE, region, manifest or self.manifest)
             with open(out, 'rb') as f:
                 return info, f.read()
 
@@ -100,9 +103,9 @@ class RegionEventsTest(unittest.TestCase):
         info, rom = self.write(self.spec)
         self.assertEqual(rom[:BLOCK_AT], self.rom[:BLOCK_AT])
         self.assertEqual(rom[BLOCK_AT + CAPACITY:], self.rom[BLOCK_AT + CAPACITY:])
-        version, layouts, maps, trainers, mapsAt, trainersAt = struct.unpack_from('<4H2I', rom, BLOCK_AT + 0x0C)
+        version, layouts, maps, trainers, _, mapsAt, trainersAt = struct.unpack_from('<4H3I', rom, BLOCK_AT + 0x0C)
         self.assertEqual((version, layouts, maps, trainers), (rb.VERSION, 0, 2, 1))
-        self.assertEqual(rom[BLOCK_AT + 0x1C:BLOCK_AT + 0x28], self.rom[BLOCK_AT + 0x1C:BLOCK_AT + 0x28])
+        self.assertEqual(rom[BLOCK_AT + 0x20:BLOCK_AT + 0x32], self.rom[BLOCK_AT + 0x20:BLOCK_AT + 0x32])
 
         def at(address, fmt, offset=0):
             self.assertTrue(BLOCK_AT <= address - rb.ROM_BASE < BLOCK_AT + info['used'], hex(address))
@@ -115,8 +118,8 @@ class RegionEventsTest(unittest.TestCase):
 
         def encoded(s):
             return re_.encodeText(s, self.charmap, '')
-        group, num, header = struct.unpack_from('<BBxxI', rom, BLOCK_AT + mapsAt)
-        self.assertEqual((group, num), self.route101)
+        number, header = struct.unpack_from('<HxxI', rom, BLOCK_AT + mapsAt)
+        self.assertEqual((number >> 8, number & 0xFF), self.route101)
         self.assertEqual(header % 4, 0)
         layout, events, scripts, connections, music, layoutId = at(header, 'IIIIHH')
         self.assertEqual((layout, scripts, connections, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 0, 359, 17))
@@ -180,7 +183,7 @@ class RegionEventsTest(unittest.TestCase):
              'allow_running': True, 'connections': [road]},
             {'map': 'OldaleTown_House1', 'connections': [back]}]}
         _, rom = self.write(spec)
-        header = struct.unpack_from('<I', rom, BLOCK_AT + struct.unpack_from('<I', rom, BLOCK_AT + 0x14)[0] + 4)[0] - rb.ROM_BASE
+        header = struct.unpack_from('<I', rom, BLOCK_AT + struct.unpack_from('<I', rom, BLOCK_AT + 0x18)[0] + 4)[0] - rb.ROM_BASE
         layout, events, scripts, connections, music, layoutId, *rest = struct.unpack_from('<IIIIHHBBBbHBB', rom, header)
         self.assertEqual((layout, scripts, music, layoutId), (0x08AAAAAA, 0x08BBBBBB, 361, 17))
         self.assertEqual(rest, [35, 3, 0, 0, 0, 4, 0])
@@ -200,6 +203,59 @@ class RegionEventsTest(unittest.TestCase):
             with self.subTest(name), self.assertRaises(re_.RegionEventError):
                 self.write(bad)
 
+    def testNewMaps(self):
+        """Two maps the engine doesn't have, one of them joined to Route 101 by the region file."""
+        with tempfile.TemporaryDirectory() as tmp:
+            def package(change=lambda m: None):
+                paths = []
+                for y in (0, 1):
+                    m = mf.readJson(os.path.join(NEW_MAPS, f'Grass3x3_1_{y}.json'))
+                    m['map'].update({key: 0 for key in ('music', 'region_map_section', 'weather', 'map_type', 'battle_scene')})
+                    m['map']['connections'] = [{'map': f'MAP_GRASS3X3_1_{1 - y}', 'offset': 0, 'direction': 'up' if y else 'down'}]
+                    change(m)
+                    paths.append(os.path.join(tmp, f'{y}.json'))
+                    mf.writeJson(paths[-1], m)
+                return paths
+            spec = {'format': re_.FORMAT, 'maps': [
+                {'map': 'Route101', 'connections': [{'map': 'MAP_GRASS3X3_1_1', 'offset': 7, 'direction': 'left'}]},
+                {'map': 'Grass3x3_1_1', 'weather': 'WEATHER_RAIN', 'connections': [
+                    {'map': 'MAP_GRASS3X3_1_0', 'offset': 0, 'direction': 'up'},
+                    {'map': 'MAP_ROUTE101', 'offset': -7, 'direction': 'right'}]}]}
+            info, rom = self.write(spec, maps=package())
+            self.assertEqual(info['newMaps'], ['Grass3x3_1_0', 'Grass3x3_1_1'])
+            _, layouts, maps, _, layoutsAt, mapsAt = struct.unpack_from('<4H2I', rom, BLOCK_AT + 0x0C)
+            layouts = dict(struct.unpack_from('<HxxI', rom, BLOCK_AT + layoutsAt + 8 * i) for i in range(layouts))
+            maps = dict(struct.unpack_from('<HxxI', rom, BLOCK_AT + mapsAt + 8 * i) for i in range(maps))
+            compiledLayouts, compiledGroups = len(mf.loadLayouts(ENGINE)['layouts']), max(g for g, _ in re_.mapNumbers(ENGINE).values()) + 1
+            self.assertEqual(sorted(layouts), [compiledLayouts + 1, compiledLayouts + 2])
+            numbers = [compiledGroups << 8, compiledGroups << 8 | 1]
+            self.assertEqual(sorted(maps), [self.route101[0] << 8 | self.route101[1], *numbers])
+
+            for i, (number, weather, count) in enumerate(zip(numbers, (0, 3), (1, 2))):
+                header = struct.unpack_from('<IIIIHHBBBbHBB', rom, maps[number] - rb.ROM_BASE)
+                layout, events, scripts, connections, _, layoutId, _, gotWeather, _, _, nightMusic, flags, _ = header
+                self.assertEqual((layout, scripts, layoutId), (layouts[compiledLayouts + 1 + i], 0, compiledLayouts + 1 + i))
+                self.assertEqual((gotWeather, nightMusic, flags), (weather, 65535, 0b101))
+                self.assertEqual(rom[events - rb.ROM_BASE:events - rb.ROM_BASE + 20], bytes(20))
+                self.assertEqual(struct.unpack_from('<i', rom, connections - rb.ROM_BASE)[0], count)
+                self.assertEqual(struct.unpack_from('<ii', rom, layout - rb.ROM_BASE), (36, 36))
+
+            for name, change in {
+                    'id taken': lambda m: m['map'].update(id='MAP_ROUTE101'),
+                    'no weather': lambda m: m['map'].pop('weather'),
+                    'unknown field': lambda m: m['map'].update(shared_events_map='Route101'),
+                    'too big': lambda m: m['layout'].update(width=600)}.items():
+                with self.subTest(name), self.assertRaises((re_.RegionEventError, rb.RegionBlockError)):
+                    self.write(spec, maps=package(change))
+            with self.subTest('no file for the map'), self.assertRaises(re_.RegionEventError):
+                self.write(spec)
+            with self.subTest('no manifest'), self.assertRaises(rb.RegionBlockError):
+                self.write(spec, dict(self.manifest, romSha1=''), package())
+        numbers = re_.newMapNumbers(ENGINE, 129)
+        self.assertEqual((numbers[127][1], numbers[128]), (127, (numbers[0][0] + 1, 0)))
+        with self.assertRaises(re_.RegionEventError):
+            re_.newMapNumbers(ENGINE, 128 * 127)
+
     def testManifestOfAnotherRomRefused(self):
         with self.assertRaises(rb.RegionBlockError):
             self.write(self.spec, dict(self.manifest, romSha1='0' * 40))
@@ -209,7 +265,7 @@ class RegionEventsTest(unittest.TestCase):
         other = dict(spec['trainers'][0], id='TRAINER_SAWYER_1')  # a lower ID, listed after
         spec['trainers'].append(other)
         _, rom = self.write(spec)
-        at = struct.unpack_from('<I', rom, BLOCK_AT + 0x18)[0] + BLOCK_AT
+        at = struct.unpack_from('<I', rom, BLOCK_AT + 0x1C)[0] + BLOCK_AT
         ids = [struct.unpack_from('<H', rom, at + 8 * i)[0] for i in range(2)]
         self.assertEqual(ids, sorted(ids))
 
