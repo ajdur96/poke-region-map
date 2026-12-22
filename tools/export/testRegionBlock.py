@@ -1,4 +1,4 @@
-"""Unit tests for the region block writer (X7). Needs a pinned engine checkout in $ENGINE_DIR (the CI
+"""Unit tests for the region block writer (X7, X8). Needs a pinned engine checkout in $ENGINE_DIR (the CI
 sparse clone is enough) for layout IDs and tileset names; no compiler, no ROM.
 
     ENGINE_DIR=... python -m unittest tools/export/testRegionBlock.py
@@ -20,12 +20,14 @@ import regionBlock as rb  # noqa: E402
 ENGINE = os.environ.get('ENGINE_DIR')
 ROUTE101 = os.path.join(REPO, 'tests', 'fixtures', 'route101-package', 'maps', 'Route101.json')
 CAPACITY = 0x10000
+COMPILED = (0, 0, 0)  # gMapGroups, gTrainers, trainer count: testRegionScripts.py uses real ones
 
 
 def fakeRom(at=0x1000, size=0x20000):
     rom = bytearray(b'\xff' * size)
     rom[at:at + CAPACITY] = bytes(CAPACITY)
     rom[at:at + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
+    struct.pack_into('<IIHH', rom, at + 0x1C, *COMPILED, rb.VERSION)
     return rom
 
 
@@ -89,6 +91,13 @@ class RegionBlockTest(unittest.TestCase):
                     self.write([path])
         with self.assertRaises(rb.RegionBlockError):
             self.write([ROUTE101, ROUTE101])
+
+    def testOtherFormatRefused(self):
+        rom = fakeRom()
+        struct.pack_into('<H', rom, 0x1000 + 0x26, rb.VERSION - 1)
+        open(self.base, 'wb').write(rom)
+        with self.assertRaises(rb.RegionBlockError):
+            self.write([ROUTE101])
 
     def testNoBlock(self):
         open(self.base, 'wb').write(b'\xff' * 0x2000)
