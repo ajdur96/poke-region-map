@@ -18,6 +18,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
+import mapFormat  # noqa: E402
+
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
 TILESET_TABLE = os.path.join('src', 'data', 'region_block_tilesets.h')
 
@@ -64,7 +67,16 @@ def writeTilesetTable(engine):
     return len(names)
 
 
-GENERATORS = {'regionBlock': writeTilesetTable}
+def prepareRegionBlock(engine):
+    """The tileset table, and the name banner only where the name changes: a region's new maps share names."""
+    try:
+        mapFormat.hideRepeatPopup(engine)
+    except mapFormat.MapFormatError as err:
+        raise EnginePatchError(str(err))
+    return writeTilesetTable(engine)
+
+
+GENERATORS = {'regionBlock': prepareRegionBlock}
 
 
 def apply(engine, name, log=print):

@@ -1,0 +1,28 @@
+{
+  "format": "poke-region-map-region/1",
+  "maps": [
+    {
+      "map": "Route101",
+      "connections": [
+        {"map": "MAP_GRASS3X3_0_2", "offset": 7, "direction": "up"},
+        {"map": "MAP_LITTLEROOT_TOWN", "offset": 0, "direction": "down"}
+      ]
+    },
+    {
+      "map": "Grass3x3_0_2",
+      "connections": [
+        {"map": "MAP_ROUTE101", "offset": -7, "direction": "down"},
+        {"map": "MAP_GRASS3X3_0_1", "offset": 0, "direction": "up"},
+        {"map": "MAP_GRASS3X3_1_2", "offset": 0, "direction": "right"}
+      ],
+      "object_events": [
+        {
+          "graphics_id": "OBJ_EVENT_GFX_WOMAN_2", "x": 3, "y": 33, "elevation": 3,
+          "movement_type": "MOVEMENT_TYPE_FACE_RIGHT", "movement_range_x": 0, "movement_range_y": 0,
+          "trainer_type": "TRAINER_TYPE_NONE", "trainer_sight_or_berry_tree_id": "0", "flag": "0",
+          "script": {"talk": "This land wasn't on any map\nwhen the game was built."}
+        }
+      ]
+    }
+  ]
+}

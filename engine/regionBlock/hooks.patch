@@ -138,6 +138,27 @@ index b3451193..8b2b71ff 100644
      }
      return FALSE;
  }
+diff --git a/src/item_use.c b/src/item_use.c
+index d6ab7971..38728134 100644
+--- a/src/item_use.c
++++ b/src/item_use.c
+@@ -503,14 +503,14 @@ static bool8 IsHiddenItemPresentInConnection(const struct MapConnection *connect
+     {
+     case CONNECTION_NORTH:
+         connectionX = localX - connection->offset;
+-        connectionY = connectionHeader->mapLayout->height + localY;
++        connectionY = GetMapLayout(connectionHeader->mapLayoutId)->height + localY;
+         break;
+     case CONNECTION_SOUTH:
+         connectionX = localX - connection->offset;
+         connectionY = localY - gMapHeader.mapLayout->height;
+         break;
+     case CONNECTION_WEST:
+-        connectionX = connectionHeader->mapLayout->width + localX;
++        connectionX = GetMapLayout(connectionHeader->mapLayoutId)->width + localX;
+         connectionY = localY - connection->offset;
+         break;
+     case CONNECTION_EAST:
 diff --git a/src/overworld.c b/src/overworld.c
 index 4d01b45e..0011fbdb 100644
 --- a/src/overworld.c
@@ -190,3 +211,57 @@ index 4f75db15..542929c5 100644
  }
  
  u16 ModifyStatByNature(u8 nature, u16 stat, enum Stat statIndex)
+diff --git a/src/region_map.c b/src/region_map.c
+index e6e91752..07dd4f5d 100644
+--- a/src/region_map.c
++++ b/src/region_map.c
+@@ -1257,8 +1257,8 @@ static void InitMapBasedOnPlayerLocation(void)
+             mapHeader = Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->escapeWarp.mapGroup, gSaveBlock1Ptr->escapeWarp.mapNum);
+             sRegionMap->mapSecId = mapHeader->regionMapSectionId;
+             sRegionMap->playerIsInCave = TRUE;
+-            mapWidth = mapHeader->mapLayout->width;
+-            mapHeight = mapHeader->mapLayout->height;
++            mapWidth = GetMapLayout(mapHeader->mapLayoutId)->width;
++            mapHeight = GetMapLayout(mapHeader->mapLayoutId)->height;
+             x = gSaveBlock1Ptr->escapeWarp.x;
+             y = gSaveBlock1Ptr->escapeWarp.y;
+         }
+@@ -1276,8 +1276,8 @@ static void InitMapBasedOnPlayerLocation(void)
+         mapHeader = Overworld_GetMapHeaderByGroupAndId((u16)gSaveBlock1Ptr->dynamicWarp.mapGroup, (u16)gSaveBlock1Ptr->dynamicWarp.mapNum);
+         sRegionMap->mapSecId = mapHeader->regionMapSectionId;
+         sRegionMap->playerIsInCave = TRUE;
+-        mapWidth = mapHeader->mapLayout->width;
+-        mapHeight = mapHeader->mapLayout->height;
++        mapWidth = GetMapLayout(mapHeader->mapLayoutId)->width;
++        mapHeight = GetMapLayout(mapHeader->mapLayoutId)->height;
+         x = gSaveBlock1Ptr->dynamicWarp.x;
+         y = gSaveBlock1Ptr->dynamicWarp.y;
+         break;
+@@ -1300,8 +1300,8 @@ static void InitMapBasedOnPlayerLocation(void)
+         else
+             sRegionMap->playerIsInCave = FALSE;
+ 
+-        mapWidth = mapHeader->mapLayout->width;
+-        mapHeight = mapHeader->mapLayout->height;
++        mapWidth = GetMapLayout(mapHeader->mapLayoutId)->width;
++        mapHeight = GetMapLayout(mapHeader->mapLayoutId)->height;
+         x = warp->x;
+         y = warp->y;
+         break;
+@@ -1400,14 +1400,14 @@ static void RegionMap_InitializeStateBasedOnSSTidalLocation(void)
+         mapHeader = Overworld_GetMapHeaderByGroupAndId(mapGroup, mapNum);
+ 
+         sRegionMap->mapSecId = mapHeader->regionMapSectionId;
+-        dimensionScale = mapHeader->mapLayout->width / gRegionMapEntries[sRegionMap->mapSecId].width;
++        dimensionScale = GetMapLayout(mapHeader->mapLayoutId)->width / gRegionMapEntries[sRegionMap->mapSecId].width;
+         if (dimensionScale == 0)
+             dimensionScale = 1;
+         x = xOnMap / dimensionScale;
+         if (x >= gRegionMapEntries[sRegionMap->mapSecId].width)
+             x = gRegionMapEntries[sRegionMap->mapSecId].width - 1;
+ 
+-        dimensionScale = mapHeader->mapLayout->height / gRegionMapEntries[sRegionMap->mapSecId].height;
++        dimensionScale = GetMapLayout(mapHeader->mapLayoutId)->height / gRegionMapEntries[sRegionMap->mapSecId].height;
+         if (dimensionScale == 0)
+             dimensionScale = 1;
+         y = yOnMap / dimensionScale;

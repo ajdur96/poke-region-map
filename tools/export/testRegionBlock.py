@@ -20,14 +20,17 @@ import regionBlock as rb  # noqa: E402
 ENGINE = os.environ.get('ENGINE_DIR')
 ROUTE101 = os.path.join(REPO, 'tests', 'fixtures', 'route101-package', 'maps', 'Route101.json')
 CAPACITY = 0x10000
-COMPILED = (0, 0, 0)  # gMapGroups, gTrainers, trainer count: testRegionScripts.py uses real ones
+TILESETS_AT = 0x100
 
 
 def fakeRom(at=0x1000, size=0x20000):
     rom = bytearray(b'\xff' * size)
     rom[at:at + CAPACITY] = bytes(CAPACITY)
     rom[at:at + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
-    struct.pack_into('<IIHH', rom, at + 0x1C, *COMPILED, rb.VERSION)
+    # gMapGroups and gTrainers stay empty here; testRegionEvents.py has some. Tileset i is at 0x08300000 + i.
+    count = len(rb.tilesetNames(ENGINE))
+    struct.pack_into('<IIIHHH', rom, at + 0x20, 0, 0, rb.ROM_BASE + TILESETS_AT, 0, count, rb.VERSION)
+    struct.pack_into(f'<{count}I', rom, TILESETS_AT, *(0x08300000 + i for i in range(count)))
     return rom
 
 
@@ -51,15 +54,17 @@ class RegionBlockTest(unittest.TestCase):
         self.assertEqual(at, 0x1000)
         version, count = struct.unpack_from('<HH', rom, at + 12)
         self.assertEqual((version, count), (rb.VERSION, 1))
-        lid, w, h, bw, bh, p, s, blockOff, borderOff, frlg = struct.unpack_from('<HHHBBHHIIB3x', rom, at + rb.HEADER_SIZE)
-        self.assertEqual((lid, w, h, bw, bh, frlg), (17, 20, 20, 0, 0, 0))  # LAYOUT_ROUTE101
+        table = at + struct.unpack_from('<I', rom, at + 0x14)[0]
+        layoutId, layout = struct.unpack_from('<H2xI', rom, table)
+        w, h, border, blocks, primary, secondary, frlg, bw, bh = struct.unpack_from('<iiIIIIBBB', rom, layout - rb.ROM_BASE)
+        self.assertEqual((layoutId, w, h, bw, bh, frlg), (17, 20, 20, 0, 0, 0))  # LAYOUT_ROUTE101
         names = rb.tilesetNames(ENGINE)
-        self.assertEqual((names[p], names[s]), ('gTileset_General', 'gTileset_Petalburg'))
+        self.assertEqual((names[primary - 0x08300000], names[secondary - 0x08300000]), ('gTileset_General', 'gTileset_Petalburg'))
         pkg = mf.readJson(ROUTE101)
-        self.assertEqual(mf.decodeBlocks(rom[at + blockOff:at + blockOff + 800], 20, 20), pkg['blocks'])
-        self.assertEqual(mf.decodeBlocks(rom[at + borderOff:at + borderOff + 8], 2, 2), pkg['border'])
-        self.assertEqual(blockOff % 4, 0)
-        self.assertEqual(borderOff % 4, 0)
+        blocks, border = blocks - rb.ROM_BASE, border - rb.ROM_BASE
+        self.assertEqual(mf.decodeBlocks(rom[blocks:blocks + 800], 20, 20), pkg['blocks'])
+        self.assertEqual(mf.decodeBlocks(rom[border:border + 8], 2, 2), pkg['border'])
+        self.assertEqual((blocks % 4, border % 4, layout % 4), (0, 0, 0))
 
     def testOnlyTheBlockChanges(self):
         before = open(self.base, 'rb').read()
@@ -94,7 +99,14 @@ class RegionBlockTest(unittest.TestCase):
 
     def testOtherFormatRefused(self):
         rom = fakeRom()
-        struct.pack_into('<H', rom, 0x1000 + 0x26, rb.VERSION - 1)
+        struct.pack_into('<H', rom, 0x1000 + 0x30, rb.VERSION - 1)
+        open(self.base, 'wb').write(rom)
+        with self.assertRaises(rb.RegionBlockError):
+            self.write([ROUTE101])
+
+    def testAnotherCheckoutRefused(self):
+        rom = fakeRom()
+        struct.pack_into('<H', rom, 0x1000 + 0x2E, 3)  # tilesets in the ROM
         open(self.base, 'wb').write(rom)
         with self.assertRaises(rb.RegionBlockError):
             self.write([ROUTE101])
