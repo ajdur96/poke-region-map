@@ -3937,14 +3937,16 @@ function swapInTowns(chosen, pool, want){
 //   1. a crowded-out place moves to the nearest free square, up to MAX_SHIFT squares away
 //   2. any town still missing gets the free square farthest from the others, and the name of the nearest place not on
 //      the map yet: one inside the frame first, then one outside it
+//   3. out of land, towns float on the water like Pacifidlog: a real place takes the water square nearest to it, and
+//      once those run out, a place from outside the frame takes the one farthest from the other towns
 // chosen, names, outside: [{ name, x, y, score }] with true positions (outside ones lie off the grid); land: free squares
-// [{ x, y }] a town may stand on. Moved towns get `moved` (squares), names from outside the frame get `borrowed`.
-// Returns fewer than `want` only when the land or the names run out.
+// [{ x, y }] a town may stand on; water: the same at sea. Floating towns get `floating`. Moved towns get `moved` (squares), names from outside the frame get `borrowed`.
+// Returns fewer than `want` only when the squares or the names run out.
 const MAX_SHIFT = 4;
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function fillTowns(chosen, names, outside, land, want){
+function fillTowns(chosen, names, outside, land, want, water = []){
   let towns = chosen.slice();
-  const free = () => land.filter(q => !towns.some(o => clash(o, q)));
+  const free = (squares = land) => squares.filter(q => !towns.some(o => clash(o, q)));
   const onMap = c => towns.some(t => t.name === c.name);
   while (towns.length < want){
     let best = null; const squares = free();
@@ -3966,11 +3968,24 @@ function fillTowns(chosen, names, outside, land, want){
       towns = more;
     }
   }
+  while (towns.length < want){
+    const squares = free(water); if (!squares.length) break;
+    let best = null;
+    for (const c of names) if (!onMap(c)) for (const q of squares){
+      const d = apart(c, q); if (!best || d < best.d || (d === best.d && c.score > best.c.score)) best = { c, q, d };
+    }
+    if (best) towns.push({ ...best.c, x:best.q.x, y:best.q.y, moved:Math.round(best.d), floating:true });
+    else {
+      const room = q => towns.length ? Math.min(...towns.map(t => apart(t, q))) : 0;
+      const q = squares.reduce((a, b) => room(b) > room(a) ? b : a);
+      towns.push({ x:q.x, y:q.y, score:0, floating:true });
+    }
+  }
   for (const list of [names, outside]) for (;;){
     let best = null;
     for (const t of towns) if (!t.name) for (const c of list) if (!onMap(c)){ const d = apart(c, t); if (!best || d < best.d) best = { c, t, d }; }
     if (!best) break;
-    towns[towns.indexOf(best.t)] = { ...best.c, x:best.t.x, y:best.t.y, ...(list === outside ? { borrowed:true } : { moved:Math.round(best.d) }) };
+    towns[towns.indexOf(best.t)] = { ...best.c, x:best.t.x, y:best.t.y, floating:best.t.floating, ...(list === outside ? { borrowed:true } : { moved:Math.round(best.d) }) };
   }
   return towns.filter(t => t.name);
 }
@@ -6496,18 +6511,18 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
     if (chosen.length < want) chosen = swapInTowns(chosen, [...cands.filter(open), ...spots], want);
     // Still short: real places move to a free square nearby, then places outside the frame lend their names
     if (chosen.length < want){
-      const land = [], inFrame = new Set([...cands, ...spots].map(c => c.name)), lockedNow = new Set(locked.map(t => t.name));
-      for (let y = 1; y <= MH - 2; y++) for (let x = 1; x <= MW - 2; x++) if (sqKind(x, y) !== 'water' && open({ x, y })) land.push({ x, y });
+      const land = [], water = [], inFrame = new Set([...cands, ...spots].map(c => c.name)), lockedNow = new Set(locked.map(t => t.name));
+      for (let y = 1; y <= MH - 2; y++) for (let x = 1; x <= MW - 2; x++) if (open({ x, y })) (sqKind(x, y) === 'water' ? water : land).push({ x, y });
       const outside = (opts.nearby || []).filter(p => p.name && !inFrame.has(p.name) && !lockedNow.has(p.name))
         .map(p => { const f = toSqF(p.lat, p.lon); return { ...p, x:f.x, y:f.y, score:0 }; });
-      chosen = fillTowns(chosen, [...cands, ...spots], outside, land, want);
+      chosen = fillTowns(chosen, [...cands, ...spots], outside, land, want, water);
     }
   }
 
   const nCities = Math.max(lockedT.length ? 0 : 1, Math.round(count/5) - lockedT.filter(t => t.kind === 'city').length);
   chosen.sort((a, b) => b.score - a.score);          // city status goes to the biggest, not the first placed
-  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon,
-                                        namedAfter:c.namedAfter, moved:c.moved, borrowed:c.borrowed, local:c.local, romanized:c.romanized }));
+  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter && !c.floating ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon,
+                                        namedAfter:c.namedAfter, moved:c.moved, borrowed:c.borrowed, floating:c.floating, local:c.local, romanized:c.romanized }));
   const towns = [...locked, ...fresh];
   // The biggest new cities get 2 squares, like Emerald's larger cities
   fresh.filter(t => t.kind === 'city').slice(0, Math.ceil(nCities/2)).forEach(t => makeBig(t, towns, true));
@@ -6515,12 +6530,13 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
   const nTowns = () => towns.filter(t => t.kind !== 'landmark').length;
   const nAfter = fresh.filter(t => t.namedAfter).length;
   if (nAfter) state.notes.push(`${nAfter} town${nAfter > 1 ? 's are' : ' is'} named after nearby real features (hills, dams, parks), since too few towns were found.`);
-  const nMoved = fresh.filter(t => t.moved).length, nBorrowed = fresh.filter(t => t.borrowed).length;
+  const nMoved = fresh.filter(t => t.moved && !t.floating).length, nFloat = fresh.filter(t => t.floating).length, nBorrowed = fresh.filter(t => t.borrowed).length;
   if (nMoved) state.notes.push(`${nMoved} crowded town${nMoved > 1 ? 's' : ''} moved to the nearest free square, so the region has room for ${count}.`);
+  if (nFloat) state.notes.push(`${nFloat} town${nFloat > 1 ? 's float' : ' floats'} on the water, like Pacifidlog, since the land is full.`);
   if (nBorrowed) state.notes.push(`${nBorrowed} town${nBorrowed > 1 ? 's are' : ' is'} named after real places just outside the frame, since too few are inside it.`);
-  // No made-up placeholders: if land or real names run out, the region has fewer towns and says so
+  // No made-up placeholders: if real names run out, the region has fewer towns and says so
   if (!places.length && !landmarks.length) state.notes.push('No place data loaded for this frame (bundled data, Wikidata and OpenStreetMap all came back empty), so the map has no towns. Try FORGE again; if it keeps happening, tell me the place and grid.');
-  else if (nTowns() < count) state.notes.push(`Only ${nTowns()} town${nTowns() === 1 ? '' : 's'} fit${nTowns() === 1 ? 's' : ''} the land in this frame, and every region needs ${count}. Use a bigger frame (more km per square).`);
+  else if (nTowns() < count) state.notes.push(`Only ${nTowns()} town${nTowns() === 1 ? '' : 's'} could be placed with a real name, and every region needs ${count}. Use a bigger frame (more km per square).`);
   // Blue landmarks (owner, 2026-12-12): every landmark is a dungeon or a trailhead into wild squares — placed
   // with the routes (placeDungeonSites, placeTrailheads). Lakes are the one exception: a few notable lakes stay.
   if (wantLandmarks){
@@ -7767,7 +7783,7 @@ function showInfo(){
       : dg ? `Dungeon: ${(DK[dg.kind] || { word:dg.kind }).word.toLowerCase()} · ${dg.floors} floors · look: ${dg.look}<br>From ${dg.source === 'terrain' ? 'terrain (no real feature found)' : esc(dg.source)}${dg.trailhead ? ' · also the trailhead into wild squares' : ''}${dg.weak ? ' · weak fit (its route had nothing better)' : ''}`
       : t.trailhead ? `Trailhead (${esc(t.trailhead.feature)}) into a wild square`
       : t.lake ? 'Lake (landmark)' : { city:'City', town:'Town', landmark:'Landmark' }[t.kind];
-    box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.moved ? `<br>Moved ${t.moved} square${t.moved > 1 ? 's' : ''} from its real position to fit` : ''}${t.borrowed ? '<br>Named after a real place just outside the frame' : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
+    box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.floating ? '<br>Floats on the water, like Pacifidlog Town' : ''}${t.moved ? `<br>Moved ${t.moved} square${t.moved > 1 ? 's' : ''} from its real position to fit` : ''}${t.borrowed ? '<br>Named after a real place just outside the frame' : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
     actionBtn(t.locked ? 'UNLOCK' : 'LOCK', () => { t.locked = !t.locked; });
     actionBtn('RENAME', async () => { const v = await askText('New name:', t.name); if (v) t.name = v.trim(); });
     actionBtn('SIZE', () => {      // city → big city → town → landmark → city
@@ -8938,15 +8954,22 @@ function emeraldGraphics(){
   const marked = new Set();
   for (const t of state.towns) for (const f of footprint(t)) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
     marked.add((f.y + 2 + dy)*tw + f.x + 1 + dx);
-  const keepT = new Set(); at.forEach((id, n) => { if (marked.has(n)) keepT.add(id); });
+  // Route tiles go only after every plain tile, and only into a tile with the same shape: a corner merged into a
+  // straight piece leaves a gap in the route. shape = which neighbours the route joins (0: no route).
+  const onRoute = new Set(routePaths().filter(Boolean).flatMap(p => p.squares.map(s => (s.y + 2)*tw + s.x + 1)));
+  const shape = new Array(tiles.length).fill(0), rank = new Array(tiles.length).fill(0);
+  at.forEach((id, n) => {
+    if (onRoute.has(n)) shape[id] = 16 | [1, tw, -1, -tw].reduce((m, d, i) => m | (onRoute.has(n + d) ? 1 << i : 0), 0);
+    rank[id] = Math.max(rank[id], marked.has(n) ? 2 : onRoute.has(n) ? 1 : 0);
+  });
   const alive = tiles.map((_, i) => i), target = tiles.map((_, i) => i);
   const diff = (a, b) => { let n = 0; for (let i = 0; i < 64; i++) if (a[i] !== b[i]) n++; return n; };
   let merged = 0;
   while (alive.length > 255){
-    alive.sort((a, b) => (keepT.has(a) - keepT.has(b)) || useCount[a] - useCount[b]);
+    alive.sort((a, b) => rank[a] - rank[b] || useCount[a] - useCount[b]);
     const v = alive.shift();
-    let best = alive[0], bd = 65;
-    for (const o of alive){ const dd = diff(tiles[v], tiles[o]); if (dd < bd){ bd = dd; best = o; } }
+    let best = alive[0], bd = 200;
+    for (const o of alive){ const dd = diff(tiles[v], tiles[o]) + (shape[v] === shape[o] ? 0 : 100); if (dd < bd){ bd = dd; best = o; } }
     useCount[best] += useCount[v];
     for (let i = 0; i < target.length; i++) if (target[i] === v) target[i] = best;
     merged++;
@@ -8962,7 +8985,8 @@ function emeraldGraphics(){
   cols.forEach((c, i) => { const j = (EM_PAL_START + i)*3; palette[j] = c.r; palette[j+1] = c.g; palette[j+2] = c.b; });
   const jasc = ['JASC-PAL', '0100', String(EM_PAL_SIZE)];
   for (let i = 0; i < EM_PAL_SIZE; i++){ const c = cols[i] || { r:0, g:0, b:0 }; jasc.push(`${c.r} ${c.g} ${c.b}`); }
-  return { sheet, sheetW, sheetH:rowsN*8, palette, tilemap, numTiles:sheetTiles.length, colours:cols.length,
+  const routeTilesChanged = at.filter((id, n) => onRoute.has(n) && target[id] !== id).length;
+  return { routeTilesChanged, sheet, sheetW, sheetH:rowsN*8, palette, tilemap, numTiles:sheetTiles.length, colours:cols.length,
            mergedTiles:merged, jasc:jasc.join('\r\n') + '\r\n', preview:full };
 }
 

@@ -32,6 +32,8 @@ const KEEP = ['region_export.json', 'graphics/map.png', 'graphics/map.pal', 'gra
             zipStore = files => { for (const f of files) got[f.name] = Array.from(f.bytes); return new Uint8Array(0); };
             download = () => {};
             await exportPokeemerald();
+            const broken = emeraldGraphics().routeTilesChanged;
+            if (broken) throw new Error(`${broken} route tiles were merged into others: the routes would show gaps`);
             return { got, status: document.getElementById('status').textContent, region: state.regionName };
         }, seed);
         if (!result.got['region_export.json']) throw new Error('the Forge exported nothing: ' + result.status);

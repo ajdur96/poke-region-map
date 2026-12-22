@@ -47,6 +47,10 @@ const noClash = list => list.every((a, i) => list.every((b, j) => i === j || !cl
   check(kept.length === 16 && kept.includes(a) && kept.filter(t => t.borrowed).length === 14, 'places inside the frame come before names from outside it');
   const islet = fillTowns([], [], outside, grid(5, 5), 16);
   check(islet.length === 4 && noClash(islet), 'too little land stays short (a 5×5 island holds 4 towns)');
+  const sea = grid(26, 13).filter(q => q.x > 5 || q.y > 5), homes = Array.from({ length:8 }, (_, i) => ({ name:'Home' + i, x:3, y:3, score:i }));
+  const afloat = fillTowns([], homes, outside, grid(5, 5), 16, sea), out = afloat.filter(t => t.floating);
+  check(afloat.length === 16 && noClash(afloat) && out.length === 12, 'when the land is full, the rest float on the water: 4 on land, 12 afloat');
+  check(homes.every(h => afloat.some(t => t.name === h.name)) && out.every(t => sea.some(q => q.x === t.x && q.y === t.y)), 'the island\'s own places float before names from outside it are used');
   check(fillTowns([], [], outside.slice(0, 3), grid(26, 13), 16).length === 3, 'no name is made up when real ones run out');
 }
 console.log(failed ? `${failed} FAILED` : 'All forge slot tests passed');
