@@ -6,6 +6,8 @@
 
 struct MapHeader;
 struct MapLayout;
+struct RegionMapInfo;
+struct RegionMapLocation;
 struct Trainer;
 struct WildPokemonHeader;
 
@@ -16,5 +18,11 @@ const struct Trainer *RegionBlock_GetTrainer(u16 trainerId);
 
 // The block's wild tables, or the compiled ones. Never NULL.
 const struct WildPokemonHeader *RegionBlock_GetWildMonHeaders(void);
+
+// The Town Map: map section names and positions, and the pictures. The block's, or the compiled ones. Never NULL.
+const struct RegionMapLocation *RegionBlock_GetRegionMapEntries(void);
+const struct RegionMapInfo *RegionBlock_GetRegionMapInfos(void);
+// Its grid of map sections, 28 to a row, or NULL when the block has no Town Map.
+const mapsec_u8_t *RegionBlock_GetRegionMapLayout(void);
 
 #endif // GUARD_REGION_BLOCK_H

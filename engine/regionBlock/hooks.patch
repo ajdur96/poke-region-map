@@ -21,6 +21,31 @@ index 40aefb6a..ad315601 100644
          difficulty = GetTrainerDifficultyLevel(trainerId);
          return &gTrainers[difficulty][SanitizeTrainerId(trainerId)];
      }
+diff --git a/include/region_map.h b/include/region_map.h
+index 5217006b..3950c05f 100644
+--- a/include/region_map.h
++++ b/include/region_map.h
+@@ -2,6 +2,7 @@
+ #define GUARD_REGION_MAP_H
+ 
+ #include "bg.h"
++#include "region_block.h"
+ 
+ // Exported type declarations
+ #define MAP_NAME_LENGTH 16
+@@ -141,7 +142,10 @@ enum RegionMapType GetRegionMapType(u32 mapSecId);
+ u32 FilterFlyDestination(struct RegionMap* regionMap);
+ void SetFlyDestination(struct RegionMap* regionMap);
+ 
+-extern const struct RegionMapLocation gRegionMapEntries[];
+-extern const struct RegionMapInfo gRegionMapInfos[];
++// poke-region-map X8: every reader gets the region block's Town Map when it has one, else the compiled one.
++extern const struct RegionMapLocation gCompiledRegionMapEntries[];
++extern const struct RegionMapInfo gCompiledRegionMapInfos[];
++#define gRegionMapEntries (RegionBlock_GetRegionMapEntries())
++#define gRegionMapInfos (RegionBlock_GetRegionMapInfos())
+ 
+ #endif //GUARD_REGION_MAP_H
 diff --git a/include/regions.h b/include/regions.h
 index bfe680f5..4fa8b60b 100644
 --- a/include/regions.h
@@ -57,6 +82,19 @@ index f1e0b6af..2ccf22b2 100644
  extern const struct WildPokemonHeader gBattlePikeWildMonHeaders[];
  extern const struct WildPokemonHeader gBattlePyramidWildMonHeaders[];
  extern const struct WildPokemon gWildFeebas;
+diff --git a/src/data/region_map/region_map_sections.json.txt b/src/data/region_map/region_map_sections.json.txt
+index 5c532a05..e4cbb93d 100644
+--- a/src/data/region_map/region_map_sections.json.txt
++++ b/src/data/region_map/region_map_sections.json.txt
+@@ -2,7 +2,7 @@
+ #ifndef GUARD_DATA_REGION_MAP_REGION_MAP_ENTRIES_H
+ #define GUARD_DATA_REGION_MAP_REGION_MAP_ENTRIES_H
+ 
+-const struct RegionMapLocation gRegionMapEntries[] = {
++const struct RegionMapLocation gCompiledRegionMapEntries[] = {
+ ## for map_section in map_sections
+     [{{ map_section.id }}] = {
+ {% if existsIn(map_section, "x") %}
 diff --git a/src/fieldmap.c b/src/fieldmap.c
 index b3451193..8b2b71ff 100644
 --- a/src/fieldmap.c
@@ -182,6 +220,26 @@ index d6ab7971..38728134 100644
          connectionY = localY - connection->offset;
          break;
      case CONNECTION_EAST:
+diff --git a/src/landmark.c b/src/landmark.c
+index c26e61f4..7aaba796 100644
+--- a/src/landmark.c
++++ b/src/landmark.c
+@@ -1,5 +1,6 @@
+ #include "global.h"
+ #include "event_data.h"
++#include "region_block.h"
+ #include "constants/region_map_sections.h"
+ 
+ struct Landmark
+@@ -357,6 +358,8 @@ const u8 *GetLandmarkName(mapsec_u8_t mapSection, u8 id, u8 count)
+ {
+     const struct Landmark *const *landmarks = GetLandmarks(mapSection, id);
+ 
++    if (RegionBlock_GetRegionMapLayout() != NULL)  // poke-region-map X8: these are Hoenn's places
++        return NULL;
+     if (!landmarks)
+         return NULL;
+ 
 diff --git a/src/overworld.c b/src/overworld.c
 index 4d01b45e..0011fbdb 100644
 --- a/src/overworld.c
@@ -234,11 +292,51 @@ index 4f75db15..542929c5 100644
  }
  
  u16 ModifyStatByNature(u8 nature, u16 stat, enum Stat statIndex)
+diff --git a/src/pokenav_region_map.c b/src/pokenav_region_map.c
+index f5a91739..df802573 100755
+--- a/src/pokenav_region_map.c
++++ b/src/pokenav_region_map.c
+@@ -560,7 +560,11 @@ static bool32 TryFreeTempTileDataBuffers(void)
+ static void UpdateMapSecInfoWindow(struct Pokenav_RegionMapGfx *state)
+ {
+     struct RegionMap *regionMap = GetSubstructPtr(POKENAV_SUBSTRUCT_REGION_MAP);
+-    switch (regionMap->mapSecType)
++    u32 mapSecType = regionMap->mapSecType;
++
++    if (mapSecType == MAPSECTYPE_CITY_CANFLY && RegionBlock_GetRegionMapLayout() != NULL)
++        mapSecType = MAPSECTYPE_CITY_CANTFLY;  // poke-region-map X8: name only, the street maps are Hoenn's
++    switch (mapSecType)
+     {
+     case MAPSECTYPE_CITY_CANFLY:
+         FillWindowPixelBuffer(state->infoWindowId, PIXEL_FILL(1));
 diff --git a/src/region_map.c b/src/region_map.c
-index e6e91752..07dd4f5d 100644
+index e6e91752..709fd590 100644
 --- a/src/region_map.c
 +++ b/src/region_map.c
-@@ -1257,8 +1257,8 @@ static void InitMapBasedOnPlayerLocation(void)
+@@ -325,7 +325,7 @@ static const u16 ALIGNED(4) sRegionMapSevii67_Pal[] = INCGFX_U16("graphics/poken
+ static const u32 sRegionMapSevii67_Gfx[] = INCGFX_U32("graphics/pokenav/region_map/map_sevii_67.png", ".8bpp.smol");
+ static const u32 sRegionMapSevii67_Tilemap[] = INCGFX_U32("graphics/pokenav/region_map/map_sevii_67.bin", ".smolTM");
+ 
+-const struct RegionMapInfo gRegionMapInfos[] =
++const struct RegionMapInfo gCompiledRegionMapInfos[] =
+ {
+     [REGION_MAP_HOENN]    =
+     {
+@@ -1209,7 +1209,13 @@ static mapsec_u16_t GetMapSecIdAt(u16 x, u16 y)
+         }
+     case REGION_HOENN:
+     default:
++        {
++            const mapsec_u8_t *fromBlock = RegionBlock_GetRegionMapLayout();  // poke-region-map X8
++
++            if (fromBlock != NULL)
++                return fromBlock[y * MAP_WIDTH + x];
+             return sRegionMap_MapSectionLayout[y][x];
++        }
+     }
+ }
+ 
+@@ -1257,8 +1263,8 @@ static void InitMapBasedOnPlayerLocation(void)
              mapHeader = Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->escapeWarp.mapGroup, gSaveBlock1Ptr->escapeWarp.mapNum);
              sRegionMap->mapSecId = mapHeader->regionMapSectionId;
              sRegionMap->playerIsInCave = TRUE;
@@ -249,7 +347,7 @@ index e6e91752..07dd4f5d 100644
              x = gSaveBlock1Ptr->escapeWarp.x;
              y = gSaveBlock1Ptr->escapeWarp.y;
          }
-@@ -1276,8 +1276,8 @@ static void InitMapBasedOnPlayerLocation(void)
+@@ -1276,8 +1282,8 @@ static void InitMapBasedOnPlayerLocation(void)
          mapHeader = Overworld_GetMapHeaderByGroupAndId((u16)gSaveBlock1Ptr->dynamicWarp.mapGroup, (u16)gSaveBlock1Ptr->dynamicWarp.mapNum);
          sRegionMap->mapSecId = mapHeader->regionMapSectionId;
          sRegionMap->playerIsInCave = TRUE;
@@ -260,7 +358,7 @@ index e6e91752..07dd4f5d 100644
          x = gSaveBlock1Ptr->dynamicWarp.x;
          y = gSaveBlock1Ptr->dynamicWarp.y;
          break;
-@@ -1300,8 +1300,8 @@ static void InitMapBasedOnPlayerLocation(void)
+@@ -1300,8 +1306,8 @@ static void InitMapBasedOnPlayerLocation(void)
          else
              sRegionMap->playerIsInCave = FALSE;
  
@@ -271,7 +369,7 @@ index e6e91752..07dd4f5d 100644
          x = warp->x;
          y = warp->y;
          break;
-@@ -1400,14 +1400,14 @@ static void RegionMap_InitializeStateBasedOnSSTidalLocation(void)
+@@ -1400,14 +1406,14 @@ static void RegionMap_InitializeStateBasedOnSSTidalLocation(void)
          mapHeader = Overworld_GetMapHeaderByGroupAndId(mapGroup, mapNum);
  
          sRegionMap->mapSecId = mapHeader->regionMapSectionId;
