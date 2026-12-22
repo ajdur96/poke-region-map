@@ -4,8 +4,10 @@ name: Export and build
 # Actions tab. Not a required check: the ROM build takes several minutes.
 # Pinned to ubuntu-24.04 (GCC 13), the owner's local WSL setup, so both build the same compiler's ROM;
 # ubuntu-latest moved to 26.04 (GCC 14) and gave a different ROM hash.
+# Pushes build on main only: a branch builds through its pull request, so no commit builds twice.
 on:
   push:
+    branches: [main]
     paths:
       - 'overworld/solver/**'
       - 'tools/export/**'
@@ -40,6 +42,7 @@ jobs:
     # Every vanilla map through the package format and back, plus the budget check on the clean engine.
     # Needs only the engine's data files, so it clones sparsely (a few MB).
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,18 +86,29 @@ jobs:
     # The ROM itself is not uploaded (it holds Nintendo's code and art); the report is.
     needs: round-trip
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md)
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md) and the emulator library
+        # GitHub's Ubuntu mirror (azure) sometimes slows to a trickle without ever failing, so apt waits for hours.
+        # Downloads get a time limit, then a second try without that mirror; apt keeps what it already fetched.
+        # No recommended packages: they add 463 MB of C++ libraries for ARM, and the engine is C.
+        timeout-minutes: 15
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev pkg-config
+          packages="build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi libpng-dev pkg-config libmgba-dev python3-pil"
+          download() {
+            sudo timeout -k 10 "$1" sh -c "apt-get update -q && apt-get install -y -q --no-install-recommends --download-only $packages"
+          }
+          if ! download 3m; then
+            echo "::warning::Package download failed or passed its time limit; trying again without the azure mirror"
+            sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+            download 8m
+          fi
+          sudo apt-get install -y -q --no-install-recommends $packages
       - name: Build the fixture package
         run: python3 tools/export/buildRom.py tests/fixtures/encounter-slice-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --report "$RUNNER_TEMP/build_report.json"
       - name: Headless boot and scripted walk on Route 101
         run: |
-          sudo apt-get install -y -q libmgba-dev
           python3 tests/emu/walkTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/walk"
       - name: The Forge Town Map on the PokéNav's region map
         run: python3 tests/emu/townMapTest.py "$RUNNER_TEMP/engine" tests/fixtures/encounter-slice-package --out "$RUNNER_TEMP/townMap"
@@ -106,7 +120,6 @@ jobs:
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package --no-build --out "$RUNNER_TEMP/region"
       - name: The game draws edges, seams and corners as the region checkers assume (O7)
         run: |
-          sudo apt-get install -y -q python3-pil
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package --out "$RUNNER_TEMP/region-views"
       - name: Upload the region walk screenshots
         if: always()
