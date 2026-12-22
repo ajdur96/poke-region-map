@@ -16,7 +16,8 @@ FILE (poke-region-map-region/1):
      "trainers": [{"id": "TRAINER_ALLEN", "like": "TRAINER_ALLEN", "name": "WREN",
                    "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}],
      "encounters": {"tables": "wild_encounters.json"},               (regionEncounters.py)
-     "townMap": "townMap"}                                           (regionTownMap.py)
+     "townMap": "townMap",                                           (regionTownMap.py)
+     "healLocations": [...]}                                         (regionHealing.py)
 
 - A map takes the engine's own map.json fields and constant names (Porymap writes the same). A list replaces
   all of the map's events of that kind. Whatever is left out stays as compiled,
@@ -25,6 +26,9 @@ FILE (poke-region-map-region/1):
   allow_cycling, allow_escaping, allow_running, show_map_name, write_specialvar_iseffect, requires_flash.
 - A connection needs its way back: the other map must connect to this one from the opposite side, with the
   opposite offset, in the file or as compiled.
+- "on_transition": {"set_flags": ["FLAG_VISITED_PETALBURG_CITY"], "set_respawn": "HEAL_LOCATION_PETALBURG_CITY"}
+  happens whenever the player enters the map: a town marks itself visited, which puts it on the Fly map, and a
+  Pokemon Center makes itself the place a blackout leads to. A compiled map's own script runs after it.
 - "script" is the name of a script in the engine, "0x0" for none, or one of these:
     {"sign": TEXT}                                      on a sign
     {"talk": TEXT}                                      on a person: they turn to the player and speak
@@ -48,8 +52,9 @@ FORMAT = 'poke-region-map-region/1'
 ROM_BASE = 0x08000000
 
 # script bytecode (asm/macros/event.inc)
-OP_END, OP_CALL_STD, OP_LOAD_WORD, OP_SET_VAR, OP_TRAINERBATTLE = 0x02, 0x09, 0x0F, 0x16, 0x5C
-OP_LOCK_ALL, OP_RELEASE_ALL = 0x69, 0x6B
+OP_END, OP_GOTO, OP_CALL_STD, OP_LOAD_WORD, OP_SET_VAR, OP_TRAINERBATTLE = 0x02, 0x05, 0x09, 0x0F, 0x16, 0x5C
+OP_SET_FLAG, OP_LOCK_ALL, OP_RELEASE_ALL, OP_SET_RESPAWN = 0x29, 0x69, 0x6B, 0x9F
+MAP_SCRIPT_ON_TRANSITION = 3
 MSGBOX_NPC, MSGBOX_SIGN, MSGBOX_DEFAULT, MSGBOX_AUTOCLOSE = 2, 3, 4, 6
 BATTLE_PLAY_MUSIC, BATTLE_FACE_PLAYER = 1 << 2, 1 << 5
 
@@ -154,6 +159,32 @@ def messageScript(textAddress, var=None, value=0):
     """A trigger's message; the variable is set first, so the trigger is off once the player can move."""
     setVar = struct.pack('<BHH', OP_SET_VAR, var, value) if var is not None else b''
     return bytes([OP_LOCK_ALL]) + setVar + msgbox(textAddress, MSGBOX_DEFAULT) + bytes([OP_RELEASE_ALL, OP_END])
+
+
+def transitionScript(spec, names, following, where):
+    """Set the flags and the respawn point, then go on with the compiled script at address following, if any."""
+    if not isinstance(spec, dict) or not spec or set(spec) - {'set_flags', 'set_respawn'}:
+        raise RegionEventError(f'{where} on_transition: takes set_flags and set_respawn')
+    out = b''
+    for flag in spec.get('set_flags', []):
+        number = names.number(flag, 16, f'{where} on_transition') if str(flag).startswith('FLAG_') else 0
+        if not number:
+            raise RegionEventError(f'{where} on_transition: {flag} is not a flag')
+        out += struct.pack('<BH', OP_SET_FLAG, number)
+    if 'set_respawn' in spec:
+        if not str(spec['set_respawn']).startswith('HEAL_LOCATION_'):
+            raise RegionEventError(f'{where} on_transition: {spec["set_respawn"]} is not a heal location')
+        out += struct.pack('<BH', OP_SET_RESPAWN, names.number(spec['set_respawn'], 16, f'{where} on_transition'))
+    return out + (struct.pack('<BI', OP_GOTO, following) if following else bytes([OP_END]))
+
+
+def compiledMapScripts(rom, header):
+    """A compiled map's script table: {MAP_SCRIPT_* tag: address}."""
+    at, out = struct.unpack_from('<I', header, 8)[0], {}
+    while at and (tag := rom.read(at, 1)[0]):
+        out.setdefault(tag, struct.unpack('<I', rom.read(at + 1, 4))[0])  # the engine takes the first of a kind
+        at += 5
+    return out
 
 
 def trainerScript(trainerId, intro, defeat, after):
@@ -493,7 +524,7 @@ def build(spec, rom, info, engine, manifest, place, newMaps=()):
     for name, m in changes.items():
         if name not in numbers:
             raise RegionEventError(f'{name} is not a map in this engine, and no map file for it was given')
-        unknown = set(m) - {'map', 'connections', *EVENT_LISTS, *HEADER_FIELDS, *HEADER_FLAGS}
+        unknown = set(m) - {'map', 'connections', 'on_transition', *EVENT_LISTS, *HEADER_FIELDS, *HEADER_FLAGS}
         if unknown:
             raise RegionEventError(f'{name}: unknown or not supported yet: {", ".join(sorted(unknown))}')
         if name in new:  # no map scripts, and nothing else until its own file fills it in
@@ -507,7 +538,13 @@ def build(spec, rom, info, engine, manifest, place, newMaps=()):
         events = tuple(changed if key in m else old for key, changed, old in zip(
             EVENT_LISTS, encodeEvents(m, names, scriptAddress, name), oldEvents))
         connections = encodeConnections(m['connections'] or [], names, name) if 'connections' in m else oldConnections
-        encoded.append((*numbers[name], name, events, connections, encodeHeader(m, header, names, name)))
+        header = bytearray(encodeHeader(m, header, names, name))
+        if 'on_transition' in m:
+            scripts = compiledMapScripts(rom, header)
+            scripts[MAP_SCRIPT_ON_TRANSITION] = place(
+                transitionScript(m['on_transition'], names, scripts.get(MAP_SCRIPT_ON_TRANSITION), name), 1)
+            struct.pack_into('<I', header, 8, place(b''.join(struct.pack('<BI', *s) for s in scripts.items()) + b'\0', 1))
+        encoded.append((*numbers[name], name, events, connections, header))
     checkWarps([e[:4] for e in encoded], names, rom, info['mapGroups'])
     checkConnections([(*e[:3], e[4]) for e in encoded], rom, info['mapGroups'])
 
@@ -519,7 +556,6 @@ def build(spec, rom, info, engine, manifest, place, newMaps=()):
         connectionsAt = 0
         if connections:
             connectionsAt = place(struct.pack('<iI', len(connections) // CONNECTION_SIZE, place(connections, 4)), 4)
-        header = bytearray(header)
         struct.pack_into('<I', header, 4, eventsAt)
         struct.pack_into('<I', header, 12, connectionsAt)
         maps.append((group << 8 | num, place(bytes(header), 4)))
