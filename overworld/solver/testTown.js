@@ -11,6 +11,7 @@ const rulesJson = load(path.join(__dirname, 'rules-rustboro.json')), R = S.loadR
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 
 check(JSON.stringify(REGIONS.town3x3()) === JSON.stringify(fx), 'town3x3 fixture equals a fresh makeFixture');
+const KIT = S.townKit(R);
 const r = runPair(fx, { kb, rules:R });
 check(r.ok, `town3x3 solves, every pair legal or approved, every opening reached (${r.ms} ms)`);
 const town = r.squares[4], id = (x, y) => town.blocks[y*N + x] & 0x3ff, dirt = new Set(rulesJson.pathArt);
@@ -36,18 +37,20 @@ check(town.buildings.every(b => { const k = rulesJson.buildings[b.id]; return k.
 check(town.buildings.every(b => /DOOR/.test(kb.tilesets.general[id(...b.door)].behaviour) && !((town.blocks[(b.door[1] + 1)*N + b.door[0]] >> 10) & 3)), 'every door is a door, with open ground in front');
 check(town.blocks.every(b => kb.tilesets.general[b & 0x3ff] === undefined || kb.tilesets.general[b & 0x3ff].behaviour !== 'TALL_GRASS'), 'no tall grass in town');
 { // layouts over many plans, without solving
-  let laid = 0, loose = 0, refused = 0;
+  let laid = 0, loose = 0, refused = 0, doors = 0, grass = 0;
   for (let s = 1; s <= 60; s++){
-    const q = makeTownFixture('t', s).squares[4], t = T.layTown(q, N, fx.cell, R.buildings, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1, s);
-    if (t.why){ refused++; continue; } laid++; if (looseEnds(t.road, t.buildings, q.ports).length) loose++; }
+    const q = makeTownFixture('t', s).squares[4], t = T.layTown(q, N, fx.cell, KIT, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1, s);
+    if (t.why){ refused++; console.log(t.why); continue; } laid++;
+    for (const b of t.buildings){ doors++; if (!t.road.has((b.door[1] + 1)*N + b.door[0])) grass++; } if (looseEnds(t.road, t.buildings, q.ports).length) loose++; }
+  check(grass > 0 && Math.abs((doors - grass)/doors - 5/6) < 0.02, `dirt reaches 5 doors in 6, as in Petalburg City (${doors - grass} of ${doors} doors)`);
   check(laid >= 57 && loose === 0, `60 town plans: ${laid} laid out, ${refused} refused, ${loose} with a street that ends at no door`);
-  const q = makeTownFixture('t', 1).squares[4], t = T.layTown(q, N, fx.cell, R.buildings, () => true, 1);
+  const q = makeTownFixture('t', 1).squares[4], t = T.layTown(q, N, fx.cell, KIT, () => true, 1);
   check(looseEnds(t.road, [], q.ports).length > 0, 'the street check notices streets without their buildings');
   let one = 0; for (const [side, k] of [['N', 4], ['S', 3], ['W', 4], ['E', 5]]){
-    const o = T.layTown({ x:0, y:0, ports:{ [side]:k }, junction:null, town:q.town }, N, fx.cell, R.buildings, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1, 5);
+    const o = T.layTown({ x:0, y:0, ports:{ [side]:k }, junction:null, town:q.town }, N, fx.cell, KIT, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1, 5);
     if (!o.why && !looseEnds(o.road, o.buildings, { [side]:k }).length) one++; else console.log(side, o.why || looseEnds(o.road, o.buildings, {})); }
   check(one === 4, `a town with one way in has a main street that ends at a door (${one} of 4 sides)`);
-  const full = T.layTown(fx.squares[4], N, fx.cell, R.buildings, (x, y) => x < 12, 1);
+  const full = T.layTown(fx.squares[4], N, fx.cell, KIT, (x, y) => x < 12, 1);
   check(/no place for the/.test(full.why), `a town without room is refused, not patched (${full.why})`);
 }
 { // the committed package is this solve

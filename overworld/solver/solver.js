@@ -41,6 +41,8 @@ const SEAM_MARGIN = 8;                          // context cells around a seam b
 const CORNER_W = 6, CORNER_H = 6;               // scenery patch in each square at a four-square corner (O7)
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
+const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
+const NEAR_BRIDGE = 4;                          // a road ending this close to a bridge runs on to its planks
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
 const MICRO_FLOOR = 0.05;                      // weight of a legal 2×2 window the grassland routes never show
 const FOREST_BIAS = [0.12, 0.5, 6, 1], MEADOW_BIAS = [1, 1, 0.75, 1];   // class weights G H T P where the plan gives a mass
@@ -197,7 +199,30 @@ function chisel(sq, fx, seed, water = null){
     for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) brush(x, y, w, 1);
     segs.push({ a, b, w });
   }
-  return { reserved, openings, road:roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD)), water && water.any ? (x, y) => water.near(x, y, 1) : () => false) };
+  const road = roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD)), water && water.any ? (x, y) => water.near(x, y, 1) : () => false);
+  const bridged = water && water.any ? toBridges(road, sq, fx, water, seed) : new Set();
+  return { reserved, openings, road, bridged };
+}
+// The road keeps a tile off the water, but at some bridges it runs right up to the planks (owner: a variety). Its last
+// tile there is only as wide as the planks, two, since the bank beside them is grass. Adds to the road; returns the
+// bridge's cells, which count as road when the road's tiles are chosen, so its edge stays open towards the planks.
+function toBridges(road, sq, fx, water, seed){
+  const N = fx.N, per = fx.per, w = fx.pathWidth, lane = v => Math.min(N - 2 - w, Math.max(2, v*fx.cell)), bridged = new Set();
+  for (const c of sq.crossings || []){
+    const mid = c.cells[c.cells.length >> 1], ns = c.dir === 'NS', cx = mid % per, cy = (mid/per) | 0;
+    const at = (along, across) => ns ? [lane(cx) + across, along] : [along, lane(cy) + across], from = (ns ? cy : cx)*fx.cell;
+    const deck = k => k >= 0 && k < N && water.span(...at(k, 0)); if (!deck(from)) continue;
+    if (hash32(seed, mid, 0xB21D) % 1000 >= DIRT_BRIDGE*1000) continue;                       // this one stays on grass
+    let a = from, b = from; while (deck(a - 1)) a--; while (deck(b + 1)) b++;
+    for (const [end, step] of [[a - 1, -1], [b + 1, 1]]){
+      const line = k => Array.from({ length:w }, (_, i) => at(k, i)).filter((p, i) => !(k === end && i > 1)).map(([x, y]) => y*N + x);
+      let k = end; while (k > 0 && k < N - 1 && Math.abs(k - end) <= NEAR_BRIDGE && !line(k).every(c => road.has(c))) k += step;
+      if (k <= 0 || k >= N - 1 || Math.abs(k - end) > NEAR_BRIDGE) continue;                 // no road on this side: a trail's bridge
+      for (let j = end; j !== k; j += step) for (const c of line(j)) road.add(c);
+      for (let i = 0; i < w; i++){ const [x, y] = at(end - step, i); if (water.span(x, y)) bridged.add(y*N + x); }
+    }
+  }
+  return bridged;
 }
 
 // ---------- the road piece ----------
@@ -258,10 +283,10 @@ function threeWide(road, N, open){
   return keep;
 }
 // per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt): a corner is dirt where both sides next to it are road
-function roadCorners(road, N, open){
+function roadCorners(road, N, open, bridged = new Set()){
   const cells = new Map();
   for (const c of road){
-    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open));
+    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open) || bridged.has((y + dy)*N + x + dx));
     cells.set(c, [n && w, n && e, s && w, s && e].map(b => b ? 'B' : 'A').join(''));
   }
   return cells;
@@ -349,7 +374,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   // the road piece: its cells are locked to the dirt path edge set by their corners
   const road = [];
-  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt)){
+  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt, topo.bridged)){
     const st = k === 'BBBB' ? R.road.fillState : R.road.corners[k];
     if (st === undefined) throw new Error(`road cell (${c % N}, ${(c/N) | 0}) has no tile for corners ${k}`);
     dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
@@ -565,12 +590,17 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
   }
   return `open ground: ${freed} closed tiles set free`;
 }
+// what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
+function townKit(R){
+  const c = R.road.corners;
+  return { ...R.buildings, top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, under:(a, b) => !!((R.compat[1][a][b >>> 5] >>> (b & 31)) & 1) };
+}
 // a town square: the openings of any square, but its streets and buildings come from town.js
 function townTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
   if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
-  const t = Town.layTown(sq, N, fx.cell, R.buildings, clear, hash32(seed, 0x7043)); if (t.why) return t;
+  const t = Town.layTown(sq, N, fx.cell, townKit(R), clear, hash32(seed, 0x7043)); if (t.why) return t;
   topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1;
   topo.buildings = t.buildings; topo.walls = new Map();
   for (const b of t.buildings){
@@ -651,7 +681,7 @@ const solvePair = solveRegion;          // O6 name: one square and its neighbour
 
 function blocks(R, cells){ return Array.from(cells, s => { const st = R.states[s]; return st.id | (st.coll << 10) | (st.elev << 12); }); }
 
-const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, scenery, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
+const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, scenery, townKit, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldSolver = api;
 })(typeof self !== 'undefined' ? self : this);

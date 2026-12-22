@@ -798,10 +798,15 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 - **Model (Claude): Petalburg City.** `town.js` lays streets and buildings before the solver runs. Dirt streets three tiles wide with square corners; the main street joins the square's openings, and every other street runs from a building's door to a street already there, straight or with one corner. So a street ends at a door or leaves the square (the plan row's rule).
 - **Buildings:** Emerald's own, cut whole from vanilla maps: Petalburg's gym, house and Pokémon Center, Slateport's Mart. All are General tiles, so they fit any Emerald-family secondary. Bigger towns' tilesets (Rustboro, Lilycove, Mauville, Slateport) come later.
-- **Rules:** a ring of open ground around each building, one tile of grass between a street and a door, no tall grass in town. The gym, Pokémon Center and Mart must fit, and at least one house; else the square is refused.
+- **Rules:** a ring of open ground around each building, no tall grass in town. The gym, Pokémon Center and Mart must fit, and at least one house; else the square is refused.
+- **Dirt up to the doors (owner, 2026-12-22):** "as often as emerald does." Petalburg City, the model, has dirt at 5 of its 6 doors, so one house in six keeps a tile of grass. Emerald's other dirt-street towns do it less (Oldale 2 of 4, Lavaridge 2 of 5). Which stretch of street may touch which building is read off vanilla's own pairs, so this adds none of ours.
 - **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
 - **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
 - **Not yet:** doors don't open (interiors and warps), town signs, people, towns over more than one square, water in town, floating towns.
+
+### Dirt up to the bridges (built 2026-12-22)
+
+- **Owner:** "we might want the dirt to go right up to the bridges." Then, on the picture: "It can be a variety, dirt can go up to the bridge or not." So half of the roads' bridges, picked by the seed, have dirt up to the planks, narrowed to their width; the others, and trails' bridges, stay on grass. Emerald never does this; its 10 pairs are `dirt-to-bridge` in `approvedPairs.json`. The half is Claude's starting value.
 
 ### Rivers that leave the region (built 2026-12-22)
 
