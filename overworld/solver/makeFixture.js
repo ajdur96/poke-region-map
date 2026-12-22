@@ -78,7 +78,8 @@ function makeWoodsFixture(name, seed, opts = {}){
   const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), river = new Uint8Array(SW*SH), lake = new Uint8Array(SW*SH);
   const F = 1, put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
   put(cover, 0, 0, 3, 11, F); put(cover, 4, 8, 7, 11, F); put(cover, 8, 0, 11, 2, F); put(cover, 10, 3, 11, 5, F);
-  if (opts.water !== false){ put(lake, 1, 1, 1, 1, 1); put(river, 2, 1, 6, 1, 1); put(river, 6, 1, 6, 6, 1); put(river, 6, 6, 9, 6, 1); put(river, 9, 6, 9, 9, 1); put(lake, 9, 10, 10, 10, 1); }
+  if (opts.rivers){ for (const [x0, y0, x1, y1] of opts.rivers) put(river, x0, y0, x1, y1, 1); }
+  else if (opts.water !== false){ put(lake, 1, 1, 1, 1, 1); put(river, 2, 1, 6, 1, 1); put(river, 6, 1, 6, 6, 1); put(river, 6, 6, 9, 6, 1); put(river, 9, 6, 9, 9, 1); put(lake, 9, 10, 10, 10, 1); }
   const links = opts.links || [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 1, 1], [1, 1, 1, 2], [0, 1, 1, 1], [1, 1, 2, 1], [0, 2, 1, 2], [1, 2, 2, 2]];
   const region = { gridW, gridH, sub, terrain, cover, river, lake, elev:new Float32Array(SW*SH).fill(60),
     links:links.map(([ax, ay, bx, by]) => ({ a:{ x:ax, y:ay }, b:{ x:bx, y:by } })), roads:[], kmPerSquare:2 };
@@ -107,7 +108,11 @@ function makeTownFixture(name, seed){
   const q = fx.squares[4]; q.town = { buildings:TOWN }; q.mass = q.mass.replace(/1/g, '0');       // a town's ground is cleared
   return fx;
 }
+// O8a rivers3x3: the same forest and meadow with one river in from the north and out to the east, and one in from the
+// west and out to the south (scenery maps)
+const RIVERS = [[2, 0, 2, 2], [2, 2, 6, 2], [6, 2, 6, 5], [6, 5, 11, 5], [0, 9, 5, 9], [5, 9, 5, 11]];
 const REGIONS = {
+  rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),
   grass2x2:() => makeRegionFixture('grass2x2', 2, 2, [[0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 1, 1]], 2202),
   grass3x3:() => makeRegionFixture('grass3x3', 3, 3, [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 1, 1], [1, 1, 1, 2],
     [0, 1, 1, 1], [1, 1, 2, 1], [0, 2, 1, 2], [1, 2, 2, 2]], 3303),
@@ -122,4 +127,4 @@ if (require.main === module){
   write('grassPair', makeFixture());
   for (const [name, fn] of Object.entries(REGIONS)) write(name, fn());
 }
-module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, REGIONS };
+module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, REGIONS, RIVERS };

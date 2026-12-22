@@ -21,7 +21,7 @@ O8a Expand for v1a, part 1: forest, rivers and bridges. Branch `claude/project-t
 - The three pairings in `approvedPairs.json` are approved (2026-12-22), the east-west one with six end metatiles of our own (`engine/bridgeEnds`). An engine built once for `regionBlock` data needs that patch set too.
 
 ## 5. Next step
-Scenery maps (rivers leaving the region), then landmarks (OW-08).
+Landmarks (OW-08). Scenery maps are built (`sceneryMaps.js`, `testScenery.js`, fixture and package `rivers3x3`); X5 has to let `regionEvents.py` accept their one-way connections.
 
 ## 6. Sessions spent
 O8a: 1, still open.

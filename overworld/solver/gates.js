@@ -58,7 +58,10 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // tiles, so where two squares differ, cells within SEAM_BAND of their seam must be General tiles.
 const SEAM_BAND = 8;
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
-function technical(kb, sec, maps, seams, approved = null){
+// scenery: look-only strips past a free edge, [{ square, side, w, h, blocks }] (sceneryMaps.js). The square's own tileset draws them,
+// General tiles only; every tile must block, and every pair, the edge's included, must be attested. Their collision isn't looked up:
+// vanilla blocks plain pond water (Mt. Pyre's summit) but not its banks, and nobody can stand there.
+function technical(kb, sec, maps, seams, approved = null, scenery = []){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s, approved)); return index.get(s); };
   const issues = [], used = new Map();
   let pairsChecked = 0;
@@ -83,6 +86,24 @@ function technical(kb, sec, maps, seams, approved = null){
         issues.push({ map:name, x:east ? A.w - 1 : k, y:east ? k : A.h - 1, rule:'unattested pair across the seam', pair:[a, b] });
       if ((A.sec || sec) !== (B.sec || sec)) for (let j = 0; j < SEAM_BAND; j++) for (const [m, mi, c] of [[A, s.a, east ? k*A.w + A.w - 1 - j : (A.h - 1 - j)*A.w + k], [B, s.b, east ? k*B.w + j : j*B.w + k]])
         if ((m.blocks[c] & 0x3ff) >= NUM_PRIMARY) issues.push({ map:mi, x:c % m.w, y:(c/m.w) | 0, rule:'secondary tile where a neighbour with another tileset draws it', id:m.blocks[c] & 0x3ff });
+    }
+  }
+  for (const s of scenery){
+    const m = maps[s.square], K = of(m.sec || sec), name = `${s.square}${s.side} scenery`, ew = s.side === 'E' || s.side === 'W';
+    const id = (x, y) => s.blocks[y*s.w + x] & 0x3ff, own = (x, y) => m.blocks[y*m.w + x] & 0x3ff;
+    const look = (d, x, y, a, b) => { pairsChecked++; if (!pair(K, d, a, b)) issues.push({ map:name, x, y, rule:`unattested ${d} pair`, pair:[a, b] }); };
+    if ((ew ? s.h : s.w) !== (ew ? m.h : m.w)) issues.push({ map:name, x:0, y:0, rule:'scenery map as long as its edge' });
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++){
+      if (((s.blocks[y*s.w + x] >> 10) & 3) === 0) issues.push({ map:name, x, y, rule:'scenery tile the player could enter', id:id(x, y) });
+      if (id(x, y) >= NUM_PRIMARY) issues.push({ map:name, x, y, rule:'secondary tile in a scenery map', id:id(x, y) });
+      if (x + 1 < s.w) look('east', x, y, id(x, y), id(x + 1, y));
+      if (y + 1 < s.h) look('south', x, y, id(x, y), id(x, y + 1));
+    }
+    for (let k = 0; k < (ew ? s.h : s.w); k++){
+      if (s.side === 'E') look('east', 0, k, own(m.w - 1, k), id(0, k));
+      else if (s.side === 'W') look('east', s.w - 1, k, id(s.w - 1, k), own(0, k));
+      else if (s.side === 'S') look('south', k, 0, own(k, m.h - 1), id(k, 0));
+      else look('south', k, s.h - 1, id(k, s.h - 1), own(k, 0));
     }
   }
   return { pass:!issues.length, pairsChecked, issues, approvedPairsUsed:Object.fromEntries(used) };

@@ -11,7 +11,7 @@ connected map, and the 2x2 border block everywhere else (src/fieldmap.c: InitBac
 GetBorderBlockAt). A square that only touches the current one at a corner is NOT drawn; the border block is.
 
 Checks (level "fail" stops a region, "flag" is for a person to look at):
-  finish   fail: a port, or a whole map, the player can't walk to from the start; a spot they can walk into and not
+  finish   fail: a scenery map the player could enter; a port, or a whole map, the player can't walk to from the start; a spot they can walk into and not
            back out of. flag: a pocket of walkable ground the player can see and never reach.
   seam     fail: a connection without its mate, or a crossing open on one side only. flag: a corner where the player
            sees the border block in place of the square that is really there.
@@ -93,8 +93,8 @@ def cut(a, b, direction):
 class Region:
     """Maps in the package format, joined by their connections. maps: {MAP_ID: package map}."""
 
-    def __init__(self, maps, kb):
-        self.maps, self.kb = maps, kb
+    def __init__(self, maps, kb, lookOnly=()):
+        self.maps, self.kb, self.lookOnly = maps, kb, set(lookOnly)     # lookOnly: scenery maps nobody can enter
         self.size = {m: (d['layout']['width'], d['layout']['height']) for m, d in maps.items()}
         self.conns = {m: [c for c in (d['map'].get('connections') or []) if c['direction'] in STEP] for m, d in maps.items()}
         self.cells = {}
@@ -218,7 +218,10 @@ def seenFrom(stand):
 def checkFinish(region, stand, seen, home, ports):
     out = []
     for m in region.maps:
-        if not stand[m]:
+        if m in region.lookOnly:
+            if stand[m] or any(c[1] == 0 for row in region.cells[m] for c in row):
+                out.append(flag('finish', 'fail', 'scenery map can be entered', m, 0, 0, *region.size[m]))
+        elif not stand[m]:
             out.append(flag('finish', 'fail', 'map never reached', m, 0, 0, *region.size[m]))
     for m, side, cells in ports:
         missed = [c for c in cells if c not in stand[m]]
@@ -248,7 +251,7 @@ def checkSeams(region, stand):
             other, d = c['map'], c['direction']
             if other not in region.maps:
                 continue
-            if not any(b['map'] == m and b['direction'] == MATE[d] and b['offset'] == -c['offset'] for b in region.conns[other]):
+            if other not in region.lookOnly and not any(b['map'] == m and b['direction'] == MATE[d] and b['offset'] == -c['offset'] for b in region.conns[other]):
                 out.append(flag('seam', 'fail', 'connection without its mate', m, 0, 0, w, h, other=other))
             edge = [(x, 0 if d == 'up' else h - 1) for x in range(w)] if d in ('up', 'down') else \
                    [(0 if d == 'left' else w - 1, y) for y in range(h)]
@@ -311,7 +314,7 @@ def checkTrees(region, stand):
                 place = ('inside a map' if c and other and c[0] == other[0] else 'across a seam' if c and other else
                          'against the border')
                 # a cut in the strip of a neighbour is that neighbour's own; count it there
-                if place == 'inside a map' and c[0] != m:
+                if place == 'inside a map' and c[0] != m and c[0] not in region.lookOnly:
                     continue
                 bad[place].add((x, y))
                 bad[place].add(n)
@@ -361,7 +364,7 @@ def loadKb():
 
 
 def loadPackage(packageDir):
-    """(maps, start, ports) of a package made by tools/export/solvedRegion.py."""
+    """(maps, start, ports, look-only maps) of a package made by tools/export/solvedRegion.py."""
     def read(name):
         with open(os.path.join(packageDir, name), encoding='utf-8') as f:
             return json.load(f)
@@ -370,7 +373,7 @@ def loadPackage(packageDir):
     qs = pkg['quickStart']
     ports = [(s['map'], PORT_SIDE[side], [(i % maps[s['map']]['layout']['width'], i // maps[s['map']]['layout']['width']) for i in cells])
              for s in pkg['region']['squares'] for side, cells in s['openings'].items()]
-    return maps, (qs['map'], qs['x'], qs['y']), ports
+    return maps, (qs['map'], qs['x'], qs['y']), ports, [s['map'] for s in pkg['region'].get('scenery', [])]
 
 
 def main():
@@ -378,8 +381,8 @@ def main():
     ap.add_argument('package')
     ap.add_argument('--out', default=None, help='write the full report here (JSON); porymapFlags.py reads it')
     a = ap.parse_args()
-    maps, start, ports = loadPackage(a.package)
-    report = check(Region(maps, loadKb()), start, ports)
+    maps, start, ports, lookOnly = loadPackage(a.package)
+    report = check(Region(maps, loadKb(), lookOnly), start, ports)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(report, f, indent=1)

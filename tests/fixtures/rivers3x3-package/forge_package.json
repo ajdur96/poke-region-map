@@ -1,0 +1,335 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "bridgeEnds"
+  ],
+  "maps": [
+    {
+      "file": "maps/Rivers3x3_0_0.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_1_0.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_2_0.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_0_1.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_1_1.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_2_1.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_0_2.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_1_2.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_2_2.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_0_0_N.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_2_1_E.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_0_2_W.json",
+      "group": "gMapGroup_Rivers3x3"
+    },
+    {
+      "file": "maps/Rivers3x3_1_2_S.json",
+      "group": "gMapGroup_Rivers3x3"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_RIVERS3X3_1_1",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "Rivers3x3",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_RIVERS3X3_0_0",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_RIVERS3X3_1_0",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_RIVERS3X3_2_0",
+        "openings": {
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_RIVERS3X3_0_1",
+        "openings": {
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_RIVERS3X3_1_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "S": [
+            1279,
+            1280,
+            1281,
+            1282,
+            1283
+          ],
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_RIVERS3X3_2_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_RIVERS3X3_0_2",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_RIVERS3X3_1_2",
+        "openings": {
+          "N": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_RIVERS3X3_2_2",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "side": "S"
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "side": "S"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_RIVERS3X3_0_0_N",
+        "square": "MAP_RIVERS3X3_0_0",
+        "side": "N"
+      },
+      {
+        "map": "MAP_RIVERS3X3_2_1_E",
+        "square": "MAP_RIVERS3X3_2_1",
+        "side": "E"
+      },
+      {
+        "map": "MAP_RIVERS3X3_0_2_W",
+        "square": "MAP_RIVERS3X3_0_2",
+        "side": "W"
+      },
+      {
+        "map": "MAP_RIVERS3X3_1_2_S",
+        "square": "MAP_RIVERS3X3_1_2",
+        "side": "S"
+      }
+    ]
+  }
+}

@@ -19,6 +19,7 @@
 //      and locked, then each interior is solved against it.
 //   Scenery (O7): with fx.border, the edges the player sees past the region are planned too, so no tree is cut there
 //      (scenery below).
+//      Where a river leaves the region, a look-only map stands behind the edge (sceneryMaps.js).
 //   Water and forest (O8a): rivers, lakes and bridges are laid on the region grid first (water.js), locked like stamps;
 //      corridors and roads keep off them. Where the plan says forest, trees are favoured and templates stay out.
 //   5. Retry ladder (overworld-architecture › Failure and retry): new sub-seeds, drop stamps, drop template bias,
@@ -32,6 +33,7 @@
 const Water = typeof module !== 'undefined' && module.exports ? require('./water.js') : root.OverworldWater;
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
+const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
@@ -95,6 +97,7 @@ function loadRules(json){
   const edgeOnly = new Set(json.water ? json.water.edgeOnly : []);
   R.edgeOnly = mask((s, i) => edgeOnly.has(i));                 // a bank the player can't step on: closed map edges only
   R.tall = mask(s => s.cls === 'H');
+  R.primary = mask(s => s.id < 512);                            // General tiles, whatever the secondary
   R.walkable = mask(s => s.walk); R.blocking = mask(s => !s.walk);
   return R;
 }
@@ -274,17 +277,18 @@ function borderStates(R, border){
   return border.map(row => row.map(id => { const s = R.states.findIndex(t => t.id === id && t.free && !t.walk);
     if (s < 0) throw new Error(`border metatile ${id} is not a blocking field state of this rule set`); return s; }));
 }
-function scenery(R, fx, i){
+function scenery(R, fx, i, rivers = []){
   const N = fx.N, facing = [], patch = new Map();
   if (!fx.border) return { facing, patch };
   if (N % 2) throw new Error('scenery: the 2×2 border pattern only lines up across squares of even size');
   const B = borderStates(R, fx.border), q = fx.squares[i];
   const has = (dx, dy) => fx.squares.some(o => o.x === q.x + dx && o.y === q.y + dy);
   for (let k = 0; k < N; k++){
-    if (!has(1, 0)) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
-    if (!has(0, 1)) facing.push([(N - 1)*N + k, 1, B[0][k % 2]]);
-    if (!has(-1, 0)) facing.push([k*N, 2, B[k % 2][1]]);
-    if (!has(0, -1)) facing.push([k, 3, B[1][k % 2]]);
+    const past = side => rivers.some(r => r.square === i && r.side === side && Beyond.besideRiver(r, k));   // a scenery map's own tiles
+    if (!has(1, 0) && !past('E')) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
+    if (!has(0, 1) && !past('S')) facing.push([(N - 1)*N + k, 1, B[0][k % 2]]);
+    if (!has(-1, 0) && !past('W')) facing.push([k*N, 2, B[k % 2][1]]);
+    if (!has(0, -1) && !past('N')) facing.push([k, 3, B[1][k % 2]]);
   }
   for (const dx of [-1, 1]) for (const dy of [-1, 1]){
     if (!has(dx, 0) || !has(0, dy)) continue;
@@ -596,7 +600,9 @@ function solveRegion(R, fx, opts = {}){
   const land = Water.layWater(R, fx);
   if (land.why) return { ok:false, log, reject:land.why };
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
-  const edges = fx.squares.map((sq, i) => scenery(R, fx, i)), topo = [];
+  const rivers = Beyond.openRivers(fx, water), cannot = Beyond.refuse(fx, rivers);
+  if (cannot) return { ok:false, log, reject:cannot };
+  const edges = fx.squares.map((sq, i) => scenery(R, fx, i, rivers)), topo = [];
   for (const [i, sq] of fx.squares.entries()){
     const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
@@ -615,6 +621,9 @@ function solveRegion(R, fx, opts = {}){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
     const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i], water[i]));
     let failed = false;
+    const beyond = rivers.map((r, k) => Beyond.strip(R, fx, r, dd[r.square], water[r.square], borderStates(R, fx.border), solveGrid, hash32(seed, 0xBE1, k)));
+    const stuck = beyond.find(b => b.why); if (stuck){ lastWhy = stuck.why; log.push(`${step.name}: ${lastWhy}`); continue; }
+    for (const b of beyond) for (const [c, s] of b.locks){ const d = dd[b.square].dom; d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); }
     for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
       const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);
       // the pair's single seam keeps its O6 seed so the O6 fixture's maps don't change
@@ -634,7 +643,7 @@ function solveRegion(R, fx, opts = {}){
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
     }
     if (failed) continue;
-    return { ok:true, step:step.name, log, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
+    return { ok:true, step:step.name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }

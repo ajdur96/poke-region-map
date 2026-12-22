@@ -9,6 +9,9 @@ const S = require('./solver.js'), G = require('./gates.js');
 const ROOT = path.join(__dirname, '..', '..');
 const load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 
+// collision on, elevation 0: how Mt. Pyre's summit blocks its pond water
+const sceneryBlocks = blocks => blocks.map(b => (b & 0x3ff) | (1 << 10));
+
 function runPair(fx, opts = {}){
   const kb = opts.kb || G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')));
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
@@ -23,7 +26,9 @@ function runPair(fx, opts = {}){
   const own = maps.map(m => m.sec), B = G.SEAM_BAND, N = fx.N;
   for (const s of fx.seams) for (const [m, o, far] of [[s.a, s.b, true], [s.b, s.a, false]])
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];
-  const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved);
+  // scenery maps: every tile blocks, so the river can't be surfed out of the region
+  const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
+  const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams);
   const visual = G.visual(atlas, fx.secondary, maps);
   return {
@@ -32,7 +37,7 @@ function runPair(fx, opts = {}){
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}),
   };
 }
 

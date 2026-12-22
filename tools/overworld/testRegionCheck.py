@@ -26,7 +26,7 @@ def put(maps, m, x, y, cell):
 class RegionCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.maps, cls.start, cls.ports = rc.loadPackage(PACKAGE)
+        cls.maps, cls.start, cls.ports, _ = rc.loadPackage(PACKAGE)
 
     def run_(self, change=None):
         maps = copy.deepcopy(self.maps)

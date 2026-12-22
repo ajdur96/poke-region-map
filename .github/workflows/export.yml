@@ -64,6 +64,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/grass3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/woods3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/town3x3-package
+          python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -133,6 +134,11 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/town3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/town_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/town3x3-package --no-build --out "$RUNNER_TEMP/town"
+      - name: Build the region whose rivers leave it, walk it and look past the edge (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/rivers3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/rivers_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/rivers3x3-package --no-build --out "$RUNNER_TEMP/rivers"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/rivers3x3-package --out "$RUNNER_TEMP/rivers_views"
       - name: Upload the region walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
