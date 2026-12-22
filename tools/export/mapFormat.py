@@ -194,3 +194,47 @@ def writeEngineMap(engineRoot, pkgMap, layouts, mapGroups, newMapGroup=None):
     writeJson(mapJsonPath(engineRoot, mapName), header)
     written.append(f'data/maps/{mapName}/map.json')
     return written
+
+
+def wireNewMaps(engineRoot, headers):
+    """Give brand-new maps what the build needs beyond map.json (X4): an empty data/maps/<Name>/scripts.inc
+    (the header points at <Name>_MapScripts) and its .include line in data/event_scripts.s, after the last
+    map's outside an .if block. Maps that already have a scripts.inc are left alone. Returns the files written."""
+    eventScripts = os.path.join(engineRoot, 'data', 'event_scripts.s')
+    with open(eventScripts, encoding='utf-8') as f:
+        text = f.read()
+    marker = '\t.include "data/maps/'
+    # after the last map include outside any .if block (the FRLG maps sit inside .if IS_FRLG, which Emerald skips)
+    depth, pos, insertAt = 0, 0, -1
+    for line in text.splitlines(keepends=True):
+        word = line.strip().split(' ')[0]
+        if word in ('.if', '.ifdef', '.ifndef'):
+            depth += 1
+        elif word == '.endif':
+            depth -= 1
+        pos += len(line)
+        if depth == 0 and line.startswith(marker):
+            insertAt = pos
+    if insertAt < 0:
+        raise MapFormatError('data/event_scripts.s has no map scripts.inc includes outside an .if block to follow')
+    lines, written = [], []
+    for h in headers:
+        name = h['name']
+        if 'shared_scripts_map' in h:
+            continue
+        rel = f'data/maps/{name}/scripts.inc'
+        full = os.path.join(engineRoot, rel)
+        if os.path.exists(full):
+            continue
+        with open(full, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(f'{name}_MapScripts::\n\t.byte 0\n')
+        written.append(rel)
+        inc = f'{marker}{name}/scripts.inc"\n'
+        if inc not in text:
+            lines.append(inc)
+    if lines:
+        text = text[:insertAt] + ''.join(lines) + text[insertAt:]
+        with open(eventScripts, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+        written.append('data/event_scripts.s')
+    return written

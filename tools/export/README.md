@@ -1,4 +1,4 @@
-# Export and build (X1, X2, X3)
+# Export and build (X1 to X4)
 
 Turns a package into a ROM built on the pinned engine (pokeemerald-expansion 1.17.2, `79dd436`, EN-01).
 Python 3 standard library only.
@@ -13,6 +13,7 @@ Python 3 standard library only.
 | `regionBlock.py` | Writes a region into an already built ROM's data block, with no recompiling (X7, X8): map layouts, and with `--region` events and trainers. |
 | `regionEvents.py` | People, signs, triggers, warps and trainers for the block, as the engine's own structs and script bytecode. Its docstring describes the `poke-region-map-region/1` file, which takes the event lists of a `map.json`; `tests/fixtures/region-events/` has one. |
 | `engineManifest.py` | After a build: every constant name's number and every event script's address, saved with the ROM's SHA-1. `regionBlock.py --region` needs it. |
+| `solvedRegion.py` | X4: solver output (`overworld/solver/runPair.js`) → a package of new maps, one per square, `<Name>_<x>_<y>` in their own map group, joined by connections across every seam, with a `quickStart` spot on the road. New maps get an empty `scripts.inc` and their include line from `buildRom.py`. |
 | `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
 | `makeTownMapFixture.js` | Makes the slice fixture's Town Map with the Forge's own export code (needs Playwright). |
 | `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
@@ -37,6 +38,16 @@ already exist in the engine, which only happens once X4/X5 bring the region's ow
 
 `tests/fixtures/route101-package/` is vanilla Route 101 exported unchanged. Applying it to a clean engine
 changes no file, which proves the format carries everything that map needs (X2's round trip).
+
+`tests/fixtures/grass3x3-package/` is X4: the solver's 3×3 grassland region (fixture `grass3x3`), nine new maps.
+Regenerate it with
+
+```
+node overworld/solver/runPair.js overworld/solver/fixtures/grass3x3.json
+python3 tools/export/solvedRegion.py overworld/solver/out/grass3x3.json tests/fixtures/grass3x3-package --name Grass3x3 --start 1,1
+```
+
+and `node overworld/solver/testSolver.js` checks the committed package still matches the solver.
 
 `tests/fixtures/encounter-slice-package/` is the X3 slice: the Forge's tables for the test region's
 "Route 1" square 2 (seed 7) installed on vanilla Route 101, all four times of day, plus a Forge Town Map
@@ -66,12 +77,14 @@ fixture ROM on GitHub's runner, and then boots a test build in headless mGBA and
 climb), opens the region map from the PokéNav and compares it with the Forge's export, picture and names
 (`tests/emu/townMapTest.py`), then rolls wild encounters in its grass with the cartridge clock at 08:30, 13:30, 19:30 and
 23:30 (`tests/emu/encounterTest.py`): each roll must be the game's own time of day and a species from
-that time's Forge table. It runs whenever these files change, or by hand from the Actions tab.
+that time's Forge table. Last, it builds the 3×3 region with the quick start on its centre square and walks a
+tour through all nine squares (`tests/emu/regionWalkTest.py`), checking map and tile after every step and saving
+a screenshot at every seam crossing. It runs whenever these files change, or by hand from the Actions tab.
 
 ## Not yet
 
 - The game still titles the region map "HOENN MAP"; the Forge's region name isn't written into the ROM yet.
-- New maps (not already in the engine) need `scripts.inc` and build wiring: X4/X5. Until then Forge
+- New maps carry placeholder MAPSEC, music and weather, and no encounter tables, until X5. Until then Forge
   encounter tables go onto existing engine maps through `encounters.maps`.
 - Levels are the Forge's placeholder (5) until badge scaling (C2).
 - The Forge log does not record data versions (profiles, land cover, climate), so the manifest can't.

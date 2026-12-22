@@ -28,6 +28,7 @@
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
+const SEAM_MARGIN = 8;                          // context cells around a seam block, solved but not locked (X4)
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
@@ -213,7 +214,9 @@ function roadPiece(segs, N, openAt){
       if ((side === 'W' ? q.x0 : side === 'E' ? q.x1 : side === 'N' ? q.y0 : q.y1) === (side === 'W' || side === 'N' ? 0 : N - 1) && edgeOpen(q, side)) q.open[side] = true;
       else if (side === 'W') q.x0 = 2; else if (side === 'E') q.x1 = N - 3; else if (side === 'N') q.y0 = 2; else q.y1 = N - 3;
     }
-    if (q.x1 > q.x0 && q.y1 > q.y0) out.push(q);
+    // at least 3 cells each way: a 2-cell strip has edge tiles back to back and no fill, which Emerald never draws
+    // (a run clipped at the border ring can come out that thin; it stays plain walkable grass instead)
+    if (q.x1 - q.x0 >= 2 && q.y1 - q.y0 >= 2) out.push(q);
   }
   // keep only rectangles that touch no other one (two touching rectangles would need an inner corner)
   return out.filter((q, i) => !out.some((p, j) => j !== i && p.x0 <= q.x1 + 1 && q.x0 <= p.x1 + 1 && p.y0 <= q.y1 + 1 && q.y0 <= p.y1 + 1 && (j < i)));
@@ -241,7 +244,7 @@ function squareDomains(R, fx, sq, topo, step, seed){
     const x = c % N, y = (c/N) | 0, ring = x === 0 || y === 0 || x === N - 1 || y === N - 1;
     for (let w = 0; w < nW; w++){
       let v = base[w];
-      if (topo.reserved[c]) v &= R.freeWalk[w];
+      if (topo.reserved[c] || openAt.has(c)) v &= R.freeWalk[w];   // an opening is walkable across its whole width
       else if (ring && !openAt.has(c)) v &= R.freeBlock[w];
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
@@ -373,42 +376,120 @@ function solveGrid(R, W, H, dom, bias, seed, maxBacktracks = MAX_BACKTRACKS, che
   return { ok:true, cells, backtracks };
 }
 
-// ---------- one square or a seam-linked pair ----------
-function solvePair(R, fx, opts = {}){
-  const N = fx.N, nW = R.words, log = [];
-  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70)));
-  const seam = fx.seams[0];
-  if (seam && seam.side !== 'E') throw new Error('O6 fixture seams run east–west');
-  // seam contract: both sides open on the same rows
-  if (seam){
-    const a = topo[seam.a].openings.E || [], b = topo[seam.b].openings.W || [];
-    const rowsA = a.map(c => (c/N) | 0).join(), rowsB = b.map(c => (c/N) | 0).join();
-    if (rowsA !== rowsB) return { ok:false, log, reject:`seam openings disagree: A rows ${rowsA}, B rows ${rowsB}` };
+// ---------- squares joined by seams (O6 pair, X4 2×2 and 3×3) ----------
+// fx.squares carry their region position (x, y); fx.seams are { a, b, side:'E' | 'S' } (b is east of or below a).
+// Seams are solved first as overlapping blocks (overworld-architecture › Gameplay and seams; seamBlocks below), then
+// each interior against its locked seams. A block copies the squares' domains in, solves, and locks its core back.
+function blockFrom(dd, nW, W, H, at){
+  const dom = new Uint32Array(W*H*nW), bias = new Float32Array(W*H*4), prio = new Uint8Array(W*H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const [sq, c] = at(x, y), b = y*W + x, src = dd[sq];
+    dom.set(src.dom.subarray(c*nW, c*nW + nW), b*nW); bias.set(src.bias.subarray(c*4, c*4 + 4), b*4); prio[b] = src.prio[c];
   }
+  return { dom, bias, prio };
+}
+function lockBlock(dd, nW, B, cells){
+  for (let y = 0; y < B.H; y++) for (let x = 0; x < B.W; x++){
+    if (!B.core(x, y)) continue;
+    const [sq, c] = B.at(x, y), s = cells[y*B.W + x], d = dd[sq].dom;
+    d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31);
+  }
+}
+// Seam lines. All the seams on one boundary between two columns of squares (or two rows) are solved as one block,
+// the whole length of the region: tree rows and columns carry their pattern along a seam, so a seam solved square by
+// square (or a corner solved alone) can lock a cell the far end of the line can't follow. East–west lines first, then
+// north–south lines, whose crossing cells are already locked. Each block has SEAM_MARGIN cells of context on both
+// sides, solved but not locked, so a locked cell always has a follow-up in the interior next to it.
+// Squares need region positions (x, y); the region must be a rectangle of squares, every neighbour pair seam-joined.
+function seamBlocks(fx){
+  const N = fx.N, K = SEAM_DEPTH, M = SEAM_MARGIN, D = K + M, out = [];
+  const at = new Map(fx.squares.map((q, i) => [`${q.x},${q.y}`, i]));
+  const xs = fx.squares.map(q => q.x), ys = fx.squares.map(q => q.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const seamSet = new Set();
+  for (const sm of fx.seams){
+    const A = fx.squares[sm.a], B = fx.squares[sm.b];
+    if (sm.side === 'E' && !(B.x === A.x + 1 && B.y === A.y) || sm.side === 'S' && !(B.y === A.y + 1 && B.x === A.x) || !'ES'.includes(sm.side))
+      throw new Error(`seam ${sm.a}${sm.side}${sm.b}: b must be the square east (E) or south (S) of a`);
+    seamSet.add(`${sm.a}${sm.side}${sm.b}`);
+  }
+  const sq = (x, y) => { const i = at.get(`${x},${y}`); if (i === undefined) throw new Error(`no square at (${x}, ${y}): regions must be rectangles of squares`); return i; };
+  // a line exists where its first pair is seam-joined; then every pair along it must be
+  for (let x = x0; x < x1; x++){
+    const rows = []; for (let y = y0; y <= y1; y++) rows.push([sq(x, y), sq(x + 1, y)]);
+    const joined = rows.map(([a, b]) => seamSet.has(`${a}E${b}`));
+    if (!joined.some(Boolean)) continue;
+    if (!joined.every(Boolean)) throw new Error(`boundary x=${x}|${x + 1} is joined only in part`);
+    out.push({ name:`seam line x ${x}|${x + 1}`, W:2*D, H:rows.length*N, core:xx => xx >= M && xx < M + 2*K,
+      at:(xx, yy) => { const [a, b] = rows[(yy/N) | 0], r = yy % N; return xx < D ? [a, r*N + N - D + xx] : [b, r*N + xx - D]; } });
+  }
+  for (let y = y0; y < y1; y++){
+    const cols = []; for (let x = x0; x <= x1; x++) cols.push([sq(x, y), sq(x, y + 1)]);
+    const joined = cols.map(([a, b]) => seamSet.has(`${a}S${b}`));
+    if (!joined.some(Boolean)) continue;
+    if (!joined.every(Boolean)) throw new Error(`boundary y=${y}/${y + 1} is joined only in part`);
+    out.push({ name:`seam line y ${y}/${y + 1}`, W:cols.length*N, H:2*D, core:(xx, yy) => yy >= M && yy < M + 2*K,
+      at:(xx, yy) => { const [a, b] = cols[(xx/N) | 0], c = xx % N; return yy < D ? [a, (N - D + yy)*N + c] : [b, (yy - D)*N + c]; } });
+  }
+  return out;
+}
+
+// The road crosses a seam only where both squares run it off the same edge cells; a run open on one side only would
+// leave dirt edge tiles facing grass across the seam. Such a run is closed one tile short of the border instead (a
+// topology choice made before any tile is picked; the corridor underneath stays). Changes topo[i].road in place.
+function agreeRoads(fx, topo){
+  const N = fx.N;
+  const spans = (t, side) => t.road.filter(q => q.open[side]).map(q => side === 'E' || side === 'W' ? `${q.y0}-${q.y1}` : `${q.x0}-${q.x1}`);
+  const close = (t, side, keep) => {
+    t.road = t.road.filter(q => {
+      if (!q.open[side] || keep.has(side === 'E' || side === 'W' ? `${q.y0}-${q.y1}` : `${q.x0}-${q.x1}`)) return true;
+      delete q.open[side];
+      if (side === 'W') q.x0 = 2; else if (side === 'E') q.x1 = N - 3; else if (side === 'N') q.y0 = 2; else q.y1 = N - 3;
+      return q.x1 - q.x0 >= 2 && q.y1 - q.y0 >= 2;
+    });
+  };
+  for (const sm of fx.seams){
+    const [sa, sb] = sm.side === 'E' ? ['E', 'W'] : ['S', 'N'], A = topo[sm.a], B = topo[sm.b];
+    const a = new Set(spans(A, sa)), b = new Set(spans(B, sb)), both = new Set([...a].filter(k => b.has(k)));
+    close(A, sa, both); close(B, sb, both);
+  }
+}
+// seam contract: both sides open on the same rows (E) or columns (S)
+function seamContracts(fx, topo){
+  const N = fx.N;
+  for (const sm of fx.seams){
+    const [sa, sb, key] = sm.side === 'E' ? ['E', 'W', c => (c/N) | 0] : ['S', 'N', c => c % N];
+    const a = (topo[sm.a].openings[sa] || []).map(key).join(), b = (topo[sm.b].openings[sb] || []).map(key).join();
+    if (a !== b) return `seam openings disagree: square ${sm.a} ${sm.side === 'E' ? 'rows' : 'columns'} ${a}, square ${sm.b} ${b}`;
+  }
+  return null;
+}
+
+function solveRegion(R, fx, opts = {}){
+  const nW = R.words, log = [];
+  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70)));
+  const disagree = seamContracts(fx, topo);
+  if (!disagree) agreeRoads(fx, topo);
+  if (disagree) return { ok:false, log, reject:disagree };
+  const blocksToSolve = seamBlocks(fx);
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
     const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i)));
-    // the seam block first: SEAM_DEPTH columns of A's east edge + SEAM_DEPTH of B's west edge, one grid
-    if (seam){
-      const K = SEAM_DEPTH, BW = 2*K, bdom = new Uint32Array(BW*N*nW), bbias = new Float32Array(BW*N*4), bprio = new Uint8Array(BW*N);
-      const A = dd[seam.a], B = dd[seam.b];
-      for (let y = 0; y < N; y++) for (let x = 0; x < BW; x++){
-        const [src, sx] = x < K ? [A, N - K + x] : [B, x - K], c = y*N + sx, b = y*BW + x;
-        bdom.set(src.dom.subarray(c*nW, c*nW + nW), b*nW); bbias.set(src.bias.subarray(c*4, c*4 + 4), b*4); bprio[b] = src.prio[c];
-      }
-      // the seam's own two columns are the shared edge: outside the openings they stay closed on both sides
-      const res = solveGrid(R, BW, N, bdom, bbias, hash32(seed, 0xB10C), MAX_BACKTRACKS, false, bprio);
-      if (!res.ok){ lastWhy = `seam block: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); continue; }
-      for (let y = 0; y < N; y++) for (let x = 0; x < BW; x++){
-        const [src, sx] = x < K ? [A, N - K + x] : [B, x - K], c = y*N + sx, s = res.cells[y*BW + x];
-        src.dom.fill(0, c*nW, c*nW + nW); src.dom[c*nW + (s >>> 5)] = 1 << (s & 31);
-      }
-      log.push(`${step.name}: seam block solved (${res.backtracks} backtracks)`);
+    let failed = false;
+    for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
+      const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);
+      // the pair's single seam keeps its O6 seed so the O6 fixture's maps don't change
+      const bseed = blocksToSolve.length === 1 ? hash32(seed, 0xB10C) : hash32(seed, 0xB10C, bi);
+      const res = solveGrid(R, B.W, B.H, dom, bias, bseed, MAX_BACKTRACKS, false, prio);
+      if (!res.ok){ lastWhy = `${B.name}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true; break; }
+      lockBlock(dd, nW, B, res.cells);
+      log.push(`${step.name}: ${B.name} solved (${res.backtracks} backtracks)`);
     }
-    const out = []; let failed = false;
+    if (failed) continue;
+    const out = [];
     for (let i = 0; i < fx.squares.length; i++){
-      const res = solveGrid(R, N, N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50), MAX_BACKTRACKS, false, dd[i].prio);
+      const res = solveGrid(R, fx.N, fx.N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50), MAX_BACKTRACKS, false, dd[i].prio);
       if (!res.ok){ lastWhy = `square ${i}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true; break; }
       log.push(`${step.name}: square ${i} solved (${res.backtracks} backtracks, stamps ${dd[i].placed.map(p => p.id).join(' ') || 'none'})`);
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
@@ -418,10 +499,11 @@ function solvePair(R, fx, opts = {}){
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }
+const solvePair = solveRegion;          // O6 name: one square and its neighbour is the smallest region
 
 function blocks(R, cells){ return Array.from(cells, s => { const st = R.states[s]; return st.id | (st.coll << 10) | (st.elev << 12); }); }
 
-const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
+const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldSolver = api;
 })(typeof self !== 'undefined' ? self : this);

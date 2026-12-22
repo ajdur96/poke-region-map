@@ -15,14 +15,14 @@ function runPair(fx, opts = {}){
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
-  const maps = res.squares.map(q => ({ blocks:S.blocks(R, q.cells), w:fx.N, h:fx.N, ports:q.openings }));
+  const maps = res.squares.map((q, i) => ({ blocks:S.blocks(R, q.cells), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y }));
   const technical = G.technical(kb, fx.secondary, maps, fx.seams);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams);
   const visual = G.visual(atlas, fx.secondary, maps);
   return {
     ok:technical.pass && gameplay.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50) },
-            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, issues:gameplay.issues.slice(0, 50) }, visual },
+            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), backtracks:q.backtracks })),
     secondary:fx.secondary, seams:fx.seams,
