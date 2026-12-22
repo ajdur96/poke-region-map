@@ -104,7 +104,7 @@ _Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge enco
 **Decisions needed:** none open (PL-08 decided 2026-12-21).
 
 ### O. Overworld (order of work: OA-05)
-_Now: steps 1 to 3 done (X2 merged Dec 18); O4 knowledge base built (PR 11, Account A); OW-10 forest and mangrove rows decided (Petalburg, Mossdeep); O5 grassland Feature Atlas built (PR 12, Account A): 31 features, all 22 hard stamps validated; O6 solver built (PR 13, Account A): fixture pair passes both hard gates, 50 of 50 seeds, dirt road piece; waiting on the owner's check-in._
+_Now: O4, O5, O6 and X4 merged; O7 built (checkers, Porymap flags, edges and corners solved against the border block): the 3×3 passes every checker and walks in game; waiting on the owner's check-in. Next: O8a._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

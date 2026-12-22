@@ -4,6 +4,8 @@
  * the player's map and position after every step. A step that changes map (a seam crossed) also saves a screen
  * grab, seam_<n>.ppm, a few frames after the crossing, so the seam can be checked by eye.
  *
+ * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
+ *
  * The squares share one name, so a crossing that opens the map name banner fails too: the banner's task
  * (Task_MapNamePopUpWindow, include/task.h: 16 tasks of 40 bytes, func at +0, isActive at +4) must not be running.
  *
@@ -198,6 +200,11 @@ int main(int argc, char** argv) {
             snprintf(shot, sizeof(shot), "seam_%d.ppm", ++seams);
             savePpm(out, shot);
             printf("PASS %s: %s (seam %d)\n", s->name, got, seams);
+        }
+        if (ok && !strncmp(s->name, "shot", 4)) {
+            char shot[80];
+            snprintf(shot, sizeof(shot), "%s.ppm", s->name);
+            savePpm(out, shot);
         }
         if (!ok) {
             printf("FAIL %s: expected %s, got %s\n", s->name, expected, got);

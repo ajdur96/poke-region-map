@@ -132,6 +132,17 @@ def plan(pkg, maps, kb):
     return moves
 
 
+def buildDriver(out):
+    """Compile regionWalkDriver.c into `out`; regionViewTest.py uses it too."""
+    driver = os.path.join(out, 'regionWalkDriver')
+    flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libmgba'], capture_output=True, text=True)
+    libs = flags.stdout.split() if flags.returncode == 0 else ['-lmgba']
+    r = subprocess.run(['cc', '-O1', '-o', driver, os.path.join(HERE, 'regionWalkDriver.c'), *libs], capture_output=True, text=True)
+    if r.returncode:
+        fail('regionWalkDriver.c did not compile:\n' + r.stderr[-3000:])
+    return driver
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('engine')
@@ -166,12 +177,7 @@ def main():
         for i, (d, (mid, x, y)) in enumerate(moves):
             g, n = ids[mid]
             f.write(f'{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
-    driver = os.path.join(out, 'regionWalkDriver')
-    flags = subprocess.run(['pkg-config', '--cflags', '--libs', 'libmgba'], capture_output=True, text=True)
-    libs = flags.stdout.split() if flags.returncode == 0 else ['-lmgba']
-    r = subprocess.run(['cc', '-O1', '-o', driver, os.path.join(HERE, 'regionWalkDriver.c'), *libs], capture_output=True, text=True)
-    if r.returncode:
-        fail('regionWalkDriver.c did not compile:\n' + r.stderr[-3000:])
+    driver = buildDriver(out)
     qs = pkg['quickStart']
     g, n = ids[qs['map']]
     cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), out, f'0x{symbolAddress(engine, "gSaveBlock1Ptr"):08X}',

@@ -122,6 +122,26 @@ if (r1.ok){
       check(G.gameplay(kb, fxR.secondary, maps, fxR.seams).issues.some(z => z.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a south seam opened outside its ports');
     }
   }
+  // O7: the region's outer edge and its four-square corners are solved against the border block the game draws there
+  {
+    const fxR = load(path.join(__dirname, 'fixtures', 'grass3x3.json')), N = fxR.N, r = runPair(fxR, { kb, atlas, rules:R });
+    const K = G.kbIndex(kb, fxR.secondary), id = (q, x, y) => q.blocks[y*N + x] & 0x3ff, edge = (x, y) => fxR.border[y % 2][x % 2];
+    let bad = 0, off = 0, corners = 0;
+    if (r.ok) for (const q of r.squares){
+      for (let k = 0; k < N; k++){
+        if (q.x === 0 && !K.pairs.east.has(edge(1, k)*1024 + id(q, 0, k))) bad++;
+        if (q.x === 2 && !K.pairs.east.has(id(q, N - 1, k)*1024 + edge(0, k))) bad++;
+        if (q.y === 0 && !K.pairs.south.has(edge(k, 1)*1024 + id(q, k, 0))) bad++;
+        if (q.y === 2 && !K.pairs.south.has(id(q, k, N - 1)*1024 + edge(k, 0))) bad++;
+      }
+      const { patch } = S.scenery(R, fxR, r.squares.indexOf(q)); corners += patch.size;
+      for (const [c, s] of patch) if (!q.reserved[c] && (q.blocks[c] & 0x3ff) !== R.states[s].id) off++;   // a trail may clip a patch
+    }
+    check(r.ok && bad === 0, `grass3x3: every outer edge cell meets the border block legally (${bad} illegal)`);
+    check(r.ok && corners === 16*36 && off === 0, `grass3x3: the four-square corners hold the border's own trees (${corners} cells, ${off} off)`);
+    let msg = ''; try { S.scenery(R, { ...fxR, border:[[1, 1], [1, 1]] }, 0); } catch (e){ msg = e.message; }
+    check(/not a blocking field state/.test(msg), `a border the player could walk on is refused (${msg})`);
+  }
   // a region that isn't a rectangle of squares is refused before solving
   { const fxR = load(path.join(__dirname, 'fixtures', 'grass2x2.json')), bad = clone(fxR); bad.seams = bad.seams.filter(z => !(z.side === 'S' && z.a === 1));
     let msg = ''; try { S.seamBlocks(bad); } catch (e){ msg = e.message; }

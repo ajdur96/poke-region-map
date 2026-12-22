@@ -17,6 +17,8 @@
 //      (state counts, pair counts, 2×2 micro-pattern counts, soft-template class bias), backtracking on a dead end with a change trail.
 //   4. The neighbour. The two squares' seam is solved first as one overlapping block (SEAM_DEPTH columns each side)
 //      and locked, then each interior is solved against it.
+//   Scenery (O7): with fx.border, the edges the player sees past the region are planned too, so no tree is cut there
+//      (scenery below).
 //   5. Retry ladder (overworld-architecture › Failure and retry): new sub-seeds, drop stamps, drop template bias,
 //      plain interior (grass, trees, path), then reject with the rules that conflicted. Nothing is ever repaired.
 //
@@ -29,6 +31,7 @@ const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, n
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
 const SEAM_MARGIN = 8;                          // context cells around a seam block, solved but not locked (X4)
+const CORNER_W = 6, CORNER_H = 6;               // scenery patch in each square at a four-square corner (O7)
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
@@ -235,8 +238,40 @@ function roadCorners(rects, N){
   return cells;
 }
 
+// ---------- scenery past the edge ----------
+// The game draws the map the player is in, a strip of each connected map, and the 2×2 border block everywhere else
+// (src/fieldmap.c). So past a free edge the border block is the neighbour, and near a corner where four squares meet
+// the square diagonally across is drawn as the border block too. Returns a map of ring cells to the states facing them
+// (free edges: [direction, state]) and the cells that must hold the border's own pattern (corners), where all four
+// squares then show the same trees whichever one the player stands in. Corridors win over the pattern.
+function borderStates(R, border){
+  return border.map(row => row.map(id => { const s = R.states.findIndex(t => t.id === id && t.free && !t.walk);
+    if (s < 0) throw new Error(`border metatile ${id} is not a blocking field state of this rule set`); return s; }));
+}
+function scenery(R, fx, i){
+  const N = fx.N, facing = [], patch = new Map();
+  if (!fx.border) return { facing, patch };
+  if (N % 2) throw new Error('scenery: the 2×2 border pattern only lines up across squares of even size');
+  const B = borderStates(R, fx.border), q = fx.squares[i];
+  const has = (dx, dy) => fx.squares.some(o => o.x === q.x + dx && o.y === q.y + dy);
+  for (let k = 0; k < N; k++){
+    if (!has(1, 0)) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
+    if (!has(0, 1)) facing.push([(N - 1)*N + k, 1, B[0][k % 2]]);
+    if (!has(-1, 0)) facing.push([k*N, 2, B[k % 2][1]]);
+    if (!has(0, -1)) facing.push([k, 3, B[1][k % 2]]);
+  }
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]){
+    if (!has(dx, 0) || !has(0, dy)) continue;
+    for (let y = 0; y < CORNER_H; y++) for (let x = 0; x < CORNER_W; x++){
+      const X = dx < 0 ? x : N - 1 - x, Y = dy < 0 ? y : N - 1 - y;
+      patch.set(Y*N + X, B[Y % 2][X % 2]);
+    }
+  }
+  return { facing, patch };
+}
+
 // ---------- domains for one square ----------
-function squareDomains(R, fx, sq, topo, step, seed){
+function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:new Map() }){
   const N = fx.N, nW = R.words, dom = new Uint32Array(N*N*nW), base = step.plain ? R.plain : R.free;
   const locked = new Int32Array(N*N).fill(-1), bias = new Float32Array(N*N*4).fill(1);   // per cell: class bias for G H T P
   const openAt = new Set(Object.values(topo.openings).flat());
@@ -250,6 +285,9 @@ function squareDomains(R, fx, sq, topo, step, seed){
       dom[c*nW + w] = v;
     }
   }
+  const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
+  for (const [c, d, s] of edge.facing) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
+  for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c)) lock(dom, c, s);
   // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
   // the 8-tile lattice from showing as blocks
   if (step.templates && R.templates.length){
@@ -277,7 +315,7 @@ function squareDomains(R, fx, sq, topo, step, seed){
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N);
-    for (let c = 0; c < N*N; c++) if (topo.reserved[c]) busy[c] = 1;
+    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || edge.patch.has(c)) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
@@ -471,11 +509,11 @@ function solveRegion(R, fx, opts = {}){
   const disagree = seamContracts(fx, topo);
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
-  const blocksToSolve = seamBlocks(fx);
+  const blocksToSolve = seamBlocks(fx), edges = fx.squares.map((sq, i) => scenery(R, fx, i));
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
-    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i)));
+    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i]));
     let failed = false;
     for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
       const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);
@@ -503,7 +541,7 @@ const solvePair = solveRegion;          // O6 name: one square and its neighbour
 
 function blocks(R, cells){ return Array.from(cells, s => { const st = R.states[s]; return st.id | (st.coll << 10) | (st.elev << 12); }); }
 
-const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
+const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, scenery, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldSolver = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -8,6 +8,16 @@
  "secondary": "petalburg",
  "pathWidth": 3,
  "trailWidth": 2,
+ "border": [
+  [
+   198,
+   199
+  ],
+  [
+   199,
+   198
+  ]
+ ],
  "gridW": 3,
  "gridH": 3,
  "squares": [

@@ -13,6 +13,9 @@
 | `buildSolverRules.py` | O6: the solver's rule set for one tileset pair (default Petalburg) → `overworld/solver/rules-<secondary>.json`: grassland-route states with class, behaviour and walkability, KB-legal pairs, usable stamps, micro-patterns, templates. Needs Pillow (route classifier). |
 | `renderSolverSheet.py` | O6 review sheet: solver output in real art, plus an overlay of corridors, openings, stamps and the seam (Pillow). |
 | `testSolverRules.py` | Unit tests; with `ENGINE_DIR` set, the committed rule set must equal a fresh build. |
+| `regionCheck.py` | O7: checks an exported region from inside each map, the way the game draws it: can it be finished, do seams hold, is any tree cut, polish flags. Exit 1 on a fail; `--out` writes the report. Standard library only. |
+| `porymapFlags.py` | O7: that report as a Porymap script that draws the flags on the maps (Options > Custom Scripts). |
+| `testRegionCheck.py` | Tests: each checker catches a planted fault, the tree rules match vanilla, the shipped 3×3 passes. |
 | `testMetatileKb.py` | Unit tests; with `ENGINE_DIR` set, the committed KB must equal a fresh extraction. |
 
 ```

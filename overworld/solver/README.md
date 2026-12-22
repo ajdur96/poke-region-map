@@ -25,4 +25,6 @@ X4 (2026-12-21) grew the pair into regions: `solveRegion` (seam lines, `seamBloc
 node overworld/solver/runPair.js overworld/solver/fixtures/grass3x3.json
 ```
 
-Not here yet: relief, water, towns, forest, other biomes (O8a); checkers and Porymap flags (O7).
+O7 (2026-12-22): a fixture's `border` (2×2 metatiles) makes the solver plan the region's outer edge and its four-square corners against the border block the game draws there (`scenery`). Checkers and Porymap flags: `tools/overworld/regionCheck.py`, `porymapFlags.py`; in game: `tests/emu/regionViewTest.py`.
+
+Not here yet: relief, water, towns, forest, other biomes (O8a).

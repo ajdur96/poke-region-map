@@ -761,6 +761,18 @@ Built in `overworld/solver/`, `tools/export/solvedRegion.py` and `tests/emu/regi
 - **Banner fix (2026-12-22):** the ROUTE 101 banner opened at every seam. A map's `show_map_name` only counts on warps; crossing a connection always opens the banner. `buildRom.py` now sets `OW_HIDE_REPEAT_MAP_POPUP` TRUE for packages with new maps, the owner's idea and the switch proposed for it above (› Owner ideas, › Proposed), and the walk fails if a crossing opens it.
 - **In game (CI):** the quick start drops the player on the 3×3's centre square (the package's `quickStart`); a tour planned on the package's own collision visits all nine squares (388 steps, 16 seam crossings) and every step must land on its planned map and tile; each crossing saves a screenshot.
 
+## O7 In-game test (built 2026-12-22, engine 79dd436)
+
+Built in `tools/overworld/regionCheck.py`, `porymapFlags.py`, `tests/emu/regionViewTest.py` and `overworld/solver/` (PR [O7]); method in their docstrings.
+
+- **Checkers read the package, from inside each map:** the engine draws the current map, a strip of each connected map, and the 2×2 border block everywhere else, so the square diagonally across a four-square corner shows as border until the player crosses. The gates lay squares side by side and can't see that.
+- **Found on the X4 3×3:** finishable (16 of 16 openings, 9 of 9 squares, no one-way traps); no tree cut inside a square or across a seam; **23 places on screen where a tree is cut against the border block**, 11 along the outer edge and 12 at corners.
+- **Vanilla does it too:** the same check on 57 Emerald outdoor maps, counting every walkable tile as reachable, finds 33 cuts against the border (Routes 117, 118 and 121 among them). Ours is held to zero.
+- **Fix, solver side (Claude; owner review pending):** a region fixture names its border block (`border`). Outer edge cells keep only states that legally meet it, and each square holds the border's own trees in a 6×6 patch at every four-square corner, so all four squares show the same trees. Nothing is repaired afterwards. Border: `198 199 / 199 198`, the column trees of Routes 119, 120 and 123, in place of Route 101's round trees. The O6 pair has no border and is unchanged.
+- **Results:** 23 cuts to 0; 19 of 20 seeds solve (as before), and all 19 pass every checker. Forest is thicker around corners, and the player reaches 6,573 cells, was 7,265.
+- **In game:** the 388-step tour passes; 29 pictures at the spots that show the most past each corner match the checkers' model, 4,437 of 4,437 tiles.
+- **Flags left for a person:** signs with nothing to read (11; X5 or story gives them text), walkable pockets the player sees and never reaches (5), one stretch where the whole screen is bare grass. Scoring looks is O9.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
