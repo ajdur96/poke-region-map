@@ -3886,15 +3886,20 @@ $('pngBtn').onclick = async () => {
 // ===== pokeemerald export =====
 // Reuses Emerald's existing map-section IDs (so every reference in the game still compiles, and the
 // one-byte ID limit is never hit): towns take the Hoenn town slots in journey order, routes take
-// ROUTE_101 onward, landmarks take cave/landmark slots. Builds the region map picture in Emerald's
+// ROUTE_101 onward, landmarks take cave/landmark slots, then borrowed Kanto ones. Builds the region map picture in Emerald's
 // exact format: an affine 64×64 tilemap (one byte per tile), 8-bit tiles (max 256) and a 48-colour
 // palette loaded at index 112. Packs everything with an install script into a ZIP.
 const EM_TOWN_SLOTS = ['LITTLEROOT_TOWN', 'OLDALE_TOWN', 'PETALBURG_CITY', 'RUSTBORO_CITY', 'DEWFORD_TOWN', 'SLATEPORT_CITY',
   'MAUVILLE_CITY', 'VERDANTURF_TOWN', 'FALLARBOR_TOWN', 'LAVARIDGE_TOWN', 'FORTREE_CITY', 'LILYCOVE_CITY', 'MOSSDEEP_CITY',
   'SOOTOPOLIS_CITY', 'PACIFIDLOG_TOWN', 'EVER_GRANDE_CITY'].map(s => 'MAPSEC_' + s);
 const EM_ROUTE_SLOTS = Array.from({ length:34 }, (_, i) => `MAPSEC_ROUTE_${101 + i}`);
-const EM_LANDMARK_SLOTS = ['GRANITE_CAVE', 'MT_CHIMNEY', 'SAFARI_ZONE', 'PETALBURG_WOODS', 'RUSTURF_TUNNEL', 'METEOR_FALLS', 'MT_PYRE',
-  'SHOAL_CAVE', 'VICTORY_ROAD', 'SKY_PILLAR', 'DESERT_RUINS', 'ANCIENT_TOMB', 'ISLAND_CAVE', 'JAGGED_PASS', 'FIERY_PATH', 'NEW_MAUVILLE'].map(s => 'MAPSEC_' + s);
+// 24 landmark names, matching LANDMARK_SLOTS: 15 Hoenn ones, then 9 Kanto dungeons an Emerald game never visits (PL-20).
+// SAFARI_ZONE is left out: the Safari Zone itself needs it. A borrowed ID needs the regions.h change the install script
+// makes, or the game shows FireRed's Kanto map while the player stands in that landmark.
+const EM_LANDMARK_SLOTS = ['GRANITE_CAVE', 'MT_CHIMNEY', 'PETALBURG_WOODS', 'RUSTURF_TUNNEL', 'METEOR_FALLS', 'MT_PYRE',
+  'SHOAL_CAVE', 'VICTORY_ROAD', 'SKY_PILLAR', 'DESERT_RUINS', 'ANCIENT_TOMB', 'ISLAND_CAVE', 'JAGGED_PASS', 'FIERY_PATH', 'NEW_MAUVILLE',
+  'VIRIDIAN_FOREST', 'MT_MOON', 'DIGLETTS_CAVE', 'ROCK_TUNNEL', 'SEAFOAM_ISLANDS', 'POKEMON_TOWER', 'CERULEAN_CAVE', 'POWER_PLANT',
+  'POKEMON_MANSION'].map(s => 'MAPSEC_' + s);
 const EM_NAME_MAX = 16;                                // MAP_NAME_LENGTH in pokeemerald
 const EM_PAL_START = 112, EM_PAL_SIZE = 48;            // LoadPalette(sRegionMapBg_Pal, BG_PLTT_ID(7), 3 * PLTT_SIZE_4BPP)
 
