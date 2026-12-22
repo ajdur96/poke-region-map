@@ -192,6 +192,7 @@ function gameplay(kb, sec, maps, seams){
     for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot; if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
+    if (m.landmark && m.landmark.door){ const [x, y] = m.landmark.door; if (!onFoot.has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });
     if (m.planned && g.reached < MIN_REACHED*g.land) issues.push({ rule:'too little of the square can be reached', map:mi, reached:g.reached, land:g.land });
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });

@@ -27,6 +27,10 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Cave cap = the looks rule (owner, 2026-12-13):** caves get no separate cap; like every dungeon, each must have a unique look. So the number of caves is set by how many distinct cave looks the contact sheet confirms.
 - **Wrecks are not held to the looks rule (owner, 2026-12-21):** they may repeat with the one Abandoned Ship look. Why: "that gives more texture to water routes and keeps land from being too crowded by trying to cram all the landmarks on."
   - Built the same day (Claude's starting values): a route that is at least half open water gets its landmark on the water. A real OpenStreetMap wreck comes first, else a stand-in named after the nearest real place. Stand-ins never go off the routes. Wrecks still use the 24 landmark names.
+- **More kinds (owner, 2026-12-22):** "Mirage tower the only desert ruins. Tower is sky pillar. Let's add as many of those looks into the forge as we can, they don't necessarily need to show up in Arlington now."
+  - Built the same day (Claude's starting values): **tower** from named monuments, obelisks, lighthouses and observation towers; **trick house** from named museums. One look each, so at most one of each per region. They score below a real dungeon (0.8 and 0.6 against 1.0). Encounters use the sacred and base archetypes.
+  - Ruins in a desert (Köppen BW and at least 40% bare ground) carry `entrance: 'desert-ruins'`, the Mirage Tower on the overworld.
+  - **Dive spots** wait for open sea tiles on the overworld.
 - **Off-route dungeons get a short dead-end route.**
 - Owner did **not** pick "one dungeon counts for every route touching its square".
 - **Routes with no good fit (owner, 2026-12-12):** "It doesn't need to be its best fit, just do something that the region doesn't already have."

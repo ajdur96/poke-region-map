@@ -15,8 +15,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 check(JSON.stringify(REGIONS.woods3x3()) === JSON.stringify(fx), 'woods3x3 fixture equals a fresh makeFixture');
 {
   let bad = 0;
-  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]]){ const K = G.kbIndex(kb, 'rustboro', approved);
-    for (const [a, b] of list) if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++; }
+  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]]){ const own = {}, of = s => own[s] = own[s] || G.kbIndex(kb, s, approved), st = rulesJson.states;     // a landmark's tiles carry their own tileset
+    for (const [a, b] of list){ const K = of(st[a].sec || st[b].sec || 'rustboro'); if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++; } }
   check(bad === 0, 'every rule pair is attested in the O4 KB or listed in approvedPairs.json');
   const K = G.kbIndex(kb, 'rustboro'); let vanilla = 0;
   for (const set of approved.sets) for (const d of ['east', 'south']) for (const [a, b] of set[d]) if (K.pairs[d].has(a*1024 + b)) vanilla++;

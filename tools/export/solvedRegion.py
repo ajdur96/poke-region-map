@@ -31,7 +31,9 @@ import mapFormat as mf  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
 BRIDGE_ENDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine', 'bridgeEnds', 'metatiles.json')
-TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro')}
+TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro'),
+            'fortree': ('gTileset_General', 'gTileset_Fortree'), 'facility': ('gTileset_General', 'gTileset_Facility'),
+            'mauville': ('gTileset_General', 'gTileset_Mauville')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -71,9 +73,10 @@ def splitBlocks(blocks, w, h):
 
 
 def startSpot(square, w):
-    """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre."""
+    """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
+    a square with grass trails only gives a trail cell."""
     reserved = square['reserved']
-    cells = [i for i, v in enumerate(reserved) if v == 1]
+    cells = [i for i, v in enumerate(reserved) if v == 1] or [i for i, v in enumerate(reserved) if v == 2 and not square['blocks'][i] >> mf.COLLISION_SHIFT & mf.COLLISION_MASK]
     if not cells:
         raise RegionError(f'square ({square["x"]}, {square["y"]}) has no path corridor to start on')
     c = (w - 1)/2
@@ -149,7 +152,8 @@ def build(solved, name, start=None):
         'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
-            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {})}
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
+             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door') if k in q['landmark']}} if q.get('landmark') else {})}
             for q, n in zip(squares, names) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

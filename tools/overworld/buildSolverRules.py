@@ -19,6 +19,8 @@ Nothing here is invented (overworld-architecture > Rules for the implementer):
   water       (rustboro only, O8a) pond and river water: its tile for each shape of bank, and the land tiles that carry
               the bank below it
   buildings   (rustboro only, O8a) whole vanilla buildings as states, with their door; overworld/solver/town.js places them
+  landmarks   (rustboro only, O8a) what stands at a landmark (overworld/landmarks.json). Some looks need tiles of another
+              secondary: those states carry 'sec', and their square uses that tileset instead
   bridge      (rustboro only, O8a) Route 104's wooden bridge. Its pairs on plain water and its east-west ends
               (engine/bridgeEnds) come from overworld/approvedPairs.json, the only pairs here that vanilla doesn't show
 
@@ -45,6 +47,7 @@ from addedMetatiles import loadKb                     # noqa: E402
 RULES_FORMAT = 'poke-region-map-solver-rules/1'
 NUM_PRIMARY = 512
 FREE_CLASSES = 'GHTP'
+GRASS = 1
 ROAD_FILL = 289                 # General dirt path fill (class P); its edge set with grass is the road piece
 PATH_SETS = (289, 473)          # both General path fills the grassland routes use (473 is Route 101's light path)
 # O8a water and bridges. Ids are measured on Petalburg City, Routes 102, 104, 117 and 120; the KB must know every triple.
@@ -117,6 +120,32 @@ def buildingCells(engine):
     return out
 
 
+def landmarkLooks(kb):
+    """{look: spec} from overworld/landmarks.json, its cells as (key, collision, elevation) with the collision and elevation
+    each metatile carries most in vanilla ('landmark' keeps them apart from the field's own states: they only stand in a look);
+    plain grass is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset."""
+    looks = json.load(open(os.path.join(ROOT, 'overworld', 'landmarks.json')))['looks']
+    out = {}
+    for name, look in looks.items():
+        sec, rows, legal = look['secondary'] or 'petalburg', look['cells'], {}
+        for d in ('east', 'south'):
+            legal[d] = legalPairs(kb, sec, d)
+        h, w = len(rows), len(rows[0])
+        at = lambda x, y: rows[y][x] if 0 <= x < w and 0 <= y < h else GRASS   # noqa: E731, B023
+        for y in range(-1, h):
+            for x in range(-1, w):
+                for d, (dx, dy) in (('east', (1, 0)), ('south', (0, 1))):
+                    p = (at(x, y), at(x + dx, y + dy))
+                    assert p in legal[d], f'landmark {name}: {d} pair {p} at ({x}, {y}) never occurs in Emerald'
+        def cell(m):
+            seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
+            c = max(seen, key=lambda t: t[2])
+            return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], c[1], 'landmark')   # noqa: B023
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring') if k in look}, 'w': w, 'h': h,
+                     'cells': [None if m == GRASS else cell(m) for r in rows for m in r]}
+    return out
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in WATER_SHAPES.values()}
@@ -131,6 +160,7 @@ def waterCells(kb, sec):
 
 def build(engine, sec):
     kb = loadKb()
+    secOf = lambda c: '' if isinstance(c[0], int) or c[0].startswith(sec + ':') else c[0].split(':')[0]   # noqa: E731
     atlas = json.load(open(os.path.join(ROOT, 'overworld', 'featureAtlas.json')))
     ns = loadClassifier(engine)
     routes = loadRoutes(engine, ns)
@@ -176,26 +206,31 @@ def build(engine, sec):
     bank = set(BANK_CELLS) if wet else set()
     kit = buildingCells(engine) if wet else {}
     walls = {c for b in kit.values() for c in b['cells']}
-    keys = sorted(set(count) | stampCells | set(wet) | walls, key=lambda c: (numericId(keyOf(c)), c[1], c[2]))
+    looks = landmarkLooks(kb) if wet else {}
+    marks = {c for b in looks.values() for c in b['cells'] if c}
+    keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
     states = []
     for c in keys:
         mid = numericId(keyOf(c))
-        beh = behaviourOf(kb, sec, mid)
+        own = secOf(c) or sec
+        beh = behaviourOf(kb, own, mid)
         walk, jump = walkInfo(beh, c[1])
-        k = 'M' if c in walls else wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else '?'
+        k = 'M' if c in walls else wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else 'M' if c in marks else '?'
         free = c in count and c not in wet and c not in walls and k in FREE_CLASSES and (c[1], c[2]) == level[k]
         states.append({'id': mid, 'coll': c[1], 'elev': c[2], 'cls': k, 'behaviour': beh, 'count': count.get(c, 0),
-                       'walk': walk, 'jump': jump, 'free': free})
+                       'walk': walk, 'jump': jump, 'free': free, **({'sec': own} if own != sec else {})})
 
     out = {'format': RULES_FORMAT, 'engine': kb['engine'], 'secondary': sec, 'routes': atlas['routes'],
            'freeClasses': FREE_CLASSES, 'level': {k: list(v) for k, v in level.items()}, 'states': states}
     approved = loadApproved(sec) if wet else {'east': set(), 'south': set()}
     for d in ('east', 'south'):
-        legal = legalPairs(kb, sec, d) | approved[d]
-        out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)]
-                  for a in keys for b in keys if (numericId(keyOf(a)), numericId(keyOf(b))) in legal]
+        # a tile of another tileset only ever meets General tiles and its own, by that tileset's pairs
+        legal = {s: legalPairs(kb, s or sec, d) | (approved[d] if not s else set()) for s in {secOf(c) for c in keys}}
+        ids = [(c, numericId(keyOf(c)), secOf(c)) for c in keys]
+        out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)] for a, i, s in ids for b, j, t in ids
+                  if (i, j) in legal[s or t] and (s == t or min(i, j) < NUM_PRIMARY)]
 
     freeIdx = {i for i, s in enumerate(states) if s['free']}
     nb = {d: collections.defaultdict(set) for d in ('east', 'west', 'south', 'north')}
@@ -246,6 +281,8 @@ def build(engine, sec):
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
+    if looks:
+        out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]

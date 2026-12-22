@@ -1,0 +1,358 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Landmarks_0_0.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_1_0.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_2_0.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_0_1.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_1_1.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_2_1.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_0_2.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_1_2.json",
+      "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_2_2.json",
+      "group": "gMapGroup_Landmarks"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_LANDMARKS_0_0",
+    "x": 21,
+    "y": 11
+  },
+  "region": {
+    "name": "Landmarks",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_LANDMARKS_0_0",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ]
+        },
+        "landmark": {
+          "kind": "deep-forest",
+          "look": "woodsGate",
+          "door": [
+            16,
+            26
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_LANDMARKS_1_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "landmark": {
+          "kind": "cemetery",
+          "look": "graves",
+          "door": [
+            17,
+            17
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_LANDMARKS_2_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        },
+        "landmark": {
+          "kind": "cave",
+          "look": "mound",
+          "door": [
+            25,
+            21
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_LANDMARKS_0_1",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        },
+        "landmark": {
+          "kind": "great tree",
+          "look": "roundTrees"
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_LANDMARKS_1_1",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "landmark": {
+          "kind": "desert-ruins",
+          "look": "mirageTower",
+          "door": [
+            17,
+            22
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_LANDMARKS_2_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ],
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "landmark": {
+          "kind": "big rock with a sign",
+          "look": "tallRock"
+        }
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_LANDMARKS_0_2",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "landmark": {
+          "kind": "power-plant",
+          "look": "institute",
+          "door": [
+            21,
+            24
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_LANDMARKS_1_2",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "landmark": {
+          "kind": "swamp",
+          "look": "swampGate",
+          "door": [
+            13,
+            9
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_LANDMARKS_2_2",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "landmark": {
+          "kind": "ruins",
+          "look": "stones",
+          "door": [
+            16,
+            12
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "side": "S"
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "side": "S"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ]
+  }
+}

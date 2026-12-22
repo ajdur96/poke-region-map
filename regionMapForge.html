@@ -2044,7 +2044,7 @@ function placeDungeonSites(){
     const ll = toLatLng(d.square.x, d.square.y);
     state.towns.push({ id:newId(), name:d.name || DungeonPlace.KINDS[d.kind].word, x:d.square.x, y:d.square.y, kind:'landmark', size:1, score:d.score,
       fixed:true, auto:true, lmKind:d.kind, lat:ll.lat, lon:ll.lng, namedAfter:d.namedAfter || undefined,
-      dungeon:{ kind:d.kind, archetype:d.archetype, look:d.look, floors:d.floors, source:d.source, weak:d.weak, trailhead:d.trailhead, why:d.why } });
+      dungeon:{ kind:d.kind, archetype:d.archetype, look:d.look, ...(d.entrance ? { entrance:d.entrance } : {}), floors:d.floors, source:d.source, weak:d.weak, trailhead:d.trailhead, why:d.why } });
   }
   state.dungeonReport = { cap:res.cap, count:res.dungeons.length, kinds:res.kinds, notes:res.notes, unmet:res.unmetRoutes.length };
 }

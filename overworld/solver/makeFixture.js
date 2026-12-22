@@ -131,7 +131,17 @@ function makeHarborFixture(name, seed){
     routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })) },
   { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; fromPlan.js)` });
 }
+// O8a landmarks: a square for every look (overworld/landmarks.json), in forest and in meadow
+const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1, 'great tree'], [2, 1, 'big rock with a sign'], [0, 2, 'power-plant'], [1, 1, 'desert-ruins'], [1, 2, 'swamp'], [2, 2, 'ruins']];
+function makeLandmarkFixture(name, seed){
+  const { kinds } = require('../landmarks.json');
+  const fx = makeWoodsFixture(name, seed, { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] });
+  for (const q of fx.squares){ q.trail = [...new Set([...q.path, ...q.trail])]; q.path = []; q.junction = null; }     // grass trails: no towns to join
+  for (const [x, y, kind] of MARKS) fx.squares.find(q => q.x === x && q.y === y).landmark = { kind, look:kinds[kind] };
+  return fx;
+}
 const REGIONS = {
+  landmarks:() => makeLandmarkFixture('landmarks', 8202),
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),
@@ -149,4 +159,4 @@ if (require.main === module){
   write('grassPair', makeFixture());
   for (const [name, fn] of Object.entries(REGIONS)) write(name, fn());
 }
-module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, makeHarborFixture, REGIONS, RIVERS, WINDING };
+module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, makeHarborFixture, makeLandmarkFixture, REGIONS, RIVERS, WINDING };
