@@ -5,6 +5,7 @@
 'use strict';
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const COST = { meadow:1, forest:2.2, other:1.5, bridge:14, onPath:0.25, turn:0.3 };
+const MIN_BANKS = 0.75;                          // share of a square's land on banks its paths reach
 const MAX_SPAN = 2;                              // river cells one bridge may span (8 tiles; Route 104's longest is 13)
 
 // Ports the plan put in or right behind water slide along their edge to the nearest place where both squares have dry
@@ -94,6 +95,25 @@ function crossWater(q, mass, per, newPorts = q.ports){
     if (!N.size){ trail.add(c); continue; }
     const [x, y] = xy(c), order = [...N].filter(p => !wet(p)).sort((a, b) => { const d = p => Math.abs(xy(p)[0] - x) + Math.abs(xy(p)[1] - y); return d(a) - d(b) || a - b; });
     for (const p of order.slice(0, 6)){ try { for (const s of route(p, c, false)) if (!path.has(s)) trail.add(s); break; } catch (e){ /* the next nearest */ } }
+  }
+  // a river that cuts the square off from its own far bank: a trail crosses it, largest cut-off bank first, until the
+  // paths are on banks holding MIN_BANKS of the land (the player must be able to reach a share of every square)
+  const land = Array.from({ length:per*per }, (_, c) => c).filter(c => !wet(c)), bankOf = new Map();
+  for (const c of land) if (!bankOf.has(c)){ const todo = [c]; bankOf.set(c, c);
+    while (todo.length){ const [x, y] = xy(todo.pop()); for (const [dx, dy] of DIRS){ const X = x + dx, Y = y + dy, n = id(X, Y); if (inside(X, Y) && !wet(n) && !bankOf.has(n)){ bankOf.set(n, c); todo.push(n); } } } }
+  for (const skip = new Set();;){
+    const on = new Set([...net()].filter(c => !wet(c)).map(c => bankOf.get(c)));
+    if (!on.size || land.filter(c => on.has(bankOf.get(c))).length >= MIN_BANKS*land.length) break;
+    const cut = new Map(); for (const c of land) if (!on.has(bankOf.get(c)) && !skip.has(bankOf.get(c))) cut.set(bankOf.get(c), [...(cut.get(bankOf.get(c)) || []), c]);
+    if (!cut.size) break;
+    const [bank, cells] = [...cut].sort((a, b) => b[1].length - a[1].length || a[0] - b[0])[0]; skip.add(bank);
+    const mid = [0, 1].map(i => cells.reduce((t, c) => t + xy(c)[i], 0)/cells.length), away = c => Math.abs(xy(c)[0] - mid[0]) + Math.abs(xy(c)[1] - mid[1]);
+    const inner = c => { const [x, y] = xy(c); return x > 0 && y > 0 && x < per - 1 && y < per - 1; };
+    const goals = cells.filter(c => inner(c) && trailFits(c)).sort((a, b) => away(a) - away(b) || a - b).slice(0, 6);
+    const from = [...net()].filter(c => trailFits(c)).sort((a, b) => a - b);
+    let best = null;
+    for (const g of goals) for (const p of from){ if (best) break; try { best = route(p, g, false); } catch (e){ /* the next pair */ } }
+    if (best) for (const s of best) if (!path.has(s)) trail.add(s);
   }
   return { path:[...path], trail:[...trail], junction:hub === null ? null : xy(hub), crossings:[...crossings.values()] };
 }

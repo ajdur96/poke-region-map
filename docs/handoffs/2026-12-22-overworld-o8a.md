@@ -8,6 +8,7 @@ O8a Expand for v1a, part 1: forest, rivers and bridges. Branch `claude/project-t
 - Tests: `testWoods.js`, `testSolver.js`, rule freshness and region checkers pass; in game 355 of 355 steps, 3,976 of 3,976 tiles. Gallery not run: no legacy generator code changed.
 
 - After PR 33 merged: `open.js` plans reachable ground (owner's rule: a share of every square must be navigable); the gate rejects a square under 36% or with tall grass out of reach. Emulator: 355 of 355 steps, 5,041 of 5,041 tiles.
+- Towns: `town.js`, `rules.buildings`, fixture and package `town3x3`, `testTown.js`. Doors don't open yet.
 
 ## 2. Decisions logged
 `docs/decisions/overworld.md` › O8a.
@@ -20,7 +21,7 @@ O8a Expand for v1a, part 1: forest, rivers and bridges. Branch `claude/project-t
 - The three pairings in `approvedPairs.json` are approved (2026-12-22), the east-west one with six end metatiles of our own (`engine/bridgeEnds`). An engine built once for `regionBlock` data needs that patch set too.
 
 ## 5. Next step
-Towns: street rules (square corners, every street ends at a door), building footprints as hard stamps. Then scenery maps (rivers leaving the region), then landmarks (OW-08).
+Landmarks (OW-08). Scenery maps are built (`sceneryMaps.js`, `testScenery.js`, fixture and package `rivers3x3`); X5 has to let `regionEvents.py` accept their one-way connections.
 
 ## 6. Sessions spent
 O8a: 1, still open.

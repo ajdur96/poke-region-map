@@ -19,6 +19,7 @@
 //      and locked, then each interior is solved against it.
 //   Scenery (O7): with fx.border, the edges the player sees past the region are planned too, so no tree is cut there
 //      (scenery below).
+//      Where a river leaves the region, a look-only map stands behind the edge (sceneryMaps.js).
 //   Water and forest (O8a): rivers, lakes and bridges are laid on the region grid first (water.js), locked like stamps;
 //      corridors and roads keep off them. Where the plan says forest, trees are favoured and templates stay out.
 //   5. Retry ladder (overworld-architecture › Failure and retry): new sub-seeds, drop stamps, drop template bias,
@@ -31,6 +32,8 @@
 
 const Water = typeof module !== 'undefined' && module.exports ? require('./water.js') : root.OverworldWater;
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
+const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
+const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
@@ -38,6 +41,8 @@ const SEAM_MARGIN = 8;                          // context cells around a seam b
 const CORNER_W = 6, CORNER_H = 6;               // scenery patch in each square at a four-square corner (O7)
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
+const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
+const NEAR_BRIDGE = 4;                          // a road ending this close to a bridge runs on to its planks
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
 const MICRO_FLOOR = 0.05;                      // weight of a legal 2×2 window the grassland routes never show
 const FOREST_BIAS = [0.12, 0.5, 6, 1], MEADOW_BIAS = [1, 1, 0.75, 1];   // class weights G H T P where the plan gives a mass
@@ -84,7 +89,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    water:json.water || null, bridge:json.bridge || null,
+    buildings:json.buildings || null, water:json.water || null, bridge:json.bridge || null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -94,6 +99,7 @@ function loadRules(json){
   const edgeOnly = new Set(json.water ? json.water.edgeOnly : []);
   R.edgeOnly = mask((s, i) => edgeOnly.has(i));                 // a bank the player can't step on: closed map edges only
   R.tall = mask(s => s.cls === 'H');
+  R.primary = mask(s => s.id < 512);                            // General tiles, whatever the secondary
   R.walkable = mask(s => s.walk); R.blocking = mask(s => !s.walk);
   return R;
 }
@@ -193,7 +199,30 @@ function chisel(sq, fx, seed, water = null){
     for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) brush(x, y, w, 1);
     segs.push({ a, b, w });
   }
-  return { reserved, openings, road:roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD)), water && water.any ? (x, y) => water.near(x, y, 1) : () => false) };
+  const road = roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD)), water && water.any ? (x, y) => water.near(x, y, 1) : () => false);
+  const bridged = water && water.any ? toBridges(road, sq, fx, water, seed) : new Set();
+  return { reserved, openings, road, bridged };
+}
+// The road keeps a tile off the water, but at some bridges it runs right up to the planks (owner: a variety). Its last
+// tile there is only as wide as the planks, two, since the bank beside them is grass. Adds to the road; returns the
+// bridge's cells, which count as road when the road's tiles are chosen, so its edge stays open towards the planks.
+function toBridges(road, sq, fx, water, seed){
+  const N = fx.N, per = fx.per, w = fx.pathWidth, lane = v => Math.min(N - 2 - w, Math.max(2, v*fx.cell)), bridged = new Set();
+  for (const c of sq.crossings || []){
+    const mid = c.cells[c.cells.length >> 1], ns = c.dir === 'NS', cx = mid % per, cy = (mid/per) | 0;
+    const at = (along, across) => ns ? [lane(cx) + across, along] : [along, lane(cy) + across], from = (ns ? cy : cx)*fx.cell;
+    const deck = k => k >= 0 && k < N && water.span(...at(k, 0)); if (!deck(from)) continue;
+    if (hash32(seed, mid, 0xB21D) % 1000 >= DIRT_BRIDGE*1000) continue;                       // this one stays on grass
+    let a = from, b = from; while (deck(a - 1)) a--; while (deck(b + 1)) b++;
+    for (const [end, step] of [[a - 1, -1], [b + 1, 1]]){
+      const line = k => Array.from({ length:w }, (_, i) => at(k, i)).filter((p, i) => !(k === end && i > 1)).map(([x, y]) => y*N + x);
+      let k = end; while (k > 0 && k < N - 1 && Math.abs(k - end) <= NEAR_BRIDGE && !line(k).every(c => road.has(c))) k += step;
+      if (k <= 0 || k >= N - 1 || Math.abs(k - end) > NEAR_BRIDGE) continue;                 // no road on this side: a trail's bridge
+      for (let j = end; j !== k; j += step) for (const c of line(j)) road.add(c);
+      for (let i = 0; i < w; i++){ const [x, y] = at(end - step, i); if (water.span(x, y)) bridged.add(y*N + x); }
+    }
+  }
+  return bridged;
 }
 
 // ---------- the road piece ----------
@@ -254,10 +283,10 @@ function threeWide(road, N, open){
   return keep;
 }
 // per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt): a corner is dirt where both sides next to it are road
-function roadCorners(road, N, open){
+function roadCorners(road, N, open, bridged = new Set()){
   const cells = new Map();
   for (const c of road){
-    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open));
+    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open) || bridged.has((y + dy)*N + x + dx));
     cells.set(c, [n && w, n && e, s && w, s && e].map(b => b ? 'B' : 'A').join(''));
   }
   return cells;
@@ -273,17 +302,18 @@ function borderStates(R, border){
   return border.map(row => row.map(id => { const s = R.states.findIndex(t => t.id === id && t.free && !t.walk);
     if (s < 0) throw new Error(`border metatile ${id} is not a blocking field state of this rule set`); return s; }));
 }
-function scenery(R, fx, i){
+function scenery(R, fx, i, rivers = []){
   const N = fx.N, facing = [], patch = new Map();
   if (!fx.border) return { facing, patch };
   if (N % 2) throw new Error('scenery: the 2×2 border pattern only lines up across squares of even size');
   const B = borderStates(R, fx.border), q = fx.squares[i];
   const has = (dx, dy) => fx.squares.some(o => o.x === q.x + dx && o.y === q.y + dy);
   for (let k = 0; k < N; k++){
-    if (!has(1, 0)) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
-    if (!has(0, 1)) facing.push([(N - 1)*N + k, 1, B[0][k % 2]]);
-    if (!has(-1, 0)) facing.push([k*N, 2, B[k % 2][1]]);
-    if (!has(0, -1)) facing.push([k, 3, B[1][k % 2]]);
+    const past = side => rivers.some(r => r.square === i && r.side === side && Beyond.besideRiver(r, k));   // a scenery map's own tiles
+    if (!has(1, 0) && !past('E')) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
+    if (!has(0, 1) && !past('S')) facing.push([(N - 1)*N + k, 1, B[0][k % 2]]);
+    if (!has(-1, 0) && !past('W')) facing.push([k*N, 2, B[k % 2][1]]);
+    if (!has(0, -1) && !past('N')) facing.push([k, 3, B[1][k % 2]]);
   }
   for (const dx of [-1, 1]) for (const dy of [-1, 1]){
     if (!has(dx, 0) || !has(0, dy)) continue;
@@ -311,6 +341,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       if (ground && ground[c] === Open.OPEN && !topo.reserved[c]) v &= below ? R.walkable[w] : R.freeWalk[w];
       else if (ground && ground[c] === Open.CLOSED) v &= R.blocking[w];
       else if (ground && ground[c] === Open.APART) v &= ~R.tall[w];      // no tall grass out of reach
+      if (topo.walls) v &= ~R.tall[w];                              // Emerald's towns have no tall grass
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
@@ -343,18 +374,20 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   // the road piece: its cells are locked to the dirt path edge set by their corners
   const road = [];
-  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt)){
+  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt, topo.bridged)){
     const st = k === 'BBBB' ? R.road.fillState : R.road.corners[k];
     if (st === undefined) throw new Error(`road cell (${c % N}, ${(c/N) | 0}) has no tile for corners ${k}`);
     dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
   }
+  // a town's buildings
+  if (topo.walls) for (const [c, s] of topo.walls){ lock(dom, c, s); locked[c] = s; }
   // hard stamps: seeded spots off the corridors and the ring, structure cells locked
   const placed = [];
   if (step.stamps){
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N), stood = new Set();                      // stood: tiles the stamps so far block
-    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
+    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || (topo.walls && topo.walls.has(c)) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
@@ -557,6 +590,26 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
   }
   return `open ground: ${freed} closed tiles set free`;
 }
+// what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
+function townKit(R){
+  const c = R.road.corners;
+  return { ...R.buildings, top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, under:(a, b) => !!((R.compat[1][a][b >>> 5] >>> (b & 31)) & 1) };
+}
+// a town square: the openings of any square, but its streets and buildings come from town.js
+function townTopo(R, fx, sq, seed, water, edge){
+  const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
+  if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
+  const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
+  const t = Town.layTown(sq, N, fx.cell, townKit(R), clear, hash32(seed, 0x7043)); if (t.why) return t;
+  topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1;
+  topo.buildings = t.buildings; topo.walls = new Map();
+  for (const b of t.buildings){
+    const kit = R.buildings[b.id];
+    for (let y = -1; y <= b.h; y++) for (let x = -1; x <= b.w; x++){ const c = (b.y + y)*N + b.x + x;
+      if (x >= 0 && y >= 0 && x < b.w && y < b.h) topo.walls.set(c, kit.cells[y*b.w + x]); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+  }
+  return topo;
+}
 // the scenery's trees need a tile above for their crown and one below for their trunk
 function nearScenery(patch, N){
   return c => [0, -N, N, -1, 1].some(d => patch.has(c + d));
@@ -577,19 +630,30 @@ function solveRegion(R, fx, opts = {}){
   const land = Water.layWater(R, fx);
   if (land.why) return { ok:false, log, reject:land.why };
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
-  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70), water[i]));
+  const rivers = Beyond.openRivers(fx, water), cannot = Beyond.refuse(fx, rivers);
+  if (cannot) return { ok:false, log, reject:cannot };
+  const edges = fx.squares.map((sq, i) => scenery(R, fx, i, rivers)), topo = [];
+  for (const [i, sq] of fx.squares.entries()){
+    const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : chisel(sq, fx, seed, water[i]);
+    if (t.why) return { ok:false, log, reject:t.why };
+    topo.push(t);
+  }
   const disagree = seamContracts(fx, topo);
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
-  const blocksToSolve = seamBlocks(fx), edges = fx.squares.map((sq, i) => scenery(R, fx, i));
+  const blocksToSolve = seamBlocks(fx);
+  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), walls = topo[i].walls; return c => near(c) || !!(walls && walls.has(c)); };
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
-  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], nearScenery(edges[i].patch, fx.N), water[i], hash32(fx.seed, i, 0x09E2)); });
+  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
     const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i], water[i]));
     let failed = false;
+    const beyond = rivers.map((r, k) => Beyond.strip(R, fx, r, dd[r.square], water[r.square], borderStates(R, fx.border), solveGrid, hash32(seed, 0xBE1, k)));
+    const stuck = beyond.find(b => b.why); if (stuck){ lastWhy = stuck.why; log.push(`${step.name}: ${lastWhy}`); continue; }
+    for (const b of beyond) for (const [c, s] of b.locks){ const d = dd[b.square].dom; d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); }
     for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
       const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);
       // the pair's single seam keeps its O6 seed so the O6 fixture's maps don't change
@@ -609,7 +673,7 @@ function solveRegion(R, fx, opts = {}){
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
     }
     if (failed) continue;
-    return { ok:true, step:step.name, log, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved })) };
+    return { ok:true, step:step.name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}) })) };
   }
   return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }
@@ -617,7 +681,7 @@ const solvePair = solveRegion;          // O6 name: one square and its neighbour
 
 function blocks(R, cells){ return Array.from(cells, s => { const st = R.states[s]; return st.id | (st.coll << 10) | (st.elev << 12); }); }
 
-const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, scenery, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
+const api = { loadRules, chisel, squareDomains, solveGrid, solvePair, solveRegion, seamBlocks, agreeRoads, scenery, townKit, blocks, LADDER, SEAM_DEPTH, DIRS, hash32 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldSolver = api;
 })(typeof self !== 'undefined' ? self : this);

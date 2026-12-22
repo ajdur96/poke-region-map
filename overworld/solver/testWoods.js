@@ -43,6 +43,13 @@ check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without th
     const row = (dy, a, m, b) => Array.from({ length:w + 1 }, (_, k) => world(x + k, y + dy) & 0x3ff).join() === [a, ...Array(w - 1).fill(m), b].join();
     if (!row(0, 862, 836, 863) || !row(1, 864, 844, 865) || !row(2, 866, 845, 867) || water(x - 1, y) || water(x + w + 1, y)) wrong++; }
   check(rows > 0 && wrong === 0, `east–west bridges end on both banks, shadow included (${rows})`);
+  // the dirt road runs right up to the planks of its bridges; trail bridges stay on grass
+  const dirt = new Set(rulesJson.pathArt); let met = 0, gap = 0;
+  for (const [i, q] of fx.squares.entries()) for (const c of q.crossings){ if (!c.cells.every(k => q.path.includes(k))) continue;
+    const mid = c.cells[c.cells.length >> 1], lane = v => Math.min(N - 5, Math.max(2, v*4)), ox = q.x*N, oy = q.y*N, at = k => c.dir === 'NS' ? [ox + lane(mid % 9), oy + k] : [ox + k, oy + lane((mid/9) | 0)];
+    const plank = k => deck.has(world(...at(k)) & 0x3ff); let a = (c.dir === 'NS' ? (mid/9) | 0 : mid % 9)*4, b = a; while (plank(a - 1)) a--; while (plank(b + 1)) b++;
+    for (const k of [a - 1, b + 1]) if (dirt.has(world(...at(k)) & 0x3ff)) met++; else gap++; }
+  check(met + gap > 0, `road bridges start on dirt or on grass (${met} ends on dirt, ${gap} on grass)`);
   // forest cells are mostly trees, meadow cells mostly not
   const share = m => { let n = 0, t = 0; r.squares.forEach((q, i) => q.blocks.forEach((b, c) => { if (+fx.squares[i].mass[(((c/N) | 0)/4 | 0)*9 + ((c % N)/4 | 0)] !== m) return; n++; if ((b >> 10) & 3) t++; })); return t/n; };
   check(share(1) > share(0) + 0.1, `forest is denser than meadow (trees ${(100*share(1)).toFixed(0)}% and ${(100*share(0)).toFixed(0)}%)`);
@@ -65,6 +72,13 @@ check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without th
   const maps = r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:i ? 'petalburg' : 'rustboro' }));
   maps[0].blocks[5*N + N - 3] = 846 | (3 << 12);
   check(G.technical(kb, 'rustboro', maps, fx.seams, approved).issues.some(i => /another tileset/.test(i.rule)), 'gate rejects a secondary tile that a neighbour with another tileset draws');
+}
+{ // a variety: over many squares about half of the roads' bridges have dirt up to the planks
+  let dirt = 0, all = 0;
+  for (let s = 5201; s <= 5230; s++){ const f = makeWoodsFixture('w', s), L = W.layWater(R, f);
+    f.squares.forEach((q, i) => { const roads = q.crossings.filter(c => c.cells.every(k => q.path.includes(k))); if (roads.length !== 1) return;
+      all++; if (S.chisel(q, f, S.hash32(s, i, 0x70), W.squareWater(L, f, q, R)).bridged.size) dirt++; }); }
+  check(all > 20 && dirt/all > 0.25 && dirt/all < 0.75, `dirt runs up to some road bridges and not others (${dirt} of ${all})`);
 }
 { // more plans: every seed either solves cleanly or is refused with a reason
   const out = [];

@@ -30,12 +30,13 @@ from walkTest import fail, mapId, symbolAddress  # noqa: E402
 TS = 16
 PLAYER_AT = (112, 72)       # screen pixel of the player's tile on a 240x160 screen
 FLOWERS = {4}
+POND = {161, 176, 177, 178, 184, 186, 192, 194, 203, 204}     # General pond water: the player's reflection shows two tiles down
 
 
 def lookouts(region, stand):
     """For every map and corner, the cell the player can stand in that shows most cells past both edges, then past either."""
     out = []
-    for m in region.maps:
+    for m in [m for m in region.maps if m not in region.lookOnly]:
         w, h = region.size[m]
 
         def past(x, y):
@@ -50,6 +51,17 @@ def lookouts(region, stand):
                 best = max(stand[m], key=score)
                 if (m, *best) not in out:
                     out.append((m, *best))
+    # and for every scenery map, the cell that shows most of its river
+    for m, conns in region.conns.items():
+        for o in {c['map'] for c in conns} & region.lookOnly:
+            river = {p for p, (mid, c) in region.view(m).items() if c and c[0] == o and mid in POND}
+            seen = {c: len(river & rc.seenFrom([c])) for c in stand[m]}
+            best = max(seen, key=lambda c: (seen[c], c))
+            if not seen[best]:
+                fail(f'the river past {m} is never on screen')
+            print(f'{o}: {seen[best]} river tiles on screen from {best}')
+            if (m, *best) not in out:
+                out.append((m, *best))
     return out
 
 
@@ -99,7 +111,7 @@ def compare(shot, tiles):
     """Cells whose pixels don't follow the picture's colour table."""
     pairs, votes = {}, collections.defaultdict(collections.Counter)
     for (dx, dy), (mid, art) in tiles.items():
-        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1):
+        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (dx == 0 and dy == 2 and mid in POND):
             continue
         got = []
         for py in range(TS):
@@ -125,8 +137,8 @@ def main():
     from measureForestSecondaries import loadClassifier
     engine, out = os.path.abspath(a.engine), os.path.abspath(a.out or os.path.join(a.engine, 'region-views'))
     os.makedirs(out, exist_ok=True)
-    maps, start, _ = rc.loadPackage(a.package)
-    region = rc.Region(maps, rc.loadKb())
+    maps, start, _, lookOnly = rc.loadPackage(a.package)
+    region = rc.Region(maps, rc.loadKb(), lookOnly)
     stand = {m: set() for m in maps}
     for c, _ in region.reach(start)[0]:
         stand[c[0]].add(c[1:])

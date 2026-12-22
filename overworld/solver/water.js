@@ -110,7 +110,7 @@ function squareWater(L, fx, sq, R){
   const wet = (x, y) => L.wet(ox + x, oy + y), over = (x, y) => L.bridges.get(`${ox + x},${oy + y}`);
   const deck = (x, y) => { const s = over(x, y); return s !== undefined && R.states[s].walk; };
   const near = (x, y, d) => { for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) if (wet(x + i, y + j)) return true; return false; };
-  return { any:L.any, wet, deck, near, dry:(x, y) => !wet(x, y) || deck(x, y),
+  return { any:L.any, wet, deck, span:(x, y) => over(x, y) !== undefined, near, dry:(x, y) => !wet(x, y) || deck(x, y),
     state:(x, y) => { const s = over(x, y); return s !== undefined ? s : L.stateAt(ox + x, oy + y); } };
 }
 

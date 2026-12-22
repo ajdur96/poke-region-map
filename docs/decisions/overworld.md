@@ -792,7 +792,30 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
   - **Measured on Emerald, on foot:** its grassland and forest routes (101 to 121 and 123, without the sea routes) reach 20 to 64% of their land; 36% in Petalburg Woods. Every tile of tall grass on them is reachable, and 89 to 100% of all walkable ground.
   - **Rule:** `open.js` plans each square's walkable ground before the solver picks a tile. Clearings grow out from the paths to 42% of a forest square's land and 60% of a meadow's, with clumps of trees left standing; what doesn't touch them must block. The gate rejects a square under 36% or with tall grass out of reach. Shares are Claude's starting values.
   - **Result:** every square reaches at least 46% over 18 seeds, all tall grass included. What stays cut off is grass along a river's far bank with no bridge or opening to it.
-- **Not yet:** rivers that leave the region (scenery maps), sea coast, bridges longer than 8 tiles, relief.
+- **Not yet:** sea coast, bridges longer than 8 tiles, relief.
+
+### Towns (built 2026-12-22)
+
+- **Model (Claude): Petalburg City.** `town.js` lays streets and buildings before the solver runs. Dirt streets three tiles wide with square corners; the main street joins the square's openings, and every other street runs from a building's door to a street already there, straight or with one corner. So a street ends at a door or leaves the square (the plan row's rule).
+- **Buildings:** Emerald's own, cut whole from vanilla maps: Petalburg's gym, house and Pokémon Center, Slateport's Mart. All are General tiles, so they fit any Emerald-family secondary. Bigger towns' tilesets (Rustboro, Lilycove, Mauville, Slateport) come later.
+- **Rules:** a ring of open ground around each building, no tall grass in town. The gym, Pokémon Center and Mart must fit, and at least one house; else the square is refused.
+- **Dirt up to the doors (owner, 2026-12-22):** "as often as emerald does." Petalburg City, the model, has dirt at 5 of its 6 doors, so one house in six keeps a tile of grass. Emerald's other dirt-street towns do it less (Oldale 2 of 4, Lavaridge 2 of 5). Which stretch of street may touch which building is read off vanilla's own pairs, so this adds none of ours.
+- **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
+- **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
+- **Not yet:** doors don't open (interiors and warps), town signs, people, towns over more than one square, water in town, floating towns.
+
+### Dirt up to the bridges (built 2026-12-22)
+
+- **Owner:** "we might want the dirt to go right up to the bridges." Then, on the picture: "It can be a variety, dirt can go up to the bridge or not." So half of the roads' bridges, picked by the seed, have dirt up to the planks, narrowed to their width; the others, and trails' bridges, stay on grass. Emerald never does this; its 10 pairs are `dirt-to-bridge` in `approvedPairs.json`. The half is Claude's starting value.
+
+### Rivers that leave the region (built 2026-12-22)
+
+- **Scenery maps (border option C, decided 2026-11-26):** where a river reaches a free edge, `sceneryMaps.js` puts a look-only strip behind it, 10 tiles deep (the engine draws 7 or 8). The river runs straight on; everything more than 5 tiles from it is the border block's own trees, so the strip ends without a mark. One-way connection, General tiles only.
+- **Can't be entered:** every tile has collision, water included, the way Mt. Pyre's summit blocks its pond water. So no rocks are needed in the river; a surfing player stops at the edge.
+- **Bridges to a cut-off bank (Claude):** when a river leaves a square's paths on banks with under 75% of its land, `plan.js` runs a trail over it to the far bank. Without this the reachable share fails.
+- **Refused, not patched:** a river that leaves within 5 tiles of a square's corner.
+- **Results:** fixture `rivers3x3` (one river north to east, one west to south) passes both gates. In game 674 of 674 steps, 22 seam crossings, every bridge walked.
+- **Not yet:** surfing up to the edge in the emulator, cliffs that leave the region (they come with relief). The region data system refuses one-way connections (`regionEvents.py`), so whole-region packaging (X5) has to allow these.
 
 ## Open
 

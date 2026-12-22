@@ -8,7 +8,8 @@ SOLVED_JSON is what overworld/solver/runPair.js writes (both hard gates must hav
 becomes a map named <name>_<x>_<y> (MAP_<NAME>_<X>_<Y>), with its own 36x36 layout on the solver's
 tilesets, the tree border the solver planned its edges against ("border" in SOLVED_JSON; Route 101's without
 one), no events, and a connection across every
-seam (offset 0: the squares are the same size and line up edge to edge). The maps go into their own map
+seam (offset 0: the squares are the same size and line up edge to edge). Where a river leaves the region,
+<name>_<x>_<y>_<side> is a look-only map behind that edge: every tile blocks, and only the square connects to it. The maps go into their own map
 group, gMapGroup_<name>, so vanilla map numbers don't move.
 
 Placeholders, until X5 brings the region's own MAPSECs, music and weather: every square uses
@@ -33,6 +34,7 @@ BRIDGE_ENDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..
 TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
+SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
 DIRECTION = {'E': ('right', 'left'), 'S': ('down', 'up')}
 
 
@@ -52,9 +54,9 @@ def borderBlock(solved):
     return BORDER if ids is None else {'metatile': ids, 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 
 
-def mapNames(name, x, y):
-    folder = f'{name}_{x}_{y}'
-    const = f'{name}_{x}_{y}'.upper()
+def mapNames(name, x, y, side=None):
+    folder = f'{name}_{x}_{y}' + (f'_{side}' if side else '')
+    const = folder.upper()
     return folder, f'MAP_{const}', f'LAYOUT_{const}'
 
 
@@ -93,9 +95,17 @@ def build(solved, name, start=None):
         there, back = DIRECTION[s['side']]
         conns[s['a']].append({'map': names[s['b']][1], 'offset': 0, 'direction': there})
         conns[s['b']].append({'map': names[s['a']][1], 'offset': 0, 'direction': back})
+    # look-only maps where a river leaves the region (sceneryMaps.js): joined from the square's side only, drawn with its tileset
+    scenery, look = solved.get('scenery', []), []
+    for s in scenery:
+        q = squares[s['square']]
+        n = mapNames(name, q['x'], q['y'], s['side'])
+        look.append(n)
+        conns[s['square']].append({'map': n[1], 'offset': 0, 'direction': SIDE[s['side']]})
     group = f'gMapGroup_{name}'
     maps = []
-    for q, (folder, mapId, layoutId), c in zip(squares, names, conns):
+    drawn = squares + [{**s, 'secondary': tilesets[s['square']]} for s in scenery]
+    for q, (folder, mapId, layoutId), c in zip(drawn, names + look, conns + [[] for _ in scenery]):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         maps.append({
@@ -123,11 +133,12 @@ def build(solved, name, start=None):
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': ['bridgeEnds']} if usesAdded(squares) else {}),
-        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names],
+        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings']} for q, n in zip(squares, names)],
-            'seams': solved['seams']},
+            'seams': solved['seams'],
+            **({'scenery': [{'map': n[1], 'square': names[s['square']][1], 'side': s['side']} for n, s in zip(look, scenery)]} if look else {})},
     }
     return package, maps
 
