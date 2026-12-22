@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Events as data (X8): a map's people, signs, triggers and warps, their scripts and texts, and trainers,
-for the region block. Used by tools/export/regionBlock.py (--region FILE --manifest MANIFEST).
+"""Maps as data (X8): a map's header, connections, people, signs, triggers and warps, their scripts and
+texts, and trainers, for the region block. Used by tools/export/regionBlock.py (--region FILE --manifest MANIFEST).
 
 The block sits at an address that never changes once the engine is built, so everything here is written as
 the engine's own structs and bytecode, with absolute ROM pointers. The struct offsets below are checked
 against the engine when it is built (CHECK_OFFSET in engine/regionBlock/files/src/region_block.c), and
-encodeEvents against every compiled map (tests/emu/regionEventTest.py).
+the encoders against every compiled map (tests/emu/regionEventTest.py).
 
 FILE (poke-region-map-region/1):
     {"format": "poke-region-map-region/1",
      "maps": [{"map": "Route101",
+               "music": "MUS_ROUTE101", "weather": "WEATHER_RAIN", ...,
+               "connections": [{"map": "MAP_OLDALE_TOWN", "offset": 0, "direction": "up"}],
                "object_events": [...], "warp_events": [...], "coord_events": [...], "bg_events": [...]}],
      "trainers": [{"id": "TRAINER_ALLEN", "like": "TRAINER_ALLEN", "name": "WREN",
                    "party": [{"species": "SPECIES_POOCHYENA", "level": 3, "ivs": 0}]}]}
 
-- The four lists have the engine's own map.json fields and constant names (Porymap writes the same). They
-  replace all of the map's events; a list left out is empty. The map keeps the rest of its header.
+- A map takes the engine's own map.json fields and constant names (Porymap writes the same). A list replaces
+  all of the map's events of that kind. Whatever is left out stays as compiled. The layout can't change yet.
+- Header fields: music, night_music, region_map_section, weather, map_type, floor_number, battle_scene,
+  allow_cycling, allow_escaping, allow_running, show_map_name, write_specialvar_iseffect, requires_flash.
+- A connection needs its way back: the other map must connect to this one from the opposite side, with the
+  opposite offset, in the file or as compiled.
 - "script" is the name of a script in the engine, "0x0" for none, or one of these:
     {"sign": TEXT}                                      on a sign
     {"talk": TEXT}                                      on a person: they turn to the player and speak
@@ -51,6 +57,16 @@ OBJ_KIND_NORMAL, OBJ_KIND_CLONE = 0, 255
 BG_HIDDEN_ITEM, BG_SECRET_BASE = 7, 8
 MAX_OBJECT_EVENTS = 64  # OBJECT_EVENT_TEMPLATES_COUNT: the save holds this many per map
 EVENT_LISTS = ('object_events', 'warp_events', 'coord_events', 'bg_events')
+EVENT_SIZES = (OBJECT_EVENT_SIZE, WARP_EVENT_SIZE, COORD_EVENT_SIZE, BG_EVENT_SIZE)
+HEADER_FIELDS = {  # map.json name -> (offset in struct MapHeader, struct format)
+    'music': (16, 'H'), 'region_map_section': (20, 'B'), 'weather': (21, 'B'), 'map_type': (22, 'B'),
+    'floor_number': (23, 'b'), 'night_music': (24, 'H'), 'battle_scene': (27, 'B')}
+HEADER_FLAGS_AT = 26
+HEADER_FLAGS = ('allow_cycling', 'allow_escaping', 'allow_running', 'show_map_name', 'write_specialvar_iseffect',
+                'requires_flash')  # from bit 0 up
+CONNECTION_SIZE = 12
+DIRECTIONS = {'down': 1, 'up': 2, 'left': 3, 'right': 4, 'dive': 5, 'emerge': 6}  # CONNECTION_*
+OPPOSITE = {1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5}
 TRAINER_NAME_LENGTH = 10
 PARTY_SIZE = 6
 MAX_LEVEL = 100
@@ -297,8 +313,60 @@ def encodeEvents(mapEvents, names, scriptAddress, where):
     return objects, warps, coords, bgs
 
 
+def encodeHeader(mapJson, compiled, names, where):
+    """A compiled map header with map.json's fields written over it. Pointers and the layout stay."""
+    out = bytearray(compiled)
+    for key, (offset, fmt) in HEADER_FIELDS.items():
+        if key in mapJson:
+            value = names.number(mapJson[key], 8 * struct.calcsize(fmt), f'{where} {key}', signed=fmt.islower())
+            struct.pack_into('<' + fmt, out, offset, value)
+    for bit, key in enumerate(HEADER_FLAGS):
+        if key in mapJson:
+            if not isinstance(mapJson[key], bool):
+                raise RegionEventError(f'{where} {key}: {mapJson[key]!r} is not true or false')
+            out[HEADER_FLAGS_AT] = out[HEADER_FLAGS_AT] & ~(1 << bit) | mapJson[key] << bit
+    return bytes(out)
+
+
+def encodeConnections(connections, names, where):
+    out = b''
+    for i, c in enumerate(connections):
+        at = f'{where} connection {i}'
+        if c.get('direction') not in DIRECTIONS:
+            raise RegionEventError(f'{at}: direction {c.get("direction")!r}')
+        target = names.number(c.get('map'), 16, f'{at} map')
+        out += struct.pack('<B3xiBB2x', DIRECTIONS[c['direction']], names.number(c.get('offset'), 32, f'{at} offset', signed=True),
+                           target >> 8, target & 0xFF)
+    return out
+
+
+def compiledConnections(rom, header):
+    address = struct.unpack_from('<I', header, 12)[0]
+    if not address:
+        return b''
+    count, array = struct.unpack('<iI', rom.read(address, 8))
+    return rom.read(array, count * CONNECTION_SIZE) if count else b''
+
+
+def checkConnections(maps, rom, mapGroups):
+    """Every connection in the file must be there from the other side too, or the player crosses and can't return."""
+    known = {(group, num): connections for group, num, _, connections in maps}
+
+    def others(group, num):
+        if (group, num) not in known:
+            header = compiledHeader(rom, mapGroups, group, num)
+            known[group, num] = compiledConnections(rom, header) if header else b''
+        return struct.iter_unpack('<B3xiBB2x', known[group, num])
+    for group, num, name, connections in maps:
+        for i, (direction, offset, toGroup, toNum) in enumerate(struct.iter_unpack('<B3xiBB2x', connections)):
+            if (OPPOSITE[direction], -offset, group, num) not in others(toGroup, toNum):
+                raise RegionEventError(f'{name} connection {i}: the other map has no connection back with offset {-offset}')
+
+
 def compiledHeader(rom, mapGroups, group, num):
     """A compiled map's header, or None when this build left the map out."""
+    if group >= 128:  # no such group; the table is not that long
+        return None
     maps = rom.u32(mapGroups + 4 * group)
     address = rom.u32(maps + 4 * num) if maps else 0
     return rom.read(address, MAP_HEADER_SIZE) if address else None
@@ -308,8 +376,7 @@ def compiledEvents(rom, header):
     """A compiled map's four event arrays, as bytes."""
     fields = struct.unpack('<4B4I', rom.read(struct.unpack_from('<I', header, 4)[0], MAP_EVENTS_SIZE))
     counts, pointers = fields[:4], fields[4:]
-    sizes = (OBJECT_EVENT_SIZE, WARP_EVENT_SIZE, COORD_EVENT_SIZE, BG_EVENT_SIZE)
-    return tuple(rom.read(p, n * size) if n else b'' for n, size, p in zip(counts, sizes, pointers))
+    return tuple(rom.read(p, n * size) if n else b'' for n, size, p in zip(counts, EVENT_SIZES, pointers))
 
 
 def checkWarps(maps, names, rom, mapGroups):
@@ -396,21 +463,30 @@ def build(spec, rom, info, engine, manifest, place):
             raise RegionEventError(f'{name} is not a map in this engine')
         if name in seen:
             raise RegionEventError(f'{name} is in the file twice')
-        if set(m) - {'map', *EVENT_LISTS}:
-            raise RegionEventError(f'{name}: unknown {", ".join(set(m) - {"map", *EVENT_LISTS})}')
+        unknown = set(m) - {'map', 'connections', *EVENT_LISTS, *HEADER_FIELDS, *HEADER_FLAGS}
+        if unknown:
+            raise RegionEventError(f'{name}: unknown or not supported yet: {", ".join(sorted(unknown))}')
         seen.add(name)
-        encoded.append((*numbers[name], name, encodeEvents(m, names, scriptAddress, name)))
-    checkWarps(encoded, names, rom, info['mapGroups'])
+        compiled = compiledHeader(rom, info['mapGroups'], *numbers[name])
+        if compiled is None:
+            raise RegionEventError(f'{name} is not in this build')
+        events = tuple(new if key in m else old for key, new, old in zip(
+            EVENT_LISTS, encodeEvents(m, names, scriptAddress, name), compiledEvents(rom, compiled)))
+        connections = encodeConnections(m['connections'] or [], names, name) if 'connections' in m else compiledConnections(rom, compiled)
+        encoded.append((*numbers[name], name, events, connections, encodeHeader(m, compiled, names, name)))
+    checkWarps([e[:4] for e in encoded], names, rom, info['mapGroups'])
+    checkConnections([(*e[:3], e[4]) for e in encoded], rom, info['mapGroups'])
 
     maps = []
-    for group, num, name, (objects, warps, coords, bgs) in encoded:
-        header = compiledHeader(rom, info['mapGroups'], group, num)
-        if header is None:
-            raise RegionEventError(f'{name} is not in this build')
-        pointers = [place(data, 4) if data else 0 for data in (objects, warps, coords, bgs)]
-        counts = (len(objects) // OBJECT_EVENT_SIZE, len(warps) // WARP_EVENT_SIZE, len(coords) // COORD_EVENT_SIZE,
-                  len(bgs) // BG_EVENT_SIZE)
+    for group, num, _, events, connections, header in encoded:
+        pointers = [place(data, 4) if data else 0 for data in events]
+        counts = [len(data) // size for data, size in zip(events, EVENT_SIZES)]
+        eventsAt = place(struct.pack('<4B4I', *counts, *pointers), 4)
+        connectionsAt = 0
+        if connections:
+            connectionsAt = place(struct.pack('<iI', len(connections) // CONNECTION_SIZE, place(connections, 4)), 4)
         header = bytearray(header)
-        struct.pack_into('<I', header, 4, place(struct.pack('<4B4I', *counts, *pointers), 4))
+        struct.pack_into('<I', header, 4, eventsAt)
+        struct.pack_into('<I', header, 12, connectionsAt)
         maps.append((group, num, place(bytes(header), 4)))
     return maps, sorted(trainers.items())
