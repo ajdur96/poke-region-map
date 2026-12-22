@@ -149,22 +149,22 @@
   "lavaCave": {
    "secondary": "lavaridge",
    "source": "red cliff and doorway of the Lavaridge tileset, closed into a mound of its own",
-   "door": [3, 3],
+   "door": [2, 3],
    "ring": "all",
    "cells": [
-    [  1,   1, 619, 620, 621,   1,   1],
-    [619, 620, 638, 625, 626, 621,   1],
-    [627, 633, 628, 598, 634, 639, 621],
-    [  1, 627, 628, 606, 628, 628, 629]]},
+    [  1, 619, 620, 621,   1],
+    [619, 624, 625, 626, 621],
+    [611, 632, 598, 634, 796],
+    [627, 628, 606, 628, 629]]},
   "brownCave": {
    "secondary": "fallarbor",
    "source": "brown cliff and doorway of the Fallarbor tileset, closed into a mound of its own",
    "door": [2, 3],
    "ring": "all",
    "cells": [
-    [568, 569, 569, 569, 570],
-    [576, 577, 577, 577, 578],
-    [576, 577, 601, 577, 578],
+    [  1, 568, 569, 570,   1],
+    [568, 579, 577, 581, 570],
+    [576, 587, 601, 589, 578],
     [584, 613, 609, 613, 586]]},
   "tower": {
    "secondary": "pacifidlog",
