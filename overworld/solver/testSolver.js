@@ -90,7 +90,7 @@ if (r1.ok){
   const ladder = [{ name:'impossible', seed:0, stamps:false, templates:false, plain:true }];
   const R2 = S.loadRules({ ...rulesJson, states:rulesJson.states.map(s => ({ ...s, free:s.free && !s.walk })) });   // no walkable state left
   const r = S.solvePair(R2, fx, { ladder });
-  check(!r.ok && /retry ladder failed/.test(r.reject) && r.log.length === 1, `an unsolvable square is rejected with the reason (${r.reject})`);
+  check(!r.ok && /retry ladder failed/.test(r.reject) && r.log.filter(l => !/solved again$/.test(l)).length === 1, `an unsolvable square is rejected with the reason (${r.reject})`);
 }
 
 // X4: whole regions. Seam lines (every seam on a boundary as one block) for 2×2 and 3×3, gates on the region grid

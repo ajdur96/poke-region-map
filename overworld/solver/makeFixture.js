@@ -11,7 +11,7 @@
 // Usage: node overworld/solver/makeFixture.js            (writes them all into overworld/solver/fixtures/)
 'use strict';
 const fs = require('fs'), path = require('path');
-const OG = require('../overworldGen.js'), { crossWater, slidePorts } = require('./plan.js');
+const OG = require('../overworldGen.js'), { crossWater, slidePorts } = require('./plan.js'), { fromPlan } = require('./fromPlan.js');
 
 // O7: the trees past the region's edge, the 2×2 border block of Routes 119, 120 and 123 (General column trees)
 const BORDER = [[198, 199], [199, 198]];
@@ -114,7 +114,25 @@ function makeTownFixture(name, seed){
 const RIVERS = [[2, 0, 2, 2], [2, 2, 6, 2], [6, 2, 6, 5], [6, 5, 11, 5], [0, 9, 5, 9], [5, 9, 5, 11]];
 // O8a winding: a region that isn't a rectangle, two squares missing, so three squares meet round a gap
 const WINDING = { water:false, missing:[[2, 0], [0, 1]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 2, 1], [2, 1, 2, 2], [2, 2, 1, 2], [1, 2, 0, 2]] };
+// O8a harbor: a bay over the corners of the squares round it. Two towns with a dirt road over a river between
+// them, a grass trail round to the shore, and an island reached only by sea; the squares past the edge are drawn (fromPlan.js)
+function makeHarborFixture(name, seed){
+  const gridW = 6, gridH = 5, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36, SEA = 0;
+  const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), river = new Uint8Array(SW*SH), lake = new Uint8Array(SW*SH);
+  const put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
+  put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, 23, 19, SEA); put(terrain, 13, 9, 23, 10, SEA); put(river, 10, 6, 10, 11, 1); put(river, 10, 3, 10, 5, 1);
+  put(terrain, 17, 13, 18, 14, 1);
+  const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3]]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
+  const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
+  const inp = { gridW, gridH, sub, terrain, cover, river, lake, elev:new Float32Array(SW*SH).fill(60), links, roads:[], kmPerSquare:2, seed, N, routes };
+  const plan = OG.planMasses(inp), rp = OG.planRoutes(inp, plan);
+  const houses = ['pokemonCenter', 'mart', 'house', 'house'];
+  return fromPlan({ per:rp.per, cw:plan.CW, ch:plan.CH, mass:Array.from(plan.mass), squares:rp.squares, towns:[{ x:1, y:1, buildings:houses }, { x:3, y:1, buildings:houses }],
+    routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })) },
+  { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; fromPlan.js)` });
+}
 const REGIONS = {
+  harbor:() => makeHarborFixture('harbor', 9101).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),
   grass2x2:() => makeRegionFixture('grass2x2', 2, 2, [[0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 1, 1]], 2202),
@@ -131,4 +149,4 @@ if (require.main === module){
   write('grassPair', makeFixture());
   for (const [name, fn] of Object.entries(REGIONS)) write(name, fn());
 }
-module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, REGIONS, RIVERS, WINDING };
+module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, makeHarborFixture, REGIONS, RIVERS, WINDING };

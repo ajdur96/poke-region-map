@@ -41,6 +41,8 @@ const SEAM_MARGIN = 8;                          // context cells around a seam b
 const CORNER_W = 6, CORNER_H = 6;               // scenery patch in each square at a four-square corner (O7)
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
+const CLASHES = 8;                              // new tries for the seams across a seam line that clashes with them
+const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
 const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
 const NEAR_BRIDGE = 4;                          // a road ending this close to a bridge runs on to its planks
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
@@ -191,6 +193,9 @@ function chisel(sq, fx, seed, water = null){
       else if ((trailSet.has(c) || trailSet.has(o)) && (pathSet.has(o) || trailSet.has(o)) && (pathSet.has(c) || trailSet.has(c))) link(c, o, fx.trailWidth, 2);
     }
   }
+  // where a sea route lands: a strip two tiles wide from the cell's far side to the water
+  for (const { cell:c, side } of sq.landings || []) for (let k = 0; k < C; k++) for (const j of [1, 2]){
+    const x = (c % per)*C + (side === 'E' || side === 'W' ? k : j), y = ((c/per) | 0)*C + (side === 'E' || side === 'W' ? j : k); if (allowed(x, y)) reserved[y*N + x] = reserved[y*N + x] || 2; }
   for (const c of all) brush(...anchorOf(c, pathSet.has(c) ? fx.pathWidth : fx.trailWidth), pathSet.has(c) ? fx.pathWidth : fx.trailWidth, pathSet.has(c) ? 1 : 2);
   // from each port's anchor straight out to its edge
   for (const [c, side] of portOf){
@@ -307,7 +312,9 @@ function scenery(R, fx, i, rivers = []){
   if (!fx.border) return { facing, patch };
   if (N % 2) throw new Error('scenery: the 2×2 border pattern only lines up across squares of even size');
   const B = borderStates(R, fx.border), q = fx.squares[i];
+  if (q.look) return { facing, patch, border:B };                             // its far edges are never seen
   const has = (dx, dy) => fx.squares.some(o => o.x === q.x + dx && o.y === q.y + dy);
+  const drawn = new Set((fx.diagonals || []).map(d => { const a = fx.squares[d.a]; return `${a.x + (d.side === 'SE')},${a.y + 1}`; }));
   for (let k = 0; k < N; k++){
     const past = side => rivers.some(r => r.square === i && r.side === side && Beyond.besideRiver(r, k));   // a scenery map's own tiles
     if (!has(1, 0) && !past('E')) facing.push([k*N + N - 1, 0, B[k % 2][0]]);
@@ -318,6 +325,7 @@ function scenery(R, fx, i, rivers = []){
   for (const dx of [-1, 1]) for (const dy of [-1, 1]){
     // four squares meet, or three round a missing one: some square here is seen as the border block from another
     if (has(dx, 0) + has(0, dy) + has(dx, dy) < 2) continue;
+    if (drawn.has(`${q.x + (dx > 0)},${q.y + (dy > 0)}`)) continue;            // a wet corner: the squares across it are drawn
     for (let y = 0; y < CORNER_H; y++) for (let x = 0; x < CORNER_W; x++){
       const X = dx < 0 ? x : N - 1 - x, Y = dy < 0 ? y : N - 1 - y;
       patch.set(Y*N + X, B[Y % 2][X % 2]);
@@ -326,19 +334,40 @@ function scenery(R, fx, i, rivers = []){
   return { facing, patch };
 }
 
+// Closed edges block on both sides. A bank's corner on the edge has no blocking tile, though, so where the water ends right
+// at an edge one side may stay walkable: the one that faces water, or a square nobody enters, or else the side the water
+// is on, with the tile across blocking. Returns those cells of square i's ring.
+function looseRing(fx, i, water){
+  const N = fx.N, q = fx.squares[i], out = new Set(), shut = new Set();       // shut: a corner lies on two edges, and both must let it
+  if (q.look || !fx.diagonals || !water[i].any) return out;                   // plans made by fromPlan.js
+  const own = (j, x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (x + a >= 0 && y + b >= 0 && x + a < N && y + b < N && water[j].wet(x + a, y + b)) return true; return false; };
+  const beside = (j, x, y) => DIRS.some(([a, b]) => water[j].wet(x + a, y + b));                      // water in any square
+  for (const [dx, dy] of DIRS){
+    const j = fx.squares.findIndex(o => o.x === q.x + dx && o.y === q.y + dy);
+    for (let k = 0; k < N; k++){
+      const [x, y] = dx ? [dx > 0 ? N - 1 : 0, k] : [k, dy > 0 ? N - 1 : 0], X = dx ? N - 1 - x : x, Y = dy ? N - 1 - y : y;
+      const loose = j < 0 ? false : fx.squares[j].look ? water[i].near(x, y, 2) : water[j].wet(X, Y) || (own(i, x, y) && !own(j, X, Y)) || (beside(i, x, y) && !beside(j, X, Y) && !own(j, X, Y));
+      (loose ? out : shut).add(y*N + x);
+    }
+  }
+  for (const c of shut) out.delete(c);
+  return out;
+}
+
 // ---------- domains for one square ----------
 function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:new Map() }, water = null){
   const N = fx.N, nW = R.words, dom = new Uint32Array(N*N*nW), base = step.plain ? R.plain : R.free;
   const locked = new Int32Array(N*N).fill(-1), bias = new Float32Array(N*N*4).fill(1);   // per cell: class bias for G H T P
   const openAt = new Set(Object.values(topo.openings).flat());
-  const W = water && water.any ? water : null, ground = topo.ground || null;
+  const W = water && water.any ? water : null, ground = topo.ground || null, look = !!sq.look;     // look: a square past the edge, only seen
   for (let c = 0; c < N*N; c++){
     const x = c % N, y = (c/N) | 0, ring = x === 0 || y === 0 || x === N - 1 || y === N - 1, below = W && W.wet(x, y - 1);
     for (let w = 0; w < nW; w++){
       let v = below ? R.landBelow[w] : base[w];
       if (topo.reserved[c] || openAt.has(c)) v &= below ? R.walkable[w] : R.freeWalk[w];   // an opening is walkable across its whole width
-      else if (ring && !openAt.has(c)) v &= R.blocking[w];
-      if (!ring) v &= ~R.edgeOnly[w];
+      else if (ring && !look && !openAt.has(c) && !(edge.loose && edge.loose.has(c))) v &= R.blocking[w];
+      if (!ring && !look) v &= ~R.edgeOnly[w];
+      if (look) v &= R.primary[w];                              // any neighbour's tileset may draw it
       if (ground && ground[c] === Open.OPEN && !topo.reserved[c]) v &= below ? R.walkable[w] : R.freeWalk[w];
       else if (ground && ground[c] === Open.CLOSED) v &= R.blocking[w];
       else if (ground && ground[c] === Open.APART) v &= ~R.tall[w];      // no tall grass out of reach
@@ -350,11 +379,12 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
   const wetCell = c => W !== null && W.wet(c % N, (c/N) | 0);
   if (W) for (let c = 0; c < N*N; c++) if (wetCell(c)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
+  if (look && edge.border) for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0; if (!(W && W.near(x, y, Beyond.NEAR))) lock(dom, c, edge.border[y & 1][x & 1]); }
   for (const [c, d, s] of edge.facing) if (!wetCell(c)) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
   const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
   for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c) && !(W && W.near(c % N, (c/N) | 0, 2))) lock(dom, c, s);   // dirt never meets a trunk
   // the plan's masses: forest and meadow weigh the classes differently
-  const massAt = c => sq.mass ? +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)] : -1;
+  const massAt = c => look ? 1 : sq.mass ? +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)] : -1;
   if (sq.mass) for (let c = 0; c < N*N; c++){ const m = massAt(c), k = m === 1 ? FOREST_BIAS : MEADOW_BIAS; for (let j = 0; j < 4; j++) bias[c*4 + j] *= k[j];
     if (ground && ground[c] === Open.OPEN && m === 1) bias[c*4] *= 4;                         // a clearing is part grass, part tall grass
     if (ground && ground[c] === Open.FREE) bias[c*4 + 2] *= 4; }                              // clumps and the edge of the trees
@@ -571,21 +601,22 @@ function setFree(ground, N, at, reach){
 function loosen(R, fx, topo, edges, water, blocksToSolve){
   const N = fx.N, nW = R.words, bare = { stamps:false, templates:false };
   const views = [...fx.squares.map((q, i) => ({ W:N, H:N, at:(x, y) => [i, y*N + x] })), ...blocksToSolve], tries = new Map();
-  let freed = 0;
+  let freed = 0; const stuck = new Map();                                   // views no freeing helps: the solve will say why
   for (let round = 0; round < 200; round++){
     const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], bare, 0, edges[i], water[i])); let clean = true;
-    for (const B of views){
+    for (const [vi, B] of views.entries()){
+      if (stuck.has(vi)) continue;
       const res = solveGrid(R, B.W, B.H, blockFrom(dd, nW, B.W, B.H, B.at).dom, new Float32Array(B.W*B.H*4).fill(1), 0, 0, true);
       if (res.ok) continue;
       clean = false;
       const k = `${B.W}:${res.at}`, reach = 1 + (tries.get(k) || 0), bx = res.at % B.W, by = (res.at/B.W) | 0; tries.set(k, reach);
       for (let y = Math.max(0, by - reach); y <= Math.min(B.H - 1, by + reach); y++) for (let x = Math.max(0, bx - reach); x <= Math.min(B.W - 1, bx + reach); x++){
         const [i, c] = B.at(x, y), g = topo[i].ground; if (g && g[c] === Open.CLOSED){ g[c] = Open.APART; freed++; } }
-      if (reach > 6) return `open ground: no way to close it near (${bx}, ${by})`;
+      if (reach > 6) stuck.set(vi, `no way to close it near (${bx}, ${by}) of ${vi < fx.squares.length ? `square (${fx.squares[vi].x}, ${fx.squares[vi].y})` : B.name}`);
     }
     if (clean) break;
   }
-  return `open ground: ${freed} closed tiles set free`;
+  return `open ground: ${freed} closed tiles set free${[...stuck.values()].map(w => `; ${w}`).join('')}`;
 }
 // what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
 function townKit(R){
@@ -597,8 +628,9 @@ function townTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
   if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
-  const t = Town.layTown(sq, N, fx.cell, townKit(R), clear, hash32(seed, 0x7043)); if (t.why) return t;
-  topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1;
+  let t = null; for (let k = 0; k < TOWN_TRIES && (!t || t.why); k++) t = Town.layTown(sq, N, fx.cell, townKit(R), clear, k ? hash32(seed, 0x7043, k) : hash32(seed, 0x7043));
+  if (t.why) return t;
+  topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1; for (const c of t.grass || []) topo.reserved[c] = 2;
   topo.buildings = t.buildings; topo.walls = new Map();
   for (const b of t.buildings){
     const kit = R.buildings[b.id];
@@ -629,7 +661,7 @@ function solveRegion(R, fx, opts = {}){
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
   const rivers = Beyond.openRivers(fx, water), cannot = Beyond.refuse(fx, rivers);
   if (cannot) return { ok:false, log, reject:cannot };
-  const edges = fx.squares.map((sq, i) => scenery(R, fx, i, rivers)), topo = [];
+  const edges = fx.squares.map((sq, i) => ({ ...scenery(R, fx, i, rivers), loose:looseRing(fx, i, water) })), topo = [];
   for (const [i, sq] of fx.squares.entries()){
     const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
@@ -641,7 +673,7 @@ function solveRegion(R, fx, opts = {}){
   const blocksToSolve = seamBlocks(fx);
   const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), walls = topo[i].walls; return c => near(c) || !!(walls && walls.has(c)); };
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
-  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
+  fx.squares.forEach((sq, i) => { if (sq.mass && !sq.look) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   // Retry only what failed: every square stands on its own rung of the ladder, every seam block and scenery strip has its own
   // sub-seed. A failure moves up the squares it touches; everything else comes out as before (and out of the cache).
@@ -653,6 +685,14 @@ function solveRegion(R, fx, opts = {}){
     return cache.get(mark);
   };
   let lastWhy = '';
+  // a seam block that conflicts before any choice is made clashes with the seams already locked across it: those get new
+  // sub-seeds, and the closed tiles there more room, CLASHES times before the square itself moves up
+  const clashes = new Map();
+  const clashed = (bi, i, c, why) => {
+    const n = (clashes.get(bi) || 0) + 1; if (n > CLASHES || !/^initial/.test(why)) return false;
+    clashes.set(bi, n); setFree(topo[i].ground, fx.N, c, 2 + n); touching.forEach((t, b) => { if (b < bi && t.has(i)) shake[b]++; });
+    log.push(`${ladder[rung[i]].name}: ${blocksToSolve[bi].name}: ${why}; the seams across it are solved again`); return true;
+  };
   const failed = (name, why, i, blocks) => {
     lastWhy = `${name}: ${why}`; log.push(`${ladder[rung[i]].name}: ${lastWhy}`);
     rung[i]++; for (const b of blocks) shake[b]++;
@@ -668,7 +708,9 @@ function solveRegion(R, fx, opts = {}){
       const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at), seed = seedOf(shake[bi]);
       // the pair's single seam keeps its O6 seed so the O6 fixture's maps don't change
       const res = cached(`b${bi}`, dom, bias, prio, B.W, B.H, blocksToSolve.length === 1 ? hash32(seed, 0xB10C) : hash32(seed, 0xB10C, bi));
-      if (!res.ok){ const [i, c] = B.at((res.at || 0) % B.W, ((res.at || 0)/B.W) | 0); setFree(topo[i].ground, fx.N, c, 2);
+      if (!res.ok){ const [i, c] = B.at((res.at || 0) % B.W, ((res.at || 0)/B.W) | 0);
+        if (clashed(bi, i, c, res.why)){ stop = true; break; }
+        setFree(topo[i].ground, fx.N, c, 2);
         failed(B.name, res.why, i, [bi]); stop = true; break; }
       lockBlock(dd, nW, B, res.cells);
       done.push(`${B.name} solved (${res.backtracks} backtracks)`);

@@ -1,0 +1,175 @@
+// O8a: a whole region's plan (overworldGen.js planMasses + planRoutes, plus the towns) made into the solver's input.
+//
+//   towns     take the openings their route neighbours ask for
+//   dirt      runs the whole length of a route, from one town or landmark to the next, or not at all (owner, 2026-12-22): a
+//             route gets it when enough of it follows real roads; the others are grass trails, and a town's street ends at
+//             its last door on their side
+//   water     coarse water is tidied before any tile is chosen: no two bodies touching only at a corner, and dry ground for
+//             every opening (the fewest cells of water give way, as a causeway would)
+//   crossings paths cross water only where a bridge fits (plan.js); where none does, a little water gives way
+//   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
+//   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them)
+//   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
+'use strict';
+const { crossWater, slidePorts } = require('./plan.js');
+
+const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
+const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
+const ROAD_SHARE = 0.25;                         // share of a route on real roads that makes it a dirt road
+const key = (x, y) => `${x},${y}`;
+
+// plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
+//         routes:[{ squares:[{ x, y }] from end to end, roadShare }] }
+// opts: { keep(q) → bool, seed, secondary, border }
+function fromPlan(plan, opts){
+  const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [];
+  const clamp = (v, hi) => v < 0 ? 0 : v >= hi ? hi - 1 : v;
+  // region cells, past the plan's own frame too (its edge carries on)
+  const extra = new Map(), at = (x, y) => extra.has(key(x, y)) ? extra.get(key(x, y)) : cells[clamp(y, ch)*cw + clamp(x, cw)];
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < cw && y < ch) cells[y*cw + x] = v; else extra.set(key(x, y), v); };
+  let squares = plan.squares.map(q => ({ ...q, ports:{ ...q.ports } })); const has = new Map(squares.map(q => [key(q.x, q.y), q]));
+  for (const t of plan.towns || []){
+    const q = has.get(key(t.x, t.y)); if (q){ q.town = t; continue; }
+    const n = { x:t.x, y:t.y, town:t, ports:{}, path:[], trail:[], junction:null, cells:[] }; squares.push(n); has.set(key(t.x, t.y), n);
+  }
+  for (const q of squares.filter(q => q.town)) for (const [s, [dx, dy]] of Object.entries(OUT)){
+    const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
+    if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
+  }
+  if (opts.keep) squares = squares.filter(opts.keep);
+  // the largest part joined by openings; an opening onto nothing closes
+  const near = (q, s) => { const n = has.get(key(q.x + OUT[s][0], q.y + OUT[s][1])); return n && squares.includes(n) && n.ports[MATE[s]] !== undefined ? n : null; };
+  const seen = new Set(); let best = [];
+  for (const q of squares) if (!seen.has(q)){ const part = [q]; seen.add(q);
+    for (const a of part) for (const s of Object.keys(a.ports)){ const n = near(a, s); if (n && !seen.has(n)){ seen.add(n); part.push(n); } }
+    if (part.length > best.length) best = part; }
+  if (best.length < squares.length) notes.push(`${squares.length - best.length} squares are not joined to the rest`);
+  squares = squares.filter(q => best.includes(q));
+  for (const q of squares) for (const s of Object.keys(q.ports)) if (!near(q, s)) delete q.ports[s];
+  const real = new Set(squares.map(q => key(q.x, q.y)));
+
+  const wet = (x, y) => at(x, y) === WATER;
+  const clear = (x, y) => { let v = 0; for (const [dx, dy] of Object.values(OUT)) if (!wet(x + dx, y + dy)) v = at(x + dx, y + dy); set(x, y, v); };
+  // ---- openings: by sea where the route itself runs on water there, else on dry ground
+  const given = new Set();                                                  // cells kept dry for an opening
+  for (const q of squares) for (const [s, dx, dy] of [['E', 1, 0], ['S', 0, 1]]){
+    const t = q.ports[s], o = near(q, s); if (t === undefined || !o) continue;
+    const X = k => dx ? q.x*per + per - 1 : q.x*per + k, Y = k => dx ? q.y*per + k : q.y*per + per - 1;
+    const zone = k => Array.from({ length:(q.town ? 5 : 3) + (o.town ? 5 : 2) }, (_, i) => i - (q.town ? 4 : 2)).flatMap(d => [k - 1, k].map(j => [X(j) + dx*d, Y(j) + dy*d]));      // what slidePorts asks to be dry; a town's street runs further in
+    if (wet(X(t), Y(t)) && wet(X(t) + dx, Y(t) + dy) && [q, o].every(r => r.role === 'sea route')){ delete q.ports[s]; delete o.ports[MATE[s]]; (q.sea = q.sea || []).push(s); (o.sea = o.sea || []).push(MATE[s]); continue; }
+    let pick = null, cost = Infinity;
+    for (let k = 2; k <= per - 3; k++){ const c = 3*zone(k).filter(([x, y]) => wet(x, y)).length + Math.abs(k - t); if (c < cost){ cost = c; pick = k; } }
+    const gone = zone(pick).filter(([x, y]) => wet(x, y)); for (const [x, y] of gone) clear(x, y); for (const [x, y] of zone(pick)) given.add(key(x, y)); q.ports[s] = o.ports[MATE[s]] = pick;
+    if (gone.length) notes.push(`squares (${q.x}, ${q.y}) and (${o.x}, ${o.y}): ${gone.length} cells of water give way to the route`);
+  }
+  if (plan.routes) layDirt(squares, plan.routes, per, near);
+  // ---- bodies of water never touch only at a corner: of the four cells there, the one whose change leaves the fewest
+  // such corners flips; a cell a route uses never floods
+  const keepDry = new Set(squares.flatMap(q => (q.town ? Array.from({ length:per*per }, (_, c) => c) : [...q.path, ...q.trail]).map(c => key(q.x*per + c % per, q.y*per + ((c/per) | 0)))));
+  const corner = (x, y) => { const a = wet(x, y), b = wet(x + 1, y); return a === wet(x + 1, y + 1) && b === wet(x, y + 1) && a !== b; };
+  const flip = (x, y) => wet(x, y) ? clear(x, y) : set(x, y, WATER);
+  const tidy = () => { for (let n = 0; n < 20; n++){ let again = false;
+    for (const k of all()){ const [gx, gy] = k.split(',').map(Number);
+      for (let y = gy*per - 1; y < gy*per + per; y++) for (let x = gx*per - 1; x < gx*per + per; x++){
+        if (!corner(x, y)) continue;
+        let pick = null, left = Infinity;
+        for (const [X, Y] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]){
+          if (!wet(X, Y) && (keepDry.has(key(X, Y)) || given.has(key(X, Y)))) continue;
+          const old = at(X, Y); flip(X, Y); let c = 0; for (let j = -1; j <= 0; j++) for (let i = -1; i <= 0; i++) if (corner(X + i, Y + j)) c++; set(X, Y, old);
+          if (c < left){ left = c; pick = [X, Y]; }
+        }
+        flip(...pick); again = true; } }
+    if (!again) return; } };
+  const beyond = new Set(), all = () => [...real, ...beyond];
+  // ---- squares past the edge the player sees water in
+  for (const q of squares) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+    const gx = q.x + dx, gy = q.y + dy; if (real.has(key(gx, gy)) || beyond.has(key(gx, gy))) continue;
+    const lo = (d, g) => d > 0 ? g*per - 2 : d < 0 ? g*per + per - SEEN : g*per - 2, hi = (d, g) => d > 0 ? g*per + SEEN - 1 : d < 0 ? g*per + per + 1 : g*per + per + 1;
+    let any = false; for (let y = lo(dy, gy); y <= hi(dy, gy) && !any; y++) for (let x = lo(dx, gx); x <= hi(dx, gx) && !any; x++) any = wet(x, y);
+    if (any) beyond.add(key(gx, gy));
+  }
+  tidy();
+  const massOf = (x, y, town) => Array.from({ length:per*per }, (_, c) => { const m = at(x*per + c % per, y*per + ((c/per) | 0)); return town && m === 1 ? 0 : m; });
+  // ---- paths, straight over the water; where no bridge fits, the least water gives way to a strip of ground between
+  // the openings, and the square is planned again
+  const causeway = q => {
+    const cell = (s, t) => s === 'E' ? [per - 1, t] : s === 'W' ? [0, t] : s === 'S' ? [t, per - 1] : [t, 0], ends = Object.entries(q.ports).map(([s, t]) => cell(s, t));
+    const X0 = q.x*per, Y0 = q.y*per, bare = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].filter(([i, j]) => x + i >= 0 && y + j >= 0).map(([i, j]) => [X0 + x + i, Y0 + y + j]);
+    let n = 0;
+    for (const end of ends.slice(1)){
+      const D = new Map([[key(...ends[0]), 0]]), from = new Map(), open = [[0, ends[0]]], done = new Set();
+      while (open.length){ open.sort((a, b) => a[0] - b[0]); const [d, [x, y]] = open.shift(); if (done.has(key(x, y))) continue; done.add(key(x, y));
+        for (const [dx, dy] of Object.values(OUT)){ const X = x + dx, Y = y + dy, inner = X > 0 && Y > 0 && X < per - 1 && Y < per - 1; if (!inner && !(X === end[0] && Y === end[1])) continue;
+          const nd = d + 1 + 6*bare(X, Y).filter(c => wet(...c)).length; if (nd < (D.get(key(X, Y)) ?? Infinity)){ D.set(key(X, Y), nd); from.set(key(X, Y), [x, y]); open.push([nd, [X, Y]]); } } }
+      for (let c = end; c; c = from.get(key(...c))) for (const [x, y] of bare(...c)){ given.add(key(x, y)); if (wet(x, y)){ clear(x, y); n++; } }
+    }
+    notes.push(`square (${q.x}, ${q.y}): ${n} cells of water give way, no bridge fits`); return n;
+  };
+  let bad = [], out = [], ports = null;
+  for (let round = 0; round < 4; round++){
+    bad = []; out = [];
+    for (const q of squares) q.mass = massOf(q.x, q.y, q.town);
+    ports = slidePorts(squares, per);
+    squares.forEach((q, i) => {
+      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}) };
+      if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings } }); return; }
+      try { out.push({ ...base, ...crossWater(q, q.mass, per, ports[i]) }); } catch (e){ bad.push([q, e.message]); }
+    });
+    if (!bad.length || !bad.some(([q]) => causeway(q))) break;
+    tidy();
+  }
+  for (const q of out) if (q.sea) land(q, per);
+  for (const k of beyond){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
+    out.push({ x, y, role:'beyond', look:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
+  const idx = new Map(out.map((q, i) => [key(q.x, q.y), i])), seams = [], diagonals = [];
+  out.forEach((q, i) => { for (const [s, dx, dy] of [['E', 1, 0], ['S', 0, 1]]){ const b = idx.get(key(q.x + dx, q.y + dy)); if (b !== undefined) seams.push({ a:i, b, side:s }); } });
+  out.forEach((q, i) => { for (const [s, dx] of [['SE', 1], ['SW', -1]]){ const b = idx.get(key(q.x + dx, q.y + 1)); if (b === undefined || (q.look && out[b].look)) continue;
+    const cx = (q.x + (dx > 0 ? 1 : 0))*per, cy = (q.y + 1)*per; let any = false;
+    for (let y = cy - CORNER; y < cy + CORNER; y++) for (let x = cx - CORNER; x < cx + CORNER; x++) if (wet(x, y)) any = true;
+    if (any) diagonals.push({ a:i, b, side:s }); } });
+  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
+    border:opts.border || [[198, 199], [199, 198]], squares:out, seams, diagonals }, notes, bad };
+}
+// Which openings carry dirt, square by square; then each square's path is what joins those, and the rest is trail.
+function layDirt(squares, routes, per, near){
+  const at = new Map(squares.map(q => [key(q.x, q.y), q])), dirt = new Map(squares.map(q => [q, new Set()]));
+  for (const r of routes) if (r.roadShare >= ROAD_SHARE){
+    const steps = r.squares.slice(1).map((b, k) => { const a = r.squares[k], q = at.get(key(a.x, a.y)), s = Object.keys(OUT).find(s => a.x + OUT[s][0] === b.x && a.y + OUT[s][1] === b.y);
+      return q && s && q.ports[s] !== undefined && near(q, s) ? [q, s, near(q, s)] : null; });
+    if (steps.every(Boolean)) for (const [q, s, o] of steps){ dirt.get(q).add(s); dirt.get(o).add(MATE[s]); }     // the whole way, or not at all
+  }
+  for (const q of squares) if (q.town) for (const s of Object.keys(q.ports)){ const o = near(q, s); if (o && o.town) dirt.get(q).add(s); }     // a town of two squares is one town
+  const cell = (s, t) => s === 'E' ? t*per + per - 1 : s === 'W' ? t*per : s === 'S' ? (per - 1)*per + t : t;
+  for (const q of squares){
+    const on = dirt.get(q); if (q.town){ q.quiet = Object.keys(q.ports).filter(s => !on.has(s)); continue; }
+    const was = [...new Set([...q.path, ...q.trail])]; q.path = [...on].map(s => cell(s, q.ports[s]));
+    q.trail = was.filter(c => !q.path.includes(c));
+    if (!on.size) q.junction = null;
+  }
+}
+// A sea square's ground: every bank worth landing on gets a trail from its middle to the shore, and one place to land.
+const LANDING = 4;                               // cells of land a bank needs for that
+function land(q, per){
+  const wet = c => q.water[c] === '1', xy = c => [c % per, (c/per) | 0], id = (x, y) => y*per + x, inside = (x, y) => x >= 0 && y >= 0 && x < per && y < per;
+  const inner = c => { const [x, y] = xy(c); return x > 0 && y > 0 && x < per - 1 && y < per - 1; };
+  const seen = new Set(); q.landings = [];
+  for (let c0 = 0; c0 < per*per; c0++){
+    if (wet(c0) || seen.has(c0)) continue;
+    const bank = [c0]; seen.add(c0);
+    for (const c of bank) for (const [dx, dy] of Object.values(OUT)){ const [x, y] = xy(c), n = id(x + dx, y + dy); if (inside(x + dx, y + dy) && !wet(n) && !seen.has(n)){ seen.add(n); bank.push(n); } }
+    const inPath = bank.filter(c => q.path.includes(c) || q.trail.includes(c));
+    if (bank.length < LANDING && !inPath.length) continue;
+    // shores: an inner cell with water on one side; the nearest to the bank's middle (or to its path)
+    const mid = inPath.length ? xy(inPath[0]) : [0, 1].map(i => bank.reduce((t, c) => t + xy(c)[i], 0)/bank.length);
+    const away = c => Math.abs(xy(c)[0] - mid[0]) + Math.abs(xy(c)[1] - mid[1]);
+    const shore = bank.filter(inner).flatMap(c => Object.entries(OUT).filter(([, [dx, dy]]) => wet(id(xy(c)[0] + dx, xy(c)[1] + dy))).map(([side]) => ({ cell:c, side }))).sort((a, b) => away(a.cell) - away(b.cell) || a.cell - b.cell)[0];
+    if (!shore) continue;
+    const home = inPath.length ? inPath[0] : bank.filter(inner).sort((a, b) => away(a) - away(b) || a - b)[0];
+    const from = new Map([[shore.cell, -1]]), todo = [shore.cell];
+    for (const c of todo) for (const [dx, dy] of Object.values(OUT)){ const [x, y] = xy(c), n = id(x + dx, y + dy); if (inside(x + dx, y + dy) && (inner(n) || n === home) && bank.includes(n) && !from.has(n)){ from.set(n, c); todo.push(n); } }
+    if (!from.has(home)) continue;
+    for (let c = home; c !== -1; c = from.get(c)) if (!q.path.includes(c) && !q.trail.includes(c)) q.trail.push(c);
+    q.landings.push(shore);
+  }
+}
+module.exports = { fromPlan };
