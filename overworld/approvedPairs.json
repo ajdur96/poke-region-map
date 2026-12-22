@@ -13,7 +13,7 @@
   {
    "id": "bridge-east-west",
    "secondary": "rustboro",
-   "status": "proposed 2026-12-22",
+   "status": "withdrawn 2026-12-22 after the owner's review, to be replaced: the shadow stops short of the banks and the bank edge is missing at both ends",
    "why": "The same bridge's east-west planks landing on a bank. In Route 104 they only ever join the north-south part.",
    "east": [[1, 836], [836, 1], [1, 844], [844, 1], [184, 845], [845, 186]],
    "south": [[184, 836], [186, 836], [844, 184], [844, 186]]
