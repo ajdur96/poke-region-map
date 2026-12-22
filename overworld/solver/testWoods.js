@@ -45,9 +45,21 @@ check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without th
   check(rows > 0 && wrong === 0, `east–west bridges end on both banks, shadow included (${rows})`);
   // forest cells are mostly trees, meadow cells mostly not
   const share = m => { let n = 0, t = 0; r.squares.forEach((q, i) => q.blocks.forEach((b, c) => { if (+fx.squares[i].mass[(((c/N) | 0)/4 | 0)*9 + ((c % N)/4 | 0)] !== m) return; n++; if ((b >> 10) & 3) t++; })); return t/n; };
-  check(share(1) > 0.6 && share(0) < 0.5, `forest is dense and meadow open (trees ${(100*share(1)).toFixed(0)}% and ${(100*share(0)).toFixed(0)}%)`);
+  check(share(1) > share(0) + 0.1, `forest is denser than meadow (trees ${(100*share(1)).toFixed(0)}% and ${(100*share(0)).toFixed(0)}%)`);
   // bridge squares carry the Rustboro set, and so does every neighbour that would draw a plank over the seam
   check(r.squares.every(q => q.secondary === 'rustboro' || !q.blocks.some(b => (b & 0x3ff) >= 512)), 'only squares with the Rustboro set hold its tiles');
+}
+{ // open ground: every square lets the player reach a share of its land and all of its tall grass
+  const g = r.gates.gameplay.ground, sum = k => g.reduce((a, q) => a + q[k], 0);
+  check(g.every(q => q.reached >= G.MIN_REACHED*q.land), `every square opens up (least ${(100*Math.min(...g.map(q => q.reached/q.land))).toFixed(0)}% of its land reached)`);
+  check(sum('tall') > 0 && sum('tall') === sum('tallReached'), `all tall grass is reachable (${sum('tall')} tiles)`);
+  check(sum('reached') > 0.97*sum('walkable'), `little open ground is cut off (${sum('walkable') - sum('reached')} of ${sum('walkable')} tiles)`);
+  // the gate catches both faults: fence a square off, and tall grass behind the fence
+  const maps = r.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:q.secondary, planned:true }));
+  const m = maps[2]; for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (r.squares[2].reserved[y*N + x] === 0 && (x % 6 === 0 || y % 6 === 0)) m.blocks[y*N + x] |= 1 << 10;
+  for (let y = 7; y < N - 7; y++) for (let x = 7; x < N - 7; x++) if (r.squares[2].reserved[y*N + x] === 0 && x % 6 && y % 6) m.blocks[y*N + x] = 13 | (3 << 12);
+  const rules = G.gameplay(kb, 'rustboro', maps, fx.seams).issues.map(i => i.rule);
+  check(rules.includes('tall grass out of reach') && rules.includes('too little of the square can be reached'), 'gate rejects a square closed off, and tall grass out of reach');
 }
 { // the gate catches a Rustboro tile in the strip a Petalburg neighbour draws
   const maps = r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:i ? 'petalburg' : 'rustboro' }));

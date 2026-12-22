@@ -7,6 +7,8 @@ O8a Expand for v1a, part 1: forest, rivers and bridges. Branch `claude/project-t
 - Fixture `woods3x3` and its package. `regionWalkTest.py` now also walks every bridge.
 - Tests: `testWoods.js`, `testSolver.js`, rule freshness and region checkers pass; in game 355 of 355 steps, 3,976 of 3,976 tiles. Gallery not run: no legacy generator code changed.
 
+- After PR 33 merged: `open.js` plans reachable ground (owner's rule: a share of every square must be navigable); the gate rejects a square under 36% or with tall grass out of reach. Emulator: 355 of 355 steps, 5,041 of 5,041 tiles.
+
 ## 2. Decisions logged
 `docs/decisions/overworld.md` › O8a.
 

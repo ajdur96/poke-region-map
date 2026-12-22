@@ -10,7 +10,8 @@
 //                     reaches every other port (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
 //                     0 and 15 match anything; a mover keeps its elevation on 15). The seam is open only at the agreed
 //                     openings: every walkable edge cell on either side faces a walkable cell, and only at openings.
-//                     Every square edge without a neighbour is closed outside its ports.
+//                     Every square edge without a neighbour is closed outside its ports. A square planned from masses
+//                     has at least MIN_REACHED of its land, and all of its tall grass, within reach.
 //   visual (score)    share of pairs and 2×2 windows also seen in the six grassland routes; reported, not a gate yet.
 (function (root){
 'use strict';
@@ -56,6 +57,7 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // Squares may use different secondaries (m.sec, else sec). The game draws a neighbour's edge with the current map's
 // tiles, so where two squares differ, cells within SEAM_BAND of their seam must be General tiles.
 const SEAM_BAND = 8;
+const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
 function technical(kb, sec, maps, seams, approved = null){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s, approved)); return index.get(s); };
   const issues = [], used = new Map();
@@ -148,7 +150,19 @@ function gameplay(kb, sec, maps, seams){
       }
     }
   });
-  return { pass:!issues.length, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
+  // open ground (owner, 2026-12-22): on squares planned from masses the player reaches a minimum share of the land, and
+  // every tile of tall grass; other ground out of reach is counted
+  const got = openings.length ? reach(openings[0].cell) : new Set();
+  const ground = maps.map((m, mi) => {
+    const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
+    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c]; if (/WATER|POND/.test(t.beh)) continue;
+      g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
+      if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
+    if (m.planned && g.reached < MIN_REACHED*g.land) issues.push({ rule:'too little of the square can be reached', map:mi, reached:g.reached, land:g.land });
+    if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });
+    return g;
+  });
+  return { pass:!issues.length, ground, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }
 
 // visual stats against the six grassland routes' 2×2 windows (featureAtlas micro) and pairs (solver rule counts)
@@ -163,7 +177,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { SEAM_BAND, technical, gameplay, visual, kbIndex, withAdded, unpack };
+const api = { SEAM_BAND, MIN_REACHED, technical, gameplay, visual, kbIndex, withAdded, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

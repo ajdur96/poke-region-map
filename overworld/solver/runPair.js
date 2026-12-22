@@ -16,7 +16,7 @@ function runPair(fx, opts = {}){
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
-  const maps = res.squares.map((q, i) => ({ blocks:S.blocks(R, q.cells), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y }));
+  const maps = res.squares.map((q, i) => ({ blocks:S.blocks(R, q.cells), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   for (const m of maps) m.sec = m.blocks.some(b => (b & 0x3ff) >= 512) ? fx.secondary : 'petalburg';
@@ -29,7 +29,7 @@ function runPair(fx, opts = {}){
   return {
     ok:technical.pass && gameplay.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
-            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, issues:gameplay.issues.slice(0, 50) }, visual },
+            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), backtracks:q.backtracks })),
     secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}),

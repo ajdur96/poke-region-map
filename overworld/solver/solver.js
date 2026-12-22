@@ -30,6 +30,7 @@
 'use strict';
 
 const Water = typeof module !== 'undefined' && module.exports ? require('./water.js') : root.OverworldWater;
+const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
@@ -92,6 +93,7 @@ function loadRules(json){
   R.landBelow = mask((s, i) => s.free || bank.has(i));
   const edgeOnly = new Set(json.water ? json.water.edgeOnly : []);
   R.edgeOnly = mask((s, i) => edgeOnly.has(i));                 // a bank the player can't step on: closed map edges only
+  R.tall = mask(s => s.cls === 'H');
   R.walkable = mask(s => s.walk); R.blocking = mask(s => !s.walk);
   return R;
 }
@@ -298,7 +300,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   const N = fx.N, nW = R.words, dom = new Uint32Array(N*N*nW), base = step.plain ? R.plain : R.free;
   const locked = new Int32Array(N*N).fill(-1), bias = new Float32Array(N*N*4).fill(1);   // per cell: class bias for G H T P
   const openAt = new Set(Object.values(topo.openings).flat());
-  const W = water && water.any ? water : null;
+  const W = water && water.any ? water : null, ground = topo.ground || null;
   for (let c = 0; c < N*N; c++){
     const x = c % N, y = (c/N) | 0, ring = x === 0 || y === 0 || x === N - 1 || y === N - 1, below = W && W.wet(x, y - 1);
     for (let w = 0; w < nW; w++){
@@ -306,6 +308,9 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       if (topo.reserved[c] || openAt.has(c)) v &= below ? R.walkable[w] : R.freeWalk[w];   // an opening is walkable across its whole width
       else if (ring && !openAt.has(c)) v &= R.blocking[w];
       if (!ring) v &= ~R.edgeOnly[w];
+      if (ground && ground[c] === Open.OPEN && !topo.reserved[c]) v &= below ? R.walkable[w] : R.freeWalk[w];
+      else if (ground && ground[c] === Open.CLOSED) v &= R.blocking[w];
+      else if (ground && ground[c] === Open.APART) v &= ~R.tall[w];      // no tall grass out of reach
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
@@ -318,7 +323,9 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c) && !(W && W.near(c % N, (c/N) | 0, 2))) lock(dom, c, s);   // dirt never meets a trunk
   // the plan's masses: forest and meadow weigh the classes differently
   const massAt = c => sq.mass ? +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)] : -1;
-  if (sq.mass) for (let c = 0; c < N*N; c++){ const m = massAt(c), k = m === 1 ? FOREST_BIAS : MEADOW_BIAS; for (let j = 0; j < 4; j++) bias[c*4 + j] *= k[j]; }
+  if (sq.mass) for (let c = 0; c < N*N; c++){ const m = massAt(c), k = m === 1 ? FOREST_BIAS : MEADOW_BIAS; for (let j = 0; j < 4; j++) bias[c*4 + j] *= k[j];
+    if (ground && ground[c] === Open.OPEN && m === 1) bias[c*4] *= 4;                         // a clearing is part grass, part tall grass
+    if (ground && ground[c] === Open.FREE) bias[c*4 + 2] *= 4; }                              // clumps and the edge of the trees
   // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
   // the 8-tile lattice from showing as blocks
   if (step.templates && R.templates.length){
@@ -346,12 +353,14 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   if (step.stamps){
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
-    const busy = new Uint8Array(N*N);
+    const busy = new Uint8Array(N*N), stood = new Set();                      // stood: tiles the stamps so far block
     for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
       let ok = true;
+      const shut = new Set(ground ? s.cells.flatMap((st, i) => st === null || R.states[st].walk ? [] : [(y0 + ((i/s.w) | 0))*N + x0 + i % s.w]) : []);
+      if (ground && ([...shut].some(c => ground[c] === Open.APART) || !Open.staysJoined(ground, N, new Set([...stood, ...shut])))) continue;
       for (let y = -1; y <= s.h && ok; y++) for (let x = -1; x <= s.w && ok; x++) if (busy[(y0 + y)*N + x0 + x]) ok = false;
       if (!ok) continue;
       // keep the stamp only if the domains stay arc consistent with it (a stamp that can't fit is skipped, not forced)
@@ -359,7 +368,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       s.cells.forEach((st, i) => { if (st === null) return; const c = (y0 + ((i/s.w) | 0))*N + x0 + i % s.w;
         trial.fill(0, c*nW, c*nW + nW); trial[c*nW + (st >>> 5)] = 1 << (st & 31); });
       if (!solveGrid(R, N, N, trial.slice(), bias, 0, 0, true).ok) continue;
-      dom.set(trial);
+      dom.set(trial); for (const c of shut) stood.add(c);
       for (let y = -1; y <= s.h; y++) for (let x = -1; x <= s.w; x++) busy[(y0 + y)*N + x0 + x] = 1;
       s.cells.forEach((st, i) => { if (st !== null) locked[(y0 + ((i/s.w) | 0))*N + x0 + i % s.w] = st; });
       placed.push({ id:s.id, x:x0, y:y0 });
@@ -521,6 +530,37 @@ function agreeRoads(fx, topo){
     }
   }
 }
+// Where no tree fits a corner of the closed ground, the plan lets those few tiles go either way, before any tile is
+// chosen: the domains are checked for conflicts, and the closed tiles nearest a conflict are set free. The gate still
+// counts what the player can't reach.
+function setFree(ground, N, at, reach){
+  if (!ground || at === undefined) return;
+  for (let y = -reach; y <= reach; y++) for (let x = -reach; x <= reach; x++){ const X = at % N + x, Y = ((at/N) | 0) + y;
+    if (X >= 0 && Y >= 0 && X < N && Y < N && ground[Y*N + X] === Open.CLOSED) ground[Y*N + X] = Open.APART; }
+}
+function loosen(R, fx, topo, edges, water, blocksToSolve){
+  const N = fx.N, nW = R.words, bare = { stamps:false, templates:false };
+  const views = [...fx.squares.map((q, i) => ({ W:N, H:N, at:(x, y) => [i, y*N + x] })), ...blocksToSolve], tries = new Map();
+  let freed = 0;
+  for (let round = 0; round < 200; round++){
+    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], bare, 0, edges[i], water[i])); let clean = true;
+    for (const B of views){
+      const res = solveGrid(R, B.W, B.H, blockFrom(dd, nW, B.W, B.H, B.at).dom, new Float32Array(B.W*B.H*4).fill(1), 0, 0, true);
+      if (res.ok) continue;
+      clean = false;
+      const k = `${B.W}:${res.at}`, reach = 1 + (tries.get(k) || 0), bx = res.at % B.W, by = (res.at/B.W) | 0; tries.set(k, reach);
+      for (let y = Math.max(0, by - reach); y <= Math.min(B.H - 1, by + reach); y++) for (let x = Math.max(0, bx - reach); x <= Math.min(B.W - 1, bx + reach); x++){
+        const [i, c] = B.at(x, y), g = topo[i].ground; if (g && g[c] === Open.CLOSED){ g[c] = Open.APART; freed++; } }
+      if (reach > 6) return `open ground: no way to close it near (${bx}, ${by})`;
+    }
+    if (clean) break;
+  }
+  return `open ground: ${freed} closed tiles set free`;
+}
+// the scenery's trees need a tile above for their crown and one below for their trunk
+function nearScenery(patch, N){
+  return c => [0, -N, N, -1, 1].some(d => patch.has(c + d));
+}
 // seam contract: both sides open on the same rows (E) or columns (S)
 function seamContracts(fx, topo){
   const N = fx.N;
@@ -542,6 +582,9 @@ function solveRegion(R, fx, opts = {}){
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
   const blocksToSolve = seamBlocks(fx), edges = fx.squares.map((sq, i) => scenery(R, fx, i));
+  // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
+  fx.squares.forEach((sq, i) => { if (sq.mass) topo[i].ground = Open.openGround(sq, fx, topo[i], nearScenery(edges[i].patch, fx.N), water[i], hash32(fx.seed, i, 0x09E2)); });
+  if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
@@ -560,7 +603,8 @@ function solveRegion(R, fx, opts = {}){
     const out = [];
     for (let i = 0; i < fx.squares.length; i++){
       const res = solveGrid(R, fx.N, fx.N, dd[i].dom, dd[i].bias, hash32(seed, i, 0x50), MAX_BACKTRACKS, false, dd[i].prio);
-      if (!res.ok){ lastWhy = `square ${i}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true; break; }
+      if (!res.ok){ lastWhy = `square ${i}: ${res.why}`; log.push(`${step.name}: ${lastWhy}`); failed = true;
+        setFree(topo[i].ground, fx.N, res.at, 2); break; }      // the next rung may go either way there
       log.push(`${step.name}: square ${i} solved (${res.backtracks} backtracks, stamps ${dd[i].placed.map(p => p.id).join(' ') || 'none'})`);
       out.push({ cells:res.cells, placed:dd[i].placed, backtracks:res.backtracks });
     }
