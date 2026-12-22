@@ -82,7 +82,8 @@ climb), opens the region map from the PokéNav and compares it with the Forge's 
 23:30 (`tests/emu/encounterTest.py`): each roll must be the game's own time of day and a species from
 that time's Forge table. Last, it builds the 3×3 region with the quick start on its centre square and walks a
 tour through all nine squares (`tests/emu/regionWalkTest.py`), checking map and tile after every step and saving
-a screenshot at every seam crossing. It runs whenever these files change, or by hand from the Actions tab.
+a screenshot at every seam crossing. It runs on pull requests and on `main` whenever these files change, or by hand
+from the Actions tab. A branch without a pull request does not build.
 
 ## Not yet
 
