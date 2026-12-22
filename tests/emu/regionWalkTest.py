@@ -13,7 +13,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
 3. Runs regionWalkDriver.c in headless mGBA: each step must land exactly where planned; a step that
-   changes map saves seam_<n>.ppm. Exit code 0 when every step matched and every seam the tour
+   changes map saves seam_<n>.ppm and must not open the map name banner (the squares share a name). Exit code 0 when every step matched and every seam the tour
    needed was crossed.
 
 Needs: arm-none-eabi-nm, a C compiler, libmgba 0.10 with headers (Ubuntu 24.04: libmgba-dev).
@@ -175,7 +175,8 @@ def main():
     qs = pkg['quickStart']
     g, n = ids[qs['map']]
     cmd = [driver, os.path.join(engine, 'pokeemerald.gba'), out, f'0x{symbolAddress(engine, "gSaveBlock1Ptr"):08X}',
-           str(g), str(n), str(qs['x']), str(qs['y']), stepsPath]
+           str(g), str(n), str(qs['x']), str(qs['y']), stepsPath,
+           f'0x{symbolAddress(engine, "gTasks"):08X}', f'0x{symbolAddress(engine, "Task_MapNamePopUpWindow"):08X}']
     print('running:', ' '.join(cmd), flush=True)
     try:
         subprocess.run(cmd, timeout=a.timeout)

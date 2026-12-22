@@ -44,6 +44,30 @@ class TestBits(unittest.TestCase):
             mf.encodeBlocks({'metatile': [[0]], 'collision': [[0]], 'elevation': [[0]]}, 2, 1)
 
 
+class TestHideRepeatPopup(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.path = os.path.join(self.root, 'include', 'config', 'overworld.h')
+        os.makedirs(os.path.dirname(self.path))
+
+    def write(self, text):
+        with open(self.path, 'w', encoding='utf-8') as f:
+            f.write(text)
+
+    def testSwitchesOnOnceAndKeepsTheRest(self):
+        self.write('#define OTHER FALSE\n#define OW_HIDE_REPEAT_MAP_POPUP        FALSE      // comment\n')
+        self.assertTrue(mf.hideRepeatPopup(self.root))
+        with open(self.path, encoding='utf-8') as f:
+            self.assertEqual(f.read(), '#define OTHER FALSE\n#define OW_HIDE_REPEAT_MAP_POPUP        TRUE       // comment\n')
+        self.assertFalse(mf.hideRepeatPopup(self.root))
+
+    def testRefusesAnEngineWithoutTheSwitch(self):
+        self.write('#define OTHER FALSE\n')
+        with self.assertRaises(mf.MapFormatError):
+            mf.hideRepeatPopup(self.root)
+
+
 @unittest.skipUnless(ENGINE_DIR, 'set ENGINE_DIR to a pokeemerald-expansion checkout to round-trip vanilla maps')
 class TestVanillaRoundTrip(unittest.TestCase):
     def testEveryMap(self):
