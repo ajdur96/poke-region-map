@@ -1,0 +1,156 @@
+{
+ "format": "poke-region-map-solver-fixture/1",
+ "source": "overworld/solver/makeFixture.js grass2x2 (legacy planMasses + planRoutes, seed 2202)",
+ "N": 36,
+ "per": 9,
+ "cell": 4,
+ "seed": 2202,
+ "secondary": "petalburg",
+ "pathWidth": 3,
+ "trailWidth": 2,
+ "gridW": 2,
+ "gridH": 2,
+ "squares": [
+  {
+   "x": 0,
+   "y": 0,
+   "role": "traverse",
+   "ports": {
+    "E": 5,
+    "S": 3
+   },
+   "path": [
+    53,
+    62,
+    71,
+    70,
+    69,
+    68,
+    77,
+    76,
+    75
+   ],
+   "trail": [
+    52,
+    43,
+    34,
+    59,
+    50,
+    49,
+    40,
+    41,
+    42,
+    51,
+    32
+   ],
+   "junction": null,
+   "portCells": [
+    53,
+    75
+   ]
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "role": "traverse",
+   "ports": {
+    "W": 5
+   },
+   "path": [
+    45,
+    46,
+    47
+   ],
+   "trail": [
+    48,
+    49,
+    50,
+    59,
+    38,
+    39,
+    40
+   ],
+   "junction": null,
+   "portCells": [
+    45
+   ]
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "role": "traverse",
+   "ports": {
+    "N": 3,
+    "E": 2
+   },
+   "path": [
+    3,
+    12,
+    13,
+    22,
+    23,
+    24,
+    25,
+    26
+   ],
+   "trail": [
+    31,
+    40,
+    11,
+    10,
+    20,
+    29
+   ],
+   "junction": null,
+   "portCells": [
+    3,
+    26
+   ]
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "role": "traverse",
+   "ports": {
+    "W": 2
+   },
+   "path": [
+    18,
+    19,
+    20
+   ],
+   "trail": [
+    21,
+    22,
+    23,
+    32
+   ],
+   "junction": null,
+   "portCells": [
+    18
+   ]
+  }
+ ],
+ "seams": [
+  {
+   "a": 0,
+   "b": 1,
+   "side": "E"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "side": "S"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "side": "S"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "side": "E"
+  }
+ ]
+}

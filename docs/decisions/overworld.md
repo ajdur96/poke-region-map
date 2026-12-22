@@ -747,6 +747,19 @@ Built in `overworld/solver/` and `tools/overworld/` (PR 13, Account A); method i
 - **Results (after the road piece):** fixture passes technical (5,076 pairs, zero illegal) and gameplay gates; 50 of 50 seeds pass (45 on the first rung), median 0.2 s per pair in Node; 94% of 2×2 windows also occur in the grassland routes.
 - **Look tuning (owner: "We can tune a bit", 2026-12-21), light pass:** ledges out of flat squares, softer template votes, path art kept to the corridor. Then the road piece (below). Still showing: tree styles (column and round) can mix between squares, metatile 69 (a white fence the route classifier calls T) can line an edge. Visual scoring is O9.
 
+## X4 Connected maps (built 2026-12-21, engine 79dd436)
+
+Built in `overworld/solver/`, `tools/export/solvedRegion.py` and `tests/emu/regionWalk*` (Account A); method in their docstrings.
+
+- **Regions, not pairs:** `solveRegion` takes any rectangle of squares with east (E) and south (S) seams; `solvePair` is now its smallest case. Fixtures `grass2x2` and `grass3x3` come from the legacy planner with every square on the one route (3×3: a comb), every side-by-side pair seam-joined, closed where no route crosses.
+- **Seam lines (Claude, from testing):** solving each seam, or each four-way corner, as its own block failed: Emerald's trees are two tiles tall, so a tree column's pattern runs the whole length of a seam, and a block that can't see the far end locks a cell that end can't follow. Every seam on one boundary is now one block the whole length of the region (east–west lines first, then north–south lines, whose crossings are already locked), with 8 cells of context each side that are solved but not locked (`SEAM_MARGIN`; 4 failed on the 3×3, 6 passed slower, 8 fastest).
+- **Topology fixes found by the 3×3:** an opening is walkable across its whole width (a grass cell of an opening could be a tree); a road run is closed one tile short of a seam unless the neighbour runs it off the same edge cells (a run open on one side left dirt edge tiles facing grass); a road rectangle clipped thinner than 3 tiles stays grass (edge tiles back to back, no fill, never drawn in vanilla).
+- **Gates on the region grid:** squares placed by region position; S seams checked like E seams; the gameplay gate now checks every port, seam ports included, so a closed region (no free edge) can't pass with nothing checked.
+- **O6 pair changed:** the margin and the fixes above give the O6 fixture different (still passing) maps than the owner's review sheet; nothing in O6's rules changed.
+- **Results:** 2×2: 20 of 20 seeds pass, median 1.3 s; 3×3: 19 of 20 (one reject, a dead end in an interior on every rung; rejected, not repaired), median 4.5 s in Node.
+- **Export:** one new map per square, `<Name>_<x>_<y>` in its own map group, General + Petalburg, Route 101's tree border, a connection across every seam (offset 0), no events; new maps get an empty `scripts.inc` and their line in `data/event_scripts.s`. **Placeholders (Claude) until X5:** MAPSEC_ROUTE_101 with the name pop-up off, Route 101's music, sunny, map type ROUTE; no wild encounters on the new maps.
+- **In game (CI):** the quick start drops the player on the 3×3's centre square (the package's `quickStart`); a tour planned on the package's own collision visits all nine squares (388 steps, 16 seam crossings) and every step must land on its planned map and tile; each crossing saves a screenshot.
+
 ## Open
 
 - Town count above 16: add MAPSECs, reuse unused Kanto sections, or cap at 16. **Decided 2026-12-15: 16 towns (PL-15).**
