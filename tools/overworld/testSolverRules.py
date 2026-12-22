@@ -1,5 +1,5 @@
 """Tests for the O6 solver rule set. Unit tests run anywhere; with ENGINE_DIR set, the committed
-overworld/solver/rules-petalburg.json must equal a fresh build from the pinned engine.
+overworld/solver/rules-<secondary>.json files must equal a fresh build from the pinned engine.
 
 Usage: python3 -m unittest -v tools/overworld/testSolverRules.py
 """
@@ -37,8 +37,10 @@ class UnitTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get('ENGINE_DIR'), 'set ENGINE_DIR to compare with a fresh build')
 class FreshnessTests(unittest.TestCase):
     def testRulesFresh(self):
-        fresh = json.loads(json.dumps(sr.build(os.environ['ENGINE_DIR'], 'petalburg'), separators=(',', ':')))
-        self.assertEqual(fresh, json.load(open(RULES)))
+        for sec in ('petalburg', 'rustboro'):
+            with self.subTest(sec):
+                fresh = json.loads(json.dumps(sr.build(os.environ['ENGINE_DIR'], sec)))
+                self.assertEqual(fresh, json.load(open(RULES.replace('petalburg', sec))))
 
 
 if __name__ == '__main__':

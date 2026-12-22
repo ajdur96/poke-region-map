@@ -19,6 +19,8 @@
 //      and locked, then each interior is solved against it.
 //   Scenery (O7): with fx.border, the edges the player sees past the region are planned too, so no tree is cut there
 //      (scenery below).
+//   Water and forest (O8a): rivers, lakes and bridges are laid on the region grid first (water.js), locked like stamps;
+//      corridors and roads keep off them. Where the plan says forest, trees are favoured and templates stay out.
 //   5. Retry ladder (overworld-architecture › Failure and retry): new sub-seeds, drop stamps, drop template bias,
 //      plain interior (grass, trees, path), then reject with the rules that conflicted. Nothing is ever repaired.
 //
@@ -27,6 +29,7 @@
 (function (root){
 'use strict';
 
+const Water = typeof module !== 'undefined' && module.exports ? require('./water.js') : root.OverworldWater;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
 const SEAM_DEPTH = 6;
@@ -36,6 +39,7 @@ const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief 
 const MAX_BACKTRACKS = 4000;
 const TEMPLATE_STRIDE = 5, TEMPLATE_VOTE = 1.8;
 const MICRO_FLOOR = 0.05;                      // weight of a legal 2×2 window the grassland routes never show
+const FOREST_BIAS = [0.12, 0.5, 6, 1], MEADOW_BIAS = [1, 1, 0.75, 1];   // class weights G H T P where the plan gives a mass
 const LADDER = [
   { name:'sub-seed 0', seed:0, stamps:true, templates:true },
   { name:'sub-seed 1', seed:1, stamps:true, templates:true },
@@ -79,9 +83,16 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
+    water:json.water || null, bridge:json.bridge || null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
+  // land right below water: the field states plus the bank's own tiles
+  const bank = new Set(json.water ? json.water.bank : []);
+  R.landBelow = mask((s, i) => s.free || bank.has(i));
+  const edgeOnly = new Set(json.water ? json.water.edgeOnly : []);
+  R.edgeOnly = mask((s, i) => edgeOnly.has(i));                 // a bank the player can't step on: closed map edges only
+  R.walkable = mask(s => s.walk); R.blocking = mask(s => !s.walk);
   return R;
 }
 
@@ -91,7 +102,7 @@ function forEachBit(b, fn){ for (let w = 0; w < b.length; w++){ let v = b[w]; wh
 
 // ---------- topology ----------
 // Chiseled corridors along the plan's sketch. Returns { reserved:Uint8Array (1 path, 2 trail), openings:{side:[cells]} }.
-function chisel(sq, fx, seed){
+function chisel(sq, fx, seed, water = null){
   const N = fx.N, C = fx.cell, per = fx.per, reserved = new Uint8Array(N*N), r = rng(hash32(seed, 0xC41));
   const openings = {};
   const inner = (x, y) => x >= 1 && y >= 1 && x <= N - 2 && y <= N - 2;
@@ -108,7 +119,11 @@ function chisel(sq, fx, seed){
     const [cx, cy] = side === 'E' ? [per - 1, t] : side === 'W' ? [0, t] : side === 'S' ? [t, per - 1] : [t, 0];
     portOf.set(cy*per + cx, side);
   }
-  const allowed = (x, y) => x >= 0 && y >= 0 && x < N && y < N && (inner(x, y) || openAt.has(y*N + x));
+  const wetIn = (x, y, w) => { if (water && water.any) for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) if (!water.dry(x + i, y + j)) return true; return false; };
+  const spans = new Map();                                 // coarse cells of a crossing -> its lane is straight
+  for (const x of sq.crossings || []) for (const c of x.cells) for (const d of x.dir === 'NS' ? [-per, 0, per] : [-1, 0, 1]) spans.set(c + d, x);
+  const crossed = new Set((sq.crossings || []).flatMap(x => x.cells));
+  const allowed = (x, y) => !(water && water.any && !water.dry(x, y)) && x >= 0 && y >= 0 && x < N && y < N && (inner(x, y) || openAt.has(y*N + x));
   const brush = (x, y, w, v) => { for (let dy = 0; dy < w; dy++) for (let dx = 0; dx < w; dx++){ const X = x + dx, Y = y + dy;
     if (allowed(X, Y)) reserved[Y*N + X] = Math.min(reserved[Y*N + X] || 9, v); } };
   const pathSet = new Set(sq.path), trailSet = new Set(sq.trail);
@@ -125,7 +140,11 @@ function chisel(sq, fx, seed){
     else if (side === 'S') a = [cx*C, N - w];
     else if (side === 'N') a = [cx*C, 0];
     else if (pathSet.has(c)) a = [off(cx), off(cy)];            // the road runs straight, on the ports' lattice
-    else a = [Math.min(N - 1 - w, Math.max(1, cx*C + Math.floor(r()*(slack + 1)))), Math.min(N - 1 - w, Math.max(1, cy*C + Math.floor(r()*(slack + 1))))];
+    else if (spans.has(c)) a = [off(cx), off(cy)];              // a trail's bridge lies on the road lane too
+    else {
+      a = [Math.min(N - 1 - w, Math.max(1, cx*C + Math.floor(r()*(slack + 1)))), Math.min(N - 1 - w, Math.max(1, cy*C + Math.floor(r()*(slack + 1))))];
+      for (let k = 0; k < 9 && wetIn(...a, w); k++) a = [Math.min(N - 1 - w, Math.max(1, cx*C + k % 3)), Math.min(N - 1 - w, Math.max(1, cy*C + ((k/3) | 0)))];
+    }
     anchor.set(c, a); return a;
   };
   // least-cost 4-way walk from anchor a to anchor b inside the two coarse cells' box, seeded noise for meander
@@ -140,6 +159,7 @@ function chisel(sq, fx, seed){
       if (d > cost[idx(x, y)]) continue;
       if (x === b[0] && y === b[1]) break;
       for (const [dx, dy] of DIRS){ const X = x + dx, Y = y + dy; if (X < x0 || Y < y0 || X > x1 || Y > y1) continue;
+        if (wetIn(X, Y, w)) continue;
         const nd = d + noise(Y*N + X), j = idx(X, Y); if (nd < cost[j]){ cost[j] = nd; prev[j] = idx(x, y); open.push([nd, X, Y]); } }
     }
     let j = idx(b[0], b[1]);
@@ -150,12 +170,15 @@ function chisel(sq, fx, seed){
     const a = anchorOf(c1, w), b = anchorOf(c2, w);
     if (v === 1) segs.push({ a, b, w });
     const x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]);
+    if (crossed.has(c1) || crossed.has(c2)){ for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) brush(x, y, w, v); return; }   // straight over the bridge
     walk(a, b, w, v, [x0, y0, x1, y1]);
   };
   const all = [...sq.path, ...sq.trail];
   for (const c of all){
     const cx = c % per, cy = (c/per) | 0;
-    for (const [dx, dy] of [[1, 0], [0, 1]]){ const o = (cy + dy)*per + cx + dx; if (cx + dx >= per || cy + dy >= per) continue;
+    for (const [dx, dy] of [[1, 0], [0, 1]]){ if (crossed.has(c) || crossed.has((cy + dy)*per + cx + dx)){      // only along the bridge
+        const x = spans.get(crossed.has(c) ? c : (cy + dy)*per + cx + dx); if ((x.dir === 'EW') !== (dx === 1)) continue; }
+      const o = (cy + dy)*per + cx + dx; if (cx + dx >= per || cy + dy >= per) continue;
       if (pathSet.has(c) && pathSet.has(o)) link(c, o, fx.pathWidth, 1);
       else if ((trailSet.has(c) || trailSet.has(o)) && (pathSet.has(o) || trailSet.has(o)) && (pathSet.has(c) || trailSet.has(c))) link(c, o, fx.trailWidth, 2);
     }
@@ -168,7 +191,7 @@ function chisel(sq, fx, seed){
     for (let y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) brush(x, y, w, 1);
     segs.push({ a, b, w });
   }
-  return { reserved, openings, road:roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD))) };
+  return { reserved, openings, road:roadPiece(segs, N, openAt, rng(hash32(seed, 0x20AD)), water && water.any ? (x, y) => water.near(x, y, 1) : () => false) };
 }
 
 // ---------- the road piece ----------
@@ -182,9 +205,9 @@ const inRoad = (road, N, x, y, open) => {
   const X = Math.max(0, Math.min(N - 1, x)), Y = Math.max(0, Math.min(N - 1, y));
   return X === x && Y === y ? road.has(y*N + x) : road.has(Y*N + X) && open.has(Y*N + X);
 };
-function roadPiece(segs, N, openAt, r){
+function roadPiece(segs, N, openAt, r, wetNear = () => false){
   let road = new Set();
-  const inner = (x, y) => x >= 2 && y >= 2 && x <= N - 3 && y <= N - 3;     // one grass tile before the border ring
+  const inner = (x, y) => x >= 2 && y >= 2 && x <= N - 3 && y <= N - 3 && !wetNear(x, y);     // one grass tile before the border ring, and before a bank
   // each edge's opening without its two grass tiles: the only place the road may run to the edge
   const lane = new Map();
   for (const c of openAt){ const x = c % N, y = (c/N) | 0;
@@ -194,11 +217,11 @@ function roadPiece(segs, N, openAt, r){
     .every(([side, out, k]) => !out || (lane.has(side) && k > lane.get(side)[0] && k < lane.get(side)[1]));
   for (const { a, b, w } of segs)
     for (let y = Math.min(a[1], b[1]); y < Math.max(a[1], b[1]) + w; y++) for (let x = Math.min(a[0], b[0]); x < Math.max(a[0], b[0]) + w; x++)
-      if (x >= 0 && y >= 0 && x < N && y < N && (inner(x, y) || onLane(x, y))) road.add(y*N + x);
+      if (x >= 0 && y >= 0 && x < N && y < N && !wetNear(x, y) && (inner(x, y) || onLane(x, y))) road.add(y*N + x);
   const has = (x, y) => inRoad(road, N, x, y, openAt);
   for (let grew = true; grew;){ grew = false;
     for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++)
-      if (!has(x, y) && ((has(x - 1, y) && has(x + 1, y)) || (has(x, y - 1) && has(x, y + 1)))){ road.add(y*N + x); grew = true; } }
+      if (!has(x, y) && !wetNear(x, y) && ((has(x - 1, y) && has(x + 1, y)) || (has(x, y - 1) && has(x, y + 1)))){ road.add(y*N + x); grew = true; } }
   road = threeWide(road, N, openAt);
   // turns: find every outer corner and crook first, then step them, so one turn can't feed another
   const turns = [];
@@ -271,24 +294,31 @@ function scenery(R, fx, i){
 }
 
 // ---------- domains for one square ----------
-function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:new Map() }){
+function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:new Map() }, water = null){
   const N = fx.N, nW = R.words, dom = new Uint32Array(N*N*nW), base = step.plain ? R.plain : R.free;
   const locked = new Int32Array(N*N).fill(-1), bias = new Float32Array(N*N*4).fill(1);   // per cell: class bias for G H T P
   const openAt = new Set(Object.values(topo.openings).flat());
+  const W = water && water.any ? water : null;
   for (let c = 0; c < N*N; c++){
-    const x = c % N, y = (c/N) | 0, ring = x === 0 || y === 0 || x === N - 1 || y === N - 1;
+    const x = c % N, y = (c/N) | 0, ring = x === 0 || y === 0 || x === N - 1 || y === N - 1, below = W && W.wet(x, y - 1);
     for (let w = 0; w < nW; w++){
-      let v = base[w];
-      if (topo.reserved[c] || openAt.has(c)) v &= R.freeWalk[w];   // an opening is walkable across its whole width
-      else if (ring && !openAt.has(c)) v &= R.freeBlock[w];
+      let v = below ? R.landBelow[w] : base[w];
+      if (topo.reserved[c] || openAt.has(c)) v &= below ? R.walkable[w] : R.freeWalk[w];   // an opening is walkable across its whole width
+      else if (ring && !openAt.has(c)) v &= R.blocking[w];
+      if (!ring) v &= ~R.edgeOnly[w];
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
   }
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
-  for (const [c, d, s] of edge.facing) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
+  const wetCell = c => W !== null && W.wet(c % N, (c/N) | 0);
+  if (W) for (let c = 0; c < N*N; c++) if (wetCell(c)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
+  for (const [c, d, s] of edge.facing) if (!wetCell(c)) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
   const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
-  for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c)) lock(dom, c, s);   // dirt never meets a trunk
+  for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c) && !(W && W.near(c % N, (c/N) | 0, 2))) lock(dom, c, s);   // dirt never meets a trunk
+  // the plan's masses: forest and meadow weigh the classes differently
+  const massAt = c => sq.mass ? +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)] : -1;
+  if (sq.mass) for (let c = 0; c < N*N; c++){ const m = massAt(c), k = m === 1 ? FOREST_BIAS : MEADOW_BIAS; for (let j = 0; j < 4; j++) bias[c*4 + j] *= k[j]; }
   // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
   // the 8-tile lattice from showing as blocks
   if (step.templates && R.templates.length){
@@ -298,6 +328,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       const jx = tx + Math.floor(r()*5) - 2, jy = ty + Math.floor(r()*5) - 2;
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++){
         const X = jx + x, Y = jy + y; if (X < 0 || Y < 0 || X >= N || Y >= N) continue;
+        if (massAt(Y*N + X) === 1) continue;                                  // forest keeps its own weights
         const j = 'GHTP'.indexOf(t.classes[(oy + y)*t.w + ox + x]);
         if (j >= 0) bias[(Y*N + X)*4 + j] *= TEMPLATE_VOTE;
       }
@@ -316,7 +347,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
     // cliff corners, stairs and ledges belong to relief; the O6 squares are flat, so only open-field pieces are placed
     const usable = R.stamps.filter(s => s.placeable && !FLAT_ONLY_EXCLUDED.includes(s.kind)), r = rng(hash32(seed, 0x57A));
     const busy = new Uint8Array(N*N);
-    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c)) busy[c] = 1;
+    for (let c = 0; c < N*N; c++) if (topo.reserved[c] || topo.road.has(c) || edge.patch.has(c) || (W && W.near(c % N, (c/N) | 0, 1)) || massAt(c) === 1) busy[c] = 1;
     const want = 3 + Math.floor(r()*3);
     for (let tries = 0; tries < 60 && placed.length < want && usable.length; tries++){
       const s = usable[Math.floor(r()*usable.length)], x0 = 2 + Math.floor(r()*(N - s.w - 4)), y0 = 2 + Math.floor(r()*(N - s.h - 4));
@@ -503,7 +534,10 @@ function seamContracts(fx, topo){
 
 function solveRegion(R, fx, opts = {}){
   const nW = R.words, log = [];
-  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70)));
+  const land = Water.layWater(R, fx);
+  if (land.why) return { ok:false, log, reject:land.why };
+  const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
+  const topo = fx.squares.map((sq, i) => chisel(sq, fx, hash32(fx.seed, i, 0x70), water[i]));
   const disagree = seamContracts(fx, topo);
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
@@ -511,7 +545,7 @@ function solveRegion(R, fx, opts = {}){
   let lastWhy = '';
   for (const step of opts.ladder || LADDER){
     const seed = hash32(fx.seed, step.seed, 0x5EED);
-    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i]));
+    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], step, hash32(seed, i), edges[i], water[i]));
     let failed = false;
     for (let bi = 0; bi < blocksToSolve.length && !failed; bi++){
       const B = blocksToSolve[bi], { dom, bias, prio } = blockFrom(dd, nW, B.W, B.H, B.at);

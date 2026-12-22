@@ -5,7 +5,7 @@
 //   technical (hard)  every metatile id exists in its tileset; every (metatile, collision, elevation) occurs in vanilla
 //                     maps (KB cells); every east and south pair inside each map, and every pair across the seam, is
 //                     attested in the KB (General context or the square's secondary; across the seam also KB seam
-//                     pairs). Zero illegal pairs or the map is rejected.
+//                     pairs) or approved by the owner (overworld/approvedPairs.json; counted in the report). Zero illegal pairs or the map is rejected.
 //   gameplay (hard)   on the joined maps' real collision, elevation and behaviour, every port (free edge or seam)
 //                     reaches every other port (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
 //                     0 and 15 match anything; a mover keeps its elevation on 15). The seam is open only at the agreed
@@ -19,7 +19,7 @@ const NUM_PRIMARY = 512;
 const DIRS = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] };
 const JUMP = { JUMP_SOUTH:'S', JUMP_NORTH:'N', JUMP_EAST:'E', JUMP_WEST:'W' };
 
-function kbIndex(kb, sec){
+function kbIndex(kb, sec, approved = null){
   const pairs = { east:new Set(), south:new Set() }, seam = { east:new Set(), south:new Set() };
   for (const ctx of ['general', sec]){
     for (const d of ['east', 'south']){
@@ -27,44 +27,56 @@ function kbIndex(kb, sec){
       for (const [a, b] of ((kb.seamAdjacency[ctx] || {})[d]) || []) seam[d].add(a*1024 + b);
     }
   }
+  // pairs vanilla never shows, let in by the owner on a review sheet (overworld/approvedPairs.json)
+  const extra = new Set();
+  for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general')
+    for (const d of ['east', 'south']) for (const [a, b] of set[d]){ if (!pairs[d].has(a*1024 + b)) extra.add(`${d}${a}/${b}`); pairs[d].add(a*1024 + b); }
   const triple = new Set();
   for (const ctx of ['general', sec]) for (const [id, list] of Object.entries(kb.cells[ctx] || {})) for (const [c, e] of list) triple.add(`${id}:${c}:${e}`);
   const nSec = kb.tilesets[sec].length;
   const behaviour = id => id < NUM_PRIMARY ? kb.tilesets.general[id].behaviour : kb.tilesets[sec][id - NUM_PRIMARY].behaviour;
-  return { pairs, seam, triple, valid:id => id >= 0 && (id < NUM_PRIMARY ? id < kb.tilesets.general.length : id - NUM_PRIMARY < nSec), behaviour };
+  return { pairs, seam, extra, triple, valid:id => id >= 0 && (id < NUM_PRIMARY ? id < kb.tilesets.general.length : id - NUM_PRIMARY < nSec), behaviour };
 }
 
 const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 
 // maps: [{ blocks:[...N*N], w, h, ports:{side:[cell indices on that edge]}, x, y }], seams: [{ a, b, side:'E' | 'S' }]
 // (x, y: the square's region position; without them the maps are a row, the O6 pair)
-function technical(kb, sec, maps, seams){
-  const K = kbIndex(kb, sec), issues = [];
+// Squares may use different secondaries (m.sec, else sec). The game draws a neighbour's edge with the current map's
+// tiles, so where two squares differ, cells within SEAM_BAND of their seam must be General tiles.
+const SEAM_BAND = 8;
+function technical(kb, sec, maps, seams, approved = null){
+  const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s, approved)); return index.get(s); };
+  const issues = [], used = new Map();
   let pairsChecked = 0;
+  const pair = (K, d, a, b) => { if (K.extra.has(`${d}${a}/${b}`)) used.set(`${d} ${a} ${b}`, (used.get(`${d} ${a} ${b}`) || 0) + 1); return K.pairs[d].has(a*1024 + b); };
   maps.forEach((m, mi) => {
+    const K = of(m.sec || sec);
     for (let i = 0; i < m.w*m.h; i++){
       const { id, coll, elev } = unpack(m.blocks[i]), x = i % m.w, y = (i/m.w) | 0;
       if (!K.valid(id)) issues.push({ map:mi, x, y, rule:'metatile id not in tileset', id });
       else if (!K.triple.has(`${id}:${coll}:${elev}`)) issues.push({ map:mi, x, y, rule:'collision/elevation never seen on this metatile', id, coll, elev });
-      if (x + 1 < m.w){ pairsChecked++; const o = m.blocks[i + 1] & 0x3ff; if (!K.pairs.east.has(id*1024 + o)) issues.push({ map:mi, x, y, rule:'unattested east pair', pair:[id, o] }); }
-      if (y + 1 < m.h){ pairsChecked++; const o = m.blocks[i + m.w] & 0x3ff; if (!K.pairs.south.has(id*1024 + o)) issues.push({ map:mi, x, y, rule:'unattested south pair', pair:[id, o] }); }
+      if (x + 1 < m.w){ pairsChecked++; const o = m.blocks[i + 1] & 0x3ff; if (!pair(K, 'east', id, o)) issues.push({ map:mi, x, y, rule:'unattested east pair', pair:[id, o] }); }
+      if (y + 1 < m.h){ pairsChecked++; const o = m.blocks[i + m.w] & 0x3ff; if (!pair(K, 'south', id, o)) issues.push({ map:mi, x, y, rule:'unattested south pair', pair:[id, o] }); }
     }
   });
   for (const s of seams){
-    const A = maps[s.a], B = maps[s.b], east = s.side !== 'S', n = east ? A.h : A.w;
+    const A = maps[s.a], B = maps[s.b], east = s.side !== 'S', n = east ? A.h : A.w, d = east ? 'east' : 'south', K = of(A.sec || sec), KB = of(B.sec || sec);
+    const name = `${s.a}${east ? '|' : '/'}${s.b}`;
     for (let k = 0; k < n; k++){
       pairsChecked++;
       const a = A.blocks[east ? k*A.w + A.w - 1 : (A.h - 1)*A.w + k] & 0x3ff, b = B.blocks[east ? k*B.w : k] & 0x3ff;
-      const d = east ? 'east' : 'south';
-      if (!K.pairs[d].has(a*1024 + b) && !K.seam[d].has(a*1024 + b))
-        issues.push({ map:`${s.a}${east ? '|' : '/'}${s.b}`, x:east ? A.w - 1 : k, y:east ? k : A.h - 1, rule:'unattested pair across the seam', pair:[a, b] });
+      if (!pair(K, d, a, b) && !K.seam[d].has(a*1024 + b) && !KB.seam[d].has(a*1024 + b))
+        issues.push({ map:name, x:east ? A.w - 1 : k, y:east ? k : A.h - 1, rule:'unattested pair across the seam', pair:[a, b] });
+      if ((A.sec || sec) !== (B.sec || sec)) for (let j = 0; j < SEAM_BAND; j++) for (const [m, mi, c] of [[A, s.a, east ? k*A.w + A.w - 1 - j : (A.h - 1 - j)*A.w + k], [B, s.b, east ? k*B.w + j : j*B.w + k]])
+        if ((m.blocks[c] & 0x3ff) >= NUM_PRIMARY) issues.push({ map:mi, x:c % m.w, y:(c/m.w) | 0, rule:'secondary tile where a neighbour with another tileset draws it', id:m.blocks[c] & 0x3ff });
     }
   }
-  return { pass:!issues.length, pairsChecked, issues };
+  return { pass:!issues.length, pairsChecked, issues, approvedPairsUsed:Object.fromEntries(used) };
 }
 
 function gameplay(kb, sec, maps, seams){
-  const K = kbIndex(kb, sec), issues = [];
+  const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s)); return index.get(s); }, issues = [];
   // lay the maps out in one world grid by their region position (x, y); without positions, a row (the O6 pair)
   const N = maps[0].w, H0 = maps[0].h;
   if (maps.some(m => m.w !== N || m.h !== H0)) throw new Error('gates: every square must have the same size');
@@ -73,7 +85,7 @@ function gameplay(kb, sec, maps, seams){
   const W = (Math.max(...pos.map(p => p[0])) - minX + 1)*N, H = (Math.max(...pos.map(p => p[1])) - minY + 1)*H0;
   const cellOf = (mi, i) => ((pos[mi][1] - minY)*H0 + ((i/N) | 0))*W + (pos[mi][0] - minX)*N + i % N;
   const world = new Array(W*H).fill(null);
-  maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, beh:K.behaviour(u.id) }; }));
+  maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, beh:of(m.sec || sec).behaviour(u.id) }; }));
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
   const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh);
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
@@ -140,7 +152,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { technical, gameplay, visual, kbIndex, unpack };
+const api = { SEAM_BAND, technical, gameplay, visual, kbIndex, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

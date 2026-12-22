@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapFormat as mf  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
-TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg')}
+TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro': ('gTileset_General', 'gTileset_Rustboro')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 DIRECTION = {'E': ('right', 'left'), 'S': ('down', 'up')}
@@ -74,11 +74,11 @@ def startSpot(square, w):
 def build(solved, name, start=None):
     if not solved.get('ok'):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
-    sec = solved['secondary']
-    if sec not in TILESETS:
-        raise RegionError(f'no tileset pair for secondary {sec!r}')
-    primary, secondary = TILESETS[sec]
     squares = solved['squares']
+    tilesets = [q.get('secondary', solved['secondary']) for q in squares]       # O8a: a bridge square brings its own
+    for sec in tilesets:
+        if sec not in TILESETS:
+            raise RegionError(f'no tileset pair for secondary {sec!r}')
     names = [mapNames(name, q['x'], q['y']) for q in squares]
     conns = [[] for _ in squares]
     for s in solved['seams']:
@@ -89,6 +89,7 @@ def build(solved, name, start=None):
     maps = []
     for q, (folder, mapId, layoutId), c in zip(squares, names, conns):
         w, h = q['w'], q['h']
+        primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         maps.append({
             'format': mf.MAP_FORMAT,
             'map': {

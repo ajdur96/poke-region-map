@@ -1,0 +1,30 @@
+{
+ "format": "poke-region-map-approved-pairs/1",
+ "note": "Neighbour pairs vanilla Emerald never shows, let in only after the owner approves them by eye on a review sheet (overworld-architecture > Legality). Both metatiles and every tile's collision and elevation are vanilla; only the pairing is new.",
+ "sets": [
+  {
+   "id": "bridge-plain-water",
+   "secondary": "rustboro",
+   "status": "proposed 2026-12-22",
+   "why": "Route 104's wooden bridge over General's plain pond water (161). Route 104 draws rippled water of its own (520 to 527), which only exists in the Rustboro tileset and would show as garbage from a neighbouring square.",
+   "east": [[161, 846], [847, 161]],
+   "south": [[161, 836], [845, 161]]
+  },
+  {
+   "id": "bridge-east-west",
+   "secondary": "rustboro",
+   "status": "proposed 2026-12-22",
+   "why": "The same bridge's east-west planks landing on a bank. In Route 104 they only ever join the north-south part.",
+   "east": [[1, 836], [836, 1], [1, 844], [844, 1], [184, 845], [845, 186]],
+   "south": [[184, 836], [186, 836], [844, 184], [844, 186]]
+  },
+  {
+   "id": "tree-on-west-bank",
+   "secondary": "general",
+   "status": "proposed 2026-12-22",
+   "why": "A tree's crown, or a column tree, standing right against a river's west bank. Emerald has the same trees on every east bank and round trunks on west banks, but no crown there, so a row of trees could never begin beside a river.",
+   "east": [[471, 184], [14, 184], [198, 184], [199, 184]],
+   "south": []
+  }
+ ]
+}

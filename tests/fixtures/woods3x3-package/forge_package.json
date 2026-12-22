@@ -1,0 +1,294 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Woods3x3_0_0.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_1_0.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_2_0.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_0_1.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_1_1.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_2_1.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_0_2.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_1_2.json",
+      "group": "gMapGroup_Woods3x3"
+    },
+    {
+      "file": "maps/Woods3x3_2_2.json",
+      "group": "gMapGroup_Woods3x3"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_WOODS3X3_1_1",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "Woods3x3",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_WOODS3X3_0_0",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_WOODS3X3_1_0",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_WOODS3X3_2_0",
+        "openings": {
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_WOODS3X3_0_1",
+        "openings": {
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_WOODS3X3_1_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ],
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_WOODS3X3_2_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_WOODS3X3_0_2",
+        "openings": {
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_WOODS3X3_1_2",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_WOODS3X3_2_2",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "side": "S"
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "side": "S"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ]
+  }
+}

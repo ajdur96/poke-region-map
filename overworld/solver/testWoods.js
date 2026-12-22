@@ -1,0 +1,73 @@
+// O8a tests: forest, rivers and bridges (Node, picked up by the node-tests CI job).
+// Usage: node overworld/solver/testWoods.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const S = require('./solver.js'), G = require('./gates.js'), W = require('./water.js'), P = require('./plan.js');
+const { REGIONS, makeWoodsFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js');
+
+const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+const kb = load(path.join(ROOT, 'overworld', 'metatileKb.json')), atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
+const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json')), rulesJson = load(path.join(__dirname, 'rules-rustboro.json'));
+const R = S.loadRules(rulesJson), fx = load(path.join(__dirname, 'fixtures', 'woods3x3.json')), N = fx.N;
+const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
+const clone = o => JSON.parse(JSON.stringify(o));
+
+check(JSON.stringify(REGIONS.woods3x3()) === JSON.stringify(fx), 'woods3x3 fixture equals a fresh makeFixture');
+{
+  let bad = 0;
+  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]]){ const K = G.kbIndex(kb, 'rustboro', approved);
+    for (const [a, b] of list) if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++; }
+  check(bad === 0, 'every rule pair is attested in the O4 KB or listed in approvedPairs.json');
+  const K = G.kbIndex(kb, 'rustboro'); let vanilla = 0;
+  for (const set of approved.sets) for (const d of ['east', 'south']) for (const [a, b] of set[d]) if (K.pairs[d].has(a*1024 + b)) vanilla++;
+  check(vanilla === 0, 'approvedPairs.json lists only pairs vanilla lacks');
+}
+
+const r = runPair(fx, { kb, atlas, approved, rules:R });
+check(r.ok && r.gates.technical.pass && r.gates.gameplay.pass, `woods3x3 solves, zero illegal pairs, every port reached (${r.ms} ms)`);
+check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without the approved pairs the technical gate rejects it');
+{
+  const deck = new Set([836, 844, 846, 847, 848, 849]), beh = id => (id < 512 ? kb.tilesets.general[id] : kb.tilesets.rustboro[id - 512]).behaviour;
+  const world = (x, y) => { const q = r.squares.find(s => s.x === ((x/N) | 0) && s.y === ((y/N) | 0)); return q ? q.blocks[(y % N)*N + x % N] : null; };
+  let decks = 0, afloat = 0, thin = 0;
+  const water = (x, y) => { const b = world(x, y); return b !== null && (/POND/.test(beh(b & 0x3ff)) || deck.has(b & 0x3ff) || (b & 0x3ff) === 845); };
+  for (let y = 0; y < 3*N; y++) for (let x = 0; x < 3*N; x++){ const b = world(x, y), id = b & 0x3ff;
+    if (deck.has(id)){ decks++; if ((b >> 12) !== 3 || ((b >> 10) & 3)) afloat++; }
+    if (water(x, y) && ((!water(x - 1, y) && !water(x + 1, y)) || (!water(x, y - 1) && !water(x, y + 1)))) thin++; }
+  check(decks > 0 && afloat === 0, `bridges can be walked on, at ground level (${decks} planks)`);
+  check(thin === 0, 'no water is one tile wide');
+  // forest cells are mostly trees, meadow cells mostly not
+  const share = m => { let n = 0, t = 0; r.squares.forEach((q, i) => q.blocks.forEach((b, c) => { if (+fx.squares[i].mass[(((c/N) | 0)/4 | 0)*9 + ((c % N)/4 | 0)] !== m) return; n++; if ((b >> 10) & 3) t++; })); return t/n; };
+  check(share(1) > 0.6 && share(0) < 0.5, `forest is dense and meadow open (trees ${(100*share(1)).toFixed(0)}% and ${(100*share(0)).toFixed(0)}%)`);
+  // bridge squares carry the Rustboro set, and so does every neighbour that would draw a plank over the seam
+  check(r.squares.every(q => q.secondary === 'rustboro' || !q.blocks.some(b => (b & 0x3ff) >= 512)), 'only squares with the Rustboro set hold its tiles');
+}
+{ // the gate catches a Rustboro tile in the strip a Petalburg neighbour draws
+  const maps = r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:i ? 'petalburg' : 'rustboro' }));
+  maps[0].blocks[5*N + N - 3] = 846 | (3 << 12);
+  check(G.technical(kb, 'rustboro', maps, fx.seams, approved).issues.some(i => /another tileset/.test(i.rule)), 'gate rejects a secondary tile that a neighbour with another tileset draws');
+}
+{ // more plans: every seed either solves cleanly or is refused with a reason
+  const out = [];
+  for (let s = 5110; s < 5116; s++){ const q = runPair(makeWoodsFixture('w', s), { kb, atlas, approved, rules:R }); out.push(q.ok); }
+  check(out.every(Boolean), `six more seeds solve (${out.filter(Boolean).length} of ${out.length})`);
+}
+{ // plan rules
+  const q = { x:0, y:0, ports:{ W:4, E:4 }, path:[36, 37, 38, 39, 40, 41, 42, 43, 44], trail:[], junction:null, cells:[] };
+  const mass = Array(81).fill(0); for (let y = 0; y < 9; y++) mass[y*9 + 4] = 4;
+  const a = P.crossWater(q, mass, 9); check(a.crossings.length === 1 && a.crossings[0].dir === 'EW' && a.crossings[0].cells.length === 1, 'a river across the square gets one bridge');
+  for (let y = 0; y < 9; y++) for (let x = 3; x < 6; x++) mass[y*9 + x] = 4;
+  let msg = ''; try { P.crossWater(q, mass, 9); } catch (e){ msg = e.message; }
+  check(/no way/.test(msg), `water too wide for a bridge is refused, not patched (${msg})`);
+  const bad = clone(fx); bad.squares[4].water = bad.squares[4].water.split('').map((v, c) => c === 40 ? '1' : c === 50 ? '1' : v).join('');
+  const L = W.layWater(R, bad); check(L.why === null || /shape|line up/.test(L.why), 'an odd water plan is laid legally or refused with the reason');
+}
+{ // the committed package is this solve
+  const dir = path.join(ROOT, 'tests', 'fixtures', 'woods3x3-package', 'maps'); let same = true;
+  for (const q of r.squares){ const m = load(path.join(dir, `Woods3x3_${q.x}_${q.y}.json`)), b = m.blocks;
+    if (m.layout.secondary_tileset.toLowerCase() !== `gtileset_${q.secondary}`) same = false;
+    q.blocks.forEach((v, c) => { const y = (c/N) | 0, x = c % N; if ((b.metatile[y][x] | (b.collision[y][x] << 10) | (b.elevation[y][x] << 12)) !== v) same = false; }); }
+  check(same, 'tests/fixtures/woods3x3-package holds this solve (regenerate: runPair.js + tools/export/solvedRegion.py)');
+}
+if (failures.length){ console.log(`\n${failures.length} failed`); process.exit(1); }
+console.log('\nall passed');
