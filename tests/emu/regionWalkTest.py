@@ -8,7 +8,8 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    forge_package.json), then an incremental make. Skipped with --no-build (the ROM is already a
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
-   square it hasn't visited that is nearest on foot, until every square has been stood in, by shortest
+   square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
+   not walked on yet, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -50,15 +51,16 @@ def loadRegion(packageDir):
 def world(pkg, maps, kb):
     """One grid over the region: cell -> (passable, elevation), plus where each square sits."""
     sq = pkg['region']['squares']
-    sec = None
     first = maps[sq[0]['map']]
     N, H = first['layout']['width'], first['layout']['height']
-    tilesets = {'gTileset_Petalburg': 'petalburg'}
-    sec = tilesets.get(first['layout']['secondary_tileset'])
-    if sec is None:
-        fail(f'no KB tileset for {first["layout"]["secondary_tileset"]}')
 
-    def behaviour(mid):
+    def secondary(m):
+        sec = m['layout']['secondary_tileset'].replace('gTileset_', '').lower()
+        if sec not in kb['tilesets']:
+            fail(f'no KB tileset for {m["layout"]["secondary_tileset"]}')
+        return sec
+
+    def behaviour(sec, mid):
         return kb['tilesets']['general'][mid]['behaviour'] if mid < NUM_PRIMARY else kb['tilesets'][sec][mid - NUM_PRIMARY]['behaviour']
 
     def passable(coll, beh):
@@ -68,15 +70,19 @@ def world(pkg, maps, kb):
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
     owner = {}
+    bridges = set()
     for s in sq:
+        sec = secondary(maps[s['map']])
         b = maps[s['map']]['blocks']
         ox, oy = (s['x'] - x0)*N, (s['y'] - y0)*H
         for y in range(H):
             for x in range(N):
                 mid, coll, elev = b['metatile'][y][x], b['collision'][y][x], b['elevation'][y][x]
-                grid[(ox + x, oy + y)] = (passable(coll, behaviour(mid)), elev)
+                grid[(ox + x, oy + y)] = (passable(coll, behaviour(sec, mid)), elev)
+                if 'BRIDGE' in behaviour(sec, mid):
+                    bridges.add((ox + x, oy + y))
                 owner[(ox + x, oy + y)] = (s['map'], x, y)
-    return grid, owner, W, Hh, N, H
+    return grid, owner, bridges, N, H
 
 
 def fits(e, t):
@@ -108,7 +114,7 @@ def bfs(grid, start, startElev, goal):
 
 
 def plan(pkg, maps, kb):
-    grid, owner, W, H, N, Hm = world(pkg, maps, kb)
+    grid, owner, bridges, N, Hm = world(pkg, maps, kb)
     qs = pkg['quickStart']
     sq = {s['map']: s for s in pkg['region']['squares']}
     x0, y0 = min(s['x'] for s in sq.values()), min(s['y'] for s in sq.values())
@@ -118,6 +124,15 @@ def plan(pkg, maps, kb):
         fail(f'quick-start tile {qs} is not walkable')
     elev = grid[cur][1]
     visited, moves = {qs['map']}, []
+
+    def onBridge(c):
+        """Standing on a bridge ticks off all its planks."""
+        todo = [c]
+        while todo:
+            x, y = todo.pop()
+            if (x, y) in bridges:
+                bridges.remove((x, y))
+                todo += [(x + dx, y + dy) for dx, dy in STEP.values()]
     while len(visited) < len(sq):
         # interior cells (3 tiles in from every edge) of unvisited squares, so a visit means really inside
         goal = {c for c, (m, x, y) in owner.items() if m not in visited and grid[c][0] and 3 <= x < N - 3 and 3 <= y < Hm - 3}
@@ -128,7 +143,16 @@ def plan(pkg, maps, kb):
             cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
             moves.append((d, owner[cur]))
             visited.add(owner[cur][0])
+            onBridge(cur)
         elev = elev2
+    while bridges:                      # then every bridge not crossed on the way
+        path, cur2, elev = bfs(grid, cur, elev, bridges)
+        if path is None:
+            fail(f'no walk reaches the bridge at {owner[min(bridges)]}')
+        for d in path:
+            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+            moves.append((d, owner[cur]))
+        onBridge(cur)
     return moves
 
 

@@ -57,6 +57,7 @@ jobs:
         run: |
           python -m unittest -v tools/overworld/testRegionCheck.py
           python tools/overworld/regionCheck.py tests/fixtures/grass3x3-package
+          python tools/overworld/regionCheck.py tests/fixtures/woods3x3-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -108,6 +109,10 @@ jobs:
         run: |
           sudo apt-get install -y -q python3-pil
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package --out "$RUNNER_TEMP/region-views"
+      - name: Build the woods and river region, walk every square and bridge (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/woods3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/woods_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/woods3x3-package --no-build --out "$RUNNER_TEMP/woods"
       - name: Upload the region walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,6 +121,7 @@ jobs:
           path: |
             ${{ runner.temp }}/region/*.ppm
             ${{ runner.temp }}/region/walkResult.json
+            ${{ runner.temp }}/woods/*.ppm
             ${{ runner.temp }}/region-views/*.ppm
             ${{ runner.temp }}/region_report.json
           if-no-files-found: ignore
