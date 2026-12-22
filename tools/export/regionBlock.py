@@ -13,9 +13,10 @@ Each MAP_JSON is a package map (poke-region-map-map/1, tools/export/mapFormat.py
   and wherever a connected map draws it. The rest of the map comes from the build and REGION_JSON.
 - Any other map is new. It gets a layout ID and a map number the build doesn't use, both handed out in the
   order the files are given, so a save only fits a ROM written with the same maps in the same order. Its
-  header, connections and events come from the file's "map" part. It has no wild encounters yet.
+  header, connections and events come from the file's "map" part.
 REGION_JSON (poke-region-map-region/1, tools/export/regionEvents.py) changes the header, connections and
-events of any map, compiled or new, and gives trainers parties of their own. MANIFEST_JSON is
+events of any map, compiled or new, gives trainers parties of their own, and names the Forge's wild encounter
+tables (tools/export/regionEncounters.py). MANIFEST_JSON is
 tools/export/engineManifest.py's for BASE_ROM, needed for new maps and with --region.
 Tileset graphics still come from the build.
 
@@ -37,11 +38,13 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, 'engine'))
 import mapFormat as mf  # noqa: E402
+import encounters  # noqa: E402
+import regionEncounters  # noqa: E402
 import regionEvents  # noqa: E402
 from enginePatches import EnginePatchError, tilesetNames  # noqa: E402
 
 MAGIC = b'PRMBLK01'
-VERSION = 3  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
+VERSION = 4  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
 HEADER_SIZE = 0x40
 MAP_DATA_LIMIT = 10240  # (width + 15) * (height + 14), overworld > Engine facts
 ROM_BASE = 0x08000000
@@ -69,10 +72,10 @@ def findBlock(rom):
 
 
 def compiledTables(rom, at):
-    """What the build left in the block's header: where its own maps, trainers and tilesets are."""
-    mapGroups, trainers, tilesets, trainersCount, tilesetsCount = struct.unpack_from('<IIIHH', rom, at + 0x20)
+    """What the build left in the block's header: where its own maps, trainers, tilesets and wild tables are."""
+    mapGroups, trainers, tilesets, trainersCount, tilesetsCount, _, _, wildHeaders = struct.unpack_from('<IIIHHHHI', rom, at + 0x20)
     return {'mapGroups': mapGroups, 'trainers': trainers, 'tilesets': tilesets, 'trainersCount': trainersCount,
-            'tilesetsCount': tilesetsCount}
+            'tilesetsCount': tilesetsCount, 'wildHeaders': wildHeaders}
 
 
 def layoutIds(engine):
@@ -81,8 +84,8 @@ def layoutIds(engine):
     return {l['id']: i + 1 for i, l in enumerate(layouts) if 'id' in l}, len(layouts) + 1  # mapjson numbers from 1
 
 
-def buildBlock(maps, region, manifest, rom, at, capacity, engine):
-    """Package maps and a region file -> the block's bytes, as many as are used."""
+def buildBlock(maps, region, manifest, rom, at, capacity, engine, folder='.'):
+    """Package maps and a region file (from folder) -> the block's bytes, as many as are used."""
     if not (maps or region):
         return bytes(rom[at:at + HEADER_SIZE])  # as built: the engine uses its compiled data
     info = compiledTables(rom, at)
@@ -130,17 +133,21 @@ def buildBlock(maps, region, manifest, rom, at, capacity, engine):
         if isNew:
             newMaps.append((pkgMap['map'], ids[name], layouts[ids[name]]))
 
-    headers, trainers = [], []
+    headers, trainers, wildOffset = [], [], 0
     if region or newMaps:
-        headers, trainers = regionEvents.build(region, rom, info, engine, manifest, place, newMaps)
+        headers, trainers, constants = regionEvents.build(region, rom, info, engine, manifest, place, newMaps)
+        if region and 'encounters' in region:
+            wildAt, _ = regionEncounters.build(region['encounters'], folder, regionEvents.Rom(rom), info['wildHeaders'], engine,
+                                               constants, [m['id'] for m, _, _ in newMaps], place)
+            wildOffset = wildAt - ROM_BASE - at
 
     def table(entries):
         entries = sorted(entries)
         return place(b''.join(struct.pack('<HHI', i, 0, address) for i, address in entries), 4) - ROM_BASE - at
     tables = [table(layouts.items()), table(headers), table(trainers)]
-    header = MAGIC + struct.pack('<IHHHHIIIIIIHHH14x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
+    header = MAGIC + struct.pack('<IHHHHIIIIIIHHHHII4x', capacity, VERSION, len(layouts), len(headers), len(trainers), *tables,
                                  info['mapGroups'], info['trainers'], info['tilesets'], info['trainersCount'],
-                                 info['tilesetsCount'], VERSION)
+                                 info['tilesetsCount'], VERSION, 0, info['wildHeaders'], wildOffset)
     if len(header) + len(data) > capacity:
         raise RegionBlockError(f'the region needs {len(header) + len(data)} bytes; the block holds {capacity}')
     return header + bytes(data)
@@ -156,7 +163,8 @@ def writeRom(baseRom, outRom, mapPaths, engine, regionPath=None, manifest=None):
     newMaps = [m['map']['name'] for m in maps if m.get('map', {}).get('name') not in known]
     if (region or newMaps) and (not manifest or manifest['romSha1'] != hashlib.sha1(before).hexdigest()):
         raise RegionBlockError('region files and new maps need the engine manifest of this very ROM (tools/export/engineManifest.py)')
-    block = buildBlock(maps, region, manifest, before, at, capacity, engine)
+    block = buildBlock(maps, region, manifest, before, at, capacity, engine,
+                       os.path.dirname(os.path.abspath(regionPath)) if regionPath else '.')
     rom[at:at + len(block)] = block  # the rest of the reserved space is zero from the build
     open(outRom, 'wb').write(rom)
     changed = [i for i in range(at, at + len(block)) if rom[i] != before[i]]
@@ -188,7 +196,7 @@ def main():
     try:
         r = writeRom(a.baseRom, a.outRom, a.maps, os.path.abspath(a.engine), a.region,
                      mf.readJson(a.manifest) if a.manifest else None)
-    except (RegionBlockError, EnginePatchError, regionEvents.RegionEventError, mf.MapFormatError) as e:
+    except (RegionBlockError, EnginePatchError, encounters.EncounterError, regionEvents.RegionEventError, mf.MapFormatError) as e:
         print(f'ERROR: {e}')
         sys.exit(1)
     print(f'region block at {r["blockAddress"]}: {r["used"]} of {r["capacity"]} bytes used by {", ".join(r["maps"]) or "no layouts"}, '

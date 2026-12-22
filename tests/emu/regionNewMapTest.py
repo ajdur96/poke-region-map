@@ -50,6 +50,26 @@ def compileDriver(name, out):
     return driver
 
 
+def openRegion(package, regionPath, out):
+    """The package with a gap in its edge trees where the region file leads Route 101 north, written as map files in out.
+
+    Returns the package, its maps by constant, the map entered, the entry cell there, and the files."""
+    pkg, maps = regionWalkTest.loadRegion(package)
+    route = next(m for m in mf.readJson(regionPath)['maps'] if m['map'] == 'Route101')
+    north = next(c for c in route['connections'] if c['direction'] == 'up')
+    blocks, height = maps[north['map']]['blocks'], maps[north['map']]['layout']['height']
+    entry = TO_NORTH_EDGE[-1][1] - north['offset'], height - 1
+    for x in range(entry[0] - 1, entry[0] + 3):
+        for grid, value in zip(('metatile', 'collision', 'elevation'), OPEN_GROUND):
+            for y in (height - 2, height - 1):  # the tree tops and the trees
+                blocks[grid][y][x] = value
+    paths = []
+    for m in maps.values():
+        paths.append(os.path.join(out, m['map']['name'] + '.json'))
+        mf.writeJson(paths[-1], m)
+    return pkg, maps, north['map'], entry, paths
+
+
 def tourOf(pkg, maps, entry, entryMap, blocked):
     """Moves from the entry cell through every square and back to the entry: [(key, (map id, x, y))]."""
     for x, y in blocked:
@@ -89,21 +109,8 @@ def main():
             walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))
     base, rom = os.path.join(engine, 'pokeemerald.gba'), os.path.join(out, 'newMaps.gba')
 
-    # where REGION_JSON leads Route 101 north, and the gap in the trees there
-    pkg, maps = regionWalkTest.loadRegion(a.package)
-    route, entered = mf.readJson(a.region)['maps']
-    north = next(c for c in route['connections'] if c['direction'] == 'up')
-    entryMap, layout = maps[north['map']], maps[north['map']]['layout']
-    entry = TO_NORTH_EDGE[-1][1] - north['offset'], layout['height'] - 1
-    for x in range(entry[0] - 1, entry[0] + 3):
-        for grid, value in zip(('metatile', 'collision', 'elevation'), OPEN_GROUND):
-            for y in (entry[1] - 1, entry[1]):  # the tree tops and the trees
-                entryMap['blocks'][grid][y][x] = value
-    paths = []
-    for m in maps.values():
-        paths.append(os.path.join(out, m['map']['name'] + '.json'))
-        mf.writeJson(paths[-1], m)
-
+    pkg, maps, entryMap, entry, paths = openRegion(a.package, a.region, out)
+    entered = next(m for m in mf.readJson(a.region)['maps'] if m['map'] == maps[entryMap]['map']['name'])
     info = regionBlock.writeRom(base, rom, paths, engine, a.region, engineManifest.make(engine))
     before, after = open(base, 'rb').read(), open(rom, 'rb').read()
     end = info['blockOffset'] + info['capacity']
@@ -115,15 +122,15 @@ def main():
     numbers = dict(zip(maps, regionEvents.newMapNumbers(engine, len(maps))))
     routeId = numbers['MAP_ROUTE101'] = walkTest.mapId(engine, 'Route101')
     person = entered['object_events'][0]
-    tour = ([(k, ('MAP_ROUTE101', x, y)) for k, x, y in TO_NORTH_EDGE] + [('U', (north['map'], *entry))]
-            + tourOf(pkg, maps, entry, north['map'], [(person['x'], person['y'])])
+    tour = ([(k, ('MAP_ROUTE101', x, y)) for k, x, y in TO_NORTH_EDGE] + [('U', (entryMap, *entry))]
+            + tourOf(pkg, maps, entry, entryMap, [(person['x'], person['y'])])
             + [('D', ('MAP_ROUTE101', *TO_NORTH_EDGE[-1][1:]))])
     places = ['MAP_ROUTE101'] + [place[0] for _, place in tour]
     crossings = sum(p != q for p, q in zip(places, places[1:]))
     charmap = regionEvents.loadCharmap(engine)
     saveBlock, var4 = (f'0x{walkTest.symbolAddress(engine, s):08X}' for s in ('gSaveBlock1Ptr', STRING_VAR_4))
     talk = (steps(*[(KEYS[k], x, y) for k, x, y in TO_NORTH_EDGE])
-            + [f'go|into the new map|UP|{entry[0]}|{entry[1]}|{numbers[north["map"]][0]}|{numbers[north["map"]][1]}|200']
+            + [f'go|into the new map|UP|{entry[0]}|{entry[1]}|{numbers[entryMap][0]}|{numbers[entryMap][1]}|200']
             + steps(*[('UP', entry[0], y) for y in range(entry[1] - 1, person['y'] - 1, -1)], ('LEFT', entry[0], person['y']))
             + read('new person talks', var4, regionEvents.encodeText(person['script']['talk'], charmap, 'talk')))
 

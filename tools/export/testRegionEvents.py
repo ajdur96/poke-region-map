@@ -18,14 +18,18 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import mapFormat as mf  # noqa: E402
 import regionBlock as rb  # noqa: E402
+import encounters as enc  # noqa: E402
+import regionEncounters as ren  # noqa: E402
 import regionEvents as re_  # noqa: E402
 
 ENGINE = os.environ.get('ENGINE_DIR')
 REGION = os.path.join(REPO, 'tests', 'fixtures', 'region-events', 'route101Events.json')
+FORGE_TABLES = os.path.join(REPO, 'tests', 'fixtures', 'encounter-slice-package', 'encounters', 'wild_encounters.json')
 NEW_MAPS = os.path.join(REPO, 'tests', 'fixtures', 'grass3x3-package', 'maps')
 CAPACITY, BLOCK_AT = 0x10000, 0x20000
 ALLEN = 333
 GROUPS_AT, GROUP_AT, HEADERS_AT, EVENTS_AT, WARPS_AT, TRAINERS_AT = 0x100, 0x200, 0x600, 0x680, 0x700, 0x1000
+WILD_AT = 0x18000
 OLD_SIGN, WOMAN = 0x08111111, 0x08222222
 MANIFEST = {
     'constants': {
@@ -58,6 +62,13 @@ def fakeRom(numbers):
     rom[BLOCK_AT:BLOCK_AT + 12] = rb.MAGIC + struct.pack('<I', CAPACITY)
     put(BLOCK_AT + 0x20, 'IIIHHH', rb.ROM_BASE + GROUPS_AT, rb.ROM_BASE + TRAINERS_AT, rb.ROM_BASE, 855,
         len(rb.tilesetNames(ENGINE)), rb.VERSION)
+    # wild tables: Route 101 has 12 land slots at one time of day, the house (not that it has grass) none
+    put(BLOCK_AT + 0x34, 'I', rb.ROM_BASE + WILD_AT)
+    put(WILD_AT, 'BB2xI', *numbers['Route101'], rb.ROM_BASE + WILD_AT + 0x200)
+    put(WILD_AT + 84, 'BB', *numbers['OldaleTown_House1'])
+    put(WILD_AT + 168, 'BB', 0xFF, 0xFF)
+    put(WILD_AT + 0x200, 'B3xI', 20, rb.ROM_BASE + WILD_AT + 0x210)
+    put(WILD_AT + 0x210, '12I', *[0x01090202] * 12)
     return bytes(rom)
 
 
@@ -105,7 +116,7 @@ class RegionEventsTest(unittest.TestCase):
         self.assertEqual(rom[BLOCK_AT + CAPACITY:], self.rom[BLOCK_AT + CAPACITY:])
         version, layouts, maps, trainers, _, mapsAt, trainersAt = struct.unpack_from('<4H3I', rom, BLOCK_AT + 0x0C)
         self.assertEqual((version, layouts, maps, trainers), (rb.VERSION, 0, 2, 1))
-        self.assertEqual(rom[BLOCK_AT + 0x20:BLOCK_AT + 0x32], self.rom[BLOCK_AT + 0x20:BLOCK_AT + 0x32])
+        self.assertEqual(rom[BLOCK_AT + 0x20:BLOCK_AT + 0x40], self.rom[BLOCK_AT + 0x20:BLOCK_AT + 0x40])
 
         def at(address, fmt, offset=0):
             self.assertTrue(BLOCK_AT <= address - rb.ROM_BASE < BLOCK_AT + info['used'], hex(address))
@@ -255,6 +266,43 @@ class RegionEventsTest(unittest.TestCase):
         self.assertEqual((numbers[127][1], numbers[128]), (127, (numbers[0][0] + 1, 0)))
         with self.assertRaises(re_.RegionEventError):
             re_.newMapNumbers(ENGINE, 128 * 127)
+
+    def testEncounters(self):
+        """Forge tables on Route 101 and on a new map; the house's compiled entry stays."""
+        forge = mf.readJson(FORGE_TABLES)
+        tables = {t['base_label']: t for t in enc.mapsGroup(forge, '')['encounters']}
+        used = [t for label, t in tables.items() if label.startswith(('gRoute_1_2_', 'gRoute_1_3_'))]
+        species = sorted({m['species'] for t in used for k in enc.MON_TYPES if k in t for m in t[k]['mons']})
+        constants = dict(self.manifest['constants'], **{s: 1000 + i for i, s in enumerate(species)})
+        manifest = dict(self.manifest, constants=constants)
+        spec = {'format': re_.FORMAT, 'encounters': {'tables': FORGE_TABLES, 'maps': {
+            'MAP_ROUTE_1_2': 'MAP_ROUTE101', 'MAP_ROUTE_1_3': 'MAP_GRASS3X3_1_1'}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'map.json')
+            m = mf.readJson(os.path.join(NEW_MAPS, 'Grass3x3_1_1.json'))
+            m['map'].update({key: 0 for key in ('music', 'region_map_section', 'weather', 'map_type', 'battle_scene')}, connections=[])
+            mf.writeJson(path, m)
+            _, rom = self.write(spec, manifest, [path])
+            reader = re_.Rom(rom)
+            slots = {f['type']: len(f['encounter_rates']) for f in enc.mapsGroup(forge, '')['fields']}
+            headers = ren.compiledHeaders(reader, rb.ROM_BASE + BLOCK_AT + struct.unpack_from('<I', rom, BLOCK_AT + 0x38)[0])
+            self.assertEqual(headers[0], self.rom[WILD_AT + 84:WILD_AT + 168])
+            new = re_.newMapNumbers(ENGINE, 1)[0]
+            for header, (group, num), stem in zip(headers[1:], (self.route101, new), ('gRoute_1_2_', 'gRoute_1_3_'), strict=True):
+                want = {i: {k: (tables[stem + t][k]['encounter_rate'], ren.monBytes(tables[stem + t][k], constants))
+                            for k in enc.MON_TYPES if k in tables[stem + t]} for i, t in enumerate(enc.TIMES)}
+                self.assertEqual(ren.decodeHeader(reader, header, slots), (group << 8 | num, want))
+            self.assertEqual(want[0]['water_mons'][1][:4], struct.pack('<BBH', *(
+                tables['gRoute_1_3_Morning']['water_mons']['mons'][0][k] for k in ('min_level', 'max_level')),
+                constants[tables['gRoute_1_3_Morning']['water_mons']['mons'][0]['species']]))
+
+            for name, maps in {'unknown map': {'MAP_ROUTE_1_2': 'MAP_NOWHERE'}, 'no such Forge map': {'MAP_X': 'MAP_ROUTE101'},
+                               'altering cave': {'MAP_ROUTE_1_2': 'MAP_ALTERING_CAVE'}}.items():
+                bad = dict(spec, encounters=dict(spec['encounters'], maps=maps))
+                with self.subTest(name), self.assertRaises(enc.EncounterError):
+                    self.write(bad, manifest)
+        with self.subTest('unknown species'), self.assertRaises(enc.EncounterError):
+            self.write(spec, self.manifest, [])
 
     def testManifestOfAnotherRomRefused(self):
         with self.assertRaises(rb.RegionBlockError):

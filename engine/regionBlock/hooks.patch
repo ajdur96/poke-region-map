@@ -34,6 +34,29 @@ index bfe680f5..4fa8b60b 100644
          return REGION_KANTO;
      return REGION_HOENN;
  }
+diff --git a/include/wild_encounter.h b/include/wild_encounter.h
+index f1e0b6af..2ccf22b2 100644
+--- a/include/wild_encounter.h
++++ b/include/wild_encounter.h
+@@ -1,6 +1,7 @@
+ #ifndef GUARD_WILD_ENCOUNTER_H
+ #define GUARD_WILD_ENCOUNTER_H
+ 
++#include "region_block.h"
+ #include "rtc.h"
+ #include "constants/wild_encounter.h"
+ #include "wild_encounter_ow.h"
+@@ -45,7 +46,9 @@ struct WildPokemonHeader
+ };
+ 
+ 
+-extern const struct WildPokemonHeader gWildMonHeaders[];
++// poke-region-map X8: every reader gets the region block's tables when it has any, else the compiled ones.
++extern const struct WildPokemonHeader gCompiledWildMonHeaders[];
++#define gWildMonHeaders (RegionBlock_GetWildMonHeaders())
+ extern const struct WildPokemonHeader gBattlePikeWildMonHeaders[];
+ extern const struct WildPokemonHeader gBattlePyramidWildMonHeaders[];
+ extern const struct WildPokemon gWildFeebas;
 diff --git a/src/fieldmap.c b/src/fieldmap.c
 index b3451193..8b2b71ff 100644
 --- a/src/fieldmap.c
@@ -265,3 +288,40 @@ index e6e91752..07dd4f5d 100644
          if (dimensionScale == 0)
              dimensionScale = 1;
          y = yOnMap / dimensionScale;
+diff --git a/src/wild_encounter.c b/src/wild_encounter.c
+index dd6a0c88..984ba696 100644
+--- a/src/wild_encounter.c
++++ b/src/wild_encounter.c
+@@ -62,7 +62,11 @@ EWRAM_DATA bool8 gIsFishingEncounter = 0;
+ EWRAM_DATA bool8 gIsSurfingEncounter = 0;
+ EWRAM_DATA u8 gChainFishingDexNavStreak = 0;
+ 
++#undef gWildMonHeaders // the generated file defines the array under this name
++#define gWildMonHeaders gCompiledWildMonHeaders
+ #include "data/wild_encounters.h"
++#undef gWildMonHeaders
++#define gWildMonHeaders (RegionBlock_GetWildMonHeaders())
+ 
+ const struct WildPokemon gWildFeebas = {20, 25, SPECIES_FEEBAS};
+ 
+@@ -420,16 +424,17 @@ u8 ChooseWildMonLevel(const struct WildPokemon *wildPokemon, u8 wildMonIndex, en
+ 
+ u16 GetCurrentMapWildMonHeaderId(void)
+ {
++    const struct WildPokemonHeader *headers = gWildMonHeaders;
+     u16 i;
+ 
+     for (i = 0; ; i++)
+     {
+-        const struct WildPokemonHeader *wildHeader = &gWildMonHeaders[i];
++        const struct WildPokemonHeader *wildHeader = &headers[i];
+         if (wildHeader->mapGroup == MAP_GROUP(MAP_UNDEFINED))
+             break;
+ 
+-        if (gWildMonHeaders[i].mapGroup == gSaveBlock1Ptr->location.mapGroup &&
+-            gWildMonHeaders[i].mapNum == gSaveBlock1Ptr->location.mapNum)
++        if (wildHeader->mapGroup == gSaveBlock1Ptr->location.mapGroup &&
++            wildHeader->mapNum == gSaveBlock1Ptr->location.mapNum)
+         {
+             if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ALTERING_CAVE) &&
+                 gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ALTERING_CAVE))
