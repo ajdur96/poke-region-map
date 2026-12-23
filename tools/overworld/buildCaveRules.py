@@ -21,18 +21,22 @@ LAKE = {'NW': 649, 'N': 657, 'NE': 641, 'W': 650, 'E': 648, 'inNW': 658, 'inNE':
 # Victory Road's lake, for one that leans on any wall or none: low ground comes right up to it. outSW and outSE stand beside the ground
 # to the south as it steps up; lip is that ground's first row, right south of the water
 SHORE = {'NW': 384, 'N': 393, 'NE': 385, 'W': 400, 'E': 402, 'inNW': 408, 'inNE': 410, 'outSW': 377, 'outSE': 376, 'mid': 368, 'lip': 580}
+# Ledges, each jumped off one way: a row's west end, middle and east end, or a column's top, middle and bottom; the first that fits. corner is
+# where a column turns into a row. Emerald draws both sides, but only its west-facing ones have ends on its maps
+LEDGE = {'S': {'first': [588, 593], 'mid': 593, 'last': [589, 593]}, 'W': {'first': [848, 568], 'mid': 568, 'last': [850, 568], 'corner': 576},
+         'E': {'first': [849, 569], 'mid': 569, 'last': [851, 569], 'corner': 577}}
 LOOKS = {
     # Granite Cave, Victory Road
     'granite': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': GRANITE, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
                 'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_PETALBURG_WOODS',
                 # Victory Road's bridge, two tiles deep: its west end, its middle over the ground below, its east end
-                'bridge': [[699, 700, 701], [707, 708, 709]], 'lake': LAKE, 'shore': SHORE},
+                'bridge': [[699, 700, 701], [707, 708, 709]], 'lake': LAKE, 'shore': SHORE, 'ledge': LEDGE},
     # Shoal Cave at low tide: Granite Cave's rock, with sand and pools of shallow water that end at a south wall
     'shoal': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': {k: v + WET.get(k, []) for k, v in GRANITE.items()}, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
               'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_MT_PYRE',
               'sand': [664, 665, 666, 672, 673, 674, 680, 681, 682], 'pool': [398, 422, 397, 415, 414, 413, 390, 406, 389],
               # Shoal Cave at high tide: deep water in the shallows, row by row
-              'deep': [420, 446, 419, 439, 368, 437, 412, 430, 411], 'lake': LAKE, 'shore': SHORE},
+              'deep': [420, 446, 419, 439, 368, 437, 412, 430, 411], 'lake': LAKE, 'shore': SHORE, 'ledge': LEDGE},
     # Cave of Origin, 1F: no stairs in it, so its floors are all on one level
     'origin': {'secondary': 'cave', 'low': 795, 'high': None, 'top': 819,
                'wall': {'S': [809], 'SW': [808], 'SE': [810], 'W': [800], 'E': [802], 'inSE': [796], 'inSW': [797], 'inN': [804], 'N': [818],
@@ -50,7 +54,7 @@ TWIN = {513: 795, 529: 819, 537: 809, 536: 808, 538: 810, 528: 800, 530: 802, 53
 with open(os.path.join(HERE, '..', '..', 'engine', 'caveTiles', 'metatiles.json'), encoding='utf-8') as _f:
     _new = {m['like']: m['id'] for m in json.load(_f)['metatiles']}
 _water = {i: _new[i] for i in (649, 657, 641, 650, 648, 658, 656, 606)}      # its own copies, in this rock's palette
-LOOKS['gems']['sets'], LOOKS['shoal']['sets'], LOOKS['granite']['sets'] = ['cave-mine', 'mine-machines', 'mine-shores'], ['pool-edges', 'pool-sides', 'lake-shores'], ['lake-shores']
+LOOKS['gems']['sets'], LOOKS['shoal']['sets'], LOOKS['granite']['sets'] = ['cave-mine', 'mine-machines', 'mine-shores'], ['pool-edges', 'pool-sides', 'lake-shores', 'ledge-ends'], ['lake-shores', 'ledge-ends']
 LOOKS['gems']['lake'] = {k: _water.get(i, i) for k, i in {**LAKE, 'rimEnd': 804}.items()}
 LOOKS['gems']['shore'] = {**SHORE, 'lip': _new[580]}
 MACHINES = {'drill, left': [[856, 857], [864, 865]], 'drill, right': [[858, 859], [866, 867]], 'console': [[896, 897], [904, 905], [912, 913]],
@@ -94,6 +98,10 @@ LAKE_SHORES = {'east': [[513, 580], [580, 513], [376, 580], [580, 377], [538, 58
                'south': [[400, 580], [402, 580], [368, 580], [376, 580], [377, 580], [580, 513], [400, 583], [402, 583], [368, 583]]}
 
 
+LEDGE_ENDS = {'east': [[513, 849], [849, 513], [513, 851], [851, 513], [593, 577], [577, 513]],
+              'south': [[850, 513], [851, 513], [513, 849], [849, 569], [569, 851], [851, 521], [536, 849], [537, 849], [538, 849], [569, 577], [577, 513]]}
+
+
 def shorePairs(kb, sides):
     """Those of 'sides' that Emerald doesn't show."""
     have = {d: {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]} for d in sides}
@@ -127,8 +135,12 @@ def approvedPairs(sec):
         return [s for s in json.load(f)['sets'] if s['secondary'] == sec]
 
 
+def ledgeIds(look):
+    return {i for side in look.get('ledge', {}).values() for v in side.values() for i in (v if isinstance(v, list) else [v])}
+
+
 def idsOf(look):
-    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *look.get('shore', {}).values(), *(i for row in look.get('bridge', []) for i in row)}
+    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *look.get('shore', {}).values(), *ledgeIds(look), *(i for row in look.get('bridge', []) for i in row)}
     out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
     return out - {None}
 

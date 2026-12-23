@@ -93,9 +93,12 @@ def fits(e, t):
     return e == 0 or t == 0 or t == 15 or t == e
 
 
-def bfs(grid, start, startElev, goal, water=()):
+JUMP = {'JUMP_SOUTH': 'D', 'JUMP_NORTH': 'U', 'JUMP_WEST': 'L', 'JUMP_EAST': 'R'}
+
+
+def bfs(grid, start, startElev, goal, water=(), jumps=()):
     """Shortest walk from start to any cell in goal (a set); states carry the mover's elevation. Over `water` too, by Surf from low
-    ground: a lower-case key where it is used."""
+    ground: a lower-case key where it is used. Over `jumps` ({ledge: key}) the one way they go: one step that lands two tiles on."""
     prev = {(start, startElev): None}
     q = collections.deque([(start, startElev)])
     while q:
@@ -108,6 +111,8 @@ def bfs(grid, start, startElev, goal, water=()):
             return path[::-1], c, e
         for d, (dx, dy) in STEP.items():
             n = (c[0] + dx, c[1] + dy)
+            if jumps and jumps.get(n) == d:
+                n = (n[0] + dx, n[1] + dy)
             t = grid.get(n)
             if n in water and e in (1, 3):
                 ne, d = 1, d if c in water else d.lower()
@@ -236,24 +241,28 @@ def surfTo(grid, start, goal, shut=()):
 
 
 def inside(floors, maps, kb, front):
-    """In at the door, over every terrace, bridge and ladder and under every bridge, onto every lake, to the far end of the last floor, and back to the tile before the door."""
-    grids = []
+    """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, to the far end of the last floor, and back to the tile before the door."""
+    grids, jumps = [], []
     for f in floors:
         m = maps[f['map']]
         b, sec = m['blocks'], m['layout']['secondary_tileset'].replace('gTileset_', '').lower()
         grids.append({(x, y): (b['collision'][y][x] == 0 and not kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'].startswith('JUMP_'), b['elevation'][y][x])
                       for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)})
+        beh = {(x, y): kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'] for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)}
+        jumps.append({c: JUMP[v] for c, v in beh.items() if v in JUMP})
     moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
 
     def walk(k, start, goal, last=None):
         """Walk floor k to a cell; `last` is where the ladder there comes out."""
         shut = {tuple(w): (False, 0) for name, w in floors[k]['ways'].items() if name != 'end' and tuple(w) != tuple(goal)}
-        path, c, _ = bfs({**grids[k], **shut}, tuple(start), grids[k][tuple(start)][1], {tuple(goal)})
+        path, c, _ = bfs({**grids[k], **shut}, tuple(start), grids[k][tuple(start)][1], {tuple(goal)}, jumps=jumps[k])
         if path is None:
             fail(f'{floors[k]["map"]}: no walk from {start} to {goal}')
         c = tuple(start)
         for d in path:
             c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
+            if jumps[k].get(c) == d:
+                c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
             moves.append((d, (floors[k]['map'], *c)))
         if last:
             moves[-1] = (moves[-1][0], last, 'warp')
@@ -297,6 +306,12 @@ def inside(floors, maps, kb, front):
             for goal in ((b['x0'], b['y']), (b['x1'], b['y']), under, (under[0], b['y'] + 2)):
                 walk(k, cur, goal)
                 cur = goal
+        for g in f.get('ledges', []):                   # off every ledge
+            key = {'S': 'D', 'W': 'L', 'E': 'R'}[g['dir']]
+            dx, dy = STEP[key]
+            walk(k, cur, (g['x'] - dx, g['y'] - dy))
+            cur = (g['x'] + dx, g['y'] + dy)
+            moves.append((key, (floors[k]['map'], *cur)))
         for lake in f.get('lakes', []):                 # onto the water by Surf, a tile further, and back ashore
             x, y = lake['x'], lake['y']
             bank = tuple(lake['from'])

@@ -131,18 +131,25 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 }
 
 // The floors behind the landmark doors (interiors.js): Emerald's own pairs and those the owner approved; rock along the whole edge; every
-// way and every tile of dry ground reached on foot from every other, and all open water, the alcoves and a floor's way on (surfWay) by surfing from there.
+// way and every tile of dry ground reached on foot from every other, over ledges only the way they are jumped, and all open water, the alcoves and a floor's way on (surfWay) by surfing from there.
 function inside(kb, list, approved = null){
   const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:l.secondary, of:l }))), t = technical(kb, 'general', floors, [], approved), issues = t.issues.slice();
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
-    const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]);
+    const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]), into = new Map(), jumped = new Set();
+    const go = (from, n, u) => { const k = `${n}:${u}`; if (!into.has(k)) into.set(k, []); into.get(k).push(from); if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, u]); } };
     for (const [c, e] of todo) for (const [d, n] of [['N', c - f.w], ['S', c + f.w], ['W', c - 1], ['E', c + 1]]){
-      const v = cells[n]; if (!v || v.coll || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
+      const v = cells[n];
+      if (v && JUMP[K.behaviour(v.id)] === d){ const to = 2*n - c, t = cells[to]; jumped.add(n); if (!t || t.coll || t.elev !== e || JUMP[K.behaviour(t.id)]) bad(n, 'a ledge with nowhere to land'); else go(`${c}:${e}`, to, t.elev); continue; }
+      if (!v || v.coll || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
       if ((d === 'S' && K.behaviour(cells[n].id) === 'IMPASSABLE_NORTH') || (d === 'N' && K.behaviour(cells[c].id) === 'IMPASSABLE_NORTH')) continue;
-      const u = v.elev === 15 ? e : v.elev, k = `${n}:${u}`; if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, u]); }          // 15: a bridge, passed at either height
+      go(`${c}:${e}`, n, v.elev === 15 ? e : v.elev);          // 15: a bridge, passed at either height
     }
+    // no ledge leads where there is no way back, and none is out of reach
+    const first = `${start}:${cells[start].elev}`, home = new Set([first]), back = [first]; for (const k of back) for (const p of into.get(k) || []) if (!home.has(p)){ home.add(p); back.push(p); }
+    for (const k of seen) if (!home.has(k)) bad(+k.split(':')[0], 'no way back from here');
+    cells.forEach((v, c) => { if (JUMP[K.behaviour(v.id)] && !jumped.has(c)) bad(c, 'a ledge nobody can jump'); });
     const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), alcove = c => (f.lakes || []).some(l => l.alcove && c % f.w >= l.alcove[0] && c % f.w <= l.alcove[2] && ((c/f.w) | 0) >= l.alcove[1] && ((c/f.w) | 0) <= l.alcove[3]);
     cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));

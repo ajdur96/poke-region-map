@@ -37,6 +37,14 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
     check(n.every(v => v > 0) && [...'NSWE'].every(d => walls.some(v => v.includes(d))), `${kind}: water against no wall ${n[0]} times, one ${n[1]}, two ${n[2]}, three ${n[3]}; ${[...'NSWE'].map(d => `${d} ${walls.filter(v => v.includes(d)).length}`).join(', ')}`);
   }
 }
+{ // ledges to jump off to the south, west and east, plenty in a plain cave, some the only way through a passage
+  const L = rules.looks.granite, floors = Array.from({ length:8 }, (_, i) => Cave.floors(L, styles.kinds.cave, 'down', 31*i + 9)).flat(), all = floors.flatMap(f => f.ledges), n = d => all.filter(g => g.dir === d).length;
+  check(floors.every(f => f.ledges.length >= 3) && all.length >= 5*floors.length && [...'SWE'].every(d => n(d) > 0) && all.some(g => g.across), `cave: ${all.length} ledges on ${floors.length} floors; S ${n('S')}, W ${n('W')}, E ${n('E')}, ${all.filter(g => g.across).length} of them right across a passage`);
+  // a pit whose only way out is a ledge jumped into it: rock all round what lies below one
+  const [l] = I.interiors(squares('cave', 'pit', 1), rules, { kinds:{ cave:{ ...styles.kinds.cave, surfWays:0 } } }, 1), f = l.floors[0], g = f.ledges.find(g => g.dir === 'S'), c = (g.y + 1)*f.w + g.x;
+  for (const d of [-1, 1, f.w]) f.blocks[c + d] |= 1 << 10;
+  check(/no way back/.test(G.inside(kb, [l], approved).issues.map(i => i.rule).join()), 'gate: a ledge into a place with no way back is caught');
+}
 { // the gate catches its faults
   const [l] = I.interiors(squares('mine', 'pit', 1), rules, styles, 1), copy = f => { const c = JSON.parse(JSON.stringify(l)); f(c.floors[0]); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); };
   check(/unattested/.test(copy(f => { f.blocks[5*f.w + 5] = 1; })), 'gate: a tile from outdoors is caught');

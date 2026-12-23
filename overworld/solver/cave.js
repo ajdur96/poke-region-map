@@ -7,6 +7,8 @@
 //   bridges   Victory Road's, from terrace to terrace, always two walls up; the player walks over them and, on the low floor, under them
 //   lakes     deep water to surf on; 'surfWay' puts the way on beyond one: in an alcove behind the rock, or on an island
 //   shores    a beach or a lake leans on as many walls as 'wallsTouched' draws for it: none, one, two that meet, or three
+//   ledges    jumped off one way: down, to the west or to the east. From wall to wall where there is another way round, else in the open;
+//             from every tile every other can still be reached
 //   walls     rock stands one level above what it borders, with a second and third wall behind the first here and there
 //   ways      the first floor opens to the south, where the player came in; ladders join the floors, and the ladder on lies
 //             far from the way in
@@ -21,7 +23,7 @@ function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 
 // One floor's numbers out of a style.
 function spec(style, k, goes){
   const pick = v => (Array.isArray(v) ? v[k] : v), [w, h] = style.floors[k];
-  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), surfWay:pick(style.surfWays || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 };
+  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), ledges:pick(style.ledges || 0), surfWay:pick(style.surfWays || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 };
 }
 
 // The walls a beach or a lake leans on, N, S, W, E: how many by the chances in 'touched', and never just two that face each other,
@@ -264,10 +266,45 @@ function draw(L, spec, r, legal){
     const m = L.machines[int(0, L.machines.length - 1)], c = lows[int(0, lows.length - 1)], x = c % w, y = Math.floor(c/w); if (!free(x - 1, y - 1, x + m[0].length, y + m.length) || (ways.end !== undefined && inBox(ways.end, x - 1, y - 1, x + m[0].length, y + m.length))) continue;
     m.forEach((row, j) => row.forEach((v, i) => { mid[at(x + i, y + j)] = v; solid.add(at(x + i, y + j)); })); n++;
   }
+  // ledges: rows jumped off to the south, columns to the west or east, some rows with a column at one end
+  const ledges = [], byLedge = new Set(), jumps = new Map();                   // jumps: ledge tile -> the way over it
+  if (L.ledge && spec.ledges){
+    const heights = c => (solid.has(c) || hidden.has(c) ? [] : lvl(c)), JUMP = [-1, 1, -w, w];
+    // every tile and height the player gets to from the start, and can come back from
+    const round = () => { const from = start*2 + (low[start] ? LOW : HIGH), seen = new Set([from]), q = [from], into = new Map();
+      for (const s of q){ const c = s >> 1, v = s & 1, to = [];
+        for (const d of JUMP){ const e = c + d; if (jumps.get(e) === d){ to.push((e + d)*2 + LOW); continue; } const st = stair.has(c) || stair.has(e); if (st && Math.abs(d) !== w) continue;
+          for (const u of heights(e)) if (u === v || stair.has(c)) to.push(e*2 + u); }
+        for (const t of to){ if (!into.has(t)) into.set(t, []); into.get(t).push(s); if (!seen.has(t)){ seen.add(t); q.push(t); } } }
+      const home = new Set([from]), b = [from]; for (const s of b) for (const t of into.get(s) || []) if (!home.has(t)){ home.add(t); b.push(t); }
+      return { seen, whole:home.size === seen.size }; };
+    const floorAt = c => plain(c) && !solid.has(c) && !span.has(c) && !stair.has(c) && !byLedge.has(c) && !Object.values(ways).some(k => Math.abs(k % w - c % w) < 3 && Math.abs(Math.floor(k/w) - Math.floor(c/w)) < 3) && !wet.some(l => l.from[1] === c);
+    const all = round().seen, T = L.ledge;
+    for (let t = 0; t < spec.ledges*60 && ledges.length < spec.ledges; t++){
+      const c = lows[int(0, lows.length - 1)], dir = 'SSSSWE'[int(0, 5)], along = dir === 'S' ? 1 : w, jump = dir === 'S' ? w : dir === 'W' ? -1 : 1, fine = e => floorAt(e) && floorAt(e - jump) && floorAt(e + jump); if (!fine(c)) continue;
+      let a = c, b = c; while (fine(a - along)) a -= along; while (fine(b + along)) b += along;
+      const wallA = !!part[a - along], wallB = !!part[b + along]; let n = (b - a)/along + 1;
+      // the whole way across, for the first tries only where that shuts a passage; later a piece, held to a wall or free
+      const across = wallA && wallB && n <= 14; if (!across && t < spec.ledges*20) continue;
+      if (!across || (t >= spec.ledges*20 && r() < 0.5)){ const m = int(4, 8), from = wallA && r() < 0.5 ? 0 : wallB && r() < 0.5 ? n - m : int(0, Math.max(0, n - m)); if (n < m || from < 0) continue; a += from*along; n = m; }
+      if (n < 2) continue;
+      const put = new Map(), run = Array.from({ length:n }, (_, i) => a + i*along), P = T[dir];
+      run.forEach((e, i) => put.set(e, { over:jump, from:i === 0 ? P.first : i === n - 1 ? P.last : [P.mid] }));
+      if (dir === 'S' && n >= 3 && r() < 0.7) for (const [e, side, d] of r() < 0.5 ? [[run[0], 'W', -1], [run[n - 1], 'E', 1]] : [[run[n - 1], 'E', 1], [run[0], 'W', -1]]){          // round a corner
+        const up = Array.from({ length:int(2, 5) }, (_, i) => e - (i + 1)*w), Q = T[side]; if (part[e + d] || !up.every(u => floorAt(u) && floorAt(u - d) && floorAt(u + d)) || !floorAt(e + d) || !floorAt(up[up.length - 1] - w)) continue;
+        put.set(e, { over:0, from:[Q.corner] }); up.forEach((u, i) => put.set(u, { over:d, from:i === up.length - 1 ? Q.first : [Q.mid] })); break; }
+      const was = [...put.keys()].map(e => [e, mid[e]]); for (const e of put.keys()) mid[e] = -1;
+      let good = [...put].every(([e, { from }]) => { const v = from.find(v => fits(e, v)); if (v !== undefined) mid[e] = v; return v !== undefined; });
+      if (good){ for (const [e, { over }] of put){ solid.add(e); if (over) jumps.set(e, over); } const { seen, whole } = round(); good = whole && [...all].every(s => seen.has(s) || solid.has(s >> 1)); }
+      if (!good){ for (const [e, v] of was){ mid[e] = v; solid.delete(e); jumps.delete(e); } continue; }
+      for (const e of put.keys()) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) byLedge.add(e + j*w + i);
+      const m = run[n >> 1]; ledges.push({ dir, n, x:m % w, y:Math.floor(m/w), across });
+    }
+  }
   // loose rocks, where nobody has to go round them
   const RING = [-w - 1, -w, -w + 1, 1, w + 1, w, w - 1, -1];
   for (let t = 0, n = 0; L.rocks.length && t < spec.rocks*10 && n < spec.rocks; t++){
-    const c = lows[int(0, lows.length - 1)], v = L.rocks[int(0, L.rocks.length - 1)]; if (!plain(c) || !fits(c, v)) continue;
+    const c = lows[int(0, lows.length - 1)], v = L.rocks[int(0, L.rocks.length - 1)]; if (!plain(c) || solid.has(c) || !fits(c, v) || [-1, 1, -w, w].some(d => jumps.has(c + d))) continue;
     // its open neighbours, taken round it, must hang together in one stretch
     const ring = RING.map(d => (low[c + d] && !solid.has(c + d) ? 1 : 0)), turns = ring.filter((v, i) => v !== ring[(i + 7) % 8]).length;
     if (turns !== 2 || RING.some(d => stair.has(c + d) || span.has(c + d)) || Object.values(ways).some(k => Math.abs(k % w - c % w) < 3 && Math.abs(Math.floor(k/w) - Math.floor(c/w)) < 3)) continue;
@@ -275,7 +312,7 @@ function draw(L, spec, r, legal){
   }
 
   const cells = mid.map((v, c) => (water.has(c) || deep.has(c) ? [v, 0, 1] : span.has(c) ? [v, 0, span.get(c) === 'over' ? 15 : 4] : stair.has(c) ? [v, 0, 0] : solid.has(c) ? [v, 1, 0] : low[c] ? [v, 0, 3] : terrace(c) && reach(c) ? [v, 0, 4] : [v, 1, 0]));
-  return { w, h, cells, ways, ...(overWater ? { surfWay:true } : {}), walked:cells.filter((c, i) => !c[1] && c[2] !== 1 && !hidden.has(i)).length, steps:near(dist, end), stairs:stair.size, bridges:bridges.map(b => ({ x0:b.x0, x1:b.x1, y:b.y })),
+  return { w, h, cells, ways, ...(overWater ? { surfWay:true } : {}), walked:cells.filter((c, i) => !c[1] && c[2] !== 1 && !hidden.has(i)).length, steps:near(dist, end), stairs:stair.size, ledges, bridges:bridges.map(b => ({ x0:b.x0, x1:b.x1, y:b.y })),
     lakes:wet.map(l => { const [c, d] = l.from; return { x:c % w, y:Math.floor(c/w), from:[d % w, Math.floor(d/w)], size:l.own.length, walls:l.walls, ...(l.alcove ? { alcove:l.alcove } : {}) }; }) };      // where to step onto the water, and from where
 }
 
