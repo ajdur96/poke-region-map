@@ -11,7 +11,7 @@ const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 
 // every pair a look may use is one Emerald shows
-for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.secondary, name === 'gems' ? approved : null); check(['east', 'south'].every(d => L[d].every(([a, b]) => K.pairs[d].has(a*1024 + b))), `${name}: every pair is Emerald's own${name === 'gems' ? ' or approved' : ''} (${L.east.length + L.south.length})`); }
+for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.secondary, L.sets ? approved : null); check(['east', 'south'].every(d => L[d].every(([a, b]) => K.pairs[d].has(a*1024 + b))), `${name}: every pair is Emerald's own${L.sets ? ' or approved' : ''} (${L.east.length + L.south.length})`); }
 
 const squares = (kind, look, n = SEEDS) => Array.from({ length:n }, (_, x) => ({ x, y:0, landmark:{ kind, look, door:[9, 9] } }));
 for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['down', 'up']){
@@ -27,10 +27,16 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(JSON.stringify(a) === JSON.stringify(b), 'the same seed draws the same cave');
   check(a.every((f, k) => f.steps >= styles.kinds.cave.ladderSteps[k]), `the way on lies far from the way in (${a.map(f => f.steps).join(', ')} steps)`);
 }
+{ // where the way on is a surfer's, it lies in the first lake's alcove, and only there
+  const all = Object.entries(styles.kinds).flatMap(([kind, style]) => I.interiors(squares(kind, 'pit'), rules, { kinds:{ [kind]:{ ...style, surfWays:1 } } }, 7)).flatMap(l => l.floors);
+  check(all.every(f => { const [x0, y0, x1, y1] = f.lakes[0].alcove, [x, y] = f.ways.on || f.ways.end; return f.surfWay && x > x0 && x < x1 && y > y0 && y < y1; }), `surfWays 1: the way on of all ${all.length} floors lies across a lake`);
+}
 { // the gate catches its faults
   const [l] = I.interiors(squares('mine', 'pit', 1), rules, styles, 1), copy = f => { const c = JSON.parse(JSON.stringify(l)); f(c.floors[0]); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); };
   check(/unattested/.test(copy(f => { f.blocks[5*f.w + 5] = 1; })), 'gate: a tile from outdoors is caught');
   check(/way on/.test(copy(f => { for (const d of [-1, 1, -f.w, f.w]) f.blocks[f.ways.on[1]*f.w + f.ways.on[0] + d] |= 1 << 10; })), 'gate: a walled-in ladder is caught');
+  const [sea] = I.interiors(squares('sea-cave', 'pit', 1), rules, { kinds:{ 'sea-cave':{ ...styles.kinds['sea-cave'], surfWays:1 } } }, 3); sea.floors[0].surfWay = false;
+  check(/way on can't be reached/.test(G.inside(kb, [sea], approved).issues.map(i => i.rule).join()), 'gate: a way on that needs Surf and does not say so is caught');
   check(/walks under/.test(copy(f => { const b = f.bridges[0]; for (let x = b.x0; x <= b.x1; x++) for (const y of [b.y - 1, b.y + 2]) f.blocks[y*f.w + x] |= 1 << 10; })), 'gate: a bridge with no way under it is caught');
   check(/edge of a floor/.test(copy(f => { f.blocks[0] = 529 | (3 << 12); })), 'gate: an open edge is caught');
 }

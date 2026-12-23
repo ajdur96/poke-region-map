@@ -205,8 +205,8 @@ def plan(pkg, maps, kb, doorsOnly=False):
     return moves
 
 
-def surfTo(grid, start, goal):
-    """Shortest way from low ground to low ground over water: [(key, cell)], a lower-case key where Surf is used."""
+def surfTo(grid, start, goal, shut=()):
+    """Shortest way from low ground to low ground over water, not onto `shut`: [(key, cell)], a lower-case key where Surf is used."""
     prev, q = {start: None}, collections.deque([start])
     while q:
         c = q.popleft()
@@ -219,7 +219,7 @@ def surfTo(grid, start, goal):
             return out[::-1]
         for d, (dx, dy) in STEP.items():
             n = (c[0] + dx, c[1] + dy)
-            if n not in prev and grid.get(n, (False, 0))[0] and grid[n][1] in (1, 3):
+            if n not in prev and n not in shut and grid.get(n, (False, 0))[0] and grid[n][1] in (1, 3):
                 prev[n] = (c, d)
                 q.append(n)
     fail(f'no way over the water from {start} to {goal}')
@@ -248,6 +248,30 @@ def inside(floors, maps, kb, front):
         if last:
             moves[-1] = (moves[-1][0], last, 'warp')
 
+    def swim(k, start, goal, last=None):
+        """Over floor k's water to a cell, not onto its ladders."""
+        shut = {tuple(w) for name, w in floors[k]['ways'].items() if name != 'end' and tuple(w) != tuple(goal)}
+        moves.extend((d, (floors[k]['map'], *c)) for d, c in surfTo(grids[k], tuple(start), tuple(goal), shut))
+        if last:
+            moves[-1] = (moves[-1][0], last, 'warp')
+
+    def shoreOf(k):
+        lake = floors[k]['lakes'][0]
+        return lake['x'], lake['y'] - 1
+
+    def onward(k, cur, goal, last=None):                # to the way on, by Surf where it lies over the first lake
+        if floors[k].get('surfWay'):
+            walk(k, cur, shoreOf(k))
+            swim(k, shoreOf(k), goal, last)
+        else:
+            walk(k, cur, goal, last)
+
+    def homeward(k, cur, goal, last=None):              # and from it
+        if floors[k].get('surfWay'):
+            swim(k, cur, shoreOf(k))
+            cur = shoreOf(k)
+        walk(k, cur, goal, last)
+
     for k, f in enumerate(floors):
         cur, high = f['ways']['out' if k == 0 else 'back'], {c for c, (ok, e) in grids[k].items() if ok and e == 4}
         while high:                                     # one spot on each terrace
@@ -270,19 +294,18 @@ def inside(floors, maps, kb, front):
             for d, c in (('d', (x, y)), ('D', (x, y + 1)), ('U', (x, y)), ('U', (x, y - 1))):
                 moves.append((d, (floors[k]['map'], *c)))
             if 'alcove' in lake:                        # and over it, to the ground only a surfer gets to, and back
-                there = surfTo(grids[k], (x, y - 1), (lake['alcove'][0], lake['alcove'][1]))
-                back = surfTo(grids[k], there[-1][1], (x, y - 1))
-                moves += [(d, (floors[k]['map'], *c)) for d, c in there + back]
+                swim(k, (x, y - 1), lake['alcove'][:2])
+                swim(k, lake['alcove'][:2], (x, y - 1))
             cur = (x, y - 1)
         if 'on' in f['ways']:
-            walk(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
+            onward(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
         else:
-            walk(k, cur, f['ways']['end'])
+            onward(k, cur, f['ways']['end'])
             cur = f['ways']['end']
             for j in range(k, 0, -1):
-                walk(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *floors[j - 1]['ways']['on']))
+                homeward(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *floors[j - 1]['ways']['on']))
                 cur = floors[j - 1]['ways']['on']
-            walk(0, cur, floors[0]['ways']['out'])
+            homeward(0, cur, floors[0]['ways']['out'])
     moves.append(('D', front, 'warp'))
     return moves
 

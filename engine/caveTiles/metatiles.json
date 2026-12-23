@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "shown to the owner, waiting for the owner's OK",
- "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette.",
+ "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette. The eight after them soften Shoal Cave's square edge between shallow and deep water ('like' is an id in the General tileset): its own animated water below, and over the seam five 8x8 tiles this project drew ('drawnTiles', in the General tileset's water palette), wavy sides and a rounded corner with a line of foam, flipped for the other sides.",
  "tileset": "gTileset_Cave",
  "secondary": "cave",
  "folder": "data/tilesets/secondary/cave",
@@ -9,6 +9,13 @@
  "vanillaTiles": 432,
  "tilesFrom": "data/tilesets/secondary/lavaridge",
  "tiles": [704, 705, 706, 707, 720, 721, 722, 723, 736, 737, 738, 739, 752, 753, 754, 755, 864, 865, 866, 867, 868, 869, 870, 871, 880, 881, 882, 883, 884, 885, 886, 887, 896, 897, 898, 899, 900, 901, 902, 903, 913, 914, 916, 917, 918, 919, 928, 929, 930, 932, 933, 934, 935, 944, 945, 948, 949, 951],
+ "drawnTiles": [
+  ["66666666", "bb666666", "ccbb6666", "ddccbbbb", "00ddcccc", "0000dddd", "00000000", "00000000"],
+  ["66666666", "66bbbbbb", "bbcccccc", "ccdddddd", "dd000000", "00000000", "00000000", "00000000"],
+  ["6bcd0000", "6bcd0000", "66bcd000", "66bcd000", "666bcd00", "666bcd00", "666bcd00", "666bcd00"],
+  ["66bcd000", "66bcd000", "6bcd0000", "6bcd0000", "6bcd0000", "6bcd0000", "6bcd0000", "6bcd0000"],
+  ["66666666", "66666666", "66666bbb", "666bbccc", "666bcddd", "66bcdd00", "66bcd000", "66bcd000"]
+ ],
  "palettes": {"12": 7},
  "metatiles": [
   {"id": 926, "name": "drill, left, row 1, column 1", "like": 856, "entries": [29187, 29188, 29203, 29204, 5040, 5041, 5044, 5045], "attributes": 0, "collision": 1, "elevation": 0},
@@ -50,6 +57,14 @@
   {"id": 962, "name": "water, east edge", "like": 648, "entries": [16840, 16841, 16841, 16840, 0, 29232, 0, 29232], "attributes": 4117, "collision": 0, "elevation": 1},
   {"id": 963, "name": "water, inner corner north-west", "like": 658, "entries": [16840, 16841, 16841, 16840, 29250, 0, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
   {"id": 964, "name": "water, inner corner north-east", "like": 656, "entries": [16840, 16841, 16841, 16840, 0, 30274, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
-  {"id": 965, "name": "rim below the water", "like": 606, "entries": [16838, 16839, 16839, 16838, 29346, 29347, 29362, 29363], "attributes": 0, "collision": 1, "elevation": 0}
+  {"id": 965, "name": "rim below the water", "like": 606, "entries": [16838, 16839, 16839, 16838, 29346, 29347, 29362, 29363], "attributes": 0, "collision": 1, "elevation": 0},
+  {"id": 966, "name": "deep water in the shallows, northwest corner", "like": 420, "entries": [16832, 16833, 16833, 16838, 0, 0, 0, 17390], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 967, "name": "deep water in the shallows, north side", "like": 446, "entries": [16832, 16833, 16839, 16838, 0, 0, 17386, 17387], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 968, "name": "deep water in the shallows, northeast corner", "like": 419, "entries": [16832, 16833, 16839, 16832, 0, 0, 18414, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 969, "name": "deep water in the shallows, west side", "like": 439, "entries": [16832, 16839, 16833, 16838, 0, 17388, 0, 17389], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 970, "name": "deep water in the shallows, east side", "like": 437, "entries": [16838, 16833, 16839, 16832, 18412, 0, 18413, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 971, "name": "deep water in the shallows, southwest corner", "like": 412, "entries": [16832, 16839, 16833, 16832, 0, 19438, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
+  {"id": 972, "name": "deep water in the shallows, south side", "like": 430, "entries": [16838, 16839, 16833, 16832, 19434, 19435, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
+  {"id": 973, "name": "deep water in the shallows, southeast corner", "like": 411, "entries": [16838, 16833, 16833, 16832, 20462, 0, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3}
  ]
 }

@@ -1,5 +1,5 @@
 """Rules for cave floors (overworld/solver/cave.js): every look's tiles by the part they play, and the neighbour pairs Emerald's
-own caves show between them, plus those the owner approved (overworld/approvedPairs.json, sets "cave-mine" and "mine-machines"). Written from the O4 knowledge base; ids are read off Emerald's maps, named by each look.
+own caves show between them, plus those the owner approved (overworld/approvedPairs.json, the sets each look names under "sets"). Written from the O4 knowledge base; ids are read off Emerald's maps, named by each look.
 
 Usage: python3 tools/overworld/buildCaveRules.py      writes overworld/solver/rules-cave.json
 """
@@ -41,15 +41,19 @@ LOOKS['gems'] = {**LOOKS['origin'], 'high': 819, 'stairs': 918, 'bridge': LOOKS[
                  'gems': {'800': [840, 846, 806], '802': [799, 845]}}
 TWIN = {513: 795, 529: 819, 537: 809, 536: 808, 538: 810, 528: 800, 530: 802, 539: 796, 540: 797, 547: 804, 548: 804, 521: 818, 545: 818, 520: 792,
         544: 783, 522: 794, 546: 791, 516: 918, 517: 829}
-# Magma Hideout's machines (engine/mineMachines), as rows of metatiles
-with open(os.path.join(HERE, '..', '..', 'engine', 'mineMachines', 'metatiles.json'), encoding='utf-8') as _f:
+# Magma Hideout's machines (engine/caveTiles), as rows of metatiles
+with open(os.path.join(HERE, '..', '..', 'engine', 'caveTiles', 'metatiles.json'), encoding='utf-8') as _f:
     _new = {m['like']: m['id'] for m in json.load(_f)['metatiles']}
 _water = {i: _new[i] for i in (649, 657, 641, 650, 648, 658, 656, 606)}      # its own copies, in this rock's palette
+LOOKS['gems']['sets'], LOOKS['shoal']['sets'] = ['cave-mine', 'mine-machines'], ['pool-edges']
 LOOKS['gems']['lake'] = {k: _water.get(i, i) for k, i in {**LAKE, 'rimEnd': 804}.items()}
 MACHINES = {'drill, left': [[856, 857], [864, 865]], 'drill, right': [[858, 859], [866, 867]], 'console': [[896, 897], [904, 905], [912, 913]],
             'tank': [[877, 878], [885, 886], [893, 894]], 'console and tank': [[896, 897, 877, 878], [904, 905, 885, 886], [912, 913, 893, 894]],
             'control desk': [[872, 873, 874, 875, 875, 875, 878], [880, 881, 882, 883, 883, 883, 886], [888, 889, 890, 891, 891, 891, 894]]}
 LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACHINES.values()]
+# a soft edge where deep water starts in the shallows, for Emerald's square one: its own arrangement, tile for tile
+SOFT = {i: _new[i] for i in LOOKS['shoal']['deep'] if i in _new}
+LOOKS['shoal']['deep'] = [SOFT.get(i, i) for i in LOOKS['shoal']['deep']]
 TWIN.update({**_water, 583: 804, 368: 368})
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
@@ -66,6 +70,13 @@ def proposed(kb):
             pairs.add((TWIN[547], TWIN[544]))                      # a second wall behind the first, where the rock steps back
         out[d] = sorted(list(p) for p in pairs - have)
     return out
+
+
+def poolPairs(kb):
+    """The pairs Emerald shows at the square edge of deep water in a pool, for the soft edge."""
+    keep = set(LOOKS['shoal']['pool']) | {368} | set(SOFT)
+    return {d: sorted([SOFT.get(a, a), SOFT.get(b, b)] for a, b in {tuple(p[:2]) for ctx in ('general', 'cave') for p in kb['adjacency'][ctx][d]}
+                      if a in keep and b in keep and (a in SOFT or b in SOFT)) for d in ('east', 'south')}
 
 
 def machinePairs():
@@ -94,7 +105,7 @@ def build(kb):
     looks = {}
     for name, look in LOOKS.items():
         ids = idsOf(look)
-        shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in (approvedPairs(look['secondary']) if name == 'gems' else []) for p in s[d]] for d in ('east', 'south')}
+        shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
     return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks}
