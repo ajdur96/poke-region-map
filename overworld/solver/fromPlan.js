@@ -20,6 +20,7 @@ const { crossWater, slidePorts } = require('./plan.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
+const ALWAYS = { mine:'pit' };                                   // owner, 2026-12-23: "mines should always be pits"
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
@@ -45,7 +46,7 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
-  const shown = {}, nextLook = (k, goes) => { if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  const shown = {}, nextLook = (k, goes) => { if (ALWAYS[k]) return ALWAYS[k]; if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
     if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind, l.goes), ...(l.cell === undefined ? {} : { cell:l.cell }) };

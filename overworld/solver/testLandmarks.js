@@ -87,6 +87,8 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
   const c = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave' }, { x:1, y:0, kind:'cave' }] }, { seed:1 });
   check(c.fixture.squares.map(q => q.landmark.look).join() === 'mound,brownCave', 'a second cave takes the second look');
   const u = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave', goes:'up' }, { x:1, y:0, kind:'cave', goes:'down' }] }, { seed:1 });
+  const mines = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'mine' }, { x:1, y:0, kind:'mine', goes:'down' }] }, { seed:1 });
+  check(mines.fixture.squares.every(q => q.landmark.look === 'pit'), 'a mine is always a pit');
   check(u.fixture.squares.map(q => q.landmark.look).join() === 'mountain,pit', 'a cave that goes up is a mountain, the first that goes down a pit');
   check(p.fixture.squares[0].landmark.look === 'mound' && !p.fixture.squares[1].landmark && p.notes.some(n => /no look for a volcano/.test(n)), 'fromPlan gives each kind its look and reports one that has none');
 }
