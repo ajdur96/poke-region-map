@@ -2734,7 +2734,7 @@ function iconFor(t){
     if (d === 'cave' || d === 'sea-cave' || d === 'mine') return cl[0] === 'E' ? 'snowpeak' : 'mountain';
     if (d === 'ruins') return 'ruins';
     if (d === 'deep-forest' || d === 'swamp') return /^(D|E|Cfc)/.test(cl) ? 'pine' : 'tree';
-    if (d === 'wreck') return 'water';
+    if (d === 'wreck' || d === 'dive-spot') return 'water';
     return 'building'; }
   if (t.trailhead){ const f = t.trailhead.feature;
     return f === 'great tree' ? (/^(D|E|Cfc)/.test(cl) ? 'pine' : 'tree') : f === 'cave mouth' ? 'mountain' : f === 'ruins' ? 'ruins' : 'tower'; }

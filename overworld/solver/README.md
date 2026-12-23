@@ -35,6 +35,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
 | `fromPlan.js` | A whole region's plan made into the solver's input: which routes are dirt, tidied water, sea routes, squares seen past the edge. |
 | `testHarbor.js` | Tests: a bay over square corners, a sea route, dirt from town to town (fixture `harbor`). |
+| `relief.js` | Rock terraces with stairs (one or two levels) and one-way ledges, highest real ground first. Tests: `testRelief.js` (fixture `hills3x3`). |
 | `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |
 | `loadKb.js` | The knowledge base plus every metatile this project adds (`engine/*/metatiles.json`), for Node. |
 | `../landmarks.json` | What stands at each kind of landmark, tile by tile, and where in Emerald it comes from. |
@@ -50,4 +51,4 @@ node overworld/solver/runPair.js overworld/solver/fixtures/woods3x3.json
 python3 tools/export/solvedRegion.py overworld/solver/out/woods3x3.json tests/fixtures/woods3x3-package --name Woods3x3 --start 1,1
 ```
 
-Not here yet: relief, towns, scenery maps, landmarks, other biomes.
+Not here yet: cliffs that cross a square's edge, whole mountains, other biomes.
