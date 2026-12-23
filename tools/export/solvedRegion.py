@@ -36,7 +36,8 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'mauville': ('gTileset_General', 'gTileset_Mauville'),
             'lavaridge': ('gTileset_General', 'gTileset_Lavaridge'), 'fallarbor': ('gTileset_General', 'gTileset_Fallarbor'),
             'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
-            'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove')}
+            'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
+            'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}

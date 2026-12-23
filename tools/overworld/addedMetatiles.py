@@ -6,8 +6,12 @@ import glob
 import json
 import os
 import struct
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import cutTileset  # noqa: E402
+
 KB = os.path.join(ROOT, 'overworld', 'metatileKb.json')
 ADDED = sorted(glob.glob(os.path.join(ROOT, 'engine', '*', 'metatiles.json')))
 NUM_PRIMARY = 512
@@ -20,6 +24,10 @@ def readJson(path):
 
 def withAdded(kb, added):
     """kb plus the added metatiles: behaviour from the vanilla metatile each is like, one collision and elevation."""
+    if added.get('newTileset'):
+        if added['secondary'] in kb['tilesets']:
+            raise ValueError(f'{added["secondary"]}: Emerald has a tileset of that name')
+        kb['tilesets'][added['secondary']], kb['cells'][added['secondary']] = [], {}
     tiles, cells = kb['tilesets'][added['secondary']], kb['cells'][added['secondary']]
     for m in added['metatiles']:
         if added.get('replaces'):       # General is full: takes the place of a metatile no map uses
@@ -30,7 +38,7 @@ def withAdded(kb, added):
             continue
         if m['id'] - NUM_PRIMARY != len(tiles):
             raise ValueError(f'{added["secondary"]}: metatile {m["id"]} does not follow the {len(tiles)} already there')
-        tiles.append(dict(tiles[m['like'] - NUM_PRIMARY]))
+        tiles.append(dict(kb['tilesets']['general'][m['like']] if m['like'] < NUM_PRIMARY else tiles[m['like'] - NUM_PRIMARY]))
         cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]]
     return kb
 
@@ -50,6 +58,12 @@ def addToRenderer(ns):
             generalSets.append(added)
             continue
         key = ('general', added['secondary'])
+        if added.get('newTileset'):
+            pal, tiles, prim, _, primAttr, _ = ns['tileset_pair']('general', 'petalburg')
+            own, palettes = cutTileset.cut(ns['PE'], added)
+            ns['_cache'][key] = (pal[:cutTileset.FIRST_PALETTE] + palettes, tiles[:NUM_PRIMARY] + own, prim, cutTileset.tables(added)[0], primAttr,
+                                 cutTileset.tables(added)[1])
+            continue
         pal, tiles, prim, sec, primAttr, secAttr = ns['tileset_pair'](*key)
         if len(sec) == 16*added['vanillaCount']:
             sec += b''.join(struct.pack('<8H', *m['entries']) for m in added['metatiles'])

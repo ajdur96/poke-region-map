@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dca..fa5ce94d 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -1625,6 +1625,28 @@ const u16 gTilesetPalettes_UnionRoom[][16] =
+ 
+ const u32 gTilesetTiles_UnionRoom[] = INCGFX_U32("data/tilesets/secondary/union_room/tiles.png", ".4bpp.fastSmol");
+ 
++const u32 gTilesetTiles_KantoLandmarks[] = INCGFX_U32("data/tilesets/secondary/kantolandmarks/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_KantoLandmarks[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/kantolandmarks/palettes/15.pal", ".gbapal"),
++};
++
+ #else
+ 
+ const u32 gTilesetTiles_Building_Frlg[] = INCGFX_U32("data/tilesets/primary/building_frlg/tiles.png", ".4bpp.smol");
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c23..9f70fbdc 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -833,6 +833,17 @@ const struct Tileset gTileset_UnionRoom =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_KantoLandmarks =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_KantoLandmarks,
++    .palettes = gTilesetPalettes_KantoLandmarks,
++    .metatiles = gMetatiles_KantoLandmarks,
++    .metatileAttributes = gMetatileAttributes_KantoLandmarks,
++    .callback = NULL,
++};
++
+ #else
+ 
+ // FRLG tilesets
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00f..863fdbe2 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -210,6 +210,9 @@ const u16 gMetatileAttributes_MysteryEventsHouse[] = INCBIN_U16("data/tilesets/s
+ const u16 gMetatiles_UnionRoom[] = INCBIN_U16("data/tilesets/secondary/union_room/metatiles.bin");
+ const u16 gMetatileAttributes_UnionRoom[] = INCBIN_U16("data/tilesets/secondary/union_room/metatile_attributes.bin");
+ 
++const u16 gMetatiles_KantoLandmarks[] = INCBIN_U16("data/tilesets/secondary/kantolandmarks/metatiles.bin");
++const u16 gMetatileAttributes_KantoLandmarks[] = INCBIN_U16("data/tilesets/secondary/kantolandmarks/metatile_attributes.bin");
++
+ #else
+ 
+ const u16 gMetatiles_Building_Frlg[] = INCBIN_U16("data/tilesets/primary/building_frlg/metatiles.bin");

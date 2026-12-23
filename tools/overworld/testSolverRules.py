@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import addedMetatiles  # noqa: E402
 import buildSolverRules as sr  # noqa: E402
+import cutTileset  # noqa: E402  (addedMetatiles puts engine/ on the path)
 
 RULES = os.path.join(HERE, '..', '..', 'overworld', 'solver', 'rules-petalburg.json')
 
@@ -41,7 +42,23 @@ class FreshnessTests(unittest.TestCase):
     def testAddedMetatilesUseVanillaPieces(self):
         for path in addedMetatiles.ADDED:
             with self.subTest(path):
-                self.checkPieces(addedMetatiles.readJson(path))
+                added = addedMetatiles.readJson(path)
+                (self.checkCut if added.get('newTileset') else self.checkPieces)(added)
+
+    def checkCut(self, added):
+        """A tileset of our own: it fits Emerald's layout, and every tile is cut whole from what the engine carries."""
+        tiles, palettes = cutTileset.cut(os.environ['ENGINE_DIR'], added)
+        self.assertLessEqual(len(tiles), 512)
+        self.assertLessEqual(len(palettes), 7)
+        self.assertTrue(all(len(p) == 16 for p in palettes))
+        self.assertTrue(all(v for t, spec in zip(tiles, added['tiles']) for p in spec['parts']
+                            for i in range(64) if int(p.split(':')[5], 16) >> i & 1 for v in [t[i//8][i % 8]]), 'a part takes a see-through pixel')
+        self.assertEqual([m['id'] for m in added['metatiles']], list(range(512, 512 + len(added['metatiles']))))
+        for m in added['metatiles']:
+            for e in m['entries']:
+                if e & 0x3FF >= 512:
+                    self.assertLess((e & 0x3FF) - 512, len(tiles), m['name'])
+                    self.assertEqual(e >> 12, added['tiles'][(e & 0x3FF) - 512]['palette'], m['name'])
 
     def checkPieces(self, added):
         folder = os.path.join(os.environ['ENGINE_DIR'], 'data', 'tilesets')

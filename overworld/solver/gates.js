@@ -49,14 +49,15 @@ function kbIndex(kb, sec, approved = null){
 // The O4 knowledge base plus the metatiles this project adds to a tileset (engine/<set>/metatiles.json, one set at a time). Returns a
 // new object; the file itself stays vanilla. tools/overworld/addedMetatiles.py does the same in Python.
 function withAdded(kb, added){
-  const sec = added.secondary, tiles = kb.tilesets[sec].slice(), cells = { ...kb.cells[sec] };
+  if (added.newTileset && kb.tilesets[added.secondary]) throw new Error(`${added.secondary}: Emerald has a tileset of that name`);
+  const sec = added.secondary, tiles = (added.newTileset ? [] : kb.tilesets[sec]).slice(), cells = { ...kb.cells[sec] };
   for (const m of added.metatiles){
     if (added.replaces){                      // General is full: takes the place of a metatile no map uses
       if (cells[m.id]) throw new Error(`${sec}: metatile ${m.id} stands in a vanilla map`);
       tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
     }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
-    tiles.push({ ...tiles[m.like - NUM_PRIMARY] }); cells[m.id] = [[m.collision, m.elevation, 0]];
+    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]) }); cells[m.id] = [[m.collision, m.elevation, 0]];
   }
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }

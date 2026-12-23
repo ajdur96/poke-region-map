@@ -21,6 +21,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
+sys.path.insert(0, HERE)
+import cutTileset  # noqa: E402
 import encounters  # noqa: E402
 import mapFormat  # noqa: E402
 
@@ -119,11 +121,18 @@ def replaceMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles replaced in {added["tileset"]}'
 
 
+def newTileset(engine, name):
+    """Cut <name>/metatiles.json's tileset from the engine's own; hooks.patch is what makes the build compile it."""
+    with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
+        return cutTileset.write(engine, json.load(f))
+
+
 GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
               'junkyard': lambda engine: addMetatiles(engine, 'junkyard'),
               'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
+              'kantoLandmarks': lambda engine: newTileset(engine, 'kantoLandmarks'),
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 
