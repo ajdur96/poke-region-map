@@ -3906,16 +3906,44 @@ function landmarkKind(l){
 }
 const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
 
+/* Does a cave go up, as a mountain, or down? 'up', 'down', or null for a dungeon that isn't a cave (owner, 2026-12-23).
+   A cave with a real mountain's or hill's name goes up, wherever it stands. So does one on the region's highest real
+   ground: the top class of natural breaks (highGround) over its land squares. Sea caves go up only by name, lava caves keep their own look.
+   hills: names of the region's real mountains and hills; elev: the square's mean height (m); high: the region's highGround. */
+const FIT = 0.9, plain = s => ` ${String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+// Where a region's high ground starts, in metres: natural breaks (Fisher and Jenks) on its land squares' heights, with the
+// fewest classes whose goodness of variance fit reaches FIT, so the terrain sets the share (owner, 2026-12-23: "systematically
+// choose a percentage"). null where the land is level.
+function highGround(land){
+  const v = [...land].sort((a, b) => a - b), n = v.length, sum = [0], sq = [0];
+  v.forEach((x, i) => { const y = x - v[0]; sum.push(sum[i] + y); sq.push(sq[i] + y*y); });
+  const spread = (i, j) => sq[j] - sq[i] - (sum[j] - sum[i])**2/(j - i), all = n ? spread(0, n) : 0; if (n < 2 || v[0] === v[n - 1]) return null;
+  let cost = Array.from({ length:n + 1 }, (_, j) => j ? spread(0, j) : Infinity);
+  for (let k = 2; k <= n; k++){
+    const next = new Array(n + 1).fill(Infinity); let from = 0;
+    for (let j = k; j <= n; j++) for (let i = k - 1; i < j; i++){ const c = cost[i] + spread(i, j); if (c < next[j]){ next[j] = c; if (j === n) from = i; } }
+    cost = next; if (1 - cost[n]/all >= FIT) return v[from];
+  }
+  return v[n - 1];
+}
+function caveGoes(kind, names, hills, elev, high){
+  if (!['cave', 'sea-cave', 'ice-cave'].includes(kind)) return null;
+  const own = names.filter(Boolean).map(plain);
+  if (hills.some(h => plain(h).trim() && own.some(n => n.includes(plain(h))))) return 'up';
+  return kind !== 'sea-cave' && elev != null && high != null && elev >= high ? 'up' : 'down';
+}
+const isHill = l => /\b(peak|mountain|summit|massif|hill|volcano)\b/.test(l.kind || '');
+
 /* The three encounter zones of one dungeon (one per floor), built on the profile of the square it stands in.
    surface: that square's zone profile (with climateWC if the Forge has climate); dg: { kind, archetype };
    owner: { id, name } (the landmark). Deep floors of caves and buildings are sheltered: only the yearly mean
    temperature counts, no rainfall (dungeon decisions log). Caves and indoor dungeons are Night-only (decided);
-   deep forests and swamps keep all four times. */
+   deep forests and swamps keep all four times. A cave that goes up (dg.goes) counts its floors upwards. */
 const UNDER = new Set(['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins']), OPEN_K = new Set(['deep-forest', 'swamp']);
 const BELOW = new Set(['sewer', 'landfill', 'wreck', 'mine']);
 function dungeonZones(surface, dg, owner){
   const arch = dg.archetype, group = UNDER.has(arch) ? 'underground' : OPEN_K.has(arch) ? 'open' : 'built';
-  const names = group === 'open' ? ['Edge', 'Interior', 'Heart'] : group === 'underground' || BELOW.has(dg.kind) ? ['1F', 'B1F', 'B2F'] : ['1F', '2F', '3F'];
+  const names = group === 'open' ? ['Edge', 'Interior', 'Heart'] : dg.goes === 'up' ? ['1F', '2F', '3F'] : group === 'underground' || BELOW.has(dg.kind) ? ['1F', 'B1F', 'B2F'] : ['1F', '2F', '3F'];
   const water = (surface.water && surface.water.total) || 0;
   const wet = ['sea-cave', 'swamp'].includes(arch) || ['sewer', 'wreck'].includes(dg.kind) || (group !== 'built' && water > 0.1);
   const methods = { grass:true, surf:wet, fish:wet, rockSmash:group === 'underground' };
@@ -3930,7 +3958,7 @@ function dungeonZones(surface, dg, owner){
   });
 }
 
-const api = { VERSION, LOOKS, KINDS, ANYWHERE, dungeonZones, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+const api = { VERSION, LOOKS, KINDS, ANYWHERE, dungeonZones, caveGoes, highGround, isHill, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
               EXTRA_MIN, ROUTE_MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DungeonPlace = api;
@@ -6936,6 +6964,17 @@ function layRoutes(){
   snapLandmarks();
   connectLandmarks();
   placeTrailheads();
+  markCaves();
+}
+// Which caves go up as mountains and which go down (owner, 2026-12-23): t.dungeon.goes, read by the floor names and the map solver
+function markCaves(){
+  if (typeof DungeonPlace === 'undefined' || !state.sq) return;
+  const hills = ((state.source && state.source.landmarks) || []).filter(DungeonPlace.isHill).map(l => l.name);
+  const high = state.elev ? DungeonPlace.highGround([...state.sqElev].filter((_, k) => state.sq[k] !== 'water')) : null;
+  for (const t of state.towns) if (t.dungeon){
+    const goes = DungeonPlace.caveGoes(t.dungeon.kind, [t.name, t.namedAfter], hills, state.elev && state.sqElev[t.y*MW + t.x], high);
+    if (goes && goes !== t.dungeon.goes) t.dungeon = { ...t.dungeon, goes };
+  }
 }
 
 // ===== Dungeons and trailheads (plan B, dungeon decisions log 2026-12-12) =====
@@ -7813,12 +7852,12 @@ function showInfo(){
     const n = state.routes.filter(r => r.a === t.id || r.b === t.id).length;
     const dg = t.dungeon, DK = typeof DungeonPlace !== 'undefined' ? DungeonPlace.KINDS : {};
     const kind = t.kind === 'city' && t.size === 2 ? 'Big city (2 squares)'
-      : dg ? `Dungeon: ${(DK[dg.kind] || { word:dg.kind }).word.toLowerCase()} · ${dg.floors} floors · look: ${dg.look}<br>From ${dg.source === 'terrain' ? 'terrain (no real feature found)' : esc(dg.source)}${dg.trailhead ? ' · also the trailhead into wild squares' : ''}${dg.weak ? ' · weak fit (its route had nothing better)' : ''}`
+      : dg ? `Dungeon: ${(DK[dg.kind] || { word:dg.kind }).word.toLowerCase()} · ${dg.floors} floors${dg.goes ? `, going ${dg.goes}${dg.goes === 'up' ? ' (a mountain)' : ''}` : ''} · look: ${dg.look}<br>From ${dg.source === 'terrain' ? 'terrain (no real feature found)' : esc(dg.source)}${dg.trailhead ? ' · also the trailhead into wild squares' : ''}${dg.weak ? ' · weak fit (its route had nothing better)' : ''}`
       : t.trailhead ? `Trailhead (${esc(t.trailhead.feature)}) into a wild square`
       : t.lake ? 'Lake (landmark)' : { city:'City', town:'Town', landmark:'Landmark' }[t.kind];
     box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.floating ? '<br>Floats on the water, like Pacifidlog Town' : ''}${t.moved ? `<br>Moved ${t.moved} square${t.moved > 1 ? 's' : ''} from its real position to fit` : ''}${t.borrowed ? '<br>Named after a real place just outside the frame' : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
     actionBtn(t.locked ? 'UNLOCK' : 'LOCK', () => { t.locked = !t.locked; });
-    actionBtn('RENAME', async () => { const v = await askText('New name:', t.name); if (v) t.name = v.trim(); });
+    actionBtn('RENAME', async () => { const v = await askText('New name:', t.name); if (v){ t.name = v.trim(); markCaves(); } });
     actionBtn('SIZE', () => {      // city → big city → town → landmark → city
       if (t.kind === 'city' && t.size !== 2){ if (!makeBig(t, state.towns, false)){ t.kind = 'town'; setStatus('No room to grow — made it a town.'); } }
       else if (t.kind === 'city'){ t.size = 1; t.kind = 'town'; }
@@ -8442,7 +8481,7 @@ $('listBody').addEventListener('click', async e => {
     const cur = type === 'town' ? townById(id) : state.routes[id];
     const v = await askText(type === 'town' ? 'Rename this place:' : 'Rename this route:', cur.name);
     if (!v || !v.trim()) return;
-    pushUndo(); cur.name = v.trim(); if (type === 'route') cur.custom = true;
+    pushUndo(); cur.name = v.trim(); if (type === 'route') cur.custom = true; else markCaves();
     renumber(); render(); showInfo(); return;
   }
   if (type === 'town'){ const t = townById(id); state.sel = { type:'town', id }; state.cursor = { x:t.x, y:t.y }; }
@@ -8539,9 +8578,11 @@ function applySnap(sn){
   Object.assign(state, { terrain:sn.terrain.slice(), cover:sn.cover ? sn.cover.slice() : null, coverPaint:sn.coverPaint ? sn.coverPaint.slice() : null, coverVer:(state.coverVer || 0) + 1, climate:sn.climate || null, coast:sn.coast ? sn.coast.slice() : null, towns:structuredClone(sn.towns), routes:structuredClone(sn.routes),
     startId:sn.startId, nextId:sn.nextId, seed:sn.seed, variant:sn.variant || 0, sel:null, linkFrom:null,
     regionName:sn.regionName || '', regionNameCustom:!!sn.regionNameCustom });
+  markCaves();                                      // regions saved before caves had a direction
   if (!state.regionName) suggestRegionName();
   $('flavorNames').checked = sn.flavor; $('bendy').value = sn.bendy; setBendyLabel();
   derive();                                          // rebuilds lakes + square summaries, clears the path cache
+  markCaves();                                       // regions saved before caves had a direction
   renumber();
   const st = townById(state.startId); if (st) state.cursor = { x:st.x, y:st.y };
   render(); showInfo();

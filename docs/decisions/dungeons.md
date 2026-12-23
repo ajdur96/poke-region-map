@@ -108,6 +108,14 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Blend** = Σ w·value over applicable sources ÷ Σ w; starting weights canon 0.45, habitat 0.25, Pokédex 0.15, object 0.15, organism 0.25.
 - **Object map:** `data/profiles/dungeon_src/object_map.tsv` — Gen 1–4 rows owner-reviewed; **Gen 5–9 rows (28) owner to review.**
 
+## Caves that go up or down (owner, 2026-12-23)
+
+- **Up:** a cave with a real mountain's or hill's name ("any caves that are actually named after real life mountains or hills should be mountains"), wherever it stands; then any cave on the region's highest real ground. Floors 1F, 2F, 3F.
+- **Down:** every other cave. Floors 1F, B1F, B2F.
+- **Claude's choices, open to change:** a real mountain or hill is a landmark of kind mountain, hill, peak, summit, massif or volcano; sea caves go up only by name; lava caves and mines keep their own looks and go down.
+- **"Highest" is set by the terrain** (the owner asked how to "systematically choose a percentage rather than just a fifth"): natural breaks (Jenks) on the land squares' mean elevation, with the fewest classes that reach a goodness of variance fit of 0.9; the top class goes up. Arlington: 3 classes, from 83 m, 28% of its land. Demo regions: 4 classes, 8 to 17%.
+- `caveGoes` in `encounters/dungeonPlace.js`; kept with the dungeon as `goes`. Regions saved earlier get it when they are opened.
+
 ## Engine fact
 
 - Emerald-family and FRLG-family maps can coexist in one ROM; only seamless outdoor connections conflict. **Any dungeon can use any Emerald or FRLG cave tileset.**

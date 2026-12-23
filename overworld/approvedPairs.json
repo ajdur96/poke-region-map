@@ -77,10 +77,11 @@
   {
    "id": "pit",
    "secondary": "general",
-   "status": "pit approved by the owner 2026-12-23, who asked for a more organic shape; the stepped shape's own pairs shown the same day",
-   "why": "A pit of General cliff, three tiles deep, drawn by solver/pit.js: its upper corners, the steps in its north wall and the ends of the side walls and the south rim.",
-   "east": [[2, 114], [112, 2], [117, 122], [117, 145], [117, 169]],
-   "south": [[1, 112], [1, 114], [112, 1], [114, 1], [116, 169], [137, 137], [137, 169], [169, 120], [169, 122]]
+   "status": "approved by the owner 2026-12-23, two and three levels deep",
+   "why": "A pit of General cliff drawn by solver/pit.js. Only the wall round its doorway's arch is new: Route 116's doorway stands lower in a taller wall. cells: the rounded ends of the rim, which nobody can step on.",
+   "east": [[121, 159], [159, 121]],
+   "south": [[1, 159]],
+   "cells": [[211, 1, 0], [212, 1, 0]]
   },
   {
    "id": "pond-rocks",
