@@ -165,14 +165,26 @@ def plan(pkg, maps, kb):
     doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
     if doors:
         print(f'{len(doors)} landmark doors to walk to')
-    while doors:
-        path, cur2, elev = bfs(grid, cur, elev, doors)
-        if path is None:
-            fail(f'no walk reaches the landmark door at {owner[min(doors)]}')
-        for d in path:
-            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
-            moves.append((d, owner[cur]))
-        doors.remove(cur)
+    # up every hill's stairs to its highest ground, and off every ledge: one step down lands two tiles further
+    at = lambda s, p: ((s['x'] - x0)*N + p[0], (s['y'] - y0)*Hm + p[1])   # noqa: E731
+    tops = {at(s, s['hill']['top']) for s in sq.values() if 'hill' in s}
+    drops = {at(s, (g['x'] + g['w']//2, g['y'] - 1)) for s in sq.values() for g in s.get('ledges', [])}
+    if tops or drops:
+        print(f'{len(tops)} hills to climb, {len(drops)} ledges to jump')
+    for what, goals in (('landmark door', doors), ('hilltop', tops), ('ledge', drops)):
+        while goals:
+            path, cur2, elev = bfs(grid, cur, elev, goals)
+            if path is None:
+                fail(f'no walk reaches the {what} at {owner[min(goals)]}')
+            for d in path:
+                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                moves.append((d, owner[cur]))
+            goals.remove(cur)
+            if what == 'ledge':
+                cur = (cur[0], cur[1] + 2)
+                moves.append(('D', owner[cur]))
+                if not grid[cur][0]:
+                    fail(f'the ledge above {owner[cur]} lands on a tile nobody can stand on')
     return moves
 
 

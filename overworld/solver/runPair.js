@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
+const Relief = require('./relief.js');
 const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -24,7 +25,7 @@ function runPair(fx, opts = {}){
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
   const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
-    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}) }));
+    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   // a landmark's look may bring another secondary (landmark.js keeps its tiles away from the edges)
@@ -35,14 +36,14 @@ function runPair(fx, opts = {}){
   // scenery maps: every tile blocks, so the river can't be surfed out of the region
   const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
-  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams);
+  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
   const visual = G.visual(atlas, fx.secondary, maps);
   return {
     ok:technical.pass && gameplay.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, issues:gameplay.issues.slice(0, 50) }, visual },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
-      secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), backtracks:q.backtracks })),
+      secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
     secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}),
   };
 }

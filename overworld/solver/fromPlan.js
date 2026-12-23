@@ -11,6 +11,8 @@
 //             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
+//   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
+//             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
 //   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them)
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
@@ -24,7 +26,8 @@ const ROAD_SHARE = 0.25;                         // share of a route on real roa
 const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
-//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }], ocean:[{ x, y }] }
+//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }], ocean:[{ x, y }],
+//         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [];
@@ -130,6 +133,7 @@ function fromPlan(plan, opts){
     tidy();
   }
   for (const q of out) if (q.sea) land(q, per);
+  if (plan.elev) for (const q of out) if (!q.town) Object.assign(q, rise(plan, q, per));
   for (const k of beyond){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
     out.push({ x, y, role:'beyond', look:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
   markSea(out, per, plan.ocean || [], notes);
@@ -140,7 +144,15 @@ function fromPlan(plan, opts){
     for (let y = cy - CORNER; y < cy + CORNER; y++) for (let x = cx - CORNER; x < cx + CORNER; x++) if (wet(x, y)) any = true;
     if (any) diagonals.push({ a:i, b, side:s }); } });
   return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
-    border:opts.border || [[198, 199], [199, 198]], squares:out, seams, diagonals }, notes, bad };
+    border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
+}
+// How much a square's land rises, in metres, and the coarse cell of its highest ground
+function rise(plan, q, per){
+  const { sub } = plan, W = (plan.cw/per)*sub, land = [];
+  for (let y = 0; y < sub; y++) for (let x = 0; x < sub; x++){ const i = (q.y*sub + y)*W + q.x*sub + x; if (!plan.terrain || plan.terrain[i] !== 0) land.push([plan.elev[i], x, y]); }
+  if (land.length < 4) return {};
+  land.sort((a, b) => a[0] - b[0]); const at = f => land[Math.round((land.length - 1)*f)], [top, x, y] = at(0.9), mid = v => Math.floor((v + 0.5)*per/sub);
+  return { rise:Math.round(top - at(0.1)[0]), high:mid(y)*per + mid(x) };
 }
 // Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.
 function roomAtSea(q, per){

@@ -130,7 +130,8 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
   return { pass:!issues.length, pairsChecked, issues, approvedPairsUsed:Object.fromEntries(used) };
 }
 
-function gameplay(kb, sec, maps, seams){
+// hills: how many squares must have a hill the player can climb (relief.js least)
+function gameplay(kb, sec, maps, seams, hills = 0){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s)); return index.get(s); }, issues = [];
   // lay the maps out in one world grid by their region position (x, y); without positions, a row (the O6 pair)
   const N = maps[0].w, H0 = maps[0].h;
@@ -147,13 +148,13 @@ function gameplay(kb, sec, maps, seams){
   // state = cell + elevation the mover carries
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
   const surfable = t => t !== null && t.coll === 0 && t.elev === 1 && /WATER|POND/.test(t.beh);
-  const reach = (start, surf = false) => {
-    const seen = new Set(), q = [];
-    const enter = (c, e) => { const k = c*16 + e; if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
+  const reach = (start, surf = false, back = null) => {
+    const seen = new Set(), q = []; let from = -1;
+    const enter = (c, e) => { const k = c*16 + e; if (back && from >= 0){ if (!back.has(k)) back.set(k, []); back.get(k).push(from); } if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
     const t0 = world[start]; if (!passable(t0)) return new Set();
     enter(start, t0.elev);
     while (q.length){
-      const [c, e] = q.pop(), x = c % W, y = (c/W) | 0;
+      const [c, e] = q.pop(), x = c % W, y = (c/W) | 0; from = c*16 + e;
       for (const [side, [dx, dy]] of Object.entries(DIRS)){
         let X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         let t = world[Y*W + X];
@@ -214,7 +215,17 @@ function gameplay(kb, sec, maps, seams){
   // open ground (owner, 2026-12-22): on squares planned from masses the player reaches a minimum share of the land, and
   // every tile of tall grass; other ground out of reach is counted
   const onFoot = openings.length ? reach(openings[0].cell) : new Set();
+  // a ledge never leads where there is no way back: from every tile on foot an opening can be reached again
+  if (openings.length){
+    const back = new Map(), all = reach(openings[0].cell, false, back), home = new Set(), todo = [];
+    for (let e = 0; e < 16; e++){ const k = openings[0].cell*16 + e; home.add(k); todo.push(k); }
+    for (const k of todo) for (const p of back.get(k) || []) if (!home.has(p)){ home.add(p); todo.push(p); }
+    const safe = new Set([...home].map(k => (k/16) | 0)), stuck = [...all].filter(c => !safe.has(c) && c !== openings[0].cell);
+    if (stuck.length) issues.push({ rule:'no way back from here', tiles:stuck.length, x:stuck[0] % W, y:(stuck[0]/W) | 0 });
+  }
+  let climbed = 0;
   const ground = maps.map((m, mi) => {
+    if (m.hill){ const up = [m.hill.stairs, m.hill.top].map(([x, y]) => cellOf(mi, y*m.w + x)); if (up.every(c => (sailed || onFoot).has(c))) climbed++; else issues.push({ rule:"a hill's stairs out of reach", map:mi }); }
     const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
     for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot, L = m.landmark;
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
@@ -229,7 +240,8 @@ function gameplay(kb, sec, maps, seams){
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });
     return g;
   });
-  return { pass:!issues.length, ground, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
+  if (climbed < hills) issues.push({ rule:'too little of the region rises', hills:climbed, least:hills });
+  return { pass:!issues.length, ground, hills:climbed, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }
 
 // visual stats against the six grassland routes' 2×2 windows (featureAtlas micro) and pairs (solver rule counts)

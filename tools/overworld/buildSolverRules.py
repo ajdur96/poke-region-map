@@ -70,6 +70,11 @@ BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489,
 BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863], 'ewBottom': [844, 864, 865],
                 'ewShadow': [845, 866, 867]}
 # O8a town buildings, cut whole from vanilla maps: map, x, y, w, h, door column and row. All General tiles, so they fit any Emerald-family secondary.
+# O8a relief: General's cliff as Routes 116 and 123 build raised rock from it (up: the second tier, standing on the first), its
+# stairs (one tile wide, or the first and second of two) and Route 101's ledge (west end, middle, east end)
+CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
+         'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
+CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
@@ -177,6 +182,16 @@ def rockCell(kb, m):
     return m, 1, elev, 'landmark'
 
 
+def reliefCells(kb):
+    """Relief's states by name; collision and elevation are ones Emerald gives each metatile."""
+    out = {'cliff': {k: (m, 1, 0, 'landmark') for k, m in CLIFF.items()}, 'stairs': [(m, 0, 3, 'landmark') for m in STAIRS],
+           'ledge': [(m, 1, 0, 'landmark') for m in LEDGE]}
+    out['cliff']['top'] = (CLIFF_TOP, 0, 3, 'landmark')
+    for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge']]:
+        assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]], f'{m} never carries collision {c}, elevation {e}'
+    return out
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
@@ -242,7 +257,8 @@ def build(engine, sec):
     kit = buildingCells(engine) if wet else {}
     walls = {c for b in kit.values() for c in b['cells']}
     looks = landmarkLooks(kb) if wet else {}
-    marks = {c for b in looks.values() for c in b['cells'] if c}
+    relief = reliefCells(kb) if wet else {}
+    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge']} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
@@ -322,6 +338,9 @@ def build(engine, sec):
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
     if looks:
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
+    if relief:
+        out['relief'] = {'cliff': {k: index[c] for k, c in relief['cliff'].items()}, 'stairs': [index[c] for c in relief['stairs']],
+                         'ledge': [index[c] for c in relief['ledge']]}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]

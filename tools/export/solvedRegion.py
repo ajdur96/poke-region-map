@@ -166,7 +166,8 @@ def build(solved, name, start=None):
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
-             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}} if q.get('landmark') else {})}
+             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}} if q.get('landmark') else {}),
+             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers')}} if q.get('hill') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for q, n in zip(squares, names) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

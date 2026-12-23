@@ -141,6 +141,12 @@ const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansio
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
+// O8a hills3x3: the same forest and meadow with relief: higher ground to the north-east, every square's highest cell given
+function makeReliefFixture(name, seed){
+  const fx = makeWoodsFixture(name, seed, { water:false }); fx.relief = true;
+  for (const q of fx.squares){ q.rise = 10*(q.x + 2 - q.y); q.high = (2 + 2*q.y)*fx.per + 6 - 2*q.x; }
+  return fx;
+}
 function makeLandmarkFixture(name, seed, marks, opts){
   const { kinds } = require('../landmarks.json');
   const fx = makeWoodsFixture(name, seed, opts);
@@ -160,6 +166,7 @@ const REGIONS = {
   grass2x2:() => makeRegionFixture('grass2x2', 2, 2, [[0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 1, 1]], 2202),
   grass3x3:() => makeRegionFixture('grass3x3', 3, 3, [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 1, 1], [1, 1, 1, 2],
     [0, 1, 1, 1], [1, 1, 2, 1], [0, 2, 1, 2], [1, 2, 2, 2]], 3303),
+  hills3x3:() => makeReliefFixture('hills3x3', 7708),
   woods3x3:() => makeWoodsFixture('woods3x3', 5101),
   town3x3:() => makeTownFixture('town3x3', 6101),
 };
