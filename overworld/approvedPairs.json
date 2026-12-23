@@ -1,6 +1,6 @@
 {
  "format": "poke-region-map-approved-pairs/1",
- "note": "Neighbour pairs vanilla Emerald never shows, let in only after the owner approves them by eye on a review sheet (overworld-architecture > Legality). Every tile's collision and elevation are vanilla, and so are the metatiles, except the bridge ends 862 to 867 (engine/bridgeEnds).",
+ "note": "Neighbour pairs vanilla Emerald never shows, let in only after the owner approves them by eye on a review sheet (overworld-architecture > Legality). Every tile's collision and elevation are vanilla, and so are the metatiles, except this project's own: the bridge ends 862 to 867 (engine/bridgeEnds) and the tower's roof edge 715 to 718 (engine/skyPillarRoof).",
  "sets": [
   {
    "id": "bridge-plain-water",
@@ -41,6 +41,38 @@
    "why": "The dirt road runs right up to a wooden bridge, on both axes. Emerald's bridges of this kind always start on grass.",
    "east": [[2, 288], [290, 2], [281, 862], [297, 864], [863, 281], [865, 297]],
    "south": [[288, 848], [290, 849], [846, 288], [847, 290]]
+  },
+  {
+   "id": "trick-house-on-grass",
+   "secondary": "mauville",
+   "status": "approved by the owner 2026-12-22",
+   "why": "The Trick House's side walls and corners beside open grass. On Route 110 a hedge or a cliff stands there.",
+   "east": [[645, 1], [653, 1], [674, 1], [682, 1]],
+   "south": [[682, 1]]
+  },
+  {
+   "id": "lava-cave-mound",
+   "secondary": "lavaridge",
+   "status": "approved by the owner 2026-12-22",
+   "why": "A free-standing mound of Lavaridge's red cliff, tile for tile the shape of the General mound (Route 120).",
+   "east": [[619, 624], [1, 611]],
+   "south": [[619, 624], [619, 611], [611, 627]]
+  },
+  {
+   "id": "brown-cave-mound",
+   "secondary": "fallarbor",
+   "status": "approved by the owner 2026-12-22",
+   "why": "A free-standing mound of Fallarbor's brown cliff, tile for tile the shape of the General mound (Route 120).",
+   "east": [[581, 570], [589, 578], [613, 586]],
+   "south": [[577, 601], [609, 1], [586, 1]]
+  },
+  {
+   "id": "sky-pillar-on-sand",
+   "secondary": "pacifidlog",
+   "status": "approved by the owner 2026-12-22",
+   "why": "Sky Pillar standing on General sand, away from its island, and its roof closed with the four metatiles in engine/skyPillarRoof.",
+   "east": [[289, 688], [289, 715], [676, 289], [684, 289], [692, 289], [715, 716], [716, 716], [716, 717], [717, 718], [718, 289]],
+   "south": [[289, 715], [289, 716], [289, 717], [289, 718], [688, 289], [689, 289], [691, 289], [692, 289], [714, 289], [715, 672], [716, 674], [717, 674], [718, 676]]
   }
  ]
 }

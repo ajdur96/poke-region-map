@@ -7,11 +7,13 @@
 //   water     coarse water is tidied before any tile is chosen: no two bodies touching only at a corner, and dry ground for
 //             every opening (the fewest cells of water give way, as a causeway would)
 //   crossings paths cross water only where a bridge fits (plan.js); where none does, a little water gives way
+//   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
 //   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them)
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
+const { kinds:LOOKS } = require('../landmarks.json');
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
@@ -19,7 +21,7 @@ const ROAD_SHARE = 0.25;                         // share of a route on real roa
 const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
-//         routes:[{ squares:[{ x, y }] from end to end, roadShare }] }
+//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }] }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [];
@@ -35,6 +37,12 @@ function fromPlan(plan, opts){
   for (const q of squares.filter(q => q.town)) for (const [s, [dx, dy]] of Object.entries(OUT)){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
+  }
+  const shown = {}, nextLook = k => { const all = [LOOKS[k]].flat(); shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  for (const l of plan.landmarks || []){
+    const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
+    if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind), ...(l.cell === undefined ? {} : { cell:l.cell }) };
+    else notes.push(`square (${l.x}, ${l.y}): no look for a ${l.kind} yet`);
   }
   if (opts.keep) squares = squares.filter(opts.keep);
   // the largest part joined by openings; an opening onto nothing closes
@@ -111,7 +119,7 @@ function fromPlan(plan, opts){
     for (const q of squares) q.mass = massOf(q.x, q.y, q.town);
     ports = slidePorts(squares, per);
     squares.forEach((q, i) => {
-      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}) };
+      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}) };
       if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings } }); return; }
       try { out.push({ ...base, ...crossWater(q, q.mass, per, ports[i]) }); } catch (e){ bad.push([q, e.message]); }
     });

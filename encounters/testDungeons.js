@@ -86,4 +86,13 @@ assert.strictEqual(D.osmKind({ natural:'cave_entrance' }), 'cave');
 assert.strictEqual(D.osmKind({ landuse:'landfill' }), 'landfill');
 assert.strictEqual(D.osmKind({ man_made:'wastewater_plant' }), 'sewer');
 assert.strictEqual(D.landmarkKind({ kind:'peak', name:'Mt. X' }), 'peak');
+// towers and trick houses (owner, 2026-12-22): real monuments, lookouts and museums, yielding to a real dungeon on the same square
+assert.strictEqual(D.osmKind({ historic:'monument' }), 'tower'); assert.strictEqual(D.osmKind({ man_made:'tower', 'tower:type':'observation' }), 'tower');
+assert.strictEqual(D.osmKind({ man_made:'tower', 'tower:type':'communication' }), null); assert.strictEqual(D.osmKind({ tourism:'museum' }), 'trick-house');
+{ const at = (features, zones = squares) => D.placeDungeons({ gridW:W, gridH:H, seed:7, squares:zones, routes:[routes[3]], towns:[], features, namers }).dungeons, q = routes[3].squares[0];
+  const t = at([{ kind:'tower', name:'Example Monument', x:q.x, y:q.y, real:true }]); assert(t.some(d => d.kind === 'tower' && d.name === 'Example Monument' && d.archetype === 'sacred'), 'a monument becomes a tower with its own name');
+  const both = at([{ kind:'tower', name:'Example Monument', x:q.x, y:q.y, real:true }, { kind:'mine', name:'Example Mine', x:q.x, y:q.y, real:true }]); assert(both.some(d => d.kind === 'mine') && !both.some(d => d.kind === 'tower'), 'a real mine beats a monument on its square');
+  // ruins in a desert open in the Mirage Tower; elsewhere they don't
+  const ruin = [{ kind:'ruins', name:'Example Ruins', x:q.x, y:q.y, real:true }], dry = squares.map(z => ({ ...z, climate:{ koppen:'BWh' }, landcover:{ ...z.landcover, bare:0.8 } }));
+  assert.strictEqual(at(ruin, dry).find(d => d.kind === 'ruins').entrance, 'desert-ruins'); assert.strictEqual(at(ruin).find(d => d.kind === 'ruins').entrance, undefined); }
 console.log('dungeon placement tests passed:', res.dungeons.map(d => `${d.name} (${d.kind}, ${d.why})`).join('; '));

@@ -35,6 +35,9 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
 | `fromPlan.js` | A whole region's plan made into the solver's input: which routes are dirt, tidied water, sea routes, squares seen past the edge. |
 | `testHarbor.js` | Tests: a bay over square corners, a sea route, dirt from town to town (fixture `harbor`). |
+| `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |
+| `loadKb.js` | The knowledge base plus every metatile this project adds (`engine/*/metatiles.json`), for Node. |
+| `../landmarks.json` | What stands at each kind of landmark, tile by tile, and where in Emerald it comes from. |
 | `testShape.js` | Tests: regions that aren't a rectangle of squares (fixture `winding`). |
 | `sceneryMaps.js` | Look-only maps where a river leaves the region. Browser-loadable (`OverworldSceneryMaps`). Tests: `testScenery.js`. |
 | `town.js` | Lays a town's streets and buildings, every street to a door. Browser-loadable (`OverworldTown`). Tests: `testTown.js`. |

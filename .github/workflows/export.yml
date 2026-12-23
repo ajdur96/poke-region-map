@@ -67,6 +67,8 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
+          python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
+          python tools/overworld/regionCheck.py tests/fixtures/more-landmarks-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -146,6 +148,16 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/harbor-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/harbor_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/harbor-package --no-build --out "$RUNNER_TEMP/harbor"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/harbor-package --out "$RUNNER_TEMP/harbor_views"
+      - name: Build the region with a square for every landmark, walk into each doorway and look at it (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/landmarks_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/landmarks-package --no-build --out "$RUNNER_TEMP/landmarks"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/landmarks-package --out "$RUNNER_TEMP/landmarks_views"
+      - name: The same for the four landmark looks with pairs of our own (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/more-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/moreLandmarks_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/more-landmarks-package --no-build --out "$RUNNER_TEMP/moreLandmarks"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/more-landmarks-package --out "$RUNNER_TEMP/moreLandmarks_views"
       - name: Upload the region walk screenshots
         if: always()
         uses: actions/upload-artifact@v4

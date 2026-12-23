@@ -1,0 +1,15 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "approved by the owner 2026-12-22",
+ "note": "The far edge of Sky Pillar's roof, which vanilla never draws because the tower runs off the top of its map. Each metatile is the tower's own bottom row (688, 689, 691, 692) turned upside down: the same 8x8 tiles in the same palettes, no new pixels. Entries as in bridgeEnds. Appended after the tileset's own metatiles, so no vanilla id moves. 'like' is the vanilla metatile whose attributes, collision and elevation each one takes.",
+ "tileset": "gTileset_Pacifidlog",
+ "secondary": "pacifidlog",
+ "folder": "data/tilesets/secondary/pacifidlog",
+ "vanillaCount": 203,
+ "metatiles": [
+  {"id": 715, "name": "roof edge, west corner", "like": 688, "entries": [23191, 22792, 22792, 22808, 27468, 27469, 27452, 27453], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 716, "name": "roof edge, west of the middle", "like": 689, "entries": [22808, 22792, 22792, 22808, 27469, 27470, 27453, 27454], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 717, "name": "roof edge, east of the middle", "like": 691, "entries": [22808, 22792, 22792, 22808, 28494, 28493, 28478, 28477], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 718, "name": "roof edge, east corner", "like": 692, "entries": [22808, 23189, 22792, 23189, 28493, 28492, 28477, 28476], "attributes": 4096, "collision": 1, "elevation": 0}
+ ]
+}

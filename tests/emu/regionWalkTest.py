@@ -9,7 +9,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
    square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
-   not walked on yet, by shortest
+   not walked on yet and into every landmark's doorway, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -159,6 +159,20 @@ def plan(pkg, maps, kb):
             cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
             moves.append((d, owner[cur]))
         onBridge(cur)
+    # then into every landmark's doorway (the doors lead nowhere until X5 gives them interiors)
+    doors = {((s['x'] - x0)*N + s['landmark']['door'][0], (s['y'] - y0)*Hm + s['landmark']['door'][1])
+             for s in sq.values() if 'door' in s.get('landmark', {})}
+    doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
+    if doors:
+        print(f'{len(doors)} landmark doors to walk to')
+    while doors:
+        path, cur2, elev = bfs(grid, cur, elev, doors)
+        if path is None:
+            fail(f'no walk reaches the landmark door at {owner[min(doors)]}')
+        for d in path:
+            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+            moves.append((d, owner[cur]))
+        doors.remove(cur)
     return moves
 
 

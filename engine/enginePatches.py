@@ -82,26 +82,28 @@ def prepareRegionBlock(engine):
     return writeTilesetTable(engine)
 
 
-def addBridgeEnds(engine):
-    """Append bridgeEnds/metatiles.json to its tileset's metatiles and attributes. No tile, palette or vanilla id changes."""
-    with open(os.path.join(HERE, 'bridgeEnds', 'metatiles.json'), encoding='utf-8') as f:
+def addMetatiles(engine, name):
+    """Append <name>/metatiles.json to its tileset's metatiles and attributes. No tile, palette or vanilla id changes."""
+    with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     count = added['vanillaCount']
     if [m['id'] for m in added['metatiles']] != [NUM_PRIMARY + count + i for i in range(len(added['metatiles']))]:
-        raise EnginePatchError('bridgeEnds: metatile ids do not follow the tileset\'s own')
+        raise EnginePatchError(f'{name}: metatile ids do not follow the tileset\'s own')
     data = {'metatiles.bin': (16, [struct.pack('<8H', *m['entries']) for m in added['metatiles']]),
             'metatile_attributes.bin': (2, [struct.pack('<H', m['attributes']) for m in added['metatiles']])}
-    for name, (size, _) in data.items():        # check both files before changing either
-        path = os.path.join(engine, added['folder'], name)
+    for table, (size, _) in data.items():        # check both files before changing either
+        path = os.path.join(engine, added['folder'], table)
         if os.path.getsize(path) != count*size:
-            raise EnginePatchError(f'{added["folder"]}/{name} is not the {count} metatiles this patch knows (applied twice?)')
-    for name, (_, rows) in data.items():
-        with open(os.path.join(engine, added['folder'], name), 'ab') as f:
+            raise EnginePatchError(f'{added["folder"]}/{table} is not the {count} metatiles this patch knows (applied twice?)')
+    for table, (_, rows) in data.items():
+        with open(os.path.join(engine, added['folder'], table), 'ab') as f:
             f.write(b''.join(rows))
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
-GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table', 'bridgeEnds': addBridgeEnds}
+GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
+              'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
+              'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof')}
 
 
 def apply(engine, name, log=print):

@@ -3602,6 +3602,8 @@ const LOOKS = {
   sewer:       ['sewer'],
   landfill:    ['landfill'],
   wreck:       ['abandoned-ship'],
+  tower:       ['sky-pillar'],
+  'trick-house': ['trick-house'],
 };
 // Kinds that share one look as often as needed (owner, 2026-12-21: wrecks give water routes texture and keep land uncrowded)
 const REPEATS = new Set(['wreck']);
@@ -3621,7 +3623,11 @@ const KINDS = {
   sewer:       { archetype:'sewer',       word:'Sewers' },
   landfill:    { archetype:'sewer',       word:'Landfill' },
   wreck:       { archetype:'ship',        word:'Wreck' },
+  tower:       { archetype:'sacred',      word:'Tower' },
+  'trick-house': { archetype:'base',      word:'Trick House' },
 };
+// real places that stand for something else (a monument is a tower, a museum a trick house) yield to a real dungeon
+const STAND_FOR = { tower:0.8, 'trick-house':0.6 };
 const FEATURE_SCORE = 1.0, PEAK_SCORE = 0.7, PARK_SCORE = 0.75;   // real features beat terrain (terrain tops out ~0.9)
 const EXTRA_MIN = 0.35;          // extras need at least this score
 // kinds that can stand anywhere when a route has nothing that fits (built or human-made places)
@@ -3657,6 +3663,9 @@ function terrainScores(z){
   for (const k in out) out[k] = r3(out[k]);
   return out;
 }
+
+/* A desert: dry climate and mostly bare ground. Ruins there open in the Mirage Tower (owner, 2026-12-22). */
+const isDesert = z => /^BW/.test((z.climate && z.climate.koppen) || '') && ((z.landcover || {}).bare || 0) >= 0.4;
 
 /* A cave feature becomes a sea cave on the coast or an ice cave in snow, when that terrain says so. */
 function refineCave(z){
@@ -3715,7 +3724,7 @@ function placeDungeons(inp){
       }
     } else {
       const kind = f.kind === 'cave' ? refineCave(z) : f.kind;
-      put(f.x, f.y, kind, FEATURE_SCORE + (f.wikidata ? 0.1 : 0), f.name, f.source || 'osm', true);
+      put(f.x, f.y, kind, (STAND_FOR[kind] || FEATURE_SCORE) + (f.wikidata ? 0.1 : 0), f.name, f.source || 'osm', true);
     }
   }
   // a terrain-only cave never crowds out a real one next to it (non-karst spacing would block the real one)
@@ -3750,7 +3759,8 @@ function placeDungeons(inp){
     placed.push({ square:{ x, y }, kind:o.kind, archetype:KINDS[o.kind].archetype, look, score:r3(o.c.score),
                   source:o.c.real ? o.c.source : 'terrain', realName:o.c.name || null, borrowName:!!o.c.borrow, why,
                   routeIds:routeOf.get(o.k) || [], onRoute:routeOf.has(o.k), inTown:townSq.has(o.k), trailhead:trail.has(o.k),
-                  weak:o.c.score < EXTRA_MIN, floors:3 });
+                  weak:o.c.score < EXTRA_MIN, floors:3,
+                  ...(o.kind === 'ruins' && sq.has(o.k) && isDesert(sq.get(o.k)) ? { entrance:'desert-ruins' } : {}) });   // its look on the overworld (overworld/landmarks.json) when the kind alone doesn't say
   };
   const tieBreak = o => hashSeed(seed, o.k, o.kind.length)*1e-3;
 
@@ -3857,6 +3867,8 @@ function osmKind(t){
   if (t.power === 'plant') return 'power-plant';
   if (t.man_made === 'wastewater_plant') return 'sewer';
   if (t.landuse === 'landfill') return 'landfill';
+  if (/^(lighthouse|obelisk)$/.test(t.man_made || '') || (t.man_made === 'tower' && t['tower:type'] === 'observation') || t.historic === 'monument') return 'tower';
+  if (t.tourism === 'museum') return 'trick-house';
   return null;
 }
 /* Overpass query for the dungeon features inside a "s,w,n,e" box. Named features only where unnamed ones are
@@ -3871,6 +3883,8 @@ function overpassQuery(bb){
     nwr["landuse"="cemetery"]["name"](${bb}); nwr["amenity"="grave_yard"]["name"](${bb});
     nwr["abandoned:building"]["name"](${bb});
     nwr["power"="plant"]["name"](${bb}); nwr["man_made"="wastewater_plant"](${bb}); nwr["landuse"="landfill"](${bb});
+    nwr["man_made"~"^(lighthouse|obelisk)$"]["name"](${bb}); nwr["man_made"="tower"]["tower:type"="observation"]["name"](${bb});
+    nwr["historic"="monument"]["name"](${bb}); nwr["tourism"="museum"]["name"](${bb});
   );out center tags 600;`;
 }
 /* Existing landmark records (bundled data, OSM landmarks, Wikidata) → features: peaks become caves,
@@ -6986,7 +7000,7 @@ function placeDungeonSites(){
     const ll = toLatLng(d.square.x, d.square.y);
     state.towns.push({ id:newId(), name:d.name || DungeonPlace.KINDS[d.kind].word, x:d.square.x, y:d.square.y, kind:'landmark', size:1, score:d.score,
       fixed:true, auto:true, lmKind:d.kind, lat:ll.lat, lon:ll.lng, namedAfter:d.namedAfter || undefined,
-      dungeon:{ kind:d.kind, archetype:d.archetype, look:d.look, floors:d.floors, source:d.source, weak:d.weak, trailhead:d.trailhead, why:d.why } });
+      dungeon:{ kind:d.kind, archetype:d.archetype, look:d.look, ...(d.entrance ? { entrance:d.entrance } : {}), floors:d.floors, source:d.source, weak:d.weak, trailhead:d.trailhead, why:d.why } });
   }
   state.dungeonReport = { cap:res.cap, count:res.dungeons.length, kinds:res.kinds, notes:res.notes, unmet:res.unmetRoutes.length };
 }

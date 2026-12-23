@@ -3,10 +3,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js'), W = require('./water.js'), P = require('./plan.js');
+const { loadKb } = require('./loadKb.js');
 const { REGIONS, makeWoodsFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const added = load(path.join(ROOT, 'engine', 'bridgeEnds', 'metatiles.json')), kb = G.withAdded(load(path.join(ROOT, 'overworld', 'metatileKb.json')), added), atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
+const kb = loadKb(), atlas = load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
 const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json')), rulesJson = load(path.join(__dirname, 'rules-rustboro.json'));
 const R = S.loadRules(rulesJson), fx = load(path.join(__dirname, 'fixtures', 'woods3x3.json')), N = fx.N;
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
@@ -15,11 +16,11 @@ const clone = o => JSON.parse(JSON.stringify(o));
 check(JSON.stringify(REGIONS.woods3x3()) === JSON.stringify(fx), 'woods3x3 fixture equals a fresh makeFixture');
 {
   let bad = 0;
-  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]]){ const K = G.kbIndex(kb, 'rustboro', approved);
-    for (const [a, b] of list) if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++; }
+  for (const [d, list] of [['east', rulesJson.east], ['south', rulesJson.south]]){ const own = {}, of = s => own[s] = own[s] || G.kbIndex(kb, s, approved), st = rulesJson.states;     // a landmark's tiles carry their own tileset
+    for (const [a, b] of list){ const K = of(st[a].sec || st[b].sec || 'rustboro'); if (!K.pairs[d].has(rulesJson.states[a].id*1024 + rulesJson.states[b].id)) bad++; } }
   check(bad === 0, 'every rule pair is attested in the O4 KB or listed in approvedPairs.json');
-  const K = G.kbIndex(kb, 'rustboro'); let vanilla = 0;
-  for (const set of approved.sets) for (const d of ['east', 'south']) for (const [a, b] of set[d]) if (K.pairs[d].has(a*1024 + b)) vanilla++;
+  let vanilla = 0;
+  for (const set of approved.sets) for (const K of [G.kbIndex(kb, set.secondary === 'general' ? 'rustboro' : set.secondary)]) for (const d of ['east', 'south']) for (const [a, b] of set[d]) if (K.pairs[d].has(a*1024 + b)) vanilla++;
   check(vanilla === 0, 'approvedPairs.json lists only pairs vanilla lacks');
 }
 
