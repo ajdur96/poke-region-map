@@ -30,7 +30,7 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
   const far = solid.filter(([, , s]) => foreign(s)), lane = v => Math.min(N - 2 - fx.pathWidth, Math.max(2, v*C));
   const near = sq.landmark.cell === undefined ? null : [(sq.landmark.cell % per)*C + 1, ((sq.landmark.cell/per) | 0)*C + 1];
   let best = null;
-  const top = look.top ? Mountain.VIEW : 0, [yA, yB, xA] = top ? [0, 0, Mountain.SIDE] : [EDGE, N - EDGE - h, EDGE];       // the rows out of the player's sight
+  const top = look.offTop ? Mountain.VIEW : 0, [yA, yB, xA] = top ? [0, 0, Mountain.SIDE] : [EDGE, N - EDGE - h, EDGE];       // the rows out of the player's sight
   for (let y0 = yA; y0 <= yB; y0++) for (let x0 = xA; x0 + w <= N - xA; x0++){
     if (far.some(([x, y]) => x0 + x < SEAM || y0 + y < SEAM || x0 + x >= N - SEAM || y0 + y >= N - SEAM)) continue;
     let ok = true; for (let y = top || -1; y <= h && ok; y++) for (let x = -1; x <= w && ok; x++) ok = clear(x0 + x, y0 + y);

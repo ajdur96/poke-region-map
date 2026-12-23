@@ -675,7 +675,7 @@ function lookTopo(R, fx, sq, seed, water, shut, look){
   if (at.start && !Landmark.approach(at, topo.reserved, N, clear)) return { why:`square (${sq.x}, ${sq.y}): no way to its landmark's door` };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
-  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.top ? { top:true } : {}) };
+  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.offTop ? { offTop:true } : {}) };
   return topo;
 }
 // a square with a hill: like a landmark's look, with the trail to its stairs; null where none fits

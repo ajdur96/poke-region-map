@@ -36,7 +36,7 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
 }
 { // a mountain runs off the top of its square, nobody climbs it, and its end is never on screen
   const i = r5.squares.findIndex(q => q.landmark && q.landmark.look === 'mountain'), q = r5.squares[i], m = q.landmark, V = G.kbIndex(kb, 'petalburg'), id = (x, y) => q.blocks[y*N + x] & 0x3ff, shut = (x, y) => (q.blocks[y*N + x] >> 10) & 3;
-  check(m.top && m.y === 0 && m.h >= 11 && m.door[1] === m.h - 1, `the mountain stands at the top edge, ${m.h} tiles tall`);
+  check(m.offTop && m.y === 0 && m.h >= 11 && m.door[1] === m.h - 1, `the mountain stands at the top edge, ${m.h} tiles tall`);
   let odd = 0, open = 0; for (let y = 0; y < m.h; y++) for (let x = m.x - 1; x < m.x + m.w; x++){ if (!V.pairs.east.has(id(x, y)*1024 + id(x + 1, y))) odd++; if (!V.pairs.south.has(id(x, y)*1024 + id(x, y + 1))) odd++; if (id(x, y) === 113 && !shut(x, y)) open++; }
   check(odd === 0, "every pair of tiles on and round the mountain is Emerald's own"); check(open === 0, 'nobody can stand on the mountain');
   const maps = r5.squares.map(s => ({ blocks:s.blocks.slice(), w:N, h:N, ports:s.openings, x:s.x, y:s.y, sec:s.secondary, planned:true, landmark:s.landmark }));

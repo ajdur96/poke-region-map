@@ -14,7 +14,7 @@ const SIZES = [[22, 18], [22, 15], [20, 13], [18, 12], [16, 11]], DRAWS = 200;  
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
-// The mountain as a look: { w, h, cells:[state or null], door:[x, y], ring, top }, or null when no draw holds together.
+// The mountain as a look: { w, h, cells:[state or null], door:[x, y], ring, offTop }, or null when no draw holds together.
 // T: rules.relief; legal(d, a, b): may b stand east (0) or south (1) of a; grass: the ground round it.
 function mountain(T, w, h, seed, legal, grass){
   for (let n = 0; n < DRAWS; n++){ const m = draw(T, w, h, rng(seed + n*7919), legal, grass); if (m) return m; }
@@ -47,7 +47,7 @@ function draw(T, w, h, r, legal, grass){
   [out[(f - 1)*w + c], out[(f - 1)*w + c + 1], out[f*w + c]] = [T.rock.lintel, T.rock.wall, T.rock.door];
   const at = (x, y) => (x >= 0 && x < w && y < h ? out[y*w + x] : null) ?? grass;
   for (let y = 0; y < h; y++) for (let x = -1; x < w; x++) if (!legal(0, at(x, y), at(x + 1, y)) || !legal(1, at(x, y), at(x, y + 1))) return null;
-  return { w, h, cells:out, door:[c, f], ring:'all', top:true, tiers:levels.length };
+  return { w, h, cells:out, door:[c, f], ring:'all', offTop:true, tiers:levels.length };
 }
 
 const api = { mountain, SIZES, SIDE, VIEW };
