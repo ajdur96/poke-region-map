@@ -25,7 +25,7 @@ function mountain(T, w, h, seed, legal, grass){
   return null;
 }
 function peak(T, w, h, seed, legal, grass){
-  for (let n = 0; n < PEAK_DRAWS; n++){ const m = drawPeak(T, w, h, rng(seed + n*7919), legal, grass); if (m) return m; }
+  for (let n = 0; n < PEAK_DRAWS; n++){ const m = drawPeak(T, w, h, rng(seed + n*7919), legal, grass, T.crater); if (m) return m; }
   return null;
 }
 const NONE = -9;
@@ -59,11 +59,11 @@ function draw(T, w, h, r, legal, grass){
   return finish(T, w, h, out, c, levels.length, legal, grass, { offTop:true });
 }
 // A whole mountain: the same fronts, each terrace closed by a back edge
-function drawPeak(T, w, h, r, legal, grass){
+function drawPeak(T, w, h, r, legal, grass, crater){
   const pick = a => a[Math.floor(r()*a.length)], f = h - 1, c = (w >> 1) + pick([-1, 0, 1]);
-  const levels = fronts(w, f, c, pick, (p, k) => Math.max(...p) > 5 && k < 6), n = levels.length, K = T.cliff, out = new Array(w*h).fill(null); if (n < 3) return null;
+  const levels = fronts(w, f, c, pick, (p, k) => Math.max(...p) > (crater ? crater.length + 6 : 5) && k < 6), n = levels.length, K = T.cliff, out = new Array(w*h).fill(null); if (n < 3) return null;
   // the back edges, highest first: each starts a tile out from the one above it, then steps down and away to both sides
-  const backs = []; let lo = c - pick([1, 2, 3]), hi = c + pick([1, 2, 3]);
+  const backs = []; let lo = c - pick(crater ? [4, 5] : [1, 2, 3]), hi = c + pick(crater ? [4, 5] : [1, 2, 3]);
   for (let k = n - 1; k >= 0; k--){
     const B = new Array(w).fill(99), y0 = n - 1 - k; if (k < n - 1){ lo -= 1; hi += pick([1, 1, 2]); }
     for (let x = lo; x <= hi; x++) if (x >= 0 && x < w) B[x] = y0;
@@ -81,6 +81,11 @@ function drawPeak(T, w, h, r, legal, grass){
     out[y*w + x] = face ? K[raised && UP[face] ? UP[face] : face] : T.rock.top; break;
   }
   if (![0, 1].every(x => out.some((s, i) => s !== null && i % w === (x ? w - 1 : 0))) || !out.slice(0, w).some(s => s !== null)) return null;                        // it fills its size
+  if (crater){                                                            // a volcano: its crater in the middle of the highest terrace
+    const cw = crater[0].length, spots = []; for (let y = 1; y < h - crater.length; y++) for (let x = 1; x < w - cw; x++)
+      if (Array.from({ length:(crater.length + 2)*(cw + 2) }, (_, i) => (y - 1 + ((i/(cw + 2)) | 0))*w + x - 1 + i % (cw + 2)).every(c => out[c] === T.rock.top && on(n - 1, c % w, (c/w) | 0))) spots.push([x, y]);
+    if (!spots.length) return null; const [x, y] = pick(spots); crater.forEach((row, j) => row.forEach((s, i) => { out[(y + j)*w + x + i] = s; }));
+  }
   return finish(T, w, h, out, c, n, legal, grass, {});
 }
 // The door in the lowest front, and every pair of tiles checked
