@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "shown to the owner, waiting for the owner's OK",
- "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette. The eight after them soften Shoal Cave's square edge between shallow and deep water ('like' is an id in the General tileset): its own animated water below, and over the seam five 8x8 tiles this project drew ('drawnTiles', in the General tileset's water palette), wavy sides and a rounded corner with a line of foam, flipped for the other sides.",
+ "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette. The eight after them soften Shoal Cave's square edge between shallow and deep water ('like' is an id in the General tileset): its own animated water below, and over the seam five 8x8 tiles this project drew ('drawnTiles', in the General tileset's water palette), wavy sides and a rounded corner with a line of foam, flipped for the other sides. The last one is Victory Road's ground right south of its water ('like' is an id in the Cave tileset here) on the Cave of Origin's floor.",
  "tileset": "gTileset_Cave",
  "secondary": "cave",
  "folder": "data/tilesets/secondary/cave",
@@ -65,6 +65,7 @@
   {"id": 970, "name": "deep water in the shallows, east side", "like": 437, "entries": [16838, 16833, 16839, 16832, 18412, 0, 18413, 0], "attributes": 4117, "collision": 0, "elevation": 1},
   {"id": 971, "name": "deep water in the shallows, southwest corner", "like": 412, "entries": [16832, 16839, 16833, 16832, 0, 19438, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
   {"id": 972, "name": "deep water in the shallows, south side", "like": 430, "entries": [16838, 16839, 16833, 16832, 19434, 19435, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
-  {"id": 973, "name": "deep water in the shallows, southeast corner", "like": 411, "entries": [16838, 16833, 16833, 16832, 20462, 0, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3}
+  {"id": 973, "name": "deep water in the shallows, southeast corner", "like": 411, "entries": [16838, 16833, 16833, 16832, 20462, 0, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
+  {"id": 974, "name": "ground right south of the water", "like": 580, "entries": [29187, 29188, 29203, 29204, 12542, 13566, 0, 0], "attributes": 4104, "collision": 0, "elevation": 3}
  ]
 }

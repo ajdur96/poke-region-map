@@ -176,6 +176,33 @@
    "cells": [],
    "east": [[368, 970], [414, 966], [414, 969], [414, 971], [415, 966], [415, 969], [415, 971], [966, 967], [967, 967], [967, 968], [968, 413], [968, 414], [969, 368], [970, 413], [970, 414], [971, 972], [972, 972], [972, 973], [973, 413], [973, 414]],
    "south": [[368, 972], [414, 966], [414, 967], [414, 968], [422, 966], [422, 967], [422, 968], [966, 969], [967, 368], [968, 970], [969, 969], [969, 971], [970, 970], [970, 973], [971, 414], [972, 414], [972, 968], [973, 414]]
+  },
+  {
+   "id": "pool-sides",
+   "secondary": "cave",
+   "status": "shown to the owner, waiting for the owner's OK",
+   "why": "Pools that end in sand on every side or lean on some walls only: Emerald's own tiles for those sides (its General tileset's, and Shoal Cave's walls with shallows at their foot), beside neighbours no map of Emerald's sets them by (tools/overworld/buildCaveRules.py, POOL_SIDES).",
+   "cells": [],
+   "east": [[389, 673], [406, 528], [422, 528], [530, 406], [530, 422], [537, 684], [673, 390], [684, 537]],
+   "south": [[389, 673], [390, 673], [406, 672], [406, 673], [406, 674], [528, 675], [530, 677], [672, 422], [674, 422], [675, 528], [677, 530], [684, 413], [684, 415]]
+  },
+  {
+   "id": "lake-shores",
+   "secondary": "cave",
+   "status": "shown to the owner, waiting for the owner's OK",
+   "why": "Lakes with low ground or a rim on any side, and islands: Victory Road's water and the ground right south of it (580), which Emerald sets only between two walls (tools/overworld/buildCaveRules.py, LAKE_SHORES).",
+   "cells": [],
+   "east": [[376, 580], [513, 580], [521, 583], [538, 580], [580, 377], [580, 513], [580, 536]],
+   "south": [[368, 580], [368, 583], [376, 580], [377, 580], [400, 580], [400, 583], [402, 583], [580, 513]]
+  },
+  {
+   "id": "mine-shores",
+   "secondary": "cave",
+   "status": "shown to the owner, waiting for the owner's OK",
+   "why": "The same lakes in the mine's rock, with its own copy of that ground (engine/caveTiles, 974) (tools/overworld/buildCaveRules.py, mineShores()).",
+   "cells": [],
+   "east": [[368, 962], [368, 964], [376, 800], [376, 974], [385, 795], [385, 800], [402, 783], [402, 795], [402, 800], [402, 808], [402, 819], [795, 384], [795, 400], [795, 974], [802, 384], [802, 400], [802, 974], [810, 400], [810, 974], [819, 400], [961, 368], [963, 368], [974, 377], [974, 795], [974, 800], [974, 808], [974, 974]],
+   "south": [[368, 804], [368, 965], [368, 974], [376, 974], [377, 974], [400, 804], [400, 974], [402, 804], [402, 974], [795, 384], [795, 385], [795, 393], [796, 384], [809, 384], [809, 385], [809, 393], [810, 393], [959, 368], [963, 368], [964, 368], [974, 795]]
   }
  ]
 }

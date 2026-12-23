@@ -256,8 +256,7 @@ def inside(floors, maps, kb, front):
             moves[-1] = (moves[-1][0], last, 'warp')
 
     def shoreOf(k):
-        lake = floors[k]['lakes'][0]
-        return lake['x'], lake['y'] - 1
+        return tuple(floors[k]['lakes'][0]['from'])
 
     def onward(k, cur, goal, last=None):                # to the way on, by Surf where it lies over the first lake
         if floors[k].get('surfWay'):
@@ -290,13 +289,16 @@ def inside(floors, maps, kb, front):
                 cur = goal
         for lake in f.get('lakes', []):                 # onto the water by Surf, a tile further, and back ashore
             x, y = lake['x'], lake['y']
-            walk(k, cur, (x, y - 1))
-            for d, c in (('d', (x, y)), ('D', (x, y + 1)), ('U', (x, y)), ('U', (x, y - 1))):
+            bank = tuple(lake['from'])
+            dx, dy = x - bank[0], y - bank[1]
+            out, back = next((d, b) for d, b in ('du', 'ud', 'lr', 'rl') if STEP[d.upper()] == (dx, dy))
+            walk(k, cur, bank)
+            for d, c in ((out, (x, y)), (out.upper(), (x + dx, y + dy)), (back.upper(), (x, y)), (back.upper(), bank)):
                 moves.append((d, (floors[k]['map'], *c)))
             if 'alcove' in lake:                        # and over it, to the ground only a surfer gets to, and back
-                swim(k, (x, y - 1), lake['alcove'][:2])
-                swim(k, lake['alcove'][:2], (x, y - 1))
-            cur = (x, y - 1)
+                swim(k, bank, lake['alcove'][:2])
+                swim(k, lake['alcove'][:2], bank)
+            cur = bank
         if 'on' in f['ways']:
             onward(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
         else:

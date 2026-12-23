@@ -31,6 +31,12 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   const all = Object.entries(styles.kinds).flatMap(([kind, style]) => I.interiors(squares(kind, 'pit'), rules, { kinds:{ [kind]:{ ...style, surfWays:1 } } }, 7)).flatMap(l => l.floors);
   check(all.every(f => { const [x0, y0, x1, y1] = f.lakes[0].alcove, [x, y] = f.ways.on || f.ways.end; return f.surfWay && x > x0 && x < x1 && y > y0 && y < y1; }), `surfWays 1: the way on of all ${all.length} floors lies across a lake`);
 }
+{ // beaches and lakes lean on any wall, on several or on none
+  for (const [kind, x] of [['sea-cave', { beaches:2, deepPools:1, lakes:0, surfWays:0 }], ['cave', { lakes:1, surfWays:0 }], ['mine', { lakes:1, surfWays:0 }]]){
+    const walls = I.interiors(squares(kind, 'pit', 16), rules, { kinds:{ [kind]:{ ...styles.kinds[kind], ...x } } }, 11).flatMap(l => l.floors.flatMap(f => f.lakes.map(l => l.walls))), n = [0, 1, 2, 3].map(k => walls.filter(v => v.length === k).length);
+    check(n.every(v => v > 0) && [...'NSWE'].every(d => walls.some(v => v.includes(d))), `${kind}: water against no wall ${n[0]} times, one ${n[1]}, two ${n[2]}, three ${n[3]}; ${[...'NSWE'].map(d => `${d} ${walls.filter(v => v.includes(d)).length}`).join(', ')}`);
+  }
+}
 { // the gate catches its faults
   const [l] = I.interiors(squares('mine', 'pit', 1), rules, styles, 1), copy = f => { const c = JSON.parse(JSON.stringify(l)); f(c.floors[0]); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); };
   check(/unattested/.test(copy(f => { f.blocks[5*f.w + 5] = 1; })), 'gate: a tile from outdoors is caught');

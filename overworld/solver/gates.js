@@ -148,7 +148,7 @@ function inside(kb, list, approved = null){
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));
     for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n);
     cells.forEach((v, c) => { if ((wet(c) || (alcove(c) && stand(c))) && !afloat.has(c)) bad(c, 'nobody can surf here'); });
-    for (const l of f.lakes || []) if (!wet(at([l.x, l.y])) || !seen.has(`${at([l.x, l.y - 1])}:3`)) bad(at([l.x, l.y]), 'a lake nobody steps onto from its north shore');
+    for (const l of f.lakes || []) if (!wet(at([l.x, l.y])) || !seen.has(`${at(l.from)}:3`)) bad(at([l.x, l.y]), 'a lake nobody steps onto from its shore');
     for (const b of f.bridges || []) for (let x = b.x0 + 1; x < b.x1; x++) for (const y of [b.y, b.y + 1]) for (const e of [3, 4]) if (!seen.has(`${at([x, y])}:${e}`)) bad(at([x, y]), `a bridge nobody walks ${e === 3 ? 'under' : 'over'}`);
     for (const [way, p] of Object.entries(f.ways)){ const swum = f.surfWay && (way === 'on' || way === 'end'); if (swum ? !alcove(at(p)) || !afloat.has(at(p)) : !got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
       const b = K.behaviour(cells[at(p)].id), want = way === 'out' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
