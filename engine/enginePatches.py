@@ -18,6 +18,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
@@ -129,7 +130,8 @@ def addTiles(engine, name):
 
 
 def replaceMetatiles(engine, name):
-    """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full. Each must still be what 'was' says."""
+    """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full, and its "tiles" (two of the tileset's own in
+    one) in the place of 8x8 tiles no metatile uses. Each must still be what 'was' says."""
     with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     paths = [os.path.join(engine, added['folder'], t) for t in ('metatiles.bin', 'metatile_attributes.bin')]
@@ -140,6 +142,29 @@ def replaceMetatiles(engine, name):
             raise EnginePatchError(f'{name}: metatile {i} is not what this patch knows (applied twice?)')
         tables[0][16*i:16*i + 16] = struct.pack('<8H', *m['entries'])
         tables[1][2*i:2*i + 2] = struct.pack('<H', m['attributes'])
+    if added.get('tiles'):
+        png = os.path.join(engine, added['folder'], 'tiles.png')
+        sheet, greys = cutTileset.readPng(png), {int(k): v for k, v in added['greys'].items()}
+        across, new = len(sheet[0])//8, {}
+
+        def tile(i):
+            return [sheet[i//across*8 + y][i % across*8:][:8] for y in range(8)]
+        for t in added['tiles']:
+            if zlib.crc32(bytes(v for row in tile(t['id']) for v in row)) != t['was']:
+                raise EnginePatchError(f'{name}: tile {t["id"]} is not what this patch knows (applied twice?)')
+            if 'cut' in t:
+                new[t['id']] = [[0 if v else b for v, b in zip(*rows)] for rows in zip(tile(t['cut']), tile(t['bank']))]
+                continue
+            rock = tile(t['rock'])
+            if 'water' in t:
+                new[t['id']] = [[v or t['water'] for v in row] for row in rock]
+            else:
+                bank = tile(t['bank']) if t['bank'] else [[0]*8]*8
+                new[t['id']] = [[greys.get(v) or b for v, b in zip(*rows)] for rows in zip(rock, bank)]
+        for i, rows in new.items():
+            for y, row in enumerate(rows):
+                sheet[i//across*8 + y][i % across*8:i % across*8 + 8] = row
+        cutTileset.writePng(png, sheet, cutTileset.readPalettes(os.path.join(engine, added['folder']))[0])
     for p, t in zip(paths, tables):
         with open(p, 'wb') as f:
             f.write(t)

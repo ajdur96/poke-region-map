@@ -5,6 +5,7 @@ Usage: python3 -m unittest -v tools/overworld/testSolverRules.py
 """
 import json
 import os
+import re
 import struct
 import sys
 import unittest
@@ -84,12 +85,30 @@ class FreshnessTests(unittest.TestCase):
                     likes.add(struct.unpack_from('<H', source, 2*(m['like'] - 512))[0] & 0xFF)
                 self.assertIn(m['attributes'] & 0xFF, likes, m['name'])
             return
+        # 8x8 tiles made from two of the tileset's own, in the place of ones no metatile of General or of a tileset beside it uses
+        own = {t['id'] for t in added.get('tiles', [])}
+        self.assertFalse(own & self.usedTiles() if own else set(), 'a metatile uses it')
         for m in added['metatiles']:
-            self.assertLessEqual({plain(e) for e in m['entries']}, pieces, m['name'])
+            self.assertLessEqual({plain(e) for e in m['entries'] if e & 0x3FF not in own}, pieces, m['name'])
             self.assertEqual((m['attributes'],), attrs[m['like']], m['name'])
             if added.get('replaces'):
                 self.assertEqual(tuple(m['was']), entries[m['id']], m['name'])
                 self.assertNotIn(m['id'], self.used(), 'a vanilla map draws it')
+
+    def usedTiles(self):
+        """Every 8x8 tile that General's metatiles use, or those of a tileset some layout sets beside it."""
+        engine, out = os.environ['ENGINE_DIR'], set()
+        layouts = json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts']
+        paths = {'data/tilesets/primary/general/metatiles.bin'}
+        with open(os.path.join(engine, 'src', 'data', 'tilesets', 'headers.h')) as f:
+            headers = dict(re.findall(r'const struct Tileset (gTileset_\w+)\s*=\s*\{.*?\.metatiles = gMetatiles_(\w+)', f.read(), re.S))
+        with open(os.path.join(engine, 'src', 'data', 'tilesets', 'metatiles.h')) as f:
+            files = dict(re.findall(r'gMetatiles_(\w+)\[\] = INCBIN_U16\("([^"]+)"', f.read()))
+        paths |= {files[headers[lay['secondary_tileset']]] for lay in layouts if lay.get('primary_tileset') == 'gTileset_General' and lay['secondary_tileset'] in headers}
+        for p in paths:
+            data = open(os.path.join(engine, p), 'rb').read()
+            out |= {v & 0x3FF for v in struct.unpack(f'<{len(data)//2}H', data)}
+        return out
 
     def used(self):
         """Every General metatile an Emerald layout or its border draws."""
