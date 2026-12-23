@@ -74,6 +74,7 @@ BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863],
 # stairs (one tile wide, or the first and second of two) and Route 101's ledge (west end, middle, east end)
 CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
          'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
+ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0)}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -189,7 +190,9 @@ def reliefCells(kb):
     out = {'cliff': {k: (m, 1, 0, 'landmark') for k, m in CLIFF.items()}, 'stairs': [(m, 0, 3, 'landmark') for m in STAIRS],
            'ledge': [(m, 1, 0, 'landmark') for m in LEDGE]}
     out['cliff']['top'] = (CLIFF_TOP, 0, 3, 'landmark')
-    for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge']]:
+    # the mountain over a cave (mountain.js): rock nobody stands on, the foot of a wall two tiles tall, and Route 116's doorway
+    out['rock'] = {k: (m, c, 0, 'landmark') for k, (m, c) in ROCK.items()}
+    for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge'], *out['rock'].values()]:
         assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]], f'{m} never carries collision {c}, elevation {e}'
     return out
 
@@ -260,7 +263,7 @@ def build(engine, sec):
     walls = {c for b in kit.values() for c in b['cells']}
     looks = landmarkLooks(kb) if wet else {}
     relief = reliefCells(kb) if wet else {}
-    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge']} if relief else set())
+    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values()} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
@@ -342,7 +345,7 @@ def build(engine, sec):
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     if relief:
         out['relief'] = {'cliff': {k: index[c] for k, c in relief['cliff'].items()}, 'stairs': [index[c] for c in relief['stairs']],
-                         'ledge': [index[c] for c in relief['ledge']]}
+                         'ledge': [index[c] for c in relief['ledge']], 'rock': {k: index[c] for k, c in relief['rock'].items()}}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]

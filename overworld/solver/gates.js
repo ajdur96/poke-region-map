@@ -233,6 +233,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
+    if (m.landmark && m.landmark.top) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it
       if (!(m.landmark.sea ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });

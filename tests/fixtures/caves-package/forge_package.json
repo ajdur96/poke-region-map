@@ -28,8 +28,8 @@
   ],
   "quickStart": {
     "map": "MAP_CAVES_0_1",
-    "x": 24,
-    "y": 17
+    "x": 17,
+    "y": 14
   },
   "region": {
     "name": "Caves",
@@ -46,14 +46,6 @@
             791,
             827,
             863
-          ]
-        },
-        "landmark": {
-          "kind": "cave",
-          "look": "pit",
-          "door": [
-            7,
-            26
           ]
         }
       },
@@ -76,6 +68,14 @@
             1270,
             1271
           ]
+        },
+        "landmark": {
+          "kind": "cave",
+          "look": "mountain",
+          "door": [
+            18,
+            17
+          ]
         }
       },
       {
@@ -89,6 +89,14 @@
             647,
             683,
             719
+          ]
+        },
+        "landmark": {
+          "kind": "cave",
+          "look": "pit",
+          "door": [
+            15,
+            8
           ]
         }
       },

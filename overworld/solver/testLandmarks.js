@@ -27,12 +27,24 @@ const r = runPair(fx, { kb, rules:R }), r2 = runPair(more, { kb, rules:R }), r3 
 check(r.ok && r2.ok && r3.ok && r4.ok && r5.ok, `the five landmark regions solve and pass both gates (${[r, r2, r3, r4, r5].map(q => q.ms).join(', ')} ms)`);
 check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more, { kb, rules:R, approved:{ sets:[] } }).ok, 'the first region needs no approved pair; the second is refused without them');
 {
-  const put = [...r.squares, ...r2.squares, ...r3.squares, ...r4.squares, ...r5.squares].filter(q => q.landmark);
+  const put = [...r.squares, ...r2.squares, ...r3.squares, ...r4.squares, ...r5.squares].filter(q => q.landmark && q.landmark.look !== 'mountain');     // drawn by mountain.js, tested below
   check(new Set(put.map(q => q.landmark.look)).size === Object.values(looks).filter(l => !l.sea).length, `the five regions show every look on land (${put.length})`);
   check(put.every(q => { const m = q.landmark, l = looks[m.look]; return l.cells.every((row, y) => row.every((id, x) => id === GRASS || (q.blocks[(m.y + y)*N + m.x + x] & 0x3ff) === id)); }), 'each look stands whole, tile for tile');
   check(put.every(q => q.secondary === (q.landmark.secondary || 'petalburg')), "each square uses its look's tileset");
   check(put.every(q => q.blocks.every((b, c) => (b & 0x3ff) < 512 || (Math.min(c % N, N - 1 - c % N) >= G.SEAM_BAND && Math.min((c/N) | 0, N - 1 - ((c/N) | 0)) >= G.SEAM_BAND))), "tiles of the look's own tileset keep clear of every edge");
   const signs = q => q.blocks.filter(b => (b & 0x3ff) === 3).length; check(put.every(q => signs(q) === looks[q.landmark.look].cells.flat().filter(id => id === 3).length), "no stray signs in a landmark's square");
+}
+{ // a mountain runs off the top of its square, nobody climbs it, and its end is never on screen
+  const i = r5.squares.findIndex(q => q.landmark && q.landmark.look === 'mountain'), q = r5.squares[i], m = q.landmark, V = G.kbIndex(kb, 'petalburg'), id = (x, y) => q.blocks[y*N + x] & 0x3ff, shut = (x, y) => (q.blocks[y*N + x] >> 10) & 3;
+  check(m.top && m.y === 0 && m.h >= 11 && m.door[1] === m.h - 1, `the mountain stands at the top edge, ${m.h} tiles tall`);
+  let odd = 0, open = 0; for (let y = 0; y < m.h; y++) for (let x = m.x - 1; x < m.x + m.w; x++){ if (!V.pairs.east.has(id(x, y)*1024 + id(x + 1, y))) odd++; if (!V.pairs.south.has(id(x, y)*1024 + id(x, y + 1))) odd++; if (id(x, y) === 113 && !shut(x, y)) open++; }
+  check(odd === 0, "every pair of tiles on and round the mountain is Emerald's own"); check(open === 0, 'nobody can stand on the mountain');
+  const maps = r5.squares.map(s => ({ blocks:s.blocks.slice(), w:N, h:N, ports:s.openings, x:s.x, y:s.y, sec:s.secondary, planned:true, landmark:s.landmark }));
+  check(G.gameplay(kb, 'rustboro', maps, r5.seams || caves.seams).pass, 'the region passes the gate');
+  for (let y = 1; y < m.h; y++) maps[i].blocks[y*N + 3] = 1 | (3 << 12);                    // a path up beside it
+  check(G.gameplay(kb, 'rustboro', maps, r5.seams || caves.seams).issues.some(s => s.rule === 'the top of a mountain is in sight'), 'a path to where the rock ends is refused');
+  const f = clone(caves), n = f.squares.find(s => s.landmark && s.landmark.look === 'mountain'); n.landmark = undefined; f.squares.find(s => s.x === 1 && s.y === 1).landmark = { kind:'cave', look:'mountain' };
+  check(/needs the region's edge/.test(S.solveRegion(R, f).reject || ''), 'a mountain with a square to its north is refused');
 }
 { // a pit is entered by its stairs alone
   const q = r5.squares.find(q => q.landmark && q.landmark.look === 'pit'), m = q.landmark, l = looks.pit, walk = (x, y) => !((q.blocks[(m.y + y)*N + m.x + x] >> 10) & 3);

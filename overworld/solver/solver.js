@@ -35,6 +35,7 @@ const Water = typeof module !== 'undefined' && module.exports ? require('./water
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
+const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
 const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
 const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
@@ -646,7 +647,23 @@ function townTopo(R, fx, sq, seed, water, edge){
 }
 // a square with a landmark: its look finds a place first (landmark.js), then the corridor is cut round it
 function landmarkTopo(R, fx, sq, seed, water, edge){
-  const N = fx.N, shut = nearScenery(edge.patch, N), look = (R.looks || {})[sq.landmark.look];
+  const N = fx.N, shut = nearScenery(edge.patch, N);
+  if (sq.landmark.look === 'mountain') return mountainTopo(R, fx, sq, seed, water, edge);
+  return lookTopo(R, fx, sq, seed, water, shut, (R.looks || {})[sq.landmark.look]);
+}
+// a mountain is drawn for its square: the largest that leaves the route room, a few shapes of each size
+function mountainTopo(R, fx, sq, seed, water, edge){
+  const shut = nearScenery(edge.patch, fx.N), legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
+  if (sq.ports.N !== undefined || fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1)) return { why:`square (${sq.x}, ${sq.y}): a mountain needs the region's edge to its north` };
+  let res = { why:`square (${sq.x}, ${sq.y}): no mountain holds together` };
+  for (const [k, [w, h]] of Mountain.SIZES.entries()) for (let n = 0; n < 3; n++){
+    const look = Mountain.mountain(R.relief, w, h, hash32(seed, 0x3071, k, n), legal, grass); if (!look) continue;
+    res = lookTopo(R, fx, sq, seed, water, shut, look); if (!res.why) return res;
+  }
+  return res;
+}
+function lookTopo(R, fx, sq, seed, water, shut, look){
+  const N = fx.N;
   if (!look) return { why:`square (${sq.x}, ${sq.y}): the ${R.json.secondary} rule set has no landmark look "${sq.landmark.look}"` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
   const foreign = s => R.states[s].id >= 512;
@@ -658,7 +675,7 @@ function landmarkTopo(R, fx, sq, seed, water, edge){
   if (at.start && !Landmark.approach(at, topo.reserved, N, clear)) return { why:`square (${sq.x}, ${sq.y}): no way to its landmark's door` };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
-  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}) };
+  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.top ? { top:true } : {}) };
   return topo;
 }
 // a square with a hill: like a landmark's look, with the trail to its stairs; null where none fits
