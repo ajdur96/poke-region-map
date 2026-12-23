@@ -130,6 +130,26 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
   return { pass:!issues.length, pairsChecked, issues, approvedPairsUsed:Object.fromEntries(used) };
 }
 
+// The floors behind the landmark doors (interiors.js): Emerald's own pairs only, no approved ones; rock along the whole edge; every
+// way reached from every other, and no open tile that isn't.
+function inside(kb, list){
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:l.secondary, of:l }))), t = technical(kb, 'general', floors, []), issues = t.issues.slice();
+  floors.forEach((f, map) => {
+    const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
+    cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
+    const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]);
+    for (const [c, e] of todo) for (const [d, n] of [['N', c - f.w], ['S', c + f.w], ['W', c - 1], ['E', c + 1]]){
+      const v = cells[n]; if (!v || v.coll || (e && v.elev && v.elev !== e)) continue;
+      if ((d === 'S' && K.behaviour(cells[n].id) === 'IMPASSABLE_NORTH') || (d === 'N' && K.behaviour(cells[c].id) === 'IMPASSABLE_NORTH')) continue;
+      const k = `${n}:${v.elev}`; if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, v.elev]); }
+    }
+    cells.forEach((v, c) => { if (stand(c) && !got.has(c)) bad(c, 'open tile nobody can reach'); });
+    for (const [way, p] of Object.entries(f.ways)){ if (!got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
+      const b = K.behaviour(cells[at(p)].id), want = way === 'out' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
+  });
+  return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues };
+}
+
 // hills: how many squares must have a hill the player can climb (relief.js least)
 function gameplay(kb, sec, maps, seams, hills = 0){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s)); return index.get(s); }, issues = [];
@@ -257,7 +277,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { SEAM_BAND, MIN_REACHED, technical, gameplay, visual, kbIndex, withAdded, unpack };
+const api = { SEAM_BAND, MIN_REACHED, technical, inside, gameplay, visual, kbIndex, withAdded, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

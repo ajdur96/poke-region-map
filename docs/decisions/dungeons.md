@@ -1,6 +1,6 @@
 # Dungeons — Decisions Log
 
-_Last updated: 2026-12-13 (afternoon)_
+_Last updated: 2026-12-23_
 
 A living record of how dungeons (caves, ruins, wrecks, built interiors, deep forests) are placed and populated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final. Related: wild encounters log (caves, point features), story log (location ladders), overworld log (cave-entrance beats, trailhead landmarks, landmarks with entrances).
 
@@ -117,6 +117,15 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Claude's choices, open to change:** a real mountain or hill is a landmark of kind mountain, hill, peak, summit, massif or volcano; sea caves go up only by name.
 - **"Highest" is set by the terrain** (the owner asked how to "systematically choose a percentage rather than just a fifth"): natural breaks (Jenks) on the land squares' mean elevation, with the fewest classes that reach a goodness of variance fit of 0.9; the top class goes up. Arlington: 3 classes, from 83 m, 28% of its land. Demo regions: 4 classes, 8 to 17%.
 - `caveGoes` in `encounters/dungeonPlace.js`; kept with the dungeon as `goes`. Regions saved earlier get it when they are opened.
+
+## Cave floors (D4, built 2026-12-23)
+
+- The owner asked for the floors behind the landmark doors next. **Caves, sea caves and mines** have them; the other doors still lead nowhere.
+- Every cave gets three floors, named as its encounter tables: 1F, 2F, 3F going up; 1F, B1F, B2F going down. The door opens on the first floor's gap of light; the ladder on lies at least 45, 45 and 32 steps from the way in, the last floor has a far end for what will wait there.
+- Rooms and passages are carved from rock, with terraces a level up that stairs lead to and loose rocks along the way. Only neighbour pairs Emerald's own caves show, no pairs of ours; a draw that needs another is thrown away.
+- **Looks (Claude's choice, open to change):** cave = Granite Cave, sea cave = Shoal Cave at low tide (sand and pools), mine = Cave of Origin's cut stone. Several caves in a region share a look but never a floor; more looks come later (DU-04).
+- The floors sit in a map group of their own (a group holds 127 maps at most). The music is the vanilla cave's; no encounters, items or trainers yet; puzzle rooms wait for PL-10.
+- `overworld/solver/cave.js`, `interiors.js`, `gates.js` (`inside`); `tests/emu/regionWalkTest.py` walks every cave to its far end and back out (`--inside`: only that).
 
 ## Engine fact
 

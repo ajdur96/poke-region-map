@@ -24,6 +24,30 @@
     {
       "file": "maps/Caves_1_1.json",
       "group": "gMapGroup_Caves"
+    },
+    {
+      "file": "maps/Caves_1_0_1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_0_2F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_0_3F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_B1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_B2F.json",
+      "group": "gMapGroup_CavesInside"
     }
   ],
   "quickStart": {
@@ -75,6 +99,50 @@
           "door": [
             18,
             17
+          ],
+          "floors": [
+            {
+              "map": "MAP_CAVES_1_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  24,
+                  27
+                ],
+                "on": [
+                  6,
+                  24
+                ]
+              }
+            },
+            {
+              "map": "MAP_CAVES_1_0_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  5,
+                  25
+                ],
+                "on": [
+                  8,
+                  12
+                ]
+              }
+            },
+            {
+              "map": "MAP_CAVES_1_0_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  12,
+                  11
+                ],
+                "end": [
+                  26,
+                  12
+                ]
+              }
+            }
           ]
         }
       },
@@ -97,6 +165,50 @@
           "door": [
             16,
             8
+          ],
+          "floors": [
+            {
+              "map": "MAP_CAVES_0_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  31,
+                  25
+                ],
+                "on": [
+                  5,
+                  22
+                ]
+              }
+            },
+            {
+              "map": "MAP_CAVES_0_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  7,
+                  5
+                ],
+                "on": [
+                  31,
+                  24
+                ]
+              }
+            },
+            {
+              "map": "MAP_CAVES_0_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  14,
+                  20
+                ],
+                "end": [
+                  26,
+                  6
+                ]
+              }
+            }
           ]
         }
       },

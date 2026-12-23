@@ -21,6 +21,18 @@
     {
       "file": "maps/Peak_1_1.json",
       "group": "gMapGroup_Peak"
+    },
+    {
+      "file": "maps/Peak_1_1_1F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_1_1_2F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_1_1_3F.json",
+      "group": "gMapGroup_PeakInside"
     }
   ],
   "quickStart": {
@@ -115,6 +127,50 @@
           "door": [
             24,
             27
+          ],
+          "floors": [
+            {
+              "map": "MAP_PEAK_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  7,
+                  26
+                ],
+                "on": [
+                  32,
+                  17
+                ]
+              }
+            },
+            {
+              "map": "MAP_PEAK_1_1_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  27,
+                  17
+                ],
+                "on": [
+                  17,
+                  5
+                ]
+              }
+            },
+            {
+              "map": "MAP_PEAK_1_1_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  24,
+                  16
+                ],
+                "end": [
+                  5,
+                  5
+                ]
+              }
+            }
           ]
         }
       }

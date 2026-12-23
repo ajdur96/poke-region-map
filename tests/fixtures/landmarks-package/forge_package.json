@@ -41,6 +41,18 @@
     {
       "file": "maps/Landmarks_2_2.json",
       "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_2_0_1F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_2_0_B1F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_2_0_B2F.json",
+      "group": "gMapGroup_LandmarksInside"
     }
   ],
   "quickStart": {
@@ -136,6 +148,50 @@
           "door": [
             25,
             21
+          ],
+          "floors": [
+            {
+              "map": "MAP_LANDMARKS_2_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  28,
+                  25
+                ],
+                "on": [
+                  5,
+                  17
+                ]
+              }
+            },
+            {
+              "map": "MAP_LANDMARKS_2_0_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  27,
+                  11
+                ],
+                "on": [
+                  20,
+                  5
+                ]
+              }
+            },
+            {
+              "map": "MAP_LANDMARKS_2_0_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  7,
+                  6
+                ],
+                "end": [
+                  10,
+                  21
+                ]
+              }
+            }
           ]
         }
       },

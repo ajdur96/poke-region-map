@@ -38,6 +38,8 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
+# the sets behind the doors (tools/overworld/buildCaveRules.py)
+INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave')}
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -82,6 +84,43 @@ def splitBlocks(blocks, w, h):
         grids['collision'][y][x] = (b >> mf.COLLISION_SHIFT) & mf.COLLISION_MASK
         grids['elevation'][y][x] = (b >> mf.ELEVATION_SHIFT) & mf.ELEVATION_MASK
     return grids
+
+
+def insideMaps(solved, names, name):
+    """The floors behind the landmark doors (overworld/solver/interiors.js), joined by warps: the doorway to the way out of the
+    first floor, each ladder to its other end. Returns the maps, each landmark's list of floors for the package, and the
+    warp each square's doorway needs."""
+    maps, floorsOf, doors = [], {}, {}
+    for inside in solved.get('interiors', []):
+        q = solved['squares'][inside['square']]
+        ids = [f'{names[inside["square"]][0]}_{f["name"]}' for f in inside['floors']]
+        const = [i.upper() for i in ids]
+        door = q['landmark']['door']
+        # a floor's warps: 0 is the way back (out of the first floor, down or up a ladder on the others), 1 the way on
+        for k, (f, folder, c) in enumerate(zip(inside['floors'], ids, const)):
+            ways = [('out' if k == 0 else 'back', names[inside['square']][1] if k == 0 else f'MAP_{const[k - 1]}', 0 if k == 0 else 1)]
+            if 'on' in f['ways']:
+                ways.append(('on', f'MAP_{const[k + 1]}', 0))
+            maps.append({
+                'format': mf.MAP_FORMAT,
+                'map': {
+                    'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}',
+                    'music': inside['music'], 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
+                    'requires_flash': False, 'weather': 'WEATHER_NONE', 'map_type': 'MAP_TYPE_UNDERGROUND',
+                    'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': [],
+                    'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
+                                    for w, to, n in ways],
+                    'coord_events': [], 'bg_events': [],
+                },
+                'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
+                           'primary_tileset': INSIDE[inside['secondary']][0], 'secondary_tileset': INSIDE[inside['secondary']][1], 'layout_version': 'emerald'},
+                'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
+                'border': {'metatile': [[inside['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
+            })
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways']} for c, f in zip(const, inside['floors'])]
+        doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
+    return maps, floorsOf, doors
 
 
 def startSpot(square, w):
@@ -129,7 +168,8 @@ def build(solved, name, start=None):
     group = f'gMapGroup_{name}'
     maps = []
     drawn = squares + [{**s, 'secondary': tilesets[s['square']]} for s in scenery]
-    for q, (folder, mapId, layoutId), c in zip(drawn, names + look, conns + [[] for _ in scenery]):
+    inside, floorsOf, doors = insideMaps(solved, names, name)
+    for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         maps.append({
@@ -141,7 +181,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right'].index(e['direction']), abs(e['offset']))),
-                'object_events': [], 'warp_events': [], 'coord_events': [], 'bg_events': [],
+                'object_events': [], 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -162,17 +202,21 @@ def build(solved, name, start=None):
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
-        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look],
+        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look] +
+                # a group of their own: the save keeps a map's number in a signed byte, so a group holds 127 at most
+                [{'file': f'maps/{m["map"]["name"]}.json', 'group': f'{group}Inside'} for m in inside],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
-             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}} if q.get('landmark') else {}),
+             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers')}} if q.get('hill') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
-            for q, n in zip(squares, names) if not q.get('look')],
+            for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},
     }
-    return package, maps
+    if len(inside) > 127:
+        raise RegionError(f'{len(inside)} floors behind the doors: a map group holds 127')
+    return package, maps + inside
 
 
 def write(packageDir, package, maps):

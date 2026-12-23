@@ -6,6 +6,8 @@
  *
  * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
  *
+ * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
+ *
  * The squares share one name, so a crossing that opens the map name banner fails too: the banner's task
  * (Task_MapNamePopUpWindow, include/task.h: 16 tasks of 40 bytes, func at +0, isActive at +4) must not be running.
  *
@@ -36,6 +38,7 @@ static size_t NUM_STEPS;
 #define HOLD_MAX 40
 #define SETTLE 48
 #define SURF_MAX 1200
+#define WARP_MAX 600
 #define BOOT_MAX 7200
 
 struct State { int valid, x, y, group, num; };
@@ -193,6 +196,13 @@ int main(int argc, char** argv) {
                 now = readState();
             }
             frames(SETTLE, 0);
+        }
+        if (!strncmp(s->name, "warp", 4)) {
+            for (int t = 0; t < WARP_MAX && !(now.group == s->group && now.num == s->num && now.x == s->x && now.y == s->y); t++) {
+                frames(1, 0);
+                now = readState();
+            }
+            frames(2 * SETTLE, 0);
         }
         frames(SETTLE, 0);
         now = readState();

@@ -9,7 +9,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
    square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
-   not walked on yet and into every landmark's doorway, by shortest
+   not walked on yet and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -115,7 +115,7 @@ def bfs(grid, start, startElev, goal):
     return None, None, None
 
 
-def plan(pkg, maps, kb):
+def plan(pkg, maps, kb, doorsOnly=False):
     grid, owner, bridges, N, Hm = world(pkg, maps, kb)
     qs = pkg['quickStart']
     sq = {s['map']: s for s in pkg['region']['squares']}
@@ -125,7 +125,9 @@ def plan(pkg, maps, kb):
     if not grid[cur][0]:
         fail(f'quick-start tile {qs} is not walkable')
     elev = grid[cur][1]
-    visited, moves = {qs['map']}, []
+    visited, moves = set(sq) if doorsOnly else {qs['map']}, []
+    if doorsOnly:
+        bridges.clear()
 
     def onBridge(c):
         """Standing on a bridge ticks off all its planks."""
@@ -159,9 +161,11 @@ def plan(pkg, maps, kb):
             cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
             moves.append((d, owner[cur]))
         onBridge(cur)
-    # then into every landmark's doorway (the doors lead nowhere until X5 gives them interiors)
+    # then into every landmark's doorway, those that lead inside last
     doors = {((s['x'] - x0)*N + s['landmark']['door'][0], (s['y'] - y0)*Hm + s['landmark']['door'][1])
-             for s in sq.values() if 'door' in s.get('landmark', {}) and not s['landmark'].get('sea')}
+             for s in sq.values() if 'door' in s.get('landmark', {}) and not s['landmark'].get('sea') and 'floors' not in s['landmark']}
+    if doorsOnly:
+        doors = set()
     doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
     if doors:
         print(f'{len(doors)} landmark doors to walk to')
@@ -169,6 +173,8 @@ def plan(pkg, maps, kb):
     at = lambda s, p: ((s['x'] - x0)*N + p[0], (s['y'] - y0)*Hm + p[1])   # noqa: E731
     tops = {at(s, s['hill']['top']) for s in sq.values() if 'hill' in s}
     drops = {at(s, (g['x'] + g['w']//2, g['y'] - 1)) for s in sq.values() for g in s.get('ledges', [])}
+    if doorsOnly:
+        tops, drops = set(), set()
     if tops or drops:
         print(f'{len(tops)} hills to climb, {len(drops)} ledges to jump')
     for what, goals in (('landmark door', doors), ('hilltop', tops), ('ledge', drops)):
@@ -185,6 +191,64 @@ def plan(pkg, maps, kb):
                 moves.append(('D', owner[cur]))
                 if not grid[cur][0]:
                     fail(f'the ledge above {owner[cur]} lands on a tile nobody can stand on')
+    for s in sq.values():
+        if 'floors' in s.get('landmark', {}):
+            door = at(s, s['landmark']['door'])
+            front = (door[0], door[1] + 1)
+            path, _, elev = bfs({**grid, door: (False, 0)}, cur, elev, {front})
+            if path is None:
+                fail(f'no walk reaches the door of {s["map"]}')
+            for d in path:
+                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                moves.append((d, owner[cur]))
+            moves += inside(s['landmark']['floors'], maps, kb, owner[front])
+    return moves
+
+
+def inside(floors, maps, kb, front):
+    """In at the door, over every terrace and ladder to the far end of the last floor, and back to the tile before the door."""
+    grids = []
+    for f in floors:
+        m = maps[f['map']]
+        b, sec = m['blocks'], m['layout']['secondary_tileset'].replace('gTileset_', '').lower()
+        grids.append({(x, y): (b['collision'][y][x] == 0 and not kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'].startswith('JUMP_'), b['elevation'][y][x])
+                      for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)})
+    moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
+
+    def walk(k, start, goal, last=None):
+        """Walk floor k to a cell; `last` is where the ladder there comes out."""
+        shut = {tuple(w): (False, 0) for name, w in floors[k]['ways'].items() if name != 'end' and tuple(w) != tuple(goal)}
+        path, c, _ = bfs({**grids[k], **shut}, tuple(start), grids[k][tuple(start)][1], {tuple(goal)})
+        if path is None:
+            fail(f'{floors[k]["map"]}: no walk from {start} to {goal}')
+        c = tuple(start)
+        for d in path:
+            c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
+            moves.append((d, (floors[k]['map'], *c)))
+        if last:
+            moves[-1] = (moves[-1][0], last, 'warp')
+
+    for k, f in enumerate(floors):
+        cur, high = f['ways']['out' if k == 0 else 'back'], {c for c, (ok, e) in grids[k].items() if ok and e == 4}
+        while high:                                     # one spot on each terrace
+            goal = min(high)
+            walk(k, cur, goal)
+            cur, todo = goal, [goal]
+            while todo:
+                x, y = todo.pop()
+                if (x, y) in high:
+                    high.remove((x, y))
+                    todo += [(x + dx, y + dy) for dx, dy in STEP.values()]
+        if 'on' in f['ways']:
+            walk(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
+        else:
+            walk(k, cur, f['ways']['end'])
+            cur = f['ways']['end']
+            for j in range(k, 0, -1):
+                walk(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *floors[j - 1]['ways']['on']))
+                cur = floors[j - 1]['ways']['on']
+            walk(0, cur, floors[0]['ways']['out'])
+    moves.append(('D', front, 'warp'))
     return moves
 
 
@@ -207,14 +271,15 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
     ap.add_argument('--no-build', action='store_true')
+    ap.add_argument('--inside', action='store_true', help='only to the doors that lead inside, and through what lies behind them')
     a = ap.parse_args()
     engine, packageDir = os.path.abspath(a.engine), os.path.abspath(a.package)
     out = os.path.abspath(a.out or os.path.join(engine, 'region-walk'))
     pkg, maps = loadRegion(packageDir)
     kb = addedMetatiles.loadKb()
-    moves = plan(pkg, maps, kb)
-    crossings = sum(1 for i, (_, o) in enumerate(moves) if (moves[i - 1][1][0] if i else pkg['quickStart']['map']) != o[0])
-    print(f'tour: {len(moves)} steps through {len(maps)} squares, {crossings} seam crossings')
+    moves = plan(pkg, maps, kb, a.inside)
+    crossings = sum(1 for i, (_, o, *_) in enumerate(moves) if (moves[i - 1][1][0] if i else pkg['quickStart']['map']) != o[0])
+    print(f'tour: {len(moves)} steps through {len(maps)} maps, {crossings} seam crossings and doors')
 
     if not a.no_build:
         try:
@@ -230,9 +295,9 @@ def main():
     ids = {mid: mapId(engine, folder[mid]) for mid in maps}
     stepsPath = os.path.join(out, 'steps.txt')
     with open(stepsPath, 'w') as f:
-        for i, (d, (mid, x, y)) in enumerate(moves):
+        for i, (d, (mid, x, y), *warp) in enumerate(moves):
             g, n = ids[mid]
-            f.write(f'{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
+            f.write(f'{"warp" if warp else ""}{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
     driver = buildDriver(out)
     qs = pkg['quickStart']
     g, n = ids[qs['map']]
