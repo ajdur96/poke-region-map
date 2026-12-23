@@ -77,7 +77,7 @@
   {
    "id": "pit",
    "secondary": "general",
-   "status": "redrawn 2026-12-23 after the owner's notes; shown the same day, waiting for the owner's OK",
+   "status": "approved by the owner 2026-12-23, two and three levels deep",
    "why": "A pit of General cliff drawn by solver/pit.js. Only the wall round its doorway's arch is new: Route 116's doorway stands lower in a taller wall. cells: the rounded ends of the rim, which nobody can step on.",
    "east": [[121, 159], [159, 121]],
    "south": [[1, 159]],
