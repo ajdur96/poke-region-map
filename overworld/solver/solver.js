@@ -36,6 +36,7 @@ const Open = typeof module !== 'undefined' && module.exports ? require('./open.j
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
 const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
+const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
 const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
 const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
@@ -648,16 +649,16 @@ function townTopo(R, fx, sq, seed, water, edge){
 // a square with a landmark: its look finds a place first (landmark.js), then the corridor is cut round it
 function landmarkTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, shut = nearScenery(edge.patch, N);
-  if (sq.landmark.look === 'mountain') return mountainTopo(R, fx, sq, seed, water, edge);
+  if (sq.landmark.look === 'mountain' || sq.landmark.look === 'pit') return caveTopo(R, fx, sq, seed, water, shut);
   return lookTopo(R, fx, sq, seed, water, shut, (R.looks || {})[sq.landmark.look]);
 }
-// a mountain is drawn for its square: the largest that leaves the route room, a few shapes of each size
-function mountainTopo(R, fx, sq, seed, water, edge){
-  const shut = nearScenery(edge.patch, fx.N), legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
-  if (sq.ports.N !== undefined || fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1)) return { why:`square (${sq.x}, ${sq.y}): a mountain needs the region's edge to its north` };
-  let res = { why:`square (${sq.x}, ${sq.y}): no mountain holds together` };
-  for (const [k, [w, h]] of Mountain.SIZES.entries()) for (let n = 0; n < 3; n++){
-    const look = Mountain.mountain(R.relief, w, h, hash32(seed, 0x3071, k, n), legal, grass); if (!look) continue;
+// a mountain or a pit is drawn for its square: the largest that leaves the route room, a few shapes of each size
+function caveTopo(R, fx, sq, seed, water, shut){
+  const up = sq.landmark.look === 'mountain', kit = up ? Mountain : Pit, legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
+  if (up && (sq.ports.N !== undefined || fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1))) return { why:`square (${sq.x}, ${sq.y}): a mountain needs the region's edge to its north` };
+  let res = { why:`square (${sq.x}, ${sq.y}): no ${sq.landmark.look} holds together` };
+  for (const [k, [w, h]] of kit.SIZES.entries()) for (let n = 0; n < 3; n++){
+    const look = kit[up ? 'mountain' : 'pit'](R.relief, w, h, hash32(seed, 0x3071, k, n), legal, grass); if (!look) continue;
     res = lookTopo(R, fx, sq, seed, water, shut, look); if (!res.why) return res;
   }
   return res;

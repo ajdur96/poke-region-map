@@ -37,6 +37,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `testHarbor.js` | Tests: a bay over square corners, a sea route, dirt from town to town (fixture `harbor`). |
 | `relief.js` | Rock terraces with stairs (one or two levels) and one-way ledges, highest real ground first. Tests: `testRelief.js` (fixture `hills3x3`). |
 | `mountain.js` | The mountain over a cave that goes up: cliff terraces running off the square's top edge, never seen to end. Tests: `testLandmarks.js` (fixture `caves`). |
+| `pit.js` | The pit of a cave that goes down: stairs and doorway in its north wall, a new stepped shape each time. Tests: `testLandmarks.js` (fixture `caves`). |
 | `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |
 | `loadKb.js` | The knowledge base plus every metatile this project adds (`engine/*/metatiles.json`), for Node. |
 | `../landmarks.json` | What stands at each kind of landmark, tile by tile, and where in Emerald it comes from. |

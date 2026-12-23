@@ -74,7 +74,7 @@ BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863],
 # stairs (one tile wide, or the first and second of two) and Route 101's ledge (west end, middle, east end)
 CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
          'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
-ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0)}
+ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0), 'rim': (2, 1)}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -170,10 +170,8 @@ def landmarkLooks(kb):
             seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
             c = max(seen, key=lambda t: t[2])
             elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
-            if m in look.get('shut', []):   # noqa: B023
-                return rockCell(kb, m)
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'entry', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 
@@ -190,7 +188,7 @@ def reliefCells(kb):
     out = {'cliff': {k: (m, 1, 0, 'landmark') for k, m in CLIFF.items()}, 'stairs': [(m, 0, 3, 'landmark') for m in STAIRS],
            'ledge': [(m, 1, 0, 'landmark') for m in LEDGE]}
     out['cliff']['top'] = (CLIFF_TOP, 0, 3, 'landmark')
-    # the mountain over a cave (mountain.js): rock nobody stands on, the foot of a wall two tiles tall, and Route 116's doorway
+    # the mountain or the pit of a cave (mountain.js, pit.js): rock nobody stands on, the foot of a tall wall, Route 116's doorway, a pit's south rim
     out['rock'] = {k: (m, c, 0, 'landmark') for k, (m, c) in ROCK.items()}
     for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge'], *out['rock'].values()]:
         assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]], f'{m} never carries collision {c}, elevation {e}'

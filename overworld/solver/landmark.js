@@ -54,7 +54,7 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
   const hold = new Set(); if (look.ring !== 'all') for (let y = -1; y < h; y++) for (const x of y < 0 ? Array.from({ length:w + 2 }, (_, i) => i - 1) : [-1, w]) hold.add((Y0 + y)*N + X0 + x);
   if (top) for (let c = 0; c < (top + 1)*N; c++) if (!body.has(c)) hold.add(c);                    // one row more: the lowest trees may thin out
   let start = null;
-  if (look.entry) start = [X0 + look.entry[0], Y0 - 2];                    // from above: two rows over the stairs
+  if (look.entry) start = [X0 + look.entry[0], Y0 + look.entry[1] - 2];    // from above: two rows over the stairs
   else if (look.door){                                                     // the first open row below the door
     const sx = look.door[0] - (look.wide ? 0 : 1), free = y => [0, 1].every(i => y >= h || cells[y*w + sx + i] === null);
     let y = h; while (y - 1 > look.door[1] && free(y - 1)) y--;

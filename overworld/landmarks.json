@@ -1,6 +1,6 @@
 {
  "format": "poke-region-map-landmarks/1",
- "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn, but one with a look at sea takes that where the sea is wide enough, else its next. door: the tile the player walks into; entry: the top of the stairs down to it, when it is reached from above; shut: metatiles that block here though they mostly don't in Emerald; sea: stands in open sea, plain sea tiles left to the solver; level: the elevation the look stands at in Emerald, brought down to the field's 3; ring: open grass kept on every side, or only in front.",
+ "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn, but one with a look at sea takes that where the sea is wide enough, else its next. door: the tile the player walks into; sea: stands in open sea, plain sea tiles left to the solver; level: the elevation the look stands at in Emerald, brought down to the field's 3; ring: open grass kept on every side, or only in front.",
  "kinds": {"ruins": "tanoby", "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "sewerArch", "landfill": ["junkyard", "stoneDoorYard"], "deep-forest": "woodsGate", "power-plant": "powerPlant", "mansion": ["museum", "devon", "pokemonMansion"], "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "wreck": "shipwreck", "ice-cave": ["islandCave", "mound"], "dive-spot": "diveSpot", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
  "looks": {
   "stones": {
@@ -305,22 +305,6 @@
     [288, 289, 688, 689, 714, 691, 692, 289, 290],
     [288, 289, 289, 289, 289, 289, 289, 289, 290],
     [296, 297, 297, 297, 297, 297, 297, 297, 298]]},
-  "pit": {
-   "secondary": null,
-   "source": "a pit of General cliff: stairs down its north wall, the doorway of Route 116 beside them, and the thin rim of a bank to the south",
-   "door": [3, 2],
-   "entry": [7, 0],
-   "shut": [2],
-   "ring": "all",
-   "cells": [
-    [116, 124, 124, 124, 124, 124, 124, 175, 207, 124, 137],
-    [117, 169, 169, 159, 169, 169, 169, 175, 207, 169, 137],
-    [117, 145, 145, 167, 145, 145, 145, 175, 207, 145, 137],
-    [114,   1,   1,   1,   1,   1,   1,   1,   1,   1, 112],
-    [114,   1,   1,   1,   1,   1,   1,   1,   1,   1, 112],
-    [114,   1,   1,   1,   1,   1,   1,   1,   1,   1, 112],
-    [114,   1,   1,   1,   1,   1,   1,   1,   1,   1, 112],
-    [  2,   2,   2,   2,   2,   2,   2,   2,   2,   2,   2]]},
   "shipwreck": {
    "secondary": "slateport",
    "source": "Abandoned Ship and the shoal round it, Route 108 (18 to 34, 0 to 7)",

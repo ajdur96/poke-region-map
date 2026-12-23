@@ -1,6 +1,6 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "drawn for the owner 2026-12-23 (roof 3A), waiting for approval; replaces the upside-down edge approved 2026-12-22",
+ "status": "approved by the owner 2026-12-23 (roof 3A); replaces the upside-down edge approved 2026-12-22",
  "note": "Sky Pillar's roof seen from above, which vanilla never draws because the tower runs off the top of its map: the stone floor of its own top floor (SkyPillar_Top, 564 and its rubble) between the tower's side strips, its far edge the tower's bottom edge upside down, its near edge the lit lip of 603. Assembled from the tileset's own 8x8 tiles in their own palettes, no new pixels. Entries as in bridgeEnds. Appended after the tileset's own metatiles, so no vanilla id moves. 'like' is the vanilla metatile whose attributes, collision and elevation each one takes.",
  "tileset": "gTileset_Pacifidlog",
  "secondary": "pacifidlog",

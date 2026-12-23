@@ -69,7 +69,7 @@
   {
    "id": "sky-pillar-on-sand",
    "secondary": "pacifidlog",
-   "status": "picture drawn for the owner 2026-12-23, waiting for approval",
+   "status": "approved by the owner 2026-12-23",
    "why": "Sky Pillar standing on General sand, away from its island, with its own top floor as its roof (engine/skyPillarRoof).",
    "east": [[289, 688], [289, 715], [289, 718], [289, 720], [564, 719], [567, 719], [603, 721], [676, 289], [684, 289], [692, 289], [715, 716], [716, 716], [716, 717], [717, 289], [718, 543], [718, 564], [719, 289], [720, 603], [721, 289]],
    "south": [[289, 715], [289, 716], [289, 717], [688, 289], [689, 289], [691, 289], [692, 289], [714, 289], [715, 718], [716, 543], [716, 564], [716, 567], [717, 719], [718, 718], [718, 720], [719, 719], [719, 721], [720, 672], [721, 676]]
@@ -77,10 +77,10 @@
   {
    "id": "pit",
    "secondary": "general",
-   "status": "picture drawn for the owner 2026-12-23, waiting for approval",
-   "why": "A pit of General cliff, three tiles deep: the upper corners, where a side wall meets the north wall.",
-   "east": [[117, 145], [117, 169]],
-   "south": [[137, 137]]
+   "status": "pit approved by the owner 2026-12-23, who asked for a more organic shape; the stepped shape's own pairs shown the same day",
+   "why": "A pit of General cliff, three tiles deep, drawn by solver/pit.js: its upper corners, the steps in its north wall and the ends of the side walls and the south rim.",
+   "east": [[2, 114], [112, 2], [117, 122], [117, 145], [117, 169]],
+   "south": [[1, 112], [1, 114], [112, 1], [114, 1], [116, 169], [137, 137], [137, 169], [169, 120], [169, 122]]
   },
   {
    "id": "pond-rocks",
