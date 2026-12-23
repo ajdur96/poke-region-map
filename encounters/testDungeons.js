@@ -97,12 +97,14 @@ assert.strictEqual(D.osmKind({ man_made:'tower', 'tower:type':'communication' })
   const ruin = [{ kind:'ruins', name:'Example Ruins', x:q.x, y:q.y, real:true }], dry = squares.map(z => ({ ...z, climate:{ koppen:'BWh' }, landcover:{ ...z.landcover, bare:0.8 } }));
   assert.strictEqual(at(ruin, dry).find(d => d.kind === 'ruins').entrance, 'desert-ruins'); assert.strictEqual(at(ruin).find(d => d.kind === 'ruins').entrance, undefined); }
 // caves that go up or down (owner, 2026-12-23): a real mountain's or hill's name goes up, then the region's highest ground
-{ const land = [5, 10, 20, 30, 40, 50, 60, 70, 80, 114], hills = ['Upton Hill', "Minor's Hill", 'Mount Alto'], go = (kind, name, elev, after) => D.caveGoes(kind, [name, after], hills, elev, land);
+{ const land = [5, 10, 20, 30, 40, 50, 60, 70, 80, 114], hills = ['Upton Hill', "Minor's Hill", 'Mount Alto'], go = (kind, name, elev, after) => D.caveGoes(kind, [name, after], hills, elev, D.highGround(land));
   assert.strictEqual(go('cave', 'Upton Hill Cave', 5, 'Upton Hill'), 'up'); assert.strictEqual(go('cave', 'My Cave', 5, 'Minor’s Hill'), 'up'); assert.strictEqual(go('sea-cave', 'Mount Alto Sea Cave', 5), 'up');
   assert.strictEqual(go('cave', 'Upton Hillside Cave', 5), 'down');                                      // whole words only
-  assert.strictEqual(go('cave', 'Parkglen Cave', 114), 'up'); assert.strictEqual(go('cave', 'Parkglen Cave', 80), 'up'); assert.strictEqual(go('cave', 'Parkglen Cave', 70), 'down');
+  assert.strictEqual(go('cave', 'Parkglen Cave', 114), 'up'); assert.strictEqual(go('cave', 'Parkglen Cave', 20), 'down');
+  // natural breaks: one far peak stands alone, a clear step splits at the step, a level region has none
+  assert.strictEqual(D.highGround([1, 2, 1, 2, 1, 2, 1, 500]), 500); assert.strictEqual(D.highGround([...Array(30).keys()].map(k => k < 20 ? k/10 : 100 + k/10)), 102); assert.strictEqual(D.highGround([3, 3, 3]), null); assert.strictEqual(D.highGround([]), null);
   assert.strictEqual(go('sea-cave', 'Pentagon Memorial Sea Cave', 114), 'down'); assert.strictEqual(go('mine', 'Upton Hill Mine', 114), null); assert.strictEqual(go('cave', 'Any Cave', null), 'down');
-  assert.strictEqual(D.caveGoes('cave', ['Flat Cave'], [], 3, [3, 3, 3]), 'down');                       // a flat region has no highest ground
+  assert.strictEqual(D.caveGoes('cave', ['Flat Cave'], [], 3, D.highGround([3, 3, 3])), 'down');                       // a flat region has no highest ground
   assert(D.isHill({ kind:'mountain' }) && D.isHill({ kind:'hill' }) && !D.isHill({ kind:'national park' }) && !D.isHill({}));
   const floors = goes => D.dungeonZones(squares[0], { kind:'cave', archetype:'cave', goes }, { id:1, name:'C' }).map(z => z.dungeon.floorName).join();
   assert.strictEqual(floors('up'), '1F,2F,3F'); assert.strictEqual(floors('down'), '1F,B1F,B2F'); assert.strictEqual(floors(undefined), '1F,B1F,B2F'); }

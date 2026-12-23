@@ -1981,9 +1981,9 @@ function layRoutes(){
 function markCaves(){
   if (typeof DungeonPlace === 'undefined' || !state.sq) return;
   const hills = ((state.source && state.source.landmarks) || []).filter(DungeonPlace.isHill).map(l => l.name);
-  const land = state.elev ? [...state.sqElev].filter((_, k) => state.sq[k] !== 'water') : null;
+  const high = state.elev ? DungeonPlace.highGround([...state.sqElev].filter((_, k) => state.sq[k] !== 'water')) : null;
   for (const t of state.towns) if (t.dungeon){
-    const goes = DungeonPlace.caveGoes(t.dungeon.kind, [t.name, t.namedAfter], hills, land && state.sqElev[t.y*MW + t.x], land);
+    const goes = DungeonPlace.caveGoes(t.dungeon.kind, [t.name, t.namedAfter], hills, state.elev && state.sqElev[t.y*MW + t.x], high);
     if (goes && goes !== t.dungeon.goes) t.dungeon = { ...t.dungeon, goes };
   }
 }
