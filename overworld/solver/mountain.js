@@ -14,7 +14,7 @@
 
 const SIDE = 7, VIEW = 5;                       // the engine draws 7 tiles to each side of the player and 5 above
 const SIZES = [[22, 18], [22, 15], [20, 13], [18, 12], [16, 11]], DRAWS = 200;      // wide, tall
-const PEAKS = [[20, 17], [18, 16], [17, 15], [15, 14], [14, 13]], PEAK_DRAWS = 3000;
+const PEAKS = [[20, 17], [18, 16], [17, 15], [15, 14], [14, 13]], PEAK_DRAWS = 12000;
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 

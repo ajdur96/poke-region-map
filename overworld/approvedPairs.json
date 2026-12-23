@@ -59,6 +59,14 @@
    "south": [[619, 624], [619, 611], [611, 627]]
   },
   {
+   "id": "volcano",
+   "secondary": "lavaridge",
+   "status": "approved by the owner 2026-12-23",
+   "why": "A whole mountain of Mt. Chimney's red cliff on grass with a crater of lava, drawn by solver/mountain.js: steps one tile wide in its outline, a front right under a back edge, and the two ends of the crater's back wall.",
+   "east": [[619, 638], [627, 636], [811, 649], [838, 811]],
+   "south": [[611, 638], [620, 635]]
+  },
+  {
    "id": "brown-cave-mound",
    "secondary": "fallarbor",
    "status": "approved by the owner 2026-12-22",

@@ -20,7 +20,7 @@ const { crossWater, slidePorts } = require('./plan.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
-const ALWAYS = { mine:'pit' };                                   // owner, 2026-12-23: "mines should always be pits"
+const ALWAYS = { mine:'pit', volcanic:'volcano' };              // owner, 2026-12-23: "mines should always be pits", volcanoes always go up
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };

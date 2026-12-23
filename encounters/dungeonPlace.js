@@ -348,7 +348,7 @@ const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && 
 
 /* Does a cave go up, as a mountain, or down? 'up', 'down', or null for a dungeon that isn't a cave (owner, 2026-12-23).
    A cave with a real mountain's or hill's name goes up, wherever it stands. So does one on the region's highest real
-   ground: the top class of natural breaks (highGround) over its land squares. Sea caves go up only by name, mines never, lava caves keep their own look.
+   ground: the top class of natural breaks (highGround) over its land squares. Sea caves go up only by name, mines never, volcanoes always.
    hills: names of the region's real mountains and hills; elev: the square's mean height (m); high: the region's highGround. */
 const FIT = 0.9, plain = s => ` ${String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
 // Where a region's high ground starts, in metres: natural breaks (Fisher and Jenks) on its land squares' heights, with the
@@ -368,6 +368,7 @@ function highGround(land){
 }
 function caveGoes(kind, names, hills, elev, high){
   if (kind === 'mine') return 'down';                              // always, whatever its name (owner, 2026-12-23)
+  if (kind === 'volcanic') return 'up';                            // always: a volcano is a mountain (same day)
   if (!['cave', 'sea-cave', 'ice-cave'].includes(kind)) return null;
   const own = names.filter(Boolean).map(plain);
   if (hills.some(h => plain(h).trim() && own.some(n => n.includes(plain(h))))) return 'up';

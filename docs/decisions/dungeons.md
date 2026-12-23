@@ -112,8 +112,9 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 
 - **Up:** a cave with a real mountain's or hill's name ("any caves that are actually named after real life mountains or hills should be mountains"), wherever it stands; then any cave on the region's highest real ground. Floors 1F, 2F, 3F.
 - **Down:** every other cave. Floors 1F, B1F, B2F.
+- **Volcanoes always go up** (owner, 2026-12-23): a mountain of Mt. Chimney's red rock with a crater of lava.
 - **Mines are always pits** and go down, whatever their name (owner: "I think mines should always be pits").
-- **Claude's choices, open to change:** a real mountain or hill is a landmark of kind mountain, hill, peak, summit, massif or volcano; sea caves go up only by name; lava caves keep their own look and go down.
+- **Claude's choices, open to change:** a real mountain or hill is a landmark of kind mountain, hill, peak, summit, massif or volcano; sea caves go up only by name.
 - **"Highest" is set by the terrain** (the owner asked how to "systematically choose a percentage rather than just a fifth"): natural breaks (Jenks) on the land squares' mean elevation, with the fewest classes that reach a goodness of variance fit of 0.9; the top class goes up. Arlington: 3 classes, from 83 m, 28% of its land. Demo regions: 4 classes, 8 to 17%.
 - `caveGoes` in `encounters/dungeonPlace.js`; kept with the dungeon as `goes`. Regions saved earlier get it when they are opened.
 

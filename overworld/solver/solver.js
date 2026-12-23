@@ -98,7 +98,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, water:json.water || null, bridge:json.bridge || null,
+    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, volcano:json.volcano || null, water:json.water || null, bridge:json.bridge || null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -649,18 +649,18 @@ function townTopo(R, fx, sq, seed, water, edge){
 // a square with a landmark: its look finds a place first (landmark.js), then the corridor is cut round it
 function landmarkTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, shut = nearScenery(edge.patch, N);
-  if (sq.landmark.look === 'mountain' || sq.landmark.look === 'pit') return caveTopo(R, fx, sq, seed, water, shut);
+  if (['mountain', 'pit', 'volcano'].includes(sq.landmark.look)) return caveTopo(R, fx, sq, seed, water, shut);
   return lookTopo(R, fx, sq, seed, water, shut, (R.looks || {})[sq.landmark.look]);
 }
 // a mountain or a pit is drawn for its square: the largest that leaves the route room, a few shapes of each size
 function caveTopo(R, fx, sq, seed, water, shut){
-  const up = sq.landmark.look === 'mountain', kit = up ? Mountain : Pit, legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
+  const red = sq.landmark.look === 'volcano', up = red || sq.landmark.look === 'mountain', kit = up ? Mountain : Pit, legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
   let res = { why:`square (${sq.x}, ${sq.y}): no ${sq.landmark.look} holds together` };
-  // a mountain runs off the top of the region where nothing is mapped to its north, and stands whole in its square elsewhere
-  const edge = up && sq.ports.N === undefined && !fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1);
+  // a mountain runs off the top of the region where nothing is mapped to its north, and stands whole in its square elsewhere; a volcano always does, its tileset may not reach the square's edge
+  const edge = up && !red && sq.ports.N === undefined && !fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1);
   for (const [draw, sizes, salt] of up ? [...(edge ? [['mountain', kit.SIZES, 0x3071]] : []), ['peak', kit.PEAKS, 0x3072]] : [['pit', kit.SIZES, 0x3071]])
     for (const [k, size] of sizes.entries()) for (let n = 0; n < 3; n++){
-      const look = kit[draw](R.relief, ...size, hash32(seed, salt, k, n), legal, grass); if (!look) continue;
+      const look = kit[draw](red ? R.volcano : R.relief, ...size, hash32(seed, salt, k, n), legal, grass); if (!look) continue; if (red) look.secondary = R.volcano.secondary;
       res = lookTopo(R, fx, sq, seed, water, shut, look); if (!res.why) return res;
     }
   return res;
