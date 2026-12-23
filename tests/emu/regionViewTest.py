@@ -210,7 +210,7 @@ def main():
     stand = {m: set() for m in maps}
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
         squares = json.load(f)['region']['squares']
-    surf = any(s.get('sea') for s in squares)                                # a sea route: look from the water too
+    surf = any(s.get('sea') or s.get('swim') for s in squares)               # a sea route or a swim: look from the water too
     for c, _ in region.reach(start, surf)[0]:
         stand[c[0]].add(c[1:])
     moves, stops = tour(region, start, lookouts(region, stand) + doorways(squares, stand), surf)

@@ -405,6 +405,31 @@ def loadPackage(packageDir):
     return maps, (qs['map'], qs['x'], qs['y']), ports, [s['map'] for s in pkg['region'].get('scenery', [])]
 
 
+def overWater(region, home):
+    """Maps that only have to be reached over water: those on a sea route, and those a way that needs Surf ('swim': a square's
+    openings by what joins them on foot) cuts off from map `home`."""
+    squares = region['squares']
+    index = {id(s): i for i, s in enumerate(squares)}
+
+    def node(s, side):
+        return index[id(s)], next((i for i, g in enumerate(s.get('swim', [])) if side in g), 0)
+    at, joined = {(s['x'], s['y']): s for s in squares}, collections.defaultdict(set)
+    for s in squares:
+        for side, mate, dx, dy in (('E', 'W', 1, 0), ('S', 'N', 0, 1)):
+            o = at.get((s['x'] + dx, s['y'] + dy))
+            if side in s['openings'] and o and mate in o['openings']:
+                joined[node(s, side)].add(node(o, mate))
+                joined[node(o, mate)].add(node(s, side))
+    todo = [node(s, side) for s in squares if s['map'] == home for side in s['openings']][:1]
+    dry = set(todo)
+    while todo:
+        for n in joined[todo.pop()] - dry:
+            dry.add(n)
+            todo.append(n)
+    cut = [s['map'] for s in squares if any(node(s, side) not in dry for side in s['openings'])] if any(s.get('swim') for s in squares) else []
+    return sorted({s['map'] for s in squares if s.get('sea')} | set(cut))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('package')
@@ -412,7 +437,7 @@ def main():
     a = ap.parse_args()
     maps, start, ports, lookOnly = loadPackage(a.package)
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
-        sea = [s['map'] for s in json.load(f)['region']['squares'] if s.get('sea')]
+        sea = overWater(json.load(f)['region'], start[0])
     report = check(Region(maps, loadKb(), lookOnly), start, ports, sea)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:

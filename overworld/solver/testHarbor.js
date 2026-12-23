@@ -47,5 +47,14 @@ check(r.ok, `harbor solves, every pair legal or approved, squares past the edge 
   const open = clone(maps), l = open.findIndex(m => m.look); open[l].blocks[5*N + 5] &= ~(3 << 10);
   const t = G.technical(kb, 'rustboro', open, r.seams, load(path.join(ROOT, 'overworld', 'approvedPairs.json'))); check(t.issues.some(q => q.rule === 'scenery tile the player could enter'), 'a square past the edge that could be entered is refused');
 }
+{ // a river between the towns that no bridge spans: its way over needs Surf (owner, 2026-12-23)
+  const wide = load(path.join(__dirname, 'fixtures', 'wideRiver.json')), w = runPair(wide, { kb, rules:R }), q = at(wide, 2, 1); check(JSON.stringify(REGIONS.wideRiver()) === JSON.stringify(wide), 'wideRiver fixture equals a fresh makeFixture');
+  check(q.swim && q.swim.map(g => g.join()).join('|') === 'W|E' && !q.crossings.length, 'the way between the towns swims, and no water gives way to it');
+  check(w.ok, 'wideRiver solves, and both towns are reached');
+  const maps = w.squares.map(q => ({ blocks:q.blocks, w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:q.secondary, look:q.look, sea:q.sea, planned:!q.look }));
+  check(G.gameplay(kb, 'rustboro', maps, w.seams).issues.some(q => q.rule === 'opening does not reach opening'), 'a way that needs Surf and does not say so is refused');
+  const dir = path.join(ROOT, 'tests', 'fixtures', 'wide-river-package', 'maps');
+  check(w.squares.filter(q => !q.look).every(q => { const b = load(path.join(dir, `WideRiver_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((v, c) => b.metatile[(c/N) | 0][c % N] === (v & 0x3ff)); }), "tests/fixtures/wide-river-package holds this solve");
+}
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);

@@ -1,0 +1,381 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "boulders"
+  ],
+  "maps": [
+    {
+      "file": "maps/WideRiver_1_1.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_2_1.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_3_1.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_1_2.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_1_3.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_2_3.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_3_3.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_4_3.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_2_0.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_2_2.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_3_2.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_4_2.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_2_4.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_3_4.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_4_4.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_5_2.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_5_3.json",
+      "group": "gMapGroup_WideRiver"
+    },
+    {
+      "file": "maps/WideRiver_5_4.json",
+      "group": "gMapGroup_WideRiver"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_WIDERIVER_1_1",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "WideRiver",
+    "source": "",
+    "squares": [
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_WIDERIVER_1_1",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_WIDERIVER_2_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "swim": [
+          [
+            "W"
+          ],
+          [
+            "E"
+          ]
+        ]
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "map": "MAP_WIDERIVER_3_1",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_WIDERIVER_1_2",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "S": [
+            1279,
+            1280,
+            1281,
+            1282,
+            1283
+          ]
+        },
+        "hill": {
+          "stairs": [
+            15,
+            20
+          ],
+          "top": [
+            17,
+            16
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 12,
+            "y": 4,
+            "w": 4
+          },
+          {
+            "x": 18,
+            "y": 24,
+            "w": 8
+          }
+        ]
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "map": "MAP_WIDERIVER_1_3",
+        "openings": {
+          "N": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "ledges": [
+          {
+            "x": 15,
+            "y": 4,
+            "w": 4
+          },
+          {
+            "x": 18,
+            "y": 26,
+            "w": 4
+          }
+        ]
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "map": "MAP_WIDERIVER_2_3",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "hill": {
+          "stairs": [
+            13,
+            18
+          ],
+          "top": [
+            13,
+            12
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 12,
+            "y": 22,
+            "w": 4
+          },
+          {
+            "x": 20,
+            "y": 30,
+            "w": 6
+          },
+          {
+            "x": 10,
+            "y": 31,
+            "w": 8
+          }
+        ]
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "map": "MAP_WIDERIVER_3_3",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        },
+        "sea": [
+          "E"
+        ]
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "map": "MAP_WIDERIVER_4_3",
+        "openings": {},
+        "sea": [
+          "W"
+        ]
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "side": "E"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_WIDERIVER_2_0"
+      },
+      {
+        "map": "MAP_WIDERIVER_2_2"
+      },
+      {
+        "map": "MAP_WIDERIVER_3_2"
+      },
+      {
+        "map": "MAP_WIDERIVER_4_2"
+      },
+      {
+        "map": "MAP_WIDERIVER_2_4"
+      },
+      {
+        "map": "MAP_WIDERIVER_3_4"
+      },
+      {
+        "map": "MAP_WIDERIVER_4_4"
+      },
+      {
+        "map": "MAP_WIDERIVER_5_2"
+      },
+      {
+        "map": "MAP_WIDERIVER_5_3"
+      },
+      {
+        "map": "MAP_WIDERIVER_5_4"
+      }
+    ]
+  }
+}

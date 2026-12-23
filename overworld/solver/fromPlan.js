@@ -6,7 +6,8 @@
 //             its last door on their side
 //   water     coarse water is tidied before any tile is chosen: no two bodies touching only at a corner, and dry ground for
 //             every opening (the fewest cells of water give way, as a causeway would)
-//   crossings paths cross water only where a bridge fits (plan.js); where none does, a little water gives way
+//   crossings paths cross water only where a bridge fits (plan.js); where none does, the player surfs straight across (owner,
+//             2026-12-23), and only where that can't be done either does a little water give way
 //   sea       a body of water that touches a square of plan.ocean, or a landmark that stands at sea, is drawn as sea; every other
 //             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
@@ -106,7 +107,7 @@ function fromPlan(plan, opts){
   }
   tidy();
   const massOf = (x, y, town) => Array.from({ length:per*per }, (_, c) => { const m = at(x*per + c % per, y*per + ((c/per) | 0)); return town && m === 1 ? 0 : m; });
-  // ---- paths, straight over the water; where no bridge fits, the least water gives way to a strip of ground between
+  // ---- paths, straight over the water by bridge or by Surf; where neither can be, the least water gives way to a strip of ground between
   // the openings, and the square is planned again
   const causeway = q => {
     const cell = (s, t) => s === 'E' ? [per - 1, t] : s === 'W' ? [0, t] : s === 'S' ? [t, per - 1] : [t, 0], ends = Object.entries(q.ports).map(([s, t]) => cell(s, t));
@@ -119,7 +120,7 @@ function fromPlan(plan, opts){
           const nd = d + 1 + 6*bare(X, Y).filter(c => wet(...c)).length; if (nd < (D.get(key(X, Y)) ?? Infinity)){ D.set(key(X, Y), nd); from.set(key(X, Y), [x, y]); open.push([nd, [X, Y]]); } } }
       for (let c = end; c; c = from.get(key(...c))) for (const [x, y] of bare(...c)){ given.add(key(x, y)); if (wet(x, y)){ clear(x, y); n++; } }
     }
-    notes.push(`square (${q.x}, ${q.y}): ${n} cells of water give way, no bridge fits`); return n;
+    notes.push(`square (${q.x}, ${q.y}): ${n} cells of water give way, no straight way over it`); return n;
   };
   let bad = [], out = [], ports = null;
   for (let round = 0; round < 4; round++){
@@ -129,11 +130,12 @@ function fromPlan(plan, opts){
     squares.forEach((q, i) => {
       const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}) };
       if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings } }); return; }
-      try { out.push({ ...base, ...crossWater(q, q.mass, per, ports[i]) }); } catch (e){ bad.push([q, e.message]); }
+      for (const swim of [false, true]) try { out.push({ ...base, ...crossWater(q, q.mass, per, ports[i], swim) }); return; } catch (e){ if (swim) bad.push([q, e.message]); }
     });
     if (!bad.length || !bad.some(([q]) => causeway(q))) break;
     tidy();
   }
+  for (const q of out) if (q.swim) notes.push(`square (${q.x}, ${q.y}): the way over its water needs Surf (${q.swim.map(g => g.join('')).join(' to ')})`);
   for (const q of out) if (q.sea) land(q, per);
   if (plan.elev) for (const q of out) if (!q.town) Object.assign(q, rise(plan, q, per));
   for (const k of beyond){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);

@@ -208,7 +208,7 @@ def build(solved, name, start=None):
                 [{'file': f'maps/{m["map"]["name"]}.json', 'group': f'{group}Inside'} for m in inside],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
-            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **({'swim': q['swim']} if q.get('swim') else {}),
              **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers')}} if q.get('hill') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],

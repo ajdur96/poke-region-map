@@ -197,13 +197,15 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   // every port, on a free edge or a seam: in a closed region the seam ports are what holds the route network together
   maps.forEach((m, mi) => { for (const [side, cells] of Object.entries(m.ports)) openings.push({ map:mi, side, cell:cellOf(mi, cells[cells.length >> 1]), seam:joined.has(`${mi}${side}`) }); });
   // every opening to every other, both ways (ledges are one-way): on foot between squares that openings join, over water
-  // where only a sea route does
-  const part = maps.map((_, i) => i), root = i => part[i] === i ? i : (part[i] = root(part[i]));
-  for (const s of seams) if (maps[s.a].ports[s.side === 'S' ? 'S' : 'E']) part[root(s.a)] = root(s.b);
-  const sailed = maps.some(m => m.sea) && openings.length ? reach(openings[0].cell, true) : null;
+  // where only a sea route does, or a way over a square's water that needs Surf ('swim': its openings by what joins them on foot)
+  const part = new Map(), root = k => { if (!part.has(k)) part.set(k, k); while (part.get(k) !== k) k = part.get(k); return k; }, unite = (a, b) => part.set(root(a), root(b));
+  const node = (mi, side) => `${mi}:${maps[mi].swim ? maps[mi].swim.findIndex(g => g.includes(side)) : 0}`;
+  for (const s of seams) if (maps[s.a].ports[s.side === 'S' ? 'S' : 'E']) unite(node(s.a, s.side === 'S' ? 'S' : 'E'), node(s.b, s.side === 'S' ? 'N' : 'W'));
+  const overWater = maps.map((m, mi) => !!m.sea || (openings.length > 0 && Object.keys(m.ports).some(side => root(node(mi, side)) !== root(node(openings[0].map, openings[0].side))) && maps.some(m => m.swim)));
+  const sailed = maps.some(m => m.sea || m.swim) && openings.length ? reach(openings[0].cell, true) : null;
   for (const o of openings){
     const r = reach(o.cell);
-    for (const p of openings) if (p !== o && !(root(p.map) === root(o.map) ? r : sailed || r).has(p.cell)) issues.push({ rule:'opening does not reach opening', from:`${o.map}${o.side}`, to:`${p.map}${p.side}` });
+    for (const p of openings) if (p !== o && !(root(node(p.map, p.side)) === root(node(o.map, o.side)) ? r : sailed || r).has(p.cell)) issues.push({ rule:'opening does not reach opening', from:`${o.map}${o.side}`, to:`${p.map}${p.side}` });
   }
   const byWater = c => { const x = c % W, y = (c/W) | 0; for (let j = -2; j <= 3; j++) for (let i = -2; i <= 3; i++){ const X = x + i, Y = y + j, t = X >= 0 && Y >= 0 && X < W && Y < H ? world[Y*W + X] : null; if (t && /WATER|POND/.test(t.beh)) return true; } return false; };
   // seam: walkable edge cells only at the openings, and they face walkable cells
@@ -253,7 +255,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   const ground = maps.map((m, mi) => {
     if (m.hill){ const up = [m.hill.stairs, m.hill.top].map(([x, y]) => cellOf(mi, y*m.w + x)); if (up.every(c => (sailed || onFoot).has(c))) climbed++; else issues.push({ rule:"a hill's stairs out of reach", map:mi }); }
     const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
-    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot, L = m.landmark;
+    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = overWater[mi] ? sailed || onFoot : onFoot, L = m.landmark;
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
       if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
       if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
@@ -261,7 +263,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
     if (m.landmark && m.landmark.offTop) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it
-      if (!(m.landmark.sea ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
+      if (!(m.landmark.sea || overWater[mi] ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });
     if (m.planned && g.reached < MIN_REACHED*g.land) issues.push({ rule:'too little of the square can be reached', map:mi, reached:g.reached, land:g.land });
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });

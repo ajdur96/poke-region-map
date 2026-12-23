@@ -72,7 +72,7 @@ def world(pkg, maps, kb):
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
     owner = {}
-    bridges = set()
+    bridges, water = set(), set()
     for s in sq:
         sec = secondary(maps[s['map']])
         b = maps[s['map']]['blocks']
@@ -81,18 +81,21 @@ def world(pkg, maps, kb):
             for x in range(N):
                 mid, coll, elev = b['metatile'][y][x], b['collision'][y][x], b['elevation'][y][x]
                 grid[(ox + x, oy + y)] = (passable(coll, behaviour(sec, mid)), elev)
+                if coll == 0 and elev == 1 and any(w in behaviour(sec, mid) for w in ('WATER', 'POND')) and not grid[(ox + x, oy + y)][0]:
+                    water.add((ox + x, oy + y))
                 if 'BRIDGE' in behaviour(sec, mid):
                     bridges.add((ox + x, oy + y))
                 owner[(ox + x, oy + y)] = (s['map'], x, y)
-    return grid, owner, bridges, N, H
+    return grid, owner, bridges, water, N, H
 
 
 def fits(e, t):
     return e == 0 or t == 0 or t == 15 or t == e
 
 
-def bfs(grid, start, startElev, goal):
-    """Shortest walk from start to any cell in goal (a set); states carry the mover's elevation."""
+def bfs(grid, start, startElev, goal, water=()):
+    """Shortest walk from start to any cell in goal (a set); states carry the mover's elevation. Over `water` too, by Surf from low
+    ground: a lower-case key where it is used."""
     prev = {(start, startElev): None}
     q = collections.deque([(start, startElev)])
     while q:
@@ -106,9 +109,12 @@ def bfs(grid, start, startElev, goal):
         for d, (dx, dy) in STEP.items():
             n = (c[0] + dx, c[1] + dy)
             t = grid.get(n)
-            if not t or not t[0] or not fits(e, t[1]):
+            if n in water and e in (1, 3):
+                ne, d = 1, d if c in water else d.lower()
+            elif not t or not t[0] or (t[1] != 3 if c in water else not fits(e, t[1])):
                 continue
-            ne = e if t[1] == 15 else t[1]
+            else:
+                ne = e if t[1] == 15 else t[1]
             if (n, ne) not in prev:
                 prev[(n, ne)] = ((c, e), d)
                 q.append((n, ne))
@@ -116,7 +122,7 @@ def bfs(grid, start, startElev, goal):
 
 
 def plan(pkg, maps, kb, doorsOnly=False):
-    grid, owner, bridges, N, Hm = world(pkg, maps, kb)
+    grid, owner, bridges, water, N, Hm = world(pkg, maps, kb)
     qs = pkg['quickStart']
     sq = {s['map']: s for s in pkg['region']['squares']}
     x0, y0 = min(s['x'] for s in sq.values()), min(s['y'] for s in sq.values())
@@ -125,6 +131,10 @@ def plan(pkg, maps, kb, doorsOnly=False):
     if not grid[cur][0]:
         fail(f'quick-start tile {qs} is not walkable')
     elev = grid[cur][1]
+
+    def way(grid, start, elev, goal):               # on foot, and by Surf only where a square's way over its water needs it
+        found = bfs(grid, start, elev, goal)
+        return bfs(grid, start, elev, goal, water) if found[0] is None and any(s.get('swim') for s in sq.values()) else found
     visited, moves = set(sq) if doorsOnly else {qs['map']}, []
     if doorsOnly:
         bridges.clear()
@@ -140,7 +150,7 @@ def plan(pkg, maps, kb, doorsOnly=False):
     while len(visited) < len(sq):
         # interior cells (3 tiles in from every edge) of unvisited squares, so a visit means really inside
         goal = {c for c, (m, x, y) in owner.items() if m not in visited and grid[c][0] and 3 <= x < N - 3 and 3 <= y < Hm - 3}
-        path, cur2, elev2 = bfs(grid, cur, elev, goal)
+        path, cur2, elev2 = way(grid, cur, elev, goal)
         left = set(sq) - visited
         if path is None and all(sq[m].get('sea') for m in left):
             print(f'not walked, only reached by surfing: {" ".join(sorted(left))}')
@@ -148,17 +158,17 @@ def plan(pkg, maps, kb, doorsOnly=False):
         if path is None:
             fail(f'no walk from {owner[cur]} reaches the squares not yet visited: {sorted(set(sq) - visited)}')
         for d in path:
-            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
             moves.append((d, owner[cur]))
             visited.add(owner[cur][0])
             onBridge(cur)
         elev = elev2
     while bridges:                      # then every bridge not crossed on the way
-        path, cur2, elev = bfs(grid, cur, elev, bridges)
+        path, cur2, elev = way(grid, cur, elev, bridges)
         if path is None:
             fail(f'no walk reaches the bridge at {owner[min(bridges)]}')
         for d in path:
-            cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
             moves.append((d, owner[cur]))
         onBridge(cur)
     # then into every landmark's doorway, those that lead inside last
@@ -179,11 +189,11 @@ def plan(pkg, maps, kb, doorsOnly=False):
         print(f'{len(tops)} hills to climb, {len(drops)} ledges to jump')
     for what, goals in (('landmark door', doors), ('hilltop', tops), ('ledge', drops)):
         while goals:
-            path, cur2, elev = bfs(grid, cur, elev, goals)
+            path, cur2, elev = way(grid, cur, elev, goals)
             if path is None:
                 fail(f'no walk reaches the {what} at {owner[min(goals)]}')
             for d in path:
-                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
                 moves.append((d, owner[cur]))
             goals.remove(cur)
             if what == 'ledge':
@@ -195,11 +205,11 @@ def plan(pkg, maps, kb, doorsOnly=False):
         if 'floors' in s.get('landmark', {}):
             door = at(s, s['landmark']['door'])
             front = (door[0], door[1] + 1)
-            path, _, elev = bfs({**grid, door: (False, 0)}, cur, elev, {front})
+            path, _, elev = way({**grid, door: (False, 0)}, cur, elev, {front})
             if path is None:
                 fail(f'no walk reaches the door of {s["map"]}')
             for d in path:
-                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
                 moves.append((d, owner[cur]))
             moves += inside(s['landmark']['floors'], maps, kb, owner[front])
     return moves
