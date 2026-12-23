@@ -19,6 +19,7 @@
 const { crossWater, slidePorts } = require('./plan.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
+const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
@@ -26,7 +27,7 @@ const ROAD_SHARE = 0.25;                         // share of a route on real roa
 const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
-//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }], ocean:[{ x, y }],
+//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell?, goes? }], ocean:[{ x, y }],
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
@@ -44,10 +45,10 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
-  const shown = {}, nextLook = k => { const all = [LOOKS[k]].flat(); if (SHAPES[all[0]].sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  const shown = {}, nextLook = (k, goes) => { if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
-    if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind), ...(l.cell === undefined ? {} : { cell:l.cell }) };
+    if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind, l.goes), ...(l.cell === undefined ? {} : { cell:l.cell }) };
     else notes.push(`square (${l.x}, ${l.y}): no look for a ${l.kind} yet`);
   }
   if (opts.keep) squares = squares.filter(opts.keep);
@@ -163,7 +164,7 @@ function roomAtSea(q, per){
 }
 // The cells of each body of water that is sea, as a square's `ocean`, laid out like its `water`.
 function markSea(squares, per, ocean, notes){
-  const at = new Map(squares.map(q => [key(q.x, q.y), q])), seen = new Set(), atSea = q => q.landmark && SHAPES[q.landmark.look].sea;
+  const at = new Map(squares.map(q => [key(q.x, q.y), q])), seen = new Set(), atSea = q => q.landmark && (SHAPES[q.landmark.look] || {}).sea;
   const from = squares.filter(q => atSea(q) || ocean.some(o => o.x === q.x && o.y === q.y));
   for (const q0 of from) for (let c0 = 0; c0 < per*per; c0++){
     const X0 = q0.x*per + c0 % per, Y0 = q0.y*per + ((c0/per) | 0); if (q0.water[c0] !== '1' || seen.has(key(X0, Y0))) continue;

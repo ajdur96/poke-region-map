@@ -854,6 +854,8 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Looks by kind, picked by the owner:** sewer, the Aqua Hideout arch in a mound; landfill, a fenced yard with Slateport's shipyard as a warehouse or with a stone door; mansion, Lilycove's museum, Devon or FireRed's Pokémon Mansion; ruins, FireRed's Tanoby chamber; power plant, FireRed's. The FireRed ones are cut from the engine at build time (`engine/kantoLandmarks`), so no pixels are in this repository.
 - **Elevation:** the owner asked for "at least a minimum change in elevation for every region generated". `relief.js` places rock terraces with stairs, one or two levels, and one-way ledges, all in Emerald's own tile arrangements, highest real ground first.
 - **Starting values (Claude's, measured on Emerald's 17 land routes, 42 square-sized pieces):** 38% of squares get a hill (16 of 42 have stairs) and 50% get ledges (21 of 42). The gate refuses a region where fewer than 20% of the squares that could rise do, a hill nobody can climb, and a ledge with no way back.
+- **Caves that go up or down (owner, 2026-12-23):** caves on the region's highest real ground go up as mountains, the rest go down, and "any caves that are actually named after real life mountains or hills should be mountains". Which way a cave goes is worked out in the Forge (`dungeons.md`); the solver draws the look.
+- **Mountain (`mountain.js`):** with nothing mapped to its north it runs off the top of the region. Elsewhere it stands whole in its square, three to six terraces of General cliff, tall enough that its top is out of the frame from the door. Nobody climbs it from outside. **Down:** a pit, the mound and the brown mound in turn.
 
 ## Open
 

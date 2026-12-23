@@ -346,16 +346,30 @@ function landmarkKind(l){
 }
 const isLake = l => /\b(lake|reservoir)\b/i.test(l.kind || '') || (l.natural && /\b(lake|reservoir|pond)\b/i.test(l.name || '') && !l.kind);
 
+/* Does a cave go up, as a mountain, or down? 'up', 'down', or null for a dungeon that isn't a cave (owner, 2026-12-23).
+   A cave with a real mountain's or hill's name goes up, wherever it stands. So does one on the region's highest real
+   ground: the top HIGH_SHARE of its land squares. Sea caves go up only by name, lava caves keep their own look.
+   hills: names of the region's real mountains and hills; elev: the square's mean height (m); land: those of all land squares. */
+const HIGH_SHARE = 0.2, plain = s => ` ${String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+function caveGoes(kind, names, hills, elev, land){
+  if (!['cave', 'sea-cave', 'ice-cave'].includes(kind)) return null;
+  const own = names.filter(Boolean).map(plain);
+  if (hills.some(h => plain(h).trim() && own.some(n => n.includes(plain(h))))) return 'up';
+  if (kind === 'sea-cave' || elev == null || !land || !land.length) return 'down';
+  return land.filter(e => e > elev).length < HIGH_SHARE*land.length && elev > Math.min(...land) ? 'up' : 'down';
+}
+const isHill = l => /\b(peak|mountain|summit|massif|hill|volcano)\b/.test(l.kind || '');
+
 /* The three encounter zones of one dungeon (one per floor), built on the profile of the square it stands in.
    surface: that square's zone profile (with climateWC if the Forge has climate); dg: { kind, archetype };
    owner: { id, name } (the landmark). Deep floors of caves and buildings are sheltered: only the yearly mean
    temperature counts, no rainfall (dungeon decisions log). Caves and indoor dungeons are Night-only (decided);
-   deep forests and swamps keep all four times. */
+   deep forests and swamps keep all four times. A cave that goes up (dg.goes) counts its floors upwards. */
 const UNDER = new Set(['cave', 'sea-cave', 'ice-cave', 'volcanic', 'mine', 'ruins']), OPEN_K = new Set(['deep-forest', 'swamp']);
 const BELOW = new Set(['sewer', 'landfill', 'wreck', 'mine']);
 function dungeonZones(surface, dg, owner){
   const arch = dg.archetype, group = UNDER.has(arch) ? 'underground' : OPEN_K.has(arch) ? 'open' : 'built';
-  const names = group === 'open' ? ['Edge', 'Interior', 'Heart'] : group === 'underground' || BELOW.has(dg.kind) ? ['1F', 'B1F', 'B2F'] : ['1F', '2F', '3F'];
+  const names = group === 'open' ? ['Edge', 'Interior', 'Heart'] : dg.goes === 'up' ? ['1F', '2F', '3F'] : group === 'underground' || BELOW.has(dg.kind) ? ['1F', 'B1F', 'B2F'] : ['1F', '2F', '3F'];
   const water = (surface.water && surface.water.total) || 0;
   const wet = ['sea-cave', 'swamp'].includes(arch) || ['sewer', 'wreck'].includes(dg.kind) || (group !== 'built' && water > 0.1);
   const methods = { grass:true, surf:wet, fish:wet, rockSmash:group === 'underground' };
@@ -370,7 +384,7 @@ function dungeonZones(surface, dg, owner){
   });
 }
 
-const api = { VERSION, LOOKS, KINDS, ANYWHERE, dungeonZones, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
+const api = { VERSION, LOOKS, KINDS, ANYWHERE, dungeonZones, caveGoes, isHill, terrainScores, refineCave, placeDungeons, osmKind, overpassQuery, landmarkKind, isLake,
               EXTRA_MIN, ROUTE_MIN };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DungeonPlace = api;
