@@ -22,9 +22,9 @@ const LOW = 0, HIGH = 1;
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
 // One floor's numbers out of a style.
-function spec(style, k, goes, exit = false, peak = false){
+function spec(style, k, goes, exit = null, peak = false){
   const pick = v => (Array.isArray(v) ? v[k] : v), [w, h] = style.floors[k];
-  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), ledges:pick(style.ledges || 0), surfWay:pick(style.surfWays || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 && !peak, exit:exit && k === style.floors.length - 1 };
+  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), ledges:pick(style.ledges || 0), surfWay:pick(style.surfWays || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 && !peak, exit:!!exit && k === style.floors.length - 1, heading:exit };
 }
 
 // The walls a beach or a lake leans on, N, S, W, E: how many by the chances in 'touched', and never just two that face each other,
@@ -201,26 +201,30 @@ function draw(L, spec, r, legal){
 
   // the way outside: a gap of light in the rim south of the low floor, as far south as there is one
   const ways = {}; let start = null, exit = null;
-  const gap = () => {
+  // towards a second way out: every floor leads within 45 degrees of where it lies outdoors, and so do all of them together
+  const [hx, hy] = spec.heading || [0, 0], along = c => (c % w)*hx + Math.floor(c/w)*hy, heads = (a, b) => { const x = b % w - a % w, y = Math.floor(b/w) - Math.floor(a/w); return !spec.heading || x*hx + y*hy >= Math.SQRT1_2*Math.hypot(x, y)*Math.hypot(hx, hy); };
+  const gap = (onward = 0) => {
     const gaps = lows.filter(c => [0, -1, 1].every(i => part[c + w + i] === 'N1' && low[c + i] && !span.has(c + i) && !hidden.has(c + i)) && low[c - w] && !keep[c]); if (!gaps.length) return null;
-    const y = Math.max(...gaps.map(c => Math.floor(c/w))), row = gaps.filter(c => Math.floor(c/w) === y), c = row[int(0, row.length - 1)];
+    const y = Math.max(...gaps.map(c => Math.floor(c/w))), row = onward ? gaps.sort((a, b) => onward*(along(b) - along(a)) || a - b).slice(0, 6) : gaps.filter(c => Math.floor(c/w) === y), c = row[int(0, row.length - 1)];
     [0, 1, 2].forEach(i => { cand[c + w - 1 + i] = [L.exit[i]]; }); mid[c] = L.exitFloor; return c; };
-  if (spec.entrance && (start = ways.out = gap()) === null) return no('nowhere to come in');
-  if (spec.exit && (exit = ways.exit = gap()) === null) return no('nowhere to come out');
+  if (spec.entrance && (start = ways.out = gap(spec.heading ? -1 : 0)) === null) return no('nowhere to come in');
+  if (spec.exit && (exit = ways.exit = gap(1)) === null) return no('nowhere to come out');
   const sands = new Set(); for (const z of beaches) for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) sands.add(at(x, y));
   // ladders: with floor on every side, off the beaches
   const clear = c => reach(c) && c !== start && c !== exit && N8.concat([[0, 0]]).every(([i, j]) => { const e = c + j*w + i; return !span.has(e) && !stair.has(e) && !sands.has(e) && (low[c] ? low[e] : terrace(e)) && mid[e] !== L.exitFloor; });
   const spots = lows.concat(L.stairs ? [].concat(...groups) : []).filter(clear); if (spots.length < 6) return no('nowhere for a ladder');
   const holds = (c, dir) => L[dir][low[c] ? 'low' : 'high'] !== undefined, ladder = (c, dir) => { mid[c] = L[dir][low[c] ? 'low' : 'high']; return c; };
-  const back = spec.goes === 'up' ? 'down' : 'up', away = spec.exit ? walk(exit, LOW) : null, can = spots.filter(c => holds(c, back) && (!away || near(away, c) >= spec.steps)); if (!spec.entrance && !can.length) return no('nowhere for a ladder');
+  const back = spec.goes === 'up' ? 'down' : 'up', away = spec.exit ? walk(exit, LOW) : null, can = spots.filter(c => holds(c, back) && (!away || (near(away, c) >= spec.steps && heads(c, exit))));
+  if (spec.heading && !spec.exit) can.sort((a, b) => along(a) - along(b) || a - b).splice(Math.max(6, can.length >> 2));          // from the far side, so there is a way to go
+  if (!spec.entrance && !can.length) return no('nowhere for a ladder');
   let dist = null, byFar = [];
   for (let t = spec.entrance ? 1 : 8; t > 0 && !byFar.length; t--){
     if (!spec.entrance) start = can[int(0, can.length - 1)];
-    dist = walk(start, low[start] ? LOW : HIGH); byFar = spots.filter(c => c !== start && near(dist, c) >= spec.steps && (spec.last || holds(c, spec.goes)));
+    dist = walk(start, low[start] ? LOW : HIGH); byFar = spots.filter(c => c !== start && near(dist, c) >= spec.steps && (spec.last || holds(c, spec.goes)) && (spec.exit || heads(start, c)));
   }
   if (overWater){                                                              // in the alcove of the first lake, for a surfing player
     const [x0, y0, x1, y1] = lakes[0].alcove; dist = walk(start, low[start] ? LOW : HIGH, true); byFar = [];
-    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if (near(dist, at(x, y)) >= spec.steps && mid[at(x, y)] === L.low && (spec.last || holds(at(x, y), spec.goes))) byFar.push(at(x, y));
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if (near(dist, at(x, y)) >= spec.steps && mid[at(x, y)] === L.low && (spec.last || holds(at(x, y), spec.goes)) && (spec.exit || heads(start, at(x, y)))) byFar.push(at(x, y));
   }
   if (!byFar.length) return no('the way on too near'); if (!spec.entrance) ways.back = ladder(start, back);
   byFar.sort((a, b) => near(dist, b) - near(dist, a)); const end = byFar[int(0, Math.min(5, byFar.length - 1))];
@@ -319,7 +323,8 @@ function draw(L, spec, r, legal){
 }
 
 // The three floors of a cave, top to bottom or bottom to top: 'up' or 'down' as the Forge says.
-function floors(L, style, goes, seed, exit = false, peak = false){
+// exit: null, or where the second way out lies from the first, [x, y] in tiles outdoors; every floor then leads that way
+function floors(L, style, goes, seed, exit = null, peak = false){
   const out = style.floors.map((_, k) => floor(L, spec(style, k, goes, exit, peak), (seed + k*1009) >>> 0));
   return out.some(f => !f) ? null : out;
 }

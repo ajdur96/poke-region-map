@@ -5,6 +5,10 @@ Usage: python3 tools/overworld/buildCaveRules.py      writes overworld/solver/ru
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from buildSolverRules import CLIFF, LEDGE as GRASS_LEDGE  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OVERWORLD = os.path.join(HERE, '..', '..', 'overworld')
@@ -70,14 +74,21 @@ CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 # The open top of a mountain (overworld/solver/summit.js), as Mt. Pyre's summit is drawn: General's cliff on grass and, as up..., over bare rock;
 # 833 to 835 are the summit's edge against the sky, which is General's still water. The cave mouth is General's own, in a mound
-PEAK = {'secondary': 'facility', 'grass': 1, 'tall': 13, 'rock': 113, 'sky': 161, 'stairs': [175, 207], 'music': 'MUS_ROUTE101',
-        'face': {'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125, 'inSW': 137, 'inSE': 116,
-                 'NW': 833, 'NE': 835, 'edge': 834, 'rim': 2, 'rimW': 211, 'rimE': 212},
-        'mound': [[1, 104, 105, 106, 1], [104, 115, 113, 117, 106], [112, 123, 100, 125, 114], [120, 121, 167, 145, 122]], 'door': [2, 3]}
+PEAK = {'secondary': 'facility', 'grass': 1, 'tall': 13, 'flower': 4, 'rock': 113, 'sky': 161, 'stairs': [175, 207], 'music': 'MUS_ROUTE101',
+        'ledge': GRASS_LEDGE,
+        'face': {**CLIFF, 'wall': 169, 'foot': 145, 'backNW': 107, 'backN': 108, 'backNE': 109,
+                 'skyNW': 833, 'skyNE': 835, 'edge': 834, 'rim': 2, 'rimW': 211, 'rimE': 212},
+        'tarn': {'fill': 161, 'N': 177, 'NW': 176, 'NE': 178, 'W': 184, 'E': 186, 'inNW': 192, 'inNE': 194},
+        'mound': [[1, 104, 105, 106, 1], [104, 115, 113, 117, 106], [112, 123, 100, 125, 114], [120, 121, 167, 145, 122]], 'door': [2, 3], 'lintel': 159}
 
 
 def peak(kb):
-    ids = {PEAK[k] for k in ('grass', 'tall', 'rock', 'sky')} | {*PEAK['stairs'], *PEAK['face'].values()} | {i for row in PEAK['mound'] for i in row}
+    ids = set()
+
+    def gather(v):
+        for x in v.values() if isinstance(v, dict) else v if isinstance(v, list) else [v] if isinstance(v, int) else []:
+            ids.add(x) if isinstance(x, int) else gather(x)
+    gather({k: v for k, v in PEAK.items() if k != 'door'})
     return {**PEAK, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for ctx in ('general', 'facility') for p in kb['adjacency'][ctx][d]} if a in ids and b in ids) for d in ('east', 'south')}}
 
 

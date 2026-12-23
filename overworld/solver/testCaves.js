@@ -46,15 +46,24 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(/no way back/.test(G.inside(kb, [l], approved).issues.map(i => i.rule).join()), 'gate: a ledge into a place with no way back is caught');
 }
 { // the open peak of a cave that goes up: only pairs Emerald shows, terraces and tall grass, reached by the cave mouth
-  const list = I.interiors(squares('cave', 'mountain', 30), rules, styles, 99), peaks = list.map(l => l.floors[3]), has = (f, ...ids) => f.blocks.some(b => ids.includes(b & 0x3ff)), own = G.kbIndex(kb, 'facility', null);
+  const { summit, STYLES } = require('./summit.js'), list = I.interiors(squares('cave', 'mountain', 30), rules, styles, 99), peaks = list.map(l => l.floors[3]), has = (f, ...ids) => f.blocks.some(b => ids.includes(b & 0x3ff)), own = G.kbIndex(kb, 'facility', null);
   check(['east', 'south'].every(d => rules.peak[d].every(([a, b]) => own.pairs[d].has(a*1024 + b))), 'peak: every pair is Emerald\'s own');
   check(G.inside(kb, list, approved).pass && peaks.every(f => f.outdoor && f.secondary === 'facility' && has(f, rules.peak.tall) && has(f, ...rules.peak.stairs) && has(f, rules.peak.sky)), `${peaks.length} peaks, all ground reached; ${Math.min(...peaks.map(f => f.w*f.h))} to ${Math.max(...peaks.map(f => f.w*f.h))} tiles`);
+  check(Object.keys(STYLES).every(k => { const all = Array.from({ length:12 }, (_, i) => summit(rules.peak, 131*i + 7, k)); return all.every(Boolean) && new Set(all.map(p => p.cells.join())).size === 12; }), `peak: ${Object.keys(STYLES).join(', ')}, 12 of each, no two alike`);
+  check(peaks.some(f => f.lakes.length) && peaks.some(f => f.ledges.length) && new Set(peaks.map(f => f.blocks[f.ways.back[1]*f.w - f.w + f.ways.back[0]] & 0x3ff)).size === 2, 'some with a small lake, some with ledges; cave mouths in a mound or in the cliff');
   check(peaks.every(f => (f.w + 15)*(f.h + 14) <= 10240 && f.ways.end[1] < f.ways.back[1]), 'every peak fits the engine and rises behind its cave mouth');
 }
 { // a second way out, past the deepest floor
   const q = squares('cave', 'pit', 12).flatMap(o => { o.landmark.exit = [o.x, 1]; return [o, { x:o.x, y:1, landmark:{ kind:'cave', look:'mound', door:[9, 9], exitOf:[o.x, 0] } }]; }), list = I.interiors(q, rules, styles, 5);
   check(list.length === 12 && list.every(l => q[l.exit].landmark.exitOf[0] === q[l.square].x) && G.inside(kb, list, approved).pass, 'a way out on the last floor leads to its own square, and that square gets no cave of its own');
   check(list.every(l => l.floors.every((f, k) => !!f.ways.exit === (k === 2))), 'only the last floor has it');
+  // inside, every floor leads the way the second door lies outdoors
+  for (const [name, dx, dy] of [['north', 0, -3], ['east', 3, 0], ['south', 0, 3], ['west', -3, 0], ['north-east', 2, -2]]){
+    const two = [{ x:5, y:5, landmark:{ kind:'cave', look:'mountain', door:[9, 9], exit:[5 + dx, 5 + dy] } }, { x:5 + dx, y:5 + dy, landmark:{ kind:'cave', look:'mound', door:[12, 20], exitOf:[5, 5] } }], ls = [1, 2, 3].map(s => I.interiors(two, rules, styles, s)), u = [36*dx + 3, 36*dy + 11];
+    const cos = (a, b) => (a[0]*b[0] + a[1]*b[1])/Math.hypot(...a)/Math.hypot(...b), way = f => { const a = f.ways.out || f.ways.back, b = f.ways.exit || f.ways.on; return [b[0] - a[0], b[1] - a[1]]; };
+    check(ls.every(([l]) => { const v = l.floors.slice(0, 3).map(way); return G.inside(kb, [l], approved).pass && v.every(d => cos(d, u) > 0.7) && cos(v.reduce((a, d) => [a[0] + d[0], a[1] + d[1]]), u) > 0.7; }), `a second door to the ${name}: every floor leads ${name}, and so do all three together`);
+    if (name === 'north'){ const c = JSON.parse(JSON.stringify(ls[0])); c[0].heading = [-u[0], -u[1]]; check(/leads away/.test(G.inside(kb, c, approved).issues.map(i => i.rule).join()), 'gate: a floor that leads away from its second door is caught'); }
+  }
 }
 { // which dungeons get one, and where: a road that doubles back, 9 squares long, with a dungeon at its start
   const { secondExits } = require('./exits.js'), road = (kind, y0) => [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]].map(([x, y], i) => ({ x, y:y + y0, i, ...(i ? {} : { landmark:{ kind } }) }));
