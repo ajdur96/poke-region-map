@@ -68,7 +68,7 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
   check(below.size > 15 && [...below].every(c => { const x = c % N, y = (c/N) | 0; return x > m.x && y > m.y && x < m.x + m.w - 1 && y < m.y + m.h - 1; }), `a pit's floor is closed in but for the stairs (${below.size} tiles)`);
   check(flood((m.door[1] + 1)*N + m.door[0], false).size > below.size + 100, 'the stairs lead up out of it');
   const G1 = R.states.findIndex(s => s.free && s.id === GRASS), shapes = new Set(); let none = 0;
-  for (let k = 0; k < 40; k++){ const p = Pit.pit(rules.relief, 12, 5, k*31, (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, G1); if (p) shapes.add(p.cells.join()); else none++; }
+  for (let k = 0; k < 40; k++){ const p = Pit.pit(rules.relief, ...Pit.SIZES[k % Pit.SIZES.length], k*31, legalPair, G1); if (p) shapes.add(p.cells.join()); else none++; }
   check(none === 0 && shapes.size > 30, `pits differ from each other (${shapes.size} shapes of 40)`);
 }
 { // the gate sees a door that is walled off

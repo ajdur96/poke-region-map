@@ -74,7 +74,7 @@ BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863],
 # stairs (one tile wide, or the first and second of two) and Route 101's ledge (west end, middle, east end)
 CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
          'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
-ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0), 'rim': (2, 1)}
+ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0), 'rim': (2, 1), 'rimW': (211, 1), 'rimE': (212, 1)}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -188,10 +188,11 @@ def reliefCells(kb):
     out = {'cliff': {k: (m, 1, 0, 'landmark') for k, m in CLIFF.items()}, 'stairs': [(m, 0, 3, 'landmark') for m in STAIRS],
            'ledge': [(m, 1, 0, 'landmark') for m in LEDGE]}
     out['cliff']['top'] = (CLIFF_TOP, 0, 3, 'landmark')
-    # the mountain or the pit of a cave (mountain.js, pit.js): rock nobody stands on, the foot of a tall wall, Route 116's doorway, a pit's south rim
+    # the mountain or the pit of a cave (mountain.js, pit.js): rock nobody stands on, the foot of a tall wall, Route 116's doorway, a pit's south rim and its ends
     out['rock'] = {k: (m, c, 0, 'landmark') for k, (m, c) in ROCK.items()}
+    own = [c for s in json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets'] if s['secondary'] == 'general' for c in s.get('cells', [])]
     for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge'], *out['rock'].values()]:
-        assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]], f'{m} never carries collision {c}, elevation {e}'
+        assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]] or [m, c, e] in own, f'{m} never carries collision {c}, elevation {e}'
     return out
 
 
