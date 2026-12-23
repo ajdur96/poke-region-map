@@ -242,7 +242,7 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/kanto-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/kantoLandmarks_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --no-build --out "$RUNNER_TEMP/kantoLandmarks"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --out "$RUNNER_TEMP/kantoLandmarks_views"
-      - name: Build the region with a pit cave, a mountain cave and the tower, walk to each door and through both caves (O8a, D4)
+      - name: Build the region with a mine, a mountain cave and the tower, walk to each door and through mine and cave (O8a, D4)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/caves-package --no-build --out "$RUNNER_TEMP/caves"

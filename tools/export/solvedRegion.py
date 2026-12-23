@@ -60,7 +60,8 @@ def addedSets(solved):
         with open(path, encoding='utf-8') as f:
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
-        if any(b & mf.METATILE_MASK in ids for q in solved['squares'] if added['secondary'] in ('general', q.get('secondary', solved['secondary'])) for b in q['blocks']):
+        drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(i['secondary'], f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
+        if any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
             out.append(name)
     return out
 
@@ -118,7 +119,7 @@ def insideMaps(solved, names, name):
                 'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
                 'border': {'metatile': [[inside['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways']} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **({'bridges': f['bridges']} if 'bridges' in f else {})} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 

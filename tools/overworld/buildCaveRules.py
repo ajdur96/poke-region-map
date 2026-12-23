@@ -1,5 +1,5 @@
 """Rules for cave floors (overworld/solver/cave.js): every look's tiles by the part they play, and the neighbour pairs Emerald's
-own caves show between them. Written from the O4 knowledge base; ids are read off Emerald's maps, named by each look.
+own caves show between them, plus those the owner approved (overworld/approvedPairs.json, sets "cave-mine" and "mine-machines"). Written from the O4 knowledge base; ids are read off Emerald's maps, named by each look.
 
 Usage: python3 tools/overworld/buildCaveRules.py      writes overworld/solver/rules-cave.json
 """
@@ -17,7 +17,9 @@ GRANITE = {'S': [537], 'SW': [536], 'SE': [538], 'W': [528], 'E': [530], 'inSE':
 LOOKS = {
     # Granite Cave, Victory Road
     'granite': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': GRANITE, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
-                'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_PETALBURG_WOODS'},
+                'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_PETALBURG_WOODS',
+                # Victory Road's bridge, two tiles deep: its west end, its middle over the ground below, its east end
+                'bridge': [[699, 700, 701], [707, 708, 709]]},
     # Shoal Cave at low tide: Granite Cave's rock, with sand and pools of shallow water that end at a south wall
     'shoal': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': GRANITE, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
               'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_MT_PYRE',
@@ -29,10 +31,55 @@ LOOKS = {
                'stairs': None, 'exit': [824, 825, 826], 'exitFloor': 827, 'up': {'low': 828}, 'down': {'low': 829}, 'rocks': [], 'music': 'MUS_CAVE_OF_ORIGIN'},
 }
 
+# A mine in the Cave of Origin's rock, gems in its walls. Emerald has stairs in this rock (918) but no map uses them, and its
+# bridges only ever meet Granite Cave's rock: the same arrangements, tile for tile, in this one (proposed() lists them).
+LOOKS['gems'] = {**LOOKS['origin'], 'high': 819, 'stairs': 918, 'bridge': LOOKS['granite']['bridge'], 'rocks': [816], 'down': {'low': 829, 'high': 829},
+                 'gems': {'800': [840, 846, 806], '802': [799, 845]}}
+TWIN = {513: 795, 529: 819, 537: 809, 536: 808, 538: 810, 528: 800, 530: 802, 539: 796, 540: 797, 547: 804, 548: 804, 521: 818, 545: 818, 520: 792,
+        544: 783, 522: 794, 546: 791, 516: 918, 517: 829}
+# Magma Hideout's machines (engine/mineMachines), as rows of metatiles
+with open(os.path.join(HERE, '..', '..', 'engine', 'mineMachines', 'metatiles.json'), encoding='utf-8') as _f:
+    _new = {m['like']: m['id'] for m in json.load(_f)['metatiles']}
+MACHINES = {'drill, left': [[856, 857], [864, 865]], 'drill, right': [[858, 859], [866, 867]], 'console': [[896, 897], [904, 905], [912, 913]],
+            'tank': [[877, 878], [885, 886], [893, 894]], 'console and tank': [[896, 897, 877, 878], [904, 905, 885, 886], [912, 913, 893, 894]],
+            'control desk': [[872, 873, 874, 875, 875, 875, 878], [880, 881, 882, 883, 883, 883, 886], [888, 889, 890, 891, 891, 891, 894]]}
+LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACHINES.values()]
+CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
+
+
+def proposed(kb):
+    """The pairs with stairs, a bridge or a terrace's ladder that Emerald shows in Granite Cave's rock, in the mine's."""
+    bridge = {i for row in LOOKS['granite']['bridge'] for i in row}
+    new, twin = {516, 517} | bridge, {**TWIN, **{i: i for i in bridge}}
+    out = {}
+    for d in ('east', 'south'):
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
+        pairs = {(twin[a], twin[b]) for a, b, _ in kb['adjacency']['cave'][d] if a in twin and b in twin and (a in new or b in new)}
+        if d == 'south':
+            pairs.add((TWIN[547], TWIN[544]))                      # a second wall behind the first, where the rock steps back
+        out[d] = sorted(list(p) for p in pairs - have)
+    return out
+
+
+def machinePairs():
+    """Every machine whole, as Magma Hideout sets it, with open floor all round."""
+    out, low = {'east': set(), 'south': set()}, LOOKS['gems']['low']
+    for rows in LOOKS['gems']['machines']:
+        w = len(rows[0]) + 2
+        g = [[low]*w, *[[low, *row, low] for row in rows], [low]*w]
+        out['east'] |= {(r[x], r[x + 1]) for r in g for x in range(w - 1)}
+        out['south'] |= {(a[x], b[x]) for a, b in zip(g, g[1:]) for x in range(w)}
+    return {d: sorted(list(p) for p in v - {(low, low)}) for d, v in out.items()}
+
+
+def approvedPairs(sec):
+    with open(os.path.join(OVERWORLD, 'approvedPairs.json'), encoding='utf-8') as f:
+        return [s for s in json.load(f)['sets'] if s['secondary'] == sec]
+
 
 def idsOf(look):
-    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', [])}
-    out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']}
+    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *(i for row in look.get('bridge', []) for i in row)}
+    out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
     return out - {None}
 
 
@@ -40,7 +87,8 @@ def build(kb):
     looks = {}
     for name, look in LOOKS.items():
         ids = idsOf(look)
-        pairs = {d: sorted([a, b] for ctx in ('general', look['secondary']) for a, b, _ in kb['adjacency'][ctx][d] if a in ids and b in ids) for d in ('east', 'south')}
+        shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in (approvedPairs(look['secondary']) if name == 'gems' else []) for p in s[d]] for d in ('east', 'south')}
+        pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
     return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks}
 

@@ -1,0 +1,35 @@
+{
+  "format": "poke-region-map-dungeon-styles/1",
+  "about": {
+    "looks": "Emerald rock to draw it in: granite (Granite Cave, Victory Road), shoal (Shoal Cave), origin (Cave of Origin), gems (the same rock with stairs, bridges and gems in its walls). Several caves of a kind take them in turn.",
+    "floors": "each floor's size in tiles, wide by tall, first floor first; three floors (DU-01)",
+    "rooms": "rooms carved on each floor; fewer if they don't fit",
+    "roomWidth, roomHeight": "smallest and largest room, in tiles",
+    "roughness": "share of rooms that are not plain boxes, 0 to 1",
+    "passageWidth": "narrowest and widest passage, in tiles",
+    "loops": "extra passages that make a way round, as a share of the rooms",
+    "terraces": "share of rooms with ground a level up, 0 to 1 (not in the origin look, which has no stairs)",
+    "bridges": "bridges to walk over and under on each floor, always two walls up (granite and gems looks only)",
+    "beaches": "coves with sand and a pool on each floor (shoal look only)",
+    "sandStrips": "loose strips of sand on each floor, at most (shoal look only)",
+    "rocks": "loose rocks on each floor, at most",
+    "ladderSteps": "least steps from the way in to the way on, by floor",
+    "gems": "gems in the walls of each floor, at most (gems look only)",
+    "machines": "Magma Hideout's drills, consoles, tanks and control desks on each floor, at most (gems look only)",
+    "deepWalls": "chance that a floor's outer walls stand three high instead of two, 0 to 1"
+  },
+  "kinds": {
+    "cave": {
+      "looks": ["granite"], "floors": [[60, 48], [56, 46], [48, 40]], "rooms": [12, 11, 8], "roomWidth": [8, 16], "roomHeight": [5, 10], "roughness": 0.9,
+      "passageWidth": [3, 4], "loops": 0.25, "terraces": 0.45, "bridges": [0, 1, 0], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 14, "ladderSteps": [70, 70, 50], "deepWalls": 0.7
+    },
+    "sea-cave": {
+      "looks": ["shoal"], "floors": [[56, 50], [54, 48], [46, 42]], "rooms": [9, 8, 6], "roomWidth": [10, 18], "roomHeight": [6, 11], "roughness": 0.8,
+      "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [2, 2, 1], "sandStrips": 5, "rocks": 10, "ladderSteps": [60, 60, 45], "deepWalls": 0.4
+    },
+    "mine": {
+      "looks": ["gems"], "floors": [[62, 48], [60, 48], [52, 42]], "rooms": [14, 13, 9], "roomWidth": [6, 8], "roomHeight": [4, 5], "roughness": 0,
+      "passageWidth": [2, 2], "loops": 0.4, "terraces": 0.2, "bridges": [2, 2, 1], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 22, "gems": 24, "machines": [7, 7, 5], "ladderSteps": [80, 80, 55], "deepWalls": 1
+    }
+  }
+}

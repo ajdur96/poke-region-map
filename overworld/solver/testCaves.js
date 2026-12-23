@@ -6,29 +6,32 @@ const G = require('./gates.js'), Cave = require('./cave.js'), I = require('./int
 const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const kb = loadKb(), rules = load(path.join(__dirname, 'rules-cave.json')), SEEDS = 12;
+const kb = loadKb(), rules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), SEEDS = 12;
+const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 
 // every pair a look may use is one Emerald shows
-for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.secondary); check(['east', 'south'].every(d => L[d].every(([a, b]) => K.pairs[d].has(a*1024 + b))), `${name}: every pair is Emerald's own (${L.east.length + L.south.length})`); }
+for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.secondary, name === 'gems' ? approved : null); check(['east', 'south'].every(d => L[d].every(([a, b]) => K.pairs[d].has(a*1024 + b))), `${name}: every pair is Emerald's own${name === 'gems' ? ' or approved' : ''} (${L.east.length + L.south.length})`); }
 
-const KIND = Object.fromEntries(Object.entries(I.LOOK).map(([k, l]) => [l, k]));
-const squares = (kind, look) => Array.from({ length:SEEDS }, (_, x) => ({ x, y:0, landmark:{ kind, look, door:[9, 9] } }));
-for (const [look, kind] of Object.entries(KIND)) for (const goes of ['down', 'up']){
-  const list = I.interiors(squares(kind, goes === 'up' ? 'mountain' : 'pit'), rules, 4242), g = G.inside(kb, list), floors = list.flatMap(l => l.floors);
-  check(g.pass, `${SEEDS} caves in the ${look} look that go ${goes}: zero illegal pairs, every way and every open tile reached (${g.pairsChecked} pairs)${g.pass ? '' : ' ' + JSON.stringify(g.issues.slice(0, 4))}`);
-  check(new Set(floors.map(f => f.blocks.join())).size === floors.length, `${look}, ${goes}: ${floors.length} floors, no two alike`);
-  check(list.every(l => l.floors.map(f => f.name).join() === (goes === 'up' ? '1F,2F,3F' : '1F,B1F,B2F')), `${look}, ${goes}: floors named as in the encounter tables`);
+const squares = (kind, look, n = SEEDS) => Array.from({ length:n }, (_, x) => ({ x, y:0, landmark:{ kind, look, door:[9, 9] } }));
+for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['down', 'up']){
+  const list = I.interiors(squares(kind, goes === 'up' ? 'mountain' : 'pit'), rules, styles, 4242), g = G.inside(kb, list, approved), floors = list.flatMap(l => l.floors), open = k => { const v = list.map(l => l.floors[k].blocks.filter(b => !((b >> 10) & 3)).length).sort((a, b) => a - b); return v[v.length >> 1]; };
+  check(g.pass, `${SEEDS} of kind ${kind} that go ${goes}: zero illegal pairs, every way, bridge and open tile reached (${g.pairsChecked} pairs)${g.pass ? '' : ' ' + JSON.stringify(g.issues.slice(0, 4))}`);
+  check(new Set(floors.map(f => f.blocks.join())).size === floors.length, `${kind}, ${goes}: ${floors.length} floors, no two alike; tiles to walk on, by floor: ${[0, 1, 2].map(open).join(', ')}`);
+  check(list.every(l => l.floors.map(f => f.name).join() === (goes === 'up' ? '1F,2F,3F' : '1F,B1F,B2F')), `${kind}, ${goes}: floors named as in the encounter tables`);
+  check(list.every(l => l.floors.every((f, k) => !rules.looks[l.look].bridge || (f.bridges || []).length === style.bridges[k])), `${kind}, ${goes}: as many bridges as its style asks`);
+  check(style.looks.every(look => list.some(l => l.look === look)), `${kind}, ${goes}: takes its looks in turn (${style.looks.join(', ')})`);
 }
 { // the way on is far from the way in, and the same seed gives the same cave
-  const L = rules.looks.granite, a = Cave.floors(L, 'down', 5), b = Cave.floors(L, 'down', 5);
+  const L = rules.looks.granite, a = Cave.floors(L, styles.kinds.cave, 'down', 5), b = Cave.floors(L, styles.kinds.cave, 'down', 5);
   check(JSON.stringify(a) === JSON.stringify(b), 'the same seed draws the same cave');
-  check(a.every((f, k) => f.steps >= Cave.FLOORS[k].steps), `the way on lies far from the way in (${a.map(f => f.steps).join(', ')} steps)`);
+  check(a.every((f, k) => f.steps >= styles.kinds.cave.ladderSteps[k]), `the way on lies far from the way in (${a.map(f => f.steps).join(', ')} steps)`);
 }
 { // the gate catches its faults
-  const [l] = I.interiors(squares('cave', 'pit').slice(0, 1), rules, 1), copy = f => { const c = JSON.parse(JSON.stringify(l)); f(c.floors[0]); return G.inside(kb, [c]).issues.map(i => i.rule).join(); };
+  const [l] = I.interiors(squares('mine', 'pit', 1), rules, styles, 1), copy = f => { const c = JSON.parse(JSON.stringify(l)); f(c.floors[0]); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); };
   check(/unattested/.test(copy(f => { f.blocks[5*f.w + 5] = 1; })), 'gate: a tile from outdoors is caught');
   check(/way on/.test(copy(f => { for (const d of [-1, 1, -f.w, f.w]) f.blocks[f.ways.on[1]*f.w + f.ways.on[0] + d] |= 1 << 10; })), 'gate: a walled-in ladder is caught');
+  check(/walks under/.test(copy(f => { const b = f.bridges[0]; for (let x = b.x0; x <= b.x1; x++) for (const y of [b.y - 1, b.y + 2]) f.blocks[y*f.w + x] |= 1 << 10; })), 'gate: a bridge with no way under it is caught');
   check(/edge of a floor/.test(copy(f => { f.blocks[0] = 529 | (3 << 12); })), 'gate: an open edge is caught');
 }
 { // the committed package is this solve, its doors and ladders leading to each other

@@ -206,7 +206,7 @@ def plan(pkg, maps, kb, doorsOnly=False):
 
 
 def inside(floors, maps, kb, front):
-    """In at the door, over every terrace and ladder to the far end of the last floor, and back to the tile before the door."""
+    """In at the door, over every terrace, bridge and ladder and under every bridge, to the far end of the last floor, and back to the tile before the door."""
     grids = []
     for f in floors:
         m = maps[f['map']]
@@ -239,6 +239,11 @@ def inside(floors, maps, kb, front):
                 if (x, y) in high:
                     high.remove((x, y))
                     todo += [(x + dx, y + dy) for dx, dy in STEP.values()]
+        for b in f.get('bridges', []):                  # over it from end to end, and under it from north to south
+            under = ((b['x0'] + b['x1'])//2, b['y'] - 1)
+            for goal in ((b['x0'], b['y']), (b['x1'], b['y']), under, (under[0], b['y'] + 2)):
+                walk(k, cur, goal)
+                cur = goal
         if 'on' in f['ways']:
             walk(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
         else:

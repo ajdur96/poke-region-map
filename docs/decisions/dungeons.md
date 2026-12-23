@@ -121,9 +121,11 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 ## Cave floors (D4, built 2026-12-23)
 
 - The owner asked for the floors behind the landmark doors next. **Caves, sea caves and mines** have them; the other doors still lead nowhere.
-- Every cave gets three floors, named as its encounter tables: 1F, 2F, 3F going up; 1F, B1F, B2F going down. The door opens on the first floor's gap of light; the ladder on lies at least 45, 45 and 32 steps from the way in, the last floor has a far end for what will wait there.
-- Rooms and passages are carved from rock, with terraces a level up that stairs lead to and loose rocks along the way. Only neighbour pairs Emerald's own caves show, no pairs of ours; a draw that needs another is thrown away.
-- **Looks (Claude's choice, open to change):** cave = Granite Cave, sea cave = Shoal Cave at low tide (sand and pools), mine = Cave of Origin's cut stone. Several caves in a region share a look but never a floor; more looks come later (DU-04).
+- Every cave gets three floors, named as its encounter tables: 1F, 2F, 3F going up; 1F, B1F, B2F going down. The door opens on the first floor's gap of light; the ladder on lies far from the way in, the last floor has a far end for what will wait there.
+- **The owner asked for vast floors, a style of its own for each kind, and settings to adjust.** `overworld/dungeonStyles.json` holds them, with a line on what each one does: floor sizes, rooms, passages, loops, terraces, bridges, beaches, rocks, machines, gems, steps between ladders. The values are Claude's starting guesses. Floors now have about 500 to 900 tiles to walk on; Victory Road's have 680, 443 and 360.
+- Rooms and passages are carved from rock, with terraces a level up that stairs lead to. A draw that needs a neighbour pair Emerald's caves don't show, or the owner didn't approve, is thrown away.
+- **Bridges are always two walls up** (the owner's rule; every bridge in Victory Road is), with two-step stairs, walked over and under.
+- **Looks:** cave = Granite Cave, sea cave = Shoal Cave at low tide (sand and pools). **Mine = the Cave of Origin's rock with gems in its walls** (the owner's idea), Emerald's unused stairs in that rock, Victory Road's bridges and Magma Hideout's machines (also the owner's). Those pairs are ours: sets `cave-mine` and `mine-machines` in `overworld/approvedPairs.json`; the machines come into the Cave tileset with `engine/mineMachines`. More looks come later (DU-04).
 - The floors sit in a map group of their own (a group holds 127 maps at most). The music is the vanilla cave's; no encounters, items or trainers yet; puzzle rooms wait for PL-10.
 - `overworld/solver/cave.js`, `interiors.js`, `gates.js` (`inside`); `tests/emu/regionWalkTest.py` walks every cave to its far end and back out (`--inside`: only that).
 

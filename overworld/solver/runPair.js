@@ -39,7 +39,7 @@ function runPair(fx, opts = {}){
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
   const visual = G.visual(atlas, fx.secondary, maps);
-  const inside = interiors(res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), load(path.join(__dirname, 'rules-cave.json')), fx.seed), indoors = G.inside(kb, inside);
+  const inside = interiors(res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), load(path.join(__dirname, 'rules-cave.json')), load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), fx.seed), indoors = G.inside(kb, inside, approved);
   return {
     ok:technical.pass && gameplay.pass && indoors.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
