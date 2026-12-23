@@ -18,7 +18,7 @@ function interiors(squares, rules, styles, seed){
     const L = rules.looks[look], goes = UP.includes(l.look) ? 'up' : 'down', floors = Cave.floors(L, style, goes, hash(seed, q.x, q.y, 0xD4)), name = names(goes);
     if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its ${l.kind} hold together`);
     out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes, music:L.music, border:L.top, floors:floors.map((f, k) => ({ name:name[k], w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)),
-      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}) })) });
+      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}) })) });
   }
   return out;
 }

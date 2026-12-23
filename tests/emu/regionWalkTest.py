@@ -205,8 +205,28 @@ def plan(pkg, maps, kb, doorsOnly=False):
     return moves
 
 
+def surfTo(grid, start, goal):
+    """Shortest way from low ground to low ground over water: [(key, cell)], a lower-case key where Surf is used."""
+    prev, q = {start: None}, collections.deque([start])
+    while q:
+        c = q.popleft()
+        if c == goal:
+            out = []
+            while prev[c]:
+                b, d = prev[c]
+                out.append((d.lower() if grid[c][1] == 1 and grid[b][1] != 1 else d, c))
+                c = b
+            return out[::-1]
+        for d, (dx, dy) in STEP.items():
+            n = (c[0] + dx, c[1] + dy)
+            if n not in prev and grid.get(n, (False, 0))[0] and grid[n][1] in (1, 3):
+                prev[n] = (c, d)
+                q.append(n)
+    fail(f'no way over the water from {start} to {goal}')
+
+
 def inside(floors, maps, kb, front):
-    """In at the door, over every terrace, bridge and ladder and under every bridge, to the far end of the last floor, and back to the tile before the door."""
+    """In at the door, over every terrace, bridge and ladder and under every bridge, onto every lake, to the far end of the last floor, and back to the tile before the door."""
     grids = []
     for f in floors:
         m = maps[f['map']]
@@ -244,6 +264,16 @@ def inside(floors, maps, kb, front):
             for goal in ((b['x0'], b['y']), (b['x1'], b['y']), under, (under[0], b['y'] + 2)):
                 walk(k, cur, goal)
                 cur = goal
+        for lake in f.get('lakes', []):                 # onto the water by Surf, a tile further, and back ashore
+            x, y = lake['x'], lake['y']
+            walk(k, cur, (x, y - 1))
+            for d, c in (('d', (x, y)), ('D', (x, y + 1)), ('U', (x, y)), ('U', (x, y - 1))):
+                moves.append((d, (floors[k]['map'], *c)))
+            if 'alcove' in lake:                        # and over it, to the ground only a surfer gets to, and back
+                there = surfTo(grids[k], (x, y - 1), (lake['alcove'][0], lake['alcove'][1]))
+                back = surfTo(grids[k], there[-1][1], (x, y - 1))
+                moves += [(d, (floors[k]['map'], *c)) for d, c in there + back]
+            cur = (x, y - 1)
         if 'on' in f['ways']:
             walk(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
         else:

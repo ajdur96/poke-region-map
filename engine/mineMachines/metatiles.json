@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "shown to the owner, waiting for the owner's OK",
- "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer.",
+ "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette.",
  "tileset": "gTileset_Cave",
  "secondary": "cave",
  "folder": "data/tilesets/secondary/cave",
@@ -42,6 +42,14 @@
   {"id": 954, "name": "control desk, row 3, column 1", "like": 888, "entries": [29187, 29188, 29203, 29204, 50145, 50148, 50151, 50153], "attributes": 4096, "collision": 1, "elevation": 0},
   {"id": 955, "name": "control desk, row 3, column 2", "like": 889, "entries": [29187, 29188, 29203, 29204, 50146, 50147, 50152, 51176], "attributes": 4096, "collision": 1, "elevation": 0},
   {"id": 956, "name": "control desk, row 3, column 3", "like": 890, "entries": [29187, 29188, 29203, 29204, 50142, 50142, 50149, 50149], "attributes": 4096, "collision": 1, "elevation": 0},
-  {"id": 957, "name": "control desk, row 3, column 4", "like": 891, "entries": [29187, 29188, 29203, 29204, 50142, 50142, 50149, 50149], "attributes": 4096, "collision": 1, "elevation": 0}
+  {"id": 957, "name": "control desk, row 3, column 4", "like": 891, "entries": [29187, 29188, 29203, 29204, 50142, 50142, 50149, 50149], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 958, "name": "water, north-west corner", "like": 649, "entries": [29229, 16841, 16841, 16840, 29234, 29249, 29234, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 959, "name": "water, north edge", "like": 657, "entries": [16840, 16841, 16841, 16840, 29249, 29249, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 960, "name": "water, north-east corner", "like": 641, "entries": [16840, 29229, 16841, 16840, 29249, 29232, 0, 29232], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 961, "name": "water, west edge", "like": 650, "entries": [16840, 16841, 16841, 16840, 29234, 0, 29234, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 962, "name": "water, east edge", "like": 648, "entries": [16840, 16841, 16841, 16840, 0, 29232, 0, 29232], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 963, "name": "water, inner corner north-west", "like": 658, "entries": [16840, 16841, 16841, 16840, 29250, 0, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 964, "name": "water, inner corner north-east", "like": 656, "entries": [16840, 16841, 16841, 16840, 0, 30274, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 965, "name": "rim below the water", "like": 606, "entries": [16838, 16839, 16839, 16838, 29346, 29347, 29362, 29363], "attributes": 0, "collision": 1, "elevation": 0}
  ]
 }

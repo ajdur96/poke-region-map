@@ -14,16 +14,20 @@ OVERWORLD = os.path.join(HERE, '..', '..', 'overworld')
 # they stand over the low floor and over higher ground. Where a part has several tiles, the first that fits is used.
 GRANITE = {'S': [537], 'SW': [536], 'SE': [538], 'W': [528], 'E': [530], 'inSE': [539], 'inSW': [540], 'inN': [547, 548], 'N': [521, 545],
            'NW': [520, 544], 'NE': [522, 546]}
+# Scorched Slab's lake: corners and edges by the side the land is on, the open water, and the rim to the south of it
+LAKE = {'NW': 649, 'N': 657, 'NE': 641, 'W': 650, 'E': 648, 'inNW': 658, 'inNE': 656, 'mid': 368, 'rim': 606, 'rimEnd': 583}
 LOOKS = {
     # Granite Cave, Victory Road
     'granite': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': GRANITE, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
                 'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_PETALBURG_WOODS',
                 # Victory Road's bridge, two tiles deep: its west end, its middle over the ground below, its east end
-                'bridge': [[699, 700, 701], [707, 708, 709]]},
+                'bridge': [[699, 700, 701], [707, 708, 709]], 'lake': LAKE},
     # Shoal Cave at low tide: Granite Cave's rock, with sand and pools of shallow water that end at a south wall
     'shoal': {'secondary': 'cave', 'low': 513, 'high': 529, 'top': 529, 'wall': GRANITE, 'stairs': 516, 'exit': [600, 601, 602], 'exitFloor': 519,
               'up': {'low': 573}, 'down': {'low': 575, 'high': 517}, 'rocks': [514, 515], 'music': 'MUS_MT_PYRE',
-              'sand': [664, 665, 666, 672, 673, 674, 680, 681, 682], 'pool': [398, 422, 397, 415, 414, 413]},
+              'sand': [664, 665, 666, 672, 673, 674, 680, 681, 682], 'pool': [398, 422, 397, 415, 414, 413],
+              # Shoal Cave at high tide: deep water in the shallows, row by row
+              'deep': [420, 446, 419, 439, 368, 437, 412, 430, 411], 'lake': LAKE},
     # Cave of Origin, 1F: no stairs in it, so its floors are all on one level
     'origin': {'secondary': 'cave', 'low': 795, 'high': None, 'top': 819,
                'wall': {'S': [809], 'SW': [808], 'SE': [810], 'W': [800], 'E': [802], 'inSE': [796], 'inSW': [797], 'inN': [804], 'N': [818],
@@ -40,17 +44,20 @@ TWIN = {513: 795, 529: 819, 537: 809, 536: 808, 538: 810, 528: 800, 530: 802, 53
 # Magma Hideout's machines (engine/mineMachines), as rows of metatiles
 with open(os.path.join(HERE, '..', '..', 'engine', 'mineMachines', 'metatiles.json'), encoding='utf-8') as _f:
     _new = {m['like']: m['id'] for m in json.load(_f)['metatiles']}
+_water = {i: _new[i] for i in (649, 657, 641, 650, 648, 658, 656, 606)}      # its own copies, in this rock's palette
+LOOKS['gems']['lake'] = {k: _water.get(i, i) for k, i in {**LAKE, 'rimEnd': 804}.items()}
 MACHINES = {'drill, left': [[856, 857], [864, 865]], 'drill, right': [[858, 859], [866, 867]], 'console': [[896, 897], [904, 905], [912, 913]],
             'tank': [[877, 878], [885, 886], [893, 894]], 'console and tank': [[896, 897, 877, 878], [904, 905, 885, 886], [912, 913, 893, 894]],
             'control desk': [[872, 873, 874, 875, 875, 875, 878], [880, 881, 882, 883, 883, 883, 886], [888, 889, 890, 891, 891, 891, 894]]}
 LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACHINES.values()]
+TWIN.update({**_water, 583: 804, 368: 368})
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 
 def proposed(kb):
-    """The pairs with stairs, a bridge or a terrace's ladder that Emerald shows in Granite Cave's rock, in the mine's."""
+    """The pairs with stairs, a bridge, a terrace's ladder or a lake that Emerald shows in Granite Cave's rock, in the mine's."""
     bridge = {i for row in LOOKS['granite']['bridge'] for i in row}
-    new, twin = {516, 517} | bridge, {**TWIN, **{i: i for i in bridge}}
+    new, twin = {516, 517} | bridge | set(_water) | {583}, {**TWIN, **{i: i for i in bridge}}
     out = {}
     for d in ('east', 'south'):
         have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
@@ -78,7 +85,7 @@ def approvedPairs(sec):
 
 
 def idsOf(look):
-    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *(i for row in look.get('bridge', []) for i in row)}
+    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *(i for row in look.get('bridge', []) for i in row)}
     out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
     return out - {None}
 
