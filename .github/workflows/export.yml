@@ -247,7 +247,7 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/caves-package --no-build --out "$RUNNER_TEMP/caves"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/caves-package --out "$RUNNER_TEMP/caves_views"
-      - name: Build the region whose mountain cave stands in the middle, walk round it and to its door (O8a)
+      - name: Build the region with a whole mountain and a volcano, walk to each door (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/peak-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/peak_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/peak-package --no-build --out "$RUNNER_TEMP/peak"

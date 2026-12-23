@@ -30,7 +30,7 @@ const peak = load(path.join(__dirname, 'fixtures', 'peak.json')), r6 = runPair(p
 check(r.ok && r2.ok && r3.ok && r4.ok && r5.ok, `the five landmark regions solve and pass both gates (${[r, r2, r3, r4, r5].map(q => q.ms).join(', ')} ms)`);
 check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more, { kb, rules:R, approved:{ sets:[] } }).ok, 'the first region needs no approved pair; the second is refused without them');
 {
-  const put = [...r.squares, ...r2.squares, ...r3.squares, ...r4.squares, ...r5.squares].filter(q => q.landmark && !['mountain', 'pit'].includes(q.landmark.look));     // those are drawn by mountain.js and pit.js, tested below
+  const put = [...r.squares, ...r2.squares, ...r3.squares, ...r4.squares, ...r5.squares].filter(q => q.landmark && !['mountain', 'pit', 'volcano'].includes(q.landmark.look));     // those are drawn by mountain.js and pit.js, tested below
   check(new Set(put.map(q => q.landmark.look)).size === Object.values(looks).filter(l => !l.sea).length, `the five regions show every look on land (${put.length})`);
   check(put.every(q => { const m = q.landmark, l = looks[m.look]; return l.cells.every((row, y) => row.every((id, x) => id === GRASS || (q.blocks[(m.y + y)*N + m.x + x] & 0x3ff) === id)); }), 'each look stands whole, tile for tile');
   check(put.every(q => q.secondary === (q.landmark.secondary || 'petalburg')), "each square uses its look's tileset");
@@ -61,6 +61,11 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
   // fifty draws of each size: nearly all hold together, and no two look alike
   for (const [w, h] of Mountain.PEAKS){ const all = Array.from({ length:50 }, (_, s) => Mountain.peak(R.relief, w, h, s*99991 + 5, legalPair, plainGrass)).filter(Boolean); check(all.length >= 48 && new Set(all.map(p => p.cells.join())).size === all.length, `${all.length} of 50 mountains of ${w} by ${h} hold together, all different`); }
 }
+{ // a volcano: a whole mountain of the red rock with one crater on its top, no two alike, only pairs of Emerald's or listed ones
+  const q = r6.squares.find(q => q.landmark && q.landmark.look === 'volcano'), m = q.landmark, lava = q.blocks.filter(b => (b & 0x3ff) === 701).length, far = q.blocks.every((b, c) => (b & 0x3ff) < 512 || [c % N, (c/N) | 0].every(v => v >= 8 && v < N - 8));
+  check(q.secondary === 'lavaridge' && lava === 3 && m.h > 9 && far, `the volcano stands clear of the square's edges, ${m.w} by ${m.h} tiles`);
+  for (const [w, h] of Mountain.PEAKS){ const all = Array.from({ length:30 }, (_, s) => Mountain.peak(R.volcano, w, h, s*99991 + 5, legalPair, plainGrass)).filter(Boolean); check(all.length >= 28 && new Set(all.map(p => p.cells.join())).size === all.length, `${all.length} of 30 volcanoes of ${w} by ${h} hold together, all different`); }
+}
 { // a pit is entered by its stairs alone
   const q = r5.squares.find(q => q.landmark && q.landmark.look === 'pit'), m = q.landmark, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const walk = (x, y) => !((q.blocks[y*N + x] >> 10) & 3), stairs = new Set([175, 207]), flood = (from, stop) => { const seen = new Set([from]); for (const c of seen) for (const [dx, dy] of D){ const x = c % N + dx, y = ((c/N) | 0) + dy, n = y*N + x; if (x >= 0 && y >= 0 && x < N && y < N && !seen.has(n) && walk(x, y) && !(stop && stairs.has(q.blocks[n] & 0x3ff))) seen.add(n); } return seen; };
@@ -87,6 +92,10 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
   const c = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave' }, { x:1, y:0, kind:'cave' }] }, { seed:1 });
   check(c.fixture.squares.map(q => q.landmark.look).join() === 'mound,brownCave', 'a second cave takes the second look');
   const u = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave', goes:'up' }, { x:1, y:0, kind:'cave', goes:'down' }] }, { seed:1 });
+  const red = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'volcanic' }] }, { seed:1 });
+  check(red.fixture.squares[0].landmark.look === 'volcano', 'a lava cave is a volcano');
+  const mines = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'mine' }, { x:1, y:0, kind:'mine', goes:'down' }] }, { seed:1 });
+  check(mines.fixture.squares.every(q => q.landmark.look === 'pit'), 'a mine is always a pit');
   check(u.fixture.squares.map(q => q.landmark.look).join() === 'mountain,pit', 'a cave that goes up is a mountain, the first that goes down a pit');
   check(p.fixture.squares[0].landmark.look === 'mound' && !p.fixture.squares[1].landmark && p.notes.some(n => /no look for a volcano/.test(n)), 'fromPlan gives each kind its look and reports one that has none');
 }

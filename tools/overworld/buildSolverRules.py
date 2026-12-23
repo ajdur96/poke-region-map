@@ -75,6 +75,11 @@ BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863],
 CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
          'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
 ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0), 'rim': (2, 1), 'rimW': (211, 1), 'rimE': (212, 1)}
+# O8a a volcano (mountain.js): the same roles in Lavaridge's red rock, as on Mt. Chimney and Jagged Pass, and its crater, row by row
+RED_CLIFF = {'NW': 619, 'N': 620, 'NE': 621, 'W': 611, 'E': 796, 'SW': 627, 'S': 628, 'SE': 629, 'inNW': 638, 'inNE': 639, 'inSW': 636, 'inSE': 635,
+             'upW': 624, 'upE': 626, 'upSW': 632, 'upS': 628, 'upSE': 634}
+RED_ROCK = {'top': 625, 'foot': 628, 'wall': 628, 'lintel': 598, 'door': 606}
+CRATER = [[635, 628, 628, 628, 636], [838, 811, 811, 811, 649], [838, 701, 701, 701, 649], [932, 931, 931, 931, 639]]
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -196,6 +201,16 @@ def reliefCells(kb):
     return out
 
 
+def volcanoCells(kb):
+    """The volcano's states by role: nobody walks on it but through its door."""
+    def cell(m, c=1):
+        seen = kb['cells']['lavaridge'][str(m)]
+        best = max([t for t in seen if t[0] == c] or seen, key=lambda t: t[2])       # the crater's rim is only ever open ground; the cliffs close it in
+        return f'lavaridge:{m}', best[0], best[1], 'landmark'
+    return {'cliff': {k: cell(m) for k, m in RED_CLIFF.items()}, 'rock': {k: cell(m, 0 if k == 'door' else 1) for k, m in RED_ROCK.items()},
+            'crater': [[cell(m) for m in row] for row in CRATER]}
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
@@ -262,7 +277,9 @@ def build(engine, sec):
     walls = {c for b in kit.values() for c in b['cells']}
     looks = landmarkLooks(kb) if wet else {}
     relief = reliefCells(kb) if wet else {}
-    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values()} if relief else set())
+    red = volcanoCells(kb) if wet else {}
+    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(),
+                                                                           *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row)} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
@@ -345,6 +362,8 @@ def build(engine, sec):
     if relief:
         out['relief'] = {'cliff': {k: index[c] for k, c in relief['cliff'].items()}, 'stairs': [index[c] for c in relief['stairs']],
                          'ledge': [index[c] for c in relief['ledge']], 'rock': {k: index[c] for k, c in relief['rock'].items()}}
+        out['volcano'] = {'secondary': 'lavaridge', 'cliff': {k: index[c] for k, c in red['cliff'].items()}, 'rock': {k: index[c] for k, c in red['rock'].items()},
+                          'crater': [[index[c] for c in row] for row in red['crater']]}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]
