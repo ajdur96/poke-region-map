@@ -1,0 +1,164 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "kantoLandmarks"
+  ],
+  "maps": [
+    {
+      "file": "maps/KantoLandmarks_0_0.json",
+      "group": "gMapGroup_KantoLandmarks"
+    },
+    {
+      "file": "maps/KantoLandmarks_1_0.json",
+      "group": "gMapGroup_KantoLandmarks"
+    },
+    {
+      "file": "maps/KantoLandmarks_0_1.json",
+      "group": "gMapGroup_KantoLandmarks"
+    },
+    {
+      "file": "maps/KantoLandmarks_1_1.json",
+      "group": "gMapGroup_KantoLandmarks"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_KANTOLANDMARKS_0_0",
+    "x": 18,
+    "y": 17
+  },
+  "region": {
+    "name": "KantoLandmarks",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_KANTOLANDMARKS_0_0",
+        "openings": {
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "landmark": {
+          "kind": "power-plant",
+          "look": "powerPlant",
+          "door": [
+            23,
+            22
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_KANTOLANDMARKS_1_0",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "S": [
+            1279,
+            1280,
+            1281,
+            1282,
+            1283
+          ]
+        },
+        "landmark": {
+          "kind": "mansion",
+          "look": "pokemonMansion",
+          "door": [
+            20,
+            17
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_KANTOLANDMARKS_0_1",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "landmark": {
+          "kind": "ruins",
+          "look": "tanoby",
+          "door": [
+            22,
+            17
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_KANTOLANDMARKS_1_1",
+        "openings": {
+          "N": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        },
+        "landmark": {
+          "kind": "landfill",
+          "look": "stoneDoorYard",
+          "door": [
+            19,
+            15
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

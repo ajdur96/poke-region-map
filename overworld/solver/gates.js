@@ -10,6 +10,7 @@
 //                     reaches every other port (ledges one-way, water and walls blocked, elevation as src/event_object_movement.c:
 //                     0 and 15 match anything; a mover keeps its elevation on 15). The seam is open only at the agreed
 //                     openings: every walkable edge cell on either side faces a walkable cell, and only at openings.
+//                     Nobody surfs off the region: water on an edge with no square behind it, or only scenery, is blocked.
 //                     Every square edge without a neighbour is closed outside its ports. A square planned from masses
 //                     has at least MIN_REACHED of its land, and all of its tall grass, within reach.
 //   visual (score)    share of pairs and 2×2 windows also seen in the six grassland routes; reported, not a gate yet.
@@ -32,8 +33,14 @@ function kbIndex(kb, sec, approved = null){
   const extra = new Set();
   for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general')
     for (const d of ['east', 'south']) for (const [a, b] of set[d]){ if (!pairs[d].has(a*1024 + b)) extra.add(`${d}${a}/${b}`); pairs[d].add(a*1024 + b); }
+  // as: [metatile, another] may stand wherever that other one may (a boulder in the same water)
+  const as = new Map(); for (const set of approved ? approved.sets : []) for (const [m, o] of set.as || []) as.set(o, [...(as.get(o) || []), m]);
+  if (as.size) for (const d of ['east', 'south']) for (const p of [...pairs[d]]){ const a = (p/1024) | 0, b = p % 1024;
+    for (const x of [a, ...(as.get(a) || [])]) for (const y of [b, ...(as.get(b) || [])]) if (!pairs[d].has(x*1024 + y)){ pairs[d].add(x*1024 + y); extra.add(`${d}${x}/${y}`); } }
   const triple = new Set();
   for (const ctx of ['general', sec]) for (const [id, list] of Object.entries(kb.cells[ctx] || {})) for (const [c, e] of list) triple.add(`${id}:${c}:${e}`);
+  // and tiles at another height than Emerald's, for a look brought down to the field
+  for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general') for (const c of set.cells || []) triple.add(c.join(':'));
   const nSec = kb.tilesets[sec].length;
   const behaviour = id => id < NUM_PRIMARY ? kb.tilesets.general[id].behaviour : kb.tilesets[sec][id - NUM_PRIMARY].behaviour;
   return { pairs, seam, extra, triple, valid:id => id >= 0 && (id < NUM_PRIMARY ? id < kb.tilesets.general.length : id - NUM_PRIMARY < nSec), behaviour };
@@ -42,10 +49,15 @@ function kbIndex(kb, sec, approved = null){
 // The O4 knowledge base plus the metatiles this project adds to a tileset (engine/<set>/metatiles.json, one set at a time). Returns a
 // new object; the file itself stays vanilla. tools/overworld/addedMetatiles.py does the same in Python.
 function withAdded(kb, added){
-  const sec = added.secondary, tiles = kb.tilesets[sec].slice(), cells = { ...kb.cells[sec] };
+  if (added.newTileset && kb.tilesets[added.secondary]) throw new Error(`${added.secondary}: Emerald has a tileset of that name`);
+  const sec = added.secondary, tiles = (added.newTileset ? [] : kb.tilesets[sec]).slice(), cells = { ...kb.cells[sec] };
   for (const m of added.metatiles){
+    if (added.replaces){                      // General is full: takes the place of a metatile no map uses
+      if (cells[m.id]) throw new Error(`${sec}: metatile ${m.id} stands in a vanilla map`);
+      tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
+    }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
-    tiles.push({ ...tiles[m.like - NUM_PRIMARY] }); cells[m.id] = [[m.collision, m.elevation, 0]];
+    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]) }); cells[m.id] = [[m.collision, m.elevation, 0]];
   }
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }
@@ -56,6 +68,12 @@ const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 // (x, y: the square's region position; without them the maps are a row, the O6 pair)
 // Squares may use different secondaries (m.sec, else sec). The game draws a neighbour's edge with the current map's
 // tiles, so where two squares differ, cells within SEAM_BAND of their seam must be General tiles.
+// Water blocked near an edge the region ends on. Emerald blocks pond fill, sea fill and most sea shores this way, so the
+// other shores of the same water may be blocked too, there and nowhere else.
+const SHUT_BAND = 7;
+// rocks standing in water aren't land; the middle and foot of a larger one are any mound's, so those count only on a sea route
+const WATER_ROCKS = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388, 152, 153, 154, 160, 162, 168, 170, 189, 197, 205, 227, 228, 229, 230, 231, 396]), ROCK_MIDDLE = new Set([113, 121]);
+const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math.min(x, y, m.w - 1 - x, m.h - 1 - y) < SHUT_BAND;
 const SEAM_BAND = 8;
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
 // scenery: look-only strips past a free edge, [{ square, side, w, h, blocks }] (sceneryMaps.js). The square's own tileset draws them,
@@ -74,7 +92,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
       else if (m.look){                                                    // a square past the edge: seen, never entered
         if (coll === 0) issues.push({ map:mi, x, y, rule:'scenery tile the player could enter', id });
         if (id >= NUM_PRIMARY) issues.push({ map:mi, x, y, rule:'secondary tile in a scenery map', id });
-      } else if (!K.triple.has(`${id}:${coll}:${elev}`)) issues.push({ map:mi, x, y, rule:'collision/elevation never seen on this metatile', id, coll, elev });
+      } else if (!K.triple.has(`${id}:${coll}:${elev}`) && !(coll === 1 && elev === 0 && shutShore(K, id, m, x, y))) issues.push({ map:mi, x, y, rule:'collision/elevation never seen on this metatile', id, coll, elev });
       if (x + 1 < m.w){ pairsChecked++; const o = m.blocks[i + 1] & 0x3ff; if (!pair(K, 'east', id, o)) issues.push({ map:mi, x, y, rule:'unattested east pair', pair:[id, o] }); }
       if (y + 1 < m.h){ pairsChecked++; const o = m.blocks[i + m.w] & 0x3ff; if (!pair(K, 'south', id, o)) issues.push({ map:mi, x, y, rule:'unattested south pair', pair:[id, o] }); }
     }
@@ -112,7 +130,8 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
   return { pass:!issues.length, pairsChecked, issues, approvedPairsUsed:Object.fromEntries(used) };
 }
 
-function gameplay(kb, sec, maps, seams){
+// hills: how many squares must have a hill the player can climb (relief.js least)
+function gameplay(kb, sec, maps, seams, hills = 0){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s)); return index.get(s); }, issues = [];
   // lay the maps out in one world grid by their region position (x, y); without positions, a row (the O6 pair)
   const N = maps[0].w, H0 = maps[0].h;
@@ -124,18 +143,18 @@ function gameplay(kb, sec, maps, seams){
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, beh:of(m.sec || sec).behaviour(u.id) }; }));
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
-  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh);
+  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
   // state = cell + elevation the mover carries
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
   const surfable = t => t !== null && t.coll === 0 && t.elev === 1 && /WATER|POND/.test(t.beh);
-  const reach = (start, surf = false) => {
-    const seen = new Set(), q = [];
-    const enter = (c, e) => { const k = c*16 + e; if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
+  const reach = (start, surf = false, back = null) => {
+    const seen = new Set(), q = []; let from = -1;
+    const enter = (c, e) => { const k = c*16 + e; if (back && from >= 0){ if (!back.has(k)) back.set(k, []); back.get(k).push(from); } if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
     const t0 = world[start]; if (!passable(t0)) return new Set();
     enter(start, t0.elev);
     while (q.length){
-      const [c, e] = q.pop(), x = c % W, y = (c/W) | 0;
+      const [c, e] = q.pop(), x = c % W, y = (c/W) | 0; from = c*16 + e;
       for (const [side, [dx, dy]] of Object.entries(DIRS)){
         let X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         let t = world[Y*W + X];
@@ -173,6 +192,15 @@ function gameplay(kb, sec, maps, seams){
       if (!open.has(k) && ((pa && pb) || ((pa || pb) && !byWater(cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k))))) issues.push({ rule:'seam open outside the agreed openings', seam:at, k });
     }
   }
+  // the region's end on water: no edge tile a surfer could cross
+  maps.forEach((m, mi) => {
+    if (m.look) return;
+    for (const [side, [dx, dy]] of Object.entries(DIRS)){
+      if (m.x !== undefined && maps.some(o => !o.look && o.x === m.x + dx && o.y === m.y + dy)) continue;
+      if (joined.has(`${mi}${side}`) && m.x === undefined) continue;
+      for (let k = 0; k < (dy ? m.w : m.h); k++) if (surfable(world[cellOf(mi, side === 'N' ? k : side === 'S' ? (m.h - 1)*m.w + k : side === 'W' ? k*m.w : k*m.w + m.w - 1)])) issues.push({ rule:'open water at the edge of the region', map:mi, side, k });
+    }
+  });
   // free edges: closed outside the ports
   maps.forEach((m, mi) => {
     const portCells = new Set(Object.values(m.ports).flat());
@@ -187,19 +215,34 @@ function gameplay(kb, sec, maps, seams){
   // open ground (owner, 2026-12-22): on squares planned from masses the player reaches a minimum share of the land, and
   // every tile of tall grass; other ground out of reach is counted
   const onFoot = openings.length ? reach(openings[0].cell) : new Set();
+  // a ledge never leads where there is no way back: from every tile on foot an opening can be reached again
+  if (openings.length){
+    const back = new Map(), all = reach(openings[0].cell, false, back), home = new Set(), todo = [];
+    for (let e = 0; e < 16; e++){ const k = openings[0].cell*16 + e; home.add(k); todo.push(k); }
+    for (const k of todo) for (const p of back.get(k) || []) if (!home.has(p)){ home.add(p); todo.push(p); }
+    const safe = new Set([...home].map(k => (k/16) | 0)), stuck = [...all].filter(c => !safe.has(c) && c !== openings[0].cell);
+    if (stuck.length) issues.push({ rule:'no way back from here', tiles:stuck.length, x:stuck[0] % W, y:(stuck[0]/W) | 0 });
+  }
+  let climbed = 0;
   const ground = maps.map((m, mi) => {
+    if (m.hill){ const up = [m.hill.stairs, m.hill.top].map(([x, y]) => cellOf(mi, y*m.w + x)); if (up.every(c => (sailed || onFoot).has(c))) climbed++; else issues.push({ rule:"a hill's stairs out of reach", map:mi }); }
     const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
-    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot; if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
+    for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = m.sea ? sailed || onFoot : onFoot, L = m.landmark;
+      if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
+      if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
+      if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
+    if (m.landmark && m.landmark.offTop) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it
-      if (!onFoot.has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
+      if (!(m.landmark.sea ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });
     if (m.planned && g.reached < MIN_REACHED*g.land) issues.push({ rule:'too little of the square can be reached', map:mi, reached:g.reached, land:g.land });
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });
     return g;
   });
-  return { pass:!issues.length, ground, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
+  if (climbed < hills) issues.push({ rule:'too little of the region rises', hills:climbed, least:hills });
+  return { pass:!issues.length, ground, hills:climbed, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }
 
 // visual stats against the six grassland routes' 2×2 windows (featureAtlas micro) and pairs (solver rule counts)

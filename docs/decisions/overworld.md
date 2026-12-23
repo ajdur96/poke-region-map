@@ -845,7 +845,15 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Several looks for a kind** take turns within a region, so a region's second cave is the brown one (Claude's choice).
 - **Placement (`landmark.js`):** the look goes where the planned route already leaves room; if nowhere does, the route is planned again round it. A trail two tiles wide leads to the door. The gate refuses a door nobody can walk up to.
 - **Trailheads** get a stand of round trees or a standing rock, with a sign. **Lakes** are the water itself (OW-08).
-- **Not yet:** interiors (the doors lead nowhere), and looks that stand in open sea (shipwreck, ice cave, dive spot), which need ocean and beach tiles.
+- **Not yet:** interiors (the doors lead nowhere).
+
+### Sea, water edges, more looks and elevation (built 2026-12-22 to 23)
+
+- **Open sea:** ocean tiles with their own shores carry the shipwreck, the ice cave and the dive spot. Routes over open water get a shipwreck and a dive spot in turn (Claude's choice).
+- **Water at the region's edge:** the owner asked for a way to keep the player from surfing off the map, "a rock or something". A line of Emerald's sea rocks closes lakes and sea; loose boulders in a zigzag close rivers. The owner's rules: a rock stands all in water or all on land, some rocks are merged for variety, water must be able to pass a river's rocks, and the player can't go round them.
+- **Looks by kind, picked by the owner:** sewer, the Aqua Hideout arch in a mound; landfill, a fenced yard with Slateport's shipyard as a warehouse or with a stone door; mansion, Lilycove's museum, Devon or FireRed's Pokémon Mansion; ruins, FireRed's Tanoby chamber; power plant, FireRed's. The FireRed ones are cut from the engine at build time (`engine/kantoLandmarks`), so no pixels are in this repository.
+- **Elevation:** the owner asked for "at least a minimum change in elevation for every region generated". `relief.js` places rock terraces with stairs, one or two levels, and one-way ledges, all in Emerald's own tile arrangements, highest real ground first.
+- **Starting values (Claude's, measured on Emerald's 17 land routes, 42 square-sized pieces):** 38% of squares get a hill (16 of 42 have stairs) and 50% get ledges (21 of 42). The gate refuses a region where fewer than 20% of the squares that could rise do, a hill nobody can climb, and a ledge with no way back.
 
 ## Open
 

@@ -9,30 +9,53 @@ const { REGIONS } = require('./makeFixture.js'), { runPair } = require('./runPai
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const kb = loadKb();
 const rules = load(path.join(__dirname, 'rules-rustboro.json')), R = S.loadRules(rules), fx = load(path.join(__dirname, 'fixtures', 'landmarks.json')), N = fx.N;
-const more = load(path.join(__dirname, 'fixtures', 'moreLandmarks.json')), approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
+const more = load(path.join(__dirname, 'fixtures', 'moreLandmarks.json')), city = load(path.join(__dirname, 'fixtures', 'cityLandmarks.json')), kanto = load(path.join(__dirname, 'fixtures', 'kantoLandmarks.json')), caves = load(path.join(__dirname, 'fixtures', 'caves.json')), approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
 const { kinds, looks } = load(path.join(ROOT, 'overworld', 'landmarks.json')), GRASS = 1;
+const Pit = require('./pit.js');
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 const clone = o => JSON.parse(JSON.stringify(o));
 
-check(JSON.stringify(REGIONS.landmarks()) === JSON.stringify(fx) && JSON.stringify(REGIONS.moreLandmarks()) === JSON.stringify(more), 'landmark fixtures equal a fresh makeFixture');
+check(JSON.stringify(REGIONS.landmarks()) === JSON.stringify(fx) && JSON.stringify(REGIONS.moreLandmarks()) === JSON.stringify(more) && JSON.stringify(REGIONS.cityLandmarks()) === JSON.stringify(city) && JSON.stringify(REGIONS.kantoLandmarks()) === JSON.stringify(kanto) && JSON.stringify(REGIONS.caves()) === JSON.stringify(caves), 'landmark fixtures equal a fresh makeFixture');
 check(Object.values(kinds).flat().every(l => looks[l] && rules.landmarks[l]), 'every kind has a look, and every look is in the rule set');
 { // every pair is Emerald's, except in the looks the owner approved by eye, and there each one is listed
   let bad = 0; const own = new Set();
-  for (const [name, l] of Object.entries(looks)){ const V = G.kbIndex(kb, l.secondary || 'petalburg'), K = G.kbIndex(kb, l.secondary || 'petalburg', approved), w = l.cells[0].length, h = l.cells.length, at = (x, y) => (l.cells[y] || [])[x] ?? GRASS;
+  for (const [name, l] of Object.entries(looks)){ const V = G.kbIndex(kb, l.secondary || 'petalburg'), K = G.kbIndex(kb, l.secondary || 'petalburg', approved), w = l.cells[0].length, h = l.cells.length, at = (x, y) => (l.cells[y] || [])[x] ?? (l.sea ? 368 : GRASS);
     for (let y = -1; y < h; y++) for (let x = -1; x < w; x++){ for (const [d, p] of [['east', at(x, y)*1024 + at(x + 1, y)], ['south', at(x, y)*1024 + at(x, y + 1)]]){ if (!K.pairs[d].has(p)) bad++; if (!V.pairs[d].has(p)) own.add(name); } } }
   check(bad === 0, `every pair of tiles in every look, on open grass, occurs in Emerald or is approved (${bad} don't)`);
-  check([...own].sort().join() === 'brownCave,lavaCave,tower,trickHouse', `only the four looks approved by eye use pairs of their own (${[...own].sort().join(', ')})`);
+  check([...own].sort().join() === 'brownCave,devon,junkyard,lavaCave,museum,pokemonMansion,powerPlant,sewerArch,stoneDoorYard,tanoby,tower,trickHouse', `only the twelve looks approved by eye use pairs of their own (${[...own].sort().join(', ')})`);
 }
-const r = runPair(fx, { kb, rules:R }), r2 = runPair(more, { kb, rules:R });
-check(r.ok && r2.ok, `both landmark regions solve and pass both gates (${r.ms} ms, ${r2.ms} ms)`);
+const r = runPair(fx, { kb, rules:R }), r2 = runPair(more, { kb, rules:R }), r3 = runPair(city, { kb, rules:R }), r4 = runPair(kanto, { kb, rules:R }), r5 = runPair(caves, { kb, rules:R });
+check(r.ok && r2.ok && r3.ok && r4.ok && r5.ok, `the five landmark regions solve and pass both gates (${[r, r2, r3, r4, r5].map(q => q.ms).join(', ')} ms)`);
 check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more, { kb, rules:R, approved:{ sets:[] } }).ok, 'the first region needs no approved pair; the second is refused without them');
 {
-  const put = [...r.squares, ...r2.squares].filter(q => q.landmark);
-  check(new Set(put.map(q => q.landmark.look)).size === Object.keys(looks).length, `the two regions show every look (${put.length})`);
+  const put = [...r.squares, ...r2.squares, ...r3.squares, ...r4.squares, ...r5.squares].filter(q => q.landmark && !['mountain', 'pit'].includes(q.landmark.look));     // those are drawn by mountain.js and pit.js, tested below
+  check(new Set(put.map(q => q.landmark.look)).size === Object.values(looks).filter(l => !l.sea).length, `the five regions show every look on land (${put.length})`);
   check(put.every(q => { const m = q.landmark, l = looks[m.look]; return l.cells.every((row, y) => row.every((id, x) => id === GRASS || (q.blocks[(m.y + y)*N + m.x + x] & 0x3ff) === id)); }), 'each look stands whole, tile for tile');
   check(put.every(q => q.secondary === (q.landmark.secondary || 'petalburg')), "each square uses its look's tileset");
   check(put.every(q => q.blocks.every((b, c) => (b & 0x3ff) < 512 || (Math.min(c % N, N - 1 - c % N) >= G.SEAM_BAND && Math.min((c/N) | 0, N - 1 - ((c/N) | 0)) >= G.SEAM_BAND))), "tiles of the look's own tileset keep clear of every edge");
   const signs = q => q.blocks.filter(b => (b & 0x3ff) === 3).length; check(put.every(q => signs(q) === looks[q.landmark.look].cells.flat().filter(id => id === 3).length), "no stray signs in a landmark's square");
+}
+{ // a mountain runs off the top of its square, nobody climbs it, and its end is never on screen
+  const i = r5.squares.findIndex(q => q.landmark && q.landmark.look === 'mountain'), q = r5.squares[i], m = q.landmark, V = G.kbIndex(kb, 'petalburg'), id = (x, y) => q.blocks[y*N + x] & 0x3ff, shut = (x, y) => (q.blocks[y*N + x] >> 10) & 3;
+  check(m.offTop && m.y === 0 && m.h >= 11 && m.door[1] === m.h - 1, `the mountain stands at the top edge, ${m.h} tiles tall`);
+  let odd = 0, open = 0; for (let y = 0; y < m.h; y++) for (let x = m.x - 1; x < m.x + m.w; x++){ if (!V.pairs.east.has(id(x, y)*1024 + id(x + 1, y))) odd++; if (!V.pairs.south.has(id(x, y)*1024 + id(x, y + 1))) odd++; if (id(x, y) === 113 && !shut(x, y)) open++; }
+  check(odd === 0, "every pair of tiles on and round the mountain is Emerald's own"); check(open === 0, 'nobody can stand on the mountain');
+  const maps = r5.squares.map(s => ({ blocks:s.blocks.slice(), w:N, h:N, ports:s.openings, x:s.x, y:s.y, sec:s.secondary, planned:true, landmark:s.landmark }));
+  check(G.gameplay(kb, 'rustboro', maps, r5.seams || caves.seams).pass, 'the region passes the gate');
+  for (let y = 1; y < m.h; y++) maps[i].blocks[y*N + 3] = 1 | (3 << 12);                    // a path up beside it
+  check(G.gameplay(kb, 'rustboro', maps, r5.seams || caves.seams).issues.some(s => s.rule === 'the top of a mountain is in sight'), 'a path to where the rock ends is refused');
+  const f = clone(caves), n = f.squares.find(s => s.landmark && s.landmark.look === 'mountain'); n.landmark = undefined; f.squares.find(s => s.x === 1 && s.y === 1).landmark = { kind:'cave', look:'mountain' };
+  check(/needs the region's edge/.test(S.solveRegion(R, f).reject || ''), 'a mountain with a square to its north is refused');
+}
+{ // a pit is entered by its stairs alone
+  const q = r5.squares.find(q => q.landmark && q.landmark.look === 'pit'), m = q.landmark, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const walk = (x, y) => !((q.blocks[y*N + x] >> 10) & 3), stairs = new Set([175, 207]), flood = (from, stop) => { const seen = new Set([from]); for (const c of seen) for (const [dx, dy] of D){ const x = c % N + dx, y = ((c/N) | 0) + dy, n = y*N + x; if (x >= 0 && y >= 0 && x < N && y < N && !seen.has(n) && walk(x, y) && !(stop && stairs.has(q.blocks[n] & 0x3ff))) seen.add(n); } return seen; };
+  const below = flood((m.door[1] + 1)*N + m.door[0], true);
+  check(below.size > 15 && [...below].every(c => { const x = c % N, y = (c/N) | 0; return x > m.x && y > m.y && x < m.x + m.w - 1 && y < m.y + m.h - 1; }), `a pit's floor is closed in but for the stairs (${below.size} tiles)`);
+  check(flood((m.door[1] + 1)*N + m.door[0], false).size > below.size + 100, 'the stairs lead up out of it');
+  const G1 = R.states.findIndex(s => s.free && s.id === GRASS), shapes = new Set(); let none = 0;
+  for (let k = 0; k < 40; k++){ const p = Pit.pit(rules.relief, 12, 5, k*31, (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, G1); if (p) shapes.add(p.cells.join()); else none++; }
+  check(none === 0 && shapes.size > 30, `pits differ from each other (${shapes.size} shapes of 40)`);
 }
 { // the gate sees a door that is walled off
   const maps = r.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:q.secondary, planned:true, landmark:q.landmark }));
@@ -46,13 +69,13 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
 }
 { // fromPlan: a kind without a look yet is reported, not guessed
   const per = 9, line = Array.from({ length:per }, (_, k) => 4*per + k), sq = x => ({ x, y:0, role:'traverse', ports:x ? { W:4 } : { E:4 }, path:[], trail:line, junction:null, cells:[] });
-  const p = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave' }, { x:1, y:0, kind:'wreck' }] }, { seed:1 });
+  const p = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave' }, { x:1, y:0, kind:'volcano' }] }, { seed:1 });
   const c = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave' }, { x:1, y:0, kind:'cave' }] }, { seed:1 });
   check(c.fixture.squares.map(q => q.landmark.look).join() === 'mound,brownCave', 'a second cave takes the second look');
-  check(p.fixture.squares[0].landmark.look === 'mound' && !p.fixture.squares[1].landmark && p.notes.some(n => /no look for a wreck/.test(n)), 'fromPlan gives each kind its look and reports one that has none');
+  check(p.fixture.squares[0].landmark.look === 'mound' && !p.fixture.squares[1].landmark && p.notes.some(n => /no look for a volcano/.test(n)), 'fromPlan gives each kind its look and reports one that has none');
 }
 { const pkg = path.join(ROOT, 'tests', 'fixtures', 'landmarks-package', 'maps');
-  for (const [res, name, dir] of [[r, 'Landmarks', pkg], [r2, 'MoreLandmarks', pkg.replace('landmarks-package', 'more-landmarks-package')]])
+  for (const [res, name, dir] of [[r, 'Landmarks', pkg], [r2, 'MoreLandmarks', pkg.replace('landmarks-package', 'more-landmarks-package')], [r3, 'CityLandmarks', pkg.replace('landmarks-package', 'city-landmarks-package')], [r4, 'KantoLandmarks', pkg.replace('landmarks-package', 'kanto-landmarks-package')], [r5, 'Caves', pkg.replace('landmarks-package', 'caves-package')]])
   check(res.squares.every(q => { const b = load(path.join(dir, `${name}_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((v, c) => b.metatile[(c/N) | 0][c % N] === (v & 0x3ff)); }), `the ${name} package is the current solve`); }
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);

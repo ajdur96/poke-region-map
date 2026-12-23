@@ -6,6 +6,7 @@
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
   "enginePatches": [
+    "boulders",
     "bridgeEnds"
   ],
   "maps": [

@@ -1,0 +1,397 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Hills3x3_0_0.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_1_0.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_2_0.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_0_1.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_1_1.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_2_1.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_0_2.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_1_2.json",
+      "group": "gMapGroup_Hills3x3"
+    },
+    {
+      "file": "maps/Hills3x3_2_2.json",
+      "group": "gMapGroup_Hills3x3"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_HILLS3X3_1_1",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "Hills3x3",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_HILLS3X3_0_0",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        },
+        "ledges": [
+          {
+            "x": 28,
+            "y": 24,
+            "w": 4
+          }
+        ]
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_HILLS3X3_1_0",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ],
+          "S": [
+            1283,
+            1284,
+            1285,
+            1286,
+            1287
+          ]
+        },
+        "hill": {
+          "stairs": [
+            17,
+            15
+          ],
+          "top": [
+            19,
+            10
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 13,
+            "y": 21,
+            "w": 8
+          },
+          {
+            "x": 28,
+            "y": 7,
+            "w": 4
+          },
+          {
+            "x": 10,
+            "y": 17,
+            "w": 6
+          }
+        ]
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_HILLS3X3_2_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "hill": {
+          "stairs": [
+            8,
+            14
+          ],
+          "top": [
+            11,
+            9
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 20,
+            "y": 32,
+            "w": 7
+          },
+          {
+            "x": 9,
+            "y": 32,
+            "w": 6
+          }
+        ]
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_HILLS3X3_0_1",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_HILLS3X3_1_1",
+        "openings": {
+          "N": [
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ],
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_HILLS3X3_2_1",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ]
+        },
+        "hill": {
+          "stairs": [
+            11,
+            16
+          ],
+          "top": [
+            11,
+            11
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 9,
+            "y": 32,
+            "w": 4
+          },
+          {
+            "x": 8,
+            "y": 22,
+            "w": 8
+          },
+          {
+            "x": 8,
+            "y": 5,
+            "w": 5
+          }
+        ]
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "map": "MAP_HILLS3X3_0_2",
+        "openings": {
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_HILLS3X3_1_2",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "map": "MAP_HILLS3X3_2_2",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        },
+        "ledges": [
+          {
+            "x": 10,
+            "y": 9,
+            "w": 7
+          },
+          {
+            "x": 18,
+            "y": 15,
+            "w": 7
+          },
+          {
+            "x": 19,
+            "y": 4,
+            "w": 5
+          }
+        ]
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 5,
+        "side": "S"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 6,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 7,
+        "side": "S"
+      },
+      {
+        "a": 5,
+        "b": 8,
+        "side": "S"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ]
+  }
+}

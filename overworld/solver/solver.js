@@ -22,6 +22,7 @@
 //      Where a river leaves the region, a look-only map stands behind the edge (sceneryMaps.js).
 //   Water and forest (O8a): rivers, lakes and bridges are laid on the region grid first (water.js), locked like stamps;
 //      corridors and roads keep off them. Where the plan says forest, trees are favoured and templates stay out.
+//   Relief (O8a): with fx.relief, some squares get a hill and some get ledges (relief.js), locked like stamps.
 //   5. Retry ladder (overworld-architecture › Failure and retry): new sub-seeds, drop stamps, drop template bias,
 //      plain interior (grass, trees, path), then reject with the rules that conflicted. Nothing is ever repaired.
 //
@@ -34,6 +35,9 @@ const Water = typeof module !== 'undefined' && module.exports ? require('./water
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
+const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
+const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
+const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
 const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
 const SIDE_DIR = { E:0, S:1, W:2, N:3 };
@@ -43,6 +47,7 @@ const CORNER_W = 6, CORNER_H = 6;               // scenery patch in each square 
 const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief pieces: O8a terraces place them
 const MAX_BACKTRACKS = 4000;
 const CLASHES = 8;                              // new tries for the seams across a seam line that clashes with them
+const REDRAWS = 3;                              // whole new drawings of a region no rung of the ladder can finish
 const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
 const SIGN = 3;                                 // General's signpost: a landmark's square has only the landmark's own
 const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
@@ -93,7 +98,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    buildings:json.buildings || null, looks:json.landmarks || null, water:json.water || null, bridge:json.bridge || null,
+    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, water:json.water || null, bridge:json.bridge || null,
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -380,7 +385,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
   const wetCell = c => W !== null && W.wet(c % N, (c/N) | 0);
-  if (W) for (let c = 0; c < N*N; c++) if (wetCell(c)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
+  if (W) for (let c = 0; c < N*N; c++) if (wetCell(c) || W.rock(c % N, (c/N) | 0)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
   if (look && edge.border) for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0; if (!(W && W.near(x, y, Beyond.NEAR))) lock(dom, c, edge.border[y & 1][x & 1]); }
   for (const [c, d, s] of edge.facing) if (!wetCell(c)) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
   const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
@@ -643,16 +648,48 @@ function townTopo(R, fx, sq, seed, water, edge){
 }
 // a square with a landmark: its look finds a place first (landmark.js), then the corridor is cut round it
 function landmarkTopo(R, fx, sq, seed, water, edge){
-  const N = fx.N, shut = nearScenery(edge.patch, N), look = (R.looks || {})[sq.landmark.look];
+  const N = fx.N, shut = nearScenery(edge.patch, N);
+  if (sq.landmark.look === 'mountain' || sq.landmark.look === 'pit') return caveTopo(R, fx, sq, seed, water, shut);
+  return lookTopo(R, fx, sq, seed, water, shut, (R.looks || {})[sq.landmark.look]);
+}
+// a mountain or a pit is drawn for its square: the largest that leaves the route room, a few shapes of each size
+function caveTopo(R, fx, sq, seed, water, shut){
+  const up = sq.landmark.look === 'mountain', kit = up ? Mountain : Pit, legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1);
+  if (up && (sq.ports.N !== undefined || fx.squares.some(q => q.x === sq.x && q.y === sq.y - 1))) return { why:`square (${sq.x}, ${sq.y}): a mountain needs the region's edge to its north` };
+  let res = { why:`square (${sq.x}, ${sq.y}): no ${sq.landmark.look} holds together` };
+  for (const [k, [w, h]] of kit.SIZES.entries()) for (let n = 0; n < 3; n++){
+    const look = kit[up ? 'mountain' : 'pit'](R.relief, w, h, hash32(seed, 0x3071, k, n), legal, grass); if (!look) continue;
+    res = lookTopo(R, fx, sq, seed, water, shut, look); if (!res.why) return res;
+  }
+  return res;
+}
+function lookTopo(R, fx, sq, seed, water, shut, look){
+  const N = fx.N;
   if (!look) return { why:`square (${sq.x}, ${sq.y}): the ${R.json.secondary} rule set has no landmark look "${sq.landmark.look}"` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
-  const at = Landmark.placeLandmark(sq, fx, look, s => R.states[s].id >= 512, clear, (x, y) => !(water && water.any && !water.dry(x, y)), seed); if (at.why) return at;
+  const foreign = s => R.states[s].id >= 512;
+  const at = look.sea ? Landmark.placeAtSea(sq, fx, look, foreign, (x, y) => !!(water && water.any && R.water.ocean) && water.wet(x, y) && water.state(x, y) === R.water.ocean.fill && !water.shut(x, y), seed)
+    : Landmark.placeLandmark(sq, fx, look, foreign, clear, (x, y) => !(water && water.any && !water.dry(x, y)), seed);
+  if (at.why) return at;
   const topo = chisel({ ...sq, path:at.path, trail:at.trail }, fx, seed, water);
   for (const c of at.body.keys()) if (topo.reserved[c] || topo.road.has(c)) return { why:`square (${sq.x}, ${sq.y}): its route runs into its landmark` };
   if (at.start && !Landmark.approach(at, topo.reserved, N, clear)) return { why:`square (${sq.x}, ${sq.y}): no way to its landmark's door` };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
-  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}) };
+  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.offTop ? { offTop:true } : {}) };
+  return topo;
+}
+// a square with a hill: like a landmark's look, with the trail to its stairs; null where none fits
+function hillTopo(R, fx, sq, seed, water, edge){
+  const N = fx.N, shut = nearScenery(edge.patch, N), clear = (x, y) => x >= Relief.ROOM && y >= Relief.ROOM && x < N - Relief.ROOM && y < N - Relief.ROOM && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
+  const at = Relief.placeHill(R.relief, fx, sq, clear, (x, y) => !(water && water.any && !water.dry(x, y)), hash32(seed, 0x4111),
+    (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, R.states.findIndex(s => s.free && s.id === 1)); if (!at) return null;
+  const topo = chisel({ ...sq, path:at.path, trail:at.trail }, fx, seed, water);
+  for (const c of at.body.keys()) if (topo.reserved[c] || topo.road.has(c)) return null;
+  if (!Landmark.approach(at, topo.reserved, N, (x, y) => !shut(y*N + x) && !(water && water.any && water.near(x, y, 1)))) return null;
+  for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
+  topo.walls = at.body; topo.hold = at.hold;
+  topo.hill = { x:at.x, y:at.y, w:at.look.w, h:at.look.h, tiers:at.look.tiers, stairs:[at.x + at.look.door[0], at.y + at.look.door[1]], top:[at.x + at.look.top[0], at.y + at.look.top[1]] };
   return topo;
 }
 // the scenery's trees need a tile above for their crown and one below for their trunk
@@ -670,16 +707,33 @@ function seamContracts(fx, topo){
   return null;
 }
 
+// The whole region; when the ladder runs out, the corridors, open ground, hills and ledges are all drawn anew from another seed,
+// REDRAWS times. A plan that can't be built at all is refused at once.
 function solveRegion(R, fx, opts = {}){
+  let res = null, log = [];
+  for (let k = 0; k <= (opts.ladder ? 0 : REDRAWS); k++){
+    res = solveOnce(R, k ? { ...fx, seed:hash32(fx.seed, 0xD4A, k) } : fx, opts);
+    if (k) log.push(`the region is drawn anew (${k})`); log = log.concat(res.log);
+    if (res.ok || !res.spent) break;
+  }
+  return { ...res, log };
+}
+function solveOnce(R, fx, opts){
   const nW = R.words, log = [];
   const land = Water.layWater(R, fx);
   if (land.why) return { ok:false, log, reject:land.why };
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
   const rivers = Beyond.openRivers(fx, water), cannot = Beyond.refuse(fx, rivers);
   if (cannot) return { ok:false, log, reject:cannot };
-  const edges = fx.squares.map((sq, i) => ({ ...scenery(R, fx, i, rivers), loose:looseRing(fx, i, water) })), topo = [];
+  const edges = fx.squares.map((sq, i) => ({ ...scenery(R, fx, i, rivers), loose:looseRing(fx, i, water) })), topo = [], hills = new Map();
+  if (fx.relief && !R.relief) return { ok:false, log, reject:`the ${R.json.secondary} rule set has no relief` };
+  if (fx.relief){                                           // the highest ground first, until enough squares have one
+    const turn = Relief.order(fx, 0x4E1), want = Math.max(1, Math.round(Relief.HILLS*turn.length)), full = [];
+    for (const i of turn) if (hills.size < want && !fx.squares[i].landmark){ const t = hillTopo(R, fx, fx.squares[i], hash32(fx.seed, i, 0x70), water[i], edges[i]); if (t) hills.set(i, t); else full.push(i); }
+    log.push(`relief: ${hills.size} hills of ${want} wanted${full.length ? `; no room in ${full.map(i => `(${fx.squares[i].x}, ${fx.squares[i].y})`).join(' ')}` : ''}`);
+  }
   for (const [i, sq] of fx.squares.entries()){
-    const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : chisel(sq, fx, seed, water[i]);
+    const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : hills.has(i) ? hills.get(i) : chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
     topo.push(t);
   }
@@ -687,9 +741,14 @@ function solveRegion(R, fx, opts = {}){
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
   const blocksToSolve = seamBlocks(fx);
-  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
+  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(water[i].any && water[i].rock(c % fx.N, (c/fx.N) | 0)) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
   fx.squares.forEach((sq, i) => { if (sq.mass && !sq.look) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
+  if (fx.relief){
+    const turn = Relief.order(fx, 0x1ED), want = Math.round(Relief.LEDGES*turn.length); let n = 0;
+    for (const i of turn){ if (n >= want) break; const all = Relief.placeLedges(fx, topo[i], hash32(fx.seed, i, 0x1ED6)); if (!all.length) continue;
+      n++; topo[i].ledges = all; topo[i].walls = new Map([...(topo[i].walls || []), ...all.flatMap(l => Relief.ledgeCells(R.relief, l, fx.N))]); }
+  }
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   // Retry only what failed: every square stands on its own rung of the ladder, every seam block and scenery strip has its own
   // sub-seed. A failure moves up the squares it touches; everything else comes out as before (and out of the cache).
@@ -743,10 +802,12 @@ function solveRegion(R, fx, opts = {}){
     }
     if (stop) continue;
     for (const d of done) log.push(`${ladder[top].name}: ${d}`);
-    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}) })) };
+    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, shut:shutWater(water[i], fx.N), ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}), ...(topo[i].hill ? { hill:topo[i].hill } : {}), ...(topo[i].ledges ? { ledges:topo[i].ledges } : {}) })) };
   }
-  return { ok:false, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
+  return { ok:false, spent:true, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }
+// the square's water tiles nobody may enter (water.js rocks)
+function shutWater(water, N){ const out = []; if (water.any) for (let c = 0; c < N*N; c++) if (water.shut(c % N, (c/N) | 0)) out.push(c); return out; }
 function digest(a){ let h = 0x811c9dc5, g = 0x9E3779B9; for (let i = 0; i < a.length; i++){ h = Math.imul(h ^ a[i], 0x01000193); g = Math.imul(g ^ (a[i] + i), 0x5bd1e995); g ^= g >>> 15; } return `${h >>> 0}.${g >>> 0}`; }
 const solvePair = solveRegion;          // O6 name: one square and its neighbour is the smallest region
 

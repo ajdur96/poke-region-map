@@ -132,8 +132,8 @@
           "kind": "tower",
           "look": "tower",
           "door": [
-            19,
-            16
+            25,
+            22
           ]
         }
       }

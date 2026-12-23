@@ -1,0 +1,18 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "approved by the owner 2026-12-22",
+ "note": "Slateport's crates, barrel and shipyard roof standing on grass instead of pavement and sea, for the landfill. Each metatile keeps the top layer of the vanilla one and takes General grass (metatile 1) as its bottom layer: no new pixels. Entries as in bridgeEnds.",
+ "tileset": "gTileset_Slateport",
+ "secondary": "slateport",
+ "folder": "data/tilesets/secondary/slateport",
+ "vanillaCount": 406,
+ "metatiles": [
+  {"id": 918, "name": "marked crate on grass", "like": 831, "entries": [8194, 8195, 8195, 8194, 29322, 29323, 29338, 29339], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 919, "name": "plain crate on grass", "like": 831, "entries": [8194, 8195, 8195, 8194, 29320, 29321, 29336, 29337], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 920, "name": "barrel on grass", "like": 831, "entries": [8194, 8195, 8195, 8194, 29286, 29287, 29302, 29303], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 921, "name": "shipyard roof, west corner, on grass", "like": 664, "entries": [8194, 8195, 8195, 8194, 25479, 25480, 25495, 25496], "attributes": 0, "collision": 1, "elevation": 0},
+  {"id": 922, "name": "shipyard roof, window, on grass", "like": 664, "entries": [8194, 8195, 8195, 8194, 25480, 25480, 25497, 25497], "attributes": 0, "collision": 1, "elevation": 0},
+  {"id": 923, "name": "shipyard roof, on grass", "like": 664, "entries": [8194, 8195, 8195, 8194, 25480, 25480, 25496, 25496], "attributes": 0, "collision": 1, "elevation": 0},
+  {"id": 924, "name": "shipyard roof, east corner, on grass", "like": 664, "entries": [8194, 8195, 8195, 8194, 25480, 26503, 25496, 26519], "attributes": 0, "collision": 1, "elevation": 0}
+ ]
+}

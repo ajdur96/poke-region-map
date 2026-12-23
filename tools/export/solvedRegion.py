@@ -35,7 +35,9 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'fortree': ('gTileset_General', 'gTileset_Fortree'), 'facility': ('gTileset_General', 'gTileset_Facility'),
             'mauville': ('gTileset_General', 'gTileset_Mauville'),
             'lavaridge': ('gTileset_General', 'gTileset_Lavaridge'), 'fallarbor': ('gTileset_General', 'gTileset_Fallarbor'),
-            'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog')}
+            'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
+            'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
+            'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -56,7 +58,7 @@ def addedSets(solved):
         with open(path, encoding='utf-8') as f:
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
-        if any(b & mf.METATILE_MASK in ids for q in solved['squares'] if q.get('secondary', solved['secondary']) == added['secondary'] for b in q['blocks']):
+        if any(b & mf.METATILE_MASK in ids for q in solved['squares'] if added['secondary'] in ('general', q.get('secondary', solved['secondary'])) for b in q['blocks']):
             out.append(name)
     return out
 
@@ -164,7 +166,8 @@ def build(solved, name, start=None):
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
-             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door') if k in q['landmark']}} if q.get('landmark') else {})}
+             **({'landmark': {k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}} if q.get('landmark') else {}),
+             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers')}} if q.get('hill') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for q, n in zip(squares, names) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

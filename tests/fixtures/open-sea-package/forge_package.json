@@ -1,0 +1,452 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "boulders",
+    "bridgeEnds"
+  ],
+  "maps": [
+    {
+      "file": "maps/OpenSea_1_1.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_2_1.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_3_1.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_1_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_1_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_2_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_3_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_4_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_5_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_2_0.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_2_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_3_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_4_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_2_4.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_3_4.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_4_4.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_5_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_5_4.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_6_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_6_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_6_4.json",
+      "group": "gMapGroup_OpenSea"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_OPENSEA_1_1",
+    "x": 17,
+    "y": 20
+  },
+  "region": {
+    "name": "OpenSea",
+    "source": "",
+    "squares": [
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_OPENSEA_1_1",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_OPENSEA_2_1",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "hill": {
+          "stairs": [
+            12,
+            20
+          ],
+          "top": [
+            12,
+            19
+          ],
+          "tiers": 1
+        },
+        "ledges": [
+          {
+            "x": 6,
+            "y": 23,
+            "w": 8
+          },
+          {
+            "x": 10,
+            "y": 32,
+            "w": 7
+          }
+        ]
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "map": "MAP_OPENSEA_3_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_OPENSEA_1_2",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        },
+        "hill": {
+          "stairs": [
+            11,
+            22
+          ],
+          "top": [
+            11,
+            21
+          ],
+          "tiers": 1
+        },
+        "ledges": [
+          {
+            "x": 22,
+            "y": 6,
+            "w": 4
+          },
+          {
+            "x": 3,
+            "y": 27,
+            "w": 7
+          }
+        ]
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "map": "MAP_OPENSEA_1_3",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "hill": {
+          "stairs": [
+            17,
+            22
+          ],
+          "top": [
+            16,
+            17
+          ],
+          "tiers": 2
+        },
+        "ledges": [
+          {
+            "x": 13,
+            "y": 7,
+            "w": 7
+          }
+        ]
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "map": "MAP_OPENSEA_2_3",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "ledges": [
+          {
+            "x": 17,
+            "y": 19,
+            "w": 4
+          },
+          {
+            "x": 17,
+            "y": 3,
+            "w": 5
+          },
+          {
+            "x": 14,
+            "y": 12,
+            "w": 8
+          }
+        ]
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "map": "MAP_OPENSEA_3_3",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ]
+        },
+        "sea": [
+          "E"
+        ],
+        "landmark": {
+          "kind": "wreck",
+          "look": "shipwreck",
+          "door": [
+            21,
+            20
+          ],
+          "sea": true
+        }
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "map": "MAP_OPENSEA_4_3",
+        "openings": {},
+        "sea": [
+          "W",
+          "E"
+        ],
+        "landmark": {
+          "kind": "ice-cave",
+          "look": "islandCave",
+          "door": [
+            17,
+            19
+          ],
+          "sea": true
+        }
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "map": "MAP_OPENSEA_5_3",
+        "openings": {},
+        "sea": [
+          "W"
+        ],
+        "landmark": {
+          "kind": "dive-spot",
+          "look": "diveSpot",
+          "door": [
+            17,
+            17
+          ],
+          "sea": true
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "S"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "side": "E"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_OPENSEA_2_0"
+      },
+      {
+        "map": "MAP_OPENSEA_2_2"
+      },
+      {
+        "map": "MAP_OPENSEA_3_2"
+      },
+      {
+        "map": "MAP_OPENSEA_4_2"
+      },
+      {
+        "map": "MAP_OPENSEA_2_4"
+      },
+      {
+        "map": "MAP_OPENSEA_3_4"
+      },
+      {
+        "map": "MAP_OPENSEA_4_4"
+      },
+      {
+        "map": "MAP_OPENSEA_5_2"
+      },
+      {
+        "map": "MAP_OPENSEA_5_4"
+      },
+      {
+        "map": "MAP_OPENSEA_6_2"
+      },
+      {
+        "map": "MAP_OPENSEA_6_3"
+      },
+      {
+        "map": "MAP_OPENSEA_6_4"
+      }
+    ]
+  }
+}

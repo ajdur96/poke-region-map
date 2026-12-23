@@ -43,19 +43,20 @@ assert.strictEqual(res.cap, 6);
 assert(res.dungeons.length <= 6);
 // at most one per square
 assert.strictEqual(new Set(res.dungeons.map(d => d.square.x + ',' + d.square.y)).size, res.dungeons.length);
-// wrecks repeat freely and stand on the open water of the routes that cross it (owner, 2026-12-21)
+// wrecks and dive spots repeat freely, take turns and stand on the open water of the routes that cross it (owner, 2026-12-21)
 {
   const sea = { t:{ sea:1, land:0 }, w:{ sea:1, total:1 }, seaAround:1 }, seaSq = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) seaSq.push(mk(x, y, x >= 2 && x <= 8 ? sea : { t:{ hill:0.3, mountain:0.4 }, lc:{ bare:0.5 } }));
   const water = [0, 2, 4].map((y, id) => ({ id, name:`Route ${120 + id}`, squares:[1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => ({ x, y })) }));
   const coast = { id:3, name:'Route 123', squares:[{ x:0, y:0 }, { x:0, y:1 }, { x:0, y:2 }, { x:0, y:3 }] };
   const place = feats => D.placeDungeons({ gridW:W, gridH:H, seed:7, squares:seaSq, routes:[...water, coast], towns:[], features:feats, namers, trailheadSquares:[], reserved:[], cap:24 });
-  const open = d => d.square.x >= 2 && d.square.x <= 8, wrecks = r => r.dungeons.filter(d => d.kind === 'wreck');
+  const open = d => d.square.x >= 2 && d.square.x <= 8, out = r => r.dungeons.filter(d => d.kind === 'wreck' || d.kind === 'dive-spot');
   const plain = place([]);
-  assert(water.every(r => wrecks(plain).filter(d => open(d) && d.square.y === r.squares[0].y).length === 1), 'every water route gets its own wreck');
-  assert.strictEqual(wrecks(plain).length, 3, 'stand-in wrecks stay on the water routes');
-  assert(wrecks(plain).every(d => /Wreck$/.test(d.name) && !d.weak) && new Set(wrecks(plain).map(d => d.name)).size === 3, 'wrecks borrow different real names');
-  assert(!wrecks(plain).some(d => d.square.x === 0), 'a land route gets no wreck');
+  assert.deepStrictEqual(water.map(r => out(plain).filter(d => open(d) && d.square.y === r.squares[0].y).map(d => d.kind).join()), ['wreck', 'dive-spot', 'wreck'], 'every water route gets its own wreck or dive spot, in turn');
+  assert.strictEqual(out(plain).length, 3, 'stand-ins stay on the water routes');
+  assert(out(plain).every(d => (d.kind === 'wreck' ? /Wreck$/ : /Dive Spot$/).test(d.name) && !d.weak) && new Set(out(plain).map(d => d.name)).size === 3, 'they borrow different real names');
+  assert(D.dungeonZones(seaSq[3], out(plain).find(d => d.kind === 'dive-spot'), { id:9, name:'Test Dive Spot' }).every(z => z.methods.surf && z.dungeon.group === 'underground'), 'a dive spot holds sea cave zones');
+  assert(!out(plain).some(d => d.square.x === 0), 'a land route gets neither');
   const real = place([{ kind:'wreck', name:'SS Example', x:3, y:2, real:true }, { kind:'wreck', name:'USS Sample', x:5, y:5, real:true }]);
   assert(real.dungeons.some(d => d.name === 'SS Example' && d.square.x === 3), 'a real wreck beats a stand-in one');
   assert(real.dungeons.some(d => d.name === 'USS Sample' && d.why === 'extra'), 'a real wreck off the routes can be an extra');

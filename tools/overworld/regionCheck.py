@@ -155,7 +155,7 @@ class Region:
 
     def walkable(self, c):
         _, coll, _, beh = self.cell(c)
-        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and not any(w in beh for w in WET)
+        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or not any(w in beh for w in WET))
 
     def surfable(self, c):
         _, coll, elev, beh = self.cell(c)

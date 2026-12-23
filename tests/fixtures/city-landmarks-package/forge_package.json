@@ -1,0 +1,165 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "junkyard",
+    "sewerDoor"
+  ],
+  "maps": [
+    {
+      "file": "maps/CityLandmarks_0_0.json",
+      "group": "gMapGroup_CityLandmarks"
+    },
+    {
+      "file": "maps/CityLandmarks_1_0.json",
+      "group": "gMapGroup_CityLandmarks"
+    },
+    {
+      "file": "maps/CityLandmarks_0_1.json",
+      "group": "gMapGroup_CityLandmarks"
+    },
+    {
+      "file": "maps/CityLandmarks_1_1.json",
+      "group": "gMapGroup_CityLandmarks"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_CITYLANDMARKS_0_0",
+    "x": 17,
+    "y": 17
+  },
+  "region": {
+    "name": "CityLandmarks",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_CITYLANDMARKS_0_0",
+        "openings": {
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ]
+        },
+        "landmark": {
+          "kind": "sewer",
+          "look": "sewerArch",
+          "door": [
+            24,
+            20
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_CITYLANDMARKS_1_0",
+        "openings": {
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ]
+        },
+        "landmark": {
+          "kind": "mansion",
+          "look": "museum",
+          "door": [
+            15,
+            14
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_CITYLANDMARKS_0_1",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "landmark": {
+          "kind": "mansion",
+          "look": "devon",
+          "door": [
+            21,
+            24
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_CITYLANDMARKS_1_1",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "landmark": {
+          "kind": "landfill",
+          "look": "junkyard",
+          "door": [
+            14,
+            20
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

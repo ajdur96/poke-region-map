@@ -11,8 +11,8 @@
  *   - any dungeon type may sit in a town square;
  *   - a kind of dungeon repeats only up to its number of distinct looks (LOOKS below; e.g. two cemeteries
  *     because Mt. Pyre and Pokémon Tower look different, one swamp); looks shared by two kinds (a mine dug like
- *     Rusturf Tunnel) are used up once. Wrecks are the exception: they repeat freely (REPEATS);
- *   - a route that runs mostly over open water gets its landmark out there, a real wreck or a stand-in one;
+ *     Rusturf Tunnel) are used up once. Wrecks and dive spots are the exception: they repeat freely (REPEATS);
+ *   - a route that runs mostly over open water gets its landmark out there, a real wreck or a stand-in: a wreck and a dive spot in turn;
  *   - names: the real feature's name; terrain sites take the nearest real feature's name plus the type.
  * Claude's choices (starting values, to tune): detector formulas and weights below; caves are treated as
  * non-karst until karst data is in, so no two cave-type dungeons sit next to each other; extras need a score of
@@ -42,11 +42,12 @@ const LOOKS = {
   sewer:       ['sewer'],
   landfill:    ['landfill'],
   wreck:       ['abandoned-ship'],
+  'dive-spot': ['sealed-chamber'],
   tower:       ['sky-pillar'],
   'trick-house': ['trick-house'],
 };
 // Kinds that share one look as often as needed (owner, 2026-12-21: wrecks give water routes texture and keep land uncrowded)
-const REPEATS = new Set(['wreck']);
+const REPEATS = new Set(['wreck', 'dive-spot']);
 // kind → encounter archetype (dungeon_affinity_v1.json) and the word added to a borrowed name
 const KINDS = {
   cave:        { archetype:'cave',        word:'Cave',        caveLike:true },
@@ -63,6 +64,7 @@ const KINDS = {
   sewer:       { archetype:'sewer',       word:'Sewers' },
   landfill:    { archetype:'sewer',       word:'Landfill' },
   wreck:       { archetype:'ship',        word:'Wreck' },
+  'dive-spot': { archetype:'sea-cave',    word:'Dive Spot' },   // deep water with a cavern below
   tower:       { archetype:'sacred',      word:'Tower' },
   'trick-house': { archetype:'base',      word:'Trick House' },
 };
@@ -208,12 +210,15 @@ function placeDungeons(inp){
   const routeKeys = r => [...new Set(r.squares.map(q => key(q.x, q.y)))].filter(k => !townSq.has(k));
   const openWater = k => sq.has(k) && (sq.get(k).terrain.sea || 0) >= OPEN_WATER;
   const mostlyWater = r => { const all = routeKeys(r); return all.length > 0 && all.filter(openWater).length*2 >= all.length; };
-  // stand-in wrecks only along the routes that cross open water, never as extras: empty sea stays empty.
-  // The middle of the crossing scores highest, so a wreck stands clear of both shores.
+  // stand-ins (wreck, dive spot, wreck, ...) only along the routes that cross open water, never as extras: empty sea stays empty.
+  // The middle of the crossing scores highest, so it stands clear of both shores.
+  let crossings = 0;
   for (const r of routes){
     if (!mostlyWater(r)) continue;
     const own = routeKeys(r).filter(k => openWater(k) && routeOf.get(k).length === 1);
-    own.forEach((k, i) => put(k % W, Math.floor(k/W), 'wreck', r3(WRECK_SCORE - 0.1*Math.abs(2*(i + 0.5)/own.length - 1)), null, 'terrain', false));
+    if (!own.length) continue;
+    const standIn = crossings++ % 2 ? 'dive-spot' : 'wreck';
+    own.forEach((k, i) => put(k % W, Math.floor(k/W), standIn, r3(WRECK_SCORE - 0.1*Math.abs(2*(i + 0.5)/own.length - 1)), null, 'terrain', false));
   }
   const order = routes.map(r => ({ r, n:options(routeKeys(r), EXTRA_MIN).length })).sort((a, b) => a.n - b.n);
   const unmet = [];

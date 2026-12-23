@@ -6,9 +6,10 @@ Usage (after tests/emu/regionWalkTest.py's build: a quick-start ROM of PACKAGE i
 
 The checkers judge trees and seams on a model of the screen: the map the player is in, a strip of each connected map,
 and the border block everywhere else. This walks the player, in headless mGBA, to the spot in every square that shows
-the most of what lies past each of its four corners, takes a picture there, and compares it with the model drawn from
+the most of what lies past each of its four corners, and to every landmark's door, takes a picture there, and compares it with the model drawn from
 the engine's own tile art. Colours are matched through a table (the engine tints by time of day), so a tile passes
-when its pixels follow the picture's one colour table. The tiles around the player's sprite and animated flowers are
+when its pixels follow the picture's one colour table. The sea moves: its tiles are compared with the frame of the
+animation the picture was taken in, one for the whole picture. The tiles around the player's sprite and animated flowers are
 left out. Exit code 0 when every tile of every picture matches.
 
 Needs: regionWalkTest.py's tools, and Pillow.
@@ -31,6 +32,7 @@ TS = 16
 PLAYER_AT = (112, 72)       # screen pixel of the player's tile on a 240x160 screen
 FLOWERS = {4}
 POND = {161, 176, 177, 178, 184, 186, 192, 194, 203, 204}     # General pond water: the player's reflection shows two tiles down
+WET_ROCK = {152, 153, 154, 160, 162, 168, 170}     # rocks standing in that water: it shows round their feet too
 
 
 def lookouts(region, stand):
@@ -62,6 +64,19 @@ def lookouts(region, stand):
             print(f'{o}: {seen[best]} river tiles on screen from {best}')
             if (m, *best) not in out:
                 out.append((m, *best))
+    return out
+
+
+def doorways(squares, stand):
+    """Every landmark's doorway, or the cell in front of a shut door: how the look itself is drawn."""
+    out = []
+    for s in squares:
+        if 'door' in s.get('landmark', {}):
+            x, y = s['landmark']['door']
+            y += (x, y) not in stand[s['map']]
+            if (x, y) not in stand[s['map']]:
+                fail(f'nobody can stand at the landmark door of {s["map"]}')
+            out.append((s['map'], x, y))
     return out
 
 
@@ -101,19 +116,70 @@ def tour(region, start, targets, surf=False):
     return moves, stops
 
 
-def expected(region, render, m, x, y, views):
-    """The model's screen: {(column, row): 16x16 tile image}, by offset from the player's tile."""
+# General's moving water (src/tileset_anims.c, TilesetAnim_General): folder, first tile, frame shown at each step, in the order
+# the engine copies them, one per frame, when the step changes
+ANIMS = [('water', 432, range(8)), ('sand_water_edge', 464, [0, 1, 2, 3, 4, 5, 6, 0]), ('waterfall', 496, [0, 1, 2, 3]*2), ('land_water_edge', 480, [0, 1, 2, 3]*2)]
+
+
+class Art:
+    """Metatile art at any step of the water's animation."""
+
+    def __init__(self, engine, ns):
+        from PIL import Image
+        self.render, self.pair, self.cache, self.frames = ns['render'], ns['tileset_pair'], {}, []
+        for folder, first, steps in ANIMS:
+            shown = {}
+            for k in set(steps):
+                im = Image.open(os.path.join(engine, 'data', 'tilesets', 'primary', 'general', 'anim', folder, f'{k}.png'))
+                shown[k] = [[[im.getpixel((x + i, y + j)) % 16 for i in range(8)] for j in range(8)]
+                            for y in range(0, im.height, 8) for x in range(0, im.width, 8)]
+            self.frames.append((first, [shown[k] for k in steps]))
+        self.moving = {first + i for first, steps in self.frames for i in range(len(steps[0]))}
+
+    def moves(self, sec, mid):
+        _, _, prim, second, _, _ = self.pair('general', sec)
+        table, k = (prim, mid) if mid < 512 else (second, mid - 512)
+        return any(int.from_bytes(table[k*16 + i:k*16 + i + 2], 'little') & 0x3FF in self.moving for i in range(0, 16, 2))
+
+    def at(self, sec, mid, step, late):
+        """The metatile at `step`, the last `late` animations still showing the step before."""
+        key = (sec, mid) + ((step, late) if self.moves(sec, mid) else ())
+        if key not in self.cache:
+            tiles = self.pair('general', sec)[1]
+            for i, (first, steps) in enumerate(self.frames):
+                tiles[first:first + len(steps[0])] = steps[(step - (i >= len(self.frames) - late)) % 8]
+            self.cache[key] = self.render('general', sec, mid).convert('RGB')
+        return self.cache[key]
+
+
+def compareMoving(shot, view, art, sec):
+    """compare() at the step of the animation that fits the picture best."""
+    if not any(art.moves(sec, mid) for mid in view.values()):
+        return compare(shot, {c: (mid, art.at(sec, mid, 0, 0)) for c, mid in view.items()})
+    best = None
+    for late in range(len(ANIMS)):
+        for step in range(8):
+            got = compare(shot, {c: (mid, art.at(sec, mid, step, late)) for c, mid in view.items()})
+            if best is None or len(got[0]) < len(best[0]):
+                best = got
+            if not best[0]:
+                return best
+    return best
+
+
+def expected(region, m, x, y, views):
+    """The model's screen: {(column, row): metatile id}, by offset from the player's tile, and the tileset that draws it."""
     view = views.setdefault(m, region.view(m))
     sec = region.maps[m]['layout']['secondary_tileset'].replace('gTileset_', '').lower()
-    return {(dx, dy): (view[(x + dx, y + dy)][0], render('general', sec, view[(x + dx, y + dy)][0]).convert('RGB'))
-            for dx in range(-rc.VIEW_X, rc.VIEW_X + 1) for dy in range(-rc.VIEW_Y, rc.VIEW_Y + 1)}
+    return {(dx, dy): view[(x + dx, y + dy)][0]
+            for dx in range(-rc.VIEW_X, rc.VIEW_X + 1) for dy in range(-rc.VIEW_Y, rc.VIEW_Y + 1)}, sec
 
 
 def compare(shot, tiles):
     """Cells whose pixels don't follow the picture's colour table."""
     pairs, votes = {}, collections.defaultdict(collections.Counter)
     for (dx, dy), (mid, art) in tiles.items():
-        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (abs(dx) <= 1 and dy == 2 and mid in POND):
+        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (abs(dx) <= 1 and dy == 2 and mid in POND | WET_ROCK):
             continue
         got = []
         for py in range(TS):
@@ -143,10 +209,11 @@ def main():
     region = rc.Region(maps, rc.loadKb(), lookOnly)
     stand = {m: set() for m in maps}
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
-        surf = any(s.get('sea') for s in json.load(f)['region']['squares'])      # a sea route: look from the water too
+        squares = json.load(f)['region']['squares']
+    surf = any(s.get('sea') for s in squares)                                # a sea route: look from the water too
     for c, _ in region.reach(start, surf)[0]:
         stand[c[0]].add(c[1:])
-    moves, stops = tour(region, start, lookouts(region, stand), surf)
+    moves, stops = tour(region, start, lookouts(region, stand) + doorways(squares, stand), surf)
     print(f'tour: {len(moves)} steps to {len(stops)} lookouts')
 
     ids = {m: mapId(engine, d['map']['name']) for m, d in maps.items()}
@@ -162,10 +229,11 @@ def main():
     if r.returncode:
         fail('the walk to the lookouts failed:\n' + '\n'.join(r.stdout.splitlines()[-5:]))
 
-    render, views, bad, tilesSeen, report = loadClassifier(engine)['render'], {}, 0, 0, []
+    art, views, bad, tilesSeen, report = Art(engine, loadClassifier(engine)), {}, 0, 0, []
     for i, (m, x, y) in sorted(stops.items()):
         shot = Image.open(os.path.join(out, f'shot_{i:04d}.ppm')).convert('RGB')
-        wrong, n = compare(shot, expected(region, render, m, x, y, views))
+        view, sec = expected(region, m, x, y, views)
+        wrong, n = compareMoving(shot, view, art, sec)
         tilesSeen += n
         bad += len(wrong)
         report.append({'shot': i, 'map': m, 'x': x, 'y': y, 'wrong': wrong})

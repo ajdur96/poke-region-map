@@ -1,0 +1,12 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "approved by the owner 2026-12-22",
+ "note": "The Aqua Hideout's doorway for a sewer on dry land. Vanilla's (689) can only be entered surfing (MB_WATER_DOOR); this one looks the same and is walked into like any cave door. Entries as in bridgeEnds.",
+ "tileset": "gTileset_Lilycove",
+ "secondary": "lilycove",
+ "folder": "data/tilesets/secondary/lilycove",
+ "vanillaCount": 351,
+ "metatiles": [
+  {"id": 863, "name": "archway, dry", "like": 522, "entries": [13093, 14117, 13109, 14133, 0, 1024, 0, 1024], "attributes": 96, "collision": 0, "elevation": 0}
+ ]
+}

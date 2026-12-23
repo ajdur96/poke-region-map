@@ -7,13 +7,18 @@
 //   water     coarse water is tidied before any tile is chosen: no two bodies touching only at a corner, and dry ground for
 //             every opening (the fewest cells of water give way, as a causeway would)
 //   crossings paths cross water only where a bridge fits (plan.js); where none does, a little water gives way
+//   sea       a body of water that touches a square of plan.ocean, or a landmark that stands at sea, is drawn as sea; every other
+//             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
+//   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
+//             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
 //   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them)
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
-const { kinds:LOOKS } = require('../landmarks.json');
+const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
+const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
@@ -21,7 +26,8 @@ const ROAD_SHARE = 0.25;                         // share of a route on real roa
 const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
-//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }] }
+//         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell? }], ocean:[{ x, y }],
+//         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [];
@@ -38,7 +44,7 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
-  const shown = {}, nextLook = k => { const all = [LOOKS[k]].flat(); shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  const shown = {}, nextLook = k => { const all = [LOOKS[k]].flat(); if (SHAPES[all[0]].sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
     if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind), ...(l.cell === undefined ? {} : { cell:l.cell }) };
@@ -127,8 +133,10 @@ function fromPlan(plan, opts){
     tidy();
   }
   for (const q of out) if (q.sea) land(q, per);
+  if (plan.elev) for (const q of out) if (!q.town) Object.assign(q, rise(plan, q, per));
   for (const k of beyond){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
     out.push({ x, y, role:'beyond', look:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
+  markSea(out, per, plan.ocean || [], notes);
   const idx = new Map(out.map((q, i) => [key(q.x, q.y), i])), seams = [], diagonals = [];
   out.forEach((q, i) => { for (const [s, dx, dy] of [['E', 1, 0], ['S', 0, 1]]){ const b = idx.get(key(q.x + dx, q.y + dy)); if (b !== undefined) seams.push({ a:i, b, side:s }); } });
   out.forEach((q, i) => { for (const [s, dx] of [['SE', 1], ['SW', -1]]){ const b = idx.get(key(q.x + dx, q.y + 1)); if (b === undefined || (q.look && out[b].look)) continue;
@@ -136,7 +144,43 @@ function fromPlan(plan, opts){
     for (let y = cy - CORNER; y < cy + CORNER; y++) for (let x = cx - CORNER; x < cx + CORNER; x++) if (wet(x, y)) any = true;
     if (any) diagonals.push({ a:i, b, side:s }); } });
   return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
-    border:opts.border || [[198, 199], [199, 198]], squares:out, seams, diagonals }, notes, bad };
+    border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
+}
+// How much a square's land rises, in metres, and the coarse cell of its highest ground
+function rise(plan, q, per){
+  const { sub } = plan, W = (plan.cw/per)*sub, land = [];
+  for (let y = 0; y < sub; y++) for (let x = 0; x < sub; x++){ const i = (q.y*sub + y)*W + q.x*sub + x; if (!plan.terrain || plan.terrain[i] !== 0) land.push([plan.elev[i], x, y]); }
+  if (land.length < 4) return {};
+  land.sort((a, b) => a[0] - b[0]); const at = f => land[Math.round((land.length - 1)*f)], [top, x, y] = at(0.9), mid = v => Math.floor((v + 0.5)*per/sub);
+  return { rise:Math.round(top - at(0.1)[0]), high:mid(y)*per + mid(x) };
+}
+// Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.
+function roomAtSea(q, per){
+  if (!q.wide) return false;
+  const l = SHAPES[q.landmark.look], wet = (x, y) => { const c = v => Math.min(per - 1, Math.max(0, Math.floor(v/4))); return q.wide[c(y)*per + c(x)] === 1; };
+  const sea = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!wet(x + i, y + j)) return false; return true; };
+  return !Landmark.placeAtSea(q, { N:per*4 }, { w:l.cells[0].length, h:l.cells.length, cells:l.cells.flat().map(id => id === SEA ? null : id) }, id => id >= 512, sea, 0).why;
+}
+// The cells of each body of water that is sea, as a square's `ocean`, laid out like its `water`.
+function markSea(squares, per, ocean, notes){
+  const at = new Map(squares.map(q => [key(q.x, q.y), q])), seen = new Set(), atSea = q => q.landmark && SHAPES[q.landmark.look].sea;
+  const from = squares.filter(q => atSea(q) || ocean.some(o => o.x === q.x && o.y === q.y));
+  for (const q0 of from) for (let c0 = 0; c0 < per*per; c0++){
+    const X0 = q0.x*per + c0 % per, Y0 = q0.y*per + ((c0/per) | 0); if (q0.water[c0] !== '1' || seen.has(key(X0, Y0))) continue;
+    const body = [[X0, Y0]], cells = []; seen.add(key(X0, Y0));
+    for (const [X, Y] of body){ const q = at.get(key(Math.floor(X/per), Math.floor(Y/per))); cells.push([q, (Y - q.y*per)*per + X - q.x*per]);
+      for (const [dx, dy] of Object.values(OUT)){ const x = X + dx, y = Y + dy, n = at.get(key(Math.floor(x/per), Math.floor(y/per)));
+        if (n && !seen.has(key(x, y)) && n.water[(y - n.y*per)*per + x - n.x*per] === '1'){ seen.add(key(x, y)); body.push([x, y]); } } }
+    if (cells.some(([q, c]) => (q.crossings || []).some(b => b.cells.includes(c)))){ notes.push(`square (${q0.x}, ${q0.y}): its water has a bridge, so it stays a river`); continue; }
+    for (const [q, c] of cells){ q.wide = q.wide || new Uint8Array(per*per); q.wide[c] = 1; }
+  }
+  for (const q of squares){
+    if (atSea(q) && !roomAtSea(q, per)){
+      const other = [LOOKS[q.landmark.kind]].flat().find(l => !SHAPES[l].sea);
+      if (other) q.landmark.look = other; else { notes.push(`square (${q.x}, ${q.y}): no open sea wide enough for its ${q.landmark.kind}`); delete q.landmark; }
+    }
+    if (q.wide){ q.ocean = Array.from(q.wide).join(''); delete q.wide; }
+  }
 }
 // Which openings carry dirt, square by square; then each square's path is what joins those, and the rest is trail.
 function layDirt(squares, routes, per, near){
