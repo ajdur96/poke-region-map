@@ -140,7 +140,7 @@ const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1,
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
 const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansion', 'devon'], [1, 1, 'landfill', 'junkyard']];      // looks cut from Emerald's cities, set on grass
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
-const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower']];      // a mine, which goes down, and a cave that goes up
+const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a cave that goes up, and its second way out
 const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano']];      // a mountain with a square to its north stands whole, and so does a volcano
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
@@ -154,7 +154,8 @@ function makeLandmarkFixture(name, seed, marks, opts){
   const { kinds } = require('../landmarks.json');
   const fx = makeWoodsFixture(name, seed, opts);
   for (const q of fx.squares){ q.trail = [...new Set([...q.path, ...q.trail])]; q.path = []; q.junction = null; }     // grass trails: no towns to join
-  for (const [x, y, kind, look] of marks) fx.squares.find(q => q.x === x && q.y === y).landmark = { kind, look:look || [kinds[kind]].flat()[0] };
+  const at = (x, y) => fx.squares.find(q => q.x === x && q.y === y);
+  for (const [x, y, kind, look, exitOf] of marks){ at(x, y).landmark = { kind, look:look || [kinds[kind]].flat()[0], ...(exitOf ? { exitOf } : {}) }; if (exitOf) at(...exitOf).landmark.exit = [x, y]; }
   return fx;
 }
 const REGIONS = {

@@ -73,7 +73,7 @@ def doorways(squares, stand):
     for s in squares:
         if 'door' in s.get('landmark', {}):
             x, y = s['landmark']['door']
-            y += (x, y) not in stand[s['map']] or 'floors' in s['landmark']          # an open door would take the player in
+            y += (x, y) not in stand[s['map']] or rc.leadsInside(s['landmark'], squares)          # an open door would take the player in
             if (x, y) not in stand[s['map']]:
                 fail(f'nobody can stand at the landmark door of {s["map"]}')
             out.append((s['map'], x, y))

@@ -33,6 +33,10 @@
     {
       "file": "maps/Peak_1_1_3F.json",
       "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_1_1_Peak.json",
+      "group": "gMapGroup_PeakInside"
     }
   ],
   "quickStart": {
@@ -286,7 +290,7 @@
                   40,
                   27
                 ],
-                "end": [
+                "on": [
                   19,
                   33
                 ]
@@ -341,6 +345,21 @@
                   "y": 23
                 }
               ]
+            },
+            {
+              "map": "MAP_PEAK_1_1_PEAK",
+              "name": "Peak",
+              "ways": {
+                "back": [
+                  20,
+                  18
+                ],
+                "end": [
+                  16,
+                  8
+                ]
+              },
+              "outdoor": true
             }
           ]
         }

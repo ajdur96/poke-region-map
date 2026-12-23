@@ -11,6 +11,7 @@
 //   sea       a body of water that touches a square of plan.ocean, or a landmark that stands at sea, is drawn as sea; every other
 //             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
+//   exits     some caves and forests come out again in another square (exits.js), behind a door of their own
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
 //   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
 //             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
@@ -18,6 +19,7 @@
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
+const { secondExits } = require('./exits.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
@@ -25,6 +27,7 @@ const ALWAYS = { mine:'pit', volcanic:'volcano' };              // owner, 2026-1
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
+const DRY = 0.6, BACK = { cave:'mound', 'ice-cave':'mound', volcanic:'lavaCave', 'deep-forest':'woodsGate' };      // land a second door's square needs, and its look
 const ROAD_SHARE = 0.25;                         // share of a route on real roads that makes it a dirt road
 const key = (x, y) => `${x},${y}`;
 
@@ -78,6 +81,12 @@ function fromPlan(plan, opts){
     for (let k = 2; k <= per - 3; k++){ const c = 3*zone(k).filter(([x, y]) => wet(x, y)).length + Math.abs(k - t); if (c < cost){ cost = c; pick = k; } }
     const gone = zone(pick).filter(([x, y]) => wet(x, y)); for (const [x, y] of gone) clear(x, y); for (const [x, y] of zone(pick)) given.add(key(x, y)); q.ports[s] = o.ports[MATE[s]] = pick;
     if (gone.length) notes.push(`squares (${q.x}, ${q.y}) and (${o.x}, ${o.y}): ${gone.length} cells of water give way to the route`);
+  }
+  // ---- second ways out, once it is known which openings are walked
+  const dryShare = q => { let n = 0; for (let y = 0; y < per; y++) for (let x = 0; x < per; x++) if (!wet(q.x*per + x, q.y*per + y)) n++; return n/(per*per); };
+  for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), q => !q.town && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
+    e.to.landmark = { kind:e.from.landmark.kind, look:BACK[e.from.landmark.kind], exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
+    notes.push(`square (${e.from.x}, ${e.from.y}): its ${e.from.landmark.kind} comes out again in square (${e.to.x}, ${e.to.y}), ${e.walk} squares' walk for ${e.straight} straight across`);
   }
   if (plan.routes) layDirt(squares, plan.routes, per, near);
   // ---- bodies of water never touch only at a corner: of the four cells there, the one whose change leaves the fewest

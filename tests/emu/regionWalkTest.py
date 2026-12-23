@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, 'tools', 'overworld'))
 import addedMetatiles  # noqa: E402
 import quickStart  # noqa: E402
+import regionCheck as rc  # noqa: E402
 from walkTest import fail, symbolAddress, mapId  # noqa: E402
 
 NUM_PRIMARY = 512
@@ -178,7 +179,7 @@ def plan(pkg, maps, kb, doorsOnly=False):
         onBridge(cur)
     # then into every landmark's doorway, those that lead inside last
     doors = {((s['x'] - x0)*N + s['landmark']['door'][0], (s['y'] - y0)*Hm + s['landmark']['door'][1])
-             for s in sq.values() if 'door' in s.get('landmark', {}) and not s['landmark'].get('sea') and 'floors' not in s['landmark']}
+             for s in sq.values() if 'door' in s.get('landmark', {}) and not s['landmark'].get('sea') and not rc.leadsInside(s['landmark'], sq.values())}
     if doorsOnly:
         doors = set()
     doors = {d if grid[d][0] else (d[0], d[1] + 1) for d in doors}          # a shut door is walked up to
@@ -216,7 +217,9 @@ def plan(pkg, maps, kb, doorsOnly=False):
             for d in path:
                 cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
                 moves.append((d, owner[cur]))
-            moves += inside(s['landmark']['floors'], maps, kb, owner[front])
+            other = next((o for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit')), None)
+            far = at(other, other['landmark']['door']) if other else None
+            moves += inside(s['landmark']['floors'], maps, kb, owner[front], far and owner[far[0], far[1] + 1])
     return moves
 
 
@@ -240,8 +243,9 @@ def surfTo(grid, start, goal, shut=()):
     fail(f'no way over the water from {start} to {goal}')
 
 
-def inside(floors, maps, kb, front):
-    """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, to the far end of the last floor, and back to the tile before the door."""
+def inside(floors, maps, kb, front, far=None):
+    """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
+    again, to the far end of the last floor, and back to the tile before the door."""
     grids, jumps = [], []
     for f in floors:
         m = maps[f['map']]
@@ -291,7 +295,8 @@ def inside(floors, maps, kb, front):
         walk(k, cur, goal, last)
 
     for k, f in enumerate(floors):
-        cur, high = f['ways']['out' if k == 0 else 'back'], {c for c, (ok, e) in grids[k].items() if ok and e == 4}
+        cur = f['ways']['out' if k == 0 else 'back']
+        cur, high = [cur[0], cur[1] + bool(f.get('outdoor'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4}
         while high:                                     # one spot on each terrace
             goal = min(high)
             walk(k, cur, goal)
@@ -324,8 +329,13 @@ def inside(floors, maps, kb, front):
                 swim(k, bank, lake['alcove'][:2])
                 swim(k, lake['alcove'][:2], bank)
             cur = bank
+        if 'exit' in f['ways']:
+            homeward(k, cur, f['ways']['exit'])
+            moves.extend([('D', far, 'warp'), ('U', (floors[k]['map'], *f['ways']['exit']), 'warp')])
+            cur = f['ways']['exit']
         if 'on' in f['ways']:
-            onward(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
+            up = floors[k + 1]
+            onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor'))))          # out of a cave mouth, a tile further
         else:
             onward(k, cur, f['ways']['end'])
             cur = f['ways']['end']

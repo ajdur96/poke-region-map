@@ -18,6 +18,9 @@ const sceneryBlocks = blocks => blocks.map(b => (b & 0x3ff) | (1 << 10));
 // water past the line of rocks at the region's edge: collision on, as Emerald blocks the sea at the edge of its routes
 const shutBlocks = (blocks, shut) => { const out = blocks.slice(); for (const c of shut) if (!((out[c] >> 10) & 3)) out[c] = (out[c] & 0x3ff) | (1 << 10); return out; };
 
+// a dungeon with two ways out, and the square with its second door, know of each other
+const ways = l => ({ ...(l.exit ? { exit:l.exit } : {}), ...(l.exitOf ? { exitOf:l.exitOf } : {}) });
+
 function runPair(fx, opts = {}){
   const kb = opts.kb || loadKb();
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
@@ -25,6 +28,7 @@ function runPair(fx, opts = {}){
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
+  res.squares.forEach((q, i) => { if (q.landmark) q.landmark = { ...q.landmark, ...ways(fx.squares[i].landmark || {}) }; });
   const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
     ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg

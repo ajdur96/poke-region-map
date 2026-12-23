@@ -133,7 +133,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 // The floors behind the landmark doors (interiors.js): Emerald's own pairs and those the owner approved; rock along the whole edge; every
 // way and every tile of dry ground reached on foot from every other, over ledges only the way they are jumped, and all open water, the alcoves and a floor's way on (surfWay) by surfing from there.
 function inside(kb, list, approved = null){
-  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:l.secondary, of:l }))), t = technical(kb, 'general', floors, [], approved), issues = t.issues.slice();
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), t = technical(kb, 'general', floors, [], approved), issues = t.issues.slice();
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
@@ -158,7 +158,7 @@ function inside(kb, list, approved = null){
     for (const l of f.lakes || []) if (!wet(at([l.x, l.y])) || !seen.has(`${at(l.from)}:3`)) bad(at([l.x, l.y]), 'a lake nobody steps onto from its shore');
     for (const b of f.bridges || []) for (let x = b.x0 + 1; x < b.x1; x++) for (const y of [b.y, b.y + 1]) for (const e of [3, 4]) if (!seen.has(`${at([x, y])}:${e}`)) bad(at([x, y]), `a bridge nobody walks ${e === 3 ? 'under' : 'over'}`);
     for (const [way, p] of Object.entries(f.ways)){ const swum = f.surfWay && (way === 'on' || way === 'end'); if (swum ? !alcove(at(p)) || !afloat.has(at(p)) : !got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
-      const b = K.behaviour(cells[at(p)].id), want = way === 'out' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
+      const b = K.behaviour(cells[at(p)].id), want = way === 'out' || way === 'exit' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.outdoor ? 'NON_ANIMATED_DOOR' : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
   });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }

@@ -68,6 +68,19 @@ TWIN.update({**_water, 583: 804, 368: 368})
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 
+# The open top of a mountain (overworld/solver/summit.js), as Mt. Pyre's summit is drawn: General's cliff on grass and, as up..., over bare rock;
+# 833 to 835 are the summit's edge against the sky, which is General's still water. The cave mouth is General's own, in a mound
+PEAK = {'secondary': 'facility', 'grass': 1, 'tall': 13, 'rock': 113, 'sky': 161, 'stairs': [175, 207], 'music': 'MUS_ROUTE101',
+        'face': {'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125, 'inSW': 137, 'inSE': 116,
+                 'NW': 833, 'NE': 835, 'edge': 834, 'rim': 2, 'rimW': 211, 'rimE': 212},
+        'mound': [[1, 104, 105, 106, 1], [104, 115, 113, 117, 106], [112, 123, 100, 125, 114], [120, 121, 167, 145, 122]], 'door': [2, 3]}
+
+
+def peak(kb):
+    ids = {PEAK[k] for k in ('grass', 'tall', 'rock', 'sky')} | {*PEAK['stairs'], *PEAK['face'].values()} | {i for row in PEAK['mound'] for i in row}
+    return {**PEAK, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for ctx in ('general', 'facility') for p in kb['adjacency'][ctx][d]} if a in ids and b in ids) for d in ('east', 'south')}}
+
+
 def proposed(kb):
     """The pairs with stairs, a bridge, a terrace's ladder or a lake that Emerald shows in Granite Cave's rock, in the mine's."""
     bridge = {i for row in LOOKS['granite']['bridge'] for i in row}
@@ -152,7 +165,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb)}
 
 
 def main():

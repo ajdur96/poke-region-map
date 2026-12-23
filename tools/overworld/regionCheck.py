@@ -405,6 +405,11 @@ def loadPackage(packageDir):
     return maps, (qs['map'], qs['x'], qs['y']), ports, [s['map'] for s in pkg['region'].get('scenery', [])]
 
 
+def leadsInside(landmark, squares):
+    """Whether a landmark's doorway takes the player to floors behind it: its own, or those of the dungeon it is the second way out of."""
+    return 'floors' in landmark or any([s['x'], s['y']] == landmark.get('exitOf') and 'floors' in s.get('landmark', {}) for s in squares)
+
+
 def overWater(region, home):
     """Maps that only have to be reached over water: those on a sea route, and those a way that needs Surf ('swim': a square's
     openings by what joins them on foot) cuts off from map `home`."""
