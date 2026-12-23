@@ -1,15 +1,18 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "approved by the owner 2026-12-22",
- "note": "The far edge of Sky Pillar's roof, which vanilla never draws because the tower runs off the top of its map. Each metatile is the tower's own bottom row (688, 689, 691, 692) turned upside down: the same 8x8 tiles in the same palettes, no new pixels. Entries as in bridgeEnds. Appended after the tileset's own metatiles, so no vanilla id moves. 'like' is the vanilla metatile whose attributes, collision and elevation each one takes.",
+ "status": "drawn for the owner 2026-12-23 (roof 3A), waiting for approval; replaces the upside-down edge approved 2026-12-22",
+ "note": "Sky Pillar's roof seen from above, which vanilla never draws because the tower runs off the top of its map: the stone floor of its own top floor (SkyPillar_Top, 564 and its rubble) between the tower's side strips, its far edge the tower's bottom edge upside down, its near edge the lit lip of 603. Assembled from the tileset's own 8x8 tiles in their own palettes, no new pixels. Entries as in bridgeEnds. Appended after the tileset's own metatiles, so no vanilla id moves. 'like' is the vanilla metatile whose attributes, collision and elevation each one takes.",
  "tileset": "gTileset_Pacifidlog",
  "secondary": "pacifidlog",
  "folder": "data/tilesets/secondary/pacifidlog",
  "vanillaCount": 203,
  "metatiles": [
-  {"id": 715, "name": "roof edge, west corner", "like": 688, "entries": [23191, 22792, 22792, 22808, 27468, 27469, 27452, 27453], "attributes": 4096, "collision": 1, "elevation": 0},
-  {"id": 716, "name": "roof edge, west of the middle", "like": 689, "entries": [22808, 22792, 22792, 22808, 27469, 27470, 27453, 27454], "attributes": 4096, "collision": 1, "elevation": 0},
-  {"id": 717, "name": "roof edge, east of the middle", "like": 691, "entries": [22808, 22792, 22792, 22808, 28494, 28493, 28478, 28477], "attributes": 4096, "collision": 1, "elevation": 0},
-  {"id": 718, "name": "roof edge, east corner", "like": 692, "entries": [22808, 23189, 22792, 23189, 28493, 28492, 28477, 28476], "attributes": 4096, "collision": 1, "elevation": 0}
+  {"id": 715, "name": "roof, far west corner", "like": 688, "entries": [20744, 27469, 23191, 25175, 27468, 0, 27452, 0], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 716, "name": "roof, far edge", "like": 689, "entries": [27469, 27469, 25174, 25175, 0, 0, 0, 0], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 717, "name": "roof, far east corner", "like": 692, "entries": [27469, 23189, 25174, 23189, 0, 28492, 0, 28476], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 718, "name": "roof floor, west side", "like": 672, "entries": [20744, 25159, 20760, 25175, 25372, 0, 25356, 0], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 719, "name": "roof floor, east side", "like": 676, "entries": [25158, 20760, 25174, 20744, 0, 26396, 0, 26380], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 720, "name": "roof, near edge, west", "like": 672, "entries": [20744, 25094, 20760, 25357, 25372, 0, 25356, 0], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 721, "name": "roof, near edge, east", "like": 676, "entries": [25094, 20760, 25357, 20744, 0, 26396, 0, 26380], "attributes": 4096, "collision": 1, "elevation": 0}
  ]
 }

@@ -36,7 +36,7 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
     const hits = (x, y, size, gap) => x < x0 + w + gap && x + size > x0 - gap && y < y0 + h + gap && y + size > y0 - gap;
     const blocked = (c, road) => { const cx = c % per, cy = (c/per) | 0; return road ? hits(lane(cx), lane(cy), fx.pathWidth, 2) : hits(cx*C, cy*C, C, 1); };
     const plan = reroute(sq, per, blocked, (cx, cy) => [0, C - 1].every(j => [0, C - 1].every(i => dry(cx*C + i, cy*C + j)))); if (!plan) continue;
-    const front = look.door ? [x0 + look.door[0], y0 + h] : [x0 + w/2, y0 + h/2];
+    const front = look.entry ? [x0 + look.entry[0], y0 - 1] : look.door ? [x0 + look.door[0], y0 + h] : [x0 + w/2, y0 + h/2];
     const away = Math.min(...[...plan.path, ...plan.trail].map(c => Math.abs((c % per)*C + 1 - front[0]) + Math.abs(((c/per) | 0)*C + 1 - front[1])));
     const score = away + plan.cost + (near ? 2*(Math.abs(near[0] - front[0]) + Math.abs(near[1] - front[1])) : 0) + (hash(seed, x0, y0) % 1000)/125;
     if (!best || score < best.score) best = { score, x:x0, y:y0, plan };
@@ -50,7 +50,8 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
   // the woods close in on a gate, so nothing opens up right behind or beside it
   const hold = new Set(); if (look.ring !== 'all') for (let y = -1; y < h; y++) for (const x of y < 0 ? Array.from({ length:w + 2 }, (_, i) => i - 1) : [-1, w]) hold.add((Y0 + y)*N + X0 + x);
   let start = null;
-  if (look.door){                                                          // the first open row below the door
+  if (look.entry) start = [X0 + look.entry[0], Y0 - 2];                    // from above: two rows over the stairs
+  else if (look.door){                                                     // the first open row below the door
     const sx = look.door[0] - (look.wide ? 0 : 1), free = y => [0, 1].every(i => y >= h || cells[y*w + sx + i] === null);
     let y = h; while (y - 1 > look.door[1] && free(y - 1)) y--;
     start = [X0 + sx, Y0 + y];

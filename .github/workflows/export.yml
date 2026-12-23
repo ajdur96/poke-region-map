@@ -70,6 +70,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/more-landmarks-package
+          python tools/overworld/regionCheck.py tests/fixtures/caves-package
           python tools/overworld/regionCheck.py tests/fixtures/city-landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
       - name: Budget check on the clean engine
@@ -175,6 +176,11 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/kanto-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/kantoLandmarks_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --no-build --out "$RUNNER_TEMP/kantoLandmarks"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --out "$RUNNER_TEMP/kantoLandmarks_views"
+      - name: Build the region with a pit cave and the tower, go down the stairs and up to the doors (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/caves-package --no-build --out "$RUNNER_TEMP/caves"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/caves-package --out "$RUNNER_TEMP/caves_views"
       - name: Build the region with open sea, walk it, then surf to the wreck, the island cave and the dive spot (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/open-sea-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/openSea_report.json"

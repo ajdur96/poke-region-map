@@ -69,10 +69,18 @@
   {
    "id": "sky-pillar-on-sand",
    "secondary": "pacifidlog",
-   "status": "approved by the owner 2026-12-22",
-   "why": "Sky Pillar standing on General sand, away from its island, and its roof closed with the four metatiles in engine/skyPillarRoof.",
-   "east": [[289, 688], [289, 715], [676, 289], [684, 289], [692, 289], [715, 716], [716, 716], [716, 717], [717, 718], [718, 289]],
-   "south": [[289, 715], [289, 716], [289, 717], [289, 718], [688, 289], [689, 289], [691, 289], [692, 289], [714, 289], [715, 672], [716, 674], [717, 674], [718, 676]]
+   "status": "picture drawn for the owner 2026-12-23, waiting for approval",
+   "why": "Sky Pillar standing on General sand, away from its island, with its own top floor as its roof (engine/skyPillarRoof).",
+   "east": [[289, 688], [289, 715], [289, 718], [289, 720], [564, 719], [567, 719], [603, 721], [676, 289], [684, 289], [692, 289], [715, 716], [716, 716], [716, 717], [717, 289], [718, 543], [718, 564], [719, 289], [720, 603], [721, 289]],
+   "south": [[289, 715], [289, 716], [289, 717], [688, 289], [689, 289], [691, 289], [692, 289], [714, 289], [715, 718], [716, 543], [716, 564], [716, 567], [717, 719], [718, 718], [718, 720], [719, 719], [719, 721], [720, 672], [721, 676]]
+  },
+  {
+   "id": "pit",
+   "secondary": "general",
+   "status": "picture drawn for the owner 2026-12-23, waiting for approval",
+   "why": "A pit of General cliff, three tiles deep: the upper corners, where a side wall meets the north wall.",
+   "east": [[117, 145], [117, 169]],
+   "south": [[137, 137]]
   },
   {
    "id": "pond-rocks",

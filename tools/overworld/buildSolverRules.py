@@ -129,9 +129,9 @@ def standIns(pairs):
 
 
 def approvedFor(sec, d):
-    """The approved pairs of one landmark tileset alone."""
+    """The approved pairs of one landmark tileset, and General's."""
     sets = json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets']
-    return {tuple(p) for a in sets if a['secondary'] == sec for p in a[d]}
+    return {tuple(p) for a in sets if a['secondary'] in (sec, 'general') for p in a[d]}
 
 
 def buildingCells(engine):
@@ -169,8 +169,10 @@ def landmarkLooks(kb):
             seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
             c = max(seen, key=lambda t: t[2])
             elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
+            if m in look.get('shut', []):   # noqa: B023
+                return rockCell(kb, m)
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'entry', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 
