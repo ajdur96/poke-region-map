@@ -63,6 +63,7 @@ jobs:
           python -m unittest -v tools/overworld/testRegionCheck.py
           python tools/overworld/regionCheck.py tests/fixtures/grass3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/woods3x3-package
+          python tools/overworld/regionCheck.py tests/fixtures/hills3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/town3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
@@ -136,6 +137,10 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/woods3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/woods_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/woods3x3-package --no-build --out "$RUNNER_TEMP/woods"
+      - name: Build the region with hills, climb each one and jump every ledge (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/hills3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/hills_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/hills3x3-package --no-build --out "$RUNNER_TEMP/hills"
       - name: Build the region with a town and walk it (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/town3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/town_report.json"
@@ -184,6 +189,7 @@ jobs:
             ${{ runner.temp }}/region/*.ppm
             ${{ runner.temp }}/region/walkResult.json
             ${{ runner.temp }}/woods/*.ppm
+            ${{ runner.temp }}/hills/*.ppm
             ${{ runner.temp }}/region-views/*.ppm
             ${{ runner.temp }}/region_report.json
           if-no-files-found: ignore

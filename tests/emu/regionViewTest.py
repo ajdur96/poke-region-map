@@ -32,6 +32,7 @@ TS = 16
 PLAYER_AT = (112, 72)       # screen pixel of the player's tile on a 240x160 screen
 FLOWERS = {4}
 POND = {161, 176, 177, 178, 184, 186, 192, 194, 203, 204}     # General pond water: the player's reflection shows two tiles down
+WET_ROCK = {152, 153, 154, 160, 162, 168, 170}     # rocks standing in that water: it shows round their feet too
 
 
 def lookouts(region, stand):
@@ -178,7 +179,7 @@ def compare(shot, tiles):
     """Cells whose pixels don't follow the picture's colour table."""
     pairs, votes = {}, collections.defaultdict(collections.Counter)
     for (dx, dy), (mid, art) in tiles.items():
-        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (abs(dx) <= 1 and dy == 2 and mid in POND):
+        if mid in FLOWERS or (abs(dx) <= 1 and -2 <= dy <= 1) or (abs(dx) <= 1 and dy == 2 and mid in POND | WET_ROCK):
             continue
         got = []
         for py in range(TS):
