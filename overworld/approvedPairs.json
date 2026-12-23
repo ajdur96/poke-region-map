@@ -183,8 +183,8 @@
    "status": "shown to the owner, waiting for the owner's OK",
    "why": "Pools that end in sand on every side or lean on some walls only: Emerald's own tiles for those sides (its General tileset's, and Shoal Cave's walls with shallows at their foot), beside neighbours no map of Emerald's sets them by (tools/overworld/buildCaveRules.py, POOL_SIDES).",
    "cells": [],
-   "east": [[389, 673], [406, 528], [422, 528], [530, 406], [530, 422], [537, 684], [673, 390], [684, 537]],
-   "south": [[389, 673], [390, 673], [406, 672], [406, 673], [406, 674], [528, 675], [530, 677], [672, 422], [674, 422], [675, 528], [677, 530], [684, 413], [684, 415]]
+   "east": [[389, 673], [406, 528], [422, 528], [530, 406], [530, 422], [673, 390]],
+   "south": [[389, 673], [390, 673], [406, 672], [406, 673], [406, 674], [528, 675], [530, 677], [537, 413], [537, 415], [672, 422], [674, 422], [675, 528], [677, 530]]
   },
   {
    "id": "lake-shores",

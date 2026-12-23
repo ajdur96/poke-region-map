@@ -88,8 +88,8 @@ def poolPairs(kb):
 # A pool or a lake on any side: tiles Emerald draws for just that, beside neighbours it never has a reason to set them by. Sand below and
 # beside a pool that ends in it (its General tileset draws those corners, Shoal Cave has no such pool), a pool right up to one wall and not
 # the next, and low ground or a rim south of Victory Road's water.
-POOL_SIDES = {'east': [[530, 422], [530, 406], [422, 528], [406, 528], [537, 684], [684, 537], [673, 390], [389, 673]],
-              'south': [[530, 677], [677, 530], [528, 675], [675, 528], [684, 415], [684, 413], [390, 673], [406, 673], [389, 673], [672, 422], [406, 672], [674, 422], [406, 674]]}
+POOL_SIDES = {'east': [[530, 422], [530, 406], [422, 528], [406, 528], [673, 390], [389, 673]],
+              'south': [[530, 677], [677, 530], [528, 675], [675, 528], [537, 415], [537, 413], [390, 673], [406, 673], [389, 673], [672, 422], [406, 672], [674, 422], [406, 674]]}
 LAKE_SHORES = {'east': [[513, 580], [580, 513], [376, 580], [580, 377], [538, 580], [580, 536], [521, 583], [583, 521]],
                'south': [[400, 580], [402, 580], [368, 580], [376, 580], [377, 580], [580, 513], [400, 583], [402, 583], [368, 583]]}
 
