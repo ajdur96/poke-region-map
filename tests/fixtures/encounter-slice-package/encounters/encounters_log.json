@@ -7,8 +7,8 @@
   "zones": 8,
   "tables": 28,
   "familiesUsed": 47,
-  "regionalDexSpecies": 107,
-  "regionalDexCheck": "outside 150–500 (107)",
+  "regionalDexSpecies": 104,
+  "regionalDexCheck": "outside 150–500 (104)",
   "zonesWithoutTables": [
    "Testville"
   ],
@@ -34,6 +34,13 @@
    "branchCutoff": 0.3,
    "climateFloor": 0.05,
    "clashStrength": 0.25,
+   "climateSupportRef": 0.3,
+   "gateHeatC": 6,
+   "gateMinEvidence": 1,
+   "borrowWeakerMembers": false,
+   "proxyClimate": true,
+   "proxyEvidence": 0.4,
+   "proxyMinWeight": 0.2,
    "heatWidth": [
     1.5,
     4
@@ -49,7 +56,7 @@
   },
   "notes": [
    "Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.",
-   "Levels are a placeholder (5); badge scaling comes later.",
+   "Levels are a placeholder (5); the game sets the real ones from zone_progression and the badges.",
    "Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).",
    "No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults."
   ],

@@ -5,13 +5,14 @@
  * encounters (or the step budget runs out).
  *
  * The test build (encounterTest.py's ENCOUNTER_PATCH) logs every land encounter the game rolls as
- * (species | timeOfDay << 16) in gEncounterTestLog and counts them in gEncounterTestCount, then skips
+ * (species | timeOfDay << 16 | level << 24) in gEncounterTestLog and counts them in gEncounterTestCount, then skips
  * the battle, so pacing goes on.
  *
  * Usage: encounterDriver ROM OUT_JSON SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y
- *                        LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST]
+ *                        LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST [FLAGS]]
  * PATH (U D L R, one letter a step) leads from the start tile to other grass, on any map, which is then paced from
  * x = GRASS_WEST to GRASS_EAST; encounters logged on the way are dropped. "arrived" is where the path ended.
+ * FLAGS (OFFSET:MASK, comma separated) sets bits in SaveBlock1 there, such as badges.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
  */
 #include <mgba/core/core.h>
@@ -75,9 +76,9 @@ static int step(int key) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 13 && argc != 16) {
+    if (argc != 13 && argc != 16 && argc != 17) {
         fprintf(stderr, "usage: %s ROM OUT_JSON SAVEBLOCK1_PTR R101_GROUP R101_NUM START_X START_Y "
-                        "LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST]\n", argv[0]);
+                        "LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST [FLAGS]]\n", argv[0]);
         return 2;
     }
     const char* rom = argv[1];
@@ -86,7 +87,7 @@ int main(int argc, char** argv) {
     int rGroup = atoi(argv[4]), rNum = atoi(argv[5]), startX = atoi(argv[6]), startY = atoi(argv[7]);
     unsigned logAddr = (unsigned) strtoul(argv[8], NULL, 0), countAddr = (unsigned) strtoul(argv[9], NULL, 0);
     int logMax = atoi(argv[10]), hour = atoi(argv[11]), want = atoi(argv[12]);
-    const char* path = argc == 16 ? argv[13] : NULL;
+    const char* path = argc >= 16 ? argv[13] : NULL;
     int west = path ? atoi(argv[14]) : GRASS_WEST, east = path ? atoi(argv[15]) : GRASS_EAST;
     if (want > logMax)
         want = logMax;
@@ -144,6 +145,11 @@ int main(int argc, char** argv) {
             for (int tries = 0; tries < 3 && !step(key); tries++) {}
         }
         core->busWrite32(core, countAddr, 0);
+        for (char* p = argc == 17 ? argv[16] : ""; *p; p += *p == ',') {
+            unsigned at = core->busRead32(core, saveBlockPtr) + (unsigned) strtoul(p, &p, 0);
+            unsigned mask = (unsigned) strtoul(p + 1, &p, 0);
+            core->busWrite8(core, at, (uint8_t) (core->busRead8(core, at) | mask));
+        }
     } else {
         while (readState().x > GRASS_EAST && steps < 20) {
             step(KEY_LEFT);
@@ -174,7 +180,7 @@ int main(int argc, char** argv) {
             end.group, end.num, end.x, end.y);
     for (unsigned i = 0; i < count; i++) {
         unsigned v = core->busRead32(core, logAddr + 4 * i);
-        fprintf(out, "%s{\"species\": %u, \"time\": %u}", i ? ", " : "", v & 0xFFFF, v >> 16);
+        fprintf(out, "%s{\"species\": %u, \"time\": %u, \"level\": %u}", i ? ", " : "", v & 0xFFFF, (v >> 16) & 0xFF, v >> 24);
     }
     fprintf(out, "], \"ok\": %s, \"error\": null}\n", (int) count >= want ? "true" : "false");
     fclose(out);

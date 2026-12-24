@@ -7,8 +7,10 @@ Without "maps", every table goes in under its own map constant. A new map (MAP_J
 The checks are encounters.py's.
 
 The engine walks one array of every map's tables, so the block gets the whole array: the compiled entries,
-pointers and all, without the maps the Forge tables replace, then the Forge's. Levels and species are static
-here; badge levels and unlocks come on top as runtime hooks (PL-09, C2).
+pointers and all, without the maps the Forge tables replace, then the Forge's. The Forge file's "zone_progression"
+adds what the game's own rules need per map (PL-09, C2; engine/regionBlock, src/wild_zone.c): the level floor and top,
+the badges each slot's species waits for, and the evolutions its families can make. A map without an entry there keeps
+the levels in its tables.
 
 Standard library only.
 """
@@ -29,6 +31,51 @@ def engineGroup(engine):
 
 def monBytes(table, constants):
     return b''.join(struct.pack('<BBH', m['min_level'], m['max_level'], constants[m['species']]) for m in table['mons'])
+
+
+def checkZone(zone, tables, fields, species, where):
+    """zone: one map's entry in zone_progression; tables: {time: table} of the same map."""
+    try:
+        floor, top, unlocks, evolutions = (zone[k] for k in ('floor', 'top_offset', 'unlocks', 'evolutions'))
+    except KeyError as err:
+        raise encounters.EncounterError(f'{where}: no {err} in zone_progression')
+    if not (1 <= floor <= 100 and -14 <= top <= 0):
+        raise encounters.EncounterError(f'{where}: floor {floor}, top_offset {top}')
+    for time, table in tables.items():
+        for field in fields:
+            kind = field['type']
+            if kind not in table:
+                continue
+            slots = unlocks.get(time, {}).get(kind)
+            if not slots or len(slots) != len(field['encounter_rates']) or not all(0 <= n <= 8 for n in slots):
+                raise encounters.EncounterError(f'{where} {time} {kind}: unlocks {slots}')
+            # the game rolls until it hits an open slot, so every rod and every other table needs one from the start
+            for group, members in field.get('groups', {kind: range(len(slots))}).items():
+                if min(slots[i] for i in members) > 0:
+                    raise encounters.EncounterError(f'{where} {time} {group}: no species without a badge')
+    for e in evolutions:
+        if not {e['from'], e['to']} <= species or not 1 <= e['level'] <= 100 or len(e['shares']) != len(encounters.TIMES) \
+                or not all(0 <= s <= 255 for s in e['shares']):
+            raise encounters.EncounterError(f'{where}: evolution {e}')
+    after, seen = {}, set()
+    for e in evolutions:
+        after.setdefault(e['from'], []).append(e['to'])
+
+    def walk(name, line):
+        if name in line:
+            raise encounters.EncounterError(f'{where}: {name} evolves in a circle')
+        for child in after.get(name, []) if name not in seen else []:
+            walk(child, line | {name})
+        seen.add(name)
+    for name in after:
+        walk(name, frozenset())
+
+
+def placeZone(zone, constants, place):
+    """struct WildZone and its struct WildEvolution array; returns the address."""
+    evolutions = place(b''.join(struct.pack('<HHB4B3x', constants[e['from']], constants[e['to']], e['level'], *e['shares'])
+                                for e in zone['evolutions']), 4)
+    return place(struct.pack('<BbHI', zone['floor'], zone['top_offset'], len(zone['evolutions']), evolutions), 4)
 
 
 def compiledHeaders(rom, address):
@@ -57,8 +104,11 @@ def build(spec, folder, rom, compiledAt, engine, constants, newMaps, place):
     rom: regionEvents.Rom. compiledAt: the build's own array. constants: the manifest's, with the new maps'.
     """
     species = {name for name, value in constants.items() if name.startswith('SPECIES_') and value}
-    tables, _ = encounters.pickTables(folder, spec, engineGroup(engine).get('fields'), species,
-                                      encounters.engineMaps(engine) | set(newMaps))
+    fields = engineGroup(engine).get('fields')
+    tables, _ = encounters.pickTables(folder, spec, fields, species, encounters.engineMaps(engine) | set(newMaps))
+    zones = encounters.readJson(os.path.join(folder, spec['tables'])).get('zone_progression', {})
+    zones = {target: zones[source] for source, target in (spec.get('maps') or {name: name for name in zones}).items()
+             if source in zones}
     byMap = {}
     for table in tables:
         time = encounters.TIMES.index(encounters.splitLabel(table['base_label'])[1])
@@ -72,12 +122,16 @@ def build(spec, folder, rom, compiledAt, engine, constants, newMaps, place):
     replaced = {constants[name] for name in byMap}
     headers = [h for h in compiledHeaders(rom, compiledAt) if h[0] << 8 | h[1] not in replaced]
     for name, times in byMap.items():
-        pointers = [0] * (TYPE_COUNT * len(encounters.TIMES))
+        pointers, zone = [0] * (TYPE_COUNT * len(encounters.TIMES)), zones.get(name)
+        if zone:
+            checkZone(zone, {encounters.TIMES[t]: table for t, table in times.items()}, fields, species, name)
+            zoneAt = placeZone(zone, constants, place)
         for time, table in times.items():
             for i, kind in enumerate(encounters.MON_TYPES):
                 if kind in table:
                     mons = place(monBytes(table[kind], constants), 4)
-                    pointers[TYPE_COUNT * time + i] = place(struct.pack('<B3xI', table[kind]['encounter_rate'], mons), 4)
+                    levels = (zoneAt, place(bytes(zone['unlocks'][encounters.TIMES[time]][kind]), 1)) if zone else (0, 0)
+                    pointers[TYPE_COUNT * time + i] = place(struct.pack('<B3xIII', table[kind]['encounter_rate'], mons, *levels), 4)
         headers.append(struct.pack(f'<BB2x{len(pointers)}I', constants[name] >> 8, constants[name] & 0xFF, *pointers))
     headers.append(bytes([END, END]) + bytes(HEADER_SIZE - 2))
     return place(b''.join(headers), 4), sorted(byMap)

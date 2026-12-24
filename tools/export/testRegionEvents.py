@@ -272,7 +272,8 @@ class RegionEventsTest(unittest.TestCase):
         forge = mf.readJson(FORGE_TABLES)
         tables = {t['base_label']: t for t in enc.mapsGroup(forge, '')['encounters']}
         used = [t for label, t in tables.items() if label.startswith(('gRoute_1_2_', 'gRoute_1_3_'))]
-        species = sorted({m['species'] for t in used for k in enc.MON_TYPES if k in t for m in t[k]['mons']})
+        species = sorted({m['species'] for t in used for k in enc.MON_TYPES if k in t for m in t[k]['mons']}
+                         | {e[k] for z in forge['zone_progression'].values() for e in z['evolutions'] for k in ('from', 'to')})
         constants = dict(self.manifest['constants'], **{s: 1000 + i for i, s in enumerate(species)})
         manifest = dict(self.manifest, constants=constants)
         spec = {'format': re_.FORMAT, 'encounters': {'tables': FORGE_TABLES, 'maps': {
@@ -292,6 +293,17 @@ class RegionEventsTest(unittest.TestCase):
                 want = {i: {k: (tables[stem + t][k]['encounter_rate'], ren.monBytes(tables[stem + t][k], constants))
                             for k in enc.MON_TYPES if k in tables[stem + t]} for i, t in enumerate(enc.TIMES)}
                 self.assertEqual(ren.decodeHeader(reader, header, slots), (group << 8 | num, want))
+                # badge levels, unlocks and evolutions (C2), the same zone for every table of the map
+                progression = forge['zone_progression']['MAP_' + stem[1:-1].upper()]
+                evolutions = [(constants[e['from']], constants[e['to']], e['level'], *e['shares']) for e in progression['evolutions']]
+                for i, methods in want.items():
+                    for kind in methods:
+                        info = struct.unpack_from('<I', header, 4 + 20 * i + 4 * enc.MON_TYPES.index(kind))[0]
+                        zone, unlocks = struct.unpack('<II', reader.read(info + 8, 8))
+                        self.assertEqual(list(reader.read(unlocks, slots[kind])), progression['unlocks'][enc.TIMES[i]][kind])
+                        floor, top, count, at = struct.unpack('<BbHI', reader.read(zone, 8))
+                        self.assertEqual((floor, top), (progression['floor'], progression['top_offset']))
+                        self.assertEqual(list(struct.iter_unpack('<HHB4B3x', reader.read(at, 12 * count))), evolutions)
             self.assertEqual(want[0]['water_mons'][1][:4], struct.pack('<BBH', *(
                 tables['gRoute_1_3_Morning']['water_mons']['mons'][0][k] for k in ('min_level', 'max_level')),
                 constants[tables['gRoute_1_3_Morning']['water_mons']['mons'][0]['species']]))
@@ -299,6 +311,17 @@ class RegionEventsTest(unittest.TestCase):
             for name, maps in {'unknown map': {'MAP_ROUTE_1_2': 'MAP_NOWHERE'}, 'no such Forge map': {'MAP_X': 'MAP_ROUTE101'},
                                'altering cave': {'MAP_ROUTE_1_2': 'MAP_ALTERING_CAVE'}}.items():
                 bad = dict(spec, encounters=dict(spec['encounters'], maps=maps))
+                with self.subTest(name), self.assertRaises(enc.EncounterError):
+                    self.write(bad, manifest)
+            zone = forge['zone_progression']['MAP_ROUTE_1_2']
+            night = dict(zone['unlocks'], Night=dict(zone['unlocks']['Night'], land_mons=[1] * 12))
+            for name, change in {'no open species': {'unlocks': night}, 'floor': {'floor': 0},
+                                 'missing unlocks': {'unlocks': {}},
+                                 'circle': {'evolutions': [{'from': a, 'to': b, 'level': 20, 'shares': [255] * 4} for a, b in (
+                                     ('SPECIES_HOPPIP', 'SPECIES_SKIPLOOM'), ('SPECIES_SKIPLOOM', 'SPECIES_HOPPIP'))]}}.items():
+                tablesPath = os.path.join(tmp, 'tables.json')
+                mf.writeJson(tablesPath, dict(forge, zone_progression={'MAP_ROUTE_1_2': dict(zone, **change)}))
+                bad = dict(spec, encounters={'tables': tablesPath, 'maps': {'MAP_ROUTE_1_2': 'MAP_ROUTE101'}})
                 with self.subTest(name), self.assertRaises(enc.EncounterError):
                     self.write(bad, manifest)
         with self.subTest('unknown species'), self.assertRaises(enc.EncounterError):

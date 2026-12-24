@@ -47,7 +47,7 @@ import regionTownMap  # noqa: E402
 from enginePatches import EnginePatchError, tilesetNames  # noqa: E402
 
 MAGIC = b'PRMBLK01'
-VERSION = 6  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
+VERSION = 7  # REGION_BLOCK_VERSION in engine/regionBlock/files/src/region_block.c
 HEADER_SIZE = 0x60
 MAP_DATA_LIMIT = 10240  # (width + 15) * (height + 14), overworld > Engine facts
 ROM_BASE = 0x08000000

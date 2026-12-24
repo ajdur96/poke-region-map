@@ -30,7 +30,8 @@
 //         maps       id = map group << 8 | map number   -> struct MapHeader
 //         trainers   id = trainer ID                    -> struct Trainer
 //         heal locations  id = HEAL_LOCATION_*          -> struct RegionBlockHealLocation
-//   one array of struct WildPokemonHeader, closed by MAP_UNDEFINED as the engine's own is
+//   one array of struct WildPokemonHeader, closed by MAP_UNDEFINED as the engine's own is; the tables of a map with
+//   badge levels point at its struct WildZone and at their slots' unlock badges (wild_zone.c)
 //   and one struct RegionBlockTownMap, whose arrays are as long as the engine's own
 #include "global.h"
 #include "battle.h"
@@ -40,6 +41,7 @@
 #include "region_block.h"
 #include "region_map.h"
 #include "wild_encounter.h"
+#include "wild_zone.h"
 #include "constants/event_bg.h"
 #include "constants/event_objects.h"
 #include "constants/map_scripts.h"
@@ -48,7 +50,7 @@
 
 // A 36x36 map takes about 2.7 KB, so this holds over a thousand squares. The build without it ends near 25.6 MB of 32.
 #define REGION_BLOCK_SIZE    0x400000
-#define REGION_BLOCK_VERSION 6
+#define REGION_BLOCK_VERSION 7
 #define REGION_BLOCK_HEADER  0x60
 
 // Every tileset header in src/data/tilesets/headers.h, in file order (generated when the patch is applied).
@@ -199,8 +201,17 @@ CHECK_VALUE(POKEBALL_COUNT, 28);
 CHECK_VALUE(MAX_DYNAMAX_LEVEL, 10);
 CHECK_VALUE(sizeof(struct WildPokemon), 4);
 CHECK_OFFSET(struct WildPokemon, species, 2);
-CHECK_VALUE(sizeof(struct WildPokemonInfo), 8);
+CHECK_VALUE(sizeof(struct WildPokemonInfo), 16);
 CHECK_OFFSET(struct WildPokemonInfo, wildPokemon, 4);
+CHECK_OFFSET(struct WildPokemonInfo, zone, 8);
+CHECK_OFFSET(struct WildPokemonInfo, unlockBadges, 12);
+CHECK_VALUE(sizeof(struct WildZone), 8);
+CHECK_OFFSET(struct WildZone, topOffset, 1);
+CHECK_OFFSET(struct WildZone, evolutionCount, 2);
+CHECK_OFFSET(struct WildZone, evolutions, 4);
+CHECK_VALUE(sizeof(struct WildEvolution), 12);
+CHECK_OFFSET(struct WildEvolution, level, 4);
+CHECK_OFFSET(struct WildEvolution, shares, 5);
 CHECK_VALUE(sizeof(struct WildEncounterTypes), 20);
 CHECK_OFFSET(struct WildEncounterTypes, waterMonsInfo, 4);
 CHECK_OFFSET(struct WildEncounterTypes, rockSmashMonsInfo, 8);
