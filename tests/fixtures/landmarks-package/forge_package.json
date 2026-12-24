@@ -9,7 +9,8 @@
     "caveTiles",
     "dottedHole",
     "iceCave",
-    "mirageRuins"
+    "mirageRuins",
+    "powerPlant"
   ],
   "maps": [
     {
@@ -94,6 +95,18 @@
     },
     {
       "file": "maps/Landmarks_1_1_3F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_0_2_1F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_0_2_2F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_0_2_3F.json",
       "group": "gMapGroup_LandmarksInside"
     },
     {
@@ -1468,6 +1481,53 @@
           "door": [
             21,
             24
+          ],
+          "floors": [
+            {
+              "map": "MAP_LANDMARKS_0_2_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  39,
+                  38
+                ],
+                "on": [
+                  6,
+                  10
+                ]
+              },
+              "stairs": true
+            },
+            {
+              "map": "MAP_LANDMARKS_0_2_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  35,
+                  2
+                ],
+                "on": [
+                  5,
+                  2
+                ]
+              },
+              "stairs": true
+            },
+            {
+              "map": "MAP_LANDMARKS_0_2_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  15,
+                  2
+                ],
+                "end": [
+                  33,
+                  8
+                ]
+              },
+              "stairs": true
+            }
           ]
         }
       },

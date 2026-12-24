@@ -329,7 +329,31 @@ def sewer(engine):
         'tileset': 'gTileset_Sewer', 'secondary': 'sewer', 'folder': 'data/tilesets/secondary/sewer'})
 
 
-SETS = {'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A power plant in the tiles of FireRed's: walls one tile thick with a striped face two tiles high, rubble, barrels, generators and consoles. FireRed's has a single floor, so the stairs
+# in the walls are Aqua Hideout's, whose faces are as high. Its tiles keep their FireRed numbers in their names (also in tools/overworld/buildCaveRules.py)
+PLANT = ('primary/building_frlg', 'secondary/power_plant_frlg')
+PLANT_SOLID = [641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 688,
+               689, 692, 693, 694, 696, 697, 698, 700, 701, 711, 713, 714, 715, 719, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 738, 742, 743, 747, 748, 749, 750, 751, 755, 756, 757, 763, 764, 765, 776, 784]
+PLANT_FLOOR = [667, 668, 669, 670, 671, 690, 691, 705, 706, 707, 716, 720, 721, 758, 759, 771, 772, 773, 792]
+
+
+def plant(engine):
+    cut, out = Cutter(engine), []
+    for m in PLANT_SOLID + PLANT_FLOOR:
+        walk = m in PLANT_FLOOR
+        out.append((f'plant {m}', *cut.entries(*PLANT, m), 'SOUTH_ARROW_WARP' if m == 706 else 'CAVE' if walk else 'NORMAL', int(not walk), 3 if walk else 0))
+    for k, ms in STAIRS.items():
+        for i, m in enumerate(ms):
+            door = i == 4
+            out.append((f'stairs {k} {i}', *cut.entries(*HIDEOUT, m), 'NON_ANIMATED_DOOR' if door else 'NORMAL', int(not door), 3 if door else 0))
+    write('powerPlant', cut, out, {
+        'status': "FireRed's Power Plant, with Aqua Hideout's stairs in its walls; to be shown to the owner",
+        'note': "The inside of FireRed's Power Plant as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
+                "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here.",
+        'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
+
+
+SETS = {'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():

@@ -461,6 +461,119 @@ def sewer():
             'water': {**water, **{k: {s: n[f'water, wall top{shade}' + (f', ground {s}' if s else '')] for s in ('', 'W', 'E')} for k, shade in (('top', ''), ('topShade', ', in shadow'))}}, 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}
 
 
+# A power plant as FireRed's (overworld/solver/halls.js, engine/powerPlant), by FireRed's numbers. Tops of walls by the sides they go on to; what the outer walls have of their own after a space
+PLANT_TOPS = {'E': 673, 'E b': 684, 'ES': 641, 'ES lt': 643, 'ESW': 677, 'ESW t': 692, 'EW': 674, 'EW b': 683, 'EW t': 645, 'N': 672, 'NE': 649, 'NE l': 696, 'NE lb': 681, 'NES': 679, 'NES l': 719, 'NESW': 689, 'NEW': 676,
+              'NEW b': 686, 'NS': 664, 'NS l': 659, 'NS r': 663, 'NSW': 678, 'NSW r': 711, 'NW': 650, 'NW rb': 685, 'S': 656, 'S l': 701, 'SW': 642, 'SW rt': 647, 'W': 675, 'W b': 682}
+PLANT_HALLS = {'tops': PLANT_TOPS, 'topWest': 644, 'topEast': 646, 'under': 700, 'first': {'l': 651, 'r': 655},
+               'cap': {'': 653, 'W': 657, 'E': 658, 'EW': 680}, 'face': {'': 661, 'W': 665, 'E': 666, 'EW': 688}, 'pillars': {'W': [652, 660, 668], 'E': [654, 662, 670]},
+               'braces': {'outerW': [[726, 742], [734, 661]], 'outerE': [[743, 727], [661, 735]], 'W': [[724, 725], [732, 733]], 'E': [[722, 723], [730, 731]]},
+               'floor': {'': 671, 'W': 667, 'N': 669, 'NW': 690, 'corner': 691}, 'rubble': {'': 694, 'W': 738, 'N': 693, 'NW': 693}, 'barrel': {'top': 720, 'topShade': 721, 'mid': 728, 'low': 729},
+               'machine': [[747, 748, 749], [755, 756, 757], [763, 764, 765], [771, 772, 773]], 'consoles': [[653, 750, 758], [653, 751, 759], [776, 784, 792]], 'box': [697, 698],
+               'mat': 716, 'way': [705, 706, 707], 'wayUnder': [713, 714, 715]}
+
+
+def halls():
+    """The same with the ids of engine/powerPlant."""
+    n = named('powerPlant')
+    own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else n[f'plant {v}']          # noqa: E731
+    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}}
+
+
+def hallPairs():
+    """What may stand beside what in the power plant: the tops of walls join where both go on, a cap and a face lie under every top that has nothing south of it, floor is in shadow right of
+    a wall and below a face, and whatever is made of several tiles stands whole. Written without a look at overworld/solver/halls.js, which it is there to check."""
+    n, t = named('powerPlant'), {}
+    put = lambda m, kind, v='': t.__setitem__(m, {'kind': kind, 'v': v, 'E': None, 'W': None, 'S': None, 'N': None})          # noqa: E731
+    for k, m in PLANT_TOPS.items():
+        put(m, 'top', k)
+    for m, k in ((644, 'EW t'), (646, 'EW t'), (651, 'NS l'), (655, 'NS r'), (700, 'NS')):
+        put(m, 'top', k)
+    for kind, more in (('cap', (652, 654, 722, 723, 724, 725, 726, 727, 742, 743, 697, 776)), ('face', (660, 662, 730, 731, 732, 733, 734, 735, 698, 750, 751, 784, 747, 748, 749))):
+        for k, m in PLANT_HALLS[kind].items():
+            put(m, kind, k)
+        for m in more:
+            put(m, kind)
+    for i in (0, 1, 2):
+        for k in ('up', 'down'):
+            put(f'{k} {i}', 'cap')
+            put(f'{k} {i + 3}', 'face')
+    for m, k in ((671, ''), (667, 'W'), (669, 'N'), (690, 'NW'), (668, 'NW'), (670, 'N'), (691, '*'), (694, ''), (738, 'W'), (693, 'N*'), (720, ''), (721, 'N'), (728, ''), (729, ''), (716, ''), (705, ''), (706, ''), (707, ''),
+                 (758, 'N'), (759, 'N'), (792, 'N'), *((m, 'N') for m in (755, 756, 757)), *((m, '') for m in (763, 764, 765, 771, 772, 773))):
+        put(m, 'floor', k)
+    for m in (713, 714, 715):
+        put(m, 'under')
+    put(648, 'black')
+    join = lambda a, b, d: (t[a].__setitem__(d, b), t[b].__setitem__({'E': 'W', 'S': 'N'}[d], a))          # noqa: E731
+    for a, b in ((726, 742), (743, 727), (724, 725), (732, 733), (722, 723), (730, 731), (705, 706), (706, 707), (713, 714), (714, 715)):
+        join(a, b, 'E')
+    for a, b in ((726, 734), (727, 735), (724, 732), (725, 733), (722, 730), (723, 731), (697, 698), (750, 758), (751, 759), (776, 784), (784, 792), (652, 660), (660, 668), (654, 662), (662, 670), (692, 700), (643, 651), (647, 655),
+                 (644, 652), (646, 654), (705, 713), (706, 714), (707, 715)):
+        join(a, b, 'S')
+    machine = PLANT_HALLS['machine']
+    for y, row in enumerate(machine):
+        for x, m in enumerate(row):
+            if x < 2:
+                join(m, row[x + 1], 'E')
+            if y < 3:
+                join(m, machine[y + 1][x], 'S')
+    for k in ('up', 'down'):
+        for i in range(6):
+            if i % 3 < 2:
+                join(f'{k} {i}', f'{k} {i + 1}', 'E')
+            if i < 3:
+                join(f'{k} {i}', f'{k} {i + 3}', 'S')
+    built, barrel = ('top', 'cap', 'face'), {720: 'top', 721: 'top', 728: 'mid', 729: 'low'}
+
+    def beside(a, b):
+        p, q = t[a], t[b]
+        if p['E'] is not None or q['W'] is not None:
+            return p['E'] == b
+        k, m = p['kind'], q['kind']
+        arms, edge = (lambda v: v['v'].partition(' ')[0]), (lambda v: v['v'].partition(' ')[2])          # noqa: E731
+        if 'under' in (k, m):
+            return (k, m) == ('top', 'under') and p['v'] == 'W b' or (k, m) == ('under', 'top') and q['v'] == 'E b'
+        if k == m == 'top':
+            return 'E' in arms(p) and 'W' in arms(q) and ('t' in edge(p)) == ('t' in edge(q)) and ('b' in edge(p)) == ('b' in edge(q))
+        if (k == 'top' and ('E' in arms(p) or set(edge(p)) & set('tbr'))) or (m == 'top' and ('W' in arms(q) or set(edge(q)) & set('tbl'))):
+            return False
+        if k in ('cap', 'face') and m in ('cap', 'face'):
+            return k == m and 'E' not in p['v'] and 'W' not in q['v']
+        if k in ('cap', 'face') and m in ('top', 'floor'):
+            if ('E' in p['v']) != (m == 'floor') or a in (652, 660):
+                return False
+        if m in ('cap', 'face') and ('W' in q['v']) != (k == 'floor'):
+            return False
+        if (a in (654, 662, 670) and m != 'top') or (b in (652, 660, 668) and k != 'top'):
+            return False
+        casts = k in ('cap', 'face') or k == 'top' and 'N' in arms(p)
+        return m != 'floor' or q['v'] == 'N*' or ('W' in q['v']) == casts and not (q['v'] == '*' and k in built)
+
+    def below(a, b):
+        p, q = t[a], t[b]
+        if a in barrel or b in barrel:
+            u, v = barrel.get(a), barrel.get(b)
+            if u in ('top', 'mid') or v in ('mid', 'low'):
+                return u in ('top', 'mid') and v in ('mid', 'low')
+        if p['S'] is not None or q['N'] is not None:
+            return p['S'] == b
+        k, m = p['kind'], q['kind']
+        arms, edge = (lambda v: v['v'].partition(' ')[0]), (lambda v: v['v'].partition(' ')[2])          # noqa: E731
+        if 'under' in (k, m):
+            return False
+        if k == m == 'top':
+            return 'S' in arms(p) and 'N' in arms(q) and ('l' in edge(p)) == ('l' in edge(q)) and ('r' in edge(p)) == ('r' in edge(q))
+        if k == 'top':
+            return m == 'cap' and 'S' not in arms(p) and 'b' not in edge(p) and not ('t' in edge(p) and q['v'])
+        if k == 'cap':
+            return m == 'face' and p['v'] == q['v']
+        if m == 'top':
+            return k == 'floor' and 'N' not in arms(q) and 't' not in edge(q)
+        return m == 'floor' and (q['v'] == '*' and k == 'floor' or q['v'] != '*' and ('N' in q['v']) == (k == 'face'))
+    at = lambda m: n[m if isinstance(m, str) else f'plant {m}']          # noqa: E731
+    names = {m: f'stairs {m}' if isinstance(m, str) else m for m in t}
+    return {d: sorted([at(names[a]), at(names[b])] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
+
+
 # The heights of a Dotted Hole tile's corners, north-west, north-east, south-west, south-east: 0 floor, 1 the top of the wall that borders it, 2 of one behind that
 CORNERS = {'S': (1, 1, 0, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'inSE': (1, 1, 1, 0), 'inSW': (1, 1, 0, 1),
            'N': (0, 0, 1, 1), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'inNE': (1, 0, 1, 1), 'inNW': (0, 1, 1, 1)}
@@ -536,7 +649,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'inFog': IN_FOG}
 
 
 def main():

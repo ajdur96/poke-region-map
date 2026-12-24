@@ -281,6 +281,7 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
+              'powerPlant': lambda engine: newTileset(engine, 'powerPlant'),
               'sewer': lambda engine: newTileset(engine, 'sewer'),
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),
