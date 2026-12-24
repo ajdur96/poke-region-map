@@ -30,7 +30,7 @@ Two companion apps now live in this repo, each with its full history, and still 
 ## Features
 
 - **Terrain:** coastlines and lakes from OpenStreetMap tiles (bundled lake outlines as a fallback); hills, mountains and peaks from Terrarium elevation tiles (measured relative to the region's lowlands).
-- **Roads and rivers:** from the bundled Natural Earth data, so they load in a fraction of a second. Road detail follows frame width: major highways only from 150 km, plus secondary highways from 50 km, all mapped roads below that.
+- **Roads and rivers:** from the bundled Natural Earth data, so they load in a fraction of a second. Road detail follows frame width: major highways only from 150 km, plus secondary highways from 50 km, all mapped roads below that. On frames under 60 km wide, OpenStreetMap's rivers and named streams replace the bundled rivers, so small water like Arlington's Four Mile Run is there for roads to bridge; if OpenStreetMap is busy, the bundled rivers stay and the info box says so.
 - **Towns:** 16 in every region, no more and no fewer (PL-15). Natural Earth cities (with populations) and GeoNames towns over 1,000 people, ranked and spaced out. The biggest cities take 2 squares. When the bundled towns are thin or the frame is zoomed in, Wikidata (towns, suburbs, hills, dams and parks with English names, usually about a second) and OpenStreetMap (villages and neighborhoods, 8–15 second limit) fill the gaps. If there still aren't enough towns, extra towns take the names of nearby real features (a hill or a dam, say) and crowded-out places move up to 4 squares to a free square. After that, real places just outside the frame lend their names (no made-up placeholders). When the land is full, the remaining towns float on the water, like Pacifidlog.
 - **Land cover:** forest, wetland, mangroves, desert, snow, tundra and dry grassland from [ESA WorldCover](https://esa-worldcover.org) 2021 (10 m), read live through Microsoft Planetary Computer. Offline, or for frames wider than about 9°, the forge uses `data/landcover/` if you've built it (`tools/build_landcover_data.py`, about 1 km pixels). Cover changes the look, the square's description and route names ("Whispering Woods", "Misty Marsh", "Frozen Tundra"), but not routing.
 - **Climate:** Köppen-Geiger zones (Rubel et al. 2017, ~3 km), bundled in `data/climate/` (0.5 MB, built by `tools/build_climate_data.py`). Climate:
@@ -118,7 +118,7 @@ Names are shown in Latin letters. The forge first uses OpenStreetMap's English o
 
 - Roads, rivers, lakes, cities, peaks: [Natural Earth](https://www.naturalearthdata.com) 1:10m (public domain)
 - Towns over 1,000 people: [GeoNames](https://www.geonames.org) (CC BY 4.0), via [lutangar/cities.json](https://github.com/lutangar/cities.json)
-- Map tiles, villages, neighborhoods, extra landmarks: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (tiles and Overpass API)
+- Map tiles, villages, neighborhoods, extra landmarks, streams: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (tiles and Overpass API)
 - Elevation: [Terrarium tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data)
 - Place search: Nominatim
 - Extra towns and landmarks: [Wikidata](https://www.wikidata.org) (CC0)
