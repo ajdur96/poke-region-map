@@ -33,7 +33,7 @@ import regionBlock  # noqa: E402
 import regionEvents  # noqa: E402
 import regionWalkTest  # noqa: E402
 import walkTest  # noqa: E402
-from regionEventTest import FLAGS_OFFSET, STRING_VAR_4, read, steps  # noqa: E402
+from regionEventTest import STRING_VAR_4, read, steps  # noqa: E402
 
 KEYS = {'U': 'UP', 'D': 'DOWN', 'L': 'LEFT', 'R': 'RIGHT'}
 OPEN_GROUND = (0x001, 0, 3)  # metatile, collision, elevation the squares use for plain ground
@@ -150,7 +150,7 @@ def main():
     running = [
         subprocess.Popen([compileDriver('regionWalkDriver', out), rom, tourOut, saveBlock, *start, os.path.join(tourOut, 'steps.txt'),
                           *(f'0x{walkTest.symbolAddress(engine, s):08X}' for s in ('gTasks', 'Task_MapNamePopUpWindow'))]),
-        subprocess.Popen([compileDriver('scriptDriver', out), rom, talkOut, saveBlock, str(FLAGS_OFFSET), *start,
+        subprocess.Popen([compileDriver('scriptDriver', out), rom, talkOut, saveBlock, str(walkTest.saveOffset(engine, 'flags')), *start,
                           os.path.join(talkOut, 'actions.txt')])]
     for process in running:
         try:
