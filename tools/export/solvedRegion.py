@@ -213,7 +213,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right'].index(e['direction']), abs(e['offset']))),
-                'object_events': [], 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -240,7 +240,7 @@ def build(solved, name, start=None):
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
-             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
+             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],

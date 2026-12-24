@@ -7,7 +7,9 @@
 //            played through first: it can be solved, takes pushes in two directions or of two boulders, and never shuts the player in
 //   rubble   more breakable rocks in the open, where nobody has to go through them
 //
-// So the way on never needs Strength or Rock Smash. Browser-loadable (OverworldPuzzles).
+//   across   breakable rocks right across the way on, on one floor of a cave whose other door stands behind one (townCave.js), and only there
+//
+// So else the way on never needs Strength or Rock Smash. Browser-loadable (OverworldPuzzles).
 (function (root){
 'use strict';
 
@@ -53,7 +55,14 @@ function puzzles(f, low, spec, seed){
     found.push({ run, side, pocket });
   }
   delete f.jumps;
-  const taken = new Set(), order = (a, b) => a.k - b.k; found.forEach(o => { o.k = r(); });
+  if (spec.bar){            // rocks from wall to wall with the way in on one side and the way on on the other, as even as can be; null where the floor has no such place
+    const from = start, to = f.ways.exit ?? f.ways.on ?? f.ways.end, bars = []; for (let c = 0; c < w*h; c++) for (const [d, e] of [[1, w], [w, 1]]){
+      if (!plain(c) || open(c - d)) continue; const run = [c]; while (plain(run[run.length - 1] + d)) run.push(run[run.length - 1] + d);
+      if (run.length > 3 || open(run[run.length - 1] + d) || run.some(k => !plain(k + e) || !plain(k - e) || byLedge(k) || ways.some(v => near(v, k, 2)))) continue;
+      const side = flood(from, new Set(run)); if (!side.has(to)) bars.push([run, Math.abs(side.size - flood(to, new Set(run)).size)]); }
+    if (!bars.length) return null; const [run] = bars.sort((a, b) => a[1] - b[1] || a[0][0] - b[0][0])[0]; for (const c of run) objects.set(c, 'way');
+  }
+  const taken = new Set(objects.keys()), order = (a, b) => a.k - b.k; found.forEach(o => { o.k = r(); });
   const deepest = o => { const s = new Map([[o.run[0] + o.side, 0]]); for (const [c, n] of s) for (const d of DIR) if (o.pocket.has(c + d) && !s.has(c + d)) s.set(c + d, n + 1); return [...s.entries()].filter(([c]) => plain(c)).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; };
   const fresh = o => ![...o.pocket, ...o.run].some(c => taken.has(c)), take = (o, by, goal) => { for (const c of [...o.pocket, ...o.run]) taken.add(c); nooks.push({ x:goal % w, y:Math.floor(goal/w), by }); };
   let left = spec.strength || 0, spots = SPOTS;
@@ -63,14 +72,14 @@ function puzzles(f, low, spec, seed){
     for (let t = 0; t < LAYOUTS && inside.length > 3; t++){ const B = [...new Set([...o.run, ...Array.from({ length:int(0, 2) }, () => inside[int(0, inside.length - 1)])])], got = play(ground, w, from, goal, B); if (got && got.pushes >= PUSHES && got.ways > 1 && (!best || got.pushes > best.pushes)) best = { ...got, B }; }
     if (!best || best.B.some(crowded)) continue; for (const c of best.B) objects.set(c, 'boulder'); take(o, 'strength', goal); Object.assign(nooks[nooks.length - 1], { pushes:best.pushes, play:best.moves.map(([c, d]) => [c % w, Math.floor(c/w), KEY[DIR.indexOf(d)]]) }); left--;
   }
-  const rocks = () => [...objects.values()].filter(k => k === 'rock').length; left = spec.smash || 0;
+  const rocks = () => [...objects.values()].filter(k => k !== 'boulder').length; left = spec.smash || 0;
   for (const o of found.slice().sort(order)){ if (!left) break; if (!fresh(o) || rocks() + o.run.length > BREAKABLE || o.run.some(crowded)) continue; for (const c of o.run) objects.set(c, 'rock'); take(o, 'smash', deepest(o)); left--; }
   // loose ones: the open ground round each hangs together in one stretch, so nobody has to break it
   const RING = [-w - 1, -w, -w + 1, 1, w + 1, w, w - 1, -1], ground = cells.map((v, c) => c).filter(plain), want = Math.min(BREAKABLE, rocks() + (spec.rubble || 0));
   for (let t = 0; t < 40*want && rocks() < want; t++){ const c = ground[int(0, ground.length - 1)]; if (objects.has(c) || taken.has(c) || byLedge(c) || crowded(c) || ways.some(v => near(v, c, 2))) continue;
     const ring = RING.map(d => open(c + d) && !objects.has(c + d)), turns = ring.filter((v, i) => v !== ring[(i + 7) % 8]).length; if (turns > 2 || ring.filter(Boolean).length < 5 || RING.some(d => open(c + d) && !plain(c + d)) || DIR.some(d => open(c + 2*d) && cells[c + 2*d][2] === 0)) continue;
     objects.set(c, 'rock'); }
-  if (objects.size) f.objects = [...objects].map(([c, kind]) => ({ kind, x:c % w, y:Math.floor(c/w) })); if (nooks.length) f.nooks = nooks;
+  if (objects.size) f.objects = [...objects].map(([c, kind]) => ({ kind:kind === 'way' ? 'rock' : kind, x:c % w, y:Math.floor(c/w), ...(kind === 'way' ? { way:true } : {}) })); if (nooks.length) f.nooks = nooks;
   return f;
 }
 

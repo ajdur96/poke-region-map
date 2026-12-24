@@ -65,6 +65,14 @@ check(town.blocks.every(b => kb.tilesets.general[b & 0x3ff] === undefined || kb.
     maps[4].blocks[at(one)] = maps[4].blocks[at([one[0], one[1] - 1])]; check(/walked into/.test(rules()), 'gate: a one-way door with a gap in its ledge is caught');
     maps[4].blocks[at(one)] = sill; for (let x = -3; x <= 3; x++) maps[4].blocks[at([one[0] + x, one[1] - 1])] |= 1 << 10; check(/no way out/.test(rules()), 'gate: a one-way door that lets nobody out is caught');
   }
+  // or behind a breakable rock or a pond, open both ways, with a floor behind it that asks for the same move
+  for (const [look, by] of [['townSmash', 'smash'], ['townSurf', 'surf']]){
+    const f = makeTownFixture('t', 6101), q = f.squares[4]; q.landmark = { kind:'cave', look, exitOf:[0, 0] }; q.town.buildings = ['pokemonCenter', 'mart', 'house', 'house']; f.squares[0].landmark = { kind:'cave', look:'mound', exit:[1, 1] };
+    const out = runPair(f, { kb }), l = out.ok && out.squares[4].landmark, floors = out.ok && out.interiors[0].floors;
+    check(out.ok && l.behind === by && out.interiors[0].needs === by && floors.some(o => (by === 'smash' ? (o.objects || []).some(r => r.way) : o.surfWay)), `${look}: the door stands behind it, and a floor of the cave asks for the same move`); if (!l) continue;
+    const maps = out.squares.map((m, i) => ({ ...m, blocks:m.blocks.slice(), ports:m.openings, sec:m.secondary, planned:!!f.squares[i].mass })), [x, y] = l.door, side = maps[4].blocks, clear = side[(y + 1)*N + x]; for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) side[(y + 1 + j)*N + l.x - 1 + i] = clear;
+    check(/can be walked round/.test(G.gameplay(kb, 'petalburg', maps, out.seams).issues.map(i => i.rule).join()), `gate: a gap beside the ${by === 'smash' ? 'rock' : 'pond'} is caught`);
+  }
   const TC = require('./townCave.js'), was = TC.spots, f = makeTownFixture('t', 6101); TC.spots = () => [];
   f.squares[4].landmark = { kind:'cave', look:'townLedge', exitOf:[0, 0] }; f.squares[0].landmark = { kind:'cave', look:'mound', exit:[1, 1] };
   const out = runPair(f, { kb }); TC.spots = was;
