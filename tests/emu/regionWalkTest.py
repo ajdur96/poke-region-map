@@ -287,6 +287,21 @@ def surfTo(grid, start, goal, shut=()):
     fail(f'no way over the water from {start} to {goal}')
 
 
+def nookCells(floor, grid, jumps):
+    """The cells of a floor its rocks and boulders shut off, over any ledge in there."""
+    todo = [(n['x'], n['y']) for n in floor.get('nooks', [])]
+    boulders = {(o['x'], o['y']) for o in floor.get('objects', []) if o['kind'] == 'boulder'}      # the ground between a puzzle's boulders too
+    seen = set(todo)
+    while todo:
+        x, y = todo.pop()
+        for dx, dy in STEP.values():
+            c = (x + dx, y + dy) if (x + dx, y + dy) not in jumps else (x + 2*dx, y + 2*dy)
+            if c not in seen and grid.get(c, (False, 0))[0]:
+                seen.add(c)
+                todo.append(c)
+    return seen
+
+
 def inside(floors, maps, kb, front, far=None, through=False):
     """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
     again, to the far end of the last floor, and back to the tile before the door. `through`: only straight from door to door."""
@@ -298,6 +313,8 @@ def inside(floors, maps, kb, front, far=None, through=False):
                       for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)})
         beh = {(x, y): kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'] for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)}
         jumps.append({c: JUMP[v] for c, v in beh.items() if v in JUMP})
+        for o in f.get('objects', []):                  # breakable rocks and boulders: walked round, never through
+            grids[-1][o['x'], o['y']] = (False, 0)
     moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
 
     def walk(k, start, goal, last=None):
@@ -348,7 +365,8 @@ def inside(floors, maps, kb, front, far=None, through=False):
             cur = floors[k + 1]['ways']['back']
     for k, f in enumerate(floors):
         cur = f['ways']['out' if k == 0 else 'back']
-        cur, high = [cur[0], cur[1] + bool(f.get('outdoor'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4}
+        shutIn = nookCells(f, grids[k], jumps[k])                 # what rocks and boulders shut off is passed by
+        cur, high = [cur[0], cur[1] + bool(f.get('outdoor'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
         while high:                                     # one spot on each terrace
             goal = min(high)
             walk(k, cur, goal)
@@ -371,6 +389,8 @@ def inside(floors, maps, kb, front, far=None, through=False):
         for g in f.get('ledges', []):                   # off every ledge
             key = {'S': 'D', 'W': 'L', 'E': 'R'}[g['dir']]
             dx, dy = STEP[key]
+            if (g['x'] + dx, g['y'] + dy) in shutIn:
+                continue
             walk(k, cur, (g['x'] - dx, g['y'] - dy))
             cur = (g['x'] + dx, g['y'] + dy)
             moves.append((key, (floors[k]['map'], *cur)))

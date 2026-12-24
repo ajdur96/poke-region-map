@@ -31,7 +31,7 @@
 enum { KEY_A = 0, KEY_B, KEY_SELECT, KEY_START, KEY_RIGHT, KEY_LEFT, KEY_UP, KEY_DOWN };
 
 struct Step { char name[64]; int key; int surf; int group, num, x, y; };
-#define MAX_STEPS 40000
+#define MAX_STEPS 80000
 static struct Step STEPS[MAX_STEPS];
 static size_t NUM_STEPS;
 

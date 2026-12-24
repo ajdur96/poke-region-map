@@ -17,6 +17,13 @@
     "alcoves": "chance that a lake has an island or hides an alcove only a surfing player can reach, 0 to 1",
     "surfWays": "chance that the way on lies on the island or in the alcove of a lake, so only a surfing player gets on, 0 to 1; the floor then has at least one lake",
     "ledges": "ledges to jump off on each floor, at most: the first ones shut a passage one way where there is another way round (granite and shoal looks only)",
+    "moods": "kinds of floor within a kind of dungeon: every floor of one dungeon takes a different one, and its numbers go before the ones below. A plain cave has mixed, halls (few large rooms), warren (many small ones), galleries (long and low), lakes and heights (terraces and bridges)",
+    "nooks": "small rooms at the end of a narrow passage of their own, on each floor; fewer if they don't fit",
+    "smash": "dead ends shut off by breakable rocks (Rock Smash) on each floor, at most. The way on never needs it",
+    "strength": "dead ends shut off by boulders to push (Strength) on each floor, at most; each is played through first and can be solved. The way on never needs it",
+    "rubble": "more breakable rocks in the open on each floor; a floor holds 15 in all",
+    "pit": "true: the way in stands on high ground with stairs down to the rest of every floor",
+    "fog": "chance of fog on the floor furthest in, 0 to 1",
     "sandStrips": "loose strips of sand on each floor, at most (shoal look only)",
     "rocks": "loose rocks on each floor, at most",
     "ladderSteps": "least steps from the way in to the way on, by floor",
@@ -28,7 +35,15 @@
   "peaks": { "snowBelow": 0 },
   "kinds": {
     "cave": {
-      "looks": ["granite"], "floors": [[60, 48], [56, 46], [48, 40]], "rooms": [12, 11, 8], "roomWidth": [8, 16], "roomHeight": [5, 10], "roughness": 0.9,
+      "looks": ["granite"], "moods": {
+        "mixed": {},
+        "halls": { "rooms": 7, "roomWidth": [14, 20], "roomHeight": [8, 12], "passageWidth": [3, 5], "terraces": 0.7, "nooks": 5 },
+        "warren": { "rooms": 18, "roomWidth": [6, 9], "roomHeight": [4, 6], "passageWidth": [2, 3], "loops": 0.5, "nooks": 8, "ledges": 5 },
+        "galleries": { "rooms": 9, "roomWidth": [18, 26], "roomHeight": [4, 6], "loops": 0.4 },
+        "lakes": { "rooms": 8, "lakes": 2 },
+        "heights": { "rooms": 9, "bridges": 2, "terraces": 0.8, "ledges": 10 }
+      },
+      "nooks": [6, 6, 5], "smash": [2, 2, 2], "strength": [1, 1, 1], "fog": 0.33, "floors": [[72, 56], [68, 54], [60, 48]], "rooms": [12, 11, 8], "roomWidth": [8, 16], "roomHeight": [5, 10], "roughness": 0.9,
       "passageWidth": [3, 4], "loops": 0.25, "terraces": 0.45, "bridges": [0, 1, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [8, 8, 6], "rocks": 14, "lakes": 0.5, "alcoves": 0.6, "surfWays": [0, 0.3, 0.3], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
     },
     "sea-cave": {
@@ -36,8 +51,8 @@
       "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [2, 2, 1], "deepPools": 0.8, "lakes": [0, 0.5, 1], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "sandStrips": 5, "ledges": [3, 3, 2], "rocks": 10, "ladderSteps": [60, 60, 45], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 3]
     },
     "mine": {
-      "looks": ["gems"], "floors": [[62, 48], [60, 48], [52, 42]], "rooms": [14, 13, 9], "roomWidth": [6, 8], "roomHeight": [4, 5], "roughness": 0,
-      "passageWidth": [2, 2], "loops": 0.4, "terraces": 0.2, "bridges": [2, 2, 1], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 22, "gems": 24, "machines": [7, 7, 5], "lakes": [0, 0.4, 0.6], "alcoves": 0.6, "surfWays": [0, 0.2, 0.2], "ladderSteps": [80, 80, 55], "wallsTouched": [2, 3, 3, 2], "wallHeight": [3, 5]
+      "looks": ["gems"], "pit": true, "nooks": [3, 3, 2], "smash": [2, 2, 2], "rubble": 12, "floors": [[74, 58], [72, 58], [64, 50]], "rooms": [9, 9, 7], "roomWidth": [11, 14], "roomHeight": [9, 11], "roughness": 0,
+      "passageWidth": [2, 2], "loops": 0.4, "terraces": 0.2, "bridges": [2, 2, 1], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 45, "gems": 24, "machines": [7, 7, 5], "lakes": [0, 0.4, 0.6], "alcoves": 0.6, "surfWays": [0, 0.2, 0.2], "ladderSteps": [80, 80, 55], "wallsTouched": [2, 3, 3, 2], "wallHeight": [3, 5]
     }
   }
 }
