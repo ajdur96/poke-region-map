@@ -49,6 +49,14 @@
             575
           ]
         },
+        "drawn": [
+          [
+            21,
+            17,
+            12,
+            6
+          ]
+        ],
         "landmark": {
           "kind": "sewer",
           "look": "sewerArch",
@@ -78,6 +86,14 @@
             1271
           ]
         },
+        "drawn": [
+          [
+            9,
+            9,
+            14,
+            9
+          ]
+        ],
         "landmark": {
           "kind": "mansion",
           "look": "museum",
@@ -100,6 +116,14 @@
             431
           ]
         },
+        "drawn": [
+          [
+            17,
+            16,
+            10,
+            9
+          ]
+        ],
         "landmark": {
           "kind": "mansion",
           "look": "devon",
@@ -129,6 +153,14 @@
             396
           ]
         },
+        "drawn": [
+          [
+            9,
+            13,
+            14,
+            11
+          ]
+        ],
         "landmark": {
           "kind": "landfill",
           "look": "junkyard",

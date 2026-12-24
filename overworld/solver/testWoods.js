@@ -93,6 +93,8 @@ check(!runPair(fx, { kb, atlas, approved:{ sets:[] }, rules:R }).ok, 'without th
   for (let y = 0; y < 9; y++) for (let x = 3; x < 6; x++) mass[y*9 + x] = 4;
   let msg = ''; try { P.crossWater(q, mass, 9); } catch (e){ msg = e.message; }
   check(/no way/.test(msg), `water too wide for a bridge is refused, not patched (${msg})`);
+  const b = P.crossWater(q, mass, 9, q.ports, true);
+  check(b.crossings.length === 0 && b.swim.length === 2 && b.landings.length === 2 && [...b.path, ...b.trail].every(c => mass[c] !== 4), 'with Surf allowed it is swum straight across, a shore on either side');
   const bad = clone(fx); bad.squares[4].water = bad.squares[4].water.split('').map((v, c) => c === 40 ? '1' : c === 50 ? '1' : v).join('');
   const L = W.layWater(R, bad); check(L.why === null || /shape|line up/.test(L.why), 'an odd water plan is laid legally or refused with the reason');
 }

@@ -21,7 +21,7 @@ function pit(T, w, h, levels, seed, legal, grass){
   return null;
 }
 function draw(T, w, h, levels, r, legal, grass){
-  const pick = a => a[Math.floor(r()*a.length)], K = T.cliff, Q = T.rock, OUT = 99;
+  const pick = a => a[Math.floor(r()*a.length)], K = T.cliff, Q = T.rock, G = T.rims, OUT = 99;
   // the outer hole: its first and last row in every column, with one or two steps in from each corner
   const steps = () => { const out = []; for (let k = pick([1, 2, 2]); k > 0; k--) for (let i = pick([1, 2, 2, 3]); i > 0; i--) out.push(k); return out; };
   const n = w - 2, side = [0, 1, 2, 3].map(steps), in2 = (a, b, i) => Math.max(side[a][i] || 0, side[b][n - 1 - i] || 0);
@@ -38,16 +38,17 @@ function draw(T, w, h, levels, r, legal, grass){
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
       if (deep(x, y)) continue;
       const N = deep(x, y - 1), S = deep(x, y + 1), E = deep(x + 1, y), W = deep(x - 1, y); if ((N && S) || (E && W)) return null;
-      const s = S ? (E ? K.SE : W ? K.SW : K.S) : N ? (W ? K.NW : E ? K.NE : Q.rim) : E ? K.E : W ? K.W : deep(x + 1, y + 1) ? K.inSE : deep(x - 1, y + 1) ? K.inSW
-        : deep(x + 1, y - 1) || deep(x - 1, y - 1) ? Q.rim : null;
+      const s = S ? (E ? K.SE : W ? K.SW : K.S) : N ? (W ? K.NW : E ? K.NE : G[k].rim) : E ? K.E : W ? K.W : deep(x + 1, y + 1) ? K.inSE : deep(x - 1, y + 1) ? K.inSW
+        : deep(x + 1, y - 1) || deep(x - 1, y - 1) ? G[k].rim : null;
       if (s === null) continue;
       if (out[y*w + x] !== null || (k && !deep(x, y, holes[k - 1]))) return null;
       out[y*w + x] = s;
     }
   }
-  for (let c = 0; c < w*h; c++){ if (out[c] === K.NW && out[c + 1] === Q.rim) out[c + 1] = Q.rimW; if (out[c] === K.NE && out[c - 1] === Q.rim) out[c - 1] = Q.rimE; }      // a rim rounds off beside a corner
-  // the strips between two rims stay bare: nobody gets there, so no tall grass grows on them
-  const inside = (x, y, k) => y >= holes[k].top[x] && y <= holes[k].low[x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y, 0) && !inside(x, y, levels - 1) && out[y*w + x] === null) out[y*w + x] = grass;
+  for (let c = 0; c < w*h; c++) for (const g of G){ if (out[c] === K.NW && out[c + 1] === g.rim) out[c + 1] = g.rimW; if (out[c] === K.NE && out[c - 1] === g.rim) out[c - 1] = g.rimE; }      // a rim rounds off beside a corner
+  // the strips between two rims stay bare: nobody gets there, so no tall grass grows on them. Each is at the height of the rim below it,
+  // so the player walks right up to a drop and stops there, with nothing blocked that looks open
+  const inside = (x, y, k) => y >= holes[k].top[x] && y <= holes[k].low[x]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < levels - 1; k++) if (inside(x, y, k) && !inside(x, y, k + 1) && out[y*w + x] === null) out[y*w + x] = G[k + 1].ground;
   // stairs and doorway in the straight part of the north side, where all its walls stand one on the other
   const flat = x => Array.from({ length:levels }, (_, k) => out[k*w + x]).every(s => s === K.S), door = levels - 1;
   const spots = []; for (let a = 1; a < w - 2; a++) if ([-1, 0, 1, 2].every(i => flat(a + i))) for (let b = 1; b < w - 1; b++) if ([-1, 0, 1].every(i => flat(b + i)) && (b < a - 2 || b > a + 3)) spots.push([a, b]);

@@ -18,6 +18,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools', 'export'))
@@ -104,9 +105,17 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
+def turned(png, ids):
+    """8x8 tiles of a tileset's sheet, a quarter turn to the left: what was its top is its left side."""
+    sheet = cutTileset.readPng(png)
+    across = len(sheet[0])//8
+    return [[[sheet[t//across*8 + x][t % across*8 + 7 - y] for x in range(8)] for y in range(8)] for t in ids]
+
+
 def addTiles(engine, name):
     """Copy the 8x8 tiles and palettes <name>/metatiles.json lists from another tileset into free room of its own ("tiles" after the
-    tileset's own, "palettes" by their new number), then the tiles drawn for this project ("drawnTiles"), then append its metatiles."""
+    tileset's own, "palettes" by their new number), then the tiles drawn for this project ("drawnTiles") and
+    those of another tileset turned a quarter to the left ("turnedTiles"), then append its metatiles."""
     with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     folder, source, count = os.path.join(engine, added['folder']), os.path.join(engine, added['tilesFrom']), added['vanillaTiles']
@@ -114,10 +123,13 @@ def addTiles(engine, name):
     if len(sheet)*len(sheet[0]) != count*64:
         raise EnginePatchError(f'{added["folder"]}/tiles.png is not the {count} tiles this patch knows (applied twice?)')
     own, palettes, across = cutTileset.readPalettes(folder), cutTileset.readPalettes(source), len(other[0])//8
-    if count + len(added['tiles']) + len(added.get('drawnTiles', [])) > NUM_SECONDARY_TILES or any(any(map(any, own[int(k)])) for k in added['palettes']):
+    extra = [[[int(v, 16) for v in row] for row in t] for t in added.get('drawnTiles', [])]
+    if 'turnedTiles' in added:
+        extra += turned(os.path.join(engine, added['turnedTiles']['from'], 'tiles.png'), added['turnedTiles']['tiles'])
+    if count + len(added['tiles']) + len(extra) > NUM_SECONDARY_TILES or any(any(map(any, own[int(k)])) for k in added['palettes']):
         raise EnginePatchError(f'{name}: no room for its tiles or palettes in {added["tileset"]}')
     tiles = [[other[(t - FIRST_SECONDARY_TILE)//across*8 + y][(t - FIRST_SECONDARY_TILE) % across*8:][:8] for y in range(8)] for t in added['tiles']]
-    tiles += [[[int(v, 16) for v in row] for row in t] for t in added.get('drawnTiles', [])]
+    tiles += extra
     wide = len(sheet[0])//8
     tiles += [[[0]*8 for _ in range(8)]]*(-len(tiles) % wide)
     sheet += [[v for t in tiles[r:r + wide] for v in t[y]] for r in range(0, len(tiles), wide) for y in range(8)]
@@ -125,11 +137,12 @@ def addTiles(engine, name):
     cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
     for to, k in added['palettes'].items():
         shutil.copyfile(os.path.join(source, 'palettes', f'{k:02d}.pal'), os.path.join(folder, 'palettes', f'{int(to):02d}.pal'))
-    return f'{len(added["tiles"]) + len(added.get("drawnTiles", []))} tiles, {done}'
+    return f'{len(added["tiles"]) + len(extra)} tiles, {done}'
 
 
 def replaceMetatiles(engine, name):
-    """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full. Each must still be what 'was' says."""
+    """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full, and its "tiles" (two of the tileset's own in
+    one) in the place of 8x8 tiles no metatile uses. Each must still be what 'was' says."""
     with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     paths = [os.path.join(engine, added['folder'], t) for t in ('metatiles.bin', 'metatile_attributes.bin')]
@@ -140,6 +153,29 @@ def replaceMetatiles(engine, name):
             raise EnginePatchError(f'{name}: metatile {i} is not what this patch knows (applied twice?)')
         tables[0][16*i:16*i + 16] = struct.pack('<8H', *m['entries'])
         tables[1][2*i:2*i + 2] = struct.pack('<H', m['attributes'])
+    if added.get('tiles'):
+        png = os.path.join(engine, added['folder'], 'tiles.png')
+        sheet, greys = cutTileset.readPng(png), {int(k): v for k, v in added['greys'].items()}
+        across, new = len(sheet[0])//8, {}
+
+        def tile(i):
+            return [sheet[i//across*8 + y][i % across*8:][:8] for y in range(8)]
+        for t in added['tiles']:
+            if zlib.crc32(bytes(v for row in tile(t['id']) for v in row)) != t['was']:
+                raise EnginePatchError(f'{name}: tile {t["id"]} is not what this patch knows (applied twice?)')
+            if 'cut' in t:
+                new[t['id']] = [[0 if v else b for v, b in zip(*rows)] for rows in zip(tile(t['cut']), tile(t['bank']))]
+                continue
+            rock = tile(t['rock'])
+            if 'water' in t:
+                new[t['id']] = [[v or t['water'] for v in row] for row in rock]
+            else:
+                bank = tile(t['bank']) if t['bank'] else [[0]*8]*8
+                new[t['id']] = [[greys.get(v) or b for v, b in zip(*rows)] for rows in zip(rock, bank)]
+        for i, rows in new.items():
+            for y, row in enumerate(rows):
+                sheet[i//across*8 + y][i % across*8:i % across*8 + 8] = row
+        cutTileset.writePng(png, sheet, cutTileset.readPalettes(os.path.join(engine, added['folder']))[0])
     for p, t in zip(paths, tables):
         with open(p, 'wb') as f:
             f.write(t)
@@ -152,6 +188,35 @@ def newTileset(engine, name):
         return cutTileset.write(engine, json.load(f))
 
 
+def snowColour(c):
+    """A colour of an outdoor palette under snow: greens turn white to slate blue by how light they are, light rock turns nearly white."""
+    r, g, b = c
+    light = (r + g + b)//3
+    if g > r + 12 and g >= b:
+        t = min(max((light - 60)/130, 0), 1)
+        return tuple(round(a + (z - a)*t) for a, z in zip((120, 140, 180), (240, 246, 255)))
+    if r > g and r > b and light > 165:
+        return tuple(round(v*0.35 + s*0.65) for v, s in zip(c, (232, 238, 250)))
+    return c
+
+
+def writePalette(path, colours):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='ascii', newline='') as f:
+        f.write('\r\n'.join(['JASC-PAL', '0100', '16', *(' '.join(map(str, c)) for c in colours)]) + '\r\n')
+
+
+def snowPalettes(engine):
+    """General's palettes and the walked-through grass's under snow; hooks.patch adds the tileset that uses them, with General's own tiles."""
+    folder = os.path.join(engine, 'data', 'tilesets', 'primary')
+    for k, colours in enumerate(cutTileset.readPalettes(os.path.join(folder, 'general'))):
+        writePalette(os.path.join(folder, 'general_snow', 'palettes', f'{k:02d}.pal'), [snowColour(c) for c in colours])
+    effects = os.path.join(engine, 'graphics', 'field_effects', 'palettes')
+    with open(os.path.join(effects, 'general_1.pal'), encoding='ascii') as f:
+        writePalette(os.path.join(effects, 'general_1_snow.pal'), [snowColour(tuple(map(int, s.split()[:3]))) for s in f.read().split('\n')[3:19]])
+    return 'snowy palettes written'
+
+
 GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
@@ -159,6 +224,7 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
               'kantoLandmarks': lambda engine: newTileset(engine, 'kantoLandmarks'),
               'caveTiles': lambda engine: addTiles(engine, 'caveTiles'),
+              'peakSnow': snowPalettes,
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 

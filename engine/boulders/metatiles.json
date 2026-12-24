@@ -1,17 +1,41 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "approved by the owner 2026-12-22",
- "note": "One-tile boulders at the edge of the water. General already has the boulder in fresh water (189, 197, 205), though no Emerald map uses it; these five put the same boulder (top layer of 197) on the other shores' own water (bottom layer of the shore tile): no new pixels. General is full, so they take the place of five metatiles that no Emerald map or script uses; 'was' is what stood there.",
+ "status": "boulders approved by the owner 2026-12-22, the bank behind them asked for 2026-12-23",
+ "note": "One-tile boulders at the edge of the water. General already has the boulder in fresh water (189, 197, 205), though no Emerald map uses it. These six put it on every shore, in front of the bank, which shows behind it (owner, 2026-12-23). A metatile has two layers and this needs three, so 'tiles' lists 8x8 tiles made from the engine's own when the patch is applied: the boulder's tile 'rock' with colour 'water' behind it; the bank's tile 'bank' without the pixels the boulder's tile 'cut' covers; or, over the sea's moving water, the boulder in the bank's palette ('greys': its colours there) in front of the bank. General is full, so the metatiles take the place of six that no Emerald map or script uses and the tiles that of 20 no Emerald metatile uses; 'was' is what stood there, for a tile its checksum.",
  "tileset": "gTileset_General",
  "secondary": "general",
  "folder": "data/tilesets/primary/general",
  "vanillaCount": 512,
  "replaces": true,
+ "greys": {"2": 2, "3": 3, "4": 4, "5": 5, "6": 5, "7": 8},
+ "tiles": [
+  {"id": 168, "rock": 141, "water": 14, "was": 4152063729},
+  {"id": 167, "cut": 141, "bank": 110, "was": 1972200246},
+  {"id": 183, "rock": 142, "water": 14, "was": 1972200246},
+  {"id": 169, "cut": 142, "bank": 109, "was": 1284067569},
+  {"id": 186, "cut": 141, "bank": 124, "was": 1002107497},
+  {"id": 219, "rock": 157, "water": 14, "was": 1972200246},
+  {"id": 197, "cut": 157, "bank": 140, "was": 1972200246},
+  {"id": 220, "cut": 142, "bank": 127, "was": 3592452625},
+  {"id": 235, "rock": 158, "water": 14, "was": 1972200246},
+  {"id": 221, "cut": 158, "bank": 143, "was": 544778113},
+  {"id": 237, "rock": 141, "bank": 110, "was": 1972200246},
+  {"id": 258, "rock": 142, "bank": 109, "was": 1972200246},
+  {"id": 290, "rock": 157, "bank": 0, "was": 1972200246},
+  {"id": 306, "rock": 158, "bank": 0, "was": 1972200246},
+  {"id": 315, "rock": 141, "bank": 124, "was": 1972200246},
+  {"id": 322, "rock": 142, "bank": 0, "was": 1972200246},
+  {"id": 331, "rock": 157, "bank": 140, "was": 1972200246},
+  {"id": 338, "rock": 141, "bank": 0, "was": 1972200246},
+  {"id": 346, "rock": 142, "bank": 127, "was": 1972200246},
+  {"id": 348, "rock": 158, "bank": 143, "was": 1972200246}
+ ],
  "metatiles": [
-  {"id": 227, "name": "boulder beside a west bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 0, 12353, 12368, 12369], "entries": [270, 4382, 270, 4382, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
-  {"id": 228, "name": "boulder beside an east bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 12356, 0, 12372, 12373], "entries": [4382, 270, 4382, 270, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
-  {"id": 229, "name": "boulder below a north shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12408, 12424], "entries": [16840, 16841, 16839, 16838, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
-  {"id": 230, "name": "boulder beside a west shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12425, 12409], "entries": [16840, 16839, 16841, 16838, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
-  {"id": 231, "name": "boulder beside an east shore, sea", "like": 197, "was": [8194, 8195, 8195, 8194, 12418, 12419, 12434, 12435], "entries": [16838, 16841, 16839, 16840, 4237, 4238, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0}
+  {"id": 189, "name": "boulder below a north bank, fresh water", "like": 197, "was": [12397, 12398, 270, 270, 4237, 4238, 4253, 4254], "entries": [168, 183, 4382, 4382, 12455, 12457, 4253, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 227, "name": "boulder beside a west bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 0, 12353, 12368, 12369], "entries": [168, 4382, 219, 4382, 12474, 4238, 12485, 4254], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 228, "name": "boulder beside an east bank, fresh water", "like": 197, "was": [12462, 12463, 8195, 8194, 12356, 0, 12372, 12373], "entries": [4382, 183, 4382, 235, 4237, 12508, 4253, 12509], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 229, "name": "boulder below a north shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12408, 12424], "entries": [16840, 16841, 16839, 16838, 12525, 12546, 12578, 12594], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 230, "name": "boulder beside a west shore, sea", "like": 197, "was": [20744, 20760, 20760, 20744, 0, 0, 12425, 12409], "entries": [16840, 16839, 16841, 16838, 12603, 12610, 12619, 12594], "attributes": 4112, "collision": 1, "elevation": 0},
+  {"id": 231, "name": "boulder beside an east shore, sea", "like": 197, "was": [8194, 8195, 8195, 8194, 12418, 12419, 12434, 12435], "entries": [16838, 16841, 16839, 16840, 12626, 12634, 12578, 12636], "attributes": 4112, "collision": 1, "elevation": 0}
  ]
 }

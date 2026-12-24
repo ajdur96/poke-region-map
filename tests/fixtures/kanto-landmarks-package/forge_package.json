@@ -48,6 +48,14 @@
             1007
           ]
         },
+        "drawn": [
+          [
+            19,
+            16,
+            9,
+            8
+          ]
+        ],
         "landmark": {
           "kind": "power-plant",
           "look": "powerPlant",
@@ -77,6 +85,14 @@
             1283
           ]
         },
+        "drawn": [
+          [
+            17,
+            13,
+            7,
+            6
+          ]
+        ],
         "landmark": {
           "kind": "mansion",
           "look": "pokemonMansion",
@@ -99,6 +115,14 @@
             863
           ]
         },
+        "drawn": [
+          [
+            20,
+            13,
+            5,
+            5
+          ]
+        ],
         "landmark": {
           "kind": "ruins",
           "look": "tanoby",
@@ -128,6 +152,14 @@
             828
           ]
         },
+        "drawn": [
+          [
+            13,
+            10,
+            13,
+            11
+          ]
+        ],
         "landmark": {
           "kind": "landfill",
           "look": "stoneDoorYard",

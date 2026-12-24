@@ -1,0 +1,481 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "maps": [
+    {
+      "file": "maps/Range_0_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_0_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_0_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_0_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_1_1F.json",
+      "group": "gMapGroup_RangeInside"
+    },
+    {
+      "file": "maps/Range_1_1_2F.json",
+      "group": "gMapGroup_RangeInside"
+    },
+    {
+      "file": "maps/Range_1_1_3F.json",
+      "group": "gMapGroup_RangeInside"
+    },
+    {
+      "file": "maps/Range_1_1_Peak.json",
+      "group": "gMapGroup_RangeInside"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_RANGE_1_1",
+    "x": 17,
+    "y": 20
+  },
+  "region": {
+    "name": "Range",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_RANGE_0_0",
+        "openings": {
+          "E": [
+            431,
+            467,
+            503,
+            539,
+            575
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_RANGE_1_0",
+        "openings": {
+          "W": [
+            396,
+            432,
+            468,
+            504,
+            540
+          ],
+          "S": [
+            1267,
+            1268,
+            1269,
+            1270,
+            1271
+          ]
+        },
+        "drawn": [
+          [
+            13,
+            23,
+            4,
+            4
+          ],
+          [
+            10,
+            8,
+            4,
+            4
+          ],
+          [
+            20,
+            22,
+            4,
+            4
+          ],
+          [
+            27,
+            23,
+            4,
+            4
+          ],
+          [
+            17,
+            2,
+            17,
+            15
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "townRock",
+          "door": [
+            24,
+            16
+          ],
+          "exitOf": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_RANGE_0_1",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_RANGE_1_1",
+        "openings": {
+          "N": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ]
+        },
+        "drawn": [
+          [
+            13,
+            3,
+            20,
+            17
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "mountain",
+          "door": [
+            22,
+            19
+          ],
+          "exit": [
+            1,
+            0
+          ],
+          "floors": [
+            {
+              "map": "MAP_RANGE_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  39,
+                  43
+                ],
+                "on": [
+                  9,
+                  6
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 43,
+                  "y": 22
+                },
+                {
+                  "dir": "S",
+                  "x": 43,
+                  "y": 18
+                },
+                {
+                  "dir": "W",
+                  "x": 32,
+                  "y": 28
+                },
+                {
+                  "dir": "E",
+                  "x": 26,
+                  "y": 13
+                },
+                {
+                  "dir": "W",
+                  "x": 28,
+                  "y": 28
+                },
+                {
+                  "dir": "S",
+                  "x": 14,
+                  "y": 29
+                },
+                {
+                  "dir": "S",
+                  "x": 24,
+                  "y": 29
+                },
+                {
+                  "dir": "S",
+                  "x": 54,
+                  "y": 10
+                }
+              ]
+            },
+            {
+              "map": "MAP_RANGE_1_1_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  22,
+                  38
+                ],
+                "on": [
+                  25,
+                  28
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 31,
+                  "x1": 36,
+                  "y": 23
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 21,
+                  "y": 23
+                },
+                {
+                  "dir": "W",
+                  "x": 38,
+                  "y": 20
+                },
+                {
+                  "dir": "W",
+                  "x": 16,
+                  "y": 37
+                },
+                {
+                  "dir": "E",
+                  "x": 11,
+                  "y": 15
+                },
+                {
+                  "dir": "S",
+                  "x": 46,
+                  "y": 28
+                },
+                {
+                  "dir": "E",
+                  "x": 31,
+                  "y": 28
+                },
+                {
+                  "dir": "S",
+                  "x": 14,
+                  "y": 22
+                },
+                {
+                  "dir": "S",
+                  "x": 9,
+                  "y": 36
+                }
+              ]
+            },
+            {
+              "map": "MAP_RANGE_1_1_3F",
+              "name": "3F",
+              "ways": {
+                "exit": [
+                  7,
+                  11
+                ],
+                "back": [
+                  7,
+                  14
+                ],
+                "on": [
+                  9,
+                  6
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "E",
+                  "x": 27,
+                  "y": 25
+                },
+                {
+                  "dir": "S",
+                  "x": 29,
+                  "y": 13
+                },
+                {
+                  "dir": "S",
+                  "x": 40,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 14,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 27,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 24,
+                  "y": 19
+                }
+              ]
+            },
+            {
+              "map": "MAP_RANGE_1_1_PEAK",
+              "name": "Peak",
+              "ways": {
+                "back": [
+                  24,
+                  25
+                ],
+                "end": [
+                  30,
+                  8
+                ]
+              },
+              "outdoor": true
+            }
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_RANGE_M1_M1"
+      },
+      {
+        "map": "MAP_RANGE_0_M1"
+      },
+      {
+        "map": "MAP_RANGE_1_M1"
+      },
+      {
+        "map": "MAP_RANGE_M1_0"
+      },
+      {
+        "map": "MAP_RANGE_M1_1"
+      },
+      {
+        "map": "MAP_RANGE_2_M1"
+      },
+      {
+        "map": "MAP_RANGE_2_0"
+      },
+      {
+        "map": "MAP_RANGE_2_1"
+      },
+      {
+        "map": "MAP_RANGE_M1_2"
+      },
+      {
+        "map": "MAP_RANGE_0_2"
+      },
+      {
+        "map": "MAP_RANGE_1_2"
+      },
+      {
+        "map": "MAP_RANGE_2_2"
+      }
+    ]
+  }
+}

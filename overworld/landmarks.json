@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-landmarks/1",
  "about": "O8a (OW-08): what stands at a landmark on the overworld, by kind. Metatile ids row by row; every pair, the grass around included, occurs in Emerald or is listed in approvedPairs.json (tools/overworld/buildSolverRules.py checks). A kind with several looks takes them in turn, but one with a look at sea takes that where the sea is wide enough, else its next. door: the tile the player walks into; sea: stands in open sea, plain sea tiles left to the solver; level: the elevation the look stands at in Emerald, brought down to the field's 3; ring: open grass kept on every side, or only in front.",
- "kinds": {"ruins": "tanoby", "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "sewerArch", "landfill": ["junkyard", "stoneDoorYard"], "deep-forest": "woodsGate", "power-plant": "powerPlant", "mansion": ["museum", "devon", "pokemonMansion"], "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "wreck": "shipwreck", "ice-cave": ["islandCave", "mound"], "dive-spot": "diveSpot", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
+ "kinds": {"ruins": ["tanoby", "stones", "oldFort", "stoneAvenue"], "cemetery": "graves", "cave": ["mound", "brownCave"], "sea-cave": "mound", "mine": "mound", "sewer": "sewerArch", "landfill": ["junkyard", "stoneDoorYard"], "deep-forest": "woodsGate", "power-plant": "powerPlant", "mansion": ["museum", "devon", "pokemonMansion"], "desert-ruins": "mirageTower", "swamp": "swampGate", "volcanic": "lavaCave", "tower": "tower", "trick-house": "trickHouse", "wreck": "shipwreck", "ice-cave": ["islandCave", "mound"], "dive-spot": "diveSpot", "great tree": "roundTrees", "big rock with a sign": "tallRock"},
  "looks": {
   "stones": {
    "secondary": "fortree",
@@ -251,6 +251,36 @@
     [543, 548, 549, 550, 547],
     [551, 552, 553, 554, 555],
     [  1, 556, 557, 558, 559]]},
+  "stoneAvenue": {
+   "secondary": "kantolandmarks",
+   "source": "The Tanoby Ruins chamber, with General's rocks two and two along its way in",
+   "door": [6, 4],
+   "ring": "all",
+   "cells": [
+    [  1,   1,   1,   1, 540, 541, 541, 541, 542,   1,   1,   1,   1],
+    [  1,   1,   1,   1, 543, 544, 545, 546, 547,   1,   1,   1,   1],
+    [  1,   1,   1,   1, 543, 548, 549, 550, 547,   1,   1,   1,   1],
+    [  1,   1,   1,   1, 551, 552, 553, 554, 555,   1,   1,   1,   1],
+    [  1,   1,   1,   1,   1, 556, 557, 558, 559,   1,   1,   1,   1],
+    [  1, 104, 106,   1,   1,   1,   1,   1,   1,   1, 104, 106,   1],
+    [  1, 120, 122,   1,   1,   1,   1,   1,   1,   1, 120, 122,   1],
+    [  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1],
+    [  1, 104, 106,   1,   1,   1,   1,   1,   1,   1, 104, 106,   1],
+    [  1, 120, 122,   1,   1,   1,   1,   1,   1,   1, 120, 122,   1],
+    [  1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1,   1]]},
+  "oldFort": {
+   "secondary": "kantolandmarks",
+   "source": "The door of FireRed's Ruin Valley in a bank of General cliff round a court",
+   "door": [6, 2],
+   "ring": "all",
+   "cells": [
+    [104, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106],
+    [112, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 113, 114],
+    [112, 113, 116, 121, 121, 601, 602, 603, 121, 121, 137, 113, 114],
+    [112, 113, 114,   1,   1, 604,   1, 605,   1,   1, 112, 113, 114],
+    [112, 113, 114,   1,   1,   1,   1,   1,   1,   1, 112, 113, 114],
+    [112, 113, 114,   1,   1,   1,   1,   1,   1,   1, 112, 113, 114],
+    [120, 121, 122,   1,   1,   1,   1,   1,   1,   1, 120, 121, 122]]},
   "powerPlant": {
    "secondary": "kantolandmarks",
    "source": "FireRed's Kanto Power Plant (Route 10, 3 to 11, 34 to 41), without the cliff behind it",

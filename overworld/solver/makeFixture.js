@@ -120,7 +120,7 @@ function makeHarborFixture(name, seed, opts = {}){
   const gridW = opts.sea ? 7 : 6, gridH = 5, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36, SEA = 0;
   const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), river = new Uint8Array(SW*SH), lake = new Uint8Array(SW*SH);
   const put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
-  put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, SW - 1, 19, SEA); put(terrain, 13, 9, SW - 1, 10, SEA); put(river, 10, 6, 10, opts.sea ? 7 : 11, 1); put(river, 10, 3, 10, 5, 1);
+  put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, SW - 1, 19, SEA); put(terrain, 13, 9, SW - 1, 10, SEA); put(river, 10, 6, 10, opts.sea ? 7 : 11, 1); put(river, 10, 3, 10, 5, 1); if (opts.wide) put(lake, 9, 3, 10, 7, 1);
   if (!opts.sea) put(terrain, 17, 13, 18, 14, 1);
   const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3], ...(opts.sea ? [[5, 3]] : [])]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
   const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
@@ -131,6 +131,7 @@ function makeHarborFixture(name, seed, opts = {}){
     routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })), ...(opts.sea ? { landmarks:opts.sea } : {}) },
   { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; fromPlan.js)` });
 }
+// O8a wideRiver: the harbor with a river between its towns that no bridge spans, so the way there needs Surf
 // O8a openSea: the harbor with open sea drawn as sea, a look that stands in it in each of its three squares, and a river of
 // its own that never meets it
 const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5, y:3, kind:'dive-spot' }];
@@ -139,8 +140,10 @@ const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1,
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
 const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansion', 'devon'], [1, 1, 'landfill', 'junkyard']];      // looks cut from Emerald's cities, set on grass
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
-const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower']];      // a mine, which goes down, and a cave that goes up
-const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano']];      // a mountain with a square to its north stands whole, and so does a volcano
+const RUIN_MARKS = [[0, 0, 'ruins', 'tanoby'], [1, 0, 'ruins', 'oldFort'], [0, 1, 'ruins', 'stoneAvenue'], [1, 1, 'ruins', 'stones']];
+const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a cave that goes up, and its second way out
+const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano'], [1, 0, 'cave', 'townLedge', [1, 1]]];      // a mountain with a square to its north stands whole, and so does a volcano; the cave's second door lets the player out into a town
+const RANGE_MARKS = [[1, 1, 'cave', 'mountain'], [1, 0, 'cave', 'townRock', [1, 1]]];      // a mountainy town and the land round it, one range over all four squares
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
 // O8a hills3x3: the same forest and meadow with relief: higher ground to the north-east, every square's highest cell given
@@ -153,7 +156,9 @@ function makeLandmarkFixture(name, seed, marks, opts){
   const { kinds } = require('../landmarks.json');
   const fx = makeWoodsFixture(name, seed, opts);
   for (const q of fx.squares){ q.trail = [...new Set([...q.path, ...q.trail])]; q.path = []; q.junction = null; }     // grass trails: no towns to join
-  for (const [x, y, kind, look] of marks) fx.squares.find(q => q.x === x && q.y === y).landmark = { kind, look:look || [kinds[kind]].flat()[0] };
+  const at = (x, y) => fx.squares.find(q => q.x === x && q.y === y);
+  for (const [x, y, kind, look, exitOf] of marks){ at(x, y).landmark = { kind, look:look || [kinds[kind]].flat()[0], ...(exitOf ? { exitOf } : {}) }; if (exitOf) at(...exitOf).landmark.exit = [x, y]; }
+  for (const q of fx.squares) if (q.landmark && /^town/.test(q.landmark.look)){ q.town = { buildings:['pokemonCenter', 'mart', 'house', 'house'] }; q.mass = q.mass.replace(/1/g, '0'); }
   return fx;
 }
 const REGIONS = {
@@ -162,9 +167,15 @@ const REGIONS = {
   moreLandmarks:() => makeLandmarkFixture('moreLandmarks', 8303, MORE_MARKS, FOUR),
   cityLandmarks:() => makeLandmarkFixture('cityLandmarks', 8404, CITY_MARKS, FOUR),
   kantoLandmarks:() => makeLandmarkFixture('kantoLandmarks', 8505, KANTO_MARKS, FOUR),
+  ruins:() => makeLandmarkFixture('ruins', 8506, RUIN_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
-  peak:() => makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR),
+  peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
+  range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
+    const { pastRocky, joins } = require('./fromPlan.js'), none = { role:'beyond', look:true, rocky:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:'1'.repeat(81), water:'0'.repeat(81) };
+    for (const k of pastRocky(fx.squares)){ const [x, y] = k.split(',').map(Number); fx.squares.push({ x, y, ...none }); }
+    Object.assign(fx, joins(fx.squares, 9)); return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
+  wideRiver:() => makeHarborFixture('wideRiver', 9303, { wide:true }).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),
   grass2x2:() => makeRegionFixture('grass2x2', 2, 2, [[0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 1, 1]], 2202),

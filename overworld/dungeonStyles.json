@@ -1,6 +1,7 @@
 {
   "format": "poke-region-map-dungeon-styles/1",
   "about": {
+    "peaks.snowBelow": "a peak has snow where the yearly mean temperature at its real height is this or colder, in °C: 0 is frozen on a year's average. Higher gives more snowy peaks",
     "looks": "Emerald rock to draw it in: granite (Granite Cave, Victory Road), shoal (Shoal Cave), origin (Cave of Origin), gems (the same rock with stairs, bridges and gems in its walls). Several caves of a kind take them in turn.",
     "floors": "each floor's size in tiles, wide by tall, first floor first; three floors (DU-01)",
     "rooms": "rooms carved on each floor; fewer if they don't fit",
@@ -9,12 +10,13 @@
     "passageWidth": "narrowest and widest passage, in tiles",
     "loops": "extra passages that make a way round, as a share of the rooms",
     "terraces": "share of rooms with ground a level up, 0 to 1 (not in the origin look, which has no stairs)",
-    "bridges": "bridges to walk over and under on each floor, always two walls up (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
+    "bridges": "bridges to walk over and under on each floor, always two walls up, half of them west to east and half north to south (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
     "beaches": "beaches with sand and a pool on each floor (shoal look only)",
     "deepPools": "chance that a beach's pool is a big one with deep water to surf on, 0 to 1 (shoal look only)",
     "lakes": "lakes to surf on, on each floor; a part of one is a chance: 0.4 is four floors in ten (not in the origin look)",
     "alcoves": "chance that a lake has an island or hides an alcove only a surfing player can reach, 0 to 1",
     "surfWays": "chance that the way on lies on the island or in the alcove of a lake, so only a surfing player gets on, 0 to 1; the floor then has at least one lake",
+    "ledges": "ledges to jump off on each floor, at most: the first ones shut a passage one way where there is another way round (granite and shoal looks only)",
     "sandStrips": "loose strips of sand on each floor, at most (shoal look only)",
     "rocks": "loose rocks on each floor, at most",
     "ladderSteps": "least steps from the way in to the way on, by floor",
@@ -23,14 +25,15 @@
     "wallsTouched": "how many walls a beach or a lake leans on: the weights of none, one, two that meet, and three",
     "wallHeight": "lowest and highest a floor's outer walls stand, in steps of rock, 2 or more: each floor takes one between them. Tall walls take ground from the floor: 5 fits today's sizes, 8 wants about 84 by 80"
   },
+  "peaks": { "snowBelow": 0 },
   "kinds": {
     "cave": {
       "looks": ["granite"], "floors": [[60, 48], [56, 46], [48, 40]], "rooms": [12, 11, 8], "roomWidth": [8, 16], "roomHeight": [5, 10], "roughness": 0.9,
-      "passageWidth": [3, 4], "loops": 0.25, "terraces": 0.45, "bridges": [0, 1, 0], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 14, "lakes": 0.5, "alcoves": 0.6, "surfWays": [0, 0.3, 0.3], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
+      "passageWidth": [3, 4], "loops": 0.25, "terraces": 0.45, "bridges": [0, 1, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [8, 8, 6], "rocks": 14, "lakes": 0.5, "alcoves": 0.6, "surfWays": [0, 0.3, 0.3], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
     },
     "sea-cave": {
       "looks": ["shoal"], "floors": [[70, 58], [66, 56], [58, 52]], "rooms": [9, 8, 6], "roomWidth": [10, 18], "roomHeight": [6, 11], "roughness": 0.8,
-      "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [2, 2, 1], "deepPools": 0.8, "lakes": [0, 0.5, 1], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "sandStrips": 5, "rocks": 10, "ladderSteps": [60, 60, 45], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 3]
+      "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [2, 2, 1], "deepPools": 0.8, "lakes": [0, 0.5, 1], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "sandStrips": 5, "ledges": [3, 3, 2], "rocks": 10, "ladderSteps": [60, 60, 45], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 3]
     },
     "mine": {
       "looks": ["gems"], "floors": [[62, 48], [60, 48], [52, 42]], "rooms": [14, 13, 9], "roomWidth": [6, 8], "roomHeight": [4, 5], "roughness": 0,

@@ -57,7 +57,7 @@ jobs:
           git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
             '/data/tilesets/**/metatiles.bin' /data/event_scripts.s /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/ /charmap.txt
       - name: Unit tests and vanilla round trip
-        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py tools/export/testPeakSnow.py
       - name: Region checkers on the 3x3 (O7)
         run: |
           python -m unittest -v tools/overworld/testRegionCheck.py tools/overworld/testCaveRules.py
@@ -68,10 +68,13 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
+          python tools/overworld/regionCheck.py tests/fixtures/wide-river-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/more-landmarks-package
+          python tools/overworld/regionCheck.py tests/fixtures/ruins-package
           python tools/overworld/regionCheck.py tests/fixtures/caves-package
           python tools/overworld/regionCheck.py tests/fixtures/peak-package
+          python tools/overworld/regionCheck.py tests/fixtures/range-package
           python tools/overworld/regionCheck.py tests/fixtures/city-landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
       - name: Budget check on the clean engine
@@ -199,8 +202,8 @@ jobs:
           if-no-files-found: ignore
 
   build-landmarks:
-    # The other half of the region builds, side by side with build-rom so that neither nears its time limit:
-    # rivers past the edge, wet corners, every landmark look, caves and open sea, each built, walked and looked at.
+    # More region builds, side by side with build-rom and build-caves so that none nears its time limit:
+    # rivers past the edge, wet corners and every landmark look, each built, walked and looked at.
     needs: round-trip
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -242,6 +245,28 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/kanto-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/kantoLandmarks_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --no-build --out "$RUNNER_TEMP/kantoLandmarks"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --out "$RUNNER_TEMP/kantoLandmarks_views"
+      - name: The same for the four looks a region's ruins take in turn (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/ruins-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/ruins_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/ruins-package --no-build --out "$RUNNER_TEMP/ruins"
+
+  build-caves:
+    # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.
+    needs: round-trip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md) and the emulator library
+        # GitHub's Ubuntu mirror (azure) sometimes slows to a trickle without ever failing, so apt waits for hours.
+        # Downloads get a time limit, then a second try without that mirror; apt keeps what it already fetched.
+        # No recommended packages: they add 463 MB of C++ libraries for ARM, and the engine is C.
+        timeout-minutes: 15
+        run: bash tools/export/ciToolchain.sh
+      - name: Build the region with a river no bridge spans, and surf over it on the way (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/wide-river-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/wideRiver_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/wide-river-package --no-build --out "$RUNNER_TEMP/wideRiver"
       - name: Build the region with a mine, a mountain cave and the tower, walk to each door and through mine and cave (O8a, D4)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"
@@ -252,6 +277,11 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/peak-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/peak_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/peak-package --no-build --out "$RUNNER_TEMP/peak"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/peak-package --out "$RUNNER_TEMP/peak_views"
+      - name: Build the region with a mountain range over four squares, walk it and both doors of its cave (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/range-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/range_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/range-package --no-build --out "$RUNNER_TEMP/range"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/range-package --out "$RUNNER_TEMP/range_views"
       - name: Build the region with open sea, walk it, then surf to the wreck, the island cave and the dive spot (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/open-sea-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/openSea_report.json"

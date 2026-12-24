@@ -18,6 +18,7 @@
 
 const WIDEN = 0.45;                             // chance a free side of a water cell is widened by one tile
 const ROCK_DEPTH = [1, 5];                      // tiles from the edge a rock's outer side may lie; the line wanders in between
+const NEAR_BANK = 2;                            // how far in the line may stand at a bank, where the land beside it closes too; a tile more for each tile off it
 const STONES = 8;                               // the widest river closed with boulders alone
 const STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const SIDES = { N:[0, -1], S:[0, 1], W:[-1, 0], E:[1, 0] };
@@ -141,6 +142,9 @@ function layWater(R, fx){
 //   boulder  one tile, where the line meets a bank, and now and then in between. A river up to STONES tiles wide gets nothing else: stones
 //            from bank to bank, one step up or down from each to the next, with the water running on between them
 // A rock stands in the water or on land, never across a bank (owner, 2026-12-22).
+// The line stands right where the water leaves the map, from bank to bank (owner, 2026-12-24: long rows of stones "don't look natural", and
+// the player may go on along the other bank till the map ends). Where the river turns just inside the edge, it stands on the edge
+// itself or in the first row of the scenery.
 // The line takes the cheapest way (dynamic programming over k): rocks end to end, each a little nearer or farther than the
 // last, next to nothing but tiles Emerald (or an approved pair) puts them with. It meets a neighbouring square's line at depth
 // 2, where that square ends on the same side.
@@ -150,7 +154,12 @@ function rockLine(R, fx, L, q, side, has){
   const wet = (k, d) => { const [x, y] = at(k, d); return seen(x, y); };
   const state = (x, y) => { const c = `${x},${y}`; return L.rocks.has(c) ? L.rocks.get(c) : L.bridges.has(c) ? L.bridges.get(c) : seen(x, y) ? L.stateAt(x, y, seen) : -1; };
   if (!Array.from({ length:N }, (_, k) => wet(k, 0)).some(v => v)) return;
-  const runs = []; for (let k = 0; k < N; k++) if (wet(k, 2)){ let e = k; while (e + 1 < N && wet(e + 1, 2)) e++; runs.push([k, e]); k = e; }
+  // the ways out: where the water meets the edge, and how far in it stays as wide as it is there. Past that it is water the player may use
+  const runs = []; for (let k = 0; k < N; k++) if (wet(k, 0)){ let e = k; while (e + 1 < N && wet(e + 1, 0)) e++; runs.push([k, e, inward(k, e)]); k = e; }
+  function inward(a, e){ let d = 0; while (d < ROCK_DEPTH[1]){ const w = k => k >= 0 && k < N && wet(k, d + 1); if (w(a - 2) || w(e + 2)) break; let full = true; for (let k = a + 1; k < e && full; k++) full = w(k); if (!full) break; d++; } return d; }
+  const spread = k => { const run = runs.find(([a, e]) => k >= a - 1 && k <= e + 1); if (!run) return null;
+    const narrow = run[0] > 0 && run[1] < N - 1 && run[1] - run[0] < STONES, off = Math.min(run[0] > 0 ? Math.abs(k - run[0]) : N, run[1] < N - 1 ? Math.abs(run[1] - k) : N), hi = Math.min(run[2], NEAR_BANK + (narrow ? 0 : off));
+    return [Math.min(narrow ? 0 : ROCK_DEPTH[0], hi - 1), hi, run]; };     // the depths a line may take there
   const pick = (...v) => hash(fx.seed, ox, oy, side.charCodeAt(0), ...v) % 1000/1000;
   const shapeOf = s => { for (const [kind, set] of [['pond', R.water.shapes], ['sea', R.water.ocean]]) for (const [n, v] of Object.entries(set || {})) if (v === s) return [kind, n]; return null; };
   // a rock's tiles, or null where it doesn't fit. len along the edge, dep across it; t: which small rock, -1 a block built from its nine parts, -3 a boulder
@@ -172,11 +181,10 @@ function rockLine(R, fx, L, q, side, has){
   // every rock that may start at tile k
   const options = k => {
     const out = [], add = (len, d, dep, t, cost) => { if (k + len > N || ((k === 0 || k + len === N) && !(d <= 3 && d + dep > 2))) return; const cells = rock(k, len, d, dep, t); if (cells) out.push({ len, d, dep, t, cells, cost }); };
-    const [lo, hi] = ROCK_DEPTH, run = runs.find(([a, e]) => k >= a && k <= e);
-    if (!run) return out;
-    const stones = run[0] > 0 && run[1] < N - 1 && run[1] - run[0] < STONES, bank = (k === run[0] && k > 0) || (k === run[1] && k < N - 1);
+    const [lo, hi, run] = spread(k) || []; if (!run) return out;
+    const stones = run[0] > 0 && run[1] < N - 1 && run[1] - run[0] < STONES, bank = (k <= run[0] && k > 0) || (k >= run[1] && k < N - 1);
     for (let d = lo; d <= hi; d++){
-      if (stones || bank || pick(k, 5) < 0.12) add(1, d, 1, -3, stones ? 2*pick(k, d) : 1 + 2*pick(k, d));
+      add(1, d, 1, -3, stones ? 2*pick(k, d) : bank || pick(k, 5) < 0.12 ? 1 + 2*pick(k, d) : 6);      // anywhere else only where no rock fits: a gap would be an invisible wall
       if (stones) continue;
       for (let t = 0; t < 2; t++) add(2, d, 2, t, 2*pick(k, d, t));
       for (const [len, dep] of [[3, 2], [3, 3], [4, 3], [4, 2]]) if (d + dep <= hi + 2 && pick(k, len, 7) < 0.4) add(len, d, dep, -1, 1.6*pick(k, d, len, dep));
@@ -189,21 +197,22 @@ function rockLine(R, fx, L, q, side, has){
   for (let k = 0; k < N; k++){
     const next = options(k);
     for (const e of best[k].values()){
-      put(k + 1, { ...e, cost:e.cost + (wet(k, 2) ? 12 : 0) });
+      put(k + 1, { ...e, cost:e.cost + (wet(k, 0) ? 12 : 0) });
       for (const o of next){
         if (e.end === k && (o.d > e.d + e.dep || e.d > o.d + o.dep || Math.abs(o.d - e.d) > 1 || !meets(e.cells, o.cells))) continue;
         put(k + o.len, { ...o, cost:e.cost + o.cost + (e.end === k && o.d === e.d ? o.t === -3 ? 3 : 1 : 0) + (e.t === o.t ? 0.5 : 0), k, end:k + o.len, prev:e });
       }
     }
   }
-  const depth = new Array(N).fill(-1);
+  const NONE = -9, depth = new Array(N).fill(NONE);
   for (let e = [...best[N].values()].reduce((a, b) => b.cost < a.cost ? b : a); e && e.cells; e = e.prev){ for (let j = 0; j < e.len; j++) depth[e.k + j] = e.d + e.dep - 1; for (const [c, s] of e.cells) L.rocks.set(c, s); }
-  // shut the water from the line outwards; beside a gap, as deep as the nearest rock
-  for (let k = 0; k < N; k++){
-    let g = 0; while (g < N && !((depth[k - g] ?? -1) >= 0 || (depth[k + g] ?? -1) >= 0)) g++;
-    const D = g === N ? 0 : Math.max(depth[k - g] ?? -1, depth[k + g] ?? -1);
-    for (let d = 0; d <= D; d++) if (wet(k, d)){ const [x, y] = at(k, d); if (!L.bridges.has(`${x},${y}`)) L.shut.add(`${x},${y}`); }
-  }
+  // shut the water between the line and the edge, and none beside it: what the edge's own water joins without passing a rock, no deeper than the nearest one
+  const limit = k => { let g = 0; while (g < N && (depth[k - g] ?? NONE) === NONE && (depth[k + g] ?? NONE) === NONE) g++; return Math.max(depth[k - g] ?? NONE, depth[k + g] ?? NONE); };
+  const out = new Set(), todo = [], go = (k, d) => { const [x, y] = at(k, d), c = `${x},${y}`; if (k < 0 || k >= N || d < 0 || !wet(k, d) || out.has(c) || L.bridges.has(c)) return;
+    if (!L.rocks.has(c)){ if (d > limit(k) || !spread(k)) return; todo.push([k, d]); } out.add(c); };
+  for (let k = 0; k < N; k++) go(k, 0);
+  for (const [k, d] of todo) for (const [i, j] of STEPS) go(k + i, d + j);
+  for (const c of out) L.shut.add(c);
 }
 
 // one square's view of the region's water, in the square's own tiles

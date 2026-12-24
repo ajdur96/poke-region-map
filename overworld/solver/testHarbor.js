@@ -47,5 +47,26 @@ check(r.ok, `harbor solves, every pair legal or approved, squares past the edge 
   const open = clone(maps), l = open.findIndex(m => m.look); open[l].blocks[5*N + 5] &= ~(3 << 10);
   const t = G.technical(kb, 'rustboro', open, r.seams, load(path.join(ROOT, 'overworld', 'approvedPairs.json'))); check(t.issues.some(q => q.rule === 'scenery tile the player could enter'), 'a square past the edge that could be entered is refused');
 }
+{ // a river between the towns that no bridge spans: its way over needs Surf (owner, 2026-12-23)
+  const wide = load(path.join(__dirname, 'fixtures', 'wideRiver.json')), w = runPair(wide, { kb, rules:R }), q = at(wide, 2, 1); check(JSON.stringify(REGIONS.wideRiver()) === JSON.stringify(wide), 'wideRiver fixture equals a fresh makeFixture');
+  check(q.swim && q.swim.map(g => g.join()).join('|') === 'W|E' && !q.crossings.length, 'the way between the towns swims, and no water gives way to it');
+  check(w.ok, 'wideRiver solves, and both towns are reached');
+  const maps = w.squares.map(q => ({ blocks:q.blocks, w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:q.secondary, look:q.look, sea:q.sea, planned:!q.look }));
+  check(G.gameplay(kb, 'rustboro', maps, w.seams).issues.some(q => q.rule === 'opening does not reach opening'), 'a way that needs Surf and does not say so is refused');
+  const dir = path.join(ROOT, 'tests', 'fixtures', 'wide-river-package', 'maps');
+  check(w.squares.filter(q => !q.look).every(q => { const b = load(path.join(dir, `WideRiver_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((v, c) => b.metatile[(c/N) | 0][c % N] === (v & 0x3ff)); }), "tests/fixtures/wide-river-package holds this solve");
+}
+{ // where the map ends on water (owner, 2026-12-24): a few loose stones, never a long row of them, and the other bank can be walked
+  const stones = new Set(Object.values(R.water.rocks.boulder).flatMap(o => Object.values(o)).map(k => R.states[k].id));
+  const rowOf = f => { const set = new Set(); let most = 0; for (const q of f.squares) q.blocks.forEach((b, c) => { if (stones.has(b & 0x3ff)) set.add(`${q.x*N + c % N},${q.y*N + ((c/N) | 0)}`); });
+    for (const c of set) for (const [i, j] of [[1, 0], [0, 1]]){ const [x, y] = c.split(',').map(Number); let n = 1; while (set.has(`${x + i*n},${y + j*n}`)) n++; most = Math.max(most, n); } return [most, set.size]; };
+  for (const name of ['rivers3x3', 'wideRiver', 'harbor']){
+    const f = name === 'harbor' ? r : runPair(load(path.join(__dirname, 'fixtures', `${name}.json`)), { kb, rules:R }), [most, all] = rowOf(f);
+    check(all > 0 && most <= 3, `${name}: ${all} stones, no row of them longer than 3 (${most})`);
+  }
+  const Open = require('./open.js'), n = 12, ground = new Uint8Array(n*n).fill(Open.CLOSED);
+  for (let y = 0; y < n; y++) for (const x of [1, 2, 8, 9]) ground[y*n + x] = Open.OPEN;
+  check(Open.staysJoined(ground, n, new Set([5*n + 1])) && !Open.staysJoined(ground, n, new Set([5*n + 8, 5*n + 9])), 'each bank of a river stays in one piece, whichever side it is on');
+}
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);

@@ -73,6 +73,8 @@ if (r1.ok){
     check(G.technical(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'unattested east pair'), 'technical gate rejects an unattested pair'); }
   { const m = maps(); for (const c of m[0].ports.W) m[0].blocks[c] = tree;
     check(G.gameplay(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'opening does not reach opening'), 'gameplay gate rejects a closed opening'); }
+  { const m = maps(), c = m[0].ports.W[1] + 2; m[0].blocks[c] = 1 | (1 << 10);
+    check(G.gameplay(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'an invisible wall'), 'gameplay gate rejects blocked grass, an invisible wall'); }
   { const m = maps(), open = new Set(m[0].ports.E.map(c => (c/N) | 0)); let y = 2; while (open.has(y)) y++;
     m[1].blocks[y*N] = m[1].blocks[m[1].ports.W[1]];
     check(G.gameplay(kb, fx.secondary, m, fx.seams).issues.some(x => x.rule === 'seam open outside the agreed openings'), 'gameplay gate rejects a seam opened outside its ports'); }

@@ -18,9 +18,9 @@ check(r.ok, `openSea solves and passes both gates (${r.ms} ms)`);
 {
   check(r.squares.every(q => !(ids(q).has(SEA) && ids(q).has(POND))), 'no square mixes sea and pond water');
   check(ids(at(r, 2, 1)).has(POND) && ids(at(r, 5, 3)).has(SEA), 'the river stays fresh, the bay is sea');
-  const K = G.kbIndex(kb, 'petalburg'), sea = at(r, 5, 3); let odd = 0;
+  const K = G.kbIndex(kb, 'petalburg', { sets:load(path.join(ROOT, 'overworld', 'approvedPairs.json')).sets.filter(a => ['boulders', 'tree-at-a-bank'].includes(a.id)) }), sea = at(r, 5, 3); let odd = 0;
   for (let y = 0; y < N; y++) for (let x = 0; x < N - 1; x++) if (!K.pairs.east.has((sea.blocks[y*N + x] & 0x3ff)*1024 + (sea.blocks[y*N + x + 1] & 0x3ff))) odd++;
-  check(odd === 0, "the dive spot's square uses only Emerald's own pairs of General tiles");
+  check(odd === 0, "the dive spot's square uses only Emerald's own pairs of General tiles, but for boulders and the tree at a bank");
   const put = r.squares.filter(q => q.landmark);
   check(put.map(q => q.landmark.look).sort().join() === 'diveSpot,islandCave,shipwreck', 'the wreck, the island cave and the dive spot each stand in their square');
   check(put.every(q => { const m = q.landmark, l = looks[m.look]; return l.cells.every((row, y) => row.every((id, x) => (q.blocks[(m.y + y)*N + m.x + x] & 0x3ff) === id)); }), 'whole, tile for tile');

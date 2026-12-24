@@ -43,6 +43,12 @@ class RegionCheck(unittest.TestCase):
         self.assertEqual(r['treeCutsOffScreen'], 0)
         self.assertNotIn('corner shows the border, not the square there', self.rules(r))
 
+    def testInvisibleWallIsCaught(self):
+        m, x, y = self.start
+        r = self.run_(lambda maps: put(maps, m, x + 1, y, (1, 1, 0)))
+        self.assertIn('an invisible wall', self.rules(r))
+        self.assertFalse(r['pass'])
+
     def testTreeHalvesMatchVanilla(self):
         """Every rule in TREE_NEEDS holds for at least 95% of vanilla's General neighbour pairs (rare tiles: all but one)."""
         seen = {d: collections.defaultdict(collections.Counter) for d in rc.STEP}

@@ -1,0 +1,196 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "kantoLandmarks"
+  ],
+  "maps": [
+    {
+      "file": "maps/Ruins_0_0.json",
+      "group": "gMapGroup_Ruins"
+    },
+    {
+      "file": "maps/Ruins_1_0.json",
+      "group": "gMapGroup_Ruins"
+    },
+    {
+      "file": "maps/Ruins_0_1.json",
+      "group": "gMapGroup_Ruins"
+    },
+    {
+      "file": "maps/Ruins_1_1.json",
+      "group": "gMapGroup_Ruins"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_RUINS_0_0",
+    "x": 20,
+    "y": 17
+  },
+  "region": {
+    "name": "Ruins",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_RUINS_0_0",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "drawn": [
+          [
+            22,
+            14,
+            5,
+            5
+          ]
+        ],
+        "landmark": {
+          "kind": "ruins",
+          "look": "tanoby",
+          "door": [
+            24,
+            18
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_RUINS_1_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        },
+        "drawn": [
+          [
+            17,
+            20,
+            13,
+            7
+          ]
+        ],
+        "landmark": {
+          "kind": "ruins",
+          "look": "oldFort",
+          "door": [
+            23,
+            22
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_RUINS_0_1",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "drawn": [
+          [
+            17,
+            8,
+            13,
+            11
+          ]
+        ],
+        "landmark": {
+          "kind": "ruins",
+          "look": "stoneAvenue",
+          "door": [
+            23,
+            12
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_RUINS_1_1",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "drawn": [
+          [
+            13,
+            15,
+            11,
+            10
+          ]
+        ],
+        "landmark": {
+          "kind": "ruins",
+          "look": "stones",
+          "door": [
+            18,
+            19
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

@@ -15,6 +15,8 @@ Checks (level "fail" stops a region, "flag" is for a person to look at):
            back out of. flag: a pocket of walkable ground the player can see and never reach.
   seam     fail: a connection without its mate, or a crossing open on one side only. flag: a corner where the player
            sees the border block in place of the square that is really there.
+  wall     fail: an invisible wall, a blocked tile that looks open (on Emerald's maps it is open at least half the time) beside
+           ground or water the player gets to, or past the edge of a map. A building or a landmark is drawn solid.
   tree     fail: a tree with a missing half, in any view the player can stand in. Trees cut out of sight aren't
            listed, only counted.
   polish   flag: a sign with nothing to read; a screen of bare grass with nothing on it.
@@ -79,6 +81,8 @@ def treeNeeds():
 
 TREE_NEEDS = treeNeeds()
 SIGNS = {3}                                     # General 3: the metal route sign
+GROUND = {1, 2, 13, 211, 212}                   # General's short grass and the banks south of water
+CROWN = 29                                      # a tree's crown at a bank, blocked 30 times in Emerald's 71
 PLAIN = {1}                                     # General 1: plain short grass
 
 
@@ -93,8 +97,10 @@ def cut(a, b, direction):
 class Region:
     """Maps in the package format, joined by their connections. maps: {MAP_ID: package map}."""
 
-    def __init__(self, maps, kb, lookOnly=()):
+    def __init__(self, maps, kb, lookOnly=(), drawn=None):
         self.maps, self.kb, self.lookOnly = maps, kb, set(lookOnly)     # lookOnly: scenery maps nobody can enter
+        self.drawn = drawn or {}                    # {map: [(x, y, w, h), ..]}, its buildings and landmarks
+        self.open_ = {}
         self.size = {m: (d['layout']['width'], d['layout']['height']) for m, d in maps.items()}
         self.conns = {m: [c for c in (d['map'].get('connections') or []) if c['direction'] in STEP] for m, d in maps.items()}
         self.cells = {}
@@ -108,6 +114,21 @@ class Region:
         t = self.kb['tilesets']['general' if mid < NUM_PRIMARY else sec]
         i = mid if mid < NUM_PRIMARY else mid - NUM_PRIMARY
         return t[i]['behaviour'] if i < len(t) else 'NORMAL'
+
+    def looksOpen(self, c):
+        """Does the tile look like somewhere to go, though it may be blocked here?"""
+        m, x, y = c
+        mid, _, _, beh = self.cell(c)
+        if mid == CROWN:
+            return False
+        if mid not in GROUND and not any(w in beh for w in WET) and any(X <= x < X + w and Y <= y < Y + h for X, Y, w, h in self.drawn.get(m, ())):
+            return False
+        sec = 'general' if mid < NUM_PRIMARY else self.maps[m]['layout']['secondary_tileset'].replace('gTileset_', '').lower()
+        if (sec, mid) not in self.open_:
+            seen = self.kb['cells'].get(sec, {}).get(str(mid), [])
+            total = sum(n for _, _, n in seen)
+            self.open_[sec, mid] = total > 0 and 2*sum(n for coll, _, n in seen if not coll) >= total
+        return self.open_[sec, mid]
 
     def at(self, m, x, y):
         """The cell at (x, y) of map m, following a connection past the edge: (map, x, y), or None where the border is."""
@@ -264,6 +285,18 @@ def checkFinish(region, stand, seen, home, ports):
     return out
 
 
+def checkWalls(region, afloat):
+    """Owner, 2026-12-24: \"I want nowhere for the player to be able to run into an invisible wall.\" """
+    bad = collections.defaultdict(set)
+    for m, cells in afloat.items():
+        for x, y in cells:
+            for dx, dy in STEP.values():
+                n = region.at(m, x + dx, y + dy)
+                if n and region.cell(n)[1] and region.looksOpen(n):
+                    bad[n[0]].add(n[1:])
+    return [flag('wall', 'fail', 'an invisible wall', m, *box(g), cells=len(g)) for m, cells in sorted(bad.items()) for g in groups(cells)]
+
+
 def checkSeams(region, stand):
     out = []
     for m, conns in region.conns.items():
@@ -377,7 +410,7 @@ def check(region, start, ports=(), sea=()):
         afloat[c[0]].add(c[1:])
     trees, hidden = checkTrees(region, afloat)
     onFoot = {m: afloat[m] if m in sea else stand[m] for m in region.maps}
-    flags = checkFinish(region, onFoot, seen, home, ports) + checkSeams(region, afloat) + trees + checkPolish(region, onFoot)
+    flags = checkFinish(region, onFoot, seen, home, ports) + checkSeams(region, afloat) + checkWalls(region, afloat) + trees + checkPolish(region, onFoot)
     fails = sum(f['level'] == 'fail' for f in flags)
     counts = collections.Counter(f'{f["check"]}: {f["rule"]}' for f in flags)
     return {'format': REPORT_FORMAT, 'pass': not fails, 'fails': fails, 'flagCount': len(flags) - fails,
@@ -405,6 +438,42 @@ def loadPackage(packageDir):
     return maps, (qs['map'], qs['x'], qs['y']), ports, [s['map'] for s in pkg['region'].get('scenery', [])]
 
 
+def drawnBoxes(packageDir):
+    """{map: [(x, y, w, h), ..]}: where the package's buildings and landmarks stand."""
+    with open(os.path.join(packageDir, 'forge_package.json'), encoding='utf-8') as f:
+        return {s['map']: [tuple(b) for b in s.get('drawn', [])] for s in json.load(f)['region']['squares']}
+
+
+def leadsInside(landmark, squares):
+    """Whether a landmark's doorway takes the player to floors behind it: its own, or those of the dungeon it is the second way out of."""
+    return 'floors' in landmark or any([s['x'], s['y']] == landmark.get('exitOf') and 'floors' in s.get('landmark', {}) for s in squares)
+
+
+def overWater(region, home):
+    """Maps that only have to be reached over water: those on a sea route, and those a way that needs Surf ('swim': a square's
+    openings by what joins them on foot) cuts off from map `home`."""
+    squares = region['squares']
+    index = {id(s): i for i, s in enumerate(squares)}
+
+    def node(s, side):
+        return index[id(s)], next((i for i, g in enumerate(s.get('swim', [])) if side in g), 0)
+    at, joined = {(s['x'], s['y']): s for s in squares}, collections.defaultdict(set)
+    for s in squares:
+        for side, mate, dx, dy in (('E', 'W', 1, 0), ('S', 'N', 0, 1)):
+            o = at.get((s['x'] + dx, s['y'] + dy))
+            if side in s['openings'] and o and mate in o['openings']:
+                joined[node(s, side)].add(node(o, mate))
+                joined[node(o, mate)].add(node(s, side))
+    todo = [node(s, side) for s in squares if s['map'] == home for side in s['openings']][:1]
+    dry = set(todo)
+    while todo:
+        for n in joined[todo.pop()] - dry:
+            dry.add(n)
+            todo.append(n)
+    cut = [s['map'] for s in squares if any(node(s, side) not in dry for side in s['openings'])] if any(s.get('swim') for s in squares) else []
+    return sorted({s['map'] for s in squares if s.get('sea')} | set(cut))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('package')
@@ -412,8 +481,8 @@ def main():
     a = ap.parse_args()
     maps, start, ports, lookOnly = loadPackage(a.package)
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
-        sea = [s['map'] for s in json.load(f)['region']['squares'] if s.get('sea')]
-    report = check(Region(maps, loadKb(), lookOnly), start, ports, sea)
+        sea = overWater(json.load(f)['region'], start[0])
+    report = check(Region(maps, loadKb(), lookOnly, drawnBoxes(a.package)), start, ports, sea)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(report, f, indent=1)

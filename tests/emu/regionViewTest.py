@@ -71,9 +71,9 @@ def doorways(squares, stand):
     """Every landmark's doorway, or the cell in front of one that is shut or leads inside: how the look itself is drawn."""
     out = []
     for s in squares:
-        if 'door' in s.get('landmark', {}):
+        if 'door' in s.get('landmark', {}) and 'oneWay' not in s['landmark']:          # a one-way door is only seen from its own side
             x, y = s['landmark']['door']
-            y += (x, y) not in stand[s['map']] or 'floors' in s['landmark']          # an open door would take the player in
+            y += (x, y) not in stand[s['map']] or rc.leadsInside(s['landmark'], squares)          # an open door would take the player in
             if (x, y) not in stand[s['map']]:
                 fail(f'nobody can stand at the landmark door of {s["map"]}')
             out.append((s['map'], x, y))
@@ -210,7 +210,7 @@ def main():
     stand = {m: set() for m in maps}
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
         squares = json.load(f)['region']['squares']
-    surf = any(s.get('sea') for s in squares)                                # a sea route: look from the water too
+    surf = any(s.get('sea') or s.get('swim') for s in squares)               # a sea route or a swim: look from the water too
     for c, _ in region.reach(start, surf)[0]:
         stand[c[0]].add(c[1:])
     moves, stops = tour(region, start, lookouts(region, stand) + doorways(squares, stand), surf)

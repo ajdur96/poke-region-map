@@ -39,7 +39,8 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave')}
+INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'facility': TILESETS['facility']}
+SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -60,10 +61,12 @@ def addedSets(solved):
         with open(path, encoding='utf-8') as f:
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
-        drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(i['secondary'], f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
+        drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(f.get('secondary', i['secondary']), f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
         if any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
             out.append(name)
-    return out
+    if any(f.get('snow') for i in solved.get('interiors', []) for f in i['floors']):
+        out.append('peakSnow')
+    return sorted(out)
 
 
 def borderBlock(solved):
@@ -72,7 +75,7 @@ def borderBlock(solved):
 
 
 def mapNames(name, x, y, side=None):
-    folder = f'{name}_{x}_{y}' + (f'_{side}' if side else '')
+    folder = f'{name}_{x}_{y}'.replace('-', 'm') + (f'_{side}' if side else '')          # a square past the plan's own edge: m1
     const = folder.upper()
     return folder, f'MAP_{const}', f'LAYOUT_{const}'
 
@@ -102,12 +105,18 @@ def insideMaps(solved, names, name):
             ways = [('out' if k == 0 else 'back', names[inside['square']][1] if k == 0 else f'MAP_{const[k - 1]}', 0 if k == 0 else 1)]
             if 'on' in f['ways']:
                 ways.append(('on', f'MAP_{const[k + 1]}', 0))
+            if 'exit' in f['ways']:                 # the second way out, at another square's door
+                ways.append(('exit', names[inside['exit']][1], 0))
+                x, y = solved['squares'][inside['exit']]['landmark']['door']
+                doors[inside['exit']] = {'x': x, 'y': y, 'elevation': 0, 'dest_map': f'MAP_{c}', 'dest_warp_id': str(len(ways) - 1)}
+            own, border = f.get('secondary', inside['secondary']), f.get('border', inside['border'])
             maps.append({
                 'format': mf.MAP_FORMAT,
                 'map': {
                     'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}',
-                    'music': inside['music'], 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
-                    'requires_flash': False, 'weather': 'WEATHER_NONE', 'map_type': 'MAP_TYPE_UNDERGROUND',
+                    'music': f.get('music', inside['music']), 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
+                    'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_NONE',
+                    'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
                     'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': [],
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
@@ -115,11 +124,11 @@ def insideMaps(solved, names, name):
                     'coord_events': [], 'bg_events': [],
                 },
                 'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
-                           'primary_tileset': INSIDE[inside['secondary']][0], 'secondary_tileset': INSIDE[inside['secondary']][1], 'layout_version': 'emerald'},
+                           'primary_tileset': SNOW if f.get('snow') else INSIDE[own][0], 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
                 'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
-                'border': {'metatile': [[inside['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
+                'border': {'metatile': [[border]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'surfWay') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
@@ -134,6 +143,12 @@ def startSpot(square, w):
     c = (w - 1)/2
     i = min(cells, key=lambda i: ((i % w) - c)**2 + ((i // w) - c)**2)
     return i % w, i // w
+
+
+def drawnOf(q):
+    """Where a square's buildings and its landmark stand (regionCheck.py): x, y, width, height."""
+    boxes = [[b[k] for k in 'xywh'] for b in [*(q.get('buildings') or []), *([q['landmark']] if q.get('landmark') else [])]]
+    return {'drawn': boxes} if boxes else {}
 
 
 def build(solved, name, start=None):
@@ -208,9 +223,9 @@ def build(solved, name, start=None):
                 [{'file': f'maps/{m["map"]["name"]}.json', 'group': f'{group}Inside'} for m in inside],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
-            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}),
-             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
-             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers')}} if q.get('hill') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
+             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
+             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

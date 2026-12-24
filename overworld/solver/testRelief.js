@@ -19,6 +19,13 @@ if (r.ok){
   const hills = r.squares.filter(q => q.hill), ledges = r.squares.flatMap(q => q.ledges || []), least = Relief.least(Relief.order(fx, 0).length);
   check(least > 0 && hills.length >= least && r.gates.gameplay.hills === hills.length, `the region has its minimum of hills, all climbable (${hills.length} of at least ${least})`);
   check(hills.some(q => q.hill.tiers === 2), 'some hills have a second level');
+  const s = r.seams.find(s => (r.squares[s.a].over || {})[s.side]), TOP = rulesJson.states[rulesJson.relief.cliff.top].id, A = s && r.squares[s.a], B = s && r.squares[s.b], [east, west] = s && s.side === 'E' ? ['E', 'W'] : ['S', 'N'];
+  check(s && A.over[east].some((c, k) => (A.blocks[c] & 0x3ff) === TOP && (B.blocks[B.over[west][k]] & 0x3ff) === TOP), 'a hill runs on over an edge, its top walked on both sides');
+  if (s){ const cut = r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, planned:true, sec:q.secondary, ...(q.over ? { over:q.over } : {}) })); for (const c of B.over[west]) cut[s.b].blocks[c] |= 1 << 10;
+    check(G.gameplay(kb, fx.secondary, cut, fx.seams).issues.some(i => i.rule === 'a hill that stops at the edge'), 'a hill shut off at the edge is refused'); }
+  // over a south edge: the higher ground now in the middle column
+  const low = { ...fx, squares:fx.squares.map(q => ({ ...q, rise:q.x === 1 && q.y < 2 ? 99 : 0 })) }, rl = runPair(low, { kb, atlas, approved, rules:R });
+  check(rl.ok && rl.squares.some(q => q.over && q.over.S && !q.hill.stairs) && rl.squares.some(q => q.over && q.over.N && q.hill.stairs), 'a hill runs on over a south edge, with its stairs in front');
   check(ledges.length > 0 && ledges.every(g => g.w >= 4), `ledges to jump (${ledges.length})`);
   // the rock and the ledges are Emerald's own arrangements, none proposed by us
   const K = G.kbIndex(kb, 'rustboro'), own = new Set([...Object.values(rulesJson.relief.cliff), ...rulesJson.relief.stairs, ...rulesJson.relief.ledge].map(s => rulesJson.states[s].id));
@@ -29,7 +36,7 @@ if (r.ok){
   check(seen > 0 && odd === 0, `every pair on a hill or ledge appears in Emerald's own maps (${seen})`);
 
   // the gate, on the solved region with something broken
-  const least9 = maps => G.gameplay(kb, fx.secondary, maps, fx.seams, least), maps = () => r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:true, sec:q.secondary, ...(q.hill ? { hill:q.hill } : {}) }));
+  const least9 = maps => G.gameplay(kb, fx.secondary, maps, fx.seams, least), maps = () => r.squares.map((q, i) => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:true, sec:q.secondary, ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}) }));
   const has = (g, rule) => !g.pass && g.issues.some(i => i.rule === rule), at = r.squares.indexOf(hills[0]);
   check(least9(maps()).pass, 'the solved region passes the elevation gate');
   { const m = maps(); for (const q of m) delete q.hill; check(has(least9(m), 'too little of the region rises'), 'a flat region is rejected'); }
