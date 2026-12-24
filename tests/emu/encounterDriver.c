@@ -12,7 +12,7 @@
  *                        LOG_ADDR COUNT_ADDR LOG_MAX HOUR WANT [PATH GRASS_WEST GRASS_EAST [FLAGS]]
  * PATH (U D L R, one letter a step) leads from the start tile to other grass, on any map, which is then paced from
  * x = GRASS_WEST to GRASS_EAST; encounters logged on the way are dropped. "arrived" is where the path ended.
- * FLAGS (OFFSET:MASK, comma separated) sets bits in SaveBlock1 there, such as badges.
+ * FLAGS (OFFSET:MASK, comma separated) sets bits in SaveBlock1 there, such as badges; a negative MASK clears them.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
  */
 #include <mgba/core/core.h>
@@ -147,8 +147,8 @@ int main(int argc, char** argv) {
         core->busWrite32(core, countAddr, 0);
         for (char* p = argc == 17 ? argv[16] : ""; *p; p += *p == ',') {
             unsigned at = core->busRead32(core, saveBlockPtr) + (unsigned) strtoul(p, &p, 0);
-            unsigned mask = (unsigned) strtoul(p + 1, &p, 0);
-            core->busWrite8(core, at, (uint8_t) (core->busRead8(core, at) | mask));
+            int mask = (int) strtol(p + 1, &p, 0), old = core->busRead8(core, at);
+            core->busWrite8(core, at, (uint8_t) (mask < 0 ? old & ~-mask : old | mask));
         }
     } else {
         while (readState().x > GRASS_EAST && steps < 20) {

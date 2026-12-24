@@ -17,6 +17,7 @@ PACKAGE and REGION_JSON are regionNewMapTest.py's; FORGE_TABLES is the Forge's w
      Route 101   the Forge's Night table instead of the compiled one
      untouched   the ROM as built, Route 101 at night: the compiled table (it has one for all times)
      Champion    the new map at night again, with eight badges and the game cleared
+   The quick start gives badges for its field moves, so the driver takes them all away first.
    Without a badge, only the species open from the start may appear, at the zone's lowest levels; as Champion the
    locked species, high levels and evolved forms must turn up too. No form may appear below the level it can evolve
    at. The new map's tables must switch with the clock. testWildZone.py checks the odds.
@@ -49,6 +50,7 @@ TALL_GRASS = 0x00D
 GRASS_RUN = 4  # metatiles in a row
 CAPS = [15, 19, 24, 29, 31, 33, 42, 46, 58, 68]  # by badges; 9: Champion
 CHAMPION, CHAMPION_WANT = 9, 60
+ROUTE101_GRASS = 2, 5  # x on the start tile's row, as encounterDriver.c
 CHAMPION_FLAGS = [f'FLAG_BADGE0{i}_GET' for i in range(1, 9)] + ['FLAG_SYS_GAME_CLEAR']
 
 
@@ -179,13 +181,15 @@ def main():
     person = next(m for m in region['maps'] if m['map'] == maps[entryMap]['map']['name'])['object_events'][0]
     path, grass, (west, east) = nearestGrass(pkg, maps, entryMap, entry, [(person['x'], person['y'])])
     path = ''.join(k for k, _, _ in TO_NORTH_EDGE) + 'U' + path
-    runs = {f'new map, {time}': (romPath, time, forgeRun(FORGE_FOR_NEW_MAP, time), [path, str(west), str(east)], [*newMap, *grass])
+    runs = {f'new map, {time}': (romPath, time, forgeRun(FORGE_FOR_NEW_MAP, time), [path, str(west), str(east), none], [*newMap, *grass])
             for time in encounters.TIMES}
     flagsAt = walkTest.saveOffset(engine, 'flags')
-    flags = ','.join(f'{flagsAt + constants[f] // 8}:{1 << constants[f] % 8}' for f in CHAMPION_FLAGS)
+    champion, none = (','.join(f'{flagsAt + constants[f] // 8}:{sign * (1 << constants[f] % 8)}' for f in CHAMPION_FLAGS)
+                      for sign in (1, -1))
+    toGrass = ['L' * (walkTest.START[0] - ROUTE101_GRASS[1]), *map(str, ROUTE101_GRASS)]
     runs['new map, Champion'] = (romPath, 'Night', forgeRun(FORGE_FOR_NEW_MAP, 'Night', CHAMPION),
-                                 [path, str(west), str(east), flags], [*newMap, *grass])
-    runs['Route 101, Night'] = romPath, 'Night', forgeRun(FORGE_FOR_ROUTE101, 'Night'), [], None
+                                 [path, str(west), str(east), champion], [*newMap, *grass])
+    runs['Route 101, Night'] = romPath, 'Night', forgeRun(FORGE_FOR_ROUTE101, 'Night'), [*toGrass, none], None
     runs['untouched ROM, Route 101, Night'] = base, 'Night', vanillaRun, [], None
 
     driver = compileDriver('encounterDriver', out)
