@@ -48,7 +48,10 @@
     "byLook": "ruins: the settings of each of those looks. For tanoby, FireRed's Tanoby chambers, floors are counted in cells of two tiles by two with a wall between them",
     "rugs": "dotted and desert-ruins: chance of a square of sand in the middle of a room, 0 to 1. rugEdge: tiles of bare floor round it, both sides together, 4 unless said otherwise",
     "roomCells": "tanoby: how many cells a square room is across, as a list to draw from; a number that stands twice comes up twice as often",
-    "straight": "tanoby: how often a passage goes straight on instead of turning, 0 to 1",
+    "straight": "tanoby and sewer: how often a passage goes straight on instead of turning, 0 to 1",
+    "water": "sewer: share of the corridors that are under water, 0 to 1. Its floors are counted in stretches of corridor three tiles by three, each four tiles from the next across and six down; loops is the chance of a way round at every wall between two",
+    "stretch": "sewer: shortest and longest a flooded stretch of corridor is drawn, in cells; two that meet make a longer one",
+    "corridorSteps": "sewer: least cells from the way in to the way on, by floor",
     "moreDoors": "tanoby: chance of one more door at every place a room could have one, 0 to 1; a room has two at most, three where the floor needs it",
     "worn": "tanoby: share of the walls that are cracked, 0 to 1",
     "steps": "cemetery: least steps from the way in to the way on, by floor",
@@ -102,6 +105,9 @@
     "desert-ruins": {
       "looks": ["mirage"], "floors": [[58, 48], [54, 46], [48, 42]], "rooms": [6, 5, 4], "roomWidth": [8, 12], "roomHeight": [8, 12], "square": true, "gap": 6, "apart": true, "roughness": 0, "passageWidth": [2, 3], "loops": 0.4, "terraces": 0,
       "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 12, "ledges": 0, "rugs": 0.9, "rugEdge": 2, "rocks": 12, "thinIce": 1, "collapses": true, "ladderSteps": [45, 45, 35], "wallHeight": [2, 3]
+    },
+    "sewer": {
+      "floors": [[14, 9], [13, 9], [12, 8]], "straight": 0.3, "loops": 0.06, "water": 0.4, "stretch": [2, 6], "surfWays": [0, 0.5, 0.5], "corridorSteps": [18, 18, 14]
     },
     "deep-forest": {
       "looks": ["woods"], "floors": [[56, 50], [62, 72], [64, 56]], "pitch": [5, 5], "loops": 0.3, "passages": [6, 3, 1], "clearings": 0.35, "clearingWidth": [3, 6], "clearingHeight": [3, 5],

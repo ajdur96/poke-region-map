@@ -269,6 +269,66 @@ def icePairs(kb):
     return out
 
 
+def sewerPairs():
+    """What may stand beside what in the sewer tileset, told from the names of its tiles: walls and faces go on, ground and water are in shadow right of and below a wall, and
+    water has a lip wherever ground is right beside it. Written without a look at overworld/solver/sewer.js, which it is there to check."""
+    n, kind = named('sewer'), {}
+    for name, i in n.items():
+        base, *more = name.split(', ')
+        ground = next((m[7:] for m in more if m.startswith('ground ')), '')
+        dark = 'in shadow' in more or 'foot of a post' in more or 'stairs' in more
+        if name.startswith('water, wall end') or name in ('way out, light', 'black') or base.startswith('stairs') or (base.startswith('wall') and base != 'wall top'):
+            kind[i] = ('solid', name, '', True)
+        else:
+            kind[i] = ('water' if base == 'water' else 'ground', 'top' if 'wall top' in name else 'way out' if base == 'way out' else more[0] if base == 'floor' and more and more != ['in shadow'] else '', ground, dark)
+    ends = {'wall end': 'ground ground', 'water, wall end': 'water water', 'water, wall end, ground W': 'ground water', 'water, wall end, ground E': 'water ground'}          # what stands west and east
+    faces, belows = {'wall face'}, {'wall face below'}
+    uprights = [{'wall post', 'wall post, wall goes on', 'wall side'}, {'wall post below', 'wall side'}]
+
+    def beside(a, b):
+        (k, v, lip, _), (m, u, lap, dark) = a, b
+        if k == m == 'solid':
+            for face, upright, up, light in ((faces, uprights[0], 0, 'way out, light'), (belows, uprights[1], 3, 'black')):
+                step = lambda t: (int(t[-1]) - up, t[:-1]) if t.startswith('stairs') and 0 <= int(t[-1]) - up < 3 else None          # noqa: E731
+                if (v in face | upright and u in face | upright and (v in face or u in face)) or (v in face | upright and step(u) and step(u)[0] == 0) or (step(v) and step(v)[0] == 2 and u in face | upright) \
+                        or (step(v) and step(u) and step(u) == (step(v)[0] + 1, step(v)[1])) or (light in (v, u) and (v in face or u in face)):
+                    return True
+            return False
+        if v in ends and m != 'solid':          # ground there may have the water's lip right beside it
+            return dark and ('W' in lap) == (m == 'water' and v.endswith(('end', 'ground E')) and v != 'water, wall end') and (m == 'water' or ends[v].split()[1] == m)
+        if u in ends and k != 'solid':
+            return ('E' in lip) == (k == 'water' and u in ('wall end', 'water, wall end, ground W')) and (k == 'water' or ends[u].split()[0] == k)
+        if k == 'solid':
+            return dark and 'W' not in lap and v not in faces | belows and not v.startswith(('stairs', 'way out', 'black'))
+        if m == 'solid':
+            return 'E' not in lip and u not in faces | belows and not u.startswith(('stairs', 'way out', 'black'))
+        return ('E' in lip) == (k == 'water' and m == 'ground') and ('W' in lap) == (k == 'ground' and m == 'water')
+
+    def below(a, b):
+        (k, v, lip, _), (m, u, lap, dark) = a, b
+        if k == m == 'solid':
+            if v.startswith('stairs') or u.startswith('stairs'):
+                return v[:-1] == u[:-1] and int(u[-1]) == int(v[-1]) + 3
+            return u in {'wall side': {'wall side', 'wall joint'}, 'wall joint': uprights[0] - {'wall side'}, **{e: uprights[0] - {'wall side'} for e in ends},
+                         'wall post': {'wall post below'}, 'wall post, wall goes on': {'wall side'}, 'wall face': belows, 'way out, light': {'black'}}.get(v, ())
+        if k == 'solid':          # out from under a wall
+            if m == 'water':
+                return dark and 'N' not in lap and u != 'top' and v in belows | {'wall post below'}
+            return u == {'wall face below': '', 'wall post below': 'foot of a post', 'stairs up 3': 'stairs, west', 'stairs down 3': 'stairs, west', 'stairs up 4': '', 'stairs down 4': '', 'stairs up 5': 'stairs, east',
+                         'stairs down 5': 'stairs, east'}.get(v) and dark
+        if m == 'solid':
+            if v == 'top' or u in faces or u[:-1] in ('stairs up ', 'stairs down '):
+                return v == 'top' and (u in faces or u[-1] in '012')
+            return u == 'way out, light' if v == 'way out' else (u in ends and u != 'wall end' if k == 'water' and 'S' not in lip else u in ends and u != 'water, wall end')
+        return v not in ('top', 'way out') and ('S' in lip) == (k == 'water' and m == 'ground') and ('N' in lap) == (k == 'ground' and m == 'water') and not u.startswith(('foot', 'stairs'))
+
+    # a floor's name keeps which side of the stairs it is on
+    for name, i in n.items():
+        if name.startswith('floor, stairs'):
+            kind[i] = ('ground', name[7:], '', True)
+    return {d: sorted([a, b] for a in kind for b in kind if rule(kind[a], kind[b])) for d, rule in (('east', beside), ('south', below))}
+
+
 def chamberPairs():
     """What may stand beside what in the Tanoby tileset, told from the names of its tiles: walls go on where they have an arm, a face ends where its wall does,
     and floor is in shadow right of and below whatever casts one. Written without a look at overworld/solver/chambers.js, which it is there to check."""
@@ -389,6 +449,18 @@ def machinePairs():
     return {d: sorted(list(p) for p in v - {(low, low)}) for d, v in out.items()}
 
 
+def sewer():
+    """A sewer as Aqua Hideout (overworld/solver/sewer.js, engine/sewer)."""
+    n = named('sewer')
+    sides = ('', 'N', 'S', 'W', 'E', 'NW', 'NE', 'SW', 'SE')
+    water = {k: {s: n[f'water{shade}' + (f', ground {s}' if s else '')] for s in sides} for k, shade in (('open', ''), ('shade', ', in shadow'))}
+    return {'secondary': 'sewer', 'black': n['black'], 'out': n['way out'], 'outLight': n['way out, light'], 'music': 'MUS_AQUA_MAGMA_HIDEOUT',
+            'tiles': {'floor': n['floor'], 'shade': n['floor, in shadow'], 'foot': n['floor, foot of a post'], 'stairsWest': n['floor, stairs, west'], 'stairsEast': n['floor, stairs, east'],
+                      'side': n['wall side'], 'top': n['wall top'], 'topShade': n['wall top, in shadow'], 'joint': n['wall joint'], 'end': n['wall end'], 'endWet': n['water, wall end'], 'endWest': n['water, wall end, ground W'], 'endEast': n['water, wall end, ground E'], 'face': n['wall face'],
+                      'faceBelow': n['wall face below'], 'post': n['wall post'], 'postBelow': n['wall post below'], 'postOn': n['wall post, wall goes on']},
+            'water': {**water, **{k: {s: n[f'water, wall top{shade}' + (f', ground {s}' if s else '')] for s in ('', 'W', 'E')} for k, shade in (('top', ''), ('topShade', ', in shadow'))}}, 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}
+
+
 # The heights of a Dotted Hole tile's corners, north-west, north-east, south-west, south-east: 0 floor, 1 the top of the wall that borders it, 2 of one behind that
 CORNERS = {'S': (1, 1, 0, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'inSE': (1, 1, 1, 0), 'inSW': (1, 1, 0, 1),
            'N': (0, 0, 1, 1), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'inNE': (1, 0, 1, 1), 'inNW': (0, 1, 1, 1)}
@@ -464,7 +536,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'inFog': IN_FOG}
 
 
 def main():

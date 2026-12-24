@@ -181,7 +181,7 @@ function inside(kb, list, approved = null){
       for (const [way, p] of Object.entries(f.ways)) if (got.has(at(p)) && !left.got.has(at(p))) bad(at(p), `the way ${way} is shut off by a rock or a boulder`);
     }
     cells.forEach((v, c) => { if (JUMP[K.behaviour(v.id)] && !jumped.has(c)) bad(c, 'a ledge nobody can jump'); });
-    const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), within = (c, [x0, y0, x1, y1]) => c % f.w >= x0 && c % f.w <= x1 && ((c/f.w) | 0) >= y0 && ((c/f.w) | 0) <= y1, alcove = c => (f.lakes || []).some(l => l.alcove && within(c, l.alcove)) || !!(f.dive && within(c, f.dive.chamber));
+    const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), within = (c, [x0, y0, x1, y1]) => c % f.w >= x0 && c % f.w <= x1 && ((c/f.w) | 0) >= y0 && ((c/f.w) | 0) <= y1, alcove = c => (f.lakes || []).some(l => (l.alcove && within(c, l.alcove)) || (l.more || []).some(b => within(c, b))) || !!(f.dive && within(c, f.dive.chamber));
     cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) if (K.behaviour(v.id) !== 'ICE') bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));
     const surf = () => { for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n); }; surf();

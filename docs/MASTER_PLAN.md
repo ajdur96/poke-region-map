@@ -135,7 +135,7 @@ _Now: E1 harness built (`encounters/validate.js`, PR 3, Account B); Cascade and 
 **Decisions needed:** the crosswalk's status (conflict 6).
 
 ### D. Dungeons
-_Now: placement plan B and dungeon encounters built. Floors behind doors (D4): caves, sea caves and mines merged; ice caves, volcanoes, deep forests, ruins and cemeteries built 2026-12-24, walked in game, the ruins in the games' own three looks; next, sewers._
+_Now: placement plan B and dungeon encounters built. Floors behind doors (D4): caves, sea caves and mines merged; ice caves, volcanoes, deep forests, ruins, cemeteries and sewers built 2026-12-24, walked in game, the ruins in the games' own three looks; next, mansions, landfills and power plants._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

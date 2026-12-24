@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
 FULL = (1 << 64) - 1
 
 
@@ -257,7 +257,79 @@ def mirage(engine):
         'tileset': 'gTileset_MirageRuins', 'secondary': 'mirageruins', 'folder': 'data/tilesets/secondary/mirage_ruins'})
 
 
-SETS = {'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A sewer in the tiles of Emerald's Aqua Hideout: white walls with a grey face two tiles high round a matted floor, and General's own water, which keeps its waves. Water next to
+# ground has a lip of concrete drawn for this project, on the side the ground is on; the walls' tops over water are the hideout's.
+HIDEOUT = ('primary/general', 'secondary/facility')
+WALLS = {'side': 522, 'top': 601, 'top, in shadow': 523, 'joint': 521, 'end': 542, 'face': 736, 'face below': 545, 'post': 528, 'post below': 544, 'post, wall goes on': 529}
+STAIRS = {'up': (691, 692, 693, 699, 700, 701), 'down': (707, 708, 709, 715, 716, 717)}
+SIDES = ['N', 'S', 'W', 'E', 'NW', 'NE', 'SW', 'SE']
+# rows of the lip on each side, in the walls' colours: 1 white, A and C greys, 5 the outline
+LIP = {'N': ['11111111', 'AAAAAAAA', 'CCCCCCCC', 'CCCCCCCC', '55555555'], 'S': ['55555555', '11111111'], 'W': '1A5', 'E': '51A'}
+LIGHT = [['11111111']*4 + ['AAAAAAAA']*2 + ['BBBBBBBB', 'CCCCCCCC'], ['00000000']*8]
+
+
+def lipOf(cut, sides):
+    """The four quarters of a tile with a lip on the sides named, 0 where there is none."""
+    g = [['0']*16 for _ in range(16)]
+    if 'W' in sides or 'E' in sides:
+        for row in g:
+            if 'W' in sides:
+                row[:3] = LIP['W']
+            if 'E' in sides:
+                row[13:] = LIP['E']
+    if 'N' in sides:
+        g[:5] = [list(r*2) for r in LIP['N']]
+    if 'S' in sides:
+        g[14:] = [list(r*2) for r in LIP['S']]
+    quarters = [[''.join(r[x:x + 8]) for r in g[y:y + 8]] for y in (0, 8) for x in (0, 8)]
+    return [drawn(cut, HIDEOUT[1], 6, q) if any(set(r) != {'0'} for r in q) else 0 for q in quarters]
+
+
+def capped(cut, s, q):
+    """The lower half of a wall's top, over water with ground to the west or east."""
+    edge = {('W', 0): ('L', LIP['W']), ('E', 1): ('R', LIP['E'])}.get((s, q))
+    rows = ['00000000' if edge is None else edge[1] + '00000' if edge[0] == 'L' else '00000' + edge[1]]*4 + ['55555555'] + ['11111111']*3
+    return drawn(cut, HIDEOUT[1], 6, rows)
+
+
+def sewer(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*HIDEOUT, m)          # noqa: E731
+    general = cut.half(HIDEOUT[0]).meta
+    water = {k: list(struct.unpack_from('<8H', general, 16*m)) for k, m in {'': 368, ', in shadow': 369}.items()}          # General's own tiles: they stay animated
+    add = lambda name, e, layers, b='NORMAL', c=1, z=0: out.append((name, e, layers, b, c, z))          # noqa: E731
+    for k, m in {'floor': 552, 'floor, in shadow': 553, 'floor, foot of a post': 531, 'floor, stairs, west': 710, 'floor, stairs, east': 711}.items():
+        add(k, *whole(m), 'CAVE', 0, 3)
+    for k, m in WALLS.items():
+        top = k.startswith('top')
+        add(f'wall {k}', *whole(m), 'CAVE' if top else 'NORMAL', 0 if top else 1, 3 if top else 0)
+    for k, ms in STAIRS.items():
+        for i, m in enumerate(ms):
+            door = i == 4
+            add(f'stairs {k} {i}', *whole(m), 'NON_ANIMATED_DOOR' if door else 'NORMAL', 0 if door else 1, 3 if door else 0)
+    add('way out', whole(552)[0], 1, 'SOUTH_ARROW_WARP', 0, 3)
+    glow = [drawn(cut, HIDEOUT[1], 6, r) for r in LIGHT[:1]]*2
+    add('way out, light', whole(513)[0][:4] + glow + [0]*2, 1)
+    add('black', *whole(513))
+    for shade, e in water.items():
+        for s in ['', *SIDES]:
+            add(f'water{shade}' + (f', ground {s}' if s else ''), e[:4] + lipOf(cut, s), 1, 'OCEAN_WATER', 0, 1)
+        for s in ('', 'W', 'E'):          # the lip runs down to the wall's own top
+            top = lipOf(cut, s)[:2] + ([capped(cut, s, q) for q in (0, 1)] if s else whole(601)[0][6:])
+            add(f'water, wall top{shade}' + (f', ground {s}' if s else ''), e[:4] + top, 0, 'OCEAN_WATER', 0, 1)
+    add('water, wall end', water[''][:4] + whole(542)[0][4:], 0)
+    wet, dry = water[''][:4], whole(542)[0]
+    add('water, wall end, ground W', [dry[0], wet[1], dry[2], wet[3]] + dry[4:], 0)
+    add('water, wall end, ground E', [wet[0], dry[1], wet[2], dry[3]] + dry[4:], 0)
+    write('sewer', cut, out, {
+        'status': "Aqua Hideout's tiles, as the owner's settings say; its water between walls is ours, waiting for the owner's OK",
+        'note': "The inside of Emerald's Aqua Hideout as a tileset of its own, for sewers: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
+                "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. Tiles below 512 are General's own water. The lip between ground and water and the light "
+                "of the way out are this project's drawing ('drawn', colours by their number in the palette).",
+        'tileset': 'gTileset_Sewer', 'secondary': 'sewer', 'folder': 'data/tilesets/secondary/sewer'})
+
+
+SETS = {'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():

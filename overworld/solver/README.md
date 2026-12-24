@@ -44,6 +44,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `forest.js` | D4: the three parts of a deep forest, drawn as Petalburg Woods is: a maze of passages between blocks of trees, tall grass, ledges, ponds, and gates that lead from part to part. `testForest.js` runs the gates over many of them. |
 | `graves.js` | D4: the three floors of a cemetery, drawn as the inside of Mt. Pyre is: a maze one tile wide between gravestones, a wall across each floor with one flight of steps, and pale graves in nooks of their own. Browser-loadable. Tests: `testGraves.js`. |
 | `chambers.js` | D4: the three floors of ruins drawn as FireRed's Tanoby chambers are: walls one tile thick on a grid, square rooms, a maze of passages, and a room of slabs that collapse. The other two kinds of ruin, Dotted Hole and Mirage Tower, are drawn by `cave.js`. Browser-loadable |
+| `sewer.js` | D4: the three floors of a sewer: a maze of corridors three tiles wide with no rooms, dry or under water, in the walls of Emerald's Aqua Hideout. Browser-loadable. Tests: `testSewer.js`. |
 | `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |
 | `loadKb.js` | The knowledge base plus every metatile this project adds (`engine/*/metatiles.json`), for Node. |
 | `../landmarks.json` | What stands at each kind of landmark, tile by tile, and where in Emerald it comes from. |
