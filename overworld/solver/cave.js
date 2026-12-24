@@ -7,6 +7,8 @@
 //   bridges   Victory Road's, west to east or turned north to south (engine/caveTiles), from terrace to terrace, always two walls up; the player walks over them and, on the low floor, under them
 //   lakes     deep water to surf on; 'surfWay' puts the way on beyond one: in an alcove behind the rock, or on an island
 //   shores    a beach or a lake leans on as many walls as 'wallsTouched' draws for it: none, one, two that meet, or three
+//   lava      a volcano's look has lava where others have lakes: solid, and in a basin one or two walls below the floor, the way Terra Cave
+//             and Magma Hideout draw it: rock faces down to it on three sides, the floor's rim over it to the south
 //   ledges    jumped off one way: down, to the west or to the east. From wall to wall where there is another way round, else in the open;
 //             from every tile every other can still be reached
 //   walls     rock stands one level above what it borders, with a second and third wall behind the first here and there
@@ -17,6 +19,7 @@
 'use strict';
 
 const { puzzles } = typeof module !== 'undefined' && module.exports ? require('./puzzles.js') : root.OverworldPuzzles;
+const { rinks, thinIce } = typeof module !== 'undefined' && module.exports ? require('./ice.js') : root.OverworldIce;
 
 const DRAWS = 6000, MARGIN = 4;            // least rock kept round a floor for its outer walls
 const LOW = 0, HIGH = 1;
@@ -26,12 +29,15 @@ function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 
 // One floor's numbers out of a style.
 function spec(style, k, goes, exit = null, peak = false){
   const pick = v => (Array.isArray(v) ? v[k] : v), [w, h] = style.floors[k];
-  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), ledges:pick(style.ledges || 0), surfWay:pick(style.surfWays || 0), nooks:pick(style.nooks || 0), smash:pick(style.smash || 0), strength:pick(style.strength || 0), rubble:pick(style.rubble || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 && !peak, exit:!!exit && k === style.floors.length - 1, heading:exit, dive:!!style.dive && k === style.floors.length - 1 };
+  return { wallsTouched:[2, 3, 3, 2], ...style, w, h, rooms:pick(style.rooms), bridges:pick(style.bridges), beaches:pick(style.beaches), machines:pick(style.machines || 0), lakes:pick(style.lakes || 0), ledges:pick(style.ledges || 0), surfWay:pick(style.surfWays || 0), nooks:pick(style.nooks || 0), rinks:pick(style.rinks || 0), smash:pick(style.smash || 0), strength:pick(style.strength || 0), rubble:pick(style.rubble || 0), steps:pick(style.ladderSteps), goes, entrance:k === 0, last:k === style.floors.length - 1 && !peak, exit:!!exit && k === style.floors.length - 1, heading:exit, dive:!!style.dive && k === style.floors.length - 1 };
 }
 
+const DEEP = 0.5;                              // the share of lava that lies two walls down
+const THIN = 5;                                // draws of a floor until it has room for thin ice
 const NORTH_SOUTH = 0.5;                       // the share of bridges that run north to south (owner, 2026-12-24, asked for some)
 // The walls a beach or a lake leans on, N, S, W, E: how many by the chances in 'touched', and never just two that face each other,
 // so its dry side stays in one piece.
+const LAVA = [[[8, 14], [6, 8]], [[14, 20], [4, 5]], [[12, 16], [5, 6]], [[8, 9], [8, 11]]];          // a pool, two rivers across and one down: wide, tall
 const LEANS = [[''], ['N', 'S', 'W', 'E'], ['NW', 'NE', 'SW', 'SE'], ['SWE', 'NWE', 'NSW', 'NSE']];
 function leansOn(touched, r){ let v = r()*touched.reduce((a, b) => a + b, 0), n = 0; while (n < 3 && (v -= touched[n]) >= 0) n++; return LEANS[n][Math.floor(r()*LEANS[n].length)]; }
 
@@ -57,6 +63,9 @@ function draw(L, spec, r, legal){
   const place = (bw, bh, gap) => { for (let t = 0; t < 80; t++){ const a = { w:bw, h:bh, x:even(int(left, right - bw + 1)), y:int(top, foot - bh + 1) }; if (a.x + bw - 1 > right || a.y + bh - 1 > foot || a.y < top) return null;
     if (rooms.every(b => a.x >= b.x + b.w + gap || b.x >= a.x + a.w + gap || a.y >= b.y + b.h + gap || b.y >= a.y + a.h + gap)) return a; } return null; };
 
+  // where the player lands who falls through thin ice on the floor above
+  const clear = new Set(); if (spec.under){ const [x0, y0, x1, y1] = spec.under, a = { x:even(x0) - 2, y:y0 - 1 }; a.w = (x1 | 1) + 3 - a.x; a.h = y1 + 2 - a.y; if (a.x < left || a.y < top || a.x + a.w - 1 > right || a.y + a.h - 1 > foot) return no('a fall into rock');
+    carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1); rooms.push({ ...a, cx:a.x + (a.w >> 1), cy:a.y + (a.h >> 1), fixed:true }); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) clear.add(at(x, y)); }
   // a pit's landing: the way in stands two walls up, on ground that runs along the north and down one side to the south wall; stairs lead down from there
   const landing = spec.pit && L.stairs ? [] : null, guard = [];
   if (landing){
@@ -106,16 +115,21 @@ function draw(L, spec, r, legal){
   }
   // lakes: in a cove against the south wall, some with a neck narrower than the water, or anywhere, some with an island
   const lakes = [];
-  const overWater = !!L.lake && spec.surfWay > 0 && r() < spec.surfWay;                // the way on lies beyond the first lake
-  if (L.lake) for (let k = Math.max(overWater ? 1 : 0, Math.floor(spec.lakes) + (r() < spec.lakes % 1 ? 1 : 0)); k > 0; k--){
+  const overWater = !!L.lake && !L.lava && spec.surfWay > 0 && r() < spec.surfWay;                // the way on lies beyond the first lake
+  const basins = [];
+  if (L.lava) for (let k = Math.floor(spec.lakes); k > 0; k--){
+    const lean = leansOn(spec.wallsTouched, r), d = r() < DEEP ? 2 : 1, [lw, lh] = LAVA[int(0, LAVA.length - 1)], z = shore(even(int(...lw)) + 2*d, int(...lh) + 2*d, lean); if (!z){ if (basins.length < 2) return no('no room for lava'); break; }
+    basins.push({ z, d, lean });
+  }
+  if (L.lake && !L.lava) for (let k = Math.max(overWater ? 1 : 0, Math.floor(spec.lakes) + (r() < spec.lakes % 1 ? 1 : 0)); k > 0; k--){
     // with an alcove: dry ground north of the water, behind rock, that only a surfing player gets to
-    const far = overWater && !lakes.length, hid = far || r() < (spec.alcoves || 0), lean = leansOn(spec.wallsTouched, r);
+    const far = overWater && !lakes.length, hid = !L.lava && (far || r() < (spec.alcoves || 0)), lean = leansOn(spec.wallsTouched, r);
     if (lean !== 'SWE'){
-      const iw = far ? even(int(6, 9)) : even(int(4, 7)), ih = far ? int(5, 6) : int(4, 5), z = shore(hid ? iw + int(5, 9) : int(8, 15), hid ? ih + int(5, 7) : int(6, 9), lean); if (!z) return no('no room for a lake');
+      const iw = far ? even(int(6, 9)) : even(int(4, 7)), ih = far ? int(5, 6) : int(4, 5), [lw, lh] = L.lava ? LAVA[int(0, LAVA.length - 1)] : [[8, 15], [6, 9]], z = shore(hid ? iw + int(5, 9) : int(...lw), hid ? ih + int(5, 7) : int(...lh), lean); if (!z) return no('no room for a lake');
       z.holes = []; z.any = true; const zw = z.x1 - z.x0 + 1, zh = z.y1 - z.y0 + 1;
       if (hid){ const x = z.x0 + 2 + int(0, zw - iw - 4), y = z.y0 + 2 + int(0, zh - ih - 4); z.alcove = [x, y, x + iw - 1, y + ih - 1]; z.holes.push(z.alcove); }
       // a corner on dry ground on both sides may be cut off, so the water isn't a plain box
-      for (const [v, u] of ['NW', 'NE', 'SW', 'SE']) if (!z.on[v] && !z.on[u] && r() < 0.6){ const cw = hid ? 2 : even(int(2, Math.max(2, zw >> 2))), ch = hid ? 1 : int(1, 2); z.holes.push([u === 'W' ? z.x0 : z.x1 - cw + 1, v === 'N' ? z.y0 : z.y1 - ch + 1, u === 'W' ? z.x0 + cw - 1 : z.x1, v === 'N' ? z.y0 + ch - 1 : z.y1]); }
+      for (const [v, u] of ['NW', 'NE', 'SW', 'SE']) if (!z.on[v] && !z.on[u] && r() < (L.lava ? 0.85 : 0.6)){ const cw = hid ? 2 : even(int(2, Math.max(2, L.lava ? (zw >> 1) - 1 : zw >> 2))), ch = hid ? 1 : int(1, L.lava ? Math.max(1, (zh >> 1) - 1) : 2); z.holes.push([u === 'W' ? z.x0 : z.x1 - cw + 1, v === 'N' ? z.y0 : z.y1 - ch + 1, u === 'W' ? z.x0 + cw - 1 : z.x1, v === 'N' ? z.y0 + ch - 1 : z.y1]); }
       lakes.push(z); continue;
     }
     const n = even(far ? int(14, 19) : hid ? int(12, 17) : int(8, 15)), t = int(5, 8), up = hid ? 9 : 4, a = place(n, t + up, 4); if (!a) return no('no room for a lake');
@@ -128,10 +142,13 @@ function draw(L, spec, r, legal){
   lakes.push(...pools);
   // places for nooks, kept clear of everything else: the floor gets its first rooms, then a nook and a room by turns
   const nooks = [], FIRST = 5; let toPlace = spec.nooks || 0;
+  // the first one, where thin ice goes: larger, and above ground of the floor below (spec.thin, a box)
+  if (spec.thin){ let a = null; for (let t = 0; t < 30 && !a; t++){ a = place(even(int(6, 9)), int(5, 6), 4); if (a && (a.x < spec.thin[0] || a.y < spec.thin[1] || a.x + a.w - 1 > spec.thin[2] || a.y + a.h - 1 > spec.thin[3])) a = null; } if (!a) return no('no room for thin ice');
+    a.cx = a.x + (a.w >> 1); a.cy = a.y + (a.h >> 1); a.box = [a.x - 3, a.y - 3, a.x + a.w + 2, a.y + a.h + 2]; a.rock = a.thin = true; nooks.push(a); guard.push(a.box); rooms.push(a); for (let y = a.y; y < a.y + a.h; y++) for (let x = a.x; x < a.x + a.w; x++) clear.add(at(x, y)); }
   const nook = () => { const a = place(even(int(4, 9)), int(3, 6), 4); if (!a) return toPlace = 0; a.cx = a.x + (a.w >> 1); a.cy = a.y + (a.h >> 1); a.box = [a.x - 3, a.y - 3, a.x + a.w + 2, a.y + a.h + 2]; a.rock = true; nooks.push(a); guard.push(a.box); rooms.push(a); return toPlace--; };
   for (let k = rooms.filter(a => !a.rock).length; k < spec.rooms; k++){
     if (k >= FIRST && toPlace) nook();
-    const a = place(even(int(...spec.roomWidth) + 1), int(...spec.roomHeight), 3); if (!a) break;
+    const bw = even(int(...spec.roomWidth) + 1), a = place(bw, spec.square ? bw - int(0, 1) : int(...spec.roomHeight), spec.gap || 3); if (!a) break;
     a.cx = a.x + (a.w >> 1); a.cy = a.y + (a.h >> 1); carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1);
     // most of a rough cave's rooms lose a corner or grow a bay
     if (r() < spec.roughness) for (let i = int(1, 2); i > 0; i--){ const q = int(0, 3), cw = even(int(2, Math.max(2, a.w >> 1))), ch = int(1, Math.max(1, a.h >> 1)), east = q & 1, south = q & 2;
@@ -145,26 +162,31 @@ function draw(L, spec, r, legal){
   // each room joined to the nearest one before it by a passage with a bend, and a few more passages for ways round
   const keep = mask(); for (const [x0, y0, x1, y1] of [...coves.map(z => z.box), ...guard]) for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(w - 1, x1); x++) keep[at(x, y)] = 1;
   const was = air.slice();
+  // 'apart' (ruins): a passage that comes within two tiles of another room or passage counts as many tiles as it does, so rooms stay rooms and passages narrow
+  const nearby = (legs, a, b) => { let n = 0; const own = (x, y) => [a, b].some(z => x >= z.x - 3 && x < z.x + z.w + 3 && y >= z.y - 3 && y < z.y + z.h + 3); for (const [x0, y0, x1, y1] of legs) for (let y = y0 - 2; y <= y1 + 2; y++) for (let x = x0 - 2; x <= x1 + 2; x++) if (has(air, x, y, 0) && !own(x, y)) n++; return n; };
   const cost = legs => { let n = 0; for (const [x0, y0, x1, y1] of legs) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) n += has(keep, x, y, 1) + has(high, x, y, 0); return n; };
-  const join = (a, b, wide = int(...spec.passageWidth), clear = false) => { const t = Math.max(1, wide - 1), up = a.cove || b.cove ? t - 1 : 0, first = r() < 0.5;      // to a cove along its north side
-    const legs = across => { const x = even(across ? b.cx : a.cx), y = (across ? a.cy : b.cy) - up; return [[even(Math.min(a.cx, b.cx)), y, Math.max(a.cx, b.cx) + 1, y + t], [x, Math.min(a.cy, b.cy) - up, x + t, Math.max(a.cy, b.cy) + 1]]; };
-    const one = legs(first), two = legs(!first); const best = cost(two) < cost(one) ? two : one; if (clear && cost(best)) return false; for (const l of best) carve(...l); return true; };
+  const legsOf = (a, b, wide, across) => { const t = Math.max(1, wide - 1), up = a.cove || b.cove ? t - 1 : 0; const x = even(across ? b.cx : a.cx), y = (across ? a.cy : b.cy) - up; return [[even(Math.min(a.cx, b.cx)), y, Math.max(a.cx, b.cx) + 1, y + t], [x, Math.min(a.cy, b.cy) - up, x + t, Math.max(a.cy, b.cy) + 1]]; };      // to a cove along its north side
+  const join = (a, b, wide = int(...spec.passageWidth), clear = false) => { const first = r() < 0.5;
+    const legs = across => legsOf(a, b, wide, across);
+    const one = legs(first), two = legs(!first), price = l => cost(l) + (spec.apart ? nearby(l, a, b) : 0); const best = price(two) < price(one) ? two : one; if (spec.apart && clear === 'apart' && price(best)) return false; if (clear === true && cost(best)) return false; for (const l of best) carve(...l); return true; };
   const far = (a, b) => Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy), order = rooms.slice(); for (let i = order.length - 1; i > 0; i--){ const j = int(0, i); [order[i], order[j]] = [order[j], order[i]]; }
+  const toll = (a, b) => Math.min(...[true, false].map(k => nearby(legsOf(a, b, 2, k), a, b)));
   const joined = [order.shift()];
-  while (order.length){ let best = null; for (const a of order) for (const b of joined) if (!best || far(a, b) < best[2]) best = [a, b, far(a, b)]; join(best[0], best[1]); joined.push(best[0]); order.splice(order.indexOf(best[0]), 1); }
-  for (let k = Math.round(spec.loops*rooms.length); k > 0; k--){ const a = rooms[int(0, rooms.length - 1)], near = rooms.filter(b => b !== a).sort((p, q) => far(a, p) - far(a, q)); join(a, near[int(1, Math.min(3, near.length - 1))]); }
+  while (order.length){ let best = null; for (const a of order) for (const b of joined) { const d = far(a, b) + (spec.apart ? toll(a, b) : 0); if (!best || d < best[2]) best = [a, b, d]; } join(best[0], best[1]); joined.push(best[0]); order.splice(order.indexOf(best[0]), 1); }
+  for (let k = Math.round(spec.loops*rooms.length); k > 0; k--){ const a = rooms[int(0, rooms.length - 1)], near = rooms.filter(b => b !== a).sort((p, q) => far(a, p) - far(a, q)); join(a, near[int(spec.apart ? 0 : 1, Math.min(3, near.length - 1))], undefined, spec.apart ? 'apart' : false); }
   // a passage that runs into a terrace joins nothing below it: rooms still apart get another one that keeps clear of terraces and water
   for (let t = 0; t < rooms.length; t++){
     const seen = mask(), q = [at(joined[0].cx, joined[0].cy)], dry = c => air[c] && !high[c] && !keep[c]; seen[q[0]] = 1; for (const c of q) for (const d of [-1, 1, -w, w]) if (dry(c + d) && !seen[c + d]){ seen[c + d] = 1; q.push(c + d); }
     const [on, off] = [1, 0].map(v => joined.filter(b => (seen[at(b.cx, b.cy)] || 0) === v)); if (!off.length) break;
     const pairs = off.flatMap(b => on.map(o => [b, o, far(b, o)])).sort((p, q) => p[2] - q[2]); if (!pairs.some(([b, o]) => join(b, o, undefined, true))) return no('rooms that stay apart');
   }
-  // the nooks, each at the end of a narrow passage of its own
+  // the nooks, each at the end of a narrow passage of its own; the one with thin ice last, so no other passage runs through it
+  nooks.sort((a, b) => !!a.thin - !!b.thin);
   for (const a of nooks){ const [x0, y0, x1, y1] = a.box; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (has(keep, x, y, 0)) keep[at(x, y)] = 0;
-    if (rooms.filter(b => !b.cove).sort((p, q) => far(a, p) - far(a, q)).slice(0, 5).some(to => join(a, to, 2, true))) carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1); }
+    if (rooms.filter(b => !b.cove).sort((p, q) => far(a, p) - far(a, q)).slice(0, 5).some(to => join(a, to, 2, true))) carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1); else if (a.thin) return no('no way to thin ice'); }
   for (let c = 0; c < w*h; c++) if (keep[c]) air[c] = was[c];
-  // terraces: a room or a part of one, a level up
-  if (L.stairs) for (const a of rooms) if (!a.fixed && a.h >= 5 && r() < spec.terraces){ const part = a.w >= 10 && r() < 0.6 ? even(int(4, a.w - 4)) : 0, west = r() < 0.5; carve(a.x + (west ? 0 : part) - 2, a.y - 1, a.x + a.w - 1 - (west ? part : 0) + (part ? 0 : 2), a.y + a.h - int(2, 3), high); }
+  // terraces: a room or a part of one, a level up; more than 1 goes round the rooms again
+  if (L.stairs) for (let more = spec.terraces; more > 0; more--) for (const a of rooms) if (!a.fixed && a.h >= 5 && r() < more){ const part = a.w >= 10 && r() < 0.6 ? even(int(4, a.w - 4)) : 0, west = r() < 0.5; carve(a.x + (west ? 0 : part) - 2, a.y - 1, a.x + a.w - 1 - (west ? part : 0) + (part ? 0 : 2), a.y + a.h - int(2, 3), high); }
 
   const rock = open(air.map(v => 1 - v), 4), up1 = mask();
   for (let c = 0; c < w*h; c++) up1[c] = rock[c] || high[c] ? 1 : 0;
@@ -178,7 +200,7 @@ function draw(L, spec, r, legal){
     const o = (i, j) => !has(m, x + i, y + j, 1), N = o(0, -1), S = o(0, 1), W = o(-1, 0), E = o(1, 0); if ((N && S) || (E && W)) return no('a wall too thin');
     const p = S ? (E ? 'SE' : W ? 'SW' : 'S') : N ? (W ? 'NW' : E ? 'NE' : 'N') : E ? 'E' : W ? 'W' : o(1, 1) ? 'inSE' : o(-1, 1) ? 'inSW' : o(1, -1) || o(-1, -1) ? 'inN' : null;
     if (!p) continue; if (part[at(x, y)]) return no('two walls on one tile');
-    part[at(x, y)] = p + (k + 1); cand[at(x, y)] = L.wall[p];
+    part[at(x, y)] = p + (k + 1); cand[at(x, y)] = (k && L.raised ? L.raised : L.wall)[p];          // raised: a look with walls of its own behind the first
   }
   // bridges from wall to wall, two tiles deep, over low ground that goes on to the north and south
   const terrace = c => !part[c] && R1[c] && (R2[c] ? tall[c] : 1), span = new Map(), stair = new Set(), fixed = new Map();
@@ -209,7 +231,7 @@ function draw(L, spec, r, legal){
   const alone = new Set(bridges.filter(b => b.alone).map(b => seen[at(...b[b.alone])]));
   for (const [i, g] of groups.entries()){
     const up = tall[g[0]] ? 2 : 1; if (!L.stairs || g.length < (up > 1 ? 6 : 12) || alone.has(i + 1)) continue;
-    const spots = g.map(c => c + w).filter(c => [-1, 0, 1].every(i => part[c + i] === `S${up}` && part[c + i + (up - 1)*w] === 'S1') && low[c + up*w] && low[c + (up + 1)*w] && ![-2, -1, 0, 1, 2].some(i => fixed.has(c + i)) && !pocket(c + up*w));
+    const spots = g.map(c => c + w).filter(c => [-1, 0, 1].every(i => part[c + i] === `S${up}` && part[c + i + (up - 1)*w] === 'S1') && low[c + up*w] && low[c + (up + 1)*w] && ![-2, -1, 0, 1, 2].some(i => fixed.has(c + i)) && !pocket(c + up*w) && !basins.some(({ z }) => c % w > z.x0 - 2 && c % w < z.x1 + 2 && [up, up + 1].some(j => Math.floor(c/w) + j >= z.y0 && Math.floor(c/w) + j <= z.y1)));
     if (!spots.length) continue;                                             // nobody gets up there: plain rock
     const c = spots[int(0, spots.length - 1)]; for (let k = 0; k < up; k++) stair.add(c + k*w);
   }
@@ -233,7 +255,7 @@ function draw(L, spec, r, legal){
     if (z.dive) for (const d of [-1, 1]){ let c = at(d < 0 ? z.x0 - 1 : z.x1 + 1, z.y1 + 1); while (part[c] === 'N1'){ cand[c] = [L.dive.beside]; c += d; } if (part[c] !== 'inN1') return no('a pool without its wall'); cand[c] = [L.dive.end[d < 0 ? 0 : 1]]; }
     if (z.on.S && !z.dive) for (const [d, x] of [['W', z.x0 - 1], ['E', z.x1 + 1]]) if (z.on[d]) cand[at(x, z.y1 + 1)] = [L.lake.rimEnd];
     const [hx0, hy0, hx1, hy1] = z.alcove || [1, 1, 0, 0]; for (let y = hy0; y <= hy1; y++) for (let x = hx0; x <= hx1; x++) hidden.add(at(x, y));
-    if (z.sealed) continue;
+    if (z.sealed || L.lava) continue;
     // where to step onto it: from open ground, with more water beyond
     const from = []; for (const c of own) for (const d of [-w, -1, 1, w]) if (!is.has(c + d) && low[c + d] && !hidden.has(c + d) && is.has(c - d)) from.push([c, c + d]); if (!from.length) return no('a lake without a shore');
     wet.push({ own, i:lakes.indexOf(z), walls:z.walls, from:from[int(0, from.length - 1)], ...(z.alcove ? { alcove:z.alcove } : {}) });
@@ -246,9 +268,34 @@ function draw(L, spec, r, legal){
     for (let x = a.x - 1; x <= a.x + a.w; x++){ const c = at(x, y1 + 1), side = x < a.x || x >= a.x + a.w; if (part[c] !== (side ? 'inN1' : 'N1')) return no('a lake without its rim'); cand[c] = [side || x === a.x || x === a.x + a.w - 1 ? L.lake.rimEnd : L.lake.rim]; }
     const [hx0, hy0, hx1, hy1] = a.alcove || [1, 1, 0, 0], inside = c => c % w >= hx0 && c % w <= hx1 && Math.floor(c/w) >= hy0 && Math.floor(c/w) <= hy1;
     for (let y = hy0; y <= hy1; y++) for (let x = hx0; x <= hx1; x++){ if (!low[at(x, y)]) return no('an alcove without its ground'); hidden.add(at(x, y)); }
-    const bank = own.filter(c => low[c - w] && !is.has(c - w)), shore = bank.filter(c => !inside(c - w)); if (!shore.length) return no('a lake without a shore');
+    const bank = own.filter(c => low[c - w] && !is.has(c - w)), shore = bank.filter(c => !inside(c - w)); if (!shore.length) return no('a lake without a shore'); if (L.lava) continue;
     const c = shore[shore.length >> 1]; wet.push({ own, i:lakes.indexOf(a), walls:'SWE', from:[c, c - w], ...(a.alcove ? { alcove:a.alcove } : {}) });
   }
+  // lava down in its basin: 'd' walls to the north, west and east; to the south the floor's rim hides them, and lava comes right up to it
+  const rimAt = new Map(), smooth = new Set(), sunk = new Map();                                  // smooth: bare floor along the rim; sunk: what lies down in a basin and is no lava
+  for (const { z, d, lean } of basins){
+    if (!walled(z)) return no('lava without its walls');
+    const x0 = z.x0 + d, x1 = z.x1 - d, y0 = z.y0 + d, y1 = z.y1 - d, P = L.lake, rim = y1 + 1, lava = new Set(), low1 = new Map(), down = d > 1 || lean === 'SWE' ? sunk : low1; for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) if (!low[at(x, y)] || water.has(at(x, y))) return no('lava over rock');
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lava.add(at(x, y));
+    // its corners on open ground cut off: steps of two or more in the wall to the north, a slant in the rim to the south, a tile a row to the west and more to the east
+    const cut = side => { if (z.on.N || z.on[side < 0 ? 'W' : 'E'] || r() < 0.15) return; const n = int(1, 2), ch = side < 0 ? int(1, 2) : 1; let cw = 0; for (let k = 0; k < n; k++) cw += 2*int(1, 2); cw = Math.min(cw, even(((x1 - x0 + 1) >> 1) - 1)); for (let k = 0; k < n && cw > 0; k++, cw -= 2) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) lava.delete(at(side < 0 ? x0 + i : x1 - i, y0 + k*ch + j)); };
+    cut(-1); cut(1);
+    const full = new Set(lava), rows = Math.min(3, (y1 - y0) >> 1), west = int(1, rows), rim0 = x0 + west, east = int(0, Math.min(rows, Math.floor((x1 - rim0 - 3)/3))), foot = []; let e = x1;          // rim0: where the rim starts below the last row of lava
+    for (let k = 0; k < west; k++){ const y = rim - west + k, x = x0 + 1 + k; for (let i = x0 - 1; i <= x; i++) lava.delete(at(i, y)); foot.push([x, y, P.slantW], [x - 1, y, L.wall.inN[0]]); if (!k) foot.push([x0 - 1, y, L.wall.inN[0]]); else for (let i = x0 - 1; i < x - 1; i++) foot.push([i, y, L.high]); }
+    let last = null; for (let k = 0; k < east; k++){ const y = rim - east + k, a = e - 2 - int(0, 1); for (let i = a; i <= x1 + 1; i++) lava.delete(at(i, y)); foot.push([a, y, P.slantE]); for (let i = a + 1; i <= (last === null ? x1 : last - 1); i++) foot.push([i, y, P.rim]); foot.push([last === null ? x1 + 1 : last, y, L.wall.inN[0]]); for (let i = (last === null ? x1 + 1 : last) + 1; i <= x1 + 1; i++) foot.push([i, y, L.high]); last = a; e = a - 1; }
+    for (let i = x0 - 1; i <= x1 + 1; i++) foot.push([i, rim, i < rim0 ? L.high : i === rim0 ? L.wall.inN[0] : i < (last ?? x1 + 1) ? P.rim : i === (last ?? x1 + 1) ? L.wall.inN[0] : L.high]);
+    for (const [x, y, v] of foot) (v === P.slantW || v === P.slantE ? sunk : down).set(at(x, y), v);
+    // the walls round it, the inner one first
+    const under = new Set(foot.map(([x, y]) => at(x, y))), pit = new Set([...full, ...under]), walls = (own, to) => { const ring = []; for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++){ const c = at(x, y); if (own.has(c)) continue; const o = (i, j) => own.has(c + j*w + i), N = o(0, -1), S = o(0, 1), W = o(-1, 0), E = o(1, 0); if ((N && S) || (E && W)) return null;
+      const p = S ? (E ? 'SE' : W ? 'SW' : 'S') : N ? (W ? 'NW' : E ? 'NE' : 'N') : E ? 'E' : W ? 'W' : o(1, 1) ? 'inSE' : o(-1, 1) ? 'inSW' : o(1, -1) || o(-1, -1) ? 'inN' : null; if (p && y <= to && !under.has(c)) ring.push([c, p]); } return ring; };
+    const one = walls(full, y1); if (!one) return no('a basin wall too thin'); for (const [c, p] of one){ part[c] = `${p}0`; cand[c] = L.wall[p]; pit.add(c); }
+    if (d > 1){ const two = walls(pit, z.y1); if (!two) return no('a basin wall too thin'); for (const [c, p] of two){ part[c] = `${p}00`; cand[c] = L.wall[p]; } for (const e of [at(z.x0 - 1, z.y1), at(z.x1 + 1, z.y1)]) if (low[e] && !part[e]) smooth.add(e); }
+    const dry = c => !lava.has(c) && part[c]; for (const c of lava){ const N = dry(c - w), W = dry(c - 1), E = dry(c + 1); water.set(c, P[N ? (W ? 'NW' : E ? 'NE' : 'N') : W ? 'W' : E ? 'E' : dry(c - w - 1) ? 'inNW' : dry(c - w + 1) ? 'inNE' : 'mid']); }
+    // with one wall, its rim is floor like the rest
+    if (d < 2) for (const [c, v] of low1){ smooth.add(c); rimAt.set(c, v); for (const e of [c - 1, c + 1, c + w]) if (low[e] && !lava.has(e) && !part[e] && !pit.has(e)) smooth.add(e); }
+  }
+  for (const c of sunk.keys()) low[c] = 0;
+  for (let c = 0; c < w*h; c++) if (part[c]) low[c] = 0;
   wet.sort((a, b) => a.i - b.i);                                               // the one the way on lies over goes first
   for (const c of water.keys()) low[c] = 0;
   const lows = []; for (let c = 0; c < w*h; c++) if (low[c]) lows.push(c);
@@ -256,7 +303,7 @@ function draw(L, spec, r, legal){
   const all = walk(lows.find(c => !hidden.has(c)), LOW), reach = c => near(all, c) >= 0; if (lows.some(c => (all[c*2] < 0) !== hidden.has(c))) return no('ground cut off');
   for (const c of span.keys()) if (all[c*2 + 1] < 0) return no('a bridge nobody gets onto');
   const mid = new Array(w*h).fill(0);
-  for (let c = 0; c < w*h; c++) mid[c] = water.has(c) ? water.get(c) : stair.has(c) ? L.stairs : fixed.has(c) ? fixed.get(c) : cand[c] ? 0 : low[c] ? (lips.has(c) ? L.shore.lip : L.low) : terrace(c) && reach(c) ? L.high : L.top;
+  for (let c = 0; c < w*h; c++) mid[c] = water.has(c) ? water.get(c) : sunk.has(c) ? sunk.get(c) : rimAt.has(c) ? rimAt.get(c) : smooth.has(c) ? L.high : stair.has(c) ? L.stairs : fixed.has(c) ? fixed.get(c) : cand[c] ? 0 : low[c] ? (lips.has(c) ? L.shore.lip : L.low) : terrace(c) && reach(c) ? L.high : L.top;
 
   // the way outside: a gap of light in the rim south of the low floor, as far south as there is one
   const ways = {}; let start = null, exit = null;
@@ -277,9 +324,9 @@ function draw(L, spec, r, legal){
   if (spec.exit && (exit = ways.exit = gap(1)) === null) return no('nowhere to come out');
   const sands = new Set(); for (const z of beaches) for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) sands.add(at(x, y));
   // ladders: with floor on every side, off the beaches
-  const clear = c => reach(c) && c !== start && c !== exit && N8.concat([[0, 0]]).every(([i, j]) => { const e = c + j*w + i; return !span.has(e) && !stair.has(e) && !sands.has(e) && (low[c] ? low[e] : terrace(e)) && mid[e] !== L.exitFloor; });
+  const roomy = c => reach(c) && !clear.has(c) && c !== start && c !== exit && N8.concat([[0, 0]]).every(([i, j]) => { const e = c + j*w + i; return !span.has(e) && !stair.has(e) && !sands.has(e) && (low[c] ? low[e] : terrace(e)) && mid[e] !== L.exitFloor; });
   for (const g of groups) if (reach(g[0])) for (const c of g) if ([c - 1, c + 1, c - w, c + w].some(e => !terrace(e) && !part[e] && !low[e] && !water.has(e))) return no('a terrace with no wall behind it');      // rock at the same height would stop the player for no reason they see
-  const spots = lows.concat(L.stairs ? [].concat(...groups) : []).filter(clear); if (spots.length < 6) return no('nowhere for a ladder');
+  const spots = lows.concat(L.stairs ? [].concat(...groups) : []).filter(roomy); if (spots.length < 6) return no('nowhere for a ladder');
   const holds = (c, dir) => L[dir][low[c] ? 'low' : 'high'] !== undefined, ladder = (c, dir) => { mid[c] = L[dir][low[c] ? 'low' : 'high']; return c; };
   const back = spec.goes === 'up' ? 'down' : 'up', away = spec.exit ? walk(exit, LOW) : null, can = spots.filter(c => (landing ? onLanding(c) && strip(c) : holds(c, back)) && (!away || (near(away, c) >= spec.steps && heads(c, exit))));
   if (spec.heading && !spec.exit) can.sort((a, b) => along(a) - along(b) || a - b).splice(Math.max(6, can.length >> 2));          // from the far side, so there is a way to go
@@ -299,7 +346,7 @@ function draw(L, spec, r, legal){
 
   // beaches, with a pool of shallow water in them, and strips of sand two tiles deep. Emerald's sand meets bare rock floor to its west
   // and east only at its corners: a side on dry ground steps in or out on every row, but for one place where two rows end alike
-  const deep = new Set(), plain = c => low[c] && mid[c] === L.low && !hidden.has(c), lay = (T, X, Y, W2, H2, under) => { for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) mid[at(X + i, Y + j)] = T[(j === 0 ? 0 : j === H2 - 1 && under ? 2 : 1)*3 + (i === 0 ? 0 : i === W2 - 1 ? 2 : 1)]; };
+  const deep = new Set(), plain = c => low[c] && mid[c] === L.low && !hidden.has(c) && !clear.has(c), lay = (T, X, Y, W2, H2, under) => { for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) mid[at(X + i, Y + j)] = T[(j === 0 ? 0 : j === H2 - 1 && under ? 2 : 1)*3 + (i === 0 ? 0 : i === W2 - 1 ? 2 : 1)]; };
   const free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!plain(at(x, y))) return false; return true; };
   for (const z of beaches){
     const { on, x0, y0, x1, y1 } = z, t = y1 - y0 + 1; if (!walled(z)) return no('a beach without its walls'); if (!free(x0, y0, x1, y1)) return no('no room for a beach');
@@ -318,7 +365,10 @@ function draw(L, spec, r, legal){
       for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++){ const c = at(dx + i, dy + j), k = (j === 0 ? 0 : j === dh - 1 ? 2 : 1)*3 + (i === 0 ? 0 : i === dw - 1 ? 2 : 1); mid[c] = L.deep[k]; if (k < 6){ deep.add(c); own.push(c); } }
       const c = at(dx + (dw >> 1), dy); wet.push({ own, walls:z.walls, from:[c, c - w] }); }
   }
-  if (L.sand) for (let t = 0, n = 0; t < 200 && n < spec.sandStrips; t++){ const sw = int(3, 8), c = lows[int(0, lows.length - 1)], x = c % w, y = Math.floor(c/w); if (!free(x - 1, y - 1, x + sw, y + 2)) continue; lay(L.sand, x, y, sw, 2, true); n++; }
+
+  // the squares of sand of Dotted Hole and Mirage Tower, in the middle of a room
+  if (L.rug) for (const a of rooms) if (!a.fixed && !a.rock && r() < spec.rugs){ const size = Math.min(a.w, a.h) - (spec.rugEdge || 4) - int(0, 1), x = a.x + ((a.w - size) >> 1), y = a.y + ((a.h - size) >> 1); if (size >= 3 && free(x - 1, y - 1, x + size, y + size)) lay(L.rug, x, y, size, size, true); }
+  if (L.sand || L.rug) for (let t = 0, n = 0; t < 200 && n < spec.sandStrips; t++){ const sw = int(3, 8), c = lows[int(0, lows.length - 1)], x = c % w, y = Math.floor(c/w); if (!free(x - 1, y - 1, x + sw, y + 2)) continue; lay(L.sand || L.rug, x, y, sw, 2, true); n++; }
 
   // every wall tile the first of its kind that Emerald sets beside what already stands
   for (let c = 0; c < w*h; c++) if (cand[c] && !stair.has(c) && !fixed.has(c)) mid[c] = -1;
@@ -384,11 +434,12 @@ function draw(L, spec, r, legal){
     mid[c] = v; solid.add(c); n++;
   }
 
+  if ([...clear].some(c => mid[c] !== L.low || !low[c] || hidden.has(c))) return no('a fall into rock');
   // a pit's landing has no bridge and nothing below it to walk under: it has the height of the floor, as Emerald gives the tiles of its doors and ladders
   const flat = new Set(landing ? [start] : []); for (const c of flat) for (const d of [1, -1, w, -w]) if (terrace(c + d) && reach(c + d) && !flat.has(c + d)) flat.add(c + d);
   const dives = lakes.filter(z => z.dive).map(z => [z.x0 + 1, z.y0 + 1, z.x1 - 1, z.y1]);       // the deep water of each
-  const cells = mid.map((v, c) => (water.has(c) || deep.has(c) ? [v, 0, 1] : span.has(c) ? [v, 0, span.get(c) === 'over' ? 15 : 4] : stair.has(c) ? [v, 0, 0] : solid.has(c) ? [v, 1, 0] : low[c] || flat.has(c) ? [v, 0, 3] : terrace(c) && reach(c) ? [v, 0, 4] : [v, 1, 0]));
-  return { w, h, cells, ways, jumps, ...(dives.length ? { dive:{ from:dives[0], to:dives[1], chamber:lakes.find(z => z.sealed).alcove } } : {}), ...(overWater ? { surfWay:true } : {}), walked:cells.filter((c, i) => !c[1] && c[2] !== 1 && !hidden.has(i)).length, steps:near(dist, end), stairs:stair.size, ledges, bridges:bridges.map(b => (b.ns ? { x:b.x, y0:b.y0, y1:b.y1 } : { x0:b.x0, x1:b.x1, y:b.y })),
+  const cells = mid.map((v, c) => (water.has(c) || deep.has(c) ? [v, L.lava ? 1 : 0, 1] : span.has(c) ? [v, 0, span.get(c) === 'over' ? 15 : 4] : stair.has(c) ? [v, 0, 0] : solid.has(c) ? [v, 1, 0] : low[c] || flat.has(c) ? [v, 0, 3] : terrace(c) && reach(c) ? [v, 0, 4] : [v, 1, 0]));
+  return { w, h, cells, ways, jumps, ...(clear.size ? { clear } : {}), ...(spec.thin ? { thinRoom:nooks.filter(a => a.thin).map(a => [a.x, a.y, a.x + a.w - 1, a.y + a.h - 1])[0] } : {}), ...(dives.length ? { dive:{ from:dives[0], to:dives[1], chamber:lakes.find(z => z.sealed).alcove } } : {}), ...(overWater ? { surfWay:true } : {}), walked:cells.filter((c, i) => !c[1] && c[2] !== 1 && !hidden.has(i)).length, steps:near(dist, end), stairs:stair.size, ledges, bridges:bridges.map(b => (b.ns ? { x:b.x, y0:b.y0, y1:b.y1 } : { x0:b.x0, x1:b.x1, y:b.y })),
     lakes:wet.map(l => { const [c, d] = l.from; return { x:c % w, y:Math.floor(c/w), from:[d % w, Math.floor(d/w)], size:l.own.length, walls:l.walls, ...(l.alcove ? { alcove:l.alcove } : {}) }; }) };      // where to step onto the water, and from where
 }
 
@@ -403,7 +454,13 @@ function moods(style, seed){
 // needs: 'surf' or 'smash' where the second way out stands behind water or a breakable rock (townCave.js): the way on asks for that move on one floor too
 function floors(L, style, goes, seed, exit = null, peak = false, needs = null){
   if (needs === 'surf') style = { ...style, surfWays:style.floors.map((_, k) => (k === 1 ? 1 : 0)) };
-  const mood = moods(style, seed), draw = (k, bar) => { const own = { ...spec({ ...style, ...mood[k] }, k, goes, exit, peak), bar }, f = floor(L, own, (seed + k*1009) >>> 0); return f && puzzles(Object.assign(f, mood[k].name ? { mood:mood[k].name } : {}), L.low, own, (seed + k*1009 + 0x5057) >>> 0); }, out = style.floors.map((_, k) => draw(k));
+  // an ice cave's floors settle before they are drawn whether the way on lies over water: drawn anew each time, most would end up without (owner: "surfing should be common")
+  if (L.rink && style.surfWays){ const roll = rng((seed ^ 0x50F) >>> 0); style = { ...style, surfWays:style.floors.map((_, k) => +(roll() < (Array.isArray(style.surfWays) ? style.surfWays[k] : style.surfWays))) }; }
+  const mood = moods(style, seed), draw = (k, bar, under, thin, again = 0) => { const own = { ...spec({ ...style, ...mood[k] }, k, goes, exit, peak), bar, under, thin }, f = floor(L, own, (seed + k*1009 + again*0x9E3779) >>> 0); if (!f) return f; if (thin && !thinIce(f, L, (seed + 0x7418) >>> 0) && again < THIN) return draw(k, bar, under, thin, again + 1); if (L.rink && own.rinks) rinks(f, L, own, (seed + k*1009 + 0x1CE) >>> 0); return puzzles(Object.assign(f, mood[k].name ? { mood:mood[k].name } : {}), L.low, own, (seed + k*1009 + 0x5057) >>> 0); };
+  // thin ice on the floor highest up: whoever breaks through lands on the one below it, in a room made for that. In ruins every floor but the lowest collapses so ('collapses')
+  const order = style.floors.map((_, k) => k), most = style.wallHeight[1] + 5, out = []; if (goes === 'up') order.reverse();
+  const has = L.thin && rng((seed ^ 0x7417) >>> 0)() < (style.thinIce || 0); let above = null;
+  order.forEach((k, n) => { const next = style.floors[order[n + 1]], thin = has && next && (!n || style.collapses); out[k] = draw(k, undefined, above && above.thinIce ? above.thinIce.box : null, thin ? [most, most, next[0] - most - 1, next[1] - most - 1] : null); above = out[k]; });
   if (out.some(f => !f)) return null; if (needs !== 'smash') return out;
   for (const k of [1, 0, 2]){ const f = draw(k, true); if (f){ out[k] = f; return out; } }
   return null;

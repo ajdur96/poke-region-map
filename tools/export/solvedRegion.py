@@ -39,7 +39,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'facility': TILESETS['facility'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
+INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
 SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -62,11 +62,12 @@ def addedSets(solved):
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
         drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(f.get('secondary', i['secondary']), f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
-        if any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
-            out.append(name)
+        # a tileset in colours of its own is needed even where only the tiles it copies are drawn
+        if 'copyOf' in added and any(sec == added['secondary'] for sec, _ in drawn) or any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
+            out += [name, *added.get('needs', [])]
     if any(f.get('snow') for i in solved.get('interiors', []) for f in i['floors']):
         out.append('peakSnow')
-    return sorted(out)
+    return sorted(set(out))
 
 
 def borderBlock(solved):
@@ -106,6 +107,14 @@ def objectEvents(objects):
     return out
 
 
+def fallScripts(folder, below):
+    """The map scripts of a floor with ice that breaks (overworld/solver/ice.js): the engine's own for a floor with holes, as Sky Pillar's, with this
+    project's step callback (engine/iceCave). The player lands on the same spot of the map below."""
+    return (f'\tmap_script MAP_SCRIPT_ON_FRAME_TABLE, CaveHole_CheckFallDownHole\n\tmap_script MAP_SCRIPT_ON_TRANSITION, {folder}_OnTransition\n'
+            f'\tmap_script MAP_SCRIPT_ON_RESUME, {folder}_SetHoleWarp\n\t.byte 0\n\n{folder}_OnTransition:\n\tsetvar VAR_ICE_STEP_COUNT, 1\n\tend\n\n'
+            f'{folder}_SetHoleWarp:\n\tsetstepcallback STEP_CB_THIN_ICE\n\tsetholewarp {below}\n\tend\n')
+
+
 def insideMaps(solved, names, name):
     """The floors behind the landmark doors (overworld/solver/interiors.js), joined by warps: the doorway to the way out of the
     first floor, each ladder to its other end. Returns the maps, each landmark's list of floors for the package, and the
@@ -125,24 +134,29 @@ def insideMaps(solved, names, name):
                 ways.append(('exit', names[inside['exit']][1], 0))
                 x, y = solved['squares'][inside['exit']]['landmark']['door']
                 doors[inside['exit']] = {'x': x, 'y': y, 'elevation': 0, 'dest_map': f'MAP_{c}', 'dest_warp_id': str(len(ways) - 1)}
+            fall = {'scripts': fallScripts(folder, f'MAP_{const[k - 1 if inside["goes"] == "up" else k + 1]}')} if 'thinIce' in f else {}
+            if fall:
+                f['thinIce']['below'] = f'MAP_{const[k - 1 if inside["goes"] == "up" else k + 1]}'
             own, border = f.get('secondary', inside['secondary']), f.get('border', inside['border'])
             maps.append({
-                'format': mf.MAP_FORMAT,
+                'format': mf.MAP_FORMAT, **fall,
                 'map': {
                     'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}',
                     'music': f.get('music', inside['music']), 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
-                    'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_NONE',
-                    'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') else 'MAP_TYPE_UNDERGROUND',
+                    'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_SHADE' if f.get('weather') == 'shade' else 'WEATHER_NONE',
+                    'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') or inside['goes'] == 'level' else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
                     'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])),
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
-                                    for w, to, n in ways],
+                                    for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
+                                        {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
+                                        for w, to, n in ways if w in f.get('gates', {})],
                     'coord_events': [], 'bg_events': [],
                 },
                 'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
                            'primary_tileset': SNOW if f.get('snow') else INSIDE[own][0], 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
                 'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
-                'border': {'metatile': [[border]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
+                'border': {'metatile': [border[:2], border[2:]] if isinstance(border, list) else [[border]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
         if 'seabed' in inside:                      # under its floor, tile for tile: the engine's own dive and emerge connections join them
             b, floor = inside['seabed'], maps[inside['seabed']['floor'] - len(ids)]
@@ -164,7 +178,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'gates', 'stairs', 'shrines') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
