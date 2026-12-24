@@ -343,9 +343,14 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 if (x, y) in high:
                     high.remove((x, y))
                     todo += [(x + dx, y + dy) for dx, dy in STEP.values()]
-        for b in f.get('bridges', []):                  # over it from end to end, and under it from north to south
-            under = ((b['x0'] + b['x1'])//2, b['y'] - 1)
-            for goal in ((b['x0'], b['y']), (b['x1'], b['y']), under, (under[0], b['y'] + 2)):
+        for b in f.get('bridges', []):                  # over it from end to end, and under it from side to side
+            if 'x' in b:
+                y = (b['y0'] + b['y1'])//2
+                goals = ((b['x'], b['y0']), (b['x'], b['y1']), (b['x'] - 1, y), (b['x'] + 2, y))
+            else:
+                x = (b['x0'] + b['x1'])//2
+                goals = ((b['x0'], b['y']), (b['x1'], b['y']), (x, b['y'] - 1), (x, b['y'] + 2))
+            for goal in goals:
                 walk(k, cur, goal)
                 cur = goal
         for g in f.get('ledges', []):                   # off every ledge

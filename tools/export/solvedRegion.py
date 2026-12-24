@@ -145,6 +145,12 @@ def startSpot(square, w):
     return i % w, i // w
 
 
+def drawnOf(q):
+    """Where a square's buildings and its landmark stand (regionCheck.py): x, y, width, height."""
+    boxes = [[b[k] for k in 'xywh'] for b in [*(q.get('buildings') or []), *([q['landmark']] if q.get('landmark') else [])]]
+    return {'drawn': boxes} if boxes else {}
+
+
 def build(solved, name, start=None):
     if not solved.get('ok'):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
@@ -217,7 +223,7 @@ def build(solved, name, start=None):
                 [{'file': f'maps/{m["map"]["name"]}.json', 'group': f'{group}Inside'} for m in inside],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
-            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **({'swim': q['swim']} if q.get('swim') else {}),
+            {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
              **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],

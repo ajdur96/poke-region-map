@@ -10,7 +10,7 @@
     "passageWidth": "narrowest and widest passage, in tiles",
     "loops": "extra passages that make a way round, as a share of the rooms",
     "terraces": "share of rooms with ground a level up, 0 to 1 (not in the origin look, which has no stairs)",
-    "bridges": "bridges to walk over and under on each floor, always two walls up (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
+    "bridges": "bridges to walk over and under on each floor, always two walls up, half of them west to east and half north to south (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
     "beaches": "beaches with sand and a pool on each floor (shoal look only)",
     "deepPools": "chance that a beach's pool is a big one with deep water to surf on, 0 to 1 (shoal look only)",
     "lakes": "lakes to surf on, on each floor; a part of one is a chance: 0.4 is four floors in ten (not in the origin look)",

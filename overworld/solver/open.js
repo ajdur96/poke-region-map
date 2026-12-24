@@ -7,6 +7,9 @@
 //            can be walked on, it is reached from there. So no closed-off pocket can form, by construction.
 //   apart    tiles along water, and closed tiles where no tree fits (a crook between two clumps; solver.js loosen() finds
 //            them before any tile is chosen): these may go either way, but never tall grass.
+//   off      where the player would meet an invisible wall (owner, 2026-12-24: "I want nowhere for the player to be able to run into
+//            an invisible wall"): land beside water nobody may surf on, and edge tiles that may stay walkable. Trees close off the
+//            tiles next to it, so nobody gets there; right under a bank they stand on it themselves (off.under).
 //
 // Shares (Claude's starting values) from Emerald: on foot the player reaches 32 to 64% of the land on its grassland and
 // forest routes, 36% in Petalburg Woods, and every tile of tall grass on all of them.
@@ -32,14 +35,17 @@ function noiseAt(seed, x, y){
   return (p(0, 0)*(1 - u) + p(1, 0)*u)*(1 - v) + (p(0, 1)*(1 - u) + p(1, 1)*u)*v;
 }
 
-// reserved: the corridors (chisel); openings: their cells on the edges; shut(c): cells the scenery holds; water: squareWater.
+// reserved: the corridors (chisel); openings: their cells on the edges; shut(c): cells the scenery holds; water: squareWater;
+// off: the cells the player must be kept from.
 // Returns a Uint8Array of FREE / OPEN / CLOSED / APART per tile.
-function openGround(sq, fx, topo, shut, water, seed){
-  const N = fx.N, out = new Uint8Array(N*N), wet = (x, y) => !!(water && water.any && water.wet(x, y));
+function openGround(sq, fx, topo, shut, water, seed, off = new Set()){
+  const N = fx.N, hedge = new Set(), out = new Uint8Array(N*N), wet = (x, y) => !!(water && water.any && water.wet(x, y));
   const massAt = c => +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)];
   const inner = (x, y) => x >= EDGE && y >= EDGE && x < N - EDGE && y < N - EDGE;
   const dry = c => !wet(c % N, (c/N) | 0), clump = new Uint8Array(N*N);
-  const may = c => inner(c % N, (c/N) | 0) && dry(c) && !shut(c) && !clump[c];
+  for (const c of off) for (const d of [c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1, c - N, c + N]) if (d >= 0 && d < N*N && !off.has(d) && dry(d)) hedge.add(d);
+  for (const c of off.under || []) hedge.add(c);
+  const may = c => inner(c % N, (c/N) | 0) && dry(c) && !shut(c) && !clump[c] && !off.has(c) && !hedge.has(c);
   let land = 0, forest = 0;
   for (let c = 0; c < N*N; c++) if (dry(c)){ land++; if (massAt(c) === 1) forest++; }
   const target = land*(sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
@@ -73,7 +79,7 @@ function openGround(sq, fx, topo, shut, water, seed){
     for (const c of block(x, y)) add(c);
   }
   // everything else closes, land no path comes to included; solver.js loosen() sets free the few tiles where no tree fits
-  for (let c = 0; c < N*N; c++) if (out[c] !== OPEN && dry(c) && !beside(out, N, c)) out[c] = water && water.any && water.near(c % N, (c/N) | 0, 1) ? APART : CLOSED;
+  for (let c = 0; c < N*N; c++) if (out[c] !== OPEN && dry(c) && (off.has(c) || hedge.has(c) || !beside(out, N, c))) out[c] = off.has(c) ? APART : hedge.has(c) ? CLOSED : water && water.any && water.near(c % N, (c/N) | 0, 1) ? APART : CLOSED;
   return out;
 }
 function beside(open, N, c){

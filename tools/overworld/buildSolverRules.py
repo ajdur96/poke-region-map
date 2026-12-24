@@ -62,10 +62,10 @@ OCEAN_SHAPES = {'fill': 368, 'n': 393, 'nw': 392, 'ne': 394, 'w': 400, 'e': 402,
 # stands in: in fresh water as Route 120's rock mound, at sea as Route 134's. boulder: one tile, for each shape of shore (engine/boulders)
 SMALL_ROCKS = {'sea': [[336, 337, 344, 345], [373, 374, 381, 382]], 'pond': [[152, 154, 168, 170]]}
 BLOCK_ROCKS = {'pond': [152, 153, 154, 160, 113, 162, 168, 121, 170], 'sea': [370, 371, 372, 378, 113, 380, 386, 121, 388]}
-BOULDERS = {'pond': {'fill': 197, 'n': 189, 'w': 227, 'e': 228}, 'sea': {'fill': 396, 'n': 229, 'w': 230, 'e': 231}}
-# land right below water: bank edge, its two ends, and tree crowns in front of it (walkable, and blocked ones the solver
-# uses only on a closed map edge)
-BANK_CELLS = [(2, 0, 3), (2, 1, 0), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (488, 1, 0), (489, 1, 0)]
+BOULDERS = {'pond': {'fill': 197, 'n': 189, 'w': 227, 'e': 228, 'wBelow': 227, 'eBelow': 228}, 'sea': {'fill': 396, 'n': 229, 'w': 230, 'e': 231, 'wBelow': 230, 'eBelow': 231}}
+# land right below water: bank edge, its two ends, and tree crowns in front of it, all walkable; and a tree whose crown is blocked, as Emerald
+# has it 30 times in 71, the one thing that closes this row (nothing blocked that looks open: owner, 2026-12-24)
+BANK_CELLS = [(2, 0, 3), (211, 0, 3), (212, 0, 3), (488, 0, 3), (489, 0, 3), (29, 1, 3)]
 # east-west rows are [middle, west end, east end]; the ends are this project's own metatiles (engine/bridgeEnds)
 BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863], 'ewBottom': [844, 864, 865],
                 'ewShadow': [845, 866, 867]}
@@ -74,7 +74,9 @@ BRIDGE_CELLS = {'nsTop': [848, 849], 'ns': [846, 847], 'ewTop': [836, 862, 863],
 # stairs (one tile wide, or the first and second of two) and Route 101's ledge (west end, middle, east end)
 CLIFF = {'NW': 104, 'N': 105, 'NE': 106, 'W': 112, 'E': 114, 'SW': 120, 'S': 121, 'SE': 122, 'inNW': 190, 'inNE': 191, 'inSW': 137, 'inSE': 116,
          'upW': 115, 'upE': 117, 'upSW': 123, 'upS': 124, 'upSE': 125}
-ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0), 'rim': (2, 1), 'rimW': (211, 1), 'rimE': (212, 1)}
+ROCK = {'top': (113, 1), 'foot': (145, 1), 'wall': (169, 1), 'lintel': (159, 1), 'door': (167, 0)}
+# a pit's south rims from the outside in, and the ground behind each: open, as Emerald has them, each hole at a height of its own, so the drop stops the player
+PIT_RIM, PIT_HEIGHTS = {'rim': 2, 'rimW': 211, 'rimE': 212, 'ground': GRASS}, [3, 5, 7]
 # O8a a volcano (mountain.js): the same roles in Lavaridge's red rock, as on Mt. Chimney and Jagged Pass, and its crater, row by row
 RED_CLIFF = {'NW': 619, 'N': 620, 'NE': 621, 'W': 611, 'E': 796, 'SW': 627, 'S': 628, 'SE': 629, 'inNW': 638, 'inNE': 639, 'inSW': 636, 'inSE': 635,
              'upW': 624, 'upE': 626, 'upSW': 632, 'upS': 628, 'upSE': 634}
@@ -193,10 +195,11 @@ def reliefCells(kb):
     out = {'cliff': {k: (m, 1, 0, 'landmark') for k, m in CLIFF.items()}, 'stairs': [(m, 0, 3, 'landmark') for m in STAIRS],
            'ledge': [(m, 1, 0, 'landmark') for m in LEDGE]}
     out['cliff']['top'] = (CLIFF_TOP, 0, 3, 'landmark')
-    # the mountain or the pit of a cave (mountain.js, pit.js): rock nobody stands on, the foot of a tall wall, Route 116's doorway, a pit's south rim and its ends
+    # the mountain or the pit of a cave (mountain.js, pit.js): rock nobody stands on, the foot of a tall wall, Route 116's doorway
     out['rock'] = {k: (m, c, 0, 'landmark') for k, (m, c) in ROCK.items()}
+    out['rims'] = [{k: (m, 0, e, 'landmark') for k, m in PIT_RIM.items()} for e in PIT_HEIGHTS]
     own = [c for s in json.load(open(os.path.join(ROOT, 'overworld', 'approvedPairs.json')))['sets'] if s['secondary'] == 'general' for c in s.get('cells', [])]
-    for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge'], *out['rock'].values()]:
+    for m, c, e, _ in [*out['cliff'].values(), *out['stairs'], *out['ledge'], *out['rock'].values(), *(c for r in out['rims'] for c in r.values())]:
         assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]] or [m, c, e] in own, f'{m} never carries collision {c}, elevation {e}'
     return out
 
@@ -278,7 +281,7 @@ def build(engine, sec):
     looks = landmarkLooks(kb) if wet else {}
     relief = reliefCells(kb) if wet else {}
     red = volcanoCells(kb) if wet else {}
-    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(),
+    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row)} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
@@ -349,7 +352,7 @@ def build(engine, sec):
     if wet:
         at = lambda m, e: index[(m if m < NUM_PRIMARY else f'{sec}:{m}', 0, e)]   # noqa: E731
         out['water'] = {'shapes': {k: at(m, 1) for k, m in WATER_SHAPES.items()}, 'bank': sorted(index[c] for c in bank),
-                        'edgeOnly': [index[(2, 1, 0)]],
+                        'edgeOnly': [],
                         'ocean': {k: at(m, 1) for k, m in OCEAN_SHAPES.items()},
                         'rocks': {'small': {k: [[index[rockCell(kb, m)] for m in r] for r in rs] for k, rs in SMALL_ROCKS.items()},
                                   'block': {k: [index[rockCell(kb, m)] for m in r] for k, r in BLOCK_ROCKS.items()},
@@ -361,7 +364,8 @@ def build(engine, sec):
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     if relief:
         out['relief'] = {'cliff': {k: index[c] for k, c in relief['cliff'].items()}, 'stairs': [index[c] for c in relief['stairs']],
-                         'ledge': [index[c] for c in relief['ledge']], 'rock': {k: index[c] for k, c in relief['rock'].items()}}
+                         'ledge': [index[c] for c in relief['ledge']], 'rock': {k: index[c] for k, c in relief['rock'].items()},
+                         'rims': [{k: index[c] for k, c in r.items()} for r in relief['rims']]}
         out['volcano'] = {'secondary': 'lavaridge', 'cliff': {k: index[c] for k, c in red['cliff'].items()}, 'rock': {k: index[c] for k, c in red['rock'].items()},
                           'crater': [[index[c] for c in row] for row in red['crater']]}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}

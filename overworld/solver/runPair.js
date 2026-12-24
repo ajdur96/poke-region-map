@@ -32,7 +32,7 @@ function runPair(fx, opts = {}){
   res.squares.forEach((q, i) => { if (q.landmark) q.landmark = { ...q.landmark, ...ways(fx.squares[i].landmark || {}) }; });
   for (const q of res.squares) if (q.landmark && q.landmark.exit && !stands(q.landmark.exit)) delete q.landmark.exit;
   const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
-    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}) }));
+    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   // a landmark's look may bring another secondary (landmark.js keeps its tiles away from the edges)

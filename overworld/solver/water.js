@@ -176,7 +176,7 @@ function rockLine(R, fx, L, q, side, has){
     if (!run) return out;
     const stones = run[0] > 0 && run[1] < N - 1 && run[1] - run[0] < STONES, bank = (k === run[0] && k > 0) || (k === run[1] && k < N - 1);
     for (let d = lo; d <= hi; d++){
-      if (stones || bank || pick(k, 5) < 0.12) add(1, d, 1, -3, stones ? 2*pick(k, d) : 1 + 2*pick(k, d));
+      add(1, d, 1, -3, stones ? 2*pick(k, d) : bank || pick(k, 5) < 0.12 ? 1 + 2*pick(k, d) : 6);      // anywhere else only where no rock fits: a gap would be an invisible wall
       if (stones) continue;
       for (let t = 0; t < 2; t++) add(2, d, 2, t, 2*pick(k, d, t));
       for (const [len, dep] of [[3, 2], [3, 3], [4, 3], [4, 2]]) if (d + dep <= hi + 2 && pick(k, len, 7) < 0.4) add(len, d, dep, -1, 1.6*pick(k, d, len, dep));

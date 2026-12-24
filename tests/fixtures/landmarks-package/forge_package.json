@@ -5,6 +5,9 @@
     "tag": "expansion/1.17.2",
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
+  "enginePatches": [
+    "caveTiles"
+  ],
   "maps": [
     {
       "file": "maps/Landmarks_0_0.json",
@@ -84,6 +87,14 @@
             1271
           ]
         },
+        "drawn": [
+          [
+            13,
+            22,
+            8,
+            6
+          ]
+        ],
         "landmark": {
           "kind": "deep-forest",
           "look": "woodsGate",
@@ -113,6 +124,14 @@
             431
           ]
         },
+        "drawn": [
+          [
+            13,
+            13,
+            9,
+            7
+          ]
+        ],
         "landmark": {
           "kind": "cemetery",
           "look": "graves",
@@ -142,6 +161,14 @@
             1279
           ]
         },
+        "drawn": [
+          [
+            23,
+            18,
+            5,
+            5
+          ]
+        ],
         "landmark": {
           "kind": "cave",
           "look": "mound",
@@ -229,82 +256,75 @@
               "name": "B1F",
               "ways": {
                 "back": [
-                  31,
-                  33
+                  8,
+                  38
                 ],
                 "on": [
-                  17,
-                  35
+                  48,
+                  33
                 ]
               },
               "bridges": [
                 {
-                  "x0": 31,
-                  "x1": 40,
-                  "y": 8
+                  "x": 13,
+                  "y0": 14,
+                  "y1": 19
                 }
               ],
               "lakes": [
                 {
-                  "x": 23,
-                  "y": 29,
+                  "x": 40,
+                  "y": 31,
                   "from": [
-                    23,
-                    28
+                    40,
+                    32
                   ],
-                  "size": 94,
-                  "walls": "SE",
-                  "alcove": [
-                    16,
-                    32,
-                    21,
-                    37
-                  ]
+                  "size": 78,
+                  "walls": ""
                 }
               ],
               "ledges": [
                 {
+                  "dir": "S",
+                  "x": 22,
+                  "y": 22
+                },
+                {
+                  "dir": "W",
+                  "x": 11,
+                  "y": 17
+                },
+                {
+                  "dir": "S",
+                  "x": 23,
+                  "y": 9
+                },
+                {
+                  "dir": "W",
+                  "x": 39,
+                  "y": 15
+                },
+                {
                   "dir": "E",
-                  "x": 43,
-                  "y": 5
+                  "x": 32,
+                  "y": 17
+                },
+                {
+                  "dir": "S",
+                  "x": 34,
+                  "y": 22
                 },
                 {
                   "dir": "E",
                   "x": 31,
-                  "y": 14
-                },
-                {
-                  "dir": "E",
-                  "x": 27,
-                  "y": 5
+                  "y": 29
                 },
                 {
                   "dir": "S",
-                  "x": 51,
-                  "y": 11
-                },
-                {
-                  "dir": "E",
-                  "x": 21,
-                  "y": 11
-                },
-                {
-                  "dir": "S",
-                  "x": 36,
-                  "y": 14
-                },
-                {
-                  "dir": "S",
-                  "x": 7,
-                  "y": 10
-                },
-                {
-                  "dir": "W",
-                  "x": 40,
-                  "y": 34
+                  "x": 46,
+                  "y": 23
                 }
-              ],
-              "surfWay": true
+              ]
             },
             {
               "map": "MAP_LANDMARKS_2_0_B2F",
@@ -375,6 +395,14 @@
             1279
           ]
         },
+        "drawn": [
+          [
+            12,
+            19,
+            6,
+            5
+          ]
+        ],
         "landmark": {
           "kind": "great tree",
           "look": "roundTrees"
@@ -393,6 +421,14 @@
             431
           ]
         },
+        "drawn": [
+          [
+            12,
+            13,
+            11,
+            12
+          ]
+        ],
         "landmark": {
           "kind": "desert-ruins",
           "look": "mirageTower",
@@ -429,6 +465,14 @@
             396
           ]
         },
+        "drawn": [
+          [
+            11,
+            20,
+            4,
+            2
+          ]
+        ],
         "landmark": {
           "kind": "big rock with a sign",
           "look": "tallRock"
@@ -454,6 +498,14 @@
             431
           ]
         },
+        "drawn": [
+          [
+            14,
+            15,
+            15,
+            14
+          ]
+        ],
         "landmark": {
           "kind": "power-plant",
           "look": "institute",
@@ -476,6 +528,14 @@
             396
           ]
         },
+        "drawn": [
+          [
+            9,
+            5,
+            10,
+            13
+          ]
+        ],
         "landmark": {
           "kind": "swamp",
           "look": "swampGate",
@@ -498,6 +558,14 @@
             19
           ]
         },
+        "drawn": [
+          [
+            11,
+            8,
+            11,
+            10
+          ]
+        ],
         "landmark": {
           "kind": "ruins",
           "look": "stones",

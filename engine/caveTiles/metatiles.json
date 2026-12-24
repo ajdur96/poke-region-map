@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "shown to the owner, waiting for the owner's OK",
- "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette. The eight after them soften Shoal Cave's square edge between shallow and deep water ('like' is an id in the General tileset): its own animated water below, and over the seam five 8x8 tiles this project drew ('drawnTiles', in the General tileset's water palette), wavy sides and a rounded corner with a line of foam, flipped for the other sides. The last one is Victory Road's ground right south of its water ('like' is an id in the Cave tileset here) on the Cave of Origin's floor.",
+ "note": "Magma Hideout's drills, consoles, tanks and control desk on the Cave of Origin's floor (metatile 795), for mines. They are drawn in the Lavaridge tileset, so their 8x8 tiles and one palette are copied at build time into room the Cave tileset has free; no pixel or colour is stored here. Each metatile keeps the top layer of the one in 'like' (an id in the Lavaridge tileset) and takes 795's floor as its bottom layer. The last eight are Scorched Slab's water edges ('like' is an id in the Cave tileset here): the same 8x8 tiles, the rock in the Cave of Origin's palette. The eight after them soften Shoal Cave's square edge between shallow and deep water ('like' is an id in the General tileset): its own animated water below, and over the seam five 8x8 tiles this project drew ('drawnTiles', in the General tileset's water palette), wavy sides and a rounded corner with a line of foam, flipped for the other sides. The last one is Victory Road's ground right south of its water ('like' is an id in the Cave tileset here) on the Cave of Origin's floor. Then Victory Road's bridge the other way, north to south: the General tileset's three 8x8 tiles of it, turned a quarter to the left at build time ('turnedTiles'), over a wall, low ground or a terrace.",
  "tileset": "gTileset_Cave",
  "secondary": "cave",
  "folder": "data/tilesets/secondary/cave",
@@ -9,6 +9,7 @@
  "vanillaTiles": 432,
  "tilesFrom": "data/tilesets/secondary/lavaridge",
  "tiles": [704, 705, 706, 707, 720, 721, 722, 723, 736, 737, 738, 739, 752, 753, 754, 755, 864, 865, 866, 867, 868, 869, 870, 871, 880, 881, 882, 883, 884, 885, 886, 887, 896, 897, 898, 899, 900, 901, 902, 903, 913, 914, 916, 917, 918, 919, 928, 929, 930, 932, 933, 934, 935, 944, 945, 948, 949, 951],
+ "turnedTiles": {"from": "data/tilesets/primary/general", "tiles": [317, 333, 318]},
  "drawnTiles": [
   ["66666666", "bb666666", "ccbb6666", "ddccbbbb", "00ddcccc", "0000dddd", "00000000", "00000000"],
   ["66666666", "66bbbbbb", "bbcccccc", "ccdddddd", "dd000000", "00000000", "00000000", "00000000"],
@@ -66,6 +67,19 @@
   {"id": 971, "name": "deep water in the shallows, southwest corner", "like": 412, "entries": [16832, 16839, 16833, 16832, 0, 19438, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
   {"id": 972, "name": "deep water in the shallows, south side", "like": 430, "entries": [16838, 16839, 16833, 16832, 19434, 19435, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
   {"id": 973, "name": "deep water in the shallows, southeast corner", "like": 411, "entries": [16838, 16833, 16833, 16832, 20462, 0, 0, 0], "attributes": 4119, "collision": 0, "elevation": 3},
-  {"id": 974, "name": "ground right south of the water", "like": 580, "entries": [29187, 29188, 29203, 29204, 12542, 13566, 0, 0], "attributes": 4104, "collision": 0, "elevation": 3}
+  {"id": 974, "name": "ground right south of the water", "like": 580, "entries": [29187, 29188, 29203, 29204, 12542, 13566, 0, 0], "attributes": 4104, "collision": 0, "elevation": 3},
+  {"id": 975, "name": "bridge north to south, west half over a wall", "like": 700, "entries": [25320, 25321, 25336, 25337, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 976, "name": "bridge north to south, east half over a wall", "like": 700, "entries": [25320, 25321, 25336, 25337, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 977, "name": "bridge north to south, west half over low ground", "like": 700, "entries": [25091, 25092, 25107, 25108, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 15},
+  {"id": 978, "name": "bridge north to south, east half over low ground", "like": 700, "entries": [25091, 25092, 25107, 25108, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 15},
+  {"id": 979, "name": "bridge north to south, west half over a terrace", "like": 700, "entries": [25282, 25283, 25298, 25299, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 980, "name": "bridge north to south, east half over a terrace", "like": 700, "entries": [25282, 25283, 25298, 25299, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 981, "name": "bridge north to south, west half over a wall, the mine's rock", "like": 700, "entries": [29570, 29571, 29586, 29587, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 982, "name": "bridge north to south, east half over a wall, the mine's rock", "like": 700, "entries": [29570, 29571, 29586, 29587, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 983, "name": "bridge north to south, west half over low ground, the mine's rock", "like": 700, "entries": [29187, 29188, 29203, 29204, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 15},
+  {"id": 984, "name": "bridge north to south, east half over low ground, the mine's rock", "like": 700, "entries": [29187, 29188, 29203, 29204, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 15},
+  {"id": 985, "name": "bridge north to south, west half over a terrace, the mine's rock", "like": 700, "entries": [29378, 29379, 29394, 29395, 13295, 13296, 13295, 13296], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 986, "name": "bridge north to south, east half over a terrace, the mine's rock", "like": 700, "entries": [29378, 29379, 29394, 29395, 13296, 13297, 13296, 13297], "attributes": 8, "collision": 0, "elevation": 4},
+  {"id": 987, "name": "rim to step over, in the mine's rock", "like": 545, "entries": [29378, 29379, 29394, 29395, 29346, 29347, 29362, 29363], "attributes": 4104, "collision": 0, "elevation": 4}
  ]
 }

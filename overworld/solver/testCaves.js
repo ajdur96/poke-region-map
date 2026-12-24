@@ -83,7 +83,7 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(/way on/.test(copy(f => { for (const d of [-1, 1, -f.w, f.w]) f.blocks[f.ways.on[1]*f.w + f.ways.on[0] + d] |= 1 << 10; })), 'gate: a walled-in ladder is caught');
   const [sea] = I.interiors(squares('sea-cave', 'pit', 1), rules, { kinds:{ 'sea-cave':{ ...styles.kinds['sea-cave'], surfWays:1 } } }, 3); sea.floors[0].surfWay = false;
   check(/way on can't be reached/.test(G.inside(kb, [sea], approved).issues.map(i => i.rule).join()), 'gate: a way on that needs Surf and does not say so is caught');
-  check(/walks under/.test(copy(f => { const b = f.bridges[0]; for (let x = b.x0; x <= b.x1; x++) for (const y of [b.y - 1, b.y + 2]) f.blocks[y*f.w + x] |= 1 << 10; })), 'gate: a bridge with no way under it is caught');
+  check(/walks under/.test(copy(f => { const b = f.bridges[0]; if ('x' in b) for (let y = b.y0; y <= b.y1; y++) for (const x of [b.x - 1, b.x + 2]) f.blocks[y*f.w + x] |= 1 << 10; else for (let x = b.x0; x <= b.x1; x++) for (const y of [b.y - 1, b.y + 2]) f.blocks[y*f.w + x] |= 1 << 10; })), 'gate: a bridge with no way under it is caught');
   check(/edge of a floor/.test(copy(f => { f.blocks[0] = 529 | (3 << 12); })), 'gate: an open edge is caught');
 }
 { // the committed package is this solve, its doors and ladders leading to each other

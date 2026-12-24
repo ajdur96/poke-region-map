@@ -71,6 +71,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/wide-river-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/more-landmarks-package
+          python tools/overworld/regionCheck.py tests/fixtures/ruins-package
           python tools/overworld/regionCheck.py tests/fixtures/caves-package
           python tools/overworld/regionCheck.py tests/fixtures/peak-package
           python tools/overworld/regionCheck.py tests/fixtures/range-package
@@ -248,6 +249,10 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/kanto-landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/kantoLandmarks_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --no-build --out "$RUNNER_TEMP/kantoLandmarks"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/kanto-landmarks-package --out "$RUNNER_TEMP/kantoLandmarks_views"
+      - name: The same for the four looks a region's ruins take in turn (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/ruins-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/ruins_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/ruins-package --no-build --out "$RUNNER_TEMP/ruins"
       - name: Build the region with a mine, a mountain cave and the tower, walk to each door and through mine and cave (O8a, D4)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"

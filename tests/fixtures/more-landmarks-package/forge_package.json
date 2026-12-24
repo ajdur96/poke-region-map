@@ -6,6 +6,7 @@
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
   "enginePatches": [
+    "caveTiles",
     "skyPillarRoof"
   ],
   "maps": [
@@ -60,6 +61,14 @@
             719
           ]
         },
+        "drawn": [
+          [
+            19,
+            10,
+            5,
+            4
+          ]
+        ],
         "landmark": {
           "kind": "volcanic",
           "look": "lavaCave",
@@ -89,6 +98,14 @@
             1271
           ]
         },
+        "drawn": [
+          [
+            19,
+            21,
+            5,
+            6
+          ]
+        ],
         "landmark": {
           "kind": "trick-house",
           "look": "trickHouse",
@@ -111,6 +128,14 @@
             863
           ]
         },
+        "drawn": [
+          [
+            15,
+            15,
+            5,
+            4
+          ]
+        ],
         "landmark": {
           "kind": "cave",
           "look": "brownCave",
@@ -198,82 +223,81 @@
               "name": "B1F",
               "ways": {
                 "back": [
-                  48,
-                  36
+                  49,
+                  14
                 ],
                 "on": [
                   19,
-                  34
+                  39
                 ]
               },
               "bridges": [
                 {
-                  "x0": 13,
-                  "x1": 18,
-                  "y": 9
+                  "x": 9,
+                  "y0": 13,
+                  "y1": 21
                 }
               ],
               "lakes": [
                 {
-                  "x": 11,
+                  "x": 45,
                   "y": 29,
                   "from": [
-                    11,
-                    28
+                    46,
+                    29
                   ],
-                  "size": 118,
-                  "walls": "SW",
+                  "size": 116,
+                  "walls": "NW",
                   "alcove": [
-                    13,
+                    34,
                     31,
-                    20,
-                    35
+                    39,
+                    34
                   ]
                 }
               ],
               "ledges": [
                 {
                   "dir": "W",
-                  "x": 26,
-                  "y": 15
+                  "x": 12,
+                  "y": 6
                 },
                 {
                   "dir": "E",
-                  "x": 6,
-                  "y": 14
-                },
-                {
-                  "dir": "E",
-                  "x": 24,
-                  "y": 5
+                  "x": 15,
+                  "y": 17
                 },
                 {
                   "dir": "S",
-                  "x": 29,
-                  "y": 8
-                },
-                {
-                  "dir": "E",
-                  "x": 20,
+                  "x": 35,
                   "y": 15
-                },
-                {
-                  "dir": "S",
-                  "x": 17,
-                  "y": 24
                 },
                 {
                   "dir": "S",
                   "x": 5,
-                  "y": 6
+                  "y": 25
+                },
+                {
+                  "dir": "E",
+                  "x": 38,
+                  "y": 23
                 },
                 {
                   "dir": "S",
-                  "x": 42,
-                  "y": 39
+                  "x": 5,
+                  "y": 7
+                },
+                {
+                  "dir": "S",
+                  "x": 50,
+                  "y": 30
+                },
+                {
+                  "dir": "W",
+                  "x": 6,
+                  "y": 40
                 }
-              ],
-              "surfWay": true
+              ]
             },
             {
               "map": "MAP_MORELANDMARKS_0_1_B2F",
@@ -344,6 +368,14 @@
             828
           ]
         },
+        "drawn": [
+          [
+            21,
+            8,
+            9,
+            17
+          ]
+        ],
         "landmark": {
           "kind": "tower",
           "look": "tower",

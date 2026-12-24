@@ -140,6 +140,7 @@ const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1,
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved
 const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansion', 'devon'], [1, 1, 'landfill', 'junkyard']];      // looks cut from Emerald's cities, set on grass
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
+const RUIN_MARKS = [[0, 0, 'ruins', 'tanoby'], [1, 0, 'ruins', 'oldFort'], [0, 1, 'ruins', 'stoneAvenue'], [1, 1, 'ruins', 'stones']];
 const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a cave that goes up, and its second way out
 const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano'], [1, 0, 'cave', 'townLedge', [1, 1]]];      // a mountain with a square to its north stands whole, and so does a volcano; the cave's second door lets the player out into a town
 const RANGE_MARKS = [[1, 1, 'cave', 'mountain'], [1, 0, 'cave', 'townRock', [1, 1]]];      // a mountainy town and the land round it, one range over all four squares
@@ -166,6 +167,7 @@ const REGIONS = {
   moreLandmarks:() => makeLandmarkFixture('moreLandmarks', 8303, MORE_MARKS, FOUR),
   cityLandmarks:() => makeLandmarkFixture('cityLandmarks', 8404, CITY_MARKS, FOUR),
   kantoLandmarks:() => makeLandmarkFixture('kantoLandmarks', 8505, KANTO_MARKS, FOUR),
+  ruins:() => makeLandmarkFixture('ruins', 8506, RUIN_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
   peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
   range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
