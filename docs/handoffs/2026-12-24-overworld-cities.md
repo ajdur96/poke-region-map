@@ -2,8 +2,9 @@
 
 ## 1. Phase, branch, PR, account
 O8a, towns of more than one square. Branch `claude/project-thread-thy99g`, Account A.
-- `overworld/solver/cityPlan.js` (new): which building and which district each square of a city gets.
-- `fromPlan.js` takes `plan.cities` and `plan.trees` in place of `plan.towns`, and marks the edges a city shares (`shared`); `solver.js` opens them; `town.js` packs downtown and cuts dead ends; `open.js` takes a district's share of open ground.
+- `overworld/solver/cityPlan.js` (new): the district and houses each square brings to its city, and a park's pond.
+- `overworld/solver/cityLay.js` (new): lays a whole city on one canvas, then cuts it into squares.
+- `fromPlan.js` takes `plan.cities` and `plan.trees` in place of `plan.towns`, and connects the squares that meet at a city's middle; `solver.js` (`cityTopos`) hands each square its cut; `open.js` keeps the city's own open ground.
 - `testCity.js`, fixture `cities`.
 
 ## 2. Decisions logged

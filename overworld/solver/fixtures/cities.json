@@ -37,22 +37,15 @@
    "crossings": [],
    "town": {
     "buildings": [
-     "gym",
+     "house",
+     "house",
+     "house",
      "house",
      "house"
     ],
     "district": "homes",
-    "open": 0.65
-   },
-   "shared": {
-    "S": [
-     7,
-     28
-    ],
-    "W": [
-     7,
-     28
-    ]
+    "city": 0,
+    "built": 0.8
    }
   },
   {
@@ -103,16 +96,12 @@
      "house",
      "house",
      "house",
+     "house",
      "house"
     ],
     "district": "homes",
-    "open": 0.65
-   },
-   "shared": {
-    "S": [
-     7,
-     28
-    ]
+    "city": 1,
+    "built": 0.5
    }
   },
   {
@@ -168,8 +157,11 @@
    "crossings": [],
    "town": {
     "buildings": [
+     "gym",
      "pokemonCenter",
      "mart",
+     "house",
+     "house",
      "house",
      "house",
      "house",
@@ -178,17 +170,8 @@
      "house"
     ],
     "district": "downtown",
-    "open": 0.85
-   },
-   "shared": {
-    "E": [
-     7,
-     28
-    ],
-    "N": [
-     7,
-     28
-    ]
+    "city": 0,
+    "built": 0.9
    }
   },
   {
@@ -350,16 +333,13 @@
      "house",
      "house",
      "house",
+     "house",
+     "house",
      "house"
     ],
     "district": "downtown",
-    "open": 0.85
-   },
-   "shared": {
-    "N": [
-     7,
-     28
-    ]
+    "city": 1,
+    "built": 0.85
    }
   },
   {
@@ -381,20 +361,12 @@
      "house",
      "house",
      "house",
+     "house",
      "house"
     ],
     "district": "homes",
-    "open": 0.65
-   },
-   "shared": {
-    "E": [
-     7,
-     28
-    ],
-    "S": [
-     7,
-     28
-    ]
+    "city": 0,
+    "built": 0.6
    }
   },
   {
@@ -405,27 +377,25 @@
     "W": 4,
     "N": 4
    },
-   "mass": "000000000000000000000001000000111110000111110001111111011111111011111111111111111",
-   "water": "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "mass": "000000000000000000004441000004441110000111110001111111011111111011111111111111111",
+   "water": "000000000000000000001110000001110000000000000000000000000000000000000000000000000",
    "path": [],
    "trail": [],
    "junction": null,
    "crossings": [],
    "town": {
     "buildings": [
+     "house",
      "house"
     ],
     "district": "park",
-    "open": 0.5
-   },
-   "shared": {
-    "W": [
-     7,
-     28
-    ],
-    "N": [
-     7,
-     28
+    "city": 0,
+    "built": 0.2,
+    "pond": [
+     2,
+     2,
+     3,
+     2
     ]
    }
   }
@@ -512,5 +482,16 @@
    "side": "S"
   }
  ],
- "diagonals": []
+ "diagonals": [
+  {
+   "a": 0,
+   "b": 4,
+   "side": "SW"
+  },
+  {
+   "a": 11,
+   "b": 12,
+   "side": "SE"
+  }
+ ]
 }

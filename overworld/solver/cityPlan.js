@@ -1,36 +1,31 @@
-// O8a cities: what stands in each square of a town or city that covers more than one.
+// O8a cities: what a town or city of more than one square is made of. cityLay.js finds the places.
 //
 //   one city    one Pokémon Center, one Mart and at most one gym for the whole of it, never one per square
-//   centre      the square most routes arrive at (the most built-up of those) holds the Center and the Mart
-//   gym         the most built-up other square that isn't a park, so there is a walk through the city to it
-//   districts   from the real land cover: the most built-up square is downtown, houses close together; a square that is
-//               mostly trees and mostly not built up is a park; the rest are homes, with more trees between them
+//   districts   from the real land cover: the most built-up square is downtown; a square that is mostly trees and mostly not
+//               built up is a park; the rest are homes. Each brings its share of the city's houses, and the more a square is
+//               built up, the more it pulls the city's middle towards itself.
+//   pond        a park gets one, in the corner that faces the rest of the city
 // A town of one square keeps the lists it always had.
 'use strict';
 
 const PARK = 0.5, BUILT_UP = 0.5;                // a park has at least this share of trees and less than this built up; downtown at least this built up
-const HOUSES = { downtown:8, homes:4, park:1 };  // houses asked for; the centre's and the gym's take the place of two
-const OPEN = { downtown:0.85, homes:0.65, park:0.5 };      // share of a district's land the player can walk, where one square's town has 0.6 (open.js)
+const HOUSES = { downtown:8, homes:5, park:2 };  // houses a square adds to the city; those of a park look onto it
+const POND = [3, 2];                             // coarse cells
 const ONE = { city:['gym', 'pokemonCenter', 'mart', 'house', 'house', 'house'], town:['pokemonCenter', 'mart', 'house', 'house'] };
 
 // cities: [{ name?, kind:'city'|'town', squares:[{ x, y }], start? }], a city has a gym
-// land: { built(x, y), trees(x, y): shares 0 to 1; routes(x, y): how many routes arrive at that square from outside }
-// Returns [{ x, y, buildings, city, district }] as fromPlan.js takes them, one for each square.
-function cityPlan(cities, land){
+// land: { built(x, y), trees(x, y): shares 0 to 1 }; per: coarse cells to a square's side
+// Returns [{ x, y, buildings, city, district, built, pond }] as fromPlan.js takes them, one for each square.
+function cityPlan(cities, land, per){
   return cities.flatMap((c, k) => {
     const extra = c.start ? { start:c.start } : {}, gym = c.kind === 'city';
     if (c.squares.length === 1) return [{ x:c.squares[0].x, y:c.squares[0].y, buildings:ONE[gym ? 'city' : 'town'].slice(), ...extra }];
-    const all = c.squares.map(({ x, y }, i) => ({ x, y, i, built:land.built(x, y), trees:land.trees(x, y), routes:land.routes(x, y) }));
-    const most = (list, ...by) => list.slice().sort((a, b) => { for (const f of by) if (f(a) !== f(b)) return f(b) - f(a); return a.i - b.i; })[0];
-    for (const q of all) q.district = q.trees >= PARK && q.built < BUILT_UP ? 'park' : 'homes';
-    const paved = all.filter(q => q.district !== 'park'), busy = paved.length ? paved : all;       // a city that is all park still needs its Center
-    const top = most(busy, q => q.built); if (top.built >= BUILT_UP) top.district = 'downtown';
-    const centre = most(busy, q => q.routes, q => q.built), others = busy.filter(q => q !== centre), arena = gym ? most(others.length ? others : [centre], q => q.built) : null;
-    return all.map(q => {
-      const buildings = [...(q === arena ? ['gym'] : []), ...(q === centre ? ['pokemonCenter', 'mart'] : [])];
-      const houses = Math.max(1, HOUSES[q.district] - (buildings.length ? 2 : 0));
-      return { x:q.x, y:q.y, buildings:[...buildings, ...Array(houses).fill('house')], city:k, district:q.district, open:OPEN[q.district], ...extra };
-    });
+    const all = c.squares.map(({ x, y }) => ({ x, y, city:k, built:land.built(x, y), district:land.trees(x, y) >= PARK && land.built(x, y) < BUILT_UP ? 'park' : 'homes' }));
+    if (all.every(q => q.district === 'park')) all[0].district = 'homes';                         // a city is never all park
+    const paved = all.filter(q => q.district !== 'park'), top = paved.reduce((a, b) => b.built > a.built ? b : a); if (top.built >= BUILT_UP) top.district = 'downtown';
+    const mid = f => paved.reduce((n, q) => n + f(q), 0)/paved.length, side = (own, other, size) => other < own ? 2 : other > own ? per - 2 - size : (per - size) >> 1;
+    for (const q of all) if (q.district === 'park') q.pond = [side(q.x, mid(o => o.x), POND[0]), side(q.y, mid(o => o.y), POND[1]), ...POND];
+    return all.map(q => ({ ...q, buildings:[...(q === top ? [...(gym ? ['gym'] : []), 'pokemonCenter', 'mart'] : []), ...Array(HOUSES[q.district]).fill('house')], ...extra }));
   });
 }
-module.exports = { cityPlan, HOUSES, OPEN };
+module.exports = { cityPlan, HOUSES };
