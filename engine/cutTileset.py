@@ -60,6 +60,15 @@ def readPalettes(folder):
     return out
 
 
+def recoloured(engine, added):
+    """The palettes of a tileset that copies another one's tiles ("from"): that one's, but for those listed, colour by colour."""
+    sources = [readPalettes(os.path.join(engine, 'data', 'tilesets', s)) for s in added['sources']]
+    out = readPalettes(os.path.join(engine, added['from']))
+    for k, refs in added['palettes'].items():
+        out[int(k)] = [sources[s][p][i] for s, p, i in (map(int, r.split(':')) for r in refs)]
+    return out
+
+
 def cut(engine, added):
     """(tiles, palettes): each tile 8 rows of 8 indices, each palette 16 colours, index 0 see-through."""
     folders = [os.path.join(engine, 'data', 'tilesets', s) for s in added['sources']]

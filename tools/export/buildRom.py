@@ -130,7 +130,7 @@ def applyMaps(engine, packageDir, entries, log):
     layoutsPath = os.path.join(engine, 'data', 'layouts', 'layouts.json')
     groupsPath = os.path.join(engine, 'data', 'maps', 'map_groups.json')
     layouts, groups = mf.readJson(layoutsPath), mf.readJson(groupsPath)
-    newMaps = []
+    newMaps, scripts = [], {}
     for e in entries:
         pkgMap = mf.readJson(os.path.join(packageDir, e['file']))
         isNew = not os.path.exists(mf.mapJsonPath(engine, pkgMap['map']['name']))
@@ -140,12 +140,14 @@ def applyMaps(engine, packageDir, entries, log):
             raise HarnessError(f'{e["file"]}: {err}')
         if isNew:
             newMaps.append(pkgMap['map'])
+            if 'scripts' in pkgMap:
+                scripts[pkgMap['map']['name']] = pkgMap['scripts']
         log(f'map {pkgMap["map"]["name"]} written{" (new)" if isNew else ""}')
     mf.writeJson(layoutsPath, layouts)
     mf.writeJson(groupsPath, groups)
     if newMaps:
         try:
-            mf.wireNewMaps(engine, newMaps)
+            mf.wireNewMaps(engine, newMaps, scripts)
             mf.hideRepeatPopup(engine)
         except mf.MapFormatError as err:
             raise HarnessError(str(err))

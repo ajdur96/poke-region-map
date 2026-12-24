@@ -140,6 +140,38 @@ def addTiles(engine, name):
     return f'{len(added["tiles"]) + len(extra)} tiles, {done}'
 
 
+def copyTileset(engine, name):
+    """A tileset with another's own 8x8 tiles, metatiles and animations in colours of its own (<name>/metatiles.json, "copyOf"): writes its
+    palettes, its metatiles ("metatiles" from firstId on, behind the other's) and its drawn 8x8 tiles, those into free room at the end of
+    the shared sheet. hooks.patch is what makes the build compile it."""
+    with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    source, folder = (os.path.join(engine, added[k]) for k in ('from', 'folder'))
+    palettes = cutTileset.recoloured(engine, added)
+    for k, colours in enumerate(palettes):
+        writePalette(os.path.join(folder, 'palettes', f'{k:02d}.pal'), colours)
+    for table, size, rows in (('metatiles.bin', 16, [struct.pack('<8H', *m['entries']) for m in added['metatiles']]),
+                              ('metatile_attributes.bin', 2, [struct.pack('<H', m['attributes']) for m in added['metatiles']])):
+        with open(os.path.join(source, table), 'rb') as f:
+            data = f.read()
+        if len(data) != (added['firstId'] - NUM_PRIMARY)*size:
+            raise EnginePatchError(f'{name}: {added["from"]}/{table} does not end where this patch starts; apply {", ".join(added["needs"])} first')
+        with open(os.path.join(folder, table), 'wb') as f:
+            f.write(data + b''.join(rows))
+    if added.get('drawnTiles'):
+        png = os.path.join(source, 'tiles.png')
+        sheet = cutTileset.readPng(png)
+        across = len(sheet[0])//8
+        for t, rows in added['drawnTiles'].items():
+            r, c = divmod(int(t) - FIRST_SECONDARY_TILE, across)
+            if any(any(sheet[r*8 + y][c*8:c*8 + 8]) for y in range(8)):
+                raise EnginePatchError(f'{name}: no room for tile {t} in {added["from"]}')
+            for y, row in enumerate(rows):
+                sheet[r*8 + y][c*8:c*8 + 8] = [int(v, 16) for v in row]
+        cutTileset.writePng(png, sheet, cutTileset.readPalettes(source)[FIRST_SECONDARY_PALETTE])
+    return f'{len(added["metatiles"])} metatiles and {len(added["palettes"])} palettes over a copy of {added["copyOf"]} in {added["tileset"]}'
+
+
 def replaceMetatiles(engine, name):
     """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full, and its "tiles" (two of the tileset's own in
     one) in the place of 8x8 tiles no metatile uses. Each must still be what 'was' says."""
@@ -224,6 +256,8 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
               'kantoLandmarks': lambda engine: newTileset(engine, 'kantoLandmarks'),
               'caveTiles': lambda engine: addTiles(engine, 'caveTiles'),
+              'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
+              'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'peakSnow': snowPalettes,
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 

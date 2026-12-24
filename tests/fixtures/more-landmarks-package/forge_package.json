@@ -7,7 +7,8 @@
   },
   "enginePatches": [
     "caveTiles",
-    "skyPillarRoof"
+    "skyPillarRoof",
+    "volcanoCave"
   ],
   "maps": [
     {
@@ -25,6 +26,18 @@
     {
       "file": "maps/MoreLandmarks_1_1.json",
       "group": "gMapGroup_MoreLandmarks"
+    },
+    {
+      "file": "maps/MoreLandmarks_0_0_1F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
+    },
+    {
+      "file": "maps/MoreLandmarks_0_0_B1F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
+    },
+    {
+      "file": "maps/MoreLandmarks_0_0_B2F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
     },
     {
       "file": "maps/MoreLandmarks_0_1_1F.json",
@@ -75,6 +88,71 @@
           "door": [
             21,
             13
+          ],
+          "floors": [
+            {
+              "map": "MAP_MORELANDMARKS_0_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  67,
+                  56
+                ],
+                "on": [
+                  40,
+                  15
+                ]
+              },
+              "bridges": [
+                {
+                  "x": 49,
+                  "y0": 33,
+                  "y1": 40
+                }
+              ]
+            },
+            {
+              "map": "MAP_MORELANDMARKS_0_0_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  61,
+                  50
+                ],
+                "on": [
+                  49,
+                  16
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 55,
+                  "x1": 60,
+                  "y": 11
+                }
+              ]
+            },
+            {
+              "map": "MAP_MORELANDMARKS_0_0_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  47,
+                  33
+                ],
+                "end": [
+                  11,
+                  9
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 39,
+                  "x1": 48,
+                  "y": 17
+                }
+              ]
+            }
           ]
         }
       },

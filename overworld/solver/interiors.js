@@ -11,7 +11,7 @@ const UP = ['mountain', 'volcano'];                                         // e
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
-// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }], a floor with mood, fog, and the rocks, boulders and nooks of puzzles.js where it has them; a last floor with a pool to dive in (dive) has seabed:{ name, floor, w, h, blocks, from, to } beside the floors (seabed.js);
+// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }], a floor with mood, fog, and the rocks, boulders and nooks of puzzles.js where it has them; an ice cave's floors list their rinks and thinIce (ice.js); a last floor with a pool to dive in (dive) has seabed:{ name, floor, w, h, blocks, from, to } beside the floors (seabed.js);
 // a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough (peakTemp from fromPlan.js, peaks.snowBelow)
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
@@ -28,7 +28,7 @@ function interiors(squares, rules, styles, seed){
     if (hash(seed, q.x, q.y, 0xD6)/2**32 < (style.fog || 0)) { const f = inside[inside.length - 1]; f.fog = true; for (const v of f.cells) v[0] = rules.inFog[v[0]] || v[0]; }          // on the floor furthest in
     const floors = top ? [...inside, { ...top, bridges:[], lakes:[], own:{ ...(l.peakTemp <= styles.peaks.snowBelow ? { snow:true } : {}), secondary:rules.peak.secondary, music:rules.peak.music, border:rules.peak.sky, outdoor:true } }] : inside;
     out.push({ square:i, ...(l.exit ? { exit, heading } : {}), ...(needs ? { needs } : {}), kind:l.kind, look, secondary:L.secondary, goes, music:L.music, border:L.top, ...(bed ? { seabed:{ name:'Seabed', floor:bed.floor, w:bed.w, h:bed.h, blocks:bed.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)), from:bed.from, to:bed.to, secondary:rules.seabed.secondary, music:rules.seabed.music, border:rules.seabed.top } } : {}), floors:floors.map((f, k) => ({ name:name[k], w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)),
-      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...Object.fromEntries(['mood', 'fog', 'objects', 'nooks', 'dive'].filter(k => f[k]).map(k => [k, f[k]])), ...f.own })) });
+      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...Object.fromEntries(['mood', 'fog', 'objects', 'nooks', 'dive', 'rinks', 'thinIce'].filter(k => f[k]).map(k => [k, f[k]])), ...f.own })) });
   }
   return out;
 }

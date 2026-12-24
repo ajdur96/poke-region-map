@@ -76,7 +76,22 @@ LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACH
 # a soft edge where deep water starts in the shallows, for Emerald's square one: its own arrangement, tile for tile
 SOFT = {i: _new[i] for i in LOOKS['shoal']['deep'] if i in _new}
 LOOKS['shoal']['deep'] = [SOFT.get(i, i) for i in LOOKS['shoal']['deep']]
+COPY_OF = {'icecave': 'cave', 'volcanocave': 'cave'}
 TWIN.update({**_water, 583: 804, 368: 368})
+# An ice cave: Granite Cave's floors in the colours of Shoal Cave's ice room (engine/iceCave), a tileset of its own with the same ids. Its lake shore has icy
+# rock (SHORE_ICE). A rink is slick ice, with floor's edges by the side the ice is on, a patch of snow to stop on and its rocks; thin ice cracks, then breaks
+_ice, _lava = ([m for m in json.load(open(os.path.join(HERE, '..', '..', 'engine', s, 'metatiles.json'), encoding='utf-8'))['metatiles']] for s in ('iceCave', 'volcanoCave'))
+SHORE_ICE = {m['like']: m['id'] for m in _ice if m['like'] in SHORE.values()}
+RINK = {'ice': 909, 'E': 908, 'W': 910, 'S': 903, 'N': 911, 'patch': 655, 'rocks': [893, 894]}
+LOOKS['ice'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith('bridge')}, 'secondary': 'icecave', 'shore': {k: SHORE_ICE.get(i, i) for k, i in SHORE.items()},
+                'rink': RINK, 'thin': [1002, 1003], 'music': 'MUS_MT_PYRE', 'sets': ['lake-shores', 'ledge-ends', 'ice-cave']}
+# what the ice room's own tiles are in the rest of the cave's rock, which looks the same here
+ICE_TWIN = {631: 588, 639: 589, 647: 593, 867: 516, 887: 527, 888: 520, 889: 521, 890: 522, 891: 539, 892: 540, 895: 534, 896: 528, 897: 529, 898: 530, 901: 513, 902: 513,
+            904: 536, 905: 537, 906: 538, 907: 574}
+# A volcano: the same floors in Magma Hideout's red (engine/volcanoCave), with Terra Cave's lava wherever a cave has deep water, and Magma Hideout's machines
+LAVA = {**{m['like']: m['id'] for m in _lava}, 368: 868, 649: 869, 657: 870, 641: 871, 650: 881, 648: 880, 658: 883, 656: 882, 606: 865}
+LOOKS['volcano'] = {**LOOKS['granite'], 'secondary': 'volcanocave', 'lake': {k: LAVA.get(i, i) for k, i in LAKE.items()}, 'shore': {k: LAVA.get(i, i) for k, i in SHORE.items()}, 'lava': True,
+                    'machines': [[[_new[i] for i in row] for row in m] for m in MACHINES.values()], 'sets': [*LOOKS['granite']['sets'], 'volcano-cave']}
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 
@@ -182,6 +197,48 @@ def mineShores(kb):
     return out
 
 
+def recoloured(kb, to, ids):
+    """Every pair the Cave tileset's lakes and rims stand in, Emerald's and LAKE_SHORES, for the tiles 'to' puts in their place."""
+    out = {}
+    for d in ('east', 'south'):
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
+        out[d] = {(to.get(a, a), to.get(b, b)) for a, b in have | {tuple(p) for p in LAKE_SHORES[d]} if a in ids and b in ids and (a in to or b in to)} - have
+    return out
+
+
+def icePairs(kb):
+    """The ice room's pairs in the rock that looks the same, its ice and the edges of it beside any wall or floor Granite Cave's own floor stands by, and thin ice where floor may be."""
+    look = LOOKS['granite']
+    ids, out = idsOf({k: v for k, v in look.items() if not k.startswith('bridge')}), {}
+    shore, low, rink, thin = recoloured(kb, SHORE_ICE, ids), look['low'], RINK, LOOKS['ice']['thin']
+    loose = {rink['ice'], rink['patch'], *rink['rocks']}
+    for d, (first, second) in {'east': ('E', 'W'), 'south': ('S', 'N')}.items():
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
+        pairs = {(ICE_TWIN.get(a, a), ICE_TWIN.get(b, b)) for a, b in have if {a, b} & {*loose, *(rink[s] for s in 'NSWE')}} | shore[d]
+        pairs |= {(a, b) for a in loose for b in loose}                                         # rocks and patches anywhere on it
+        beside = {(a, b) for a, b in have if low in (a, b) and a in ids and b in ids}
+        walls = {i for part in look['wall'].values() for i in part}
+        for a, b in beside:
+            for i in (rink['ice'], *thin, *(rink[s] for s in 'NSWE')):
+                side = next((s for s in 'NSWE' if rink[s] == i), None)                          # an edge is floor on every side but the ice's
+                if a == low and side != first and (b in walls or i != rink['ice']) and b not in look['rocks']:
+                    pairs.add((i, b))
+                if b == low and side != second and (a in walls or i != rink['ice']) and a not in look['rocks']:
+                    pairs.add((a, i))
+        edges = [rink[s] for s in 'NSWE']
+        pairs |= {(a, b) for a in edges for b in edges if a != rink[first] and b != rink[second]} | {(rink[first], rink['ice']), (rink['ice'], rink[second])} | {(a, b) for a in thin for b in thin}
+        out[d] = sorted(list(p) for p in pairs - have)
+    return out
+
+
+def volcanoPairs(kb):
+    """Lava in the place of the cave's water, and Magma Hideout's machines whole, with this floor all round."""
+    look = LOOKS['granite']
+    lava, machines, swap = recoloured(kb, LAVA, idsOf(look)), machinePairs(), {LOOKS['gems']['low']: look['low']}
+    have = {d: {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]} for d in lava}
+    return {d: sorted(list(p) for p in (lava[d] | {(swap.get(a, a), swap.get(b, b)) for a, b in machines[d]}) - have[d]) for d in lava}
+
+
 def machinePairs():
     """Every machine whole, as Magma Hideout sets it, with open floor all round."""
     out, low = {'east': set(), 'south': set()}, LOOKS['gems']['low']
@@ -195,7 +252,7 @@ def machinePairs():
 
 def approvedPairs(sec):
     with open(os.path.join(OVERWORLD, 'approvedPairs.json'), encoding='utf-8') as f:
-        return [s for s in json.load(f)['sets'] if s['secondary'] == sec]
+        return [s for s in json.load(f)['sets'] if s['secondary'] in (sec, 'cave')]          # the cave's own copies in other colours take its sets too
 
 
 def ledgeIds(look):
@@ -203,7 +260,7 @@ def ledgeIds(look):
 
 
 def idsOf(look):
-    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *gather(look.get('dive', {})), *look.get('shore', {}).values(), *ledgeIds(look), *(i for row in look.get('bridge', []) for i in row), *(i for part in look.get('bridgeNS', {}).values() for i in part)}
+    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *gather(look.get('dive', {})), *gather(look.get('rink', {})), *look.get('thin', []), *look.get('shore', {}).values(), *ledgeIds(look), *(i for row in look.get('bridge', []) for i in row), *(i for part in look.get('bridgeNS', {}).values() for i in part)}
     out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
     return out - {None}
 
@@ -212,7 +269,7 @@ def build(kb):
     looks = {}
     for name, look in LOOKS.items():
         ids = idsOf(look)
-        shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
+        shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
     return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'inFog': IN_FOG}

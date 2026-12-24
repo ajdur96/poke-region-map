@@ -1,0 +1,41 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "to be shown to the owner, waiting for the owner's OK",
+ "note": "The Cave tileset in the colours of Shoal Cave's ice room, for ice caves: a second tileset with the Cave tileset's own 8x8 tiles, metatiles and animations (caveTiles applied first). 'palettes' says where each colour comes from, source:palette:index; the rock takes the ice room's palette, and palette 10, unused in these looks, holds General's rock in the same shades. No colour or pixel of Emerald's is stored here. The first ten new metatiles are Victory Road's lake shore ('like' is the original) with its rock in palette 10. Then ice that cracks under the player and breaks the second time: two 16x16 drawings of this project's own ('drawnTiles', by 8x8 tile number, in the ice room's palette).",
+ "copyOf": "cave",
+ "needs": ["caveTiles"],
+ "tileset": "gTileset_IceCave",
+ "secondary": "icecave",
+ "folder": "data/tilesets/secondary/ice_cave",
+ "from": "data/tilesets/secondary/cave",
+ "firstId": 992,
+ "sources": ["primary/general", "secondary/cave"],
+ "palettes": {
+  "6": ["1:11:0", "1:11:1", "1:11:2", "1:11:3", "1:11:4", "1:11:5", "1:11:6", "1:11:7", "1:6:8", "1:6:9", "1:6:10", "1:6:11", "1:6:12", "1:6:13", "1:6:14", "1:6:15"],
+  "10": ["0:3:0", "0:3:1", "0:3:2", "0:3:3", "0:3:4", "0:3:5", "0:3:6", "0:3:7", "1:11:7", "1:11:2", "1:11:3", "1:11:4", "1:11:5", "1:11:6", "1:11:7", "0:3:15"]
+ },
+ "drawnTiles": {
+  "1010": ["54444234", "44442344", "44423444", "44434544", "45444444", "44444444", "44444444", "44444454"],
+  "1011": ["44444444", "44444544", "45444444", "44444444", "44442444", "44423454", "44234444", "44344444"],
+  "1012": ["44544444", "44444442", "44444423", "44444235", "44454344", "44444444", "44444444", "44444424"],
+  "1013": ["24444444", "34444445", "44454444", "44444444", "44444444", "44444444", "44445444", "54444444"],
+  "1014": ["54444234", "44442344", "44423444", "44434544", "47774444", "41117744", "44441174", "44444417"],
+  "1015": ["44444444", "44447544", "45471444", "44714444", "47142444", "47423454", "71234444", "74344474"],
+  "1016": ["44544441", "44444447", "44444427", "44444271", "44454714", "44447144", "44471444", "44414424"],
+  "1017": ["77447714", "11771145", "44117444", "44447444", "44441744", "44444174", "44445414", "54444444"]
+ },
+ "metatiles": [
+  {"id": 992, "name": "lake, north-west corner", "like": 384, "entries": [16840, 16841, 16841, 16838, 41085, 41069, 41084, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 993, "name": "lake, north edge", "like": 393, "entries": [16840, 16841, 16839, 16838, 41070, 41069, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 994, "name": "lake, north-east corner", "like": 385, "entries": [16840, 16841, 16839, 16840, 41070, 41086, 0, 41087], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 995, "name": "lake, west edge", "like": 400, "entries": [16840, 16839, 16841, 16838, 41084, 0, 41100, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 996, "name": "lake, east edge", "like": 402, "entries": [16838, 16841, 16839, 16840, 0, 41087, 0, 41103], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 997, "name": "lake, inner north-west corner", "like": 408, "entries": [16840, 16839, 16839, 16838, 41116, 0, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 998, "name": "lake, inner north-east corner", "like": 410, "entries": [16838, 16841, 16839, 16838, 0, 41119, 0, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 999, "name": "lake, west edge above a step out", "like": 377, "entries": [16840, 16839, 16841, 16838, 41011, 0, 41100, 0], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 1000, "name": "lake, east edge above a step out", "like": 376, "entries": [16838, 16841, 16839, 16840, 0, 41008, 0, 41103], "attributes": 4117, "collision": 0, "elevation": 1},
+  {"id": 1001, "name": "floor right south of a lake", "like": 580, "entries": [25091, 25092, 25107, 25108, 41214, 42238, 0, 0], "attributes": 4104, "collision": 0, "elevation": 3},
+  {"id": 1002, "name": "thin ice", "like": 909, "behaviour": "THIN_ICE", "entries": [46066, 46067, 46068, 46069, 0, 0, 0, 0], "attributes": 4134, "collision": 0, "elevation": 3},
+  {"id": 1003, "name": "cracked ice", "like": 909, "behaviour": "CRACKED_ICE", "entries": [46070, 46071, 46072, 46073, 0, 0, 0, 0], "attributes": 4135, "collision": 0, "elevation": 3}
+ ]
+}

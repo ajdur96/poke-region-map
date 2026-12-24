@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dca..8d3365df 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -550,6 +550,27 @@ const u16 gTilesetPalettes_MeteorFalls[][16] =
+     INCGFX_U16("data/tilesets/secondary/meteor_falls/palettes/15.pal", ".gbapal"),
+ };
+ 
++// The Cave tileset in the red rock of Magma Hideout, with its tiles
++const u16 gTilesetPalettes_VolcanoCave[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/volcano_cave/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_OceanicMuseum[] = INCGFX_U32("data/tilesets/secondary/oceanic_museum/tiles.png", ".4bpp.fastSmol", "-num_tiles 319 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_OceanicMuseum[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c23..7f962a68 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -294,6 +294,18 @@ const struct Tileset gTileset_MeteorFalls =
+     .callback = NULL,
+ };
+ 
++// The Cave tileset in the red rock of Magma Hideout (poke-region-map)
++const struct Tileset gTileset_VolcanoCave =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_Cave,
++    .palettes = gTilesetPalettes_VolcanoCave,
++    .metatiles = gMetatiles_VolcanoCave,
++    .metatileAttributes = gMetatileAttributes_VolcanoCave,
++    .callback = InitTilesetAnim_Cave,
++};
++
+ const struct Tileset gTileset_OceanicMuseum =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00f..bbe88a92 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -78,6 +78,9 @@ const u16 gMetatileAttributes_Unused1[] = INCBIN_U16("data/tilesets/secondary/un
+ const u16 gMetatiles_MeteorFalls[] = INCBIN_U16("data/tilesets/secondary/meteor_falls/metatiles.bin");
+ const u16 gMetatileAttributes_MeteorFalls[] = INCBIN_U16("data/tilesets/secondary/meteor_falls/metatile_attributes.bin");
+ 
++const u16 gMetatiles_VolcanoCave[] = INCBIN_U16("data/tilesets/secondary/volcano_cave/metatiles.bin");
++const u16 gMetatileAttributes_VolcanoCave[] = INCBIN_U16("data/tilesets/secondary/volcano_cave/metatile_attributes.bin");
++
+ const u16 gMetatiles_OceanicMuseum[] = INCBIN_U16("data/tilesets/secondary/oceanic_museum/metatiles.bin");
+ const u16 gMetatileAttributes_OceanicMuseum[] = INCBIN_U16("data/tilesets/secondary/oceanic_museum/metatile_attributes.bin");
+ 

@@ -6,7 +6,9 @@
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
   "enginePatches": [
-    "peakSnow"
+    "caveTiles",
+    "peakSnow",
+    "volcanoCave"
   ],
   "maps": [
     {
@@ -24,6 +26,22 @@
     {
       "file": "maps/Peak_1_1.json",
       "group": "gMapGroup_Peak"
+    },
+    {
+      "file": "maps/Peak_0_0_1F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_0_0_2F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_0_0_3F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_0_0_Peak.json",
+      "group": "gMapGroup_PeakInside"
     },
     {
       "file": "maps/Peak_1_1_1F.json",
@@ -78,6 +96,86 @@
           "door": [
             19,
             24
+          ],
+          "floors": [
+            {
+              "map": "MAP_PEAK_0_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  10,
+                  59
+                ],
+                "on": [
+                  12,
+                  9
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 49,
+                  "x1": 56,
+                  "y": 52
+                }
+              ]
+            },
+            {
+              "map": "MAP_PEAK_0_0_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  17,
+                  44
+                ],
+                "on": [
+                  72,
+                  24
+                ]
+              },
+              "bridges": [
+                {
+                  "x": 35,
+                  "y0": 40,
+                  "y1": 45
+                }
+              ]
+            },
+            {
+              "map": "MAP_PEAK_0_0_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  31,
+                  17
+                ],
+                "on": [
+                  39,
+                  40
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 29,
+                  "x1": 34,
+                  "y": 13
+                }
+              ]
+            },
+            {
+              "map": "MAP_PEAK_0_0_PEAK",
+              "name": "Peak",
+              "ways": {
+                "back": [
+                  20,
+                  20
+                ],
+                "end": [
+                  27,
+                  8
+                ]
+              },
+              "outdoor": true
+            }
           ]
         }
       },

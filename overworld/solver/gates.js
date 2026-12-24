@@ -32,16 +32,17 @@ function kbIndex(kb, sec, approved = null){
   }
   // pairs vanilla never shows, let in by the owner on a review sheet (overworld/approvedPairs.json)
   const extra = new Set();
-  for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general')
+  const own = ['general', sec, (kb.copies || {})[sec]];          // a tileset that copies another's tiles in other colours stands by what holds for that one
+  for (const set of approved ? approved.sets : []) if (own.includes(set.secondary))
     for (const d of ['east', 'south']) for (const [a, b] of set[d]){ if (!pairs[d].has(a*1024 + b)) extra.add(`${d}${a}/${b}`); pairs[d].add(a*1024 + b); }
   // as: [metatile, another] may stand wherever that other one may (a boulder in the same water)
-  const as = new Map(); for (const set of approved ? approved.sets : []) for (const [m, o] of set.as || []) as.set(o, [...(as.get(o) || []), m]);
+  const as = new Map(); for (const set of approved ? approved.sets : []) if (own.includes(set.secondary)) for (const [m, o] of set.as || []) as.set(o, [...(as.get(o) || []), m]);
   if (as.size) for (const d of ['east', 'south']) for (const p of [...pairs[d]]){ const a = (p/1024) | 0, b = p % 1024;
     for (const x of [a, ...(as.get(a) || [])]) for (const y of [b, ...(as.get(b) || [])]) if (!pairs[d].has(x*1024 + y)){ pairs[d].add(x*1024 + y); extra.add(`${d}${x}/${y}`); } }
   const triple = new Set();
   for (const ctx of ['general', sec]) for (const [id, list] of Object.entries(kb.cells[ctx] || {})) for (const [c, e] of list) triple.add(`${id}:${c}:${e}`);
   // and tiles at another height than Emerald's, for a look brought down to the field
-  for (const set of approved ? approved.sets : []) if (set.secondary === sec || set.secondary === 'general') for (const c of set.cells || []) triple.add(c.join(':'));
+  for (const set of approved ? approved.sets : []) if (own.includes(set.secondary)) for (const c of set.cells || []) triple.add(c.join(':'));
   // does this metatile look like somewhere to go? On Emerald's maps it is open (or water to surf on) at least half the time it is seen
   const looksOpen = id => { let open = 0, all = 0; for (const [c, , n] of (kb.cells[id < NUM_PRIMARY ? 'general' : sec] || {})[id] || []){ all += n; if (!c) open += n; } return all > 0 && open*2 >= all; };
   const nSec = kb.tilesets[sec].length;
@@ -53,14 +54,19 @@ function kbIndex(kb, sec, approved = null){
 // new object; the file itself stays vanilla. tools/overworld/addedMetatiles.py does the same in Python.
 function withAdded(kb, added){
   if (added.newTileset && kb.tilesets[added.secondary]) throw new Error(`${added.secondary}: Emerald has a tileset of that name`);
-  const sec = added.secondary, tiles = (added.newTileset ? [] : kb.tilesets[sec]).slice(), cells = { ...kb.cells[sec] };
+  const sec = added.secondary, from = added.copyOf;
+  if (from){                                  // the same tileset in other colours, with everything known of it
+    if (kb.tilesets[sec]) throw new Error(`${sec}: Emerald has a tileset of that name`);
+    const same = o => ({ ...o, [sec]:o[from] }); kb = { ...kb, tilesets:same(kb.tilesets), cells:same(kb.cells), adjacency:same(kb.adjacency), seamAdjacency:same(kb.seamAdjacency), copies:{ ...kb.copies, [sec]:from } };
+  }
+  const tiles = (added.newTileset ? [] : kb.tilesets[sec]).slice(), cells = { ...kb.cells[sec] };
   for (const m of added.metatiles){
     if (added.replaces){                      // General is full: takes the place of a metatile no map uses
       if (cells[m.id]) throw new Error(`${sec}: metatile ${m.id} stands in a vanilla map`);
       tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
     }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
-    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]) }); cells[m.id] = [[m.collision, m.elevation, 0]];
+    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]), ...(m.behaviour ? { behaviour:m.behaviour } : {}) }); cells[m.id] = [[m.collision, m.elevation, 0]];
   }
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }
@@ -138,7 +144,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 const planks = b => { const out = []; if ('x' in b) for (let y = b.y0 + 1; y < b.y1; y++) out.push([b.x, y], [b.x + 1, y]); else for (let x = b.x0 + 1; x < b.x1; x++) out.push([x, b.y], [x, b.y + 1]); return out; };
 const VIEW = [19, 17], ALIVE = 14;                       // tiles round the player where the engine keeps objects moving, and how many it can besides the player and a follower
 function inside(kb, list, approved = null){
-  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), t = technical(kb, 'general', [...floors, ...beds], [], approved), issues = t.issues.slice();
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), t = technical(kb, 'general', [...floors, ...beds], [], approved), issues = t.issues.slice(), onFoot = [], falls = [];
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
@@ -149,10 +155,17 @@ function inside(kb, list, approved = null){
       if (v && JUMP[K.behaviour(v.id)] === d){ if (shut.has(2*n - c)) continue; const to = 2*n - c, t = cells[to]; jumped.add(n); if (!t || t.coll || t.elev !== e || JUMP[K.behaviour(t.id)]) bad(n, 'a ledge with nowhere to land'); else go(`${c}:${e}`, to, t.elev); continue; }
       if (!v || v.coll || shut.has(n) || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
       if ((d === 'S' && K.behaviour(cells[n].id) === 'IMPASSABLE_NORTH') || (d === 'N' && K.behaviour(cells[c].id) === 'IMPASSABLE_NORTH')) continue;
-      go(`${c}:${e}`, n, v.elev === 15 ? e : v.elev);          // 15: a bridge, passed at either height
+      let to = n; if (K.behaviour(v.id) === 'ICE') for (const s = n - c; ; to += s){          // slick ice: on until something stops the player, or ground that isn't ice
+        got.add(to); const u = cells[to + s]; if (K.behaviour(cells[to].id) !== 'ICE' || !u || u.coll || shut.has(to + s) || JUMP[K.behaviour(u.id)] || (u.elev && u.elev !== 15 && u.elev !== v.elev)) break; }
+      go(`${c}:${e}`, to, v.elev === 15 ? e : cells[to].elev);          // 15: a bridge, passed at either height
     }
     return { seen, got, into, jumped }; };
-    const { seen, got, into, jumped } = walk(new Set());
+    const { seen, got, into, jumped } = walk(new Set()); onFoot[map] = got;
+    // ice that breaks: only in a dead end, whose far end is reached without a step on cracked ice; the fall is looked at below
+    const thin = cells.flatMap((v, c) => (/^(THIN|CRACKED)_ICE$/.test(K.behaviour(v.id)) ? [c] : [])), listed = new Set((f.thinIce ? f.thinIce.ice : []).map(at));
+    if (thin.length !== listed.size || thin.some(c => !listed.has(c))) bad(start, 'thin ice that is not listed');
+    if (thin.length && f.thinIce){ const goal = at([f.thinIce.x, f.thinIce.y]), dry = walk(new Set(thin)).got; for (const c of got) if (!dry.has(c) && !listed.has(c) && c !== goal) bad(c, 'ground only thin ice leads to');
+      const way = f.thinIce.way.map(at); if (new Set(way).size !== way.length || !way.includes(goal) || way.some((c, i) => (c !== goal && K.behaviour(cells[c].id) !== 'THIN_ICE') || (i && ![1, f.w].includes(Math.abs(c - way[i - 1])))) || [way[0], way[way.length - 1]].some(c => ![1, -1, f.w, -f.w].some(d => dry.has(c + d)))) bad(goal, 'no way over the thin ice and back'); const k = f.of.floors.findIndex(o => o.name === f.name) + (f.of.goes === 'up' ? -1 : 1); falls.push({ map, thin, w:f.w, below:floors.findIndex(o => o.of === f.of && f.of.floors[k] && o.name === f.of.floors[k].name) }); }
     // no ledge leads where there is no way back, and none is out of reach
     const noReturn = ({ seen, into }) => { const first = `${start}:${cells[start].elev}`, home = new Set([first]), back = [first]; for (const k of back) for (const p of into.get(k) || []) if (!home.has(p)){ home.add(p); back.push(p); }
       for (const k of seen) if (!home.has(k)) bad(+k.split(':')[0], 'no way back from here'); };
@@ -169,7 +182,7 @@ function inside(kb, list, approved = null){
     }
     cells.forEach((v, c) => { if (JUMP[K.behaviour(v.id)] && !jumped.has(c)) bad(c, 'a ledge nobody can jump'); });
     const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), within = (c, [x0, y0, x1, y1]) => c % f.w >= x0 && c % f.w <= x1 && ((c/f.w) | 0) >= y0 && ((c/f.w) | 0) <= y1, alcove = c => (f.lakes || []).some(l => l.alcove && within(c, l.alcove)) || !!(f.dive && within(c, f.dive.chamber));
-    cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
+    cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) if (K.behaviour(v.id) !== 'ICE') bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));
     const surf = () => { for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n); }; surf();
     const bed = f.of.seabed && f.of.floors[f.of.seabed.floor].name === f.name ? f.of.seabed : null; if (!!bed !== !!f.dive) bad(start, 'a pool to dive in without its seabed, or a seabed without its pool');
@@ -190,6 +203,7 @@ function inside(kb, list, approved = null){
     for (const [way, p] of Object.entries(f.ways)){ const swum = f.surfWay && (way === 'on' || way === 'end'); if (swum ? !alcove(at(p)) || !afloat.has(at(p)) : !got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
       const b = K.behaviour(cells[at(p)].id), want = way === 'out' || way === 'exit' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.outdoor ? 'NON_ANIMATED_DOOR' : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
   });
+  for (const { map, thin, w, below } of falls){ const f = floors[below], K = f && kbIndex(kb, f.sec); for (const c of thin){ const x = c % w, y = (c/w) | 0, n = f && x < f.w ? y*f.w + x : -1, v = n >= 0 && f.blocks[n] !== undefined ? unpack(f.blocks[n]) : null; if (!v || v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || !onFoot[below].has(n)) issues.push({ map, x, y, rule:'a fall through the ice with no open ground below' }); } }
   for (const l of list) if (l.needs && !l.floors.some(f => (l.needs === 'smash' ? (f.objects || []).some(o => o.way) : f.surfWay))) issues.push({ rule:`a door behind ${l.needs} and no floor that asks for it` });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }

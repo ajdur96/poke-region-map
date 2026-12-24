@@ -2,7 +2,7 @@
   "format": "poke-region-map-dungeon-styles/1",
   "about": {
     "peaks.snowBelow": "a peak has snow where the yearly mean temperature at its real height is this or colder, in °C: 0 is frozen on a year's average. Higher gives more snowy peaks",
-    "looks": "Emerald rock to draw it in: granite (Granite Cave, Victory Road), shoal (Shoal Cave), origin (Cave of Origin), gems (the same rock with stairs, bridges and gems in its walls). Several caves of a kind take them in turn.",
+    "looks": "Emerald rock to draw it in: granite (Granite Cave, Victory Road), shoal (Shoal Cave), origin (Cave of Origin), gems (the same rock with stairs, bridges and gems in its walls). ice (Granite Cave in the ice room's colours) and volcano (in Magma Hideout's red, with lava for water). Several caves of a kind take them in turn.",
     "floors": "each floor's size in tiles, wide by tall, first floor first; three floors (DU-01)",
     "rooms": "rooms carved on each floor; fewer if they don't fit",
     "roomWidth, roomHeight": "smallest and largest room, in tiles",
@@ -13,7 +13,7 @@
     "bridges": "bridges to walk over and under on each floor, always two walls up, half of them west to east and half north to south (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
     "beaches": "beaches with sand and a pool on each floor (shoal look only)",
     "deepPools": "chance that a beach's pool is a big one with deep water to surf on, 0 to 1 (shoal look only)",
-    "lakes": "lakes to surf on, on each floor; a part of one is a chance: 0.4 is four floors in ten (not in the origin look)",
+    "lakes": "lakes to surf on, on each floor, or pools and rivers of lava in a volcano; a part of one is a chance: 0.4 is four floors in ten (not in the origin look)",
     "alcoves": "chance that a lake has an island or hides an alcove only a surfing player can reach, 0 to 1",
     "surfWays": "chance that the way on lies on the island or in the alcove of a lake, so only a surfing player gets on, 0 to 1; the floor then has at least one lake",
     "ledges": "ledges to jump off on each floor, at most: the first ones shut a passage one way where there is another way round (granite and shoal looks only)",
@@ -23,12 +23,14 @@
     "strength": "dead ends shut off by boulders to push (Strength) on each floor, at most; each is played through first and can be solved. The way on never needs it",
     "rubble": "more breakable rocks in the open on each floor; a floor holds 15 in all",
     "pit": "true: the way in stands on high ground with stairs down to the rest of every floor",
+    "rinks": "rinks of slick ice on each floor, at most (ice look only). Each is played through first: at least three slides, no trap",
+    "thinIce": "chance of ice that cracks and breaks in a dead end of the floor highest up, over a fall to the next one, 0 to 1 (ice look only)",
     "fog": "chance of fog on the floor furthest in, 0 to 1",
     "sandStrips": "loose strips of sand on each floor, at most (shoal look only)",
     "rocks": "loose rocks on each floor, at most",
     "ladderSteps": "least steps from the way in to the way on, by floor",
     "gems": "gems in the walls of each floor, at most (gems look only)",
-    "machines": "Magma Hideout's drills, consoles, tanks and control desks on each floor, at most (gems look only)",
+    "machines": "Magma Hideout's drills, consoles, tanks and control desks on each floor, at most (gems and volcano looks only)",
     "wallsTouched": "how many walls a beach or a lake leans on: the weights of none, one, two that meet, and three",
     "wallHeight": "lowest and highest a floor's outer walls stand, in steps of rock, 2 or more: each floor takes one between them. Tall walls take ground from the floor: 5 fits today's sizes, 8 wants about 84 by 80"
   },
@@ -53,6 +55,14 @@
     "mine": {
       "looks": ["gems"], "pit": true, "nooks": [3, 3, 2], "smash": [2, 2, 2], "rubble": 12, "floors": [[74, 58], [72, 58], [64, 50]], "rooms": [9, 9, 7], "roomWidth": [11, 14], "roomHeight": [9, 11], "roughness": 0,
       "passageWidth": [2, 2], "loops": 0.4, "terraces": 0.2, "bridges": [2, 2, 1], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 45, "gems": 24, "machines": [7, 7, 5], "lakes": [0, 0.4, 0.6], "alcoves": 0.6, "surfWays": [0, 0.2, 0.2], "ladderSteps": [80, 80, 55], "wallsTouched": [2, 3, 3, 2], "wallHeight": [3, 5]
+    },
+    "ice-cave": {
+      "looks": ["ice"], "fog": 0.5, "rinks": [3, 3, 2], "thinIce": 1, "nooks": [5, 4, 3], "floors": [[72, 56], [70, 56], [60, 50]], "rooms": [10, 9, 7], "roomWidth": [9, 18], "roomHeight": [6, 11], "roughness": 0.9,
+      "passageWidth": [3, 5], "loops": 0.25, "terraces": 0.8, "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [4, 4, 3], "rocks": 8, "lakes": [2, 2, 2], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
+    },
+    "volcanic": {
+      "looks": ["volcano"], "nooks": [10, 10, 8], "floors": [[84, 66], [80, 64], [72, 58]], "rooms": [20, 19, 15], "roomWidth": [6, 11], "roomHeight": [4, 7], "roughness": 1,
+      "passageWidth": [2, 2], "loops": 0.6, "terraces": 0.45, "bridges": [1, 1, 1], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": 0, "rocks": 20, "machines": [3, 3, 2], "lakes": [4, 4, 3], "ladderSteps": [90, 90, 60], "wallsTouched": [2, 3, 3, 2], "wallHeight": [4, 6]
     }
   }
 }
