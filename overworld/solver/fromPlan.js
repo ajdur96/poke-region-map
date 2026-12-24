@@ -41,6 +41,7 @@ const key = (x, y) => `${x},${y}`;
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
 //         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
 //         builtUp: share of each square that is built up, row by row (the Forge's WorldCover count) }
+// src/forge/squareLand.js reads elev, sub, temp, kmPerSquare and builtUp from a region the Forge exported
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [], links = unloop(cells, cw);
