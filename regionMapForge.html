@@ -380,6 +380,7 @@
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/dungeonPlace.js"></script>
 <script src="src/forge/townPacking.js"></script>
+<script src="src/forge/waterways.js"></script>
 <script src="src/export/pokeemerald/slots.js"></script>
 <script src="encounters/dungeonData.js"></script>
 <script src="encounters/profilesData.js"></script>
@@ -1435,39 +1436,7 @@ async function fetchWays(b, z, withRivers, onBytes){
 
 // Rivers: drawn as thin lines on the terrain sub-grid. Short, unnamed streams are skipped to avoid clutter.
 function ingestRivers(ways){
-  const river = new Uint8Array(SW*SH), names = new Map(), groups = new Map();
-  for (const w of ways){
-    const key = w.tags.name || ('#' + w.id);
-    const pts = w.geometry.map(p => toSqF(p.lat, p.lon));
-    let len = 0;
-    for (let i = 0; i < pts.length-1; i++){
-      const mx = (pts[i].x + pts[i+1].x)/2, my = (pts[i].y + pts[i+1].y)/2;
-      if (mx >= 0 && my >= 0 && mx < MW && my < MH) len += dist(pts[i], pts[i+1]);
-    }
-    if (!groups.has(key)) groups.set(key, { name:w.tags.name || null, len:0, lines:[] });
-    const g = groups.get(key); g.len += len; g.lines.push(pts);
-  }
-  for (const g of groups.values()){
-    if (g.len < (g.name ? 3 : 6)) continue;
-    const mark = (x, y) => {
-      if (!inSub(x, y)) return;
-      river[y*SW + x] = 1;
-      if (g.name) names.set(Math.floor(y/SUB)*MW + Math.floor(x/SUB), g.name);
-    };
-    for (const pts of g.lines){
-      let prev = null;
-      for (let i = 0; i < pts.length-1; i++){
-        const a = { x:pts[i].x*SUB, y:pts[i].y*SUB }, b = { x:pts[i+1].x*SUB, y:pts[i+1].y*SUB };
-        const steps = Math.max(1, Math.ceil(dist(a, b)/0.5));
-        for (let s = 0; s <= steps; s++){
-          const x = Math.floor(a.x + (b.x-a.x)*s/steps), y = Math.floor(a.y + (b.y-a.y)*s/steps);
-          if (!inSub(x, y)){ prev = null; continue; }
-          if (prev && prev.x !== x && prev.y !== y) mark(x, prev.y);   // keep the line 4-connected
-          mark(x, y); prev = { x, y };
-        }
-      }
-    }
-  }
+  const { river, names } = Waterways.traceWaterways(ways, toSqF, { MW, MH, SUB });
   state.river = river; state.riverNames = names;
 }
 
