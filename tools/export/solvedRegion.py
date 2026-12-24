@@ -39,7 +39,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
+INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'ruinscave': ('gTileset_General', 'gTileset_RuinsCave'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
 SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -62,7 +62,8 @@ def addedSets(solved):
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
         drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(f.get('secondary', i['secondary']), f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
-        if any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
+        # a tileset in colours of its own is needed even where only the tiles it copies are drawn
+        if 'copyOf' in added and any(sec == added['secondary'] for sec, _ in drawn) or any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
             out += [name, *added.get('needs', [])]
     if any(f.get('snow') for i in solved.get('interiors', []) for f in i['floors']):
         out.append('peakSnow')

@@ -76,7 +76,7 @@ LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACH
 # a soft edge where deep water starts in the shallows, for Emerald's square one: its own arrangement, tile for tile
 SOFT = {i: _new[i] for i in LOOKS['shoal']['deep'] if i in _new}
 LOOKS['shoal']['deep'] = [SOFT.get(i, i) for i in LOOKS['shoal']['deep']]
-COPY_OF = {'icecave': 'cave', 'volcanocave': 'cave'}
+COPY_OF = {'icecave': 'cave', 'volcanocave': 'cave', 'ruinscave': 'cave'}
 TWIN.update({**_water, 583: 804, 368: 368})
 # An ice cave: Granite Cave's floors in the colours of Shoal Cave's ice room (engine/iceCave), a tileset of its own with the same ids. Its lake shore has icy
 # rock (SHORE_ICE). A rink is slick ice, with floor's edges by the side the ice is on, a patch of snow to stop on and its rocks; thin ice cracks, then breaks
@@ -92,6 +92,9 @@ ICE_TWIN = {631: 588, 639: 589, 647: 593, 867: 516, 887: 527, 888: 520, 889: 521
 LAVA = {**{m['like']: m['id'] for m in _lava}, 368: 868, 649: 869, 657: 870, 641: 871, 650: 881, 648: 880, 658: 883, 656: 882, 606: 865}
 LOOKS['volcano'] = {**LOOKS['granite'], 'secondary': 'volcanocave', 'lake': {k: LAVA.get(i, i) for k, i in LAKE.items()}, 'shore': {k: LAVA.get(i, i) for k, i in SHORE.items()}, 'lava': True,
                     'machines': [[[_new[i] for i in row] for row in m] for m in MACHINES.values()], 'sets': [*LOOKS['granite']['sets'], 'volcano-cave']}
+# Ruins: the same rock in Mirage Tower's sand (engine/ruinsCave), dry, with slabs that crack at the first step and give at the second
+LOOKS['ruins'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith('bridge') and k not in ('lake', 'shore', 'ledge')}, 'secondary': 'ruinscave', 'stairs': None, 'thin': [992, 993],
+                  'music': 'MUS_CAVE_OF_ORIGIN', 'sets': ['ruins']}
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 
@@ -236,6 +239,16 @@ def icePairs(kb):
         pairs |= {(a, b) for a in edges for b in edges if a != rink[first] and b != rink[second]} | {(rink[first], rink['ice']), (rink['ice'], rink[second])} | {(a, b) for a in thin for b in thin}
         out[d] = sorted(list(p) for p in pairs - have)
     return out
+
+
+def ruinsPairs(kb):
+    """Slabs that collapse wherever Granite Cave's floor may be."""
+    look, out = LOOKS['ruins'], {}
+    ids, low, thin = idsOf(look), look['low'], look['thin']
+    for d in ('east', 'south'):
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d] if a in ids and b in ids and not {a, b} & set(look['rocks'])}
+        out[d] = sorted({(i, b) for a, b in have if a == low for i in thin} | {(a, i) for a, b in have if b == low for i in thin} | {(a, b) for a in thin for b in thin})
+    return {d: [list(p) for p in v] for d, v in out.items()}
 
 
 def volcanoPairs(kb):

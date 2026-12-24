@@ -23,7 +23,7 @@ function slide(c, d, open, ice){ let at = c; while (open(at + d)){ at += d; if (
 // Every tile the player gets to on foot from the way in, sliding over what ice there is and jumping ledges the way they go, without the tiles
 // 'shut'; null where some of it lets nobody back
 function ground(f, L, jumps, shut = new Set()){
-  const { w, cells } = f, ice = c => cells[c][0] === L.rink.ice, open = c => cells[c] && cells[c][1] === 0 && cells[c][2] !== 1 && !shut.has(c), first = f.ways.out ?? f.ways.back, into = new Map([[first, []]]);
+  const { w, cells } = f, ice = c => !!L.rink && cells[c][0] === L.rink.ice, open = c => cells[c] && cells[c][1] === 0 && cells[c][2] !== 1 && !shut.has(c), first = f.ways.out ?? f.ways.back, into = new Map([[first, []]]);
   for (const [c] of into) for (const e of [1, -1, w, -w]){ let j = jumps.get(c + e) === e ? c + 2*e : c + e; if (!open(j) || (cells[c][2] && cells[j][2] && cells[c][2] !== cells[j][2]) || ((cells[c][2] === 0 || cells[j][2] === 0) && Math.abs(e) === 1)) continue; if (ice(j)) j = slide(c, e, open, ice); if (!into.has(j)) into.set(j, []); into.get(j).push(c); }
   const home = new Set([first]); for (const c of home) for (const p of into.get(c)) home.add(p); return home.size === into.size ? home : null;
 }

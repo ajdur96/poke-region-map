@@ -100,14 +100,13 @@ index 439e6d40..0ad97eeb 100644
  };
  
  // The positions of each map space with crackable ice in Icefall Cave.
-@@ -1080,6 +1082,62 @@ static void IcefallCaveIcePerStepCallback(u8 taskId)
+@@ -1080,6 +1082,61 @@ static void IcefallCaveIcePerStepCallback(u8 taskId)
      }
  }
  
-+// Thin ice in the IceCave tileset (poke-region-map): it cracks at the first step onto it and breaks at the second, wherever a map has it.
++// Thin ice in the IceCave tileset, loose slabs in RuinsCave (poke-region-map): they crack at the first step, into the next metatile, and break at the second.
 +// The hole then works as a cracked floor's: a map with this callback has CaveHole_CheckFallDownHole in its frame table and sets a hole warp.
-+#define METATILE_IceCave_ThinIce_Cracked 1003
-+#define METATILE_IceCave_Hole            518
++#define METATILE_Cave_Hole            518
 +
 +static void ThinIcePerStepCallback(u8 taskId)
 +{
@@ -122,7 +121,7 @@ index 439e6d40..0ad97eeb 100644
 +        if (tDelay != 0 && --tDelay == 0)
 +        {
 +            PlaySE(tState == 2 ? SE_ICE_CRACK : SE_ICE_BREAK);
-+            MapGridSetMetatileIdAt(tIceX, tIceY, tState == 2 ? METATILE_IceCave_ThinIce_Cracked : METATILE_IceCave_Hole);
++            MapGridSetMetatileIdAt(tIceX, tIceY, tState == 2 ? MapGridGetMetatileIdAt(tIceX, tIceY) + 1 : METATILE_Cave_Hole);
 +            CurrentMapDrawMetatileAt(tIceX, tIceY);
 +        }
 +        if (x == tPrevX && y == tPrevY)
@@ -130,7 +129,7 @@ index 439e6d40..0ad97eeb 100644
 +        // off before it gave: it gives now
 +        if (tDelay != 0)
 +        {
-+            MapGridSetMetatileIdAt(tIceX, tIceY, tState == 2 ? METATILE_IceCave_ThinIce_Cracked : METATILE_IceCave_Hole);
++            MapGridSetMetatileIdAt(tIceX, tIceY, tState == 2 ? MapGridGetMetatileIdAt(tIceX, tIceY) + 1 : METATILE_Cave_Hole);
 +            CurrentMapDrawMetatileAt(tIceX, tIceY);
 +            tDelay = 0;
 +        }

@@ -141,7 +141,7 @@ function draw(L, spec, r, legal){
   const nook = () => { const a = place(even(int(4, 9)), int(3, 6), 4); if (!a) return toPlace = 0; a.cx = a.x + (a.w >> 1); a.cy = a.y + (a.h >> 1); a.box = [a.x - 3, a.y - 3, a.x + a.w + 2, a.y + a.h + 2]; a.rock = true; nooks.push(a); guard.push(a.box); rooms.push(a); return toPlace--; };
   for (let k = rooms.filter(a => !a.rock).length; k < spec.rooms; k++){
     if (k >= FIRST && toPlace) nook();
-    const a = place(even(int(...spec.roomWidth) + 1), int(...spec.roomHeight), 3); if (!a) break;
+    const bw = even(int(...spec.roomWidth) + 1), a = place(bw, spec.square ? bw - int(0, 1) : int(...spec.roomHeight), spec.gap || 3); if (!a) break;
     a.cx = a.x + (a.w >> 1); a.cy = a.y + (a.h >> 1); carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1);
     // most of a rough cave's rooms lose a corner or grow a bay
     if (r() < spec.roughness) for (let i = int(1, 2); i > 0; i--){ const q = int(0, 3), cw = even(int(2, Math.max(2, a.w >> 1))), ch = int(1, Math.max(1, a.h >> 1)), east = q & 1, south = q & 2;
@@ -155,14 +155,18 @@ function draw(L, spec, r, legal){
   // each room joined to the nearest one before it by a passage with a bend, and a few more passages for ways round
   const keep = mask(); for (const [x0, y0, x1, y1] of [...coves.map(z => z.box), ...guard]) for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(w - 1, x1); x++) keep[at(x, y)] = 1;
   const was = air.slice();
+  // 'apart' (ruins): a passage that comes within two tiles of another room or passage counts as many tiles as it does, so rooms stay rooms and passages narrow
+  const nearby = (legs, a, b) => { let n = 0; const own = (x, y) => [a, b].some(z => x >= z.x - 3 && x < z.x + z.w + 3 && y >= z.y - 3 && y < z.y + z.h + 3); for (const [x0, y0, x1, y1] of legs) for (let y = y0 - 2; y <= y1 + 2; y++) for (let x = x0 - 2; x <= x1 + 2; x++) if (has(air, x, y, 0) && !own(x, y)) n++; return n; };
   const cost = legs => { let n = 0; for (const [x0, y0, x1, y1] of legs) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) n += has(keep, x, y, 1) + has(high, x, y, 0); return n; };
-  const join = (a, b, wide = int(...spec.passageWidth), clear = false) => { const t = Math.max(1, wide - 1), up = a.cove || b.cove ? t - 1 : 0, first = r() < 0.5;      // to a cove along its north side
-    const legs = across => { const x = even(across ? b.cx : a.cx), y = (across ? a.cy : b.cy) - up; return [[even(Math.min(a.cx, b.cx)), y, Math.max(a.cx, b.cx) + 1, y + t], [x, Math.min(a.cy, b.cy) - up, x + t, Math.max(a.cy, b.cy) + 1]]; };
-    const one = legs(first), two = legs(!first); const best = cost(two) < cost(one) ? two : one; if (clear && cost(best)) return false; for (const l of best) carve(...l); return true; };
+  const legsOf = (a, b, wide, across) => { const t = Math.max(1, wide - 1), up = a.cove || b.cove ? t - 1 : 0; const x = even(across ? b.cx : a.cx), y = (across ? a.cy : b.cy) - up; return [[even(Math.min(a.cx, b.cx)), y, Math.max(a.cx, b.cx) + 1, y + t], [x, Math.min(a.cy, b.cy) - up, x + t, Math.max(a.cy, b.cy) + 1]]; };      // to a cove along its north side
+  const join = (a, b, wide = int(...spec.passageWidth), clear = false) => { const first = r() < 0.5;
+    const legs = across => legsOf(a, b, wide, across);
+    const one = legs(first), two = legs(!first), price = l => cost(l) + (spec.apart ? nearby(l, a, b) : 0); const best = price(two) < price(one) ? two : one; if (spec.apart && clear === 'apart' && price(best)) return false; if (clear === true && cost(best)) return false; for (const l of best) carve(...l); return true; };
   const far = (a, b) => Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy), order = rooms.slice(); for (let i = order.length - 1; i > 0; i--){ const j = int(0, i); [order[i], order[j]] = [order[j], order[i]]; }
+  const toll = (a, b) => Math.min(...[true, false].map(k => nearby(legsOf(a, b, 2, k), a, b)));
   const joined = [order.shift()];
-  while (order.length){ let best = null; for (const a of order) for (const b of joined) if (!best || far(a, b) < best[2]) best = [a, b, far(a, b)]; join(best[0], best[1]); joined.push(best[0]); order.splice(order.indexOf(best[0]), 1); }
-  for (let k = Math.round(spec.loops*rooms.length); k > 0; k--){ const a = rooms[int(0, rooms.length - 1)], near = rooms.filter(b => b !== a).sort((p, q) => far(a, p) - far(a, q)); join(a, near[int(1, Math.min(3, near.length - 1))]); }
+  while (order.length){ let best = null; for (const a of order) for (const b of joined) { const d = far(a, b) + (spec.apart ? toll(a, b) : 0); if (!best || d < best[2]) best = [a, b, d]; } join(best[0], best[1]); joined.push(best[0]); order.splice(order.indexOf(best[0]), 1); }
+  for (let k = Math.round(spec.loops*rooms.length); k > 0; k--){ const a = rooms[int(0, rooms.length - 1)], near = rooms.filter(b => b !== a).sort((p, q) => far(a, p) - far(a, q)); join(a, near[int(spec.apart ? 0 : 1, Math.min(3, near.length - 1))], undefined, spec.apart ? 'apart' : false); }
   // a passage that runs into a terrace joins nothing below it: rooms still apart get another one that keeps clear of terraces and water
   for (let t = 0; t < rooms.length; t++){
     const seen = mask(), q = [at(joined[0].cx, joined[0].cy)], dry = c => air[c] && !high[c] && !keep[c]; seen[q[0]] = 1; for (const c of q) for (const d of [-1, 1, -w, w]) if (dry(c + d) && !seen[c + d]){ seen[c + d] = 1; q.push(c + d); }
@@ -418,10 +422,10 @@ function floors(L, style, goes, seed, exit = null, peak = false, needs = null){
   // an ice cave's floors settle before they are drawn whether the way on lies over water: drawn anew each time, most would end up without (owner: "surfing should be common")
   if (L.rink && style.surfWays){ const roll = rng((seed ^ 0x50F) >>> 0); style = { ...style, surfWays:style.floors.map((_, k) => +(roll() < (Array.isArray(style.surfWays) ? style.surfWays[k] : style.surfWays))) }; }
   const mood = moods(style, seed), draw = (k, bar, under, thin, again = 0) => { const own = { ...spec({ ...style, ...mood[k] }, k, goes, exit, peak), bar, under, thin }, f = floor(L, own, (seed + k*1009 + again*0x9E3779) >>> 0); if (!f) return f; if (thin && !thinIce(f, L, (seed + 0x7418) >>> 0) && again < THIN) return draw(k, bar, under, thin, again + 1); if (L.rink && own.rinks) rinks(f, L, own, (seed + k*1009 + 0x1CE) >>> 0); return puzzles(Object.assign(f, mood[k].name ? { mood:mood[k].name } : {}), L.low, own, (seed + k*1009 + 0x5057) >>> 0); };
-  // thin ice on the floor highest up: whoever breaks through lands on the one below it, in a room made for that
-  const above = goes === 'up' ? style.floors.length - 1 : 0, below = goes === 'up' ? above - 1 : 1, [bw, bh] = style.floors[below], most = style.wallHeight[1] + 5,
-    has = L.thin && rng((seed ^ 0x7417) >>> 0)() < (style.thinIce || 0), first = draw(above, undefined, null, has ? [most, most, bw - most - 1, bh - most - 1] : null);
-  const out = style.floors.map((_, k) => (k === above ? first : draw(k, undefined, k === below && first && first.thinIce ? first.thinIce.box : null)));
+  // thin ice on the floor highest up: whoever breaks through lands on the one below it, in a room made for that. In ruins every floor but the lowest collapses so ('collapses')
+  const order = style.floors.map((_, k) => k), most = style.wallHeight[1] + 5, out = []; if (goes === 'up') order.reverse();
+  const has = L.thin && rng((seed ^ 0x7417) >>> 0)() < (style.thinIce || 0); let above = null;
+  order.forEach((k, n) => { const next = style.floors[order[n + 1]], thin = has && next && (!n || style.collapses); out[k] = draw(k, undefined, above && above.thinIce ? above.thinIce.box : null, thin ? [most, most, next[0] - most - 1, next[1] - most - 1] : null); above = out[k]; });
   if (out.some(f => !f)) return null; if (needs !== 'smash') return out;
   for (const k of [1, 0, 2]){ const f = draw(k, true); if (f){ out[k] = f; return out; } }
   return null;
