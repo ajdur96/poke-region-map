@@ -19,6 +19,7 @@
 
 const NUM_PRIMARY = 512;
 const DIRS = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] };
+const BRIDGE = /^BRIDGE_OVER/;
 const JUMP = { JUMP_SOUTH:'S', JUMP_NORTH:'N', JUMP_EAST:'E', JUMP_WEST:'W' };
 
 function kbIndex(kb, sec, approved = null){
@@ -181,11 +182,12 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, map:mi, beh:of(m.sec || sec).behaviour(u.id) }; }));
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
-  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
+  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || BRIDGE.test(t.beh) || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
   // state = cell + elevation the mover carries
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
-  const surfable = t => t !== null && t.coll === 0 && t.elev === 1 && /WATER|POND/.test(t.beh);
+  // a raised bridge (gorge.js) is ground at the height of its hills, and whoever surfs passes under it
+  const surfable = t => t !== null && t.coll === 0 && t.elev === 1 && /WATER|POND/.test(t.beh), under = t => t !== null && t.coll === 0 && t.elev === 15 && BRIDGE.test(t.beh);
   const reach = (start, surf = false, back = null) => {
     const seen = new Set(), q = []; let from = -1;
     const enter = (c, e) => { const k = c*16 + e; if (back && from >= 0){ if (!back.has(k)) back.set(k, []); back.get(k).push(from); } if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
@@ -196,8 +198,8 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       for (const [side, [dx, dy]] of Object.entries(DIRS)){
         let X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         let t = world[Y*W + X];
-        if (surf && surfable(t) && (e === 3 || e === 1)){ enter(Y*W + X, 1); continue; }
-        if (e === 1 && surfable(world[c])){ if (passable(t) && t.elev === 3) enter(Y*W + X, 3); continue; }
+        if (surf && ((surfable(t) && (e === 3 || e === 1)) || (e === 1 && under(t)))){ enter(Y*W + X, 1); continue; }
+        if (e === 1 && (surfable(world[c]) || under(world[c]))){ if (passable(t) && t.elev === 3) enter(Y*W + X, 3); continue; }
         if (t && JUMP[t.beh] === side){ X += dx; Y += dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; t = world[Y*W + X]; }
         if (!passable(t) || !fits(e, t)) continue;
         enter(Y*W + X, t.elev === 15 ? e : t.elev);

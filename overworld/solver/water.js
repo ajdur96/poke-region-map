@@ -97,8 +97,9 @@ function layWater(R, fx){
   };
   const isReal = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && real[((y/N) | 0)*W + ((x/N) | 0)];
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (isReal(x, y) && !okAt(x, y)) return { ...none, why:`the plan's water has a shape Emerald never draws at tile (${x}, ${y})` };
+  const high = new Set(fx.squares.filter(q => q.raised).map(q => (q.y - y0)*W + q.x - x0));                 // banks stay straight where hills stand right beside them (gorge.js)
   for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++){
-    if (!cell[cy*CW + cx] || kept[cy*CW + cx]) continue;
+    if (!cell[cy*CW + cx] || kept[cy*CW + cx] || high.has(((cy/per) | 0)*W + ((cx/per) | 0))) continue;
     for (const [side, [dx, dy]] of Object.entries(SIDES)){
       const lx = cx + dx, ly = cy + dy; if (lx < 0 || ly < 0 || lx >= CW || ly >= CH || cell[ly*CW + lx] || kept[ly*CW + lx]) continue;
       if (hash(fx.seed, cx, cy, side.charCodeAt(0), 0x3A7) % 1000 >= WIDEN*1000) continue;
@@ -223,7 +224,7 @@ function squareWater(L, fx, sq, R){
   const deck = (x, y) => { const s = over(x, y); return s !== undefined && R.states[s].walk; };
   const near = (x, y, d) => { for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) if (wet(x + i, y + j)) return true; return false; };
   const rock = (x, y) => L.rocks && L.rocks.get(`${ox + x},${oy + y}`), shut = (x, y) => !!L.shut && L.shut.has(`${ox + x},${oy + y}`);
-  return { any:L.any, wet, deck, shut, span:(x, y) => over(x, y) !== undefined, near, rock:(x, y) => rock(x, y) !== undefined, dry:(x, y) => (!wet(x, y) || deck(x, y)) && rock(x, y) === undefined,
+  return { any:L.any, wet, under:(x, y) => L.stateAt(ox + x, oy + y, seen), deck, shut, span:(x, y) => over(x, y) !== undefined, near, rock:(x, y) => rock(x, y) !== undefined, dry:(x, y) => (!wet(x, y) || deck(x, y)) && rock(x, y) === undefined,
     state:(x, y) => { const s = over(x, y); return s !== undefined ? s : rock(x, y) ?? L.stateAt(ox + x, oy + y, seen); } };
 }
 

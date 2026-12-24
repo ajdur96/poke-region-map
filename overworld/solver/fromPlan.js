@@ -9,6 +9,7 @@
 //   streams   a narrow stream bends inside its square where no bridge or landmark would fit, and runs under a town it would cut (streams.js)
 //   crossings paths cross water only where a bridge fits (plan.js); where none does, the player surfs straight across (owner,
 //             2026-12-23), and only where that can't be done either does a little water give way
+//   raised    in a rocky square that isn't mostly built up a crossing is marked for a bridge high up between two hills (gorge.js)
 //   sea       a body of water that touches a square of plan.ocean, or a landmark that stands at sea, is drawn as sea; every other
 //             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
@@ -20,7 +21,7 @@
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
-const { bend, unloop } = require('./streams.js');
+const { bend, unloop, gorgeRoom } = require('./streams.js');
 const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
@@ -31,13 +32,15 @@ const ALWAYS = { mine:'pit', volcanic:'volcano' };              // owner, 2026-1
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] }, MATE = { E:'W', W:'E', N:'S', S:'N' };
 const DRY = 0.6, BACK = { cave:'mound', 'ice-cave':'mound', volcanic:'lavaCave', 'deep-forest':'woodsGate' };      // land a second door's square needs, and its look
+const BUILT_UP = 0.5;                            // a square with more of it built up than this keeps a flat bridge
 const ROAD_SHARE = 0.25;                         // share of a route on real roads that makes it a dirt road
 const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
 //         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell?, goes? }], ocean:[{ x, y }],
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
-//         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare }
+//         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
+//         builtUp: share of each square that is built up, row by row (the Forge's WorldCover count) }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [], links = unloop(cells, cw);
@@ -145,6 +148,8 @@ function fromPlan(plan, opts){
     const at0 = slidePorts(squares, per); let moved = 0;
     squares.forEach((q, i) => { if (q.sea || !q.mass.includes(WATER)) return;
       const l = q.landmark && SHAPES[q.landmark.look], size = l && l.cells && !l.sea ? { w:l.cells[0].length, h:l.cells.length, far:l.secondary ? 2 : 1 } : null, X = q.x*per, Y = q.y*per, dry = c => { let v = 0; for (const [dx, dy] of Object.values(OUT)){ const m = at(X + c % per + dx, Y + ((c/per) | 0) + dy); if (m !== WATER) v = m; } return v; };
+      // where a raised bridge may go (owner, 2026-12-24): rocky ground that isn't mostly built up; the land cover rules out nothing else
+      if (q.rocky && !q.landmark && !q.town && !((plan.builtUp ? plan.builtUp[q.y*(plan.cw/per) + q.x] : 0) > BUILT_UP)) q.raise = true;
       const b = bend(q, per, at0[i], size, c => given.has(key(X + c % per, Y + ((c/per) | 0))), dry, (opts.seed ^ (q.x*7919 + q.y*104729)) >>> 0, massIn(plan, q, per)); if (!b) return;
       b.mass.forEach((m, c) => { if ((m === WATER) !== (q.mass[c] === WATER)) set(X + c % per, Y + ((c/per) | 0), m); }); moved++; notes.push(`square (${q.x}, ${q.y}): ${b.why}`); });
     if (moved) tidy(); }
@@ -166,6 +171,8 @@ function fromPlan(plan, opts){
     tidy();
   }
   for (const q of out) if (q.swim) notes.push(`square (${q.x}, ${q.y}): the way over its water needs Surf (${q.swim.map(g => g.join('')).join(' to ')})`);
+  // the solver builds a bridge from hill to hill where both hills fit (gorge.js)
+  out.forEach((q, i) => { if (squares[i].raise && gorgeRoom(squares[i], squares[i].mass, per, q.ports)) q.raised = true; });
   for (const q of out) if (q.sea) land(q, per);
   if (plan.elev) for (const q of out) if (!q.town) Object.assign(q, rise(plan, q, per));
   const past = new Set(pastRocky(squares));

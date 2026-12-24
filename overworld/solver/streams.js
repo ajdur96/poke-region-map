@@ -6,13 +6,16 @@
 //   town      a stream that would part a town's openings runs under it: the town keeps the ends at its edges, and Emerald has no town
 //             with a bridge between its houses
 //
+//   raised    in a rocky square the stream runs straight between two hills, for a bridge from one to the other (gorge.js), wherever the
+//             plan's way crosses it; the way then crosses from west to east, the only way Emerald's raised bridges run outdoors
+//
 //   ladder    streams side by side with short links between them lose the links
 //
 // Wide water (three cells each way) never moves. Every cell on a square's edge stays, so neighbours still meet.
 'use strict';
-const { crossWater } = require('./plan.js');
+const { crossWater } = require('./plan.js'), { spots } = require('./gorge.js');
 
-const WATER = 4, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const WATER = 4, CELL = 4, DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const TRIES = 200, TURN = 3, WILD = 6, BRIDGE = 4;      // courses tried; cost of a bend, of the least liked cell, of one more bridge
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
@@ -67,7 +70,13 @@ function course(mass, per, keep, avoid, ground, rand){
   return out;
 }
 
-// q: a square of fromPlan with its mass; ports: its openings; size: { w, h, far } of its landmark's look, or null.
+// Room for a raised bridge over a square's stream (gorge.js), with a way over it all the same if the hills find no place: banks run straight there (water.js)
+function gorgeRoom(q, mass, per, ports){
+  try { if (!crossWater(q, mass, per, ports).crossings.length) return false; } catch (e){ return false; }
+  return spots((x, y) => mass[((y/CELL) | 0)*per + ((x/CELL) | 0)] === WATER, per*CELL).length > 0;
+}
+
+// q: a square of fromPlan with its mass, raise: it may have a raised bridge; ports: its openings; size: { w, h, far } of its landmark's look, or null.
 // avoid(c): a cell kept dry for a route; ground(c): what a cell becomes without its water;
 // was: the mass before water gave way to the openings. Returns { mass, why } or null when it can stay as it is.
 function bend(q, per, ports, size, avoid, ground, seed, was = q.mass){
@@ -76,6 +85,14 @@ function bend(q, per, ports, size, avoid, ground, seed, was = q.mass){
     if (new Set(banks(was, per, ports).of).size < 2) return null;
     return { mass:mass.map((m, c) => m === WATER && !keep.has(c) ? ground(c) : m), why:'the stream runs under the town, which it would cut in two' };
   }
+  if (q.raise && !gorgeRoom(q, mass, per, ports)){
+    const rand = rng(seed ^ 0x4B1D); let best = null;       // three or four rows of cells dry on both sides of a straight stretch, in the middle column, where a hill fits on both sides
+    for (const cx of [per >> 1]) for (const [tall, far] of [[2, 4], [1, 3]]) for (const cy of [3, 4, 2, 1, 5]) for (let n = 0; n < TRIES/4; n++){
+      const m = course(mass, per, keep, c => avoid(c) || (((c/per) | 0) >= cy - 1 && ((c/per) | 0) <= cy + tall && Math.abs(c % per - cx) < far && c % per !== cx), ground, rand); if (!m || corners(m, per) || !gorgeRoom(q, m, per, ports)) continue;
+      const score = m.filter((v, c) => (v === WATER) !== (mass[c] === WATER)).length; if (!best || score < best.score) best = { mass:m, score };
+    }
+    if (best) return { mass:best.mass, why:'the stream runs straight between two hills, for a raised bridge' };
+  } else if (q.raise) return null;
   const fits = m => { let r; try { r = crossWater(q, m, per, ports); } catch (e){ return null; } const net = [...r.path, ...r.trail]; return { bridges:r.crossings.length, room:!size || roomFor(m, per, size, net) }; };
   const now = fits(mass); if (now && now.room) return null;
   const rand = rng(seed); let best = null;
@@ -111,4 +128,4 @@ function unloop(cells, w){
   }
   return gone;
 }
-module.exports = { bend, unloop };
+module.exports = { bend, unloop, gorgeRoom };
