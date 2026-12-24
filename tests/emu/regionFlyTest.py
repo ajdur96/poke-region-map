@@ -38,7 +38,7 @@ import regionBlock  # noqa: E402
 import regionEvents  # noqa: E402
 import regionHealing  # noqa: E402
 import walkTest  # noqa: E402
-from regionEventTest import FLAGS_OFFSET, STRING_VAR_4, steps  # noqa: E402
+from regionEventTest import STRING_VAR_4, steps  # noqa: E402
 from regionNewMapTest import KEYS, TO_NORTH_EDGE, compileDriver, openRegion  # noqa: E402
 
 FLY_PATCH = (
@@ -181,7 +181,7 @@ def main():
         with open(actionsPath, 'w', encoding='utf-8') as f:
             f.write('\n'.join(actions) + '\n')
         running.append((name, rom, caseOut, len(actions), subprocess.Popen(
-            [driver, rom, caseOut, saveBlock, str(FLAGS_OFFSET), *map(str, routeId), *map(str, walkTest.START), actionsPath])))
+            [driver, rom, caseOut, saveBlock, str(walkTest.saveOffset(engine, 'flags')), *map(str, routeId), *map(str, walkTest.START), actionsPath])))
     for name, rom, caseOut, wanted, process in running:
         try:
             process.wait(timeout=a.timeout)

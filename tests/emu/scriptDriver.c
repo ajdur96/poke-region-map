@@ -5,6 +5,7 @@
  * Usage: scriptDriver ROM OUT_DIR SAVEBLOCK1_PTR FLAGS_OFFSET GROUP NUM START_X START_Y ACTIONS_FILE
  * ACTIONS_FILE, one action per line:
  *   step|NAME|KEY|X|Y                    hold KEY until the player moves (or 40 frames), then expect X,Y on the current map
+ *   dash|NAME|KEY|FRAMES|MIN|MAX         hold KEY and B for FRAMES, then expect to have moved MIN to MAX tiles on the current map
  *   go|NAME|KEY|X|Y|GROUP|NUM|FRAMES     hold KEY until the map changes, then wait to stand at X,Y on map GROUP.NUM
  *   at|NAME|X|Y|GROUP|NUM|FRAMES         wait to stand at X,Y on map GROUP.NUM, wherever that leads from
  *   tap|NAME|KEY|FRAMES                  press KEY, then let FRAMES pass
@@ -171,6 +172,13 @@ int main(int argc, char** argv) {
             frames(SETTLE, 0);
             now = readState();
             ok = now.group == group && now.num == num && now.x == atoi(f[3]) && now.y == atoi(f[4]);
+        } else if (!strcmp(f[0], "dash") && count == 6) {
+            struct State before = readState();
+            frames(atoi(f[3]), keyMask(f[2]) | keyMask("B"));
+            frames(SETTLE, 0);
+            struct State now = readState();
+            int moved = abs(now.x - before.x) + abs(now.y - before.y);
+            ok = now.group == group && now.num == num && moved >= atoi(f[4]) && moved <= atoi(f[5]);
         } else if (!strcmp(f[0], "go") && count == 8) {
             struct State before = readState(), now = before;
             int max = atoi(f[7]);
