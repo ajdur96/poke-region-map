@@ -380,6 +380,7 @@
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/dungeonPlace.js"></script>
 <script src="src/forge/townPacking.js"></script>
+<script src="src/forge/cityShapes.js"></script>
 <script src="src/forge/waterways.js"></script>
 <script src="src/export/pokeemerald/slots.js"></script>
 <script src="encounters/dungeonData.js"></script>
@@ -569,24 +570,51 @@ const cheb = (a, b) => Math.max(Math.abs(a.x-b.x), Math.abs(a.y-b.y));
 const edgeKey = (a, b) => a < b ? a*1000 + b : b*1000 + a;
 const newId = () => state.nextId++;
 
-// Big cities cover 2 squares (horizontal 'h' or vertical 'v'); x,y is the top-left square.
-const footprint = (t, x = t.x, y = t.y, dir = t.dir) =>
-  t.kind === 'city' && t.size === 2 ? (dir === 'v' ? [{x, y}, {x, y:y+1}] : [{x, y}, {x:x+1, y}]) : [{x, y}];
+// The squares a town covers: x,y is its own square, and t.shape holds every square as an offset from it (src/forge/cityShapes.js).
+// Regions saved before shapes have 2-square cities only: 'h' or 'v', with x,y the top-left square.
+const footprint = (t, x = t.x, y = t.y) => t.kind === 'landmark' ? [{x, y}]
+  : t.shape ? t.shape.map(([dx, dy]) => ({ x:x + dx, y:y + dy }))
+  : t.kind === 'city' && t.size === 2 ? (t.dir === 'v' ? [{x, y}, {x, y:y+1}] : [{x, y}, {x:x+1, y}]) : [{x, y}];
+const townSize = t => footprint(t).length;
+const townDist = (a, b) => Math.min(...footprint(a).flatMap(p => footprint(b).map(q => dist(p, q))));
+const placeKey = t => t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '') + (t.shape ? t.shape.join(';') : '');   // for caches: changes when the squares do
+function setShape(t, shape){ t.shape = shape; t.size = shape.length; delete t.dir; }
 const occupiedIn = (list, x, y, except) => list.find(o => o !== except && footprint(o).some(f => f.x === x && f.y === y));
 // The town count and gap live in src/forge/townPacking.js. Landmarks are exempt from the gap: notable ones may sit
 // right beside a town.
 const { TOWN_COUNT, TOWN_GAP, swapInTowns, fillTowns } = TownPacking;
 const gapOK = (sq, list, except) => list.every(o => o === except || o.kind === 'landmark' || footprint(o).every(f => cheb(f, sq) >= TOWN_GAP));
-// Try to grow a city to 2 squares around its current square. strict = only on flat land, keeping the town gap.
-function makeBig(t, list, strict, onlyDir){
-  const good = (x, y) => inner(x, y) && !occupiedIn(list, x, y, t) &&
-    (!strict || (sqKind(x, y) !== 'water' && sqKind(x, y) !== 'mountain' && gapOK({ x, y }, list, t)));
-  const opts = [[0,0,'h'], [-1,0,'h'], [0,0,'v'], [0,-1,'v']].filter(o => !onlyDir || o[2] === onlyDir);
-  for (const [dx, dy, dir] of opts){
-    const fp = footprint({ kind:'city', size:2 }, t.x+dx, t.y+dy, dir);
-    if (fp.every(f => good(f.x, f.y))){ t.x += dx; t.y += dy; t.kind = 'city'; t.size = 2; t.dir = dir; return true; }
-  }
-  return false;
+// Reshape a town by hand to n squares: any shape that fits here, keeping its own square. ROTATE steps to the next one.
+function reshape(t, n, next = false){
+  const now = String(footprint(t).map(f => [f.x - t.x, f.y - t.y]).sort()), sorted = sh => String(sh.slice().sort());
+  const fits = CityShapes.placements(n).filter(sh => sh.every(([dx, dy]) => inner(t.x + dx, t.y + dy) && !occupiedIn(state.towns, t.x + dx, t.y + dy, t)));
+  if (!fits.length) return false;
+  const i = next ? fits.findIndex(sh => sorted(sh) === now) : -1, pick = i >= 0 ? fits[(i + 1) % fits.length] : fits.find(CityShapes.isBlock) || fits[0];
+  if (next && sorted(pick) === now) return false;
+  setShape(t, pick); return true;
+}
+// Cities grow over real built-up land, as far as their real population earns it, on squares no route uses where they can
+// (owner, 2026-12-24: sizes and shapes like HGSS, none forced on a place that wouldn't deserve it).
+const MAX_HABITAT_ROUTES = 4;
+function growTowns(){
+  state.habitatRoutes = 0;
+  if (!state.terrain) return;
+  if (!state.zoneLc && state.gen) state.zoneLc = buildZoneLc(null, 'cover', null);
+  if (!state.zoneLc) return;                         // no land cover: nothing shows what is built up, so nothing grows
+  const { NZ, ZLC_FIELDS } = ZoneProfiles, B = ZLC_FIELDS.indexOf('builtUp'), at = (x, y) => y*MW + x;
+  const towns = state.towns.filter(t => t.kind !== 'landmark');
+  const extra = +$('extraCount').value, squaresOf = ts => new Set(ts.flatMap(t => footprint(t).map(f => at(f.x, f.y))));
+  const lay = n => { state.routes = buildRoutes(n); return new Set(routePaths().filter(Boolean).flatMap(p => p.squares.map(q => at(q.x, q.y)))); };
+  const wildOf = used => { const inTown = squaresOf(towns); return [...used].filter(k => !inTown.has(k)).length; };
+  const used = lay(extra), wildBefore = wildOf(used);      // where routes would run with every town on one square
+  const walkable = new Set([...used, ...squaresOf(towns)]).size;
+  const shapes = CityShapes.growCities({ gap:TOWN_GAP, walkable,
+    towns:towns.map(t => ({ id:t.id, x:t.x, y:t.y, pop:t.pop || 0, squares:footprint(t), fixed:!!(t.locked || t.floating) })),
+    built:(x, y) => state.zoneLc.data[at(x, y)*NZ + B]/255, onRoute:(x, y) => used.has(at(x, y)),
+    free:(x, y) => inner(x, y) && sqKind(x, y) !== 'water' && sqKind(x, y) !== 'mountain' && !occupiedIn(state.towns, x, y) });
+  for (const t of towns) if (shapes.has(t.id)){ setShape(t, shapes.get(t.id)); if (t.size >= 4) t.kind = 'city'; }
+  // Bigger cities shorten the routes between them. More links between neighbours make up the lost habitat, a few at most.
+  while (state.habitatRoutes < MAX_HABITAT_ROUTES && wildOf(lay(extra + state.habitatRoutes)) < wildBefore) state.habitatRoutes++;
 }
 
 // Grid ↔ world: one affine transform in web-mercator pixels at zoom z.
@@ -1570,11 +1598,9 @@ function pickTowns(places, count, wantLandmarks, landmarks = [], opts = {}){
 
   const nCities = Math.max(lockedT.length ? 0 : 1, Math.round(count/5) - lockedT.filter(t => t.kind === 'city').length);
   chosen.sort((a, b) => b.score - a.score);          // city status goes to the biggest, not the first placed
-  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter && !c.floating ? 'city' : 'town', size:1, score:c.score, lat:c.lat, lon:c.lon,
+  const fresh = chosen.map((c, i) => ({ id:newId(), name:c.name, x:c.x, y:c.y, kind:i < nCities && !c.namedAfter && !c.floating ? 'city' : 'town', size:1, score:c.score, pop:c.pop || 0, lat:c.lat, lon:c.lon,
                                         namedAfter:c.namedAfter, moved:c.moved, borrowed:c.borrowed, floating:c.floating, local:c.local, romanized:c.romanized }));
   const towns = [...locked, ...fresh];
-  // The biggest new cities get 2 squares, like Emerald's larger cities
-  fresh.filter(t => t.kind === 'city').slice(0, Math.ceil(nCities/2)).forEach(t => makeBig(t, towns, true));
 
   const nTowns = () => towns.filter(t => t.kind !== 'landmark').length;
   const nAfter = fresh.filter(t => t.namedAfter).length;
@@ -1612,15 +1638,15 @@ function buildRoutes(extra){
   while (inTree.size < nodes.length){
     let best = null;
     for (const a of nodes) if (inTree.has(a.id))
-      for (const b of nodes) if (!inTree.has(b.id)){ const d = dist(a, b); if (!best || d < best.d) best = { a, b, d }; }
+      for (const b of nodes) if (!inTree.has(b.id)){ const d = townDist(a, b); if (!best || d < best.d) best = { a, b, d }; }
     routes.push({ a:best.a.id, b:best.b.id }); inTree.add(best.b.id);
   }
-  const avg = routes.reduce((s, r) => s + dist(townById(r.a), townById(r.b)), 0) / routes.length;
+  const avg = routes.reduce((s, r) => s + townDist(townById(r.a), townById(r.b)), 0) / routes.length;
   const deg = {}; routes.forEach(r => { deg[r.a] = (deg[r.a]||0)+1; deg[r.b] = (deg[r.b]||0)+1; });
   const has = (a, b) => routes.some(r => (r.a === a && r.b === b) || (r.a === b && r.b === a));
   const pairs = [];
   for (let i = 0; i < nodes.length; i++) for (let j = i+1; j < nodes.length; j++){
-    const d = dist(nodes[i], nodes[j]);
+    const d = townDist(nodes[i], nodes[j]);
     if (d < avg*1.8 && !has(nodes[i].id, nodes[j].id)) pairs.push({ a:nodes[i].id, b:nodes[j].id, d });
   }
   pairs.sort((p, q) => p.d - q.d);
@@ -1664,7 +1690,7 @@ const clearPaths = () => { pathCache.clear(); routePathsKey = ''; };
 // like real roads), and running right alongside one costs extra, so two routes don't shadow each other a square
 // apart. Squares next to either end town are exempt, since routes have to meet there.
 function findPath(a, b, taken = null){
-  const townKey = state.towns.map(t => t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '')).join(',');
+  const townKey = state.towns.map(placeKey).join(',');
   const st = routeStyle();
   const takenKey = taken ? [...taken].sort((p, q) => p - q).join('.') : '';
   const key = `${a.x},${a.y}>${b.x},${b.y}|${state.ver}|${townKey}|${st.t}|${takenKey}`;
@@ -1719,7 +1745,7 @@ function findPath(a, b, taken = null){
 // the earlier ones took. Memoised per layout, since many parts of the app ask for the paths every frame.
 let routePathsKey = '', routePathsVal = [];
 function routePaths(){
-  const townKey = state.towns.map(t => t.id + ':' + t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '')).join(',');
+  const townKey = state.towns.map(t => t.id + ':' + placeKey(t)).join(',');
   const k = [state.ver, townKey, state.routes.map(r => r.a + '-' + r.b).join(','), routeStyle().t].join('|');
   if (k === routePathsKey) return routePathsVal;
   // town-to-town routes first, then spurs to landmarks, so a spur never bends a main route away from its dungeon
@@ -1929,8 +1955,8 @@ function nameRoutes(){
 function connectLandmarks(){
   const towns = state.towns.filter(t => t.kind !== 'landmark'); if (!towns.length) return;
   const covered = () => new Set(routePaths().flatMap(p => p.squares.map(s => s.y*MW + s.x)));
-  const nearest = l => towns.reduce((a, t) => dist(t, l) < dist(a, l) ? t : a);
-  const lms = state.towns.filter(t => t.kind === 'landmark').sort((a, b) => dist(nearest(a), a) - dist(nearest(b), b));
+  const nearest = l => towns.reduce((a, t) => townDist(t, l) < townDist(a, l) ? t : a);
+  const lms = state.towns.filter(t => t.kind === 'landmark').sort((a, b) => townDist(nearest(a), a) - townDist(nearest(b), b));
   let on = covered();
   const dropped = [];
   for (const l of lms){
@@ -1947,7 +1973,7 @@ function connectLandmarks(){
 }
 // The whole route-laying sequence: town network, landmarks nudged onto nearby routes, spurs to the rest
 function layRoutes(){
-  state.routes = buildRoutes(+$('extraCount').value);
+  state.routes = buildRoutes(+$('extraCount').value + (state.habitatRoutes || 0));
   placeDungeonSites();
   snapLandmarks();
   connectLandmarks();
@@ -2617,14 +2643,37 @@ function drawAnts(){                                   // marching ants along th
   }
 }
 
+// A city of several squares, in any shape: an outline round the whole of it, the fill inside, light on its upper edges
+// and shade on its lower ones, so it reads as one block. Returns its bounding box.
+function drawBigMarker(t){
+  const f = footprint(t), m = t.kind === 'city' || mapStyle() === 'hgss' ? 1 : 0, style = mapStyle();
+  const x0 = Math.min(...f.map(q => q.x))*TILE - m, y0 = Math.min(...f.map(q => q.y))*TILE - m;
+  const w = Math.max(...f.map(q => q.x))*TILE + TILE + m - x0, h = Math.max(...f.map(q => q.y))*TILE + TILE + m - y0;
+  const inside = (x, y, r) => f.some(q => x >= q.x*TILE - r && x < (q.x + 1)*TILE + r && y >= q.y*TILE - r && y < (q.y + 1)*TILE + r);
+  const c = style === 'hgss' ? ['#525252', '#fa5263', '#fa5263', '#a23047'] : t.kind === 'city' ? [PAL.cOut, PAL.cFill, PAL.cHi, null] : [PAL.tOut, PAL.tFill, PAL.tHi, null];
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++){
+    if (!inside(x, y, m)) continue;
+    const out = (dx, dy) => !inside(x + dx, y + dy, m);
+    if ((style === 'gen3' || style === 'hgss') && [[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([dx, dy]) => out(dx, 0) && out(0, dy))) continue;   // rounded corners
+    const edge = out(-1, 0) || out(1, 0) || out(0, -1) || out(0, 1) || out(-1, -1) || out(1, 1) || out(1, -1) || out(-1, 1);
+    let col = c[1];
+    if (edge) col = c[0];
+    else if (style === 'hgss') col = [2, 3, 4].some(d => out(0, d)) ? c[3] : out(0, 5) ? '#cc3949' : c[1];
+    else if (out(0, -2) || out(-2, 0)) col = c[2];
+    px(x, y, 1, 1, col);
+    if (style === 'gen3' && !edge && (out(0, 2) || out(2, 0))) px(x, y, 1, 1, 'rgba(0,0,0,.25)');
+  }
+  return { x0, y0, w, h };
+}
 function drawMarker(t){
   const X = t.x*TILE, Y = t.y*TILE;
   let b, c;
-  if (t.kind === 'city' && t.size === 2){ b = t.dir === 'v' ? { x0:X-1, y0:Y-1, w:10, h:18 } : { x0:X-1, y0:Y-1, w:18, h:10 }; c = [PAL.cOut, PAL.cFill, PAL.cHi]; }
+  if (townSize(t) > 1) b = drawBigMarker(t);
   else if (t.kind === 'city'){ b = { x0:X-1, y0:Y-1, w:10, h:10 }; c = [PAL.cOut, PAL.cFill, PAL.cHi]; }
   else if (t.kind === 'town'){ b = { x0:X, y0:Y, w:8, h:8 }; c = [PAL.tOut, PAL.tFill, PAL.tHi]; }
   else { b = { x0:X, y0:Y+2, w:8, h:5 }; c = [PAL.lOut, PAL.lFill, PAL.lHi]; }
-  if (mapStyle() === 'hgss'){
+  if (townSize(t) > 1){                                // drawn already
+  } else if (mapStyle() === 'hgss'){
     if (t.kind === 'landmark'){                        // small green dot on the route
       b = { x0:X+1, y0:Y+1, w:6, h:6 };
       px(X+2, Y+1, 4, 6, '#525252'); px(X+1, Y+2, 6, 4, '#525252');
@@ -2762,7 +2811,7 @@ function render(){
   const sk = [state.ver, state.seed, idOf(state.terrain), idOf(state.cover), idOf(state.coast), idOf(state.river), idOf(state.roadEdges),
               $('showGrid').checked, $('showRivers').checked, mapStyle(), exportMode, $('showCover').checked, state.coverVer || 0, $('landmarks').checked].join('|');
   if (sk !== staticKey){ buildStatic(); buildWeatherAnim(); staticKey = sk; }
-  const townKey = state.towns.map(t => t.x + ':' + t.y + t.kind[0] + (t.size || 1) + (t.dir || '')).join(',');
+  const townKey = state.towns.map(placeKey).join(',');
   const rk = [sk, townKey, state.routes.map(r => r.a + '-' + r.b).join(','), routeStyle().t,
               state.sel && state.sel.type === 'route' ? state.sel.idx : -1, mapStyle(), $('landmarks').checked].join('|');
   if (rk !== routeKey){ buildRouteLayer(); routeKey = rk; }
@@ -2839,23 +2888,20 @@ function showInfo(){
     const t = townById(sel.id), ll = toLatLng(t.x, t.y);
     const n = state.routes.filter(r => r.a === t.id || r.b === t.id).length;
     const dg = t.dungeon, DK = typeof DungeonPlace !== 'undefined' ? DungeonPlace.KINDS : {};
-    const kind = t.kind === 'city' && t.size === 2 ? 'Big city (2 squares)'
+    const kind = townSize(t) > 1 ? `${t.kind === 'city' ? 'City' : 'Town'} (${townSize(t)} squares)`
       : dg ? `Dungeon: ${(DK[dg.kind] || { word:dg.kind }).word.toLowerCase()} · ${dg.floors} floors${dg.goes ? `, going ${dg.goes}${dg.goes === 'up' ? ' (a mountain)' : ''}` : ''} · look: ${dg.look}<br>From ${dg.source === 'terrain' ? 'terrain (no real feature found)' : esc(dg.source)}${dg.trailhead ? ' · also the trailhead into wild squares' : ''}${dg.weak ? ' · weak fit (its route had nothing better)' : ''}`
       : t.trailhead ? `Trailhead (${esc(t.trailhead.feature)}) into a wild square`
       : t.lake ? 'Lake (landmark)' : { city:'City', town:'Town', landmark:'Landmark' }[t.kind];
     box.innerHTML = `${esc(t.name)}<small>${kind}${t.id === state.startId ? ' · Starting town' : ''}${t.locked ? ' · 🔒 Locked' : ''} · ${n} route${n === 1 ? '' : 's'}<br>Square (${t.x}, ${t.y})${elevText(t.x, t.y)} · ${ll.lat.toFixed(3)}, ${ll.lng.toFixed(3)}${state.climate ? '<br>' + climateLine(sqClimate(t.x, t.y)) : ''}${t.namedAfter ? `<br>Named after a nearby ${esc(t.namedAfter)} (too few real towns here)` : ''}${t.floating ? '<br>Floats on the water, like Pacifidlog Town' : ''}${t.moved ? `<br>Moved ${t.moved} square${t.moved > 1 ? 's' : ''} from its real position to fit` : ''}${t.borrowed ? '<br>Named after a real place just outside the frame' : ''}${t.local ? `<br>Local name: ${esc(t.local)}${t.romanized ? ' (no English name found, so romanized automatically: RENAME if it reads oddly)' : ''}` : ''}${(() => { const c = state.cursor, f = footprint(t), q = c && f.some(s => s.x === c.x && s.y === c.y) ? c : { x:t.x, y:t.y }; return zoneLine(q.x, q.y); })()}</small>`;
     actionBtn(t.locked ? 'UNLOCK' : 'LOCK', () => { t.locked = !t.locked; });
     actionBtn('RENAME', () => { const v = prompt('New name:', t.name); if (v){ t.name = v.trim(); markCaves(); } });
-    actionBtn('SIZE', () => {      // city → big city → town → landmark → city
-      if (t.kind === 'city' && t.size !== 2){ if (!makeBig(t, state.towns, false)){ t.kind = 'town'; setStatus('No room to grow — made it a town.'); } }
-      else if (t.kind === 'city'){ t.size = 1; t.kind = 'town'; }
-      else if (t.kind === 'town') t.kind = 'landmark';
-      else { t.kind = 'city'; t.size = 1; }
+    actionBtn('SIZE', () => {      // city of 1, 2, 3, 4, 6 squares → town → landmark → city
+      const bigger = [2, 3, 4, 6].filter(n => n > townSize(t));
+      if (t.kind === 'landmark'){ t.kind = 'city'; setShape(t, [[0, 0]]); }
+      else if (t.kind === 'town' && townSize(t) === 1) t.kind = 'landmark';
+      else if (!bigger.some(n => reshape(t, n))){ if (bigger.length) setStatus('No room to grow here, so it is a town of 1 square again.'); t.kind = 'town'; setShape(t, [[0, 0]]); }
     });
-    if (t.kind === 'city' && t.size === 2) actionBtn('ROTATE', () => {
-      const keep = { x:t.x, y:t.y, dir:t.dir };
-      if (!makeBig(t, state.towns, false, t.dir === 'v' ? 'h' : 'v')){ Object.assign(t, keep); setStatus('No room to rotate here.'); }
-    });
+    if (townSize(t) > 1) actionBtn('ROTATE', () => { if (!reshape(t, townSize(t), true)) setStatus('No other shape of this size fits here.'); });
     if (t.kind !== 'landmark' && t.id !== state.startId) actionBtn('MAKE START', () => { state.startId = t.id; });
     if (t.dungeon) box.querySelector('small').insertAdjacentHTML('beforeend', dungeonLines(t));
     showWiki(t, box);
@@ -3079,7 +3125,7 @@ function endProgress(){ $('progress').style.display = 'none'; $('progressFill').
 function clearRegion(){
   Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, ndvi:null, zoneLc:null, sq:null, sqElev:null, towns:[], routes:[],
     startId:null, sel:null, linkFrom:null, river:null, riverNames:new Map(),
-    roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0,
+    roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0, habitatRoutes:0,
     regionName:'', regionNameCustom:false });
   clearPaths(); $('popup').style.display = 'none';
 }
@@ -3189,6 +3235,7 @@ async function forge(opts = {}){
     computeNameMaps(app && app.named, landmarks);
     state.source = { places, landmarks, nearby, dungeonFeatures:dgFeatures || [] }; state.variant = opts.variant || 0;     // kept so REROLL needs no new downloads
     state.towns = pickTowns(places, TOWN_COUNT, true, landmarks, { variant:state.variant, nearby });
+    growTowns();
     layRoutes();
     renumber();
     if (opts.regionName){ state.regionName = opts.regionName; state.regionNameCustom = true; } else suggestRegionName();
@@ -3239,6 +3286,7 @@ $('rerollBtn').onclick = () => {
   state.notes = state.notes.filter(n => !n.startsWith('Only '));
   state.towns = pickTowns(state.source.places, TOWN_COUNT, true, state.source.landmarks,
                           { variant:state.variant, locked, nearby:state.source.nearby });
+  const named = state.routes; growTowns(); state.routes = named;      // the old routes still hold the names to keep
   rebuildRoutesKeepingNames();
   if (!locked.some(t => t.id === state.startId)) state.startId = null;
   state.sel = null; renumber();
@@ -3464,7 +3512,7 @@ function renderList(){
       <td class="ed"><button data-edit="1" title="Rename">✎</button></td></tr>`;
   body.innerHTML =
     `<h4 class="pixel">TOWNS</h4><table>${towns.map(t => row('town', t.id, icon(t),
-       t.name, `${t.kind === 'city' ? (t.size === 2 ? 'Big city' : 'City') : 'Town'}${t.id === state.startId ? ' · Start' : ''}${t.locked ? ' · 🔒' : ''}`)).join('')}</table>` +
+       t.name, `${t.kind === 'city' ? 'City' : 'Town'}${townSize(t) > 1 ? ` · ${townSize(t)} squares` : ''}${t.id === state.startId ? ' · Start' : ''}${t.locked ? ' · 🔒' : ''}`)).join('')}</table>` +
     (lms.length ? `<h4 class="pixel">LANDMARKS</h4><table>${lms.map(t => row('town', t.id, icon(t), t.name, t.locked ? '🔒 Locked' : 'Landmark')).join('')}</table>` : '') +
     `<h4 class="pixel">ROUTES</h4><table>${order.map(i => { const r = state.routes[i];
        return row('route', i, '〰', r.name || 'Route', `${esc(townById(r.a)?.name || '?')} ↔ ${esc(townById(r.b)?.name || '?')} · ${fmtKm(routeProfile(routePaths()[i].squares).km)}${r.custom ? ' · your name' : ''}`); }).join('')}</table>`;
@@ -3560,7 +3608,7 @@ let undoStack = [], redoStack = [];
 function takeSnap(over = {}){
   return {
     terrain:state.terrain.slice(), cover:state.cover ? state.cover.slice() : null, coverPaint:state.coverPaint ? state.coverPaint.slice() : null, climate:state.climate, coast:state.coast ? state.coast.slice() : null, towns:structuredClone(state.towns), routes:structuredClone(state.routes),
-    startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant, grid:state.grid || 'emerald',
+    startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant, habitatRoutes:state.habitatRoutes || 0, grid:state.grid || 'emerald',
     regionName:state.regionName, regionNameCustom:state.regionNameCustom,
     flavor:over.flavor ?? $('flavorNames').checked, bendy:over.bendy ?? +$('bendy').value,
     shared:{ elev:state.elev, ndvi:state.ndvi, zoneLc:state.zoneLc, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
@@ -3571,7 +3619,7 @@ function applySnap(sn){
   setGrid(sn.grid);
   Object.assign(state, sn.shared);
   Object.assign(state, { terrain:sn.terrain.slice(), cover:sn.cover ? sn.cover.slice() : null, coverPaint:sn.coverPaint ? sn.coverPaint.slice() : null, coverVer:(state.coverVer || 0) + 1, climate:sn.climate || null, coast:sn.coast ? sn.coast.slice() : null, towns:structuredClone(sn.towns), routes:structuredClone(sn.routes),
-    startId:sn.startId, nextId:sn.nextId, seed:sn.seed, variant:sn.variant || 0, sel:null, linkFrom:null,
+    startId:sn.startId, nextId:sn.nextId, seed:sn.seed, variant:sn.variant || 0, habitatRoutes:sn.habitatRoutes || 0, sel:null, linkFrom:null,
     regionName:sn.regionName || '', regionNameCustom:!!sn.regionNameCustom });
   markCaves();                                      // regions saved before caves had a direction
   if (!state.regionName) suggestRegionName();
@@ -3648,7 +3696,7 @@ function serialize(){
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
     towns:state.towns, routes:state.routes.map(r => ({ a:r.a, b:r.b, name:r.name, custom:!!r.custom })),
-    startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant || 0, notes:state.notes,
+    startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant || 0, habitatRoutes:state.habitatRoutes || 0, notes:state.notes,
     regionName:state.regionName, regionNameCustom:!!state.regionNameCustom,
     source:state.source ? { places:state.source.places.map(p => [p.name, p.lat, p.lon, p.pop || 0, p.place || '', p.capital || '', p.local || '', p.romanized ? 1 : 0]),
                             landmarks:state.source.landmarks.map(l => [l.name, l.lat, l.lon, l.score, l.natural ? 1 : 0, l.kind || '', l.local || '', l.romanized ? 1 : 0]),
@@ -3662,7 +3710,7 @@ function deserialize(o){
   const gk = gridKey(o.grid), G = GRIDS[gk];          // older saves are all Emerald; applySnap switches the grid
   return {
     grid:gk,
-    terrain:fromB64(o.terrain), cover:o.cover ? fromB64(o.cover) : null, coverPaint:o.coverPaint ? fromB64(o.coverPaint) : null, climate:o.climate ? fromB64(o.climate) : null, coast:o.coast ? unpackCoast(o.coast, G.w*TILE*G.h*TILE) : null, towns:o.towns, routes:o.routes, startId:o.startId, nextId:o.nextId, seed:o.seed ?? 0, variant:o.variant || 0,
+    terrain:fromB64(o.terrain), cover:o.cover ? fromB64(o.cover) : null, coverPaint:o.coverPaint ? fromB64(o.coverPaint) : null, climate:o.climate ? fromB64(o.climate) : null, coast:o.coast ? unpackCoast(o.coast, G.w*TILE*G.h*TILE) : null, towns:o.towns, routes:o.routes, startId:o.startId, nextId:o.nextId, seed:o.seed ?? 0, variant:o.variant || 0, habitatRoutes:o.habitatRoutes || 0,
     regionName:o.regionName || '', regionNameCustom:!!o.regionNameCustom,
     flavor:!!o.ui?.flavor, bendy:o.ui?.bendy ?? 50,
     shared:{ elev:o.elev ? b64ToF32(o.elev) : null, ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
@@ -3689,8 +3737,8 @@ function fromLegacyExport(o){
   const gen = makeGen({ ...b, corners, rot:b.rot || 0 }, 12);
   const towns = o.towns.map(t => {
     const sq = t.squares || [{ x:t.x, y:t.y }];
-    return { id:t.id, name:t.name, kind:t.kind, x:sq[0].x, y:sq[0].y, size:sq.length > 1 ? 2 : 1,
-             dir:sq.length > 1 && sq[1].x === sq[0].x ? 'v' : 'h', score:t.start ? -1 : 0 };
+    return { id:t.id, name:t.name, kind:t.kind, x:sq[0].x, y:sq[0].y, size:sq.length,
+             shape:sq.map(q => [q.x - sq[0].x, q.y - sq[0].y]), score:t.start ? -1 : 0 };
   });
   const start = o.towns.find(t => t.start);
   return {
@@ -3781,7 +3829,7 @@ function buildLayout(){
     if (!layout[s.y][s.x]) layout[s.y][s.x] = { mapsec:mapsecId(r.name || `Route ${r.num}`), name:r.name || `Route ${r.num}`,
       sub: sqKind(s.x, s.y) === 'water' ? 'Sea route' : '' };
   }));
-  const kindName = t => t.kind === 'city' ? (t.size === 2 ? 'Big city' : 'City') : t.kind === 'town' ? 'Town' : 'Landmark';
+  const kindName = t => t.kind === 'city' ? 'City' : t.kind === 'town' ? 'Town' : 'Landmark';
   for (const kind of ['landmark', 'town', 'city'])
     state.towns.filter(t => t.kind === kind).forEach(t => footprint(t).forEach(f => {
       const under = layout[f.y][f.x];

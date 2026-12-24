@@ -37,6 +37,12 @@ A living record of story decisions for this project. "Why" lines record only rea
 
 - Minimum 12 towns, maximum 24. **Superseded by PL-15 (2026-12-15): 16 towns.**
 - **Decided 2026-12-21:** a region with fewer than 16 real towns is filled in this order: crowded towns move to nearby free land, places outside the frame lend their names, then towns float on the water like Pacifidlog. No names are made up.
+- **City sizes like HGSS (owner, 2026-12-24; numbers Proposed by Claude):** towns cover 1, 2, 3, 4 or 6 squares, shaped by real built-up land "as long as they don't get too oddly shaped". "I don't want to force large cities when they wouldn't actually deserve them." Built in `src/forge/cityShapes.js`. Starting values, open to change:
+  - **Caps, never quotas:** one city of 6, three of 4, two of 3, four of 2.
+  - **Earned twice:** real population of 500,000 for 6 squares, 100,000 for 4, 30,000 for 3 and 10,000 for 2, and every added square at least half built-up (WorldCover). A place without a population figure stays on 1 square.
+  - **Shapes:** squares join edge to edge inside a 3×2 box, with no zigzags. A 2×2 block comes before an L or a T.
+  - **Habitat:** cities prefer squares no route uses, towns take at most a quarter of the walkable squares, and up to 4 extra links between neighbours replace route squares a bigger city took.
+  - In the Forge only: the maps of bigger cities still have to be filled with buildings.
 - One gym per town (never two gyms in one town).
 - Gym towns are chosen at random.
 - No rule for maximum distance between Pokémon Centers.
