@@ -181,12 +181,12 @@ def main():
     person = next(m for m in region['maps'] if m['map'] == maps[entryMap]['map']['name'])['object_events'][0]
     path, grass, (west, east) = nearestGrass(pkg, maps, entryMap, entry, [(person['x'], person['y'])])
     path = ''.join(k for k, _, _ in TO_NORTH_EDGE) + 'U' + path
-    runs = {f'new map, {time}': (romPath, time, forgeRun(FORGE_FOR_NEW_MAP, time), [path, str(west), str(east), none], [*newMap, *grass])
-            for time in encounters.TIMES}
     flagsAt = walkTest.saveOffset(engine, 'flags')
     champion, none = (','.join(f'{flagsAt + constants[f] // 8}:{sign * (1 << constants[f] % 8)}' for f in CHAMPION_FLAGS)
                       for sign in (1, -1))
     toGrass = ['L' * (walkTest.START[0] - ROUTE101_GRASS[1]), *map(str, ROUTE101_GRASS)]
+    runs = {f'new map, {time}': (romPath, time, forgeRun(FORGE_FOR_NEW_MAP, time), [path, str(west), str(east), none], [*newMap, *grass])
+            for time in encounters.TIMES}
     runs['new map, Champion'] = (romPath, 'Night', forgeRun(FORGE_FOR_NEW_MAP, 'Night', CHAMPION),
                                  [path, str(west), str(east), champion], [*newMap, *grass])
     runs['Route 101, Night'] = romPath, 'Night', forgeRun(FORGE_FOR_ROUTE101, 'Night'), [*toGrass, none], None
