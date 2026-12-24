@@ -662,6 +662,10 @@ function shoreRocks(R, fx, land, topo, edges, water){
       const [e, f] = !water[j].wet(x, y - 1) ? [j, d] : [i, c], own = edges[e]; if (water[e].wet(f % N, ((f/N) | 0) - 1) || topo[e].reserved[f] || (own.never && own.never.has(f))) continue;
       own.solid = own.solid || new Set(); if (!own.solid.has(f)){ own.solid.add(f); set++; } continue;
     }
+    // the map's last land with scenery water past it: a tree or rock on that land closes it, not a row of boulders in the water (owner, 2026-12-24)
+    if (fx.squares[j].look && !wet(i, c) && !topo[i].reserved[c] && !open[i].has(c) && !(edges[i].never && edges[i].never.has(c)) && !water[i].wet(c % N, ((c/N) | 0) - 1)){
+      const own = edges[i]; own.solid = own.solid || new Set(); if (!own.solid.has(c)){ own.solid.add(c); set++; } continue;
+    }
     if (boulder(j, d) || (wet(i, c) && boulder(i, c))) set++;            // a corner of the shore takes none: the water beside it does
   }
   return set;

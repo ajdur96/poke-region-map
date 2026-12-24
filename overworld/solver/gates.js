@@ -283,7 +283,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
       if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
       g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
-      if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c)) g.tallReached++; } }
+      if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c) || anywhere.has(c)) g.tallReached++; } }
     if (m.landmark && m.landmark.offTop) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.oneWay){                    // a door that only lets the player out: never reached from town, and the town is reached from it, over the ledge
       const [x, y] = m.landmark.door, front = cellOf(mi, (y + 1)*m.w + x), out = reach(front);

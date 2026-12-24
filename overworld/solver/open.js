@@ -3,6 +3,8 @@
 //
 //   open     clearings grown out from the square's corridors, two tiles wide at the least, until the square reaches its
 //            share. They only ever grow over side-by-side land, so all of it is joined to the path.
+//   far bank land over the water from there opens up as well, from its shore, for the player who surfs across (owner, 2026-12-24:
+//            "Let them walk on the other side until they reach or almost reach the end of the map")
 //   closed   every other tile that doesn't touch open ground must block. A tile beside open ground may be either: if it
 //            can be walked on, it is reached from there. So no closed-off pocket can form, by construction.
 //   apart    tiles along water, and closed tiles where no tree fits (a crook between two clumps; solver.js loosen() finds
@@ -20,6 +22,7 @@ const SHARE = { forest:0.42, meadow:0.6 };      // of a square's land, by the pl
 const GRAIN = 6;                                // tiles between the noise's lattice points: the size of a clearing
 const CLUMP = 70;                               // tiles of land per clump of trees kept standing in the open
 const NEAR = 0.12;                              // what each tile from a path costs open ground in a rocky square
+const FAR = 24;                                 // tiles of land a bank over the water needs to be opened up
 const EDGE = 2;                                 // tiles kept along a square's edge, for the trees that close it
 const FREE = 0, OPEN = 1, CLOSED = 2, APART = 3;
 
@@ -73,10 +76,27 @@ function openGround(sq, fx, topo, shut, water, seed, off = new Set()){
   // from every opening straight in past the edge trees, so a square a route only touches still opens up
   for (const [side, cells] of Object.entries(topo.openings)) for (const c of cells) for (let k = 0; k < EDGE + 2; k++){
     const d = c + k*({ E:-1, W:1, S:-N, N })[side]; if (dry(d) && (k === 0 || !shut(d))) add(d); }
-  while (n < target && heap.length){
+  const grow = most => { while (n < most && heap.length){
     let bi = 0; for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;
     const [, x, y] = heap[bi]; heap[bi] = heap[heap.length - 1]; heap.pop();
     for (const c of block(x, y)) add(c);
+  } };
+  grow(target);
+  if (water && water.any){
+    const swum = c => water.wet(c % N, (c/N) | 0) && !water.shut(c % N, (c/N) | 0) && !water.rock(c % N, (c/N) | 0) && water.dry(c % N, (c/N) | 0) === false;
+    const reached = new Set(), todo = [], near = c => [c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1, c - N, c + N].filter(d => d >= 0 && d < N*N);
+    const from = c => { for (const d of near(c)) if (swum(d) && !reached.has(d)){ reached.add(d); todo.push(d); } };
+    for (let c = 0; c < N*N; c++) if (out[c] === OPEN && dry(c)) from(c);
+    for (const c of todo) from(c);
+    const met = new Uint8Array(N*N);
+    for (let c0 = 0; c0 < N*N; c0++) if (dry(c0) && !met[c0]){
+      const bank = [c0]; met[c0] = 1; for (const c of bank) for (const d of near(c)) if (dry(d) && !met[d]){ met[d] = 1; bank.push(d); }
+      if (bank.length < FAR || bank.some(c => out[c] === OPEN)) continue;
+      const spots = bank.map(c => [c % N, (c/N) | 0]).filter(([x, y]) => x < N - 1 && y < N - 1 && block(x, y).every(may) && block(x, y).some(c => near(c).some(d => reached.has(d)))).sort((a, b) => cost(block(...a)[0]) - cost(block(...b)[0]) || a[1] - b[1] || a[0] - b[0]);
+      if (!spots.length) continue;
+      heap.length = 0; const had = n; for (const c of block(...spots[0])) add(c);
+      grow(had + bank.length*target/Math.max(1, land));
+    }
   }
   // everything else closes, land no path comes to included; solver.js loosen() sets free the few tiles where no tree fits
   for (let c = 0; c < N*N; c++) if (out[c] !== OPEN && dry(c) && (off.has(c) || hedge.has(c) || !beside(out, N, c))) out[c] = off.has(c) ? APART : hedge.has(c) ? CLOSED : water && water.any && water.near(c % N, (c/N) | 0, 1) ? APART : CLOSED;
@@ -88,12 +108,14 @@ function beside(open, N, c){
 }
 // Can these tiles be blocked (a stamp's trees, rocks, signs) with every other open tile, and every tile beside one, still reached?
 function staysJoined(open, N, blocked){
-  const on = c => open[c] === OPEN && !blocked.has(c); let first = -1, total = 0;
-  for (let c = 0; c < N*N; c++) if (on(c)){ total++; if (first < 0) first = c; }
-  const seen = new Uint8Array(N*N), todo = [first]; seen[first] = 1; let n = 1;
-  while (todo.length){ const c = todo.pop(), x = c % N;
-    for (const k of [x > 0 ? c - 1 : -1, x < N - 1 ? c + 1 : -1, c - N, c + N]) if (k >= 0 && k < N*N && !seen[k] && on(k)){ seen[k] = 1; n++; todo.push(k); } }
-  if (n !== total) return false;
+  const on = c => open[c] === OPEN && !blocked.has(c);
+  // the parts of what is open: one, and one more for each bank over the water
+  const parts = is => { const of = new Int32Array(N*N).fill(-1); let k = 0;
+    for (let c0 = 0; c0 < N*N; c0++) if (is(c0) && of[c0] < 0){ const todo = [c0]; of[c0] = k;
+      while (todo.length){ const c = todo.pop(), x = c % N; for (const d of [x > 0 ? c - 1 : -1, x < N - 1 ? c + 1 : -1, c - N, c + N]) if (d >= 0 && d < N*N && of[d] < 0 && is(d)){ of[d] = k; todo.push(d); } } k++; }
+    return of; };
+  const was = parts(c => open[c] === OPEN), now = parts(on), kept = new Map();
+  for (let c = 0; c < N*N; c++) if (now[c] >= 0){ if (!kept.has(was[c])) kept.set(was[c], now[c]); else if (kept.get(was[c]) !== now[c]) return false; }
   for (const b of blocked){ const x = b % N;
     for (const k of [x > 0 ? b - 1 : -1, x < N - 1 ? b + 1 : -1, b - N, b + N]) if (k >= 0 && k < N*N && open[k] === FREE && !blocked.has(k)){
       const X = k % N; if (![X > 0 ? k - 1 : -1, X < N - 1 ? k + 1 : -1, k - N, k + N].some(j => j >= 0 && j < N*N && on(j))) return false; } }
