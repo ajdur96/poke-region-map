@@ -2,7 +2,7 @@
 // Usage: node overworld/solver/testCity.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const { cityPlan } = require('./cityPlan.js'), { loadKb } = require('./loadKb.js');
+const { cityPlan, HOMES } = require('./cityPlan.js'), { loadKb } = require('./loadKb.js');
 const { REGIONS, makeCityFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js'), { POST } = require('./cityLay.js');
 
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
@@ -18,28 +18,33 @@ const count = (list, id) => list.filter(b => b === id).length;
   check(count(cityPlan([{ kind:'town', squares }], ask, PER).flatMap(q => q.buildings), 'gym') === 0, 'a town has no gym');
   const woods = cityPlan([{ kind:'town', squares }], { ...ask, built:() => 0.1, trees:() => 0.9 }, PER), list = woods.flatMap(q => q.buildings);
   check(count(list, 'pokemonCenter') === 1 && count(list, 'mart') === 1 && woods.some(q => q.district !== 'park'), 'a town that is all woods still has its Center and Mart, and is never all park');
+  const homes = list => list.filter(b => b === 'house' || HOMES.includes(b)).length;
+  check(homes(all) === 4 && homes(cityPlan([{ kind:'town', squares:squares.slice(0, 2) }], ask, PER).flatMap(q => q.buildings)) === 3, 'four houses in a city of four squares and three in a town of two, as few as in Emerald');
   const one = cityPlan([{ kind:'city', squares:[squares[0]] }], ask, PER); check(one.length === 1 && one[0].city === undefined && one[0].buildings.length === 6, 'a city of one square keeps its six buildings');
 }
 const fx = REGIONS.cities(), kb = loadKb(), N = fx.N;
 check(JSON.stringify(fx) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'cities.json'), 'utf8'))), 'cities fixture equals a fresh makeFixture');
 
-// a dead end no door asks for: three tiles across, street behind, no building at it
+// a dead end no door asks for: three tiles across, street behind, grass beyond, no building at it
 function deadEnds(q){
   const road = new Set(); q.reserved.forEach((v, c) => { if (v === 1) road.add(c); }); const has = (x, y) => x < 0 || y < 0 || x >= N || y >= N || road.has(y*N + x), out = [];
   for (const c of road) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){
     const x = c % N, y = (c/N) | 0, [i, j] = dy ? [1, 0] : [0, 1], line = [0, 1, 2].map(k => [x + i*k, y + j*k]);
-    if (has(x - i, y - j) || has(x + 3*i, y + 3*j) || !line.every(([X, Y]) => has(X, Y) && !has(X + dx, Y + dy) && [1, 2, 3].every(k => has(X - dx*k, Y - dy*k)))) continue;
-    if (!q.buildings.some(b => line.some(([X, Y]) => X >= b.x - 1 && X <= b.x + b.w && Y > b.door[1] && Y - b.door[1] <= 4))) out.push([x, y]); }
+    if (has(x - i, y - j) || has(x + 3*i, y + 3*j) || !line.every(([X, Y]) => has(X, Y) && !has(X + dx, Y + dy) && !q.reserved[(Y + dy)*N + X + dx] && [1, 2, 3].every(k => has(X - dx*k, Y - dy*k)))) continue;
+    if (!q.buildings.some(b => line.some(([X, Y]) => X >= b.x - 1 && X <= b.x + b.w && b.door && Y > b.door[1] && Y - b.door[1] <= 4))) out.push([x, y]); }
   return out;
 }
 const FENCE = Object.values(POST), id = b => b & 0x3ff, side = { E:[1, 0], S:[0, 1] };
-let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { services:0, whole:0, seams:0, middle:0, park:0 };
+let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { empty:0, twins:0, paved:0, services:0, whole:0, seams:0, middle:0, park:0 };
 for (const seed of seeds){
   const f = seed === 6102 ? fx : makeCityFixture('t', seed).fixture, r = runPair(f, { kb }); if (!r.ok){ console.log(seed, r.reject || JSON.stringify(r.gates.gameplay.issues.slice(0, 3))); continue; } passed++;
   const town = f.squares.map((q, i) => q.town ? { ...r.squares[i], plan:q } : null).filter(Boolean);
   for (const n of new Set(town.map(q => q.plan.town.city))){
     const mine = town.filter(q => q.plan.town.city === n), want = mine.flatMap(q => q.plan.town.buildings), have = mine.flatMap(q => q.buildings.map(b => b.id));
     asked += want.length; stood += have.length; if (!['gym', 'pokemonCenter', 'mart'].every(b => count(want, b) === count(have, b))) bad.services++;
+    if (mine.some(q => !q.plan.town.pond && !q.buildings.length)) bad.empty++;
+    if (mine.length === 4){ const kinds = have.filter(b => HOMES.includes(b)); if (new Set(kinds).size !== kinds.length) bad.twins++;
+      if (count(mine.flatMap(q => q.blocks.map(b => id(b))), 699) < 300) bad.paved++; }
     for (const q of mine){ ends += deadEnds(q).length;
       if (!q.buildings.every(b => b.x > 0 && b.y > 0 && b.x + b.w < N && b.y + b.h < N)) bad.whole++;
       if (q.plan.town.pond && !FENCE.every(t => q.blocks.some(b => id(b) === t))) bad.park++;
@@ -50,11 +55,13 @@ for (const seed of seeds){
 }
 check(passed === seeds.length, `a city of four squares and a town of two solve and pass the gates (${passed} of ${seeds.length} seeds)`);
 check(!bad.services, 'each has the gym, Center and Mart it asks for, wherever in the city they stand');
+check(!bad.empty, 'every square of a city but its park has a building');
+check(!bad.twins && !bad.paved, 'a city of four squares is paved, and no two of its houses look alike');
 check(!bad.whole, 'no building stands on or across the line between two squares');
 check(!bad.seams, 'two squares of one city open onto each other, alike on both sides');
 check(!bad.middle, 'no border trees in the middle of a city of four');
 check(!bad.park, 'a park with a pond has its whole fence');
 check(ends === 0, `no street ends where there is no door (${ends})`);
-check(stood >= 0.7*asked, `${stood} of ${asked} buildings found a place`);
+check(stood >= 0.75*asked, `${stood} of ${asked} buildings found a place`);
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);

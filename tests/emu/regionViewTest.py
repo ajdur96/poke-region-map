@@ -16,6 +16,7 @@ Needs: regionWalkTest.py's tools, and Pillow.
 """
 import argparse
 import collections
+import itertools
 import json
 import os
 import subprocess
@@ -120,6 +121,9 @@ def tour(region, start, targets, surf=False):
 # the engine copies them, one per frame, when the step changes
 ANIMS = [('water', 432, range(8)), ('sand_water_edge', 464, [0, 1, 2, 3, 4, 5, 6, 0]), ('waterfall', 496, [0, 1, 2, 3]*2), ('land_water_edge', 480, [0, 1, 2, 3]*2)]
 
+# moving tiles of a city's own tileset, on a clock of their own: folder, first tile, how many frames
+CITY_ANIMS = {'rustboro': ('fountain', 512 + 448, 2)}
+
 
 class Art:
     """Metatile art at any step of the water's animation."""
@@ -134,32 +138,43 @@ class Art:
                 shown[k] = [[[im.getpixel((x + i, y + j)) % 16 for i in range(8)] for j in range(8)]
                             for y in range(0, im.height, 8) for x in range(0, im.width, 8)]
             self.frames.append((first, [shown[k] for k in steps]))
+        self.city = {}
+        for sec, (folder, first, count) in CITY_ANIMS.items():
+            ims = [Image.open(os.path.join(engine, 'data', 'tilesets', 'secondary', sec, 'anim', folder, f'{k}.png')) for k in range(count)]
+            self.city[sec] = first, [[[[im.getpixel((x + i, y + j)) % 16 for i in range(8)] for j in range(8)]
+                                      for y in range(0, im.height, 8) for x in range(0, im.width, 8)] for im in ims]
         self.moving = {first + i for first, steps in self.frames for i in range(len(steps[0]))}
 
-    def moves(self, sec, mid):
+    def moves(self, sec, mid, tiles=None):
         _, _, prim, second, _, _ = self.pair('general', sec)
         table, k = (prim, mid) if mid < 512 else (second, mid - 512)
-        return any(int.from_bytes(table[k*16 + i:k*16 + i + 2], 'little') & 0x3FF in self.moving for i in range(0, 16, 2))
+        return any(int.from_bytes(table[k*16 + i:k*16 + i + 2], 'little') & 0x3FF in (tiles or self.moving) for i in range(0, 16, 2))
 
-    def at(self, sec, mid, step, late):
+    def turns(self, sec, mids):
+        """How many frames the city's own moving tiles have, 1 when none of `mids` shows one."""
+        first, frames = self.city.get(sec, (0, [[]]))
+        return len(frames) if frames[0] and any(self.moves(sec, m, range(first, first + len(frames[0]))) for m in mids) else 1
+
+    def at(self, sec, mid, step, late, turn=0):
         """The metatile at `step`, the last `late` animations still showing the step before."""
-        key = (sec, mid) + ((step, late) if self.moves(sec, mid) else ())
+        key = (sec, mid) + ((step, late) if self.moves(sec, mid) else ()) + ((turn,) if self.turns(sec, [mid]) > 1 else ())
         if key not in self.cache:
             tiles = self.pair('general', sec)[1]
             for i, (first, steps) in enumerate(self.frames):
                 tiles[first:first + len(steps[0])] = steps[(step - (i >= len(self.frames) - late)) % 8]
+            if sec in self.city:
+                first, frames = self.city[sec]
+                self.pair('general', sec)[1][first:first + len(frames[0])] = frames[turn]
             self.cache[key] = self.render('general', sec, mid).convert('RGB')
         return self.cache[key]
 
 
 def compareMoving(shot, view, art, sec):
     """compare() at the step of the animation that fits the picture best."""
-    if not any(art.moves(sec, mid) for mid in view.values()):
-        return compare(shot, {c: (mid, art.at(sec, mid, 0, 0)) for c, mid in view.items()})
-    best = None
-    for late in range(len(ANIMS)):
-        for step in range(8):
-            got = compare(shot, {c: (mid, art.at(sec, mid, step, late)) for c, mid in view.items()})
+    water, best = any(art.moves(sec, mid) for mid in view.values()), None
+    for turn in range(art.turns(sec, view.values())):
+        for late, step in itertools.product(range(len(ANIMS)), range(8)) if water else [(0, 0)]:
+            got = compare(shot, {c: (mid, art.at(sec, mid, step, late, turn)) for c, mid in view.items()})
             if best is None or len(got[0]) < len(best[0]):
                 best = got
             if not best[0]:

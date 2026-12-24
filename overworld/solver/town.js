@@ -185,7 +185,7 @@ function trimEnd(road, built, N, sq, C){
 }
 
 // a tile of street that a building's door needs: it lies in front of it
-const serves = (built, [x, y]) => built.some(b => x >= b.x - 1 && x <= b.x + b.w && y > b.door[1] && y - b.door[1] <= (b.front === 'grass' ? 4 : 3));
+const serves = (built, [x, y]) => built.some(b => x >= b.x - 1 && x <= b.x + b.w && y > b.door[1] && y - b.door[1] <= ({ grass:4, paving:7 }[b.front] || 3));
 // what is left of a street that turned a corner towards such an opening: a dead end with no door goes too
 // keep(c): a tile where a street may end
 function trimStubs(road, built, N, keep = () => false){
