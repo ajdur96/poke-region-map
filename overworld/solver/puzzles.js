@@ -13,28 +13,29 @@
 
 const BREAKABLE = 15;                       // rocks a floor can hide: Emerald's flags for them, FLAG_TEMP_11 to 1F, cleared on entry
 const VIEW = [9, 8], CROWD = 10;           // the engine moves 16 objects at a time, the player and a follower among them: at most CROWD this near each other
-const NOOK = [8, 150], STATES = 400, LAYOUTS = 40, SPOTS = 8, PUSHES = 3, OUTSIDE = 3, ROOMY = 40;          // a boulder is followed this far out of its nook: past that it stands in the open
+const NOOK = [8, 150], STATES = 400, LAYOUTS = 40, SPOTS = 8, PUSHES = 3, KEY = 'RLDU', OUTSIDE = 3, ROOMY = 40;          // a boulder is followed this far out of its nook: past that it stands in the open
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
-// Boulders (tiles) on the ground 'on' (Set), the player outside, by 'from'. { pushes, ways } of the shortest play that gets to 'goal', or null:
+// Boulders (tiles) on the ground 'on' (Set), the player outside, by 'from'. { pushes, ways, moves:[[boulder's tile, step]] } of the shortest play
+// that opens the way to 'goal' and back, or null:
 // none, too short, too plain, or one that can shut the player in
 function play(on, w, from, goal, boulders){
   // tiles numbered 0 up, each with its neighbours east, west, south and north (or -1)
   const tiles = [...on].sort((a, b) => a - b), n = tiles.length, id = new Map(tiles.map((c, i) => [c, i])), next = [1, -1, w, -w].map(d => Int16Array.from(tiles, c => (id.has(c + d) ? id.get(c + d) : -1))), BACK = [1, 0, 3, 2], start = id.get(from), end = id.get(goal);
   if (start === undefined || end === undefined || boulders.some(b => !id.has(b))) return null;
   const area = (at, B) => { const s = new Uint8Array(n), q = [at]; let low = at; for (const b of B) s[b] = 2; s[at] = 1; for (let i = 0; i < q.length; i++) for (const to of next){ const e = to[q[i]]; if (e >= 0 && !s[e]){ s[e] = 1; q.push(e); if (e < low) low = e; } } return [s, low]; };
-  const states = new Map(), list = [], enter = (B, at, parent, how) => { const [s, low] = area(at, B), k = `${B.join()}|${low}`; let i = states.get(k); if (i === undefined){ i = list.length; states.set(k, i); list.push({ B, s, back:[], how, parent, n:parent < 0 ? 0 : list[parent].n + 1 }); } if (parent >= 0) list[i].back.push(parent); };
+  const states = new Map(), list = [], enter = (B, at, parent, how, tile) => { const [s, low] = area(at, B), k = `${B.join()}|${low}`; let i = states.get(k); if (i === undefined){ i = list.length; states.set(k, i); list.push({ B, s, back:[], how, tile, parent, n:parent < 0 ? 0 : list[parent].n + 1 }); } if (parent >= 0) list[i].back.push(parent); };
   enter(boulders.map(b => id.get(b)).sort((a, b) => a - b), start, -1, null); let done = -1;
-  for (let i = 0; i < list.length; i++){ const { B, s } = list[i]; if (list.length > STATES) return null; if (done < 0 && s[end] === 1) done = i;
-    B.forEach((b, j) => next.forEach((to, d) => { const e = to[b], p = next[BACK[d]][b]; if (e >= 0 && p >= 0 && s[p] === 1 && s[e] !== 2) enter(B.map((v, k) => (k === j ? e : v)).sort((x, y) => x - y), b, i, d); })); }
+  for (let i = 0; i < list.length; i++){ const { B, s } = list[i]; if (list.length > STATES) return null; if (done < 0 && s[end] === 1 && s[start] === 1) done = i;
+    B.forEach((b, j) => next.forEach((to, d) => { const e = to[b], p = next[BACK[d]][b]; if (e >= 0 && p >= 0 && s[p] === 1 && s[e] !== 2) enter(B.map((v, k) => (k === j ? e : v)).sort((x, y) => x - y), b, i, d, tiles[b]); })); }
   if (done < 0) return null;
   const free = list.map(o => o.s[start] === 1), q = free.flatMap((v, i) => (v ? [i] : [])); for (const i of q) for (const p of list[i].back) if (!free[p]){ free[p] = true; q.push(p); } if (free.includes(false)) return null;
-  const ways = new Set(); for (let i = done; list[i].parent >= 0; i = list[i].parent) ways.add(list[i].how); return { pushes:list[done].n, ways:ways.size };
+  const ways = new Set(), moves = []; for (let i = done; list[i].parent >= 0; i = list[i].parent){ ways.add(list[i].how); moves.unshift([list[i].tile, [1, -1, w, -w][list[i].how]]); } return { pushes:list[done].n, ways:ways.size, moves };
 }
 
 // f: a floor of cave.js, its 'jumps' (ledge tile -> way over it) used up here; low: its plain ground; spec: { smash, strength, rubble }. Adds f.objects:[{ kind:'rock' | 'boulder', x, y }] and f.nooks:[{ x, y, by }], the
-// far end of each one shut off
+// far end of each one shut off; one behind boulders with 'play', a way to solve it: [boulder's x, y, the key pushed]
 function puzzles(f, low, spec, seed){
   const { w, h, cells, jumps = new Map() } = f, r = rng(seed), int = (a, b) => a + Math.floor(r()*(b - a + 1)), DIR = [1, -1, w, -w], open = c => c >= 0 && c < w*h && cells[c][1] === 0, ways = Object.values(f.ways), objects = new Map(), nooks = [];
   const plain = c => open(c) && cells[c][0] === low && cells[c][2] === 3, near = (a, b, n) => Math.abs(a % w - b % w) <= n && Math.abs(Math.floor(a/w) - Math.floor(b/w)) <= n;
@@ -60,7 +61,7 @@ function puzzles(f, low, spec, seed){
     if (!left || !spots) break; if (!fresh(o)) continue; spots--; const goal = deepest(o), out = flood(start, new Set(o.run)), mid = o.run[o.run.length >> 1], ground = new Set([...o.pocket, ...o.run, ...[...out].filter(c => near(c, mid, OUTSIDE))].filter(c => plain(c) && !ways.some(v => near(v, c, 1)))), from = o.run[0] - o.side;
     const inside = [...o.pocket].filter(c => ground.has(c) && c !== goal && near(c, mid, 3)); let best = null;
     for (let t = 0; t < LAYOUTS && inside.length > 3; t++){ const B = [...new Set([...o.run, ...Array.from({ length:int(0, 2) }, () => inside[int(0, inside.length - 1)])])], got = play(ground, w, from, goal, B); if (got && got.pushes >= PUSHES && got.ways > 1 && (!best || got.pushes > best.pushes)) best = { ...got, B }; }
-    if (!best || best.B.some(crowded)) continue; for (const c of best.B) objects.set(c, 'boulder'); take(o, 'strength', goal); nooks[nooks.length - 1].pushes = best.pushes; left--;
+    if (!best || best.B.some(crowded)) continue; for (const c of best.B) objects.set(c, 'boulder'); take(o, 'strength', goal); Object.assign(nooks[nooks.length - 1], { pushes:best.pushes, play:best.moves.map(([c, d]) => [c % w, Math.floor(c/w), KEY[DIR.indexOf(d)]]) }); left--;
   }
   const rocks = () => [...objects.values()].filter(k => k === 'rock').length; left = spec.smash || 0;
   for (const o of found.slice().sort(order)){ if (!left) break; if (!fresh(o) || rocks() + o.run.length > BREAKABLE || o.run.some(crowded)) continue; for (const c of o.run) objects.set(c, 'rock'); take(o, 'smash', deepest(o)); left--; }

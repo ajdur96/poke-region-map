@@ -6,6 +6,8 @@
  *
  * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
  *
+ * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
+ *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *
  * The squares share one name, so a crossing that opens the map name banner fails too: the banner's task
@@ -36,8 +38,10 @@ static struct Step STEPS[MAX_STEPS];
 static size_t NUM_STEPS;
 
 #define HOLD_MAX 40
+#define PUSH_MAX 160         /* a boulder rolls on first, then the player steps after it */
 #define SETTLE 48
-#define SURF_MAX 1200
+#define SURF_MAX 3600
+#define TALK 400             /* a field move's questions and pictures, before the direction is tried again */
 #define WARP_MAX 600
 #define BOOT_MAX 7200
 
@@ -121,7 +125,7 @@ int main(int argc, char** argv) {
     char k;
     struct Step st;
     while (NUM_STEPS < MAX_STEPS && fscanf(sf, "%63s %c %d %d %d %d", st.name, &k, &st.group, &st.num, &st.x, &st.y) == 6) {
-        st.surf = k >= 'a';            // a lower-case direction: from the bank onto the water, by using Surf
+        st.surf = k >= 'a';            // a lower-case direction: by a field move, from the bank onto the water or against a rock or a boulder
         if (st.surf)
             k -= 'a' - 'A';
         st.key = k == 'U' ? KEY_UP : k == 'D' ? KEY_DOWN : k == 'L' ? KEY_LEFT : KEY_RIGHT;
@@ -183,17 +187,26 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < NUM_STEPS; i++) {
         const struct Step* s = &STEPS[i];
         struct State before = readState(), now = before;
-        for (int h = 0; h < HOLD_MAX; h++) {
+        for (int h = 0; h < (strncmp(s->name, "push", 4) ? HOLD_MAX : PUSH_MAX); h++) {
             frames(1, 1u << s->key);
             now = readState();
             if (now.x != before.x || now.y != before.y || now.group != before.group || now.num != before.num)
                 break;
         }
-        if (s->surf) {                 // facing the water now: A opens the question, A again says yes
-            for (int t = 0; t < SURF_MAX && now.x == before.x && now.y == before.y; t += 20) {
+        int walkAt = !strncmp(s->name, "push", 4) || !strncmp(s->name, "smash", 5);
+        if (s->surf) {                 // facing the water, rock or boulder now: A opens the question, A again says yes; a rock or boulder is then walked at
+            for (int t = 20; t < SURF_MAX && now.x == before.x && now.y == before.y; t += 20) {
                 frames(2, 1u << KEY_A);
                 frames(18, 0);
                 now = readState();
+                for (int b = 0; walkAt && t % TALK == 0 && b < 10; b++) {          // B closes what A opened again
+                    frames(2, 1u << KEY_B);
+                    frames(18, 0);
+                }
+                for (int h = 0; walkAt && t % TALK == 0 && h < PUSH_MAX && now.x == before.x && now.y == before.y; h++) {
+                    frames(1, 1u << s->key);
+                    now = readState();
+                }
             }
             frames(SETTLE, 0);
         }

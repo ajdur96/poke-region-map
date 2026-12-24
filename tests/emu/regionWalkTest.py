@@ -315,6 +315,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
         jumps.append({c: JUMP[v] for c, v in beh.items() if v in JUMP})
         for o in f.get('objects', []):                  # breakable rocks and boulders: walked round, never through
             grids[-1][o['x'], o['y']] = (False, 0)
+    asFound = [dict(g) for g in grids]                  # leaving a floor puts its rocks and boulders back
     moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
 
     def walk(k, start, goal, last=None):
@@ -332,6 +333,36 @@ def inside(floors, maps, kb, front, far=None, through=False):
         if last:
             moves[-1] = (moves[-1][0], last, 'warp')
 
+    def visitNooks(k, cur):
+        """Smash a way through the rocks and push the boulders aside, to the end of every nook."""
+        f, rocks = floors[k], {(o['x'], o['y']) for o in floors[k]['objects'] if o['kind'] == 'rock'}
+        for n in f['nooks']:
+            goal = (n['x'], n['y'])
+            if n['by'] == 'smash':
+                shut = {tuple(w): (False, 0) for w in f['ways'].values()}
+                path, _, _ = bfs({**grids[k], **{c: (True, 3) for c in rocks}, **shut, tuple(cur): grids[k][tuple(cur)]}, tuple(cur), grids[k][tuple(cur)][1], {goal}, jumps=jumps[k])
+                if path is None:
+                    fail(f'{f["map"]}: no way through the rocks to {goal}')
+                for d in path:
+                    c = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                    if jumps[k].get(c) == d:
+                        c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
+                    moves.append((d.lower(), (f['map'], *c), 'smash') if c in rocks else (d, (f['map'], *c)))
+                    if c in rocks:
+                        rocks.remove(c)
+                        grids[k][c] = (True, 3)
+                    cur = c
+            else:
+                for i, (x, y, d) in enumerate(n['play']):       # the first push asks for Strength
+                    dx, dy = STEP[d]
+                    walk(k, cur, (x - dx, y - dy))
+                    moves.append((d if i else d.lower(), (f['map'], x, y), 'push'))
+                    grids[k][x, y], grids[k][x + dx, y + dy] = (True, 3), (False, 0)
+                    cur = (x, y)
+                walk(k, cur, goal)
+            cur = goal
+        return cur
+
     def swim(k, start, goal, last=None):
         """Over floor k's water to a cell, not onto its ladders."""
         shut = {tuple(w) for name, w in floors[k]['ways'].items() if name != 'end' and tuple(w) != tuple(goal)}
@@ -348,12 +379,16 @@ def inside(floors, maps, kb, front, far=None, through=False):
             swim(k, shoreOf(k), goal, last)
         else:
             walk(k, cur, goal, last)
+        if last:
+            grids[k] = dict(asFound[k])
 
     def homeward(k, cur, goal, last=None):              # and from it
         if floors[k].get('surfWay'):
             swim(k, cur, shoreOf(k))
             cur = shoreOf(k)
         walk(k, cur, goal, last)
+        if last:
+            grids[k] = dict(asFound[k])
 
     if through:
         cur = floors[0]['ways']['out']
@@ -406,8 +441,11 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 swim(k, bank, lake['alcove'][:2])
                 swim(k, lake['alcove'][:2], bank)
             cur = bank
+        if f.get('nooks'):
+            cur = visitNooks(k, cur)
         if 'exit' in f['ways']:
             homeward(k, cur, f['ways']['exit'])
+            grids[k] = dict(asFound[k])
             moves.extend([('D', far, 'warp'), ('U', (floors[k]['map'], *f['ways']['exit']), 'warp')])
             cur = f['ways']['exit']
         if 'on' in f['ways']:
@@ -469,7 +507,7 @@ def main():
     with open(stepsPath, 'w') as f:
         for i, (d, (mid, x, y), *warp) in enumerate(moves):
             g, n = ids[mid]
-            f.write(f'{"warp" if warp else ""}{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
+            f.write(f'{warp[0] if warp else ""}{i + 1:04d}_{folder[mid]} {d} {g} {n} {x} {y}\n')
     driver = buildDriver(out)
     qs = pkg['quickStart']
     g, n = ids[qs['map']]
