@@ -26,6 +26,15 @@
     "rinks": "rinks of slick ice on each floor, at most (ice look only). Each is played through first: at least three slides, no trap",
     "thinIce": "chance of ice that cracks and breaks in a dead end of the floor highest up, over a fall to the next one, 0 to 1 (ice look only)",
     "collapses": "true: every floor but the lowest has a room of slabs that crack and give way, like thinIce, over a fall to the next one (ruins only)",
+    "pits": "tower: pits with sides on each floor, nobody walks into one",
+    "pitWidth, pitHeight": "tower: smallest and largest pit, in tiles",
+    "cracked": "tower: tiles of cracked ground on each floor, about. Whoever walks on one falls to the same spot one floor down, always open ground. The way on never needs it",
+    "sections": "shipwreck: parts of each deck that only cabins with two doors join",
+    "cabinRows": "shipwreck: rows of cabins behind each deck's doors, as many beside each other as the deck is wide for",
+    "rounds": "shipwreck: cabins with two doors into the same section, at least and at most",
+    "empty": "shipwreck: chance that a place for a cabin stays empty; doors with no cabin are locked and say so",
+    "floods, pools": "shipwreck: chance that sea water stands in a section's corner on each deck, and in a cabin, 0 to 1",
+    "beds, broken": "shipwreck: chance of a bed on either side of a cabin, and that a door is broken in",
     "square": "true: rooms as tall as they are wide, whatever roomHeight says",
     "apart": "true: passages keep off other rooms and each other where they can, so they stay narrow",
     "gap": "least rock between two rooms, in tiles; 3 unless said otherwise. More makes longer passages",
@@ -45,7 +54,7 @@
     "bands": "cemetery: walls right across each floor, each with one flight of steps through it",
     "shrines": "cemetery: pale gravestones in a nook of their own on each floor, at most",
     "inside": "ruins: which of the games' ruins lies behind each entrance",
-    "byLook": "ruins: the settings of each of those looks. For tanoby, FireRed's Tanoby chambers, floors are counted in cells of two tiles by two with a wall between them",
+    "byLook": "ruins and power plant: the settings of each of those looks. For tanoby, FireRed's Tanoby chambers, floors are counted in cells of two tiles by two with a wall between them",
     "rugs": "dotted and desert-ruins: chance of a square of sand in the middle of a room, 0 to 1. rugEdge: tiles of bare floor round it, both sides together, 4 unless said otherwise",
     "roomCells": "tanoby: how many cells a square room is across, as a list to draw from; a number that stands twice comes up twice as often",
     "straight": "tanoby and sewer: how often a passage goes straight on instead of turning, 0 to 1",
@@ -56,6 +65,8 @@
     "roomLeast": "power plant and mansion: the narrowest and the shortest a room may be, in tiles of floor. roomMost: a room no larger than this is left whole at a chance of halls",
     "halls": "power plant and mansion: chance that a room no larger than roomMost isn't cut in two again, 0 to 1",
     "doorWidth": "power plant and mansion: how wide a doorway in a wall from west to east is, in tiles. doorHeight: how high one in a wall from north to south is. loops is the chance of a second doorway in a wall",
+    "columns": "New Mauville's look: how many rooms stand side by side, fewest and most. gap: how long the corridors between them are, in tiles. shared: chance that a room and the one below it share a wall with a doorway in it. thinWalls: chance of a thin wall that hangs into a room",
+    "buttons": "power plant: rooms with floor buttons on each floor, fewest and most; one in five holds a button of each colour. barriers: share of the corridors or doorways with bars. presses: least button presses from the way in to the way on, by floor, both ways round added up",
     "generators": "power plant: generators on each floor, at most",
     "consoles": "power plant: control desks on each floor, about as many. mansion: desks and potted plants along the walls",
     "barrels": "power plant: rows of barrels on each floor, counted across, about as many",
@@ -139,6 +150,12 @@
     "mansion": {
       "floors": [[38, 35], [38, 38], [38, 35]], "roomLeast": [6, 4], "roomMost": [15, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.3,
       "barriers": 0.75, "statues": [1, 3], "presses": [2, 3, 3], "tables": [3, 3, 2], "plants": [3, 2, 2], "consoles": [5, 6, 7], "rubble": [2, 4, 4], "ladderSteps": [25, 25, 25]
+    },
+    "wreck": {
+      "floors": [[29, 18], [46, 18], [29, 18]], "sections": [2, 3, 2], "cabinRows": 3, "rounds": [1, 2], "empty": 0.1, "floods": [0, 0.5, 0.8], "pools": [0, 0.25, 0.4], "beds": 0.55, "tables": 0.5, "chairs": [1, 4], "broken": 0.35, "ladderSteps": [40, 60, 40]
+    },
+    "tower": {
+      "floors": [[14, 14], [14, 14], [14, 14]], "pits": [1, 1, 1], "pitWidth": [3, 7], "pitHeight": [4, 6], "rubble": [18, 14, 12], "cracked": [0, 22, 20], "ladderSteps": [18, 20, 18]
     },
     "sewer": {
       "floors": [[14, 9], [13, 9], [12, 8]], "straight": 0.3, "loops": 0.06, "water": 0.4, "stretch": [2, 6], "surfWays": [0, 0.5, 0.5], "corridorSteps": [18, 18, 14]

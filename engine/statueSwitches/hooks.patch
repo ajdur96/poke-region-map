@@ -1,0 +1,20 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index bc9688b..1c5750e 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -63,6 +63,7 @@
+ #include "constants/secret_bases.h"
+ #include "constants/siirtc.h"
+ #include "constants/songs.h"
++#include "constants/statue_switches.h"
+ #include "constants/sound.h"
+ #include "constants/species.h"
+ #include "constants/trade.h"
+@@ -1719,6 +1720,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/text/shoal_cave.inc"
+ 	.include "data/text/check_furniture.inc"
+ 	.include "data/scripts/cave_hole.inc"
++	.include "data/scripts/statue_switches.inc"
+ 	.include "data/scripts/lilycove_lady.inc"
+ 	.include "data/text/match_call.inc"
+ 	.include "data/scripts/apprentice.inc"

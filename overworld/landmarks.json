@@ -314,7 +314,7 @@
     [328, 329, 329, 329, 329,   1,   1,   1, 329, 329, 329, 329, 330]]},
   "tower": {
    "secondary": "pacifidlog",
-   "source": "Sky Pillar (12 to 16, 1 to 5) on a patch of General sand; its roof is its own top floor (SkyPillar_Top) with the edges of engine/skyPillarRoof. The door is the closed one, which Emerald opens by script",
+   "source": "Sky Pillar (12 to 16, 1 to 5) on a patch of General sand; its roof is its own top floor (SkyPillar_Top) with the edges of engine/skyPillarRoof. The door is the open one, which Emerald puts there by script",
    "door": [4, 14],
    "ring": "all",
    "cells": [
@@ -331,8 +331,8 @@
     [288, 289, 672, 674, 674, 674, 676, 289, 290],
     [288, 289, 672, 673, 674, 675, 676, 289, 290],
     [288, 289, 672, 674, 674, 674, 676, 289, 290],
-    [288, 289, 680, 681, 706, 683, 684, 289, 290],
-    [288, 289, 688, 689, 714, 691, 692, 289, 290],
+    [288, 289, 680, 681, 682, 683, 684, 289, 290],
+    [288, 289, 688, 689, 690, 691, 692, 289, 290],
     [288, 289, 289, 289, 289, 289, 289, 289, 290],
     [296, 297, 297, 297, 297, 297, 297, 297, 298]]},
   "shipwreck": {

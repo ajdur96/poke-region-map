@@ -9,9 +9,10 @@
 #include "constants/flags.h"
 #include "constants/statue_switches.h"
 
-extern const struct Tileset gTileset_MansionHalls;
-extern const struct Tileset gTileset_NewMauvilleHalls;
-extern const struct Tileset gTileset_PowerPlantHalls;
+// a region that has no such dungeon is built without its tileset: its row then matches no map
+extern const struct Tileset gTileset_MansionHalls __attribute__((weak));
+extern const struct Tileset gTileset_NewMauvilleHalls __attribute__((weak));
+extern const struct Tileset gTileset_PowerPlantHalls __attribute__((weak));
 
 struct SwitchTiles
 {

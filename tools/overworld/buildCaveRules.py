@@ -124,6 +124,33 @@ GRAVES = {'secondary': 'facility', 'black': 513, 'floor': 742, 'shade': 743, 'gr
           'wall': {'plain': [751, 759], 'post': [740, 748], 'gapW': [746, 747]}, 'up': [[691, 692, 693], [699, 700, 701]], 'down': [[707, 708, 709], [715, 716, 717]], 'music': 'MUS_MT_PYRE'}
 
 
+# A tower (overworld/solver/pillar.js), as the inside of Sky Pillar is drawn: a wall two tiles high to the north, its shadow, pits, rubble, cracked ground
+PILLAR = {'secondary': 'pacifidlog', 'black': 513, 'wall': [551, 559], 'floor': 701, 'shade': 702, 'cracked': 566, 'rubble': [527, 543], 'shadeRubble': [519, 535], 'mat': [546, 547],
+          'up': [[571, 572, 573], [579, 580, 581]], 'down': [[571, 572, 573], [579, 588, 581]],
+          'pit': {'nw': 568, 'n': 569, 'ne': 570, 'w': 576, 'fill': 577, 'e': 578, 'sw': 585, 's': 589, 'se': 586}, 'music': 'MUS_MT_CHIMNEY'}
+# Sky Pillar's floors without wild Pokémon have tiles of their own that look the same
+PILLAR_SAME = {564: 701, 565: 702}
+
+
+# A shipwreck (overworld/solver/wreck.js), as the inside of the Abandoned Ship is drawn: decks of corridors round blocks of cabins, and the cabins behind their doors
+WRECK = {'secondary': 'insideship', 'black': 513, 'hull': [[520, 521, 680, 681], [528, 529, 688, 689]], 'shade': 515, 'floor': 514, 'holeW': 685, 'holeE': 684, 'mat': [667, 668],
+         'down': [[522, 523], [514, 531]], 'up': [[545, 545], [553, 671], [678, 679]],
+         'block': {'top': [536, 540], 'joint': [539, 537], 'notch': {'open': 538, 'locked': 564}, 'fill': [560, 561, 562], 'face': [[549, 550], [557, 558]], 'faceJoint': [[548, 546], [556, 554]],
+                   'door': {'open': [547, 555], 'locked': [547, 563], 'broken': [686, 694]}, 'east': 516, 'under': [517, 518, 519]},
+         'cabin': {'wall': [[566, 551, 567], [574, 559, 575]], 'nw': 570, 'n': 571, 'w': 573, 'floor': 568, 'inner': 572, 'bedInner': 614, 'mat': [612, 613], 'holeW': 683, 'holeE': 682,
+                   'door': {'open': [[661, 611, 662], [669, 663, 670]], 'broken': [[661, 687, 662], [669, 695, 670]]}, 'passage': 573, 'linkE': [583, 591, 571], 'linkW': [582, 590, 571],
+                   'bedW': [[576, 577, 578], [584, 585, 586], [592, 593, 570], [600, 601, 573], [570, 571, 572]], 'bedWDoor': [619, 627], 'bedE': [[579, 580, 581], [587, 588, 589], [571, 596, 597], [568, 604, 605], [568, 571, 571]], 'bedEDoor': [621, 629],
+                   'table': [[598, 599], [606, 607]], 'small': [608, 609, 610]},
+         'water': {'nw': 384, 'n': 393, 'ne': 385, 'w': 400, 'fill': 368, 'e': 402}, 'music': 'MUS_ABANDONED_SHIP'}
+# Emerald's own maps of the ship end in these tiles, west, east, north and south, with its black border beyond: a deck here is several such maps in one
+WRECK_ENDS = {'W': [393, 515, 520, 528, 545, 553, 566, 574, 667, 678, 685], 'E': [514, 515, 518, 520, 523, 528, 531, 548, 556, 561, 567, 575, 684], 'N': [520, 521, 545, 551, 560, 561, 566, 567, 576, 577, 578, 579, 580, 581, 611, 619, 621, 661, 662, 680, 681, 687],
+              'S': [400, 402, 514, 515, 568, 573, 574, 575, 606, 607, 608, 609, 610, 612, 613, 667, 668, 682, 683]}
+# and what the owner saw on the sketch: deeper water without its dark patches, and a flood in the middle of a deck rather than against a block
+WRECK_FLOOD = {'east': [(513, 368), (368, 513), (393, 513), (385, 514), (402, 514), (514, 384), (514, 400)], 'south': [(368, 513), (514, 384), (514, 393), (514, 540)]}
+# a door and a doorway look the same open and locked
+WRECK_SAME = {538: 564, 564: 538, 555: 563, 563: 555}
+
+
 def named(secondary):
     """The ids of a tileset of this project's own, by the names engine/<set>/metatiles.json gives them."""
     with open(os.path.join(HERE, '..', '..', 'engine', secondary, 'metatiles.json'), encoding='utf-8') as f:
@@ -999,6 +1026,43 @@ def graves(kb):
     return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
 
 
+def pillarPairs():
+    """Pairs Sky Pillar shows, but for which of two tiles of one picture it shows them on: its cracked ground lies on floors without wild Pokémon, a tower here has them on every floor."""
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['pacifidlog']
+    ids = set(gather(PILLAR)) - {PILLAR['black']}
+    out = {}
+    for d in ('east', 'south'):
+        shown = {(a, b) for a, b, *_ in near[d]}
+        out[d] = sorted([a, b] for a, b in {(PILLAR_SAME.get(a, a), PILLAR_SAME.get(b, b)) for a, b in shown} - shown if a in ids and b in ids)
+    return out
+
+
+def pillar(kb):
+    ids = set(gather(PILLAR))
+    added = pillarPairs()
+    return {**PILLAR, **{d: sorted([[a, b] for a, b, *_ in kb['adjacency']['pacifidlog'][d] if a in ids and b in ids] + added[d]) for d in ('east', 'south')}}
+
+
+def wreckPairs():
+    """What the Abandoned Ship's maps do not show beside each other but at their ends (WRECK_ENDS), and its floods (WRECK_FLOOD)."""
+    black, out = WRECK['black'], {}
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['insideship']
+    ids = set(gather(WRECK))
+    for d, before, after in (('east', 'E', 'W'), ('south', 'S', 'N')):
+        shown = {(a, b) for a, b, *_ in near[d]}
+        same = {(x, y) for a, b in shown | set(WRECK_FLOOD[d]) for x in (a, WRECK_SAME.get(a, a)) for y in (b, WRECK_SAME.get(b, b)) if x in ids and y in ids}
+        out[d] = sorted([a, b] for a, b in (same | {(m, black) for m in WRECK_ENDS[before]} | {(black, m) for m in WRECK_ENDS[after]}) - shown)
+    return out
+
+
+def wreck(kb):
+    ids, added = set(gather(WRECK)), wreckPairs()
+    most = {m: max(kb['cells']['insideship' if m >= 512 else 'general'][str(m)], key=lambda c: c[2])[:2] for m in ids}
+    return {**WRECK, 'cells': {str(m): c for m, c in sorted(most.items())}, **{d: sorted({(a, b) for ctx in ('general', 'insideship') for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids} | {tuple(p) for p in added[d]}) for d in ('east', 'south')}}
+
+
 def build(kb):
     looks = {}
     for name, look in {**LOOKS, 'dotted': dottedLook(), 'mirage': mirageLook()}.items():
@@ -1006,7 +1070,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

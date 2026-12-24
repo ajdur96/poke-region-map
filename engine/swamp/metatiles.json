@@ -1,6 +1,6 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "Emerald's gates and very tall grass; the mud is ours (new art for mud approved by the owner, this drawing to be shown)",
+ "status": "Emerald's gates and very tall grass; the mud is ours (approved by the owner)",
  "note": "What a swamp needs beside General's own tiles: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. Tiles below 512 are General's grass. The mud is this project's drawing ('drawn', colours by their number in the palette); nobody runs or cycles on it.",
  "tileset": "gTileset_Swamp",
  "secondary": "swamp",

@@ -1,8 +1,8 @@
-// D4 tests share this: the engine swaps two runs of tiles by their order alone (engine/mansionHalls/files/src/statue_switches.c), so every cell that changes must be a pair of them with the collision it gives them,
+// D4 tests share this: the engine swaps two runs of tiles by their order alone (engine/statueSwitches/files/src/statue_switches.c), so every cell that changes must be a pair of them with the collision it gives them,
 // and no other cell may hold one. -> what is wrong, or null
 'use strict';
 const fs = require('fs'), path = require('path');
-const ENGINE = path.join(__dirname, '..', '..', 'engine'), FILES = path.join(ENGINE, 'mansionHalls', 'files');
+const ENGINE = path.join(__dirname, '..', '..', 'engine'), FILES = path.join(ENGINE, 'statueSwitches', 'files');
 
 function swapTrouble(floors, folder, prefix){
   const meta = JSON.parse(fs.readFileSync(path.join(ENGINE, folder, 'metatiles.json'), 'utf8')), own = meta.metatiles.filter(m => m.name.startsWith('switch')), first = own[0].id, number = k => +fs.readFileSync(path.join(FILES, 'include/constants/statue_switches.h'), 'utf8').match(new RegExp(`${k}\\s+(\\d+)`))[1];

@@ -16,6 +16,8 @@ const Sewer = typeof module !== 'undefined' && module.exports ? require('./sewer
 const Halls = typeof module !== 'undefined' && module.exports ? require('./halls.js') : root.OverworldHalls;
 const Mauville = typeof module !== 'undefined' && module.exports ? require('./mauville.js') : root.OverworldMauville;
 const Mansion = typeof module !== 'undefined' && module.exports ? require('./mansion.js') : root.OverworldMansion;
+const Pillar = typeof module !== 'undefined' && module.exports ? require('./pillar.js') : root.OverworldPillar;
+const Wreck = typeof module !== 'undefined' && module.exports ? require('./wreck.js') : root.OverworldWreck;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -55,6 +57,16 @@ function interiors(squares, rules, styles, seed){
     if (l.kind === 'mansion'){          // rooms with thin walls and barriers that statues switch; black beyond its edges
       const L = rules.mansion, floors = Mansion.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its mansion hold together`);
       out.push({ square:i, kind:l.kind, look:'mansion', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, sides:f.sides, switches:f.switches })) });
+      continue;
+    }
+    if (l.kind === 'wreck'){          // decks in sections that only cabins join, all on one map; stairs walked into from the side; black beyond its edges
+      const L = rules.wreck, floors = Wreck.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its shipwreck hold together`);
+      out.push({ square:i, kind:l.kind, look:'ship', secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true, sides:{ ...(f.ways.back === undefined ? {} : { back:'arrow' }), ...(f.ways.on === undefined ? {} : { on:'arrow' }) }, ...(k ? {} : { gates:{ out:'S' } }), doors:f.doors, locked:f.locked })) });
+      continue;
+    }
+    if (l.kind === 'tower'){          // up stairs set in the walls, over cracked ground that gives way; black beyond its edges
+      const L = rules.pillar, floors = Pillar.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its tower hold together`);
+      out.push({ square:i, kind:l.kind, look:'pillar', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, ...(k ? {} : { gates:{ out:'S' } }), ...(f.cracks ? { cracks:f.cracks } : {}) })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

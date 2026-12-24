@@ -149,9 +149,10 @@ function inside(kb, list, approved = null){
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && !f.stairs && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
+    const through = new Map(); for (const d of f.doors || []) through.set(at(d.from), [...(through.get(at(d.from)) || []), at(d.to)]);          // doors between parts of the same map
     const walk = shut => { const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]), into = new Map(), jumped = new Set();
       const go = (from, n, u) => { const k = `${n}:${u}`; if (!into.has(k)) into.set(k, []); into.get(k).push(from); if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, u]); } };
-    for (const [c, e] of todo) for (const [d, n] of [['N', c - f.w], ['S', c + f.w], ['W', c - 1], ['E', c + 1]]){
+    for (const [c, e] of todo){ for (const to of through.get(c) || []) go(`${c}:${e}`, to, cells[to].elev); for (const [d, n] of [['N', c - f.w], ['S', c + f.w], ['W', c % f.w ? c - 1 : -1], ['E', (c + 1) % f.w ? c + 1 : -1]]){          // never round the floor's edge into the next row
       const v = cells[n];
       if (v && JUMP[K.behaviour(v.id)] === d){ if (shut.has(2*n - c)) continue; const to = 2*n - c, t = cells[to]; jumped.add(n); if (!t || t.coll || t.elev !== e || JUMP[K.behaviour(t.id)]) bad(n, 'a ledge with nowhere to land'); else go(`${c}:${e}`, to, t.elev); continue; }
       if (!v || v.coll || shut.has(n) || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
@@ -159,10 +160,18 @@ function inside(kb, list, approved = null){
       let to = n; if (K.behaviour(v.id) === 'ICE') for (const s = n - c; ; to += s){          // slick ice: on until something stops the player, or ground that isn't ice
         got.add(to); const u = cells[to + s]; if (K.behaviour(cells[to].id) !== 'ICE' || !u || u.coll || shut.has(to + s) || JUMP[K.behaviour(u.id)] || (u.elev && u.elev !== 15 && u.elev !== v.elev)) break; }
       go(`${c}:${e}`, to, v.elev === 15 ? e : cells[to].elev);          // 15: a bridge, passed at either height
-    }
+    } }
     return { seen, got, into, jumped }; };
     if (f.switches){ switched(f, cells, K, bad); return; }
     const { seen, got, into, jumped } = walk(new Set()); onFoot[map] = got;
+    // cracked ground, which gives way at the first step: everything else is reached without it; the fall is looked at below
+    const weak = cells.flatMap((v, c) => (/^CRACKED_FLOOR/.test(K.behaviour(v.id)) ? [c] : [])), told = new Set((f.cracks || []).map(at)); if (weak.length !== told.size || weak.some(c => !told.has(c))) bad(start, 'cracked ground that is not listed');
+    if (weak.length){ const dry = walk(told).got; for (const c of got) if (!dry.has(c) && !told.has(c)) bad(c, 'ground only cracked ground leads to'); const k = f.of.floors.findIndex(o => o.name === f.name) + (f.of.goes === 'up' ? -1 : 1); falls.push({ map, thin:weak, w:f.w, below:floors.findIndex(o => o.of === f.of && f.of.floors[k] && o.name === f.of.floors[k].name) }); }
+    // a door leads somewhere the way it looks, and back again; nothing looks like one and is none
+    if (f.doors){ const ways = new Set([...f.doors.map(d => at(d.at)), ...Object.values(f.ways).map(at), ...Object.entries(f.gates || {}).map(([way]) => at(f.ways[way]) + 1)]);
+      for (const d of f.doors){ const a = at(d.at), c = at(d.from), b = K.behaviour(cells[a].id); if (d.key === 'U' ? !/_DOOR$/.test(b) || c !== a + f.w : b !== 'SOUTH_ARROW_WARP' || c !== a) bad(a, 'a door that is none'); if (!stand(c) || cells[c].elev !== 3 || !stand(at(d.to)) || !f.doors.some(q => at(q.from) === at(d.to) && [0, d.key === 'D' ? -1 : 0].some(i => at(q.to) === c + i))) bad(a, 'a door nobody comes back through'); }
+      const said = new Set((f.locked || []).map(at)); cells.forEach((v, c) => { if (!ways.has(c) && (/_DOOR$/.test(K.behaviour(v.id)) || (stand(c) && /_ARROW_WARP$/.test(K.behaviour(v.id))))) bad(c, 'a door that leads nowhere'); });
+      for (const c of said) if (stand(c) || ![c - f.w, c + f.w].some(n => got.has(n))) bad(c, 'a locked door nobody can try'); }
     // ice that breaks: only in a dead end, whose far end is reached without a step on cracked ice; the fall is looked at below
     const thin = cells.flatMap((v, c) => (/^(THIN|CRACKED)_ICE$/.test(K.behaviour(v.id)) ? [c] : [])), listed = new Set((f.thinIce ? f.thinIce.ice : []).map(at));
     if (thin.length !== listed.size || thin.some(c => !listed.has(c))) bad(start, 'thin ice that is not listed');
@@ -186,7 +195,7 @@ function inside(kb, list, approved = null){
     const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), within = (c, [x0, y0, x1, y1]) => c % f.w >= x0 && c % f.w <= x1 && ((c/f.w) | 0) >= y0 && ((c/f.w) | 0) <= y1, alcove = c => (f.lakes || []).some(l => (l.alcove && within(c, l.alcove)) || (l.more || []).some(b => within(c, b))) || !!(f.dive && within(c, f.dive.chamber));
     cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) if (K.behaviour(v.id) !== 'ICE') bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));
-    const surf = () => { for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n); }; surf();
+    const surf = () => { for (const c of afloat) for (const n of [c - f.w, c + f.w, c % f.w ? c - 1 : -1, (c + 1) % f.w ? c + 1 : -1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n); }; surf();
     const bed = f.of.seabed && f.of.floors[f.of.seabed.floor].name === f.name ? f.of.seabed : null; if (!!bed !== !!f.dive) bad(start, 'a pool to dive in without its seabed, or a seabed without its pool');
     if (bed && f.dive){          // down through one pool, along the seabed, up through the other: the chamber has no other way in, and a diver comes up nowhere but in the pools
       if (bed.w !== f.w || bed.h !== f.h) bad(start, 'a seabed of another size than its floor');
@@ -203,9 +212,9 @@ function inside(kb, list, approved = null){
     for (const l of f.lakes || []) if (!wet(at([l.x, l.y])) || !seen.has(`${at(l.from)}:3`)) bad(at([l.x, l.y]), 'a lake nobody steps onto from its shore');
     for (const b of f.bridges || []) for (const [x, y] of planks(b)) for (const e of [3, 4]) if (!seen.has(`${at([x, y])}:${e}`)) bad(at([x, y]), `a bridge nobody walks ${e === 3 ? 'under' : 'over'}`);
     for (const [way, p] of Object.entries(f.ways)){ const swum = f.surfWay && (way === 'on' || way === 'end'); if (swum ? !alcove(at(p)) || !afloat.has(at(p)) : !got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
-      const b = K.behaviour(cells[at(p)].id), gate = (f.gates || {})[way], want = gate ? { N:'NORTH_ARROW_WARP', S:'SOUTH_ARROW_WARP' }[gate] : way === 'out' || way === 'exit' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.outdoor || f.stairs ? 'NON_ANIMATED_DOOR' : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); if (gate && (K.behaviour(cells[at(p) + 1].id) !== want || !got.has(at(p) + 1))) bad(at(p) + 1, `half of the way ${way} is shut`); }
+      const b = K.behaviour(cells[at(p)].id), gate = (f.gates || {})[way], want = (f.sides || {})[way] === 'arrow' ? 'EAST_ARROW_WARP' : gate ? { N:'NORTH_ARROW_WARP', S:'SOUTH_ARROW_WARP' }[gate] : way === 'out' || way === 'exit' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.outdoor || f.stairs ? 'NON_ANIMATED_DOOR' : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); if (gate && (K.behaviour(cells[at(p) + 1].id) !== want || !got.has(at(p) + 1))) bad(at(p) + 1, `half of the way ${way} is shut`); }
   });
-  for (const { map, thin, w, below } of falls){ const f = floors[below], K = f && kbIndex(kb, f.sec); for (const c of thin){ const x = c % w, y = (c/w) | 0, n = f && x < f.w ? y*f.w + x : -1, v = n >= 0 && f.blocks[n] !== undefined ? unpack(f.blocks[n]) : null; if (!v || v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || !onFoot[below].has(n)) issues.push({ map, x, y, rule:'a fall through the ice with no open ground below' }); } }
+  for (const { map, thin, w, below } of falls){ const f = floors[below], K = f && kbIndex(kb, f.sec); for (const c of thin){ const x = c % w, y = (c/w) | 0, n = f && x < f.w ? y*f.w + x : -1, v = n >= 0 && f.blocks[n] !== undefined ? unpack(f.blocks[n]) : null; if (!v || v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || !onFoot[below].has(n) || Object.values(f.ways).some(p => p[0] === x && p[1] === y)) issues.push({ map, x, y, rule:'a fall with no open ground below' }); } }
   for (const l of list) if (l.needs && !l.floors.some(f => (l.needs === 'smash' ? (f.objects || []).some(o => o.way) : f.surfWay))) issues.push({ rule:`a door behind ${l.needs} and no floor that asks for it` });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }
@@ -214,7 +223,7 @@ function inside(kb, list, approved = null){
 function switched(f, cells, K, bad){
   const w = f.w, after = f.blocks.slice(); for (const [c, b] of f.switches.after) after[c] = b; const ways = Object.entries(f.ways).map(([way, [x, y]]) => [way, y*w + x]), first = ways[0][1];
   const maps = [cells, after.map(unpack)], n = cells.length, open = (c, s) => maps[s][c] && !maps[s][c].coll, statue = new Set((f.switches.statues || []).map(({ x, y }) => y*w + x)), button = new Map((f.switches.buttons || []).map(({ x, y, sets }) => [y*w + x, sets]));
-  const next = k => { const c = k % n, s = (k/n) | 0, out = []; for (const d of [-1, 1, -w, w]){ if (open(c + d, s)) out.push(c + d + (button.get(c + d) ?? s)*n); if (statue.has(c + d)) out.push(c + (1 - s)*n); } return out; };
+  const next = k => { const c = k % n, s = (k/n) | 0, out = []; for (const d of [c % w ? -1 : w, (c + 1) % w ? 1 : w, -w, w]){ if (open(c + d, s)) out.push(c + d + (button.get(c + d) ?? s)*n); if (statue.has(c + d)) out.push(c + (1 - s)*n); } return out; };
   const reach = (starts, near) => { const seen = new Set(starts), todo = [...starts]; for (const k of todo) for (const q of near(k)) if (!seen.has(q)){ seen.add(q); todo.push(q); } return seen; };
   const back = new Map(); for (let k = 0; k < 2*n; k++) if (open(k % n, (k/n) | 0)) for (const q of next(k)){ if (!back.has(q)) back.set(q, []); back.get(q).push(k); }
   for (const c of statue){ if (!maps[0][c].coll || !maps[1][c].coll) bad(c, 'a statue the player walks into'); if (![-1, 1, -w, w].some(d => open(c + d, 0) && open(c + d, 1))) bad(c, 'a statue nobody can press'); for (const d of [-1, 1, -w, w]) if (open(c + d, 0) !== open(c + d, 1)) bad(c, 'a barrier that shuts on whoever presses the statue'); }

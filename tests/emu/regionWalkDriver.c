@@ -9,7 +9,7 @@
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
  * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
  *
- * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/mansionHalls).
+ * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/statueSwitches).
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *

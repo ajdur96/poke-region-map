@@ -259,8 +259,11 @@ def plan(pkg, maps, kb, doorsOnly=False):
     ledgeOf = {id(s): o for s in twice for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit') and ('oneWay' in o['landmark'] or 'behind' in o['landmark'])}
     for s, through in [(s, True) for s in twice if id(s) in ledgeOf] + [(s, False) for s in twice]:
         door = at(s, s['landmark']['door'])
-        front = (door[0], door[1] + 1)
-        shutDoor = {**grid, door: (False, 0)}
+        b = maps[s['map']]
+        mid, sec = b['blocks']['metatile'][s['landmark']['door'][1]][s['landmark']['door'][0]], b['layout']['secondary_tileset'].replace('gTileset_', '').lower()
+        stood = kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'] == 'STAIRS_OUTSIDE_ABANDONED_SHIP'          # stood on and then walked up
+        front = door if stood else (door[0], door[1] + 1)
+        shutDoor = grid if stood else {**grid, door: (False, 0)}
         path, _, e = way(shutDoor, cur, elev, {front})
         if path is None and s['landmark'].get('sea'):              # an islet in open sea: by Surf
             path, _, e = bfs(shutDoor, cur, elev, {front}, water)
@@ -361,6 +364,27 @@ def switchedWalk(floor, grid, start, goal):
     fail(f'{floor["map"]}: no way from {start} to {goal}, whatever is pressed')
 
 
+def doorWalk(floor, grid, start, goal):
+    """The way over a floor whose parts are joined by doors (overworld/solver/wreck.js): [(key, cell, through a door)]."""
+    doors = {(tuple(d['from']), d['key']): tuple(d['to']) for d in floor['doors']}
+    prev, q = {start: None}, collections.deque([start])
+    while q:
+        c = q.popleft()
+        if c == goal:
+            out = []
+            while prev[c]:
+                b, d, through = prev[c]
+                out.append((d, c, through))
+                c = b
+            return out[::-1]
+        for d, (dx, dy) in STEP.items():
+            n = doors.get((c, d), (c[0] + dx, c[1] + dy))
+            if n not in prev and grid.get(n, (False, 0))[0] and grid[n][1] != 1:
+                prev[n] = (c, d, (c, d) in doors)
+                q.append(n)
+    fail(f'{floor["map"]}: no way from {start} to {goal}, by any door')
+
+
 def inside(floors, maps, kb, front, far=None, through=False):
     """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
     again, to the far end of the last floor, and back to the tile before the door. `through`: only straight from door to door."""
@@ -373,7 +397,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
         beh = {(x, y): kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'] for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)}
         jumps.append({c: JUMP[v] for c, v in beh.items() if v in JUMP})
         ices.append({c for c, v in beh.items() if v == 'ICE' and grids[-1][c][0]})
-        for c in f.get('thinIce', {}).get('ice', []):           # ice that breaks: walked only on purpose
+        for c in f.get('thinIce', {}).get('ice', []) + f.get('cracks', []):           # ice and ground that break: walked only on purpose
             grids[-1][tuple(c)] = (False, 0)
         for way in f.get('gates', {}):                          # the other half of a gate two tiles wide
             grids[-1][f['ways'][way][0] + 1, f['ways'][way][1]] = (False, 0)
@@ -395,6 +419,12 @@ def inside(floors, maps, kb, front, far=None, through=False):
             elif last:                                  # stairs walked into from the side
                 way = next(w for w, c in floors[k]['ways'].items() if tuple(c) == tuple(goal))
                 moves.append(('D' if way == 'out' else {'E': 'R', 'W': 'L'}[floors[k]['sides'][way]], last, 'warp'))
+            return
+        if 'doors' in floors[k]:
+            for d, c, through in doorWalk(floors[k], {**grids[k], **shut}, tuple(start), tuple(goal)):
+                moves.append((d, (floors[k]['map'], *c), *(['warp'] if through else [])))
+            if last:                                        # stairs walked into from the side, the way out over its mat
+                moves.append(('R' if tuple(goal) != tuple(floors[k]['ways'].get('out', ())) else 'D', last, 'warp'))
             return
         path, c, _ = bfs({**grids[k], **shut}, tuple(start), grids[k][tuple(start)][1], {tuple(goal)}, jumps=jumps[k], ice=ices[k])
         if path is None:
@@ -475,13 +505,25 @@ def inside(floors, maps, kb, front, far=None, through=False):
         walk(k, cur, out[0])
         for a, b in zip([out[0], *way], [*way, out[1]]):
             moves.append((next(d for d, s in STEP.items() if (a[0] + s[0], a[1] + s[1]) == b), (f['map'], *b)))
-        a, b = out[1], way[-1]
-        below = next(j for j in (k - 1, k + 1) if 0 <= j < len(floors) and floors[j]['map'] == f['thinIce']['below'])
+        return fall(k, out[1], way[-1], next(j for j in (k - 1, k + 1) if 0 <= j < len(floors) and floors[j]['map'] == f['thinIce']['below']))
+
+    def visitCracks(k, cur):
+        """Onto cracked ground (overworld/solver/pillar.js): down to the floor below, and up again."""
+        a, b = next(((x + dx, y + dy), (x, y)) for x, y in floors[k]['cracks'] for dx, dy in STEP.values() if grids[k].get((x + dx, y + dy), (False,))[0])
+        walk(k, cur, a)
+        return fall(k, a, b, k - 1)
+
+    def fall(k, a, b, below):
+        """From a onto b, which gives way, and back to floor k by its ladder."""
+        f = floors[k]
         moves.append((next(d for d, s in STEP.items() if (a[0] + s[0], a[1] + s[1]) == b), (floors[below]['map'], *b), 'warp'))
         if below > k:
             homeward(below, b, floors[below]['ways']['back'], (f['map'], *f['ways']['on']), swum=False)
         else:
-            onward(below, b, floors[below]['ways']['on'], (f['map'], *f['ways']['back']))
+            x, y = f['ways']['back']
+            onward(below, b, floors[below]['ways']['on'], (f['map'], x, y + bool(f.get('stairs'))))
+            if f.get('stairs'):                                     # whoever comes out of a doorway has taken a step already
+                return x, y + 1
         x, y = f['ways']['on' if below > k else 'back']                # off the ladder, so that it can be taken again
         d, c = next((d, (x + dx, y + dy)) for d, (dx, dy) in STEP.items() if grids[k].get((x + dx, y + dy), (False,))[0])
         moves.append((d, (f['map'], *c)))
@@ -557,6 +599,10 @@ def inside(floors, maps, kb, front, far=None, through=False):
             walk(k, cur, (g['x'] - dx, g['y'] - dy))
             cur = (g['x'] + dx, g['y'] + dy)
             moves.append((key, (floors[k]['map'], *cur)))
+        for door in f.get('doors', []):                 # through every door, both ways
+            walk(k, cur, door['from'])
+            cur = tuple(door['to'])
+            moves.append((door['key'], (f['map'], *cur), 'warp'))
         for lake in f.get('lakes', []):                 # onto the water by Surf, a tile further, and back ashore
             x, y = lake['x'], lake['y']
             bank = tuple(lake['from'])
@@ -603,6 +649,8 @@ def inside(floors, maps, kb, front, far=None, through=False):
             cur = visitRink(k, cur, rink)
         if 'thinIce' in f:
             cur = visitThinIce(k, cur)
+        if f.get('cracks'):
+            cur = visitCracks(k, cur)
         if 'exit' in f['ways']:
             homeward(k, cur, f['ways']['exit'])
             grids[k] = dict(asFound[k])

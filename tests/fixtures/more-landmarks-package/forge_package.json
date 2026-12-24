@@ -50,6 +50,18 @@
     {
       "file": "maps/MoreLandmarks_0_1_B2F.json",
       "group": "gMapGroup_MoreLandmarksInside"
+    },
+    {
+      "file": "maps/MoreLandmarks_1_1_1F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
+    },
+    {
+      "file": "maps/MoreLandmarks_1_1_2F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
+    },
+    {
+      "file": "maps/MoreLandmarks_1_1_3F.json",
+      "group": "gMapGroup_MoreLandmarksInside"
     }
   ],
   "quickStart": {
@@ -568,6 +580,228 @@
           "door": [
             25,
             22
+          ],
+          "floors": [
+            {
+              "map": "MAP_MORELANDMARKS_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  5,
+                  13
+                ],
+                "on": [
+                  11,
+                  1
+                ]
+              },
+              "gates": {
+                "out": "S"
+              },
+              "stairs": true
+            },
+            {
+              "map": "MAP_MORELANDMARKS_1_1_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  11,
+                  1
+                ],
+                "on": [
+                  1,
+                  1
+                ]
+              },
+              "cracks": [
+                [
+                  9,
+                  3
+                ],
+                [
+                  9,
+                  5
+                ],
+                [
+                  11,
+                  5
+                ],
+                [
+                  12,
+                  5
+                ],
+                [
+                  9,
+                  6
+                ],
+                [
+                  10,
+                  6
+                ],
+                [
+                  11,
+                  6
+                ],
+                [
+                  12,
+                  6
+                ],
+                [
+                  10,
+                  8
+                ],
+                [
+                  12,
+                  8
+                ],
+                [
+                  10,
+                  9
+                ],
+                [
+                  8,
+                  11
+                ],
+                [
+                  9,
+                  11
+                ],
+                [
+                  10,
+                  11
+                ],
+                [
+                  11,
+                  11
+                ],
+                [
+                  8,
+                  12
+                ],
+                [
+                  9,
+                  12
+                ],
+                [
+                  10,
+                  12
+                ],
+                [
+                  11,
+                  12
+                ],
+                [
+                  9,
+                  13
+                ],
+                [
+                  10,
+                  13
+                ],
+                [
+                  11,
+                  13
+                ]
+              ],
+              "stairs": true
+            },
+            {
+              "map": "MAP_MORELANDMARKS_1_1_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  1,
+                  1
+                ],
+                "end": [
+                  13,
+                  5
+                ]
+              },
+              "cracks": [
+                [
+                  10,
+                  3
+                ],
+                [
+                  11,
+                  3
+                ],
+                [
+                  12,
+                  3
+                ],
+                [
+                  13,
+                  3
+                ],
+                [
+                  9,
+                  4
+                ],
+                [
+                  10,
+                  4
+                ],
+                [
+                  11,
+                  4
+                ],
+                [
+                  12,
+                  4
+                ],
+                [
+                  13,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  0,
+                  6
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  6
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  0,
+                  7
+                ],
+                [
+                  9,
+                  10
+                ],
+                [
+                  10,
+                  10
+                ],
+                [
+                  11,
+                  10
+                ]
+              ],
+              "stairs": true
+            }
           ]
         }
       }

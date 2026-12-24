@@ -377,7 +377,7 @@ def plant(engine):
         'status': "FireRed's Power Plant, with Aqua Hideout's stairs in its walls (approved), and New Mauville's bars and buttons (to be shown to the owner)",
         'note': "The inside of FireRed's Power Plant as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
                 "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here.",
-        'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
+        'needs': ['statueSwitches'], 'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
 
 
 # A swamp: Petalburg Woods' gates, the foot of Route 119's very tall grass, and mud drawn for this project in the browns of the Cave tileset's rock, on General's grass. Mud's corners say where
@@ -428,7 +428,7 @@ def swamp(engine):
             top = [drawn(cut, 'secondary/cave', 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
             out.append(('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), grass + top, 1, 'NO_RUNNING', 0, 3))
     write('swamp', cut, out, {
-        'status': "Emerald's gates and very tall grass; the mud is ours (new art for mud approved by the owner, this drawing to be shown)",
+        'status': "Emerald's gates and very tall grass; the mud is ours (approved by the owner)",
         'note': "What a swamp needs beside General's own tiles: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. "
                 "No pixel or colour of the games is stored here. Tiles below 512 are General's grass. The mud is this project's drawing ('drawn', colours by their number in the palette); nobody runs or cycles on it.",
         'tileset': 'gTileset_Swamp', 'secondary': 'swamp', 'folder': 'data/tilesets/secondary/swamp'})
@@ -459,10 +459,10 @@ def mansion(engine):
                 add(m, f'switch {state}: {shut} shut in {shutIn}', m in MANSION_FLOOR, 3)          # swapped in place, so at one height
         add((788, 845)[state], f'switch {state}: statue', True)
     write('mansionHalls', cut, out, {
-        'status': "FireRed's Pokemon Mansion; to be shown to the owner",
+        'status': "FireRed's Pokemon Mansion; approved by the owner",
         'note': "The inside of FireRed's Pokemon Mansion as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
                 "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other.",
-        'tileset': 'gTileset_MansionHalls', 'secondary': 'mansionhalls', 'folder': 'data/tilesets/secondary/mansion_halls'})
+        'needs': ['statueSwitches'], 'tileset': 'gTileset_MansionHalls', 'secondary': 'mansionhalls', 'folder': 'data/tilesets/secondary/mansion_halls'})
 
 
 # A power plant in the tiles of Emerald's New Mauville, which keep their Emerald numbers in their names (also in tools/overworld/buildCaveRules.py), with Aqua Hideout's framed stairs. The tiles its
@@ -499,7 +499,7 @@ def mauville(engine):
         'status': "Emerald's New Mauville, with Aqua Hideout's stairs in its walls; to be shown to the owner",
         'note': "The inside of Emerald's New Mauville as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
                 "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other. 'shown' is what stands beside what in Emerald's own New Mauville, by Emerald's numbers.",
-        'shown': shown, 'tileset': 'gTileset_NewMauvilleHalls', 'secondary': 'newmauvillehalls', 'folder': 'data/tilesets/secondary/new_mauville_halls'})
+        'shown': shown, 'needs': ['statueSwitches'], 'tileset': 'gTileset_NewMauvilleHalls', 'secondary': 'newmauvillehalls', 'folder': 'data/tilesets/secondary/new_mauville_halls'})
 
 
 SETS = {'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
