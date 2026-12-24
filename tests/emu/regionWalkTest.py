@@ -69,7 +69,7 @@ def world(pkg, maps, kb):
 
     def passable(coll, beh):
         return (coll == 0 and not beh.startswith('JUMP_') and not beh.startswith('IMPASSABLE')
-                and (beh == 'SHALLOW_WATER' or not any(w in beh for w in ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT'))))
+                and (beh == 'SHALLOW_WATER' or beh.startswith('BRIDGE_OVER') or not any(w in beh for w in ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT'))))
     x0, y0 = min(s['x'] for s in sq), min(s['y'] for s in sq)
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
@@ -117,7 +117,7 @@ def bfs(grid, start, startElev, goal, water=(), jumps=()):
                 n = (n[0] + dx, n[1] + dy)
             t = grid.get(n)
             if n in water and e in (1, 3):
-                ne, d = 1, d if c in water else d.lower()
+                ne, d = 1, d if c in water or (e == 1 and grid[c][1] == 15) else d.lower()     # still afloat under a raised bridge
             elif not t or not t[0] or (t[1] != 3 if c in water else not fits(e, t[1])):
                 continue
             else:
@@ -208,6 +208,21 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 moves.append(('D', owner[cur]))
                 if not grid[cur][0]:
                     fail(f'the ledge above {owner[cur]} lands on a tile nobody can stand on')
+    # by Surf under every raised bridge, from the south side of its deck to the north, and back ashore
+    for s in sq.values() if not doorsOnly else ():
+        if 'raised' not in s:
+            continue
+        r = s['raised']
+        deck = {x for x in range(N) if grid[at(s, (x, r['row']))][1] == 15}
+        rows = [{at(s, (x, y)) for x in deck if at(s, (x, y)) in water} for y in (r['row'] + 5, r['row'] - 2)]
+        ashore = {c for c, (ok, e) in grid.items() if ok and e == 3 and owner[c][0] == s['map']}
+        for goals in rows + [ashore]:
+            path, cur2, elev = bfs(grid, cur, elev, goals, water)
+            if path is None:
+                fail(f'no way by Surf under the raised bridge of {s["map"]}')
+            for d in path:
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+                moves.append((d, owner[cur]))
     # over the edge on top of every hill that runs on into the next square, and back
     def topped(m, c):
         return maps[m]['blocks']['metatile'][c // N][c % N] == HILLTOP

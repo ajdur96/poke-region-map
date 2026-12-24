@@ -82,6 +82,10 @@ RED_CLIFF = {'NW': 619, 'N': 620, 'NE': 621, 'W': 611, 'E': 796, 'SW': 627, 'S':
              'upW': 624, 'upE': 626, 'upSW': 632, 'upS': 628, 'upSE': 634}
 RED_ROCK = {'top': 625, 'foot': 628, 'wall': 628, 'lintel': 598, 'door': 606}
 CRATER = [[635, 628, 628, 628, 636], [838, 811, 811, 811, 649], [838, 701, 701, 701, 649], [932, 931, 931, 931, 639]]
+# O8a the raised bridge (gorge.js), as Route 120 has it: two rows of planks from hilltop to hilltop (end, over the wall, first, middle, last, over
+# the wall, end) and its shadow on the water. The hilltop beside an end is a tile between two heights, as there
+RAISED_SECONDARY = 'fortree'
+RAISED = {'deck': [[751, 779, 661, 663, 662, 780, 751], [759, 787, 669, 671, 670, 788, 759]], 'shadow': [622, 631, 623]}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -214,6 +218,15 @@ def volcanoCells(kb):
             'crater': [[cell(m) for m in row] for row in CRATER]}
 
 
+def raisedCells(kb):
+    """The raised bridge's states, each at Route 120's collision and elevation."""
+    def cell(m):
+        (coll, elev, _n), = kb['cells'][RAISED_SECONDARY][str(m)]
+        return f'{RAISED_SECONDARY}:{m}', coll, elev, 'landmark'
+    assert [0, 0] in [t[:2] for t in kb['cells']['general'][str(CLIFF_TOP)]]
+    return {'deck': [[cell(m) for m in row] for row in RAISED['deck']], 'shadow': [cell(m) for m in RAISED['shadow']], 'beside': (CLIFF_TOP, 0, 0, 'landmark')}
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
@@ -281,8 +294,10 @@ def build(engine, sec):
     looks = landmarkLooks(kb) if wet else {}
     relief = reliefCells(kb) if wet else {}
     red = volcanoCells(kb) if wet else {}
+    raised = raisedCells(kb) if wet else {}
     marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
-                                                                           *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row)} if relief else set())
+                                                                           *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
+                                                                           *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside']} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
@@ -303,6 +318,8 @@ def build(engine, sec):
     for d in ('east', 'south'):
         # a tile of another tileset only ever meets General tiles and its own, by that tileset's pairs
         legal = {s: standIns(legalPairs(kb, s or sec, d) | (approved[d] if not s else approvedFor(s, d))) for s in {secOf(c) for c in keys}}
+        if wet:      # a raised bridge's hill stands right at the bank; every other hill keeps off the water
+            legal[''] |= {p for p in approvedFor(RAISED_SECONDARY, d) if max(p) < NUM_PRIMARY}
         ids = [(c, numericId(keyOf(c)), secOf(c)) for c in keys]
         out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)] for a, i, s in ids for b, j, t in ids
                   if (i, j) in legal[s or t] and (s == t or min(i, j) < NUM_PRIMARY)]
@@ -368,6 +385,8 @@ def build(engine, sec):
                          'rims': [{k: index[c] for k, c in r.items()} for r in relief['rims']]}
         out['volcano'] = {'secondary': 'lavaridge', 'cliff': {k: index[c] for k, c in red['cliff'].items()}, 'rock': {k: index[c] for k, c in red['rock'].items()},
                           'crater': [[index[c] for c in row] for row in red['crater']]}
+        out['raised'] = {'secondary': RAISED_SECONDARY, 'deck': [[index[c] for c in row] for row in raised['deck']],
+                         'shadow': [index[c] for c in raised['shadow']], 'beside': index[raised['beside']]}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]
