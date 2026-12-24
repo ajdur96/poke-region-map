@@ -335,11 +335,12 @@ PRESSED = [0]              # which way round the statues' barriers stand: one sw
 
 
 def switchedWalk(floor, grid, start, goal):
-    """The way over a floor with barriers that statues switch, on foot and by the fewest steps and presses: [(key, cell, pressed)]. Leaves PRESSED as it ends."""
+    """The way over a floor with barriers that statues or floor buttons switch, on foot and by the fewest steps and presses: [(key, cell, pressed)]. Leaves PRESSED as it ends."""
     w, after = max(x for x, _ in grid) + 1, {}
     for c, b in floor['switches']['after']:
         after[c % w, c // w] = (b >> 10 & 3 == 0, 3)
-    way, statues = [grid, {**grid, **after}], {(s['x'], s['y']) for s in floor['switches']['statues']}
+    way, statues = [grid, {**grid, **after}], {(s['x'], s['y']) for s in floor['switches'].get('statues', [])}
+    buttons = {(b['x'], b['y']): b['sets'] for b in floor['switches'].get('buttons', [])}          # stepped on, and down for good until one of the other colour is
     first = (start, PRESSED[0])
     prev, q = {first: None}, collections.deque([first])
     while q:
@@ -348,12 +349,12 @@ def switchedWalk(floor, grid, start, goal):
             out, PRESSED[0] = [], s
             while prev[k]:
                 b, d = prev[k]
-                out.append((d, k[0], b[1] != k[1]))
+                out.append((d, k[0], b[0] == k[0]))
                 k = b
             return out[::-1]
         for d, (dx, dy) in STEP.items():
             n = (c[0] + dx, c[1] + dy)
-            n = (c, 1 - s) if n in statues else (n, s) if way[s].get(n, (False,))[0] else None
+            n = (c, 1 - s) if n in statues else (n, buttons.get(n, s)) if way[s].get(n, (False,))[0] else None
             if n and n not in prev:
                 prev[n] = (k, d)
                 q.append(n)
@@ -381,7 +382,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 grids[-1][o['x'], o['y']] = (False, 0)
     barred = [{(o['x'], o['y']) for o in f.get('objects', []) if o.get('way')} for f in floors]          # rocks across the way on: smashed again on every visit
     asFound = [dict(g) for g in grids]                  # leaving a floor puts its rocks and boulders back
-    moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
+    moves = [('U', (floors[0]['map'], floors[0]['ways']['out'][0], floors[0]['ways']['out'][1] + bool(floors[0].get('stairsOut'))), 'warp')]
 
     def walk(k, start, goal, last=None):
         """Walk floor k to a cell; `last` is where the ladder there comes out."""
@@ -389,7 +390,9 @@ def inside(floors, maps, kb, front, far=None, through=False):
         if 'switches' in floors[k]:
             for d, c, press in switchedWalk(floors[k], {**grids[k], **shut}, tuple(start), tuple(goal)):
                 moves.append((d, (floors[k]['map'], *c), 'press') if press else (d, (floors[k]['map'], *c)))
-            if last:                                    # stairs walked into from the side
+            if last and 'sides' not in floors[k]:
+                moves[-1] = (moves[-1][0], last, 'warp')
+            elif last:                                  # stairs walked into from the side
                 way = next(w for w, c in floors[k]['ways'].items() if tuple(c) == tuple(goal))
                 moves.append(('D' if way == 'out' else {'E': 'R', 'W': 'L'}[floors[k]['sides'][way]], last, 'warp'))
             return
@@ -522,7 +525,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
     for k, f in enumerate(floors):
         cur = f['ways']['out' if k == 0 else 'back']
         shutIn = nookCells(f, grids[k], jumps[k])                 # what rocks and boulders shut off is passed by
-        cur, high = [cur[0], cur[1] + bool(f.get('outdoor') or (k and f.get('stairs') and 'sides' not in f))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
+        cur, high = [cur[0], cur[1] + bool(f.get('outdoor') or (k and f.get('stairs') and 'sides' not in f) or f.get('stairsOut'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
         while high:                                     # one spot on each terrace
             goal = min(high)
             walk(k, cur, goal)
@@ -614,8 +617,9 @@ def inside(floors, maps, kb, front, far=None, through=False):
             for j in range(k, 0, -1):
                 homeward(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *onto(j - 1)))
                 cur = onto(j - 1)
-            homeward(0, cur, floors[0]['ways']['out'])
-    moves.append(('D', front, 'warp'))
+            homeward(0, cur, floors[0]['ways']['out'], front if floors[0].get('stairsOut') else None)
+    if not floors[0].get('stairsOut'):          # else up the stairs and out already
+        moves.append(('D', front, 'warp'))
     return moves
 
 

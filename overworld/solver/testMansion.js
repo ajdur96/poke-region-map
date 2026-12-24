@@ -1,7 +1,7 @@
 // D4 tests: the floors of a mansion (mansion.js): rooms between thin walls, with barriers that statues open and shut. Node, node-tests CI job. Usage: node overworld/solver/testMansion.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const G = require('./gates.js'), I = require('./interiors.js'), M = require('./mansion.js'), { loadKb } = require('./loadKb.js');
+const G = require('./gates.js'), I = require('./interiors.js'), { solve } = require('./switches.js'), { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..'), text = p => fs.readFileSync(p, 'utf8'), load = p => JSON.parse(text(p)), N = 24, SET = path.join(ROOT, 'engine', 'mansionHalls');
 const kb = loadKb(), rules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
@@ -21,8 +21,8 @@ check(floors.every(f => { const after = new Map(f.switches.after); return f.bloc
 check(floors.every(f => f.switches.statues.every(({ x, y }) => (f.blocks[y*f.w + x] & 1023) === L.statue)), 'a statue wherever one is listed');
 
 // the puzzle on its own: a room shut in for good is refused, and so is a barrier nobody ever finds open
-check(M.solve(2, [[0, 1, 0]], new Set([0]), [0, 1], a => 1 - a) === null, 'a barrier that shuts behind the player with no statue there is refused');
-check(JSON.stringify(M.solve(2, [[0, 1, 0]], new Set([0, 1]), [0, 1], a => 1 - a)) === '[1,0,1,0]', 'presses are counted');
+check(solve(2, [[0, 1, 0]], new Set([0]), [0, 1], a => 1 - a) === null, 'a barrier that shuts behind the player with no statue there is refused');
+check(JSON.stringify(solve(2, [[0, 1, 0]], new Set([0, 1]), [0, 1], a => 1 - a)) === '[1,0,1,0]', 'presses are counted');
 check(JSON.stringify(make(4242)) === JSON.stringify(list) && JSON.stringify(make(7)) !== JSON.stringify(list), 'the same seed makes the same mansions, another seed others');
 // the gate itself
 const [a] = make(4242), f = a.floors[0], s = f.switches.statues[0], c = s.y*f.w + s.x; for (const d of [-1, 1, f.w]) f.blocks[c + d] = f.blocks[c + d] | 1 << 10; check(!G.inside(kb, [a], approved).pass, 'a statue walled in is refused');

@@ -476,7 +476,7 @@ def halls():
     """The same with the ids of engine/powerPlant."""
     n = named('powerPlant')
     own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else n[f'plant {v}']          # noqa: E731
-    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}}
+    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}, **switchRuns('powerPlant', 13, ('blue button', 'green button'))}}
 
 
 def hallPairs():
@@ -522,10 +522,24 @@ def hallPairs():
                 join(f'{k} {i}', f'{k} {i + 1}', 'E')
             if i < 3:
                 join(f'{k} {i}', f'{k} {i + 3}', 'S')
+    # the bars and the buttons, each looked at as what it stands on: across a doorway from floor to floor between two walls, or from a wall's cap down over the floor
+    base, bars = (667, 671, 671, 667, 671, 671, 653, 661, 680, 688, 669, 671, 671), {}
+    for s in (0, 1):
+        for c in ('blue', 'green'):
+            for j, m in enumerate(base):
+                name = f'switch {s}: {c} {j}'
+                t[name], bars[name] = {**t[m]}, (j, s, c)
+            t[f'switch {s}: {c} button'] = {**t[671]}
     built, barrel = ('top', 'cap', 'face'), {720: 'top', 721: 'top', 728: 'mid', 729: 'low'}
 
     def beside(a, b):
         p, q = t[a], t[b]
+        (i, *u), (j, *v) = bars.get(a, (-1, 0)), bars.get(b, (-1, 0))
+        if 0 <= i < 6 or 0 <= j < 6:          # three tiles side by side, with a wall at either end
+            if i in (0, 1, 3, 4) or j in (1, 2, 4, 5):
+                return u == v and j == i + 1
+            if i >= 0 and j >= 0 or 'floor' == (q if i >= 0 else p)['kind']:
+                return False
         if p['E'] is not None or q['W'] is not None:
             return p['E'] == b
         k, m = p['kind'], q['kind']
@@ -550,6 +564,10 @@ def hallPairs():
 
     def below(a, b):
         p, q = t[a], t[b]
+        (i, *u), (j, *v) = bars.get(a, (-1, 0)), bars.get(b, (-1, 0))
+        follows = {0: 3, 1: 4, 2: 5, 6: 7, 7: 10, 8: 9, 9: 10, 10: 11, 11: 12}
+        if i in follows or j in follows.values():
+            return u == v and follows.get(i) == j
         if a in barrel or b in barrel:
             u, v = barrel.get(a), barrel.get(b)
             if u in ('top', 'mid') or v in ('mid', 'low'):
@@ -570,7 +588,7 @@ def hallPairs():
             return k == 'floor' and 'N' not in arms(q) and 't' not in edge(q)
         return m == 'floor' and (q['v'] == '*' and k == 'floor' or q['v'] != '*' and ('N' in q['v']) == (k == 'face'))
     at = lambda m: n[m if isinstance(m, str) else f'plant {m}']          # noqa: E731
-    names = {m: f'stairs {m}' if isinstance(m, str) else m for m in t}
+    names = {m: f'stairs {m}' if isinstance(m, str) and not m.startswith('switch') else m for m in t}
     return {d: sorted([at(names[a]), at(names[b])] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
 
 
@@ -588,6 +606,15 @@ MANSION = {'black': 8, 'side': {'left': {'': 680, 'wall': 672, 'edge': 739}, 'ri
            'open': [644, 652, 653, 661, 693, 776, 777, 778, 800, 801, 802]}
 
 
+def switchRuns(folder, bar, shown):
+    """The tiles a switch changes, before and after it, and which of them are solid: of 'bar' tiles of each colour and the 'shown' that show how it stands."""
+    n = named(folder)
+    with open(os.path.join(HERE, '..', '..', 'engine', folder, 'metatiles.json'), encoding='utf-8') as f:
+        solid = {m['id']: m['collision'] for m in json.load(f)['metatiles']}
+    runs = [[n[f'switch {s}: {c} {j}'] for c in ('blue', 'green') for j in range(bar)] + [n[f'switch {s}: {c}'] for c in shown] for s in (0, 1)]
+    return {'bar': bar, 'switch': runs, 'switchShut': [[solid[m] for m in run] for run in runs]}
+
+
 def mansion():
     """The same with the ids of engine/mansionHalls."""
     n = named('mansionHalls')
@@ -596,6 +623,66 @@ def mansion():
         solid = {m['id']: m['collision'] for m in json.load(f)['metatiles']}
     runs = [[n[f'switch {s}: {b} shut in {i}'] for i in (0, 1) for b in MANSION_BARS] + [n[f'switch {s}: statue']] for s in (0, 1)]
     return {'secondary': 'mansionhalls', 'music': 'MUS_RG_POKE_MANSION', **own(MANSION), 'bar': len(MANSION_BARS), 'switch': runs, 'switchShut': [[solid[m] for m in run] for run in runs]}
+
+
+# A power plant as Emerald's New Mauville (overworld/solver/mauville.js, engine/newMauville), by Emerald's numbers. What a wall or a floor tile is, as mauville.js calls it, and what stands on the floors
+MAUVILLE_TILES = {'black': 520, 'wall': 551, 'wall west': 677, 'wall east': 678, 'foot': 551, 'foot west': 661, 'foot east': 662, 'foot thin': 656, 'face': 551, 'face west': 659, 'face east': 660,
+                  'face thin': 672, 'cap': 543, 'cap west': 651, 'cap east': 652, 'cap thin': 664, 'cap over west': 608, 'cap over east': 609, 'thin low': 657, 'west joined': 649, 'east joined':
+                  650, 'west low': 632, 'east low': 634, 'side west': 624, 'side east': 626, 'side thin': 656, 'corner west': 640, 'corner east': 642, 'top west': 616, 'top west joined': 671, 'top east joined': 679, 'top east': 618, 'top thin':
+                  648, 'lip': 567, 'lip dark': 633, 'lip dark joined': 663, 'lip post': 658, 'lip end': 669, 'lip start': 670, 'lip side end': 653, 'lip side start': 654, 'floor': 528, 'floor dark':
+                  637, 'floor shade': 559, 'floor shade corner': 629, 'floor shade start': 639, 'floor corner': 638, 'floor notch': 645}
+MAUVILLE = {'machine': [[724, 725, 0], [732, 733, 629], [740, 741, 637], [639, 559, 638]], 'shelf': [[665, 666], [673, 674], [681, 682]], 'table': [[675, 676], [683, 684]], 'chair': 712,
+            'consoles': {'first': [[[726], [750]], [[727], [751]]], 'next': [[[726], [734]], [[727], [735]]]}, 'wallThings': [[[688, 689], [696, 697]], [[690], [698]], [[691], [699]], [[692], [700]], [[692, 692], [700, 701]]],
+            'crate': {'lit': [704, 704, 705], 'dark': [706, 706, 707]}, 'window': [623, 631], 'under': [559, 629, 637, 638, 639, 681, 682, 696, 697, 698, 699, 700, 701, 734, 735, 750, 751]}
+
+
+def mauville():
+    """The same with the ids of engine/newMauville."""
+    n = named('newMauville')
+    own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else v and n[f'mauville {v}']          # noqa: E731
+    framed = {k: [[n[f'stairs {k} {i}'] for i in range(j, j + 3)] for j in (0, 3)] for k in ('up', 'down')}
+    return {'secondary': 'newmauvillehalls', 'music': 'MUS_MT_PYRE', 'tile': own(MAUVILLE_TILES), **own(MAUVILLE), 'stairs': {'out': own([[604, 622, 605], [659, 630, 660]]), **framed}, **switchRuns('newMauville', 4, ('blue button', 'green button'))}
+
+
+# what a tile of New Mauville's stands in the place of: a bar, a console or a crate is a piece of cap, face, shaded floor or floor to whatever is beside it
+MAUVILLE_PLAIN = {543: (694, 695, 617, 665, 666, 680, 622), 551: (702, 703, 625, 673, 674, 688, 689, 690, 691, 692, 724, 725, 726, 727, 720, 721, 722, 723, 631), 559: (710, 711, 621, 681, 682, 696, 697, 698, 699, 700, 701, 708,
+                  732, 733, 734, 735, 750, 751, 728, 729, 730, 731, 630), 567: (718, 719, 641, 623), 528: (558, 566, 574, 591, 600, 675, 676, 683, 684, 704, 705, 712, 740, 741, 736, 737, 738, 739, 744, 745, 746, 747), 637: (706, 707), 629: (693,),
+                  633: (647,), 608: (604,), 609: (605,)}
+MAUVILLE_PIECES = [[[665, 666], [673, 674], [681, 682]], [[675, 676], [683, 684]], [[688, 689], [696, 697]], [[724, 725], [732, 733], [740, 741]], [[604, 622, 605], [659, 630, 660]]]
+
+
+def mauvillePairs():
+    """What may stand beside what in New Mauville's rooms: whatever Emerald's own New Mauville shows, with anything that stands against a wall or on a floor looked at as the wall or floor it hides;
+    and whatever is made of several tiles stands whole. MAUVILLE_MORE are the joints that Emerald has the tiles for but doesn't show."""
+    n = named('newMauville')
+    with open(os.path.join(HERE, '..', '..', 'engine', 'newMauville', 'metatiles.json'), encoding='utf-8') as f:
+        shown = json.load(f)['shown']
+    plain = {m: k for k, ms in MAUVILLE_PLAIN.items() for m in ms}
+    view = {name: int(name.split()[1]) for name in n if name.startswith('mauville')}
+    view.update({f'stairs {k} {i}': (543, 551)[i//3] for k in ('up', 'down') for i in range(6)})
+    view.update({f'switch {s}: {c} {j}': (543, 551, 559, 567)[j] for s in (0, 1) for c in ('blue', 'green') for j in range(4)})
+    view.update({f'switch {s}: {c} button': 528 for s in (0, 1) for c in ('blue', 'green')})
+    view = {name: plain.get(m, m) for name, m in view.items()}
+    may = {d: {(plain.get(a, a), plain.get(b, b)) for a, b in shown[d] + MAUVILLE_MORE[d]} for d in ('east', 'south')}
+    pieces = [[[f'mauville {m}' for m in row] for row in p] for p in MAUVILLE_PIECES] + [[[f'stairs {k} {i}' for i in range(j, j + 3)] for j in (0, 3)] for k in ('up', 'down')]
+    pieces += [[[f'switch {s}: {c} {j}'] for j in range(4)] for s in (0, 1) for c in ('blue', 'green')]
+    joined = {'east': {}, 'south': {}}
+    for p in pieces:
+        for y, row in enumerate(p):
+            for x, m in enumerate(row):
+                if m not in ('mauville 659', 'mauville 660'):          # the ends of a wall, beside the stairs and elsewhere
+                    if x + 1 < len(row) and row[x + 1] != 'mauville 660':
+                        joined['east'][m] = row[x + 1]
+                    if y + 1 < len(p) and p[y + 1][x] not in ('mauville 659', 'mauville 660'):
+                        joined['south'][m] = p[y + 1][x]
+    ends = {d: set(v.values()) for d, v in joined.items()}
+    rule = lambda d, a, b: joined[d][a] == b if a in joined[d] else b not in ends[d] and (view[a], view[b]) in may[d]          # noqa: E731
+    return {d: sorted([n[a], n[b]] for a in n for b in n if rule(d, a, b)) for d in ('east', 'south')}
+
+
+# Emerald has these tiles, but not beside one another in the one map it draws with them
+MAUVILLE_MORE = {'east': [(520, 649), (567, 652), (653, 567), (661, 551), (663, 669), (677, 660), (678, 677)],
+                 'south': [(551, 608), (551, 609), (551, 616), (551, 648), (551, 671), (551, 679), (567, 677), (640, 543), (640, 671), (642, 618), (642, 679), (661, 649), (661, 651)]}
 
 
 def mansionPairs():
@@ -919,7 +1006,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'inFog': IN_FOG}
 
 
 def main():

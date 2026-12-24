@@ -124,8 +124,17 @@
       "tallGrass": 0.55, "ledges": [1, 2, 1], "gateSteps": [40, 50, 40]
     },
     "power-plant": {
-      "floors": [[49, 40], [45, 36], [41, 32]], "roomLeast": [7, 5], "roomMost": [16, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.35,
-      "generators": [2, 2, 3], "consoles": [7, 6, 6], "barrels": [24, 18, 12], "rubble": [90, 75, 60], "ladderSteps": [40, 40, 35]
+      "looks": ["plant", "mauville"],
+      "byLook": {
+        "plant": {
+          "floors": [[49, 40], [45, 36], [41, 32]], "roomLeast": [7, 5], "roomMost": [16, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.35,
+          "generators": [2, 2, 3], "consoles": [7, 6, 6], "barrels": [24, 18, 12], "rubble": [90, 75, 60], "barriers": 0.9, "buttons": [2, 5], "presses": [2, 3, 4], "ladderSteps": [40, 40, 35]
+        },
+        "mauville": {
+          "floors": [[50, 42], [46, 38], [46, 38]], "roomLeast": [6, 5], "roomMost": [13, 9], "columns": [3, 4], "gap": [4, 7], "shared": 0.4, "passages": 0.55, "loops": 0.6, "thinWalls": 0.4,
+          "barriers": 0.9, "buttons": [2, 5], "presses": [2, 3, 4], "generators": [2, 2, 3], "shelves": [3, 3, 2], "consoles": [7, 6, 6], "tables": [2, 1, 1], "crates": [26, 20, 14], "ladderSteps": [30, 30, 30]
+        }
+      }
     },
     "mansion": {
       "floors": [[38, 35], [38, 38], [38, 35]], "roomLeast": [6, 4], "roomMost": [15, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.3,

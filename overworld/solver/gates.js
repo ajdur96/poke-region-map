@@ -210,21 +210,22 @@ function inside(kb, list, approved = null){
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }
 
-// A floor with barriers that statues switch: found either way round (the switch is one for all floors, and stays), from either end, every tile is reached and left again, and the way on asks for a press.
+// A floor with barriers that statues or floor buttons switch: found either way round (the switch is one for all floors, and stays), from either end, every tile is reached and left again, and the way on asks for a press.
 function switched(f, cells, K, bad){
   const w = f.w, after = f.blocks.slice(); for (const [c, b] of f.switches.after) after[c] = b; const ways = Object.entries(f.ways).map(([way, [x, y]]) => [way, y*w + x]), first = ways[0][1];
-  const maps = [cells, after.map(unpack)], n = cells.length, open = (c, s) => maps[s][c] && !maps[s][c].coll, statue = new Set(f.switches.statues.map(({ x, y }) => y*w + x));
-  const next = k => { const c = k % n, s = (k/n) | 0, out = []; for (const d of [-1, 1, -w, w]){ if (open(c + d, s)) out.push(c + d + s*n); if (statue.has(c + d)) out.push(c + (1 - s)*n); } return out; };
+  const maps = [cells, after.map(unpack)], n = cells.length, open = (c, s) => maps[s][c] && !maps[s][c].coll, statue = new Set((f.switches.statues || []).map(({ x, y }) => y*w + x)), button = new Map((f.switches.buttons || []).map(({ x, y, sets }) => [y*w + x, sets]));
+  const next = k => { const c = k % n, s = (k/n) | 0, out = []; for (const d of [-1, 1, -w, w]){ if (open(c + d, s)) out.push(c + d + (button.get(c + d) ?? s)*n); if (statue.has(c + d)) out.push(c + (1 - s)*n); } return out; };
   const reach = (starts, near) => { const seen = new Set(starts), todo = [...starts]; for (const k of todo) for (const q of near(k)) if (!seen.has(q)){ seen.add(q); todo.push(q); } return seen; };
   const back = new Map(); for (let k = 0; k < 2*n; k++) if (open(k % n, (k/n) | 0)) for (const q of next(k)){ if (!back.has(q)) back.set(q, []); back.get(q).push(k); }
   for (const c of statue){ if (!maps[0][c].coll || !maps[1][c].coll) bad(c, 'a statue the player walks into'); if (![-1, 1, -w, w].some(d => open(c + d, 0) && open(c + d, 1))) bad(c, 'a statue nobody can press'); for (const d of [-1, 1, -w, w]) if (open(c + d, 0) !== open(c + d, 1)) bad(c, 'a barrier that shuts on whoever presses the statue'); }
+  for (const [c, sets] of button){ if (!open(c, 0) || !open(c, 1)) bad(c, 'a button nobody can step on'); if (maps[0][c].id === maps[1][c].id) bad(c, 'a button that never looks pressed'); if (![0, 1].includes(sets)) bad(c, 'a button that sets nothing'); for (const d of [-1, 1, -w, w]) if (open(c + d, 0) !== open(c + d, 1)) bad(c, 'a barrier beside a button'); }
   if (!f.switches.after.some(([c]) => cells[c].coll && !maps[1][c].coll) || !f.switches.after.some(([c]) => !cells[c].coll && maps[1][c].coll)) bad(first, 'a switch that does not both open and shut');
   const every = new Set(cells.flatMap((v, c) => (open(c, 0) || open(c, 1) ? [c] : [])));
   for (const [way, c] of ways) for (const s of [0, 1]){ const got = reach([c + s*n], next), on = new Set([...got].map(k => k % n)), home = reach([c, c + n], k => back.get(k) || []);
     for (const q of every) if (!on.has(q)) bad(q, `open tile nobody can reach from the way ${way}`);
     for (const k of got) if (!home.has(k)) bad(k % n, `no way back to the way ${way}`); }
   for (const [way, c] of ways) for (const [other, d] of ways) if (way < other) for (const s of [0, 1]) for (const [a, b] of [[c, d], [d, c]]) if (reach([a + s*n], k => next(k).filter(q => q >= n === k >= n)).has(b + s*n)) bad(b, `the way from ${way} to ${other} needs no switch`);
-  for (const [way, c] of ways){ const b = K.behaviour(cells[c].id), want = way === 'out' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : SIDEWAYS[f.sides[way]]; if (want && b !== want) bad(c, `the way ${way} is no ${want}`); }
+  for (const [way, c] of ways){ const b = K.behaviour(cells[c].id), want = way === 'out' && !f.stairsOut ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.sides ? SIDEWAYS[f.sides[way]] : 'NON_ANIMATED_DOOR'; if (want && b !== want) bad(c, `the way ${way} is no ${want}`); }
 }
 const SIDEWAYS = { E:'UP_RIGHT_STAIR_WARP', W:'DOWN_LEFT_STAIR_WARP' };
 
