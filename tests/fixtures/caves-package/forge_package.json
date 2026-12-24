@@ -6,8 +6,7 @@
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
   "enginePatches": [
-    "caveTiles",
-    "skyPillarRoof"
+    "caveTiles"
   ],
   "maps": [
     {
@@ -52,6 +51,22 @@
     },
     {
       "file": "maps/Caves_0_1_B2F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_1_1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_1_B1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_1_B2F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_1_Seabed.json",
       "group": "gMapGroup_CavesInside"
     }
   ],
@@ -904,18 +919,164 @@
         },
         "drawn": [
           [
-            15,
-            10,
-            9,
-            17
+            13,
+            21,
+            5,
+            5
           ]
         ],
         "landmark": {
-          "kind": "tower",
-          "look": "tower",
+          "kind": "sea-cave",
+          "look": "mound",
           "door": [
-            19,
+            15,
             24
+          ],
+          "floors": [
+            {
+              "map": "MAP_CAVES_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  48,
+                  47
+                ],
+                "on": [
+                  11,
+                  15
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 35,
+                  "y": 37,
+                  "from": [
+                    35,
+                    36
+                  ],
+                  "size": 27,
+                  "walls": ""
+                },
+                {
+                  "x": 26,
+                  "y": 20,
+                  "from": [
+                    26,
+                    19
+                  ],
+                  "size": 40,
+                  "walls": "S"
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 40,
+                  "y": 18
+                },
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 44
+                },
+                {
+                  "dir": "S",
+                  "x": 50,
+                  "y": 42
+                }
+              ]
+            },
+            {
+              "map": "MAP_CAVES_1_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  25,
+                  46
+                ],
+                "on": [
+                  56,
+                  42
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "W",
+                  "x": 33,
+                  "y": 11
+                },
+                {
+                  "dir": "S",
+                  "x": 56,
+                  "y": 24
+                },
+                {
+                  "dir": "S",
+                  "x": 56,
+                  "y": 20
+                }
+              ]
+            },
+            {
+              "map": "MAP_CAVES_1_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  11,
+                  39
+                ],
+                "end": [
+                  58,
+                  30
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 13,
+                  "y": 46,
+                  "from": [
+                    14,
+                    46
+                  ],
+                  "size": 18,
+                  "walls": "S"
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "E",
+                  "x": 49,
+                  "y": 7
+                },
+                {
+                  "dir": "S",
+                  "x": 16,
+                  "y": 9
+                }
+              ],
+              "fog": true,
+              "dive": {
+                "from": [
+                  9,
+                  45,
+                  12,
+                  46
+                ],
+                "to": [
+                  34,
+                  45,
+                  37,
+                  46
+                ],
+                "chamber": [
+                  30,
+                  38,
+                  41,
+                  46
+                ],
+                "map": "MAP_CAVES_1_1_SEABED"
+              }
+            }
           ]
         }
       }

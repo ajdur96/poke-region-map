@@ -453,6 +453,34 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 swim(k, bank, lake['alcove'][:2])
                 swim(k, lake['alcove'][:2], bank)
             cur = bank
+        if 'dive' in f:                                 # down through its pool, along the seabed, up in the hidden chamber, through that, and back the same way
+            d, pool = f['dive'], next(p for p in f['lakes'] if f['dive']['from'][0] - 1 <= p['x'] <= f['dive']['from'][2] + 1 and f['dive']['from'][1] - 1 <= p['y'] <= f['dive']['from'][3] + 1)
+            bank, down, up = tuple(pool['from']), tuple(d['from'][:2]), tuple(d['to'][:2])
+            bed = {(x, y): (c == 0, 3) for y, row in enumerate(maps[d['map']]['blocks']['collision']) for x, c in enumerate(row)}
+
+            def along(start, goal):
+                path, _, _ = bfs(bed, start, 3, {goal})
+                if path is None:
+                    fail(f'{d["map"]}: no way along the seabed')
+                c = start
+                for key in path:
+                    c = (c[0] + STEP[key][0], c[1] + STEP[key][1])
+                    moves.append((key, (d['map'], *c)))
+            walk(k, cur, bank)
+            swim(k, bank, down)
+            moves.append(('D', (d['map'], *down), 'dive'))
+            along(down, up)
+            moves.append(('U', (f['map'], *up), 'rise'))
+            x0, y0, x1, y1 = d['chamber']
+            at = up
+            for goal in ((x0, y0), (x1, y0), up):
+                swim(k, at, goal)
+                at = goal
+            moves.append(('D', (d['map'], *up), 'dive'))
+            along(up, down)
+            moves.append(('U', (f['map'], *down), 'rise'))
+            swim(k, down, bank)
+            cur = bank
         if f.get('nooks'):
             cur = visitNooks(k, cur)
         if 'exit' in f['ways']:

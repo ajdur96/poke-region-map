@@ -75,6 +75,16 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(mines.every(f => { const s = level(f, f.ways.out || f.ways.back), on = f.ways.on || f.ways.end; return s.size > 40 && !s.has(on[1]*f.w + on[0]); }), `mine: on all ${mines.length} floors the player comes in on a landing and takes stairs down to the way on`);
   check(mines.every(f => { const n = (f.objects || []).filter(o => o.kind === 'rock').length; return n >= 10 && n <= P15; }), 'mine: 10 to 15 breakable rocks on every floor');
 }
+{ // a pool to dive in on a sea cave's deepest floor, the seabed under it, and a chamber with no other way in
+  const seas = I.interiors(squares('sea-cave', 'pit', 12), rules, styles, 77), own = G.kbIndex(kb, 'underwater', null), under = l => l.seabed.blocks.filter(b => !((b >> 10) & 3)).length;
+  check(['east', 'south'].every(d => rules.seabed[d].every(([a, b]) => own.pairs[d].has(a*1024 + b))), 'seabed: every pair is Emerald\'s own');
+  check(G.inside(kb, seas, approved).pass && seas.every(l => l.seabed && l.seabed.floor === 2 && l.floors.every((f, k) => !!f.dive === (k === 2))), `${seas.length} sea caves with a seabed under the deepest floor, ${Math.min(...seas.map(under))} to ${Math.max(...seas.map(under))} tiles to swim`);
+  check(!I.interiors(squares('cave', 'pit', 2), rules, styles, 77).some(l => l.seabed || l.floors.some(f => f.dive)), 'no other kind has one');
+  const told = change => { const c = JSON.parse(JSON.stringify(seas[0])); change(c.floors[2], c.seabed); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); }, sand = f => f.blocks.findIndex(b => (b & 0x3ff) === rules.seabed.dark);
+  check(/comes up where/.test(told((f, b) => { b.blocks[sand(b)] = rules.seabed.light | (3 << 12); })), 'gate: a place to come up under solid rock is caught');
+  check(/chamber|nobody can surf/.test(told((f, b) => { const [x0, y0] = f.dive.to; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (x < x0 - 1 || x > f.dive.to[2] + 1 || y < y0 - 1 || y > f.dive.to[3] + 1) continue; else if (x === x0 - 1 || x === f.dive.to[2] + 1 || y === y0 - 1 || y === f.dive.to[3] + 1) b.blocks[y*b.w + x] |= 1 << 10; })), 'gate: a chamber cut off under water is caught');
+  check(/without its seabed/.test(told(f => { delete f.dive; })), 'gate: a seabed without its pool is caught');
+}
 { // the open peak of a cave that goes up: only pairs Emerald shows, terraces and tall grass, reached by the cave mouth
   const { summit, STYLES } = require('./summit.js'), list = I.interiors(squares('cave', 'mountain', 30), rules, styles, 99), peaks = list.map(l => l.floors[3]), has = (f, ...ids) => f.blocks.some(b => ids.includes(b & 0x3ff)), own = G.kbIndex(kb, 'facility', null);
   check(['east', 'south'].every(d => rules.peak[d].every(([a, b]) => own.pairs[d].has(a*1024 + b))), 'peak: every pair is Emerald\'s own');

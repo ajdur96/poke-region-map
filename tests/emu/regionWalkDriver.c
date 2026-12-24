@@ -10,6 +10,8 @@
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *
+ * A step whose NAME starts with "dive" or "rise" goes under water or comes up from there, on the spot: A asks (B under water), A says yes.
+ *
  * The squares share one name, so a crossing that opens the map name banner fails too: the banner's task
  * (Task_MapNamePopUpWindow, include/task.h: 16 tasks of 40 bytes, func at +0, isActive at +4) must not be running.
  *
@@ -43,6 +45,7 @@ static size_t NUM_STEPS;
 #define SURF_MAX 3600
 #define TALK 400             /* a field move's questions and pictures, before the direction is tried again */
 #define WARP_MAX 600
+#define DIVE_FADE 240
 #define BOOT_MAX 7200
 
 struct State { int valid, x, y, group, num; };
@@ -187,7 +190,15 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < NUM_STEPS; i++) {
         const struct Step* s = &STEPS[i];
         struct State before = readState(), now = before;
-        for (int h = 0; h < (strncmp(s->name, "push", 4) ? HOLD_MAX : PUSH_MAX); h++) {
+        int dive = !strncmp(s->name, "dive", 4), rise = !strncmp(s->name, "rise", 4);
+        for (int t = 0; (dive || rise) && t < SURF_MAX && now.group == before.group && now.num == before.num; t += 20) {
+            frames(2, 1u << (rise && t % TALK == 0 ? KEY_B : KEY_A));
+            frames(18, 0);
+            now = readState();
+        }
+        if (dive || rise)
+            frames(DIVE_FADE, 0);
+        for (int h = 0; !dive && !rise && h < (strncmp(s->name, "push", 4) ? HOLD_MAX : PUSH_MAX); h++) {
             frames(1, 1u << s->key);
             now = readState();
             if (now.x != before.x || now.y != before.y || now.group != before.group || now.num != before.num)
