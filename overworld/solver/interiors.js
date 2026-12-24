@@ -14,6 +14,7 @@ const Graves = typeof module !== 'undefined' && module.exports ? require('./grav
 const Chambers = typeof module !== 'undefined' && module.exports ? require('./chambers.js') : root.OverworldChambers;
 const Sewer = typeof module !== 'undefined' && module.exports ? require('./sewer.js') : root.OverworldSewer;
 const Halls = typeof module !== 'undefined' && module.exports ? require('./halls.js') : root.OverworldHalls;
+const Mansion = typeof module !== 'undefined' && module.exports ? require('./mansion.js') : root.OverworldMansion;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -30,9 +31,9 @@ function interiors(squares, rules, styles, seed){
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
-    if (l.kind === 'deep-forest'){          // no floors but three parts, each at the end of the one before
-      const L = rules.woods, parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its forest hold together`);
-      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look:'woods', secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, weather:'shade' })) });
+    if (l.kind === 'deep-forest' || l.kind === 'swamp'){          // no floors but three parts, each at the end of the one before
+      const wet = l.kind === 'swamp', L = wet ? rules.swamp : rules.woods, parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its ${l.kind} hold together`);
+      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look:wet ? 'swamp' : 'woods', secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, ...(wet ? {} : { weather:'shade' }) })) });
       continue;
     }
     if (l.kind === 'cemetery'){          // up stairs set in the walls; black beyond its edges
@@ -48,6 +49,11 @@ function interiors(squares, rules, styles, seed){
     if (l.kind === 'power-plant'){          // halls with thin walls, up stairs set in them; black beyond its edges
       const L = rules.halls.plant, floors = Halls.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its power plant hold together`);
       out.push({ square:i, kind:l.kind, look:'plant', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true })) });
+      continue;
+    }
+    if (l.kind === 'mansion'){          // rooms with thin walls and barriers that statues switch; black beyond its edges
+      const L = rules.mansion, floors = Mansion.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its mansion hold together`);
+      out.push({ square:i, kind:l.kind, look:'mansion', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, sides:f.sides, switches:f.switches })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

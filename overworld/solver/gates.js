@@ -144,7 +144,8 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 const planks = b => { const out = []; if ('x' in b) for (let y = b.y0 + 1; y < b.y1; y++) out.push([b.x, y], [b.x + 1, y]); else for (let x = b.x0 + 1; x < b.x1; x++) out.push([x, b.y], [x, b.y + 1]); return out; };
 const VIEW = [19, 17], ALIVE = 14;                       // tiles round the player where the engine keeps objects moving, and how many it can besides the player and a follower
 function inside(kb, list, approved = null){
-  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), t = technical(kb, 'general', [...floors, ...beds], [], approved), issues = t.issues.slice(), onFoot = [], falls = [];
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), after = floors.filter(f => f.switches).map(f => { const blocks = f.blocks.slice(); for (const [c, b] of f.switches.after) blocks[c] = b; return { ...f, blocks }; }),          // barriers as a statue's switch leaves them
+    t = technical(kb, 'general', [...floors, ...beds, ...after], [], approved), issues = t.issues.slice(), onFoot = [], falls = [];
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && !f.stairs && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
@@ -160,6 +161,7 @@ function inside(kb, list, approved = null){
       go(`${c}:${e}`, to, v.elev === 15 ? e : cells[to].elev);          // 15: a bridge, passed at either height
     }
     return { seen, got, into, jumped }; };
+    if (f.switches){ switched(f, cells, K, bad); return; }
     const { seen, got, into, jumped } = walk(new Set()); onFoot[map] = got;
     // ice that breaks: only in a dead end, whose far end is reached without a step on cracked ice; the fall is looked at below
     const thin = cells.flatMap((v, c) => (/^(THIN|CRACKED)_ICE$/.test(K.behaviour(v.id)) ? [c] : [])), listed = new Set((f.thinIce ? f.thinIce.ice : []).map(at));
@@ -207,6 +209,24 @@ function inside(kb, list, approved = null){
   for (const l of list) if (l.needs && !l.floors.some(f => (l.needs === 'smash' ? (f.objects || []).some(o => o.way) : f.surfWay))) issues.push({ rule:`a door behind ${l.needs} and no floor that asks for it` });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }
+
+// A floor with barriers that statues switch: found either way round (the switch is one for all floors, and stays), from either end, every tile is reached and left again, and the way on asks for a press.
+function switched(f, cells, K, bad){
+  const w = f.w, after = f.blocks.slice(); for (const [c, b] of f.switches.after) after[c] = b; const ways = Object.entries(f.ways).map(([way, [x, y]]) => [way, y*w + x]), first = ways[0][1];
+  const maps = [cells, after.map(unpack)], n = cells.length, open = (c, s) => maps[s][c] && !maps[s][c].coll, statue = new Set(f.switches.statues.map(({ x, y }) => y*w + x));
+  const next = k => { const c = k % n, s = (k/n) | 0, out = []; for (const d of [-1, 1, -w, w]){ if (open(c + d, s)) out.push(c + d + s*n); if (statue.has(c + d)) out.push(c + (1 - s)*n); } return out; };
+  const reach = (starts, near) => { const seen = new Set(starts), todo = [...starts]; for (const k of todo) for (const q of near(k)) if (!seen.has(q)){ seen.add(q); todo.push(q); } return seen; };
+  const back = new Map(); for (let k = 0; k < 2*n; k++) if (open(k % n, (k/n) | 0)) for (const q of next(k)){ if (!back.has(q)) back.set(q, []); back.get(q).push(k); }
+  for (const c of statue){ if (!maps[0][c].coll || !maps[1][c].coll) bad(c, 'a statue the player walks into'); if (![-1, 1, -w, w].some(d => open(c + d, 0) && open(c + d, 1))) bad(c, 'a statue nobody can press'); for (const d of [-1, 1, -w, w]) if (open(c + d, 0) !== open(c + d, 1)) bad(c, 'a barrier that shuts on whoever presses the statue'); }
+  if (!f.switches.after.some(([c]) => cells[c].coll && !maps[1][c].coll) || !f.switches.after.some(([c]) => !cells[c].coll && maps[1][c].coll)) bad(first, 'a switch that does not both open and shut');
+  const every = new Set(cells.flatMap((v, c) => (open(c, 0) || open(c, 1) ? [c] : [])));
+  for (const [way, c] of ways) for (const s of [0, 1]){ const got = reach([c + s*n], next), on = new Set([...got].map(k => k % n)), home = reach([c, c + n], k => back.get(k) || []);
+    for (const q of every) if (!on.has(q)) bad(q, `open tile nobody can reach from the way ${way}`);
+    for (const k of got) if (!home.has(k)) bad(k % n, `no way back to the way ${way}`); }
+  for (const [way, c] of ways) for (const [other, d] of ways) if (way < other) for (const s of [0, 1]) for (const [a, b] of [[c, d], [d, c]]) if (reach([a + s*n], k => next(k).filter(q => q >= n === k >= n)).has(b + s*n)) bad(b, `the way from ${way} to ${other} needs no switch`);
+  for (const [way, c] of ways){ const b = K.behaviour(cells[c].id), want = way === 'out' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : SIDEWAYS[f.sides[way]]; if (want && b !== want) bad(c, `the way ${way} is no ${want}`); }
+}
+const SIDEWAYS = { E:'UP_RIGHT_STAIR_WARP', W:'DOWN_LEFT_STAIR_WARP' };
 
 // hills: how many squares must have a hill the player can climb (relief.js least)
 function gameplay(kb, sec, maps, seams, hills = 0){
