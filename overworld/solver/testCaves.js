@@ -6,20 +6,21 @@ const G = require('./gates.js'), Cave = require('./cave.js'), I = require('./int
 const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..'), load = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const kb = loadKb(), rules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), SEEDS = 12;
+const kb = loadKb(), rules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), SEEDS = 12, P15 = require('./puzzles.js').BREAKABLE;
 const approved = load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 
 // every pair a look may use is one Emerald shows
 for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.secondary, L.sets ? approved : null); check(['east', 'south'].every(d => L[d].every(([a, b]) => K.pairs[d].has(a*1024 + b))), `${name}: every pair is Emerald's own${L.sets ? ' or approved' : ''} (${L.east.length + L.south.length})`); }
 
+const asks = (style, f, k) => { const v = ((style.moods || {})[f.mood] || {}).bridges ?? style.bridges; return Array.isArray(v) ? v[k] : v; };      // a floor's own character goes before its kind's numbers
 const squares = (kind, look, n = SEEDS) => Array.from({ length:n }, (_, x) => ({ x, y:0, landmark:{ kind, look, door:[9, 9] } }));
 for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['down', 'up']){
   const list = I.interiors(squares(kind, goes === 'up' ? 'mountain' : 'pit'), rules, styles, 4242), g = G.inside(kb, list, approved), floors = list.flatMap(l => l.floors), open = k => { const v = list.map(l => l.floors[k].blocks.filter(b => !((b >> 10) & 3)).length).sort((a, b) => a - b); return v[v.length >> 1]; };
   check(g.pass, `${SEEDS} of kind ${kind} that go ${goes}: zero illegal pairs, every way, bridge and open tile reached (${g.pairsChecked} pairs)${g.pass ? '' : ' ' + JSON.stringify(g.issues.slice(0, 4))}`);
   check(new Set(floors.map(f => f.blocks.join())).size === floors.length, `${kind}, ${goes}: ${floors.length} floors, no two alike; tiles to walk on, by floor: ${[0, 1, 2].map(open).join(', ')}`);
   check(list.every(l => l.floors.map(f => f.name).join() === (goes === 'up' ? '1F,2F,3F,Peak' : '1F,B1F,B2F')), `${kind}, ${goes}: floors named as in the encounter tables`);
-  check(list.every(l => l.floors.slice(0, 3).every((f, k) => !rules.looks[l.look].bridge || (f.bridges || []).length === style.bridges[k])), `${kind}, ${goes}: as many bridges as its style asks`);
+  check(list.every(l => l.floors.slice(0, 3).every((f, k) => !rules.looks[l.look].bridge || (f.bridges || []).length === asks(style, f, k))), `${kind}, ${goes}: as many bridges as its style asks`);
   check(style.looks.every(look => list.some(l => l.look === look)), `${kind}, ${goes}: takes its looks in turn (${style.looks.join(', ')})`);
 }
 { // the way on is far from the way in, and the same seed gives the same cave
@@ -44,6 +45,28 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   const [l] = I.interiors(squares('cave', 'pit', 1), rules, { kinds:{ cave:{ ...styles.kinds.cave, surfWays:0 } } }, 1), f = l.floors[0], g = f.ledges.find(g => g.dir === 'S'), c = (g.y + 1)*f.w + g.x;
   for (const d of [-1, 1, f.w]) f.blocks[c + d] |= 1 << 10;
   check(/no way back/.test(G.inside(kb, [l], approved).issues.map(i => i.rule).join()), 'gate: a ledge into a place with no way back is caught');
+}
+{ // each floor of a cave has a character of its own; nooks behind rocks and boulders, each puzzle played through
+  const P = require('./puzzles.js'), caves = [...I.interiors(squares('cave', 'pit', 8), rules, styles, 21), ...I.interiors(squares('cave', 'mountain', 6), rules, styles, 22)], floors = caves.flatMap(l => l.floors.slice(0, 3)), by = v => floors.filter(f => (f.nooks || []).some(n => n.by === v)).length;
+  check(caves.every(l => new Set(l.floors.slice(0, 3).map(f => f.mood)).size === 3) && new Set(floors.map(f => f.mood)).size === Object.keys(styles.kinds.cave.moods).length, `cave: three characters in each, ${Object.keys(styles.kinds.cave.moods).join(', ')} in all`);
+  check(by('smash') >= floors.length/2 && caves.filter(l => l.floors.some(f => (f.nooks || []).some(n => n.by === 'strength'))).length >= caves.length/2, `Rock Smash on ${by('smash')} and Strength on ${by('strength')} of ${floors.length} floors, a boulder puzzle in at least half the caves`);
+  check(floors.flatMap(f => (f.nooks || []).filter(n => n.by === 'strength')).every(n => n.pushes >= 3), 'no boulder puzzle takes fewer than three pushes');
+  check(caves.some(l => l.floors.some(f => f.fog)) && caves.every(l => l.floors.every((f, k) => !f.fog || k === 2)) && !caves.every(l => l.floors[2].fog), 'fog in some caves, on the floor furthest in');
+  // boulders in a passage two tiles wide, an open room before it and one behind
+  const grid = rows => { const w = rows[0].length, on = new Set(), b = []; let from, goal; rows.forEach((r, y) => [...r].forEach((ch, x) => { const c = y*w + x; if (ch !== '#') on.add(c); if (ch === 'o') b.push(c); if (ch === '@') from = c; if (ch === '*') goal = c; })); return P.play(on, w, from, goal, b); };
+  check(grid(['#######', '#.@...#', '###o###', '###.###', '#.....#', '#*....#', '#######']).pushes === 3, 'play: a boulder pushed down a passage and on into the room, three pushes');
+  check(grid(['#######', '#.@...#', '###o###', '###.###', '###*###', '#######']) === null, 'play: one that can only jam the passage is no puzzle');
+  // the gate: a rock on the only way, one beside a ladder, and a nook that is open
+  const [l] = I.interiors(squares('cave', 'pit', 1), rules, styles, 21), told = change => { const c = JSON.parse(JSON.stringify(l)); change(c.floors.find(f => f.nooks), c.floors[0]); return G.inside(kb, [c], approved).issues.map(i => i.rule).join(); };
+  check(/not shut off/.test(told(f => { f.objects = f.objects.slice(0, 1); })), 'gate: a nook left open is caught');
+  check(/shut off by/.test(told(f => { f.nooks = []; })), 'gate: ground behind rocks that is no nook is caught');
+  check(/none can stand/.test(told((f, one) => { one.objects = [{ kind:'rock', x:one.ways.on[0] + 1, y:one.ways.on[1] }]; one.nooks = []; })), 'gate: a rock beside a ladder is caught');
+}
+{ // a mine is a pit: in on high ground, stairs down, the way on below; rocks lie about for Rock Smash
+  const mines = I.interiors(squares('mine', 'pit', 10), rules, styles, 33).flatMap(l => l.floors), stairs = new Set([].concat(rules.looks.gems.stairs)), id = (f, x, y) => f.blocks[y*f.w + x] & 0x3ff;
+  const level = (f, [x, y]) => { const w = f.w, open = c => !((f.blocks[c] >> 10) & 3) && !stairs.has(f.blocks[c] & 0x3ff), s = new Set([y*w + x]); for (const c of s) for (const d of [1, -1, w, -w]) if (open(c + d)) s.add(c + d); return s; };
+  check(mines.every(f => { const s = level(f, f.ways.out || f.ways.back), on = f.ways.on || f.ways.end; return s.size > 40 && !s.has(on[1]*f.w + on[0]); }), `mine: on all ${mines.length} floors the player comes in on a landing and takes stairs down to the way on`);
+  check(mines.every(f => { const n = (f.objects || []).filter(o => o.kind === 'rock').length; return n >= 10 && n <= P15; }), 'mine: 10 to 15 breakable rocks on every floor');
 }
 { // the open peak of a cave that goes up: only pairs Emerald shows, terraces and tall grass, reached by the cave mouth
   const { summit, STYLES } = require('./summit.js'), list = I.interiors(squares('cave', 'mountain', 30), rules, styles, 99), peaks = list.map(l => l.floors[3]), has = (f, ...ids) => f.blocks.some(b => ids.includes(b & 0x3ff)), own = G.kbIndex(kb, 'facility', null);

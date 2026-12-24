@@ -90,6 +90,22 @@ def splitBlocks(blocks, w, h):
     return grids
 
 
+def objectEvents(objects):
+    """A floor's breakable rocks and boulders (overworld/solver/puzzles.js). A smashed rock stays gone and a pushed boulder stays put until
+    the player leaves the floor, as in Emerald: the rocks' flags are the ones the engine clears on every entry."""
+    out, rocks = [], 0
+    for o in objects:
+        rock = o['kind'] == 'rock'
+        rocks += rock
+        out.append({'graphics_id': 'OBJ_EVENT_GFX_BREAKABLE_ROCK' if rock else 'OBJ_EVENT_GFX_PUSHABLE_BOULDER', 'x': o['x'], 'y': o['y'], 'elevation': 3,
+                    'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 0, 'movement_range_y': 0, 'trainer_type': 'TRAINER_TYPE_NONE',
+                    'trainer_sight_or_berry_tree_id': '0', 'script': 'EventScript_RockSmash' if rock else 'EventScript_StrengthBoulder',
+                    'flag': f'FLAG_TEMP_{0x10 + rocks:X}' if rock else '0'})
+    if rocks > 15:
+        raise RegionError(f'{rocks} breakable rocks on one floor; the engine has 15 flags for them')
+    return out
+
+
 def insideMaps(solved, names, name):
     """The floors behind the landmark doors (overworld/solver/interiors.js), joined by warps: the doorway to the way out of the
     first floor, each ladder to its other end. Returns the maps, each landmark's list of floors for the package, and the
@@ -115,10 +131,10 @@ def insideMaps(solved, names, name):
                 'map': {
                     'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}',
                     'music': f.get('music', inside['music']), 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
-                    'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_NONE',
+                    'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_NONE',
                     'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
-                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': [],
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])),
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                     for w, to, n in ways],
                     'coord_events': [], 'bg_events': [],
@@ -128,7 +144,7 @@ def insideMaps(solved, names, name):
                 'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
                 'border': {'metatile': [[border]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
