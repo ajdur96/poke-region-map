@@ -794,6 +794,15 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
   - **Result:** every square reaches at least 46% over 18 seeds, all tall grass included. What stays cut off is grass along a river's far bank with no bridge or opening to it.
 - **Not yet:** sea coast, bridges longer than 8 tiles, relief.
 
+### Real streams in the Forge (built 2026-12-24)
+
+- **Owner:** "I DO think it would be worth adding narrower streams though I think." Arlington's saved region held only the Potomac and its lakes, mostly wider than the 8 tiles a bridge spans, so it had no bridge.
+- **Source:** OpenStreetMap rivers and named streams, asked for on frames under 60 km wide (`src/forge/waterways.js`). They replace the bundled Natural Earth rivers. Left out: canals, ditches, unnamed streams, and beds that are dry part of the year. A named waterway must run 3 squares inside the frame (the rule the bundled rivers already had). Which ones count is Claude's choice.
+- **Buried stretches stay (Claude):** a stream in a culvert is drawn as open water, so it isn't cut into pieces. Arlington's Long Branch has 3.6 squares of culvert.
+- **Width:** one plan cell, 4 tiles, from the planner as it was.
+- **Arlington, same towns and routes:** streams reach 30 of its squares. In 9 of them the water divides the square's openings: 6 get a bridge (4 east-west, 2 north-south) and 3 find no straight crossing. Before: no bridges.
+- **Route names** pick the streams up through the rules already there, such as "Four Mile Run Crossing".
+
 ### Towns (built 2026-12-22)
 
 - **Model (Claude): Petalburg City.** `town.js` lays streets and buildings before the solver runs. Dirt streets three tiles wide with square corners; the main street joins the square's openings, and every other street runs from a building's door to a street already there, straight or with one corner. So a street ends at a door or leaves the square (the plan row's rule).
