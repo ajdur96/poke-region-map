@@ -42,6 +42,9 @@
     "ponds": "deep forest: ponds in each part, in its clearings; a part of one is a chance",
     "tallGrass": "deep forest: share of the ground under tall grass, 0 to 1",
     "gateSteps": "deep forest: least steps from one end of a part to the other, by part",
+    "bands": "cemetery: walls right across each floor, each with one flight of steps through it",
+    "shrines": "cemetery: pale gravestones in a nook of their own on each floor, at most",
+    "steps": "cemetery: least steps from the way in to the way on, by floor",
     "wallHeight": "lowest and highest a floor's outer walls stand, in steps of rock, 2 or more: each floor takes one between them. Tall walls take ground from the floor: 5 fits today's sizes, 8 wants about 84 by 80"
   },
   "peaks": { "snowBelow": 0 },
@@ -73,6 +76,9 @@
     "volcanic": {
       "looks": ["volcano"], "nooks": [10, 10, 8], "floors": [[84, 66], [80, 64], [72, 58]], "rooms": [20, 19, 15], "roomWidth": [6, 11], "roomHeight": [4, 7], "roughness": 1,
       "passageWidth": [2, 2], "loops": 0.6, "terraces": 0.45, "bridges": [1, 1, 1], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": 0, "rocks": 20, "machines": [3, 3, 2], "lakes": [4, 4, 3], "ladderSteps": [90, 90, 60], "wallsTouched": [2, 3, 3, 2], "wallHeight": [4, 6]
+    },
+    "cemetery": {
+      "looks": ["graves"], "floors": [[36, 32], [34, 32], [30, 28]], "bands": [1, 1, 1], "shrines": [2, 2, 3], "loops": 0.06, "steps": [60, 60, 50]
     },
     "ruins": {
       "looks": ["ruins"], "floors": [[72, 62], [68, 60], [62, 54]], "rooms": [10, 9, 7], "roomWidth": [6, 8], "roomHeight": [6, 8], "square": true, "gap": 8, "apart": true, "roughness": 0,

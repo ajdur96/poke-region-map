@@ -9,6 +9,7 @@ const Summit = typeof module !== 'undefined' && module.exports ? require('./summ
 
 const UP = ['mountain', 'volcano'];                                         // entrances of a cave that goes up
 const Forest = typeof module !== 'undefined' && module.exports ? require('./forest.js') : root.OverworldForest;
+const Graves = typeof module !== 'undefined' && module.exports ? require('./graves.js') : root.OverworldGraves;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -27,6 +28,11 @@ function interiors(squares, rules, styles, seed){
     if (l.kind === 'deep-forest'){          // no floors but three parts, each at the end of the one before
       const L = rules.woods, parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its forest hold together`);
       out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look:'woods', secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, weather:'shade' })) });
+      continue;
+    }
+    if (l.kind === 'cemetery'){          // up stairs set in the walls; black beyond its edges
+      const L = rules.graves, floors = Graves.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its cemetery hold together`);
+      out.push({ square:i, kind:l.kind, look:'graves', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:`${k + 1}F`, ...packed(f), shrines:f.shrines, stairs:true, ...(k ? {} : { gates:{ out:'S' } }) })) });
       continue;
     }
     const needs = l.exit && squares[exit].landmark.behind;          // what the second door stands behind

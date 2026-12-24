@@ -1,7 +1,7 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "to be shown to the owner, waiting for the owner's OK",
- "note": "The Cave tileset in the red rock of Magma Hideout and Fiery Path, for volcanoes: a second tileset with the Cave tileset's own 8x8 tiles, metatiles and animations (caveTiles applied first), its lava among them. 'palettes' says where each colour comes from, source:palette:index; no colour or pixel is stored here. The new metatiles are Victory Road's lake shore ('like' is the original) with Terra Cave's lava in place of the water and its rock in the same red; nobody surfs or walks on them.",
+ "note": "The Cave tileset in the red rock of Magma Hideout and Fiery Path, for volcanoes: a second tileset with the Cave tileset's own 8x8 tiles, metatiles and animations (caveTiles applied first), its lava among them. 'palettes' says where each colour comes from, source:palette:index; no colour or pixel is stored here. It has no metatiles of its own.",
  "copyOf": "cave",
  "needs": ["caveTiles"],
  "tileset": "gTileset_VolcanoCave",
@@ -15,16 +15,5 @@
   "7": ["2:11:0", "2:11:1", "2:11:9", "2:11:10", "2:11:11", "2:11:12", "2:11:13", "2:11:14", "1:7:8", "1:7:9", "1:7:10", "1:7:11", "1:7:12", "1:7:13", "1:7:14", "1:7:15"],
   "11": ["0:3:0", "0:3:1", "0:3:2", "0:3:3", "0:3:4", "0:3:5", "0:3:6", "0:3:7", "2:11:14", "2:11:9", "2:11:10", "2:11:11", "2:11:12", "2:11:13", "2:11:14", "0:3:15"]
  },
- "metatiles": [
-  {"id": 992, "name": "lava, north-west corner", "like": 384, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45181, 45165, 45180, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 993, "name": "lava, north edge", "like": 393, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45166, 45165, 0, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 994, "name": "lava, north-east corner", "like": 385, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45166, 45182, 0, 45183], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 995, "name": "lava, west edge", "like": 400, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45180, 0, 45196, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 996, "name": "lava, east edge", "like": 402, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 0, 45183, 0, 45199], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 997, "name": "lava, inner north-west corner", "like": 408, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45212, 0, 0, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 998, "name": "lava, inner north-east corner", "like": 410, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 0, 45215, 0, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 999, "name": "lava, west edge above a step out", "like": 377, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 45107, 0, 45196, 0], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 1000, "name": "lava, east edge above a step out", "like": 376, "behaviour": "NORMAL", "entries": [33696, 33697, 33698, 33699, 0, 45104, 0, 45199], "attributes": 4096, "collision": 1, "elevation": 1},
-  {"id": 1001, "name": "floor right south of lava", "like": 580, "entries": [25091, 25092, 25107, 25108, 45310, 46334, 0, 0], "attributes": 4104, "collision": 0, "elevation": 3}
- ]
+ "metatiles": []
 }

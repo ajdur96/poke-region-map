@@ -377,6 +377,11 @@ def inside(floors, maps, kb, front, far=None, through=False):
             else:
                 moves[-1] = (moves[-1][0], last, 'warp')
 
+    def onto(k):
+        """Where whoever comes back to floor k by its way on stands: on the ladder, or a tile out of a stairway's door."""
+        x, y = floors[k]['ways']['on']
+        return x, y + bool(floors[k].get('stairs'))
+
     def visitNooks(k, cur):
         """Smash a way through the rocks and push the boulders aside, to the end of every nook."""
         f, rocks = floors[k], {(o['x'], o['y']) for o in floors[k]['objects'] if o['kind'] == 'rock'}
@@ -481,7 +486,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
     for k, f in enumerate(floors):
         cur = f['ways']['out' if k == 0 else 'back']
         shutIn = nookCells(f, grids[k], jumps[k])                 # what rocks and boulders shut off is passed by
-        cur, high = [cur[0], cur[1] + bool(f.get('outdoor'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
+        cur, high = [cur[0], cur[1] + bool(f.get('outdoor') or (k and f.get('stairs')))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
         while high:                                     # one spot on each terrace
             goal = min(high)
             walk(k, cur, goal)
@@ -562,13 +567,13 @@ def inside(floors, maps, kb, front, far=None, through=False):
             cur = f['ways']['exit']
         if 'on' in f['ways']:
             up = floors[k + 1]
-            onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor'))))          # out of a cave mouth, a tile further
+            onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor') or up.get('stairs'))))          # out of a cave mouth, a tile further
         else:
             onward(k, cur, f['ways']['end'])
             cur = f['ways']['end']
             for j in range(k, 0, -1):
-                homeward(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *floors[j - 1]['ways']['on']))
-                cur = floors[j - 1]['ways']['on']
+                homeward(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *onto(j - 1)))
+                cur = onto(j - 1)
             homeward(0, cur, floors[0]['ways']['out'])
     moves.append(('D', front, 'warp'))
     return moves

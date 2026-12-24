@@ -80,7 +80,7 @@ COPY_OF = {'icecave': 'cave', 'volcanocave': 'cave', 'ruinscave': 'cave'}
 TWIN.update({**_water, 583: 804, 368: 368})
 # An ice cave: Granite Cave's floors in the colours of Shoal Cave's ice room (engine/iceCave), a tileset of its own with the same ids. Its lake shore has icy
 # rock (SHORE_ICE). A rink is slick ice, with floor's edges by the side the ice is on, a patch of snow to stop on and its rocks; thin ice cracks, then breaks
-_ice, _lava = ([m for m in json.load(open(os.path.join(HERE, '..', '..', 'engine', s, 'metatiles.json'), encoding='utf-8'))['metatiles']] for s in ('iceCave', 'volcanoCave'))
+_ice = json.load(open(os.path.join(HERE, '..', '..', 'engine', 'iceCave', 'metatiles.json'), encoding='utf-8'))['metatiles']
 SHORE_ICE = {m['like']: m['id'] for m in _ice if m['like'] in SHORE.values()}
 RINK = {'ice': 909, 'E': 908, 'W': 910, 'S': 903, 'N': 911, 'patch': 655, 'rocks': [893, 894]}
 LOOKS['ice'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith('bridge')}, 'secondary': 'icecave', 'shore': {k: SHORE_ICE.get(i, i) for k, i in SHORE.items()},
@@ -88,9 +88,9 @@ LOOKS['ice'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith
 # what the ice room's own tiles are in the rest of the cave's rock, which looks the same here
 ICE_TWIN = {631: 588, 639: 589, 647: 593, 867: 516, 887: 527, 888: 520, 889: 521, 890: 522, 891: 539, 892: 540, 895: 534, 896: 528, 897: 529, 898: 530, 901: 513, 902: 513,
             904: 536, 905: 537, 906: 538, 907: 574}
-# A volcano: the same floors in Magma Hideout's red (engine/volcanoCave), with Terra Cave's lava wherever a cave has deep water, and Magma Hideout's machines
-LAVA = {**{m['like']: m['id'] for m in _lava}, 368: 868, 649: 869, 657: 870, 641: 871, 650: 881, 648: 880, 658: 883, 656: 882, 606: 865}
-LOOKS['volcano'] = {**LOOKS['granite'], 'secondary': 'volcanocave', 'lake': {k: LAVA.get(i, i) for k, i in LAKE.items()}, 'shore': {k: LAVA.get(i, i) for k, i in SHORE.items()}, 'lava': True,
+# A volcano: the same floors in Magma Hideout's red (engine/volcanoCave), with Terra Cave's lava in a basin of its own, tile for tile as Terra Cave has it (slantW, slantE: the rim's slants), and Magma Hideout's machines
+LAVA = {368: 868, 649: 869, 657: 870, 641: 871, 650: 881, 648: 880, 658: 883, 656: 882, 606: 865}
+LOOKS['volcano'] = {**LOOKS['granite'], 'secondary': 'volcanocave', 'lake': {**{k: LAVA.get(i, i) for k, i in LAKE.items()}, 'slantW': 866, 'slantE': 864}, 'lava': True,
                     'machines': [[[_new[i] for i in row] for row in m] for m in MACHINES.values()], 'sets': [*LOOKS['granite']['sets'], 'volcano-cave']}
 # Ruins: the same rock in Mirage Tower's sand (engine/ruinsCave), dry, with slabs that crack at the first step and give at the second
 LOOKS['ruins'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith('bridge') and k not in ('lake', 'shore', 'ledge')}, 'secondary': 'ruinscave', 'stairs': None, 'thin': [992, 993],
@@ -120,6 +120,11 @@ SEABED = {'secondary': 'underwater', 'top': 531, 'dark': 681, 'light': 534, 'wee
 WOODS = {'secondary': 'rustboro', 'grass': 1, 'tall': 13, 'path': 517, 'low': 329, 'gate': {'N': 515, 'S': 516}, 'ledge': GRASS_LEDGE, 'border': [468, 469, 476, 477],
          'tree': {'crown': [462, 463], 'crownTall': [454, 455], 'top': [468, 469], 'topW': 470, 'topE': 471, 'body': [476, 477], 'foot': [484, 485], 'footW': 486, 'footE': 487},
          'pond': {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186, 'cnw': 192, 'cne': 194, 'bank': 2}, 'music': 'MUS_PETALBURG_WOODS'}
+
+
+# A cemetery (overworld/solver/graves.js), as the inside of Mt. Pyre is drawn: gravestones on a tiled floor, darker right below a wall and along the floor's west side
+GRAVES = {'secondary': 'facility', 'black': 513, 'floor': 742, 'shade': 743, 'grave': 750, 'graveShade': 806, 'pale': 749, 'steps': 734, 'beside': [744, 745], 'mat': [518, 519],
+          'wall': {'plain': [751, 759], 'post': [740, 748], 'gapW': [746, 747]}, 'up': [[691, 692, 693], [699, 700, 701]], 'down': [[707, 708, 709], [715, 716, 717]], 'music': 'MUS_MT_PYRE'}
 
 
 def gather(v):
@@ -252,9 +257,9 @@ def ruinsPairs(kb):
 
 
 def volcanoPairs(kb):
-    """Lava in the place of the cave's water, and Magma Hideout's machines whole, with this floor all round."""
+    """Terra Cave's lava in the place of Scorched Slab's water, down between rock walls, and Magma Hideout's machines whole, with this floor all round."""
     look = LOOKS['granite']
-    lava, machines, swap = recoloured(kb, LAVA, idsOf(look)), machinePairs(), {LOOKS['gems']['low']: look['low']}
+    lava, machines, swap = recoloured(kb, LAVA, set(LOOKS['volcano']['lake'].values()) | set(LAKE.values()) | set(gather(look['wall']))), machinePairs(), {LOOKS['gems']['low']: look['low']}
     have = {d: {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]} for d in lava}
     return {d: sorted(list(p) for p in (lava[d] | {(swap.get(a, a), swap.get(b, b)) for a, b in machines[d]}) - have[d]) for d in lava}
 
@@ -290,6 +295,11 @@ def woods(kb):
     return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
 
 
+def graves(kb):
+    ids = set(gather(GRAVES))
+    return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
+
+
 def build(kb):
     looks = {}
     for name, look in LOOKS.items():
@@ -297,7 +307,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'inFog': IN_FOG}
 
 
 def main():
