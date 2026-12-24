@@ -385,9 +385,13 @@ function moods(style, seed){
 
 // The three floors of a cave, top to bottom or bottom to top: 'up' or 'down' as the Forge says.
 // exit: null, or where the second way out lies from the first, [x, y] in tiles outdoors; every floor then leads that way
-function floors(L, style, goes, seed, exit = null, peak = false){
-  const mood = moods(style, seed), out = style.floors.map((_, k) => { const own = spec({ ...style, ...mood[k] }, k, goes, exit, peak), f = floor(L, own, (seed + k*1009) >>> 0); return f && puzzles(Object.assign(f, mood[k].name ? { mood:mood[k].name } : {}), L.low, own, (seed + k*1009 + 0x5057) >>> 0); });
-  return out.some(f => !f) ? null : out;
+// needs: 'surf' or 'smash' where the second way out stands behind water or a breakable rock (townCave.js): the way on asks for that move on one floor too
+function floors(L, style, goes, seed, exit = null, peak = false, needs = null){
+  if (needs === 'surf') style = { ...style, surfWays:style.floors.map((_, k) => (k === 1 ? 1 : 0)) };
+  const mood = moods(style, seed), draw = (k, bar) => { const own = { ...spec({ ...style, ...mood[k] }, k, goes, exit, peak), bar }, f = floor(L, own, (seed + k*1009) >>> 0); return f && puzzles(Object.assign(f, mood[k].name ? { mood:mood[k].name } : {}), L.low, own, (seed + k*1009 + 0x5057) >>> 0); }, out = style.floors.map((_, k) => draw(k));
+  if (out.some(f => !f)) return null; if (needs !== 'smash') return out;
+  for (const k of [1, 0, 2]){ const f = draw(k, true); if (f){ out[k] = f; return out; } }
+  return null;
 }
 
 const api = { floor, floors, spec };

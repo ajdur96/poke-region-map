@@ -91,12 +91,14 @@ function fromPlan(plan, opts){
     const gone = zone(pick).filter(([x, y]) => wet(x, y)); for (const [x, y] of gone) clear(x, y); for (const [x, y] of zone(pick)) given.add(key(x, y)); q.ports[s] = o.ports[MATE[s]] = pick;
     if (gone.length) notes.push(`squares (${q.x}, ${q.y}) and (${o.x}, ${o.y}): ${gone.length} cells of water give way to the route`);
   }
+  // how a door hides in a town without mountains: each kind in turn by the squares' places. Only caves have floors that ask for Rock Smash or Surf
+  const tucked = e => (e.from.landmark.kind === 'cave' ? ['townLedge', 'townSmash', 'townSurf'][(e.to.x*7 + e.to.y*3 + e.from.x + e.from.y) % 3] : 'townLedge');
   // ---- second ways out, once it is known which openings are walked
   const dryShare = q => { let n = 0; for (let y = 0; y < per; y++) for (let x = 0; x < per; x++) if (!wet(q.x*per + x, q.y*per + y)) n++; return n/(per*per); };
   for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), (q, from) => (!q.town || (from.landmark.kind !== 'deep-forest' && !q.town.start && !Object.keys(q.ports).some(s => (near(q, s) || {}).town))) && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
     // in a town: in a mountain where the land round it is hilly, else over a ledge that only lets the player out (townCave.js)
-    e.to.landmark = { kind:e.from.landmark.kind, look:!e.to.town ? BACK[e.from.landmark.kind] : hilly(plan, squares, e.to, per) ? 'townRock' : 'townLedge', exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
-    if (e.to.town) notes.push(`town (${e.to.x}, ${e.to.y}): the way out ${e.to.landmark.look === 'townRock' ? 'stands in a mountain, for the land round it is hilly' : 'is shut in by a ledge, one way only'}`);
+    e.to.landmark = { kind:e.from.landmark.kind, look:!e.to.town ? BACK[e.from.landmark.kind] : hilly(plan, squares, e.to, per) ? 'townRock' : tucked(e), exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
+    if (e.to.town) notes.push(`town (${e.to.x}, ${e.to.y}): the way out ${e.to.landmark.look === 'townRock' ? 'stands in a mountain, for the land round it is hilly' : { townLedge:'is shut in by a ledge, one way only', townSmash:'stands behind a breakable rock', townSurf:'stands behind a pond' }[e.to.landmark.look]}`);
     notes.push(`square (${e.from.x}, ${e.from.y}): its ${e.from.landmark.kind} comes out again in square (${e.to.x}, ${e.to.y}), ${e.walk} squares' walk for ${e.straight} straight across`);
   }
   markRocky(plan, squares, per, notes);

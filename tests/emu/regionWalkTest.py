@@ -239,8 +239,9 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 cur = (cur[0] + STEP[k.upper()][0], cur[1] + STEP[k.upper()][1])
                 moves.append((k, owner[cur]))
     # through every dungeon with a one-way door first: in at the first, out at the second, off its ledge into town, and round again
+    # one behind a rock or a pond the same way, and out to the street and back up to the door as well
     twice = [s for s in sq.values() if 'floors' in s.get('landmark', {})]
-    ledgeOf = {id(s): o for s in twice for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit') and 'oneWay' in o['landmark']}
+    ledgeOf = {id(s): o for s in twice for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit') and ('oneWay' in o['landmark'] or 'behind' in o['landmark'])}
     for s, through in [(s, True) for s in twice if id(s) in ledgeOf] + [(s, False) for s in twice]:
         door = at(s, s['landmark']['door'])
         front = (door[0], door[1] + 1)
@@ -255,6 +256,15 @@ def plan(pkg, maps, kb, doorsOnly=False):
         moves += inside(s['landmark']['floors'], maps, kb, owner[front], far and owner[far[0], far[1] + 1], through)
         if through:
             cur = (far[0], far[1] + 1)
+            if 'behind' in other['landmark']:
+                foot, rocks = at(other, other['landmark']['foot']), {at(other, c) for c in other['landmark'].get('rocks', [])}
+                for d, last in (('D', foot[1]), ('U', cur[1]), ('D', foot[1])):
+                    while cur[1] != last:
+                        was, cur = cur, (cur[0], cur[1] + STEP[d][1])
+                        afloat = grid[cur][1] == 1 and grid[was][1] != 1
+                        moves.append((d.lower(), owner[cur], 'smash') if cur in rocks else (d.lower() if afloat else d, owner[cur]))
+                elev = grid[cur][1]
+                continue
             lip = at(other, other['landmark']['oneWay'])
             while cur[1] < lip[1] - 1:
                 cur = (cur[0], cur[1] + 1)
@@ -314,7 +324,9 @@ def inside(floors, maps, kb, front, far=None, through=False):
         beh = {(x, y): kb['tilesets']['general' if mid < NUM_PRIMARY else sec][mid % NUM_PRIMARY]['behaviour'] for y, row in enumerate(b['metatile']) for x, mid in enumerate(row)}
         jumps.append({c: JUMP[v] for c, v in beh.items() if v in JUMP})
         for o in f.get('objects', []):                  # breakable rocks and boulders: walked round, never through
-            grids[-1][o['x'], o['y']] = (False, 0)
+            if not o.get('way'):
+                grids[-1][o['x'], o['y']] = (False, 0)
+    barred = [{(o['x'], o['y']) for o in f.get('objects', []) if o.get('way')} for f in floors]          # rocks across the way on: smashed again on every visit
     asFound = [dict(g) for g in grids]                  # leaving a floor puts its rocks and boulders back
     moves = [('U', (floors[0]['map'], *floors[0]['ways']['out']), 'warp')]
 
@@ -329,7 +341,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
             c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
             if jumps[k].get(c) == d:
                 c = (c[0] + STEP[d][0], c[1] + STEP[d][1])
-            moves.append((d, (floors[k]['map'], *c)))
+            moves.append((d.lower(), (floors[k]['map'], *c), 'smash') if c in barred[k] else (d, (floors[k]['map'], *c)))
         if last:
             moves[-1] = (moves[-1][0], last, 'warp')
 

@@ -62,6 +62,13 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(/shut off by/.test(told(f => { f.nooks = []; })), 'gate: ground behind rocks that is no nook is caught');
   check(/none can stand/.test(told((f, one) => { one.objects = [{ kind:'rock', x:one.ways.on[0] + 1, y:one.ways.on[1] }]; one.nooks = []; })), 'gate: a rock beside a ladder is caught');
 }
+{ // a second door behind a breakable rock or a pond: one floor of the cave asks for the same move, and no other does by a rock
+  const run = (behind, n = 10) => I.interiors(Array.from({ length:n }, (_, x) => [{ x, y:0, landmark:{ kind:'cave', look:'pit', door:[9, 9], exit:[x, 1] } }, { x, y:1, landmark:{ kind:'cave', look:'townSmash', door:[9, 9], exitOf:[x, 0], behind } }]).flat(), rules, styles, 61), bars = f => (f.objects || []).filter(o => o.way).length;
+  const smash = run('smash'), surf = run('surf');
+  check(G.inside(kb, smash, approved).pass && smash.every(l => l.floors.filter(bars).length === 1), `Rock Smash: ${smash.length} caves with rocks right across the way on, on one floor each`);
+  check(G.inside(kb, surf, approved).pass && surf.every(l => l.floors.filter(f => f.surfWay).length === 1 && !l.floors.some(bars)), `Surf: ${surf.length} caves with the way on across a lake, on one floor each`);
+  const c = JSON.parse(JSON.stringify(smash.slice(0, 1))); for (const f of c[0].floors) if (bars(f)) f.objects = f.objects.filter(o => !o.way); check(/no floor that asks/.test(G.inside(kb, c, approved).issues.map(i => i.rule).join()), 'gate: a cave that asks for nothing behind such a door is caught');
+}
 { // a mine is a pit: in on high ground, stairs down, the way on below; rocks lie about for Rock Smash
   const mines = I.interiors(squares('mine', 'pit', 10), rules, styles, 33).flatMap(l => l.floors), stairs = new Set([].concat(rules.looks.gems.stairs)), id = (f, x, y) => f.blocks[y*f.w + x] & 0x3ff;
   const level = (f, [x, y]) => { const w = f.w, open = c => !((f.blocks[c] >> 10) & 3) && !stairs.has(f.blocks[c] & 0x3ff), s = new Set([y*w + x]); for (const c of s) for (const d of [1, -1, w, -w]) if (open(c + d)) s.add(c + d); return s; };
