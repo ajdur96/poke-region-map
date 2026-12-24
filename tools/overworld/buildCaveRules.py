@@ -76,7 +76,22 @@ LOOKS['gems']['machines'] = [[[_new[i] for i in row] for row in m] for m in MACH
 # a soft edge where deep water starts in the shallows, for Emerald's square one: its own arrangement, tile for tile
 SOFT = {i: _new[i] for i in LOOKS['shoal']['deep'] if i in _new}
 LOOKS['shoal']['deep'] = [SOFT.get(i, i) for i in LOOKS['shoal']['deep']]
+COPY_OF = {'icecave': 'cave', 'volcanocave': 'cave'}
 TWIN.update({**_water, 583: 804, 368: 368})
+# An ice cave: Granite Cave's floors in the colours of Shoal Cave's ice room (engine/iceCave), a tileset of its own with the same ids. Its lake shore has icy
+# rock (SHORE_ICE). A rink is slick ice, with floor's edges by the side the ice is on, a patch of snow to stop on and its rocks; thin ice cracks, then breaks
+_ice = json.load(open(os.path.join(HERE, '..', '..', 'engine', 'iceCave', 'metatiles.json'), encoding='utf-8'))['metatiles']
+SHORE_ICE = {m['like']: m['id'] for m in _ice if m['like'] in SHORE.values()}
+RINK = {'ice': 909, 'E': 908, 'W': 910, 'S': 903, 'N': 911, 'patch': 655, 'rocks': [893, 894]}
+LOOKS['ice'] = {**{k: v for k, v in LOOKS['granite'].items() if not k.startswith('bridge')}, 'secondary': 'icecave', 'shore': {k: SHORE_ICE.get(i, i) for k, i in SHORE.items()},
+                'rink': RINK, 'thin': [1002, 1003], 'music': 'MUS_MT_PYRE', 'sets': ['lake-shores', 'ledge-ends', 'ice-cave']}
+# what the ice room's own tiles are in the rest of the cave's rock, which looks the same here
+ICE_TWIN = {631: 588, 639: 589, 647: 593, 867: 516, 887: 527, 888: 520, 889: 521, 890: 522, 891: 539, 892: 540, 895: 534, 896: 528, 897: 529, 898: 530, 901: 513, 902: 513,
+            904: 536, 905: 537, 906: 538, 907: 574}
+# A volcano: the same floors in Magma Hideout's red (engine/volcanoCave), with Terra Cave's lava in a basin of its own, tile for tile as Terra Cave has it (slantW, slantE: the rim's slants), and Magma Hideout's machines
+LAVA = {368: 868, 649: 869, 657: 870, 641: 871, 650: 881, 648: 880, 658: 883, 656: 882, 606: 865}
+LOOKS['volcano'] = {**LOOKS['granite'], 'secondary': 'volcanocave', 'lake': {**{k: LAVA.get(i, i) for k, i in LAKE.items()}, 'slantW': 866, 'slantE': 864}, 'lava': True,
+                    'machines': [[[_new[i] for i in row] for row in m] for m in MACHINES.values()], 'sets': [*LOOKS['granite']['sets'], 'volcano-cave']}
 CELLS = [[819, 0, 4], [829, 0, 4], [918, 0, 0]]
 
 
@@ -95,6 +110,44 @@ IN_FOG = {m['like']: m['id'] for m in _added if 'under the fog' in m['name']}
 # diver can't come up, and light sand where one can, with the dark sand's edges by the side of the light sand they stand on
 SEABED = {'secondary': 'underwater', 'top': 531, 'dark': 681, 'light': 534, 'weed': 641, 'shade': {'N': 649, 'S': 633, 'W': 642, 'E': 640}, 'music': 'MUS_UNDERWATER',
           'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]}}
+
+
+# A deep forest (overworld/solver/forest.js), as Petalburg Woods is drawn: trees two tiles wide whose crowns stand over the tile behind them (crownTall over
+# tall grass), fences either side of a dirt path at its gates, and General's pond, whose bank to the south belongs to the ground
+WOODS = {'secondary': 'rustboro', 'grass': 1, 'tall': 13, 'path': 517, 'low': 329, 'gate': {'N': 515, 'S': 516}, 'ledge': GRASS_LEDGE, 'border': [468, 469, 476, 477],
+         'tree': {'crown': [462, 463], 'crownTall': [454, 455], 'top': [468, 469], 'topW': 470, 'topE': 471, 'body': [476, 477], 'foot': [484, 485], 'footW': 486, 'footE': 487},
+         'pond': {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186, 'cnw': 192, 'cne': 194, 'bank': 2}, 'music': 'MUS_PETALBURG_WOODS'}
+
+
+# A cemetery (overworld/solver/graves.js), as the inside of Mt. Pyre is drawn: gravestones on a tiled floor, darker right below a wall and along the floor's west side
+GRAVES = {'secondary': 'facility', 'black': 513, 'floor': 742, 'shade': 743, 'grave': 750, 'graveShade': 806, 'pale': 749, 'steps': 734, 'beside': [744, 745], 'mat': [518, 519],
+          'wall': {'plain': [751, 759], 'post': [740, 748], 'gapW': [746, 747]}, 'up': [[691, 692, 693], [699, 700, 701]], 'down': [[707, 708, 709], [715, 716, 717]], 'music': 'MUS_MT_PYRE'}
+
+
+def named(secondary):
+    """The ids of a tileset of this project's own, by the names engine/<set>/metatiles.json gives them."""
+    with open(os.path.join(HERE, '..', '..', 'engine', secondary, 'metatiles.json'), encoding='utf-8') as f:
+        return {m['name']: m['id'] for m in json.load(f)['metatiles']}
+
+
+def chambers():
+    """Ruins as FireRed's Tanoby chambers (overworld/solver/chambers.js, engine/tanobyChambers)."""
+    n = named('tanobyChambers')
+    tiles, worn = {}, {}
+    for name, i in n.items():
+        if name.startswith('wall '):
+            key, _, extra = name[5:].replace('top ', '').partition(', ')
+            if extra.startswith('worn'):
+                worn.setdefault(tiles[key], []).append(i)
+            else:
+                tiles[key + ('dark' if extra else '')] = i
+    caps = [{'mid': n[f"bricks' cap, {c}"], 'pillarTop': n[f"pillar's cap, {c}"], 'pillar': n[f'pillar, {c}'], 'west': n[f'cap, west end, {c}'], 'east': n[f'cap, east end, {c}']}
+            for c in (k.split(', ')[1] for k in n if k.startswith('pillar, '))]
+    return {'secondary': 'tanobychambers', 'floors': {k.partition('shadow ')[2]: i for k, i in n.items() if k.startswith('floor') and 'all' not in k} | {'0123': n['floor, all in shadow']},
+            'tiles': {**tiles, 'worn': worn}, 'thin': [n['loose slab'], n['cracked slab']], 'down': n['ladder down'], 'up': n['ladder up'], 'out': n['way out'], 'outLight': n['way out, light'],
+            'under': [n[f'shadow, {k}'] for k in ('west corner', 'west')] + [n['shadow under a pillar'], n['shadow, east'], n['shadow, east corner']],
+            'corner': [n['north-west corner'], n['north-east corner']], 'side': [n['west edge'], n['east edge']], 'foot': [n['south-west corner'], n['south edge'], n['south-east corner']],
+            'footWest': n['south edge, west'], 'bricks': [n['bricks, west end'], n['bricks'], n['bricks, east end']], 'caps': caps, 'black': n['black'], 'music': 'MUS_RG_SEVII_DUNGEON'}
 
 
 def gather(v):
@@ -182,6 +235,209 @@ def mineShores(kb):
     return out
 
 
+def recoloured(kb, to, ids):
+    """Every pair the Cave tileset's lakes and rims stand in, Emerald's and LAKE_SHORES, for the tiles 'to' puts in their place."""
+    out = {}
+    for d in ('east', 'south'):
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
+        out[d] = {(to.get(a, a), to.get(b, b)) for a, b in have | {tuple(p) for p in LAKE_SHORES[d]} if a in ids and b in ids and (a in to or b in to)} - have
+    return out
+
+
+def icePairs(kb):
+    """The ice room's pairs in the rock that looks the same, its ice and the edges of it beside any wall or floor Granite Cave's own floor stands by, and thin ice where floor may be."""
+    look = LOOKS['granite']
+    ids, out = idsOf({k: v for k, v in look.items() if not k.startswith('bridge')}), {}
+    shore, low, rink, thin = recoloured(kb, SHORE_ICE, ids), look['low'], RINK, LOOKS['ice']['thin']
+    loose = {rink['ice'], rink['patch'], *rink['rocks']}
+    for d, (first, second) in {'east': ('E', 'W'), 'south': ('S', 'N')}.items():
+        have = {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]}
+        pairs = {(ICE_TWIN.get(a, a), ICE_TWIN.get(b, b)) for a, b in have if {a, b} & {*loose, *(rink[s] for s in 'NSWE')}} | shore[d]
+        pairs |= {(a, b) for a in loose for b in loose}                                         # rocks and patches anywhere on it
+        beside = {(a, b) for a, b in have if low in (a, b) and a in ids and b in ids}
+        walls = {i for part in look['wall'].values() for i in part}
+        for a, b in beside:
+            for i in (rink['ice'], *thin, *(rink[s] for s in 'NSWE')):
+                side = next((s for s in 'NSWE' if rink[s] == i), None)                          # an edge is floor on every side but the ice's
+                if a == low and side != first and (b in walls or i != rink['ice']) and b not in look['rocks']:
+                    pairs.add((i, b))
+                if b == low and side != second and (a in walls or i != rink['ice']) and a not in look['rocks']:
+                    pairs.add((a, i))
+        edges = [rink[s] for s in 'NSWE']
+        pairs |= {(a, b) for a in edges for b in edges if a != rink[first] and b != rink[second]} | {(rink[first], rink['ice']), (rink['ice'], rink[second])} | {(a, b) for a in thin for b in thin}
+        out[d] = sorted(list(p) for p in pairs - have)
+    return out
+
+
+def sewerPairs():
+    """What may stand beside what in the sewer tileset, told from the names of its tiles: walls and faces go on, ground and water are in shadow right of and below a wall, and
+    water has a lip wherever ground is right beside it. Written without a look at overworld/solver/sewer.js, which it is there to check."""
+    n, kind = named('sewer'), {}
+    for name, i in n.items():
+        base, *more = name.split(', ')
+        ground = next((m[7:] for m in more if m.startswith('ground ')), '')
+        dark = 'in shadow' in more or 'foot of a post' in more or 'stairs' in more
+        if name.startswith('water, wall end') or name in ('way out, light', 'black') or base.startswith('stairs') or (base.startswith('wall') and base != 'wall top'):
+            kind[i] = ('solid', name, '', True)
+        else:
+            kind[i] = ('water' if base == 'water' else 'ground', 'top' if 'wall top' in name else 'way out' if base == 'way out' else more[0] if base == 'floor' and more and more != ['in shadow'] else '', ground, dark)
+    ends = {'wall end': 'ground ground', 'water, wall end': 'water water', 'water, wall end, ground W': 'ground water', 'water, wall end, ground E': 'water ground'}          # what stands west and east
+    faces, belows = {'wall face'}, {'wall face below'}
+    uprights = [{'wall post', 'wall post, wall goes on', 'wall side'}, {'wall post below', 'wall side'}]
+
+    def beside(a, b):
+        (k, v, lip, _), (m, u, lap, dark) = a, b
+        if k == m == 'solid':
+            for face, upright, up, light in ((faces, uprights[0], 0, 'way out, light'), (belows, uprights[1], 3, 'black')):
+                step = lambda t: (int(t[-1]) - up, t[:-1]) if t.startswith('stairs') and 0 <= int(t[-1]) - up < 3 else None          # noqa: E731
+                if (v in face | upright and u in face | upright and (v in face or u in face)) or (v in face | upright and step(u) and step(u)[0] == 0) or (step(v) and step(v)[0] == 2 and u in face | upright) \
+                        or (step(v) and step(u) and step(u) == (step(v)[0] + 1, step(v)[1])) or (light in (v, u) and (v in face or u in face)):
+                    return True
+            return False
+        if v in ends and m != 'solid':          # ground there may have the water's lip right beside it
+            return dark and ('W' in lap) == (m == 'water' and v.endswith(('end', 'ground E')) and v != 'water, wall end') and (m == 'water' or ends[v].split()[1] == m)
+        if u in ends and k != 'solid':
+            return ('E' in lip) == (k == 'water' and u in ('wall end', 'water, wall end, ground W')) and (k == 'water' or ends[u].split()[0] == k)
+        if k == 'solid':
+            return dark and 'W' not in lap and v not in faces | belows and not v.startswith(('stairs', 'way out', 'black'))
+        if m == 'solid':
+            return 'E' not in lip and u not in faces | belows and not u.startswith(('stairs', 'way out', 'black'))
+        return ('E' in lip) == (k == 'water' and m == 'ground') and ('W' in lap) == (k == 'ground' and m == 'water')
+
+    def below(a, b):
+        (k, v, lip, _), (m, u, lap, dark) = a, b
+        if k == m == 'solid':
+            if v.startswith('stairs') or u.startswith('stairs'):
+                return v[:-1] == u[:-1] and int(u[-1]) == int(v[-1]) + 3
+            return u in {'wall side': {'wall side', 'wall joint'}, 'wall joint': uprights[0] - {'wall side'}, **{e: uprights[0] - {'wall side'} for e in ends},
+                         'wall post': {'wall post below'}, 'wall post, wall goes on': {'wall side'}, 'wall face': belows, 'way out, light': {'black'}}.get(v, ())
+        if k == 'solid':          # out from under a wall
+            if m == 'water':
+                return dark and 'N' not in lap and u != 'top' and v in belows | {'wall post below'}
+            return u == {'wall face below': '', 'wall post below': 'foot of a post', 'stairs up 3': 'stairs, west', 'stairs down 3': 'stairs, west', 'stairs up 4': '', 'stairs down 4': '', 'stairs up 5': 'stairs, east',
+                         'stairs down 5': 'stairs, east'}.get(v) and dark
+        if m == 'solid':
+            if v == 'top' or u in faces or u[:-1] in ('stairs up ', 'stairs down '):
+                return v == 'top' and (u in faces or u[-1] in '012')
+            return u == 'way out, light' if v == 'way out' else (u in ends and u != 'wall end' if k == 'water' and 'S' not in lip else u in ends and u != 'water, wall end')
+        return v not in ('top', 'way out') and ('S' in lip) == (k == 'water' and m == 'ground') and ('N' in lap) == (k == 'ground' and m == 'water') and not u.startswith(('foot', 'stairs'))
+
+    # a floor's name keeps which side of the stairs it is on
+    for name, i in n.items():
+        if name.startswith('floor, stairs'):
+            kind[i] = ('ground', name[7:], '', True)
+    return {d: sorted([a, b] for a in kind for b in kind if rule(kind[a], kind[b])) for d, rule in (('east', beside), ('south', below))}
+
+
+def chamberPairs():
+    """What may stand beside what in the Tanoby tileset, told from the names of its tiles: walls go on where they have an arm, a face ends where its wall does,
+    and floor is in shadow right of and below whatever casts one. Written without a look at overworld/solver/chambers.js, which it is there to check."""
+    n, kind = named('tanobyChambers'), {}
+    for name, i in n.items():
+        base, dark = name.split(', worn')[0].replace(', in shadow', ''), 'in shadow' in name
+        if name.startswith('floor'):
+            kind[i] = ('floor', '0123' if 'all' in name else name.partition('shadow ')[2])
+        elif base == 'wall top NS':
+            kind[i] = ('along', '')
+        elif base.startswith('wall top'):
+            kind[i] = ('top', base[9:] + ('!' if dark else ''))
+        elif base.startswith('wall face'):
+            kind[i] = ('face', base[9:])
+        elif name.startswith('shadow'):
+            kind[i] = ('under', name)
+        elif name in ('hole', 'ladder down', 'ladder up', 'way out', 'loose slab', 'cracked slab'):
+            kind[i] = ('floor', '')
+    casts = lambda k, v: k in ('along', 'face') or (k == 'top' and ('N' in v or ('S' in v and 'E' not in v)))    # noqa: E731
+
+    def beside(a, b):
+        (k, v), (m, u) = a, b
+        if 'under' in (k, m):
+            order = ['west corner', 'west', None, 'east', 'east corner']
+            at = lambda t: order.index(t[8:]) if t[8:] in order else 2                                             # noqa: E731
+            if k == m:
+                return (at(v), at(u)) in ((0, 1), (1, 2), (2, 3), (3, 1), (3, 4))
+            return (k, at(u) if m == 'under' else at(v)) in (('along', 3), ('under', 1))
+        if m == 'floor':
+            if k == 'floor':
+                return u != '0123' and '2' not in u
+            return u != '0123' and ('2' in u) == casts(k, v) and not (k == 'top' and 'E' in v) and not (k == 'face' and v in ('', 'E'))
+        if m == 'top' and k in ('floor', 'along', 'face'):
+            return k == 'floor' and 'W' not in u and '!' not in u
+        if k == 'top':
+            return m == 'top' and 'E' in v and 'W' in u and ('!' in u or not (casts(k, v) and u in ('EW', 'W'))) and not ('!' in u and not casts(k, v))
+        if m == 'face':
+            return u in ('', 'W') if k in ('along',) or (k == 'face' and v in ('', 'E')) else k == 'floor' and u in ('E', 'N')
+        return m == 'along' and (k == 'floor' or (k == 'face' and v in ('', 'E')))
+
+    def below(a, b):
+        (k, v), (m, u) = a, b
+        if m == 'under':
+            return False
+        if k == 'top':
+            return m == 'along' if 'S' in v else m == 'face' and u == ('' if 'E' in v and 'W' in v else 'E' if 'E' in v else 'W' if 'W' in v else 'N')
+        if k == 'along':
+            return m == 'along' or (m == 'top' and 'N' in u)
+        if m == 'floor':
+            return u == '0123' or ('1' in u) == (k == 'face')
+        return m == 'top' and 'N' not in u and k in ('floor', 'under')
+
+    out = {'east': {(a, b) for a in kind for b in kind if beside(kind[a], kind[b])}, 'south': {(a, b) for a in kind for b in kind if below(kind[a], kind[b])}}
+    # the outer walls: bricks to the north, plain edges on the other sides
+    of = lambda *ks: [i for i, (k, v) in kind.items() if k in ks]                                                 # noqa: E731
+    inner, west, east = of('floor', 'top', 'face', 'along'), n['west edge'], n['east edge']
+    out['east'] |= {(west, i) for i in inner if kind[i] == ('floor', '0123') or (kind[i][0] == 'top' and 'W' in kind[i][1] and ('!' in kind[i][1] or kind[i][1] not in ('EW', 'W'))) or kind[i] in (('face', ''), ('face', 'W'))}
+    out['east'] |= {(i, east) for i in inner if kind[i][0] == 'floor' or (kind[i][0] == 'top' and 'E' in kind[i][1]) or kind[i] in (('face', ''), ('face', 'E'))}
+    out['east'] |= {(west, n['shadow, west corner']), (n['shadow, east corner'], east), (n['south-west corner'], n['south edge, west']), (n['south edge, west'], n['south edge']), (n['south edge'], n['south edge']),
+                    (n['south edge'], n['south-east corner']), (n['south edge'], n['way out, light']), (n['way out, light'], n['south edge']), (n['south edge, west'], n['way out, light']), (n['way out, light'], n['south-east corner']),
+                    (west, n['bricks, west end']), (n['bricks, west end'], n['bricks']), (n['bricks'], n['bricks, east end']), (n['bricks, east end'], east)}
+    out['south'] |= {(n['north-west corner'], west), (n['north-east corner'], east), (west, west), (east, east), (west, n['south-west corner']), (east, n['south-east corner']), (n['way out'], n['way out, light'])}
+    out['south'] |= {(i, n['south edge']) for i in of('floor', 'along') if i != n['way out']} | {(n['floor, all in shadow'], n['south edge, west'])}
+    out['south'] |= {(n['bricks'], n[f'shadow, {k}']) for k in ('west', 'east')} | {(n['bricks, west end'], n['shadow, west corner']), (n['bricks, east end'], n['shadow, east corner'])}
+    for c in (k.split(', ')[1] for k in n if k.startswith('pillar, ')):
+        mid, top, pillar, w, e = (n[f'{k}, {c}'] for k in ("bricks' cap", "pillar's cap", 'pillar', 'cap, west end', 'cap, east end'))
+        out['east'] |= {(n['north-west corner'], w), (w, mid), (mid, top), (top, mid), (mid, mid), (mid, e), (e, n['north-east corner']), (n['bricks, west end'], n['bricks']), (n['bricks'], pillar), (pillar, n['bricks']), (n['bricks'], n['bricks'])}
+        out['south'] |= {(mid, n['bricks']), (top, pillar), (w, n['bricks, west end']), (e, n['bricks, east end']), (pillar, n['shadow under a pillar'])} | {(pillar, i) for i in of('along')}
+    return {d: sorted(list(p) for p in v) for d, v in out.items()}
+
+
+def mirageIds():
+    """The tiles of engine/mirageRuins by their numbers in the Cave tileset, which Mirage Tower's rock shares."""
+    n = named('mirageRuins')
+    out = {int(k.split()[1]): i for k, i in n.items() if k.split()[0] in ('rock', 'sand')}
+    return n, {**out, 513: n['floor'], 519: n['way out'], 573: n['ladder up'], 575: n['ladder down']}
+
+
+def mirageLook():
+    """Ruins as Mirage Tower, drawn by overworld/solver/cave.js."""
+    n, at = mirageIds()
+    granite = LOOKS['granite']
+    return {'secondary': 'mirageruins', 'low': at[513], 'high': None, 'top': at[529], 'wall': {k: [at[i] for i in v] for k, v in granite['wall'].items()}, 'stairs': None,
+            'exit': [at[i] for i in granite['exit']], 'exitFloor': at[519], 'up': {'low': at[573]}, 'down': {'low': at[575]}, 'rocks': [at[i] for i in granite['rocks']],
+            'thin': [n['loose slab'], n['cracked slab']], 'rug': [at[i] for i in LOOKS['shoal']['sand']], 'music': 'MUS_MT_CHIMNEY', 'sets': ['mirage-ruins']}
+
+
+def miragePairs(kb):
+    """The Cave tileset's pairs between the tiles whose numbers Mirage Tower shares, its own, and slabs that collapse wherever floor may be."""
+    look, (n, at) = mirageLook(), mirageIds()
+    out, low, thin, rocks = {}, look['low'], look['thin'], set(look['rocks'])
+    for d in ('east', 'south'):
+        have = {(at[a], at[b]) for ctx in ('cave', 'miragetower') for a, b, _ in kb['adjacency'][ctx][d] if a in at and b in at}
+        # its sand lies on 529, which is its floor
+        floor = lambda i: low if i == 529 else at.get(i)                                                              # noqa: E731
+        have |= {(floor(a), floor(b)) for a, b, _ in kb['adjacency']['miragetower'][d] if (a == 529 and at.get(b) in look['rug']) or (b == 529 and at.get(a) in look['rug'])}
+        bare = {(a, b) for a, b in have if not {a, b} & rocks}
+        out[d] = have | {(i, b) for a, b in bare if a == low for i in thin} | {(a, i) for a, b in bare if b == low for i in thin} | {(a, b) for a in thin for b in thin}
+    return {d: sorted(list(p) for p in v) for d, v in out.items()}
+
+
+def volcanoPairs(kb):
+    """Terra Cave's lava in the place of Scorched Slab's water, down between rock walls, and Magma Hideout's machines whole, with this floor all round."""
+    look = LOOKS['granite']
+    lava, machines, swap = recoloured(kb, LAVA, set(LOOKS['volcano']['lake'].values()) | set(LAKE.values()) | set(gather(look['wall']))), machinePairs(), {LOOKS['gems']['low']: look['low']}
+    have = {d: {(a, b) for ctx in ('general', 'cave') for a, b, _ in kb['adjacency'][ctx][d]} for d in lava}
+    return {d: sorted(list(p) for p in (lava[d] | {(swap.get(a, a), swap.get(b, b)) for a, b in machines[d]}) - have[d]) for d in lava}
+
+
 def machinePairs():
     """Every machine whole, as Magma Hideout sets it, with open floor all round."""
     out, low = {'east': set(), 'south': set()}, LOOKS['gems']['low']
@@ -193,9 +449,177 @@ def machinePairs():
     return {d: sorted(list(p) for p in v - {(low, low)}) for d, v in out.items()}
 
 
+def sewer():
+    """A sewer as Aqua Hideout (overworld/solver/sewer.js, engine/sewer)."""
+    n = named('sewer')
+    sides = ('', 'N', 'S', 'W', 'E', 'NW', 'NE', 'SW', 'SE')
+    water = {k: {s: n[f'water{shade}' + (f', ground {s}' if s else '')] for s in sides} for k, shade in (('open', ''), ('shade', ', in shadow'))}
+    return {'secondary': 'sewer', 'black': n['black'], 'out': n['way out'], 'outLight': n['way out, light'], 'music': 'MUS_AQUA_MAGMA_HIDEOUT',
+            'tiles': {'floor': n['floor'], 'shade': n['floor, in shadow'], 'foot': n['floor, foot of a post'], 'stairsWest': n['floor, stairs, west'], 'stairsEast': n['floor, stairs, east'],
+                      'side': n['wall side'], 'top': n['wall top'], 'topShade': n['wall top, in shadow'], 'joint': n['wall joint'], 'end': n['wall end'], 'endWet': n['water, wall end'], 'endWest': n['water, wall end, ground W'], 'endEast': n['water, wall end, ground E'], 'face': n['wall face'],
+                      'faceBelow': n['wall face below'], 'post': n['wall post'], 'postBelow': n['wall post below'], 'postOn': n['wall post, wall goes on']},
+            'water': {**water, **{k: {s: n[f'water, wall top{shade}' + (f', ground {s}' if s else '')] for s in ('', 'W', 'E')} for k, shade in (('top', ''), ('topShade', ', in shadow'))}}, 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}
+
+
+# A power plant as FireRed's (overworld/solver/halls.js, engine/powerPlant), by FireRed's numbers. Tops of walls by the sides they go on to; what the outer walls have of their own after a space
+PLANT_TOPS = {'E': 673, 'E b': 684, 'ES': 641, 'ES lt': 643, 'ESW': 677, 'ESW t': 692, 'EW': 674, 'EW b': 683, 'EW t': 645, 'N': 672, 'NE': 649, 'NE l': 696, 'NE lb': 681, 'NES': 679, 'NES l': 719, 'NESW': 689, 'NEW': 676,
+              'NEW b': 686, 'NS': 664, 'NS l': 659, 'NS r': 663, 'NSW': 678, 'NSW r': 711, 'NW': 650, 'NW rb': 685, 'S': 656, 'S l': 701, 'SW': 642, 'SW rt': 647, 'W': 675, 'W b': 682}
+PLANT_HALLS = {'tops': PLANT_TOPS, 'topWest': 644, 'topEast': 646, 'under': 700, 'first': {'l': 651, 'r': 655},
+               'cap': {'': 653, 'W': 657, 'E': 658, 'EW': 680}, 'face': {'': 661, 'W': 665, 'E': 666, 'EW': 688}, 'pillars': {'W': [652, 660, 668], 'E': [654, 662, 670]},
+               'braces': {'outerW': [[726, 742], [734, 661]], 'outerE': [[743, 727], [661, 735]], 'W': [[724, 725], [732, 733]], 'E': [[722, 723], [730, 731]]},
+               'floor': {'': 671, 'W': 667, 'N': 669, 'NW': 690, 'corner': 691}, 'rubble': {'': 694, 'W': 738, 'N': 693, 'NW': 693}, 'barrel': {'top': 720, 'topShade': 721, 'mid': 728, 'low': 729},
+               'machine': [[747, 748, 749], [755, 756, 757], [763, 764, 765], [771, 772, 773]], 'consoles': [[653, 750, 758], [653, 751, 759], [776, 784, 792]], 'box': [697, 698],
+               'mat': 716, 'way': [705, 706, 707], 'wayUnder': [713, 714, 715]}
+
+
+def halls():
+    """The same with the ids of engine/powerPlant."""
+    n = named('powerPlant')
+    own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else n[f'plant {v}']          # noqa: E731
+    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}}
+
+
+def hallPairs():
+    """What may stand beside what in the power plant: the tops of walls join where both go on, a cap and a face lie under every top that has nothing south of it, floor is in shadow right of
+    a wall and below a face, and whatever is made of several tiles stands whole. Written without a look at overworld/solver/halls.js, which it is there to check."""
+    n, t = named('powerPlant'), {}
+    put = lambda m, kind, v='': t.__setitem__(m, {'kind': kind, 'v': v, 'E': None, 'W': None, 'S': None, 'N': None})          # noqa: E731
+    for k, m in PLANT_TOPS.items():
+        put(m, 'top', k)
+    for m, k in ((644, 'EW t'), (646, 'EW t'), (651, 'NS l'), (655, 'NS r'), (700, 'NS')):
+        put(m, 'top', k)
+    for kind, more in (('cap', (652, 654, 722, 723, 724, 725, 726, 727, 742, 743, 697, 776)), ('face', (660, 662, 730, 731, 732, 733, 734, 735, 698, 750, 751, 784, 747, 748, 749))):
+        for k, m in PLANT_HALLS[kind].items():
+            put(m, kind, k)
+        for m in more:
+            put(m, kind)
+    for i in (0, 1, 2):
+        for k in ('up', 'down'):
+            put(f'{k} {i}', 'cap')
+            put(f'{k} {i + 3}', 'face')
+    for m, k in ((671, ''), (667, 'W'), (669, 'N'), (690, 'NW'), (668, 'NW'), (670, 'N'), (691, '*'), (694, ''), (738, 'W'), (693, 'N*'), (720, ''), (721, 'N'), (728, ''), (729, ''), (716, ''), (705, ''), (706, ''), (707, ''),
+                 (758, 'N'), (759, 'N'), (792, 'N'), *((m, 'N') for m in (755, 756, 757)), *((m, '') for m in (763, 764, 765, 771, 772, 773))):
+        put(m, 'floor', k)
+    for m in (713, 714, 715):
+        put(m, 'under')
+    put(648, 'black')
+    join = lambda a, b, d: (t[a].__setitem__(d, b), t[b].__setitem__({'E': 'W', 'S': 'N'}[d], a))          # noqa: E731
+    for a, b in ((726, 742), (743, 727), (724, 725), (732, 733), (722, 723), (730, 731), (705, 706), (706, 707), (713, 714), (714, 715)):
+        join(a, b, 'E')
+    for a, b in ((726, 734), (727, 735), (724, 732), (725, 733), (722, 730), (723, 731), (697, 698), (750, 758), (751, 759), (776, 784), (784, 792), (652, 660), (660, 668), (654, 662), (662, 670), (692, 700), (643, 651), (647, 655),
+                 (644, 652), (646, 654), (705, 713), (706, 714), (707, 715)):
+        join(a, b, 'S')
+    machine = PLANT_HALLS['machine']
+    for y, row in enumerate(machine):
+        for x, m in enumerate(row):
+            if x < 2:
+                join(m, row[x + 1], 'E')
+            if y < 3:
+                join(m, machine[y + 1][x], 'S')
+    for k in ('up', 'down'):
+        for i in range(6):
+            if i % 3 < 2:
+                join(f'{k} {i}', f'{k} {i + 1}', 'E')
+            if i < 3:
+                join(f'{k} {i}', f'{k} {i + 3}', 'S')
+    built, barrel = ('top', 'cap', 'face'), {720: 'top', 721: 'top', 728: 'mid', 729: 'low'}
+
+    def beside(a, b):
+        p, q = t[a], t[b]
+        if p['E'] is not None or q['W'] is not None:
+            return p['E'] == b
+        k, m = p['kind'], q['kind']
+        arms, edge = (lambda v: v['v'].partition(' ')[0]), (lambda v: v['v'].partition(' ')[2])          # noqa: E731
+        if 'under' in (k, m):
+            return (k, m) == ('top', 'under') and p['v'] == 'W b' or (k, m) == ('under', 'top') and q['v'] == 'E b'
+        if k == m == 'top':
+            return 'E' in arms(p) and 'W' in arms(q) and ('t' in edge(p)) == ('t' in edge(q)) and ('b' in edge(p)) == ('b' in edge(q))
+        if (k == 'top' and ('E' in arms(p) or set(edge(p)) & set('tbr'))) or (m == 'top' and ('W' in arms(q) or set(edge(q)) & set('tbl'))):
+            return False
+        if k in ('cap', 'face') and m in ('cap', 'face'):
+            return k == m and 'E' not in p['v'] and 'W' not in q['v']
+        if k in ('cap', 'face') and m in ('top', 'floor'):
+            if ('E' in p['v']) != (m == 'floor') or a in (652, 660):
+                return False
+        if m in ('cap', 'face') and ('W' in q['v']) != (k == 'floor'):
+            return False
+        if (a in (654, 662, 670) and m != 'top') or (b in (652, 660, 668) and k != 'top'):
+            return False
+        casts = k in ('cap', 'face') or k == 'top' and 'N' in arms(p)
+        return m != 'floor' or q['v'] == 'N*' or ('W' in q['v']) == casts and not (q['v'] == '*' and k in built)
+
+    def below(a, b):
+        p, q = t[a], t[b]
+        if a in barrel or b in barrel:
+            u, v = barrel.get(a), barrel.get(b)
+            if u in ('top', 'mid') or v in ('mid', 'low'):
+                return u in ('top', 'mid') and v in ('mid', 'low')
+        if p['S'] is not None or q['N'] is not None:
+            return p['S'] == b
+        k, m = p['kind'], q['kind']
+        arms, edge = (lambda v: v['v'].partition(' ')[0]), (lambda v: v['v'].partition(' ')[2])          # noqa: E731
+        if 'under' in (k, m):
+            return False
+        if k == m == 'top':
+            return 'S' in arms(p) and 'N' in arms(q) and ('l' in edge(p)) == ('l' in edge(q)) and ('r' in edge(p)) == ('r' in edge(q))
+        if k == 'top':
+            return m == 'cap' and 'S' not in arms(p) and 'b' not in edge(p) and not ('t' in edge(p) and q['v'])
+        if k == 'cap':
+            return m == 'face' and p['v'] == q['v']
+        if m == 'top':
+            return k == 'floor' and 'N' not in arms(q) and 't' not in edge(q)
+        return m == 'floor' and (q['v'] == '*' and k == 'floor' or q['v'] != '*' and ('N' in q['v']) == (k == 'face'))
+    at = lambda m: n[m if isinstance(m, str) else f'plant {m}']          # noqa: E731
+    names = {m: f'stairs {m}' if isinstance(m, str) else m for m in t}
+    return {d: sorted([at(names[a]), at(names[b])] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
+
+
+# The heights of a Dotted Hole tile's corners, north-west, north-east, south-west, south-east: 0 floor, 1 the top of the wall that borders it, 2 of one behind that
+CORNERS = {'S': (1, 1, 0, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'inSE': (1, 1, 1, 0), 'inSW': (1, 1, 0, 1),
+           'N': (0, 0, 1, 1), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'inNE': (1, 0, 1, 1), 'inNW': (0, 1, 1, 1)}
+
+
+def dottedPairs():
+    """What may stand beside what in the Dotted Hole tileset: tiles whose corners have the same heights where they meet, on the floor's level or a wall higher.
+    The inner corners stand on both, as FireRed sets them. Sand lies on open floor only, and its nine tiles as they do in FireRed's square of it."""
+    n, at = named('dottedHole'), {}
+    for name, i in n.items():
+        if name.startswith('wall '):
+            part, _, raised = name[5:].partition(', ')
+            for up in (0, 1) if part.startswith('in') else (int(bool(raised)),):
+                at.setdefault(i, []).append(tuple(v + up for v in CORNERS[part]))
+        elif name == 'top':
+            at[i] = [(1, 1, 1, 1)]
+        elif name.startswith('way out, light'):
+            at[i] = [CORNERS['N']]
+        elif not name.startswith('sand'):
+            at[i] = [(0, 0, 0, 0)]
+    level = lambda a, b: (a - min(a, b) + 1, b - min(a, b) + 1) if min(a, b) else (a, b)                              # noqa: E731
+    out = {'east': {(a, b) for a in at for b in at if {level(c[1], c[3]) for c in at[a]} & {level(c[0], c[2]) for c in at[b]}},
+           'south': {(a, b) for a in at for b in at if {level(c[2], c[3]) for c in at[a]} & {level(c[0], c[1]) for c in at[b]}}}
+    west, middle, east, door = (n[k] for k in ('way out, light, west', 'way out, light, middle', 'way out, light, east', 'way out'))
+    out['east'] = {(a, b) for a, b in out['east'] if (b == middle) == (a == west) and (a == middle) == (b == east)}
+    out['south'] = {(a, b) for a, b in out['south'] if (a == door) == (b == middle)}
+    floor, rows = n['floor'], [[n[f'sand {j} {i}'] for i in ('west', 'middle', 'east')] for j in ('north', 'middle', 'south')]
+    for j, row in enumerate(rows):
+        out['east'] |= {(floor, row[0]), (row[0], row[1]), (row[1], row[1]), (row[1], row[2]), (row[2], floor)}
+        out['south'] |= {(floor, i) for i in rows[0]} | {(i, floor) for i in rows[2]} | {(row[k], rows[m][k]) for k in range(3) for m in ((1, 2) if j < 2 else ())}
+    return {d: sorted(list(p) for p in v) for d, v in out.items()}
+
+
+def dottedLook():
+    """Ruins as FireRed's Dotted Hole (engine/dottedHole), drawn by overworld/solver/cave.js."""
+    n = named('dottedHole')
+    wall, raised = ({**{k: [n.get(f'wall {k}{up}', n[f'wall {k}'])] for k in CORNERS if not k.startswith('inN')}, 'inN': [n['wall inNE'], n['wall inNW']]} for up in ('', ', raised'))
+    return {'secondary': 'dottedhole', 'low': n['floor'], 'high': None, 'top': n['top'], 'wall': wall, 'raised': raised, 'stairs': None,
+            'exit': [n[f'way out, light, {k}'] for k in ('west', 'middle', 'east')], 'exitFloor': n['way out'], 'up': {'low': n['ladder up']}, 'down': {'low': n['ladder down']},
+            'rocks': [n['boulder'], n['rubble']], 'thin': [n['loose slab'], n['cracked slab']], 'rug': [n[f'sand {j} {i}'] for j in ('north', 'middle', 'south') for i in ('west', 'middle', 'east')],
+            'music': 'MUS_RG_SEVII_DUNGEON', 'sets': ['dotted-hole']}
+
+
 def approvedPairs(sec):
     with open(os.path.join(OVERWORLD, 'approvedPairs.json'), encoding='utf-8') as f:
-        return [s for s in json.load(f)['sets'] if s['secondary'] == sec]
+        return [s for s in json.load(f)['sets'] if s['secondary'] in (sec, 'cave')]          # the cave's own copies in other colours take its sets too
 
 
 def ledgeIds(look):
@@ -203,19 +627,29 @@ def ledgeIds(look):
 
 
 def idsOf(look):
-    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *gather(look.get('dive', {})), *look.get('shore', {}).values(), *ledgeIds(look), *(i for row in look.get('bridge', []) for i in row), *(i for part in look.get('bridgeNS', {}).values() for i in part)}
-    out |= {i for part in look['wall'].values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
+    out = {look['low'], look['top'], look['exitFloor'], *look['exit'], *look['rocks'], *look['up'].values(), *look['down'].values(), *look.get('sand', []), *look.get('rug', []), *look.get('pool', []), *look.get('deep', []), *look.get('lake', {}).values(), *gather(look.get('dive', {})), *gather(look.get('rink', {})), *look.get('thin', []), *look.get('shore', {}).values(), *ledgeIds(look), *(i for row in look.get('bridge', []) for i in row), *(i for part in look.get('bridgeNS', {}).values() for i in part)}
+    out |= {i for walls in (look['wall'], look.get('raised', {})) for part in walls.values() for i in part} | {look['high'], look['stairs']} | {i for g in look.get('gems', {}).values() for i in g} | {i for m in look.get('machines', []) for row in m for i in row}
     return out - {None}
+
+
+def woods(kb):
+    ids = set(gather(WOODS))
+    return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
+
+
+def graves(kb):
+    ids = set(gather(GRAVES))
+    return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
 
 
 def build(kb):
     looks = {}
-    for name, look in LOOKS.items():
+    for name, look in {**LOOKS, 'dotted': dottedLook(), 'mirage': mirageLook()}.items():
         ids = idsOf(look)
-        shown = {d: [p[:2] for ctx in ('general', look['secondary']) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
+        shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'inFog': IN_FOG}
 
 
 def main():

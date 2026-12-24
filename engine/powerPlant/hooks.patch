@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..acf8ca0 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -683,6 +683,28 @@ const u16 gTilesetPalettes_Facility[][16] =
+     INCGFX_U16("data/tilesets/secondary/facility/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_PowerPlantHalls[] = INCGFX_U32("data/tilesets/secondary/power_plant_halls/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_PowerPlantHalls[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/power_plant_halls/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_BikeShop[] = INCGFX_U32("data/tilesets/secondary/bike_shop/tiles.png", ".4bpp.fastSmol");
+ 
+ const u16 gTilesetPalettes_BikeShop[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..e9233b7 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -360,6 +360,17 @@ const struct Tileset gTileset_Facility =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_PowerPlantHalls =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_PowerPlantHalls,
++    .palettes = gTilesetPalettes_PowerPlantHalls,
++    .metatiles = gMetatiles_PowerPlantHalls,
++    .metatileAttributes = gMetatileAttributes_PowerPlantHalls,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_BikeShop =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..13d89dc 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -96,6 +96,9 @@ const u16 gMetatileAttributes_PokemonDayCare[] = INCBIN_U16("data/tilesets/secon
+ const u16 gMetatiles_Facility[] = INCBIN_U16("data/tilesets/secondary/facility/metatiles.bin");
+ const u16 gMetatileAttributes_Facility[] = INCBIN_U16("data/tilesets/secondary/facility/metatile_attributes.bin");
+ 
++const u16 gMetatiles_PowerPlantHalls[] = INCBIN_U16("data/tilesets/secondary/power_plant_halls/metatiles.bin");
++const u16 gMetatileAttributes_PowerPlantHalls[] = INCBIN_U16("data/tilesets/secondary/power_plant_halls/metatile_attributes.bin");
++
+ const u16 gMetatiles_BikeShop[] = INCBIN_U16("data/tilesets/secondary/bike_shop/metatiles.bin");
+ const u16 gMetatileAttributes_BikeShop[] = INCBIN_U16("data/tilesets/secondary/bike_shop/metatile_attributes.bin");
+ 

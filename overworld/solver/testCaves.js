@@ -15,7 +15,8 @@ for (const [name, L] of Object.entries(rules.looks)){ const K = G.kbIndex(kb, L.
 
 const asks = (style, f, k) => { const v = ((style.moods || {})[f.mood] || {}).bridges ?? style.bridges; return Array.isArray(v) ? v[k] : v; };      // a floor's own character goes before its kind's numbers
 const squares = (kind, look, n = SEEDS) => Array.from({ length:n }, (_, x) => ({ x, y:0, landmark:{ kind, look, door:[9, 9] } }));
-for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['down', 'up']){
+const KINDS = Object.entries(styles.kinds).filter(([kind]) => !['ice-cave', 'volcanic', 'deep-forest', 'ruins', 'desert-ruins', 'cemetery', 'sewer', 'power-plant'].includes(kind));          // those have tests of their own: testIce.js, testForest.js, testRuins.js, testGraves.js, testSewer.js, testHalls.js
+for (const [kind, style] of KINDS) for (const goes of ['down', 'up']){
   const list = I.interiors(squares(kind, goes === 'up' ? 'mountain' : 'pit'), rules, styles, 4242), g = G.inside(kb, list, approved), floors = list.flatMap(l => l.floors), open = k => { const v = list.map(l => l.floors[k].blocks.filter(b => !((b >> 10) & 3)).length).sort((a, b) => a - b); return v[v.length >> 1]; };
   check(g.pass, `${SEEDS} of kind ${kind} that go ${goes}: zero illegal pairs, every way, bridge and open tile reached (${g.pairsChecked} pairs)${g.pass ? '' : ' ' + JSON.stringify(g.issues.slice(0, 4))}`);
   check(new Set(floors.map(f => f.blocks.join())).size === floors.length, `${kind}, ${goes}: ${floors.length} floors, no two alike; tiles to walk on, by floor: ${[0, 1, 2].map(open).join(', ')}`);
@@ -29,7 +30,7 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(a.every((f, k) => f.steps >= styles.kinds.cave.ladderSteps[k]), `the way on lies far from the way in (${a.map(f => f.steps).join(', ')} steps)`);
 }
 { // where the way on is a surfer's, it lies in the first lake's alcove, and only there
-  const all = Object.entries(styles.kinds).flatMap(([kind, style]) => I.interiors(squares(kind, 'pit'), rules, { kinds:{ [kind]:{ ...style, surfWays:1 } } }, 7)).flatMap(l => l.floors);
+  const all = KINDS.flatMap(([kind, style]) => I.interiors(squares(kind, 'pit'), rules, { kinds:{ [kind]:{ ...style, surfWays:1 } } }, 7)).flatMap(l => l.floors);
   check(all.every(f => { const [x0, y0, x1, y1] = f.lakes[0].alcove, [x, y] = f.ways.on || f.ways.end; return f.surfWay && x > x0 && x < x1 && y > y0 && y < y1; }), `surfWays 1: the way on of all ${all.length} floors lies across a lake`);
 }
 { // beaches and lakes lean on any wall, on several or on none

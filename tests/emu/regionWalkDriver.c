@@ -6,6 +6,7 @@
  *
  * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
  *
+ * A step whose NAME starts with "slide" ends where slick ice lets the player go.
  * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
@@ -220,6 +221,14 @@ int main(int argc, char** argv) {
                 }
             }
             frames(SETTLE, 0);
+        }
+        if (!strncmp(s->name, "slide", 5)) {          // over slick ice, until it lets the player stand
+            for (int still = 0, t = 0; still < SETTLE && t < WARP_MAX; t++) {
+                struct State last = now;
+                frames(1, 0);
+                now = readState();
+                still = now.x == last.x && now.y == last.y ? still + 1 : 0;
+            }
         }
         if (!strncmp(s->name, "warp", 4)) {
             for (int t = 0; t < WARP_MAX && !(now.group == s->group && now.num == s->num && now.x == s->x && now.y == s->y); t++) {
