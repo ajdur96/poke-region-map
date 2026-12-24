@@ -136,9 +136,10 @@ function chisel(sq, fx, seed, water = null){
   const portOf = new Map();                                // coarse cell -> side
   for (const [side, t] of Object.entries(sq.ports)){
     // an opening is the road plus one grass tile each side, so the road's edge never meets the border trees
-    const w = fx.pathWidth, cells = [];
-    for (let k = -1; k <= w; k++){
-      const a = t*C + k, [x, y] = side === 'E' ? [N - 1, a] : side === 'W' ? [0, a] : side === 'S' ? [a, N - 1] : [a, 0];
+    // the edge two squares of one city share is open much wider (fromPlan.js, shared), its street still in the same place
+    const w = fx.pathWidth, cells = [], [from, to] = sq.shared && sq.shared[side] ? sq.shared[side] : [t*C - 1, t*C + w];
+    for (let a = from; a <= to; a++){
+      const [x, y] = side === 'E' ? [N - 1, a] : side === 'W' ? [0, a] : side === 'S' ? [a, N - 1] : [a, 0];
       cells.push(y*N + x); openAt.add(y*N + x);
     }
     openings[side] = cells;

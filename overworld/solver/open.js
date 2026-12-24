@@ -51,7 +51,7 @@ function openGround(sq, fx, topo, shut, water, seed, off = new Set()){
   const may = c => inner(c % N, (c/N) | 0) && dry(c) && !shut(c) && !clump[c] && !off.has(c) && !hedge.has(c);
   let land = 0, forest = 0;
   for (let c = 0; c < N*N; c++) if (dry(c)){ land++; if (massAt(c) === 1) forest++; }
-  const target = land*(sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
+  const target = land*(sq.town && sq.town.open ? sq.town.open : sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
   // in a rocky square the open ground keeps to the paths, so the rock beyond them is broad and runs on into the next square
   const far = new Int32Array(sq.rocky ? N*N : 0).fill(-1), walk = [];
   if (sq.rocky){ for (let c = 0; c < N*N; c++) if (topo.reserved[c]){ far[c] = 0; walk.push(c); }

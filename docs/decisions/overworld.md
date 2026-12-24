@@ -811,7 +811,16 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Dirt up to the doors (owner, 2026-12-22):** "as often as emerald does." Petalburg City, the model, has dirt at 5 of its 6 doors, so one house in six keeps a tile of grass. Emerald's other dirt-street towns do it less (Oldale 2 of 4, Lavaridge 2 of 5). Which stretch of street may touch which building is read off vanilla's own pairs, so this adds none of ours.
 - **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
 - **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
-- **Not yet:** doors don't open (interiors and warps), town signs, people, towns over more than one square, water in town, floating towns.
+- **Not yet:** doors don't open (interiors and warps), town signs, people, water in town, floating towns.
+
+### Cities of several squares (built 2026-12-24)
+
+- **The owner approved the plan (2026-12-24, "Sounds great! Go ahead"):** a city is one place with one gym, one Pokémon Center and one Mart; each square is a district from its real land cover; streets carry through from square to square; the layout comes first with Petalburg's pieces, the bigger cities' own tilesets second.
+- **Who gets what (`cityPlan.js`):** the Center and the Mart stand in the square most routes arrive at, the most built-up one where that ties. The gym stands in the next most built-up square, so there is a walk to it.
+- **Districts:** the most built-up square is downtown, with eight buildings close together and a back street where no road leads south. A square with at least half its land under trees and less than half built up is a park, which keeps its trees and has one house. The rest are homes, with four buildings. These counts and cutoffs are Claude's starting values.
+- **Open edges:** two squares of one city are open to each other for 22 of the 36 tiles they share, where the land is dry on both sides. The rest is trees, because the game draws the border trees where four squares meet, so a city of 2 by 2 has a grove in its middle.
+- **Checks:** `testCity.js`, fixture `cities`. Arlington's Rosslyn (2 squares) and Arlington (4) solve with their real land cover and routes.
+- **Not yet:** cities of 3 and 6 on the real map, and the city tilesets. The solver takes `plan.cities`; the step from the Forge's export to that plan is still a script outside the repo.
 
 ### Dirt up to the bridges (built 2026-12-22)
 
