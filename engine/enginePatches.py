@@ -4,6 +4,7 @@
 Each patch set is a folder under engine/:
   files/        copied into the engine tree as they are (new source files)
   hooks.patch   a git diff against the pinned commit for the engine files it changes (optional)
+  config.json   #define switches to set in the engine's config headers (projectConfig)
 
 The harness applies them when a package lists them: "enginePatches": ["regionBlock"]
 (tools/export/buildRom.py). Usage by hand:
@@ -249,6 +250,27 @@ def snowPalettes(engine):
     return 'snowy palettes written'
 
 
+def setConfig(engine, name):
+    """Set the engine's #define switches to what <name>/config.json says: {header: {define: value}}."""
+    with open(os.path.join(HERE, name, 'config.json'), encoding='utf-8') as f:
+        headers = {k: v for k, v in json.load(f).items() if k != 'note'}
+    texts = {}
+    for header, values in headers.items():        # check every define before changing any file
+        with open(os.path.join(engine, header), encoding='utf-8') as f:
+            text = f.read()
+        for define, value in values.items():
+            # the comment after a value stays in its column where the new value leaves room for it
+            text, n = re.subn(rf'^(#define {define}[ \t]+)(\w+)([ \t]*)', lambda m: m[1] + (
+                value.ljust(len(m[2] + m[3])) if m[3] else value), text, flags=re.M)
+            if n != 1:
+                raise EnginePatchError(f'{header}: {define} found {n} times, expected once')
+        texts[header] = text
+    for header, text in texts.items():
+        with open(os.path.join(engine, header), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+    return f'{sum(map(len, headers.values()))} settings'
+
+
 GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
@@ -262,6 +284,7 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),
               'peakSnow': snowPalettes,
+              'projectConfig': lambda engine: setConfig(engine, 'projectConfig'),
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 

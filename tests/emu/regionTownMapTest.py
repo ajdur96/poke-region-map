@@ -39,7 +39,6 @@ import regionEvents  # noqa: E402
 import regionTownMap  # noqa: E402
 import townMapTest as tm  # noqa: E402
 import walkTest  # noqa: E402
-from regionEventTest import FLAGS_OFFSET  # noqa: E402
 
 DEX_ROW = 6                       # Mudkip, the one Pokemon a quick start has seen, is Hoenn number 7
 DEX_DOWN = 8                      # the area page draws the map this many pixels lower
@@ -137,7 +136,8 @@ def main():
     driver = tm.compileDriver(out)
     vanilla = hoennLayout(engine)
     visited = constants['FLAG_VISITED_LITTLEROOT_TOWN']
-    visit = f'+{FLAGS_OFFSET + visited // 8:x}={1 << visited % 8}'
+    flags = walkTest.saveOffset(engine, 'flags')
+    visit = f'+{flags + visited // 8:x}={1 << visited % 8}'
 
     def cursor(layout, section):
         x, y = firstSquare(layout, section)

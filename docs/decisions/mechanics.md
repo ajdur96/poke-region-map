@@ -70,11 +70,30 @@ Turning these on is a config change, not a branch merge (per the RHH changelogs)
 
 ---
 
+## Engine settings (C1, 2026-12-24)
+
+Set by `engine/projectConfig/config.json`; list `projectConfig` in every package the game is built from.
+
+- **Rock Climb:** `OW_ROCK_CLIMB_FIELD_MOVE` on. The engine never locks it behind a badge; the gym unlock is C3's.
+- **Repeat pop-up:** `OW_HIDE_REPEAT_MAP_POPUP` on (overworld log).
+- **Mud:** `MB_NO_RUNNING` on the mud metatiles, no setting and no C change. The tiles themselves are still to be drawn (OW-12).
+- **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump.
+
+| Measured with the engine's compiler (bytes) | SaveBlock1 (limit 15,872) | SaveBlock2 (limit 3,968) |
+|---|---|---|
+| As the engine ships | 15,568 | 3,884 |
+| Decided | 13,556 | 2,560 |
+| Everything but Match Call | 13,256 | 2,544 |
+
+- Any later change to a `FREE_*` line moves the save layout and breaks existing saves (save-carryover spec, section 3).
+
+---
+
 # Open
 
 - How Terastallization is framed (e.g., as adaptation)
 - Pokémon followers: exact reward triggers
 - Field Notes design: what each page shows, how it opens (start menu? key item?), how "tell me more" works there
 - BetterBag: is it still wanted, given expansion has no extra pockets?
-- Which `FREE_*` save configs to turn on (keep `FREE_MATCH_CALL` off if the VS Seeker is wanted)
+- ~~Which `FREE_*` save configs to turn on (keep `FREE_MATCH_CALL` off if the VS Seeker is wanted)~~ Decided 2026-12-24: Engine settings (C1)
 - Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Mega / Z-Moves / Dynamax / Sky Battles
