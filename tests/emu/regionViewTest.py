@@ -68,12 +68,12 @@ def lookouts(region, stand):
 
 
 def doorways(squares, stand):
-    """Every landmark's doorway, or the cell in front of a shut door: how the look itself is drawn."""
+    """Every landmark's doorway, or the cell in front of one that is shut or leads inside: how the look itself is drawn."""
     out = []
     for s in squares:
         if 'door' in s.get('landmark', {}):
             x, y = s['landmark']['door']
-            y += (x, y) not in stand[s['map']]
+            y += (x, y) not in stand[s['map']] or 'floors' in s['landmark']          # an open door would take the player in
             if (x, y) not in stand[s['map']]:
                 fail(f'nobody can stand at the landmark door of {s["map"]}')
             out.append((s['map'], x, y))

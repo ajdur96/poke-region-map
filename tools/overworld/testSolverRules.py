@@ -72,6 +72,18 @@ class FreshnessTests(unittest.TestCase):
         entries, attrs = table('metatiles.bin', 16, '<8H'), table('metatile_attributes.bin', 2, '<H')
         plain = lambda e: e & ~0xC00   # noqa: E731  (tile and palette, whichever way it is flipped)
         pieces = {plain(e) for es in entries.values() for e in es}
+        if added.get('tilesFrom'):          # tiles copied from another tileset, or our own: each entry is one of them or the tileset's
+            room = 512 + added['vanillaTiles'] + len(added['tiles']) + len(added.get('drawnTiles', []))
+            self.assertLessEqual(room, 1024)
+            self.assertTrue(all(len(t) == 8 and all(len(r) == 8 for r in t) for t in added.get('drawnTiles', [])))
+            source = open(os.path.join(os.environ['ENGINE_DIR'], added['tilesFrom'], 'metatile_attributes.bin'), 'rb').read()
+            for m in added['metatiles']:
+                self.assertTrue(all((e & 0x3FF) < room for e in m['entries']), m['name'])
+                likes = {attrs[m['like']][0] & 0xFF if m['like'] in attrs else None}
+                if 0 <= m['like'] - 512 < len(source)//2:
+                    likes.add(struct.unpack_from('<H', source, 2*(m['like'] - 512))[0] & 0xFF)
+                self.assertIn(m['attributes'] & 0xFF, likes, m['name'])
+            return
         for m in added['metatiles']:
             self.assertLessEqual({plain(e) for e in m['entries']}, pieces, m['name'])
             self.assertEqual((m['attributes'],), attrs[m['like']], m['name'])

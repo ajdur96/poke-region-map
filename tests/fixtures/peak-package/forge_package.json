@@ -21,6 +21,18 @@
     {
       "file": "maps/Peak_1_1.json",
       "group": "gMapGroup_Peak"
+    },
+    {
+      "file": "maps/Peak_1_1_1F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_1_1_2F.json",
+      "group": "gMapGroup_PeakInside"
+    },
+    {
+      "file": "maps/Peak_1_1_3F.json",
+      "group": "gMapGroup_PeakInside"
     }
   ],
   "quickStart": {
@@ -115,6 +127,105 @@
           "door": [
             24,
             27
+          ],
+          "floors": [
+            {
+              "map": "MAP_PEAK_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  36,
+                  36
+                ],
+                "on": [
+                  9,
+                  30
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 43,
+                  "y": 31,
+                  "from": [
+                    44,
+                    31
+                  ],
+                  "size": 96,
+                  "walls": ""
+                }
+              ]
+            },
+            {
+              "map": "MAP_PEAK_1_1_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  37,
+                  35
+                ],
+                "on": [
+                  40,
+                  14
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 23,
+                  "x1": 32,
+                  "y": 9
+                }
+              ],
+              "lakes": [
+                {
+                  "x": 16,
+                  "y": 36,
+                  "from": [
+                    15,
+                    36
+                  ],
+                  "size": 110,
+                  "walls": "S",
+                  "alcove": [
+                    19,
+                    33,
+                    24,
+                    37
+                  ]
+                }
+              ]
+            },
+            {
+              "map": "MAP_PEAK_1_1_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  40,
+                  27
+                ],
+                "end": [
+                  19,
+                  33
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 10,
+                  "y": 25,
+                  "from": [
+                    10,
+                    24
+                  ],
+                  "size": 92,
+                  "walls": "SW",
+                  "alcove": [
+                    11,
+                    28,
+                    14,
+                    31
+                  ]
+                }
+              ]
+            }
           ]
         }
       }

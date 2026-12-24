@@ -6,6 +6,7 @@
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
 const Relief = require('./relief.js');
+const { interiors } = require('./interiors.js');
 const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -38,13 +39,15 @@ function runPair(fx, opts = {}){
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
   const visual = G.visual(atlas, fx.secondary, maps);
+  const inside = interiors(res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), load(path.join(__dirname, 'rules-cave.json')), load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), fx.seed), indoors = G.inside(kb, inside, approved);
   return {
-    ok:technical.pass && gameplay.pass, ms, step:res.step, log:res.log,
+    ok:technical.pass && gameplay.pass && indoors.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
-            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, hills:gameplay.hills, issues:gameplay.issues.slice(0, 50) }, visual },
+            gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, hills:gameplay.hills, issues:gameplay.issues.slice(0, 50) }, visual,
+            ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}),
   };
 }
 
@@ -59,6 +62,7 @@ if (require.main === module){
   else console.log(`technical ${r.gates.technical.pass ? 'PASS' : 'FAIL'} (${r.gates.technical.pairsChecked} pairs, ${r.gates.technical.issues.length} issues), ` +
     `gameplay ${r.gates.gameplay.pass ? 'PASS' : 'FAIL'} (${r.gates.gameplay.openings} openings, ${r.gates.gameplay.issues.length} issues), ` +
     `2×2 seen in routes ${(100*r.gates.visual.seenInRoutes).toFixed(1)}%, ${r.ms} ms, rung "${r.step}"`);
+  if (r.gates && r.gates.inside) console.log(`inside ${r.gates.inside.pass ? 'PASS' : 'FAIL'} (${r.gates.inside.floors} floors, ${r.gates.inside.pairsChecked} pairs, ${r.gates.inside.issues.length} issues)`);
   console.log(`[runPair] wrote ${out}`);
   process.exit(r.ok ? 0 : 1);
 }

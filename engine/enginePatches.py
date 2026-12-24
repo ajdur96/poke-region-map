@@ -27,6 +27,7 @@ import encounters  # noqa: E402
 import mapFormat  # noqa: E402
 
 NUM_PRIMARY = 512  # metatiles in an Emerald primary tileset; secondary ids start here
+FIRST_SECONDARY_TILE, NUM_SECONDARY_TILES, FIRST_SECONDARY_PALETTE = 512, 512, 6
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
 TILESET_TABLE = os.path.join('src', 'data', 'region_block_tilesets.h')
 
@@ -103,6 +104,30 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
+def addTiles(engine, name):
+    """Copy the 8x8 tiles and palettes <name>/metatiles.json lists from another tileset into free room of its own ("tiles" after the
+    tileset's own, "palettes" by their new number), then the tiles drawn for this project ("drawnTiles"), then append its metatiles."""
+    with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    folder, source, count = os.path.join(engine, added['folder']), os.path.join(engine, added['tilesFrom']), added['vanillaTiles']
+    sheet, other = cutTileset.readPng(os.path.join(folder, 'tiles.png')), cutTileset.readPng(os.path.join(source, 'tiles.png'))
+    if len(sheet)*len(sheet[0]) != count*64:
+        raise EnginePatchError(f'{added["folder"]}/tiles.png is not the {count} tiles this patch knows (applied twice?)')
+    own, palettes, across = cutTileset.readPalettes(folder), cutTileset.readPalettes(source), len(other[0])//8
+    if count + len(added['tiles']) + len(added.get('drawnTiles', [])) > NUM_SECONDARY_TILES or any(any(map(any, own[int(k)])) for k in added['palettes']):
+        raise EnginePatchError(f'{name}: no room for its tiles or palettes in {added["tileset"]}')
+    tiles = [[other[(t - FIRST_SECONDARY_TILE)//across*8 + y][(t - FIRST_SECONDARY_TILE) % across*8:][:8] for y in range(8)] for t in added['tiles']]
+    tiles += [[[int(v, 16) for v in row] for row in t] for t in added.get('drawnTiles', [])]
+    wide = len(sheet[0])//8
+    tiles += [[[0]*8 for _ in range(8)]]*(-len(tiles) % wide)
+    sheet += [[v for t in tiles[r:r + wide] for v in t[y]] for r in range(0, len(tiles), wide) for y in range(8)]
+    done = addMetatiles(engine, name)
+    cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
+    for to, k in added['palettes'].items():
+        shutil.copyfile(os.path.join(source, 'palettes', f'{k:02d}.pal'), os.path.join(folder, 'palettes', f'{int(to):02d}.pal'))
+    return f'{len(added["tiles"]) + len(added.get("drawnTiles", []))} tiles, {done}'
+
+
 def replaceMetatiles(engine, name):
     """Put <name>/metatiles.json in the place of metatiles no map uses, for a tileset that is full. Each must still be what 'was' says."""
     with open(os.path.join(HERE, name, 'metatiles.json'), encoding='utf-8') as f:
@@ -133,6 +158,7 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'junkyard': lambda engine: addMetatiles(engine, 'junkyard'),
               'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
               'kantoLandmarks': lambda engine: newTileset(engine, 'kantoLandmarks'),
+              'caveTiles': lambda engine: addTiles(engine, 'caveTiles'),
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 

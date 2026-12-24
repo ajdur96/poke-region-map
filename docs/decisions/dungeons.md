@@ -1,6 +1,6 @@
 # Dungeons — Decisions Log
 
-_Last updated: 2026-12-13 (afternoon)_
+_Last updated: 2026-12-23_
 
 A living record of how dungeons (caves, ruins, wrecks, built interiors, deep forests) are placed and populated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final. Related: wild encounters log (caves, point features), story log (location ladders), overworld log (cave-entrance beats, trailhead landmarks, landmarks with entrances).
 
@@ -117,6 +117,21 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Claude's choices, open to change:** a real mountain or hill is a landmark of kind mountain, hill, peak, summit, massif or volcano; sea caves go up only by name.
 - **"Highest" is set by the terrain** (the owner asked how to "systematically choose a percentage rather than just a fifth"): natural breaks (Jenks) on the land squares' mean elevation, with the fewest classes that reach a goodness of variance fit of 0.9; the top class goes up. Arlington: 3 classes, from 83 m, 28% of its land. Demo regions: 4 classes, 8 to 17%.
 - `caveGoes` in `encounters/dungeonPlace.js`; kept with the dungeon as `goes`. Regions saved earlier get it when they are opened.
+
+## Cave floors (D4, built 2026-12-23)
+
+- The owner asked for the floors behind the landmark doors next. **Caves, sea caves and mines** have them; the other doors still lead nowhere.
+- Every cave gets three floors, named as its encounter tables: 1F, 2F, 3F going up; 1F, B1F, B2F going down. The door opens on the first floor's gap of light; the ladder on lies far from the way in, the last floor has a far end for what will wait there.
+- **The owner asked for vast floors, a style of its own for each kind, and settings to adjust.** `overworld/dungeonStyles.json` holds them, with a line on what each one does: floor sizes, rooms, passages, loops, terraces, bridges, beaches, lakes, alcoves, walls the water leans on, rocks, machines, gems, steps between ladders, wall height. The values are Claude's starting guesses. Floors now have about 500 to 1,500 tiles to walk on; Victory Road's have 680, 443 and 360.
+- Rooms and passages are carved from rock, with terraces a level up that stairs lead to. A draw that needs a neighbour pair Emerald's caves don't show, or the owner didn't approve, is thrown away.
+- **Water to surf on** (the owner, 2026-12-23: the sea cave "should have some surfable water, and other cave types should probably have a chance of water too. Ice cave for sure, probably most others other than volcano"). Built for the three kinds: big pools with deep water at a sea cave's beaches (Shoal Cave at high tide), and a chance of a lake per floor in all three. Some lakes hide an alcove only a surfing player reaches (Claude's addition). The owner, same day: "I think it is fine if a way forward requires surf. That applies to caves and also outdoors." So `surfWays` is the chance that a floor's way on lies in such an alcove; first floors stay at 0 (Claude's choice). Outdoors is still to be built. **The edge between shallow and deep water** is square in Emerald; the owner asked for "the connecting tiles that they need" and chose wavy sides and rounded corners with a line of foam, drawn for this project (`engine/caveTiles`, 966 to 973; set `pool-edges`). The mine's lakes use Scorched Slab's water edges in the mine's rock (958 to 965). Ice cave water and the volcano's lava come with their floors.
+- **Beaches, pools and lakes lean on any wall, on several or on none** (the owner, 2026-12-23: "It really could be attached to any wall or multiple or none, not just the south."). `wallsTouched` holds the weights of none, one, two that meet, and three. Sand on open floor steps in or out on every row, the way Shoal Cave's does. A lake away from walls is Victory Road's water; its alcove is an island, which `surfWays` may use too. Emerald has a tile for every side; 34 neighbour pairs it never needed are ours, waiting for the owner's OK by eye (sets `pool-sides`, `lake-shores`; `mine-shores` is the lakes' set in the mine's rock, with one tile of its own, 974). Sea cave floors grew to 70 by 58, 66 by 56 and 58 by 52 to hold them.
+- **Settings the owner finds matter most** (2026-12-23): floor size, roughness, room height, passage width, loops, ladder steps, bridges, lakes, sand strips and rocks; gems and machines for mines only. Also theirs: up to 6 bridges, and outer walls much higher than three. `wallHeight` takes the place of `deepWalls`; 5 steps fit today's floor sizes, 8 want about 84 by 80, and 6 bridges want that size too.
+- **Rooms asked for are more than fit:** a cave's first floor asks for 12 and gets 5 to 9; bigger floors or smaller rooms are the settings that change it.
+- **Bridges are always two walls up** (the owner's rule; every bridge in Victory Road is), with two-step stairs, walked over and under.
+- **Looks:** cave = Granite Cave, sea cave = Shoal Cave at low tide (sand and pools). **Mine = the Cave of Origin's rock with gems in its walls** (the owner's idea), Emerald's unused stairs in that rock, Victory Road's bridges and Magma Hideout's machines (also the owner's). Those pairs are ours: sets `cave-mine` and `mine-machines` in `overworld/approvedPairs.json`; the machines come into the Cave tileset with `engine/caveTiles`. More looks come later (DU-04).
+- The floors sit in a map group of their own (a group holds 127 maps at most). The music is the vanilla cave's; no encounters, items or trainers yet; puzzle rooms wait for PL-10.
+- `overworld/solver/cave.js`, `interiors.js`, `gates.js` (`inside`); `tests/emu/regionWalkTest.py` walks every cave to its far end, surfs onto every lake, and back out (`--inside`: only that).
 
 ## Engine fact
 

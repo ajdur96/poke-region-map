@@ -6,6 +6,7 @@
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
   "enginePatches": [
+    "caveTiles",
     "skyPillarRoof"
   ],
   "maps": [
@@ -24,6 +25,30 @@
     {
       "file": "maps/Caves_1_1.json",
       "group": "gMapGroup_Caves"
+    },
+    {
+      "file": "maps/Caves_1_0_1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_0_2F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_1_0_3F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_B1F.json",
+      "group": "gMapGroup_CavesInside"
+    },
+    {
+      "file": "maps/Caves_0_1_B2F.json",
+      "group": "gMapGroup_CavesInside"
     }
   ],
   "quickStart": {
@@ -75,6 +100,75 @@
           "door": [
             18,
             17
+          ],
+          "floors": [
+            {
+              "map": "MAP_CAVES_1_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  17,
+                  41
+                ],
+                "on": [
+                  35,
+                  31
+                ]
+              }
+            },
+            {
+              "map": "MAP_CAVES_1_0_2F",
+              "name": "2F",
+              "ways": {
+                "back": [
+                  7,
+                  34
+                ],
+                "on": [
+                  37,
+                  8
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 15,
+                  "x1": 20,
+                  "y": 16
+                }
+              ]
+            },
+            {
+              "map": "MAP_CAVES_1_0_3F",
+              "name": "3F",
+              "ways": {
+                "back": [
+                  38,
+                  7
+                ],
+                "end": [
+                  40,
+                  33
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 43,
+                  "y": 28,
+                  "from": [
+                    43,
+                    29
+                  ],
+                  "size": 100,
+                  "walls": "NWE",
+                  "alcove": [
+                    37,
+                    19,
+                    40,
+                    23
+                  ]
+                }
+              ]
+            }
           ]
         }
       },
@@ -92,11 +186,86 @@
           ]
         },
         "landmark": {
-          "kind": "cave",
+          "kind": "mine",
           "look": "pit",
           "door": [
             16,
             8
+          ],
+          "floors": [
+            {
+              "map": "MAP_CAVES_0_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  51,
+                  37
+                ],
+                "on": [
+                  7,
+                  13
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 27,
+                  "x1": 34,
+                  "y": 16
+                },
+                {
+                  "x0": 23,
+                  "x1": 32,
+                  "y": 31
+                }
+              ]
+            },
+            {
+              "map": "MAP_CAVES_0_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  14,
+                  9
+                ],
+                "on": [
+                  27,
+                  15
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 37,
+                  "x1": 44,
+                  "y": 10
+                },
+                {
+                  "x0": 15,
+                  "x1": 20,
+                  "y": 28
+                }
+              ]
+            },
+            {
+              "map": "MAP_CAVES_0_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  42,
+                  9
+                ],
+                "end": [
+                  11,
+                  33
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 17,
+                  "x1": 24,
+                  "y": 28
+                }
+              ]
+            }
           ]
         }
       },

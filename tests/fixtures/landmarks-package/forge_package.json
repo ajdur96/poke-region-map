@@ -41,6 +41,18 @@
     {
       "file": "maps/Landmarks_2_2.json",
       "group": "gMapGroup_Landmarks"
+    },
+    {
+      "file": "maps/Landmarks_2_0_1F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_2_0_B1F.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_2_0_B2F.json",
+      "group": "gMapGroup_LandmarksInside"
     }
   ],
   "quickStart": {
@@ -136,6 +148,94 @@
           "door": [
             25,
             21
+          ],
+          "floors": [
+            {
+              "map": "MAP_LANDMARKS_2_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  48,
+                  41
+                ],
+                "on": [
+                  20,
+                  38
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 45,
+                  "y": 34,
+                  "from": [
+                    46,
+                    34
+                  ],
+                  "size": 116,
+                  "walls": "NSW",
+                  "alcove": [
+                    35,
+                    34,
+                    40,
+                    37
+                  ]
+                }
+              ]
+            },
+            {
+              "map": "MAP_LANDMARKS_2_0_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  31,
+                  33
+                ],
+                "on": [
+                  17,
+                  35
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 31,
+                  "x1": 40,
+                  "y": 8
+                }
+              ],
+              "lakes": [
+                {
+                  "x": 23,
+                  "y": 29,
+                  "from": [
+                    23,
+                    28
+                  ],
+                  "size": 94,
+                  "walls": "SE",
+                  "alcove": [
+                    16,
+                    32,
+                    21,
+                    37
+                  ]
+                }
+              ],
+              "surfWay": true
+            },
+            {
+              "map": "MAP_LANDMARKS_2_0_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  22,
+                  20
+                ],
+                "end": [
+                  36,
+                  24
+                ]
+              }
+            }
           ]
         }
       },
