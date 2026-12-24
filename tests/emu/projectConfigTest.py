@@ -72,11 +72,6 @@ def walk(x0, x1, y):
     return [f'step|along to {x},{y}|{"RIGHT" if way > 0 else "LEFT"}|{x}|{y}' for x in range(x0 + way, x1 + way, way)]
 
 
-def climb(name, x, y, mapNumber):
-    return [f'tap|{name}: ask|A|200', f'tap|{name}: yes|A|200', f'tap|{name}: go|A|1',
-            f'at|{name}|{x}|{y}|{mapNumber[0]}|{mapNumber[1]}|900']
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('engine')
@@ -109,8 +104,8 @@ def main():
         'path': [*walk(startX, 2, startY), *walk(2, 3, startY), f'dash|run on the path|RIGHT|{DASH_FRAMES}|7|9'],
         'mud': [f'step|onto the mud|DOWN|{startX}|4', *walk(startX, 15, 4), *walk(15, 14, 4),
                 f'dash|no running on the mud|LEFT|{DASH_FRAMES}|3|5'],
-        'climb': [*walk(startX, 9, startY), 'step|the wall blocks|UP|9|3', *climb('up the wall', 9, 0, route),
-                  'step|the wall blocks from above|DOWN|9|0', *climb('down the wall', 9, 3, route)]}
+        'climb': [*walk(startX, 9, startY), 'step|the wall blocks|UP|9|3', 'ride|up the wall|A|9|0|1500',
+                  'step|the wall blocks from above|DOWN|9|0', 'ride|down the wall|A|9|3|1500']}
 
     driver, running, results, ok = compileDriver('scriptDriver', out), [], {}, True
     saveBlock = f'0x{walkTest.symbolAddress(engine, "gSaveBlock1Ptr"):08X}'
