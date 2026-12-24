@@ -39,7 +39,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
+INSIDE = {'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
 SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -135,7 +135,9 @@ def insideMaps(solved, names, name):
                 x, y = solved['squares'][inside['exit']]['landmark']['door']
                 doors[inside['exit']] = {'x': x, 'y': y, 'elevation': 0, 'dest_map': f'MAP_{c}', 'dest_warp_id': str(len(ways) - 1)}
             fall = {'scripts': fallScripts(folder, f'MAP_{const[k - 1 if inside["goes"] == "up" else k + 1]}')} if 'thinIce' in f else {}
-            if fall:
+            if 'switches' in f:                     # every barrier as the last statue pressed left it (engine/mansionHalls)
+                fall = {'scripts': '\tmap_script MAP_SCRIPT_ON_LOAD, StatueSwitch_OnLoad\n\t.byte 0\n'}
+            if 'thinIce' in f:
                 f['thinIce']['below'] = f'MAP_{const[k - 1 if inside["goes"] == "up" else k + 1]}'
             own, border = f.get('secondary', inside['secondary']), f.get('border', inside['border'])
             maps.append({
@@ -151,7 +153,8 @@ def insideMaps(solved, names, name):
                                     for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
                                         {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                         for w, to, n in ways if w in f.get('gates', {})],
-                    'coord_events': [], 'bg_events': [],
+                    'coord_events': [], 'bg_events': [{'type': 'sign', 'x': s['x'], 'y': s['y'], 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY',
+                                                       'script': 'StatueSwitch_EventScript_Statue'} for s in f.get('switches', {}).get('statues', [])],
                 },
                 'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
                            'primary_tileset': SNOW if f.get('snow') else INSIDE[own][0], 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
@@ -178,7 +181,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'gates', 'stairs', 'shrines') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'gates', 'sides', 'switches', 'stairs', 'shrines') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 

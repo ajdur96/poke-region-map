@@ -331,6 +331,35 @@ def nookCells(floor, grid, jumps):
     return seen
 
 
+PRESSED = [0]              # which way round the statues' barriers stand: one switch for the whole game, first as the floors are drawn
+
+
+def switchedWalk(floor, grid, start, goal):
+    """The way over a floor with barriers that statues switch, on foot and by the fewest steps and presses: [(key, cell, pressed)]. Leaves PRESSED as it ends."""
+    w, after = max(x for x, _ in grid) + 1, {}
+    for c, b in floor['switches']['after']:
+        after[c % w, c // w] = (b >> 10 & 3 == 0, 3)
+    way, statues = [grid, {**grid, **after}], {(s['x'], s['y']) for s in floor['switches']['statues']}
+    first = (start, PRESSED[0])
+    prev, q = {first: None}, collections.deque([first])
+    while q:
+        c, s = k = q.popleft()
+        if c == goal:
+            out, PRESSED[0] = [], s
+            while prev[k]:
+                b, d = prev[k]
+                out.append((d, k[0], b[1] != k[1]))
+                k = b
+            return out[::-1]
+        for d, (dx, dy) in STEP.items():
+            n = (c[0] + dx, c[1] + dy)
+            n = (c, 1 - s) if n in statues else (n, s) if way[s].get(n, (False,))[0] else None
+            if n and n not in prev:
+                prev[n] = (k, d)
+                q.append(n)
+    fail(f'{floor["map"]}: no way from {start} to {goal}, whatever is pressed')
+
+
 def inside(floors, maps, kb, front, far=None, through=False):
     """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
     again, to the far end of the last floor, and back to the tile before the door. `through`: only straight from door to door."""
@@ -357,6 +386,13 @@ def inside(floors, maps, kb, front, far=None, through=False):
     def walk(k, start, goal, last=None):
         """Walk floor k to a cell; `last` is where the ladder there comes out."""
         shut = {tuple(w): (False, 0) for name, w in floors[k]['ways'].items() if name != 'end' and tuple(w) != tuple(goal)}
+        if 'switches' in floors[k]:
+            for d, c, press in switchedWalk(floors[k], {**grids[k], **shut}, tuple(start), tuple(goal)):
+                moves.append((d, (floors[k]['map'], *c), 'press') if press else (d, (floors[k]['map'], *c)))
+            if last:                                    # stairs walked into from the side
+                way = next(w for w, c in floors[k]['ways'].items() if tuple(c) == tuple(goal))
+                moves.append(('D' if way == 'out' else {'E': 'R', 'W': 'L'}[floors[k]['sides'][way]], last, 'warp'))
+            return
         path, c, _ = bfs({**grids[k], **shut}, tuple(start), grids[k][tuple(start)][1], {tuple(goal)}, jumps=jumps[k], ice=ices[k])
         if path is None:
             fail(f'{floors[k]["map"]}: no walk from {start} to {goal}')
@@ -380,7 +416,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
     def onto(k):
         """Where whoever comes back to floor k by its way on stands: on the ladder, or a tile out of a stairway's door."""
         x, y = floors[k]['ways']['on']
-        return x, y + bool(floors[k].get('stairs'))
+        return x, y + bool(floors[k].get('stairs') and 'sides' not in floors[k])
 
     def visitNooks(k, cur):
         """Smash a way through the rocks and push the boulders aside, to the end of every nook."""
@@ -486,7 +522,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
     for k, f in enumerate(floors):
         cur = f['ways']['out' if k == 0 else 'back']
         shutIn = nookCells(f, grids[k], jumps[k])                 # what rocks and boulders shut off is passed by
-        cur, high = [cur[0], cur[1] + bool(f.get('outdoor') or (k and f.get('stairs')))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
+        cur, high = [cur[0], cur[1] + bool(f.get('outdoor') or (k and f.get('stairs') and 'sides' not in f))], {c for c, (ok, e) in grids[k].items() if ok and e == 4 and c not in shutIn}
         while high:                                     # one spot on each terrace
             goal = min(high)
             walk(k, cur, goal)
@@ -496,6 +532,10 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 if (x, y) in high:
                     high.remove((x, y))
                     todo += [(x + dx, y + dy) for dx, dy in STEP.values()]
+        for b in f.get('switches', {}).get('barriers', []):          # through every barrier while it stands open, and so by every way round
+            goal = (b['x'] + b['w']//2, b['y'] + b['h'] - 1)
+            walk(k, cur, goal)
+            cur = goal
         for b in f.get('bridges', []):                  # over it from end to end, and under it from side to side
             if 'x' in b:
                 y = (b['y0'] + b['y1'])//2
@@ -567,7 +607,7 @@ def inside(floors, maps, kb, front, far=None, through=False):
             cur = f['ways']['exit']
         if 'on' in f['ways']:
             up = floors[k + 1]
-            onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor') or up.get('stairs'))))          # out of a cave mouth, a tile further
+            onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor') or (up.get('stairs') and 'sides' not in up))))          # out of a cave mouth, a tile further
         else:
             onward(k, cur, f['ways']['end'])
             cur = f['ways']['end']

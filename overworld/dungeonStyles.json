@@ -53,13 +53,17 @@
     "stretch": "sewer: shortest and longest a flooded stretch of corridor is drawn, in cells; two that meet make a longer one",
     "trees": "swamp: trees that stand alone or by twos and threes, as a share of the ground; a swamp has no passages",
     "mud": "swamp: share of the ground that is mud, where nobody runs or cycles, 0 to 1. Its tallGrass is the very tall kind",
-    "roomLeast": "power plant: the narrowest and the shortest a room may be, in tiles of floor. roomMost: a room no larger than this is left whole at a chance of halls",
-    "halls": "power plant: chance that a room no larger than roomMost isn't cut in two again, 0 to 1",
-    "doorWidth": "power plant: how wide a doorway in a wall from west to east is, in tiles. doorHeight: how high one in a wall from north to south is. loops is the chance of a second doorway in a wall",
+    "roomLeast": "power plant and mansion: the narrowest and the shortest a room may be, in tiles of floor. roomMost: a room no larger than this is left whole at a chance of halls",
+    "halls": "power plant and mansion: chance that a room no larger than roomMost isn't cut in two again, 0 to 1",
+    "doorWidth": "power plant and mansion: how wide a doorway in a wall from west to east is, in tiles. doorHeight: how high one in a wall from north to south is. loops is the chance of a second doorway in a wall",
     "generators": "power plant: generators on each floor, at most",
-    "consoles": "power plant: control desks on each floor, about as many",
+    "consoles": "power plant: control desks on each floor, about as many. mansion: desks and potted plants along the walls",
     "barrels": "power plant: rows of barrels on each floor, counted across, about as many",
-    "rubble": "power plant: heaps of rubble on each floor, in tiles, about as many",
+    "rubble": "power plant: heaps of rubble on each floor, in tiles, about as many. mansion: places where the floor has caved in, at most",
+    "barriers": "mansion: share of the doorways that a barrier may shut, 0 to 1; a doorway has to be as wide or as high as FireRed's barriers are (doorWidth and doorHeight 3)",
+    "statues": "mansion: fewest and most statues on a floor. Any of them opens every barrier that is shut and shuts every one that is open, on all floors",
+    "presses": "mansion: least presses on each floor from the way in to the way on, counted for both ways the barriers can stand and added up; each of the two is at least 1",
+    "tables": "mansion: tables on each floor, at most. plants: rows of plants that stand in a room, at most",
     "corridorSteps": "sewer: least cells from the way in to the way on, by floor",
     "moreDoors": "tanoby: chance of one more door at every place a room could have one, 0 to 1; a room has two at most, three where the floor needs it",
     "worn": "tanoby: share of the walls that are cracked, 0 to 1",
@@ -122,6 +126,10 @@
     "power-plant": {
       "floors": [[49, 40], [45, 36], [41, 32]], "roomLeast": [7, 5], "roomMost": [16, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.35,
       "generators": [2, 2, 3], "consoles": [7, 6, 6], "barrels": [24, 18, 12], "rubble": [90, 75, 60], "ladderSteps": [40, 40, 35]
+    },
+    "mansion": {
+      "floors": [[38, 35], [38, 38], [38, 35]], "roomLeast": [6, 4], "roomMost": [15, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.3,
+      "barriers": 0.75, "statues": [1, 3], "presses": [2, 3, 3], "tables": [3, 3, 2], "plants": [3, 2, 2], "consoles": [5, 6, 7], "rubble": [2, 4, 4], "ladderSteps": [25, 25, 25]
     },
     "sewer": {
       "floors": [[14, 9], [13, 9], [12, 8]], "straight": 0.3, "loops": 0.06, "water": 0.4, "stretch": [2, 6], "surfWays": [0, 0.5, 0.5], "corridorSteps": [18, 18, 14]

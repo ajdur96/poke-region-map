@@ -14,6 +14,7 @@ const Graves = typeof module !== 'undefined' && module.exports ? require('./grav
 const Chambers = typeof module !== 'undefined' && module.exports ? require('./chambers.js') : root.OverworldChambers;
 const Sewer = typeof module !== 'undefined' && module.exports ? require('./sewer.js') : root.OverworldSewer;
 const Halls = typeof module !== 'undefined' && module.exports ? require('./halls.js') : root.OverworldHalls;
+const Mansion = typeof module !== 'undefined' && module.exports ? require('./mansion.js') : root.OverworldMansion;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -48,6 +49,11 @@ function interiors(squares, rules, styles, seed){
     if (l.kind === 'power-plant'){          // halls with thin walls, up stairs set in them; black beyond its edges
       const L = rules.halls.plant, floors = Halls.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its power plant hold together`);
       out.push({ square:i, kind:l.kind, look:'plant', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true })) });
+      continue;
+    }
+    if (l.kind === 'mansion'){          // rooms with thin walls and barriers that statues switch; black beyond its edges
+      const L = rules.mansion, floors = Mansion.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its mansion hold together`);
+      out.push({ square:i, kind:l.kind, look:'mansion', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, sides:f.sides, switches:f.switches })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

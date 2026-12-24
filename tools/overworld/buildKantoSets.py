@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE}
 FULL = (1 << 64) - 1
 
 
@@ -407,7 +407,38 @@ def swamp(engine):
         'tileset': 'gTileset_Swamp', 'secondary': 'swamp', 'folder': 'data/tilesets/secondary/swamp'})
 
 
-SETS = {'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A mansion in the tiles of FireRed's Pokemon Mansion. Its tiles keep their FireRed numbers in their names (also in tools/overworld/buildCaveRules.py). The tiles a statue's switch changes come
+# last, twice in the same order: as they are until it is pressed, then as they are after it (engine/mansionHalls/files/src/statue_switches.c swaps them by that order)
+MANSION = ('primary/building_frlg', 'secondary/pokemon_mansion_frlg')
+MANSION_SOLID = [8, 26, 27, 28, 672, 673, 674, 675, 676, 677, 680, 681, 682, 683, 684, 685, 689, 690, 691, 692, 701, 709, 717, 715, 716, 723, 725, 726, 727, 739, 740, 749, 750, 751, 755, 756, 757, 758, 759, 763, 764, 771, 772,
+                 720, 721, 728, 729, 734, 735, 742, 743, 784, 785, 786, 787, 791, 792, 793, 794, 796, 797, 798, 799, 803, 804, 817, 818, 825, 826, 833, 834, 884, 888, 889, 896, 897]
+MANSION_FLOOR = [644, 645, 648, 649, 652, 653, 661, 667, 668, 669, 693, 694, 695, 696, 697, 698, 699, 700, 704, 706, 707, 708, 710, 712, 713, 714, 722, 730, 731, 733, 736, 737, 738, 741,
+                 744, 745, 746, 747, 748, 752, 753, 776, 777, 778, 779, 800, 801, 802, 805, 806, 807, 890]
+MANSION_BARS = [(760, 645), (761, 644), (762, 644), (768, 645), (769, 644), (770, 644), (848, 677), (856, 685), (864, 645), (872, 644), (880, 693)]          # a barrier's tiles, shut and open
+MANSION_WARPS = {722: 'DOWN_LEFT_STAIR_WARP', 733: 'UP_RIGHT_STAIR_WARP', 745: 'SOUTH_ARROW_WARP'}
+
+
+def mansion(engine):
+    cut, out = Cutter(engine), []
+
+    def add(m, name, walk, height=None):
+        out.append((name, *cut.entries(*MANSION, m), MANSION_WARPS.get(m, 'CAVE' if walk else 'NORMAL'), int(not walk), (3 if walk else 0) if height is None else height))
+    for m in MANSION_SOLID + MANSION_FLOOR:
+        add(m, f'mansion {m}', m in MANSION_FLOOR)
+    for state in (0, 1):
+        for shutIn in (0, 1):          # the barriers shut before the switch is pressed, then those shut after it
+            for shut, open_ in MANSION_BARS:
+                m = shut if shutIn == state else open_
+                add(m, f'switch {state}: {shut} shut in {shutIn}', m in MANSION_FLOOR, 3)          # swapped in place, so at one height
+        add((788, 845)[state], f'switch {state}: statue', True)
+    write('mansionHalls', cut, out, {
+        'status': "FireRed's Pokemon Mansion; to be shown to the owner",
+        'note': "The inside of FireRed's Pokemon Mansion as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
+                "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other.",
+        'tileset': 'gTileset_MansionHalls', 'secondary': 'mansionhalls', 'folder': 'data/tilesets/secondary/mansion_halls'})
+
+
+SETS = {'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():
