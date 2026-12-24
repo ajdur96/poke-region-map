@@ -177,6 +177,35 @@ def newTileset(engine, name):
         return cutTileset.write(engine, json.load(f))
 
 
+def snowColour(c):
+    """A colour of an outdoor palette under snow: greens turn white to slate blue by how light they are, light rock turns nearly white."""
+    r, g, b = c
+    light = (r + g + b)//3
+    if g > r + 12 and g >= b:
+        t = min(max((light - 60)/130, 0), 1)
+        return tuple(round(a + (z - a)*t) for a, z in zip((120, 140, 180), (240, 246, 255)))
+    if r > g and r > b and light > 165:
+        return tuple(round(v*0.35 + s*0.65) for v, s in zip(c, (232, 238, 250)))
+    return c
+
+
+def writePalette(path, colours):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='ascii', newline='') as f:
+        f.write('\r\n'.join(['JASC-PAL', '0100', '16', *(' '.join(map(str, c)) for c in colours)]) + '\r\n')
+
+
+def snowPalettes(engine):
+    """General's palettes and the walked-through grass's under snow; hooks.patch adds the tileset that uses them, with General's own tiles."""
+    folder = os.path.join(engine, 'data', 'tilesets', 'primary')
+    for k, colours in enumerate(cutTileset.readPalettes(os.path.join(folder, 'general'))):
+        writePalette(os.path.join(folder, 'general_snow', 'palettes', f'{k:02d}.pal'), [snowColour(c) for c in colours])
+    effects = os.path.join(engine, 'graphics', 'field_effects', 'palettes')
+    with open(os.path.join(effects, 'general_1.pal'), encoding='ascii') as f:
+        writePalette(os.path.join(effects, 'general_1_snow.pal'), [snowColour(tuple(map(int, s.split()[:3]))) for s in f.read().split('\n')[3:19]])
+    return 'snowy palettes written'
+
+
 GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
@@ -184,6 +213,7 @@ GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tiles
               'sewerDoor': lambda engine: addMetatiles(engine, 'sewerDoor'),
               'kantoLandmarks': lambda engine: newTileset(engine, 'kantoLandmarks'),
               'caveTiles': lambda engine: addTiles(engine, 'caveTiles'),
+              'peakSnow': snowPalettes,
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 

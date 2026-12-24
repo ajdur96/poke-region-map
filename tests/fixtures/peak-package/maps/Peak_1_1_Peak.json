@@ -34,7 +34,7 @@
     "name": "Peak_1_1_Peak_Layout",
     "width": 68,
     "height": 39,
-    "primary_tileset": "gTileset_General",
+    "primary_tileset": "gTileset_GeneralSnow",
     "secondary_tileset": "gTileset_Facility",
     "layout_version": "emerald"
   },

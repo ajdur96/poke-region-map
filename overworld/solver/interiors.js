@@ -10,7 +10,7 @@ const UP = ['mountain', 'volcano'];                                         // e
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
-// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }]; a peak has its own secondary, music and border, and outdoor:true
+// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }]; a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough (peakTemp from fromPlan.js, peaks.snowBelow)
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
@@ -20,7 +20,7 @@ function interiors(squares, rules, styles, seed){
     const look = style.looks[(turn[l.kind] = (turn[l.kind] ?? -1) + 1) % style.looks.length];          // several of a kind take its looks in turn
     const L = rules.looks[look], goes = UP.includes(l.look) ? 'up' : 'down', peak = goes === 'up', inside = Cave.floors(L, style, goes, hash(seed, q.x, q.y, 0xD4), heading, peak), top = peak && Summit.summit(rules.peak, hash(seed, q.x, q.y, 0xD5)), name = names(goes);
     if (!inside || top === null) throw new Error(`square (${q.x}, ${q.y}): no floors for its ${l.kind} hold together`);
-    const floors = top ? [...inside, { ...top, bridges:[], lakes:[], own:{ secondary:rules.peak.secondary, music:rules.peak.music, border:rules.peak.sky, outdoor:true } }] : inside;
+    const floors = top ? [...inside, { ...top, bridges:[], lakes:[], own:{ ...(l.peakTemp <= styles.peaks.snowBelow ? { snow:true } : {}), secondary:rules.peak.secondary, music:rules.peak.music, border:rules.peak.sky, outdoor:true } }] : inside;
     out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look, secondary:L.secondary, goes, music:L.music, border:L.top, floors:floors.map((f, k) => ({ name:name[k], w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)),
       ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...f.own })) });
   }

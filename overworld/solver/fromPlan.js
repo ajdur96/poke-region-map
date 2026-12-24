@@ -23,6 +23,7 @@ const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js'
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
+const UP = ['mountain', 'volcano'];
 const ALWAYS = { mine:'pit', volcanic:'volcano' };              // owner, 2026-12-23: "mines should always be pits", volcanoes always go up
 
 const WATER = 4, SEEN = 4, CORNER = 3;           // cells: how far past a boundary water counts as seen; how near a corner
@@ -33,7 +34,8 @@ const key = (x, y) => `${x},${y}`;
 
 // plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
 //         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell?, goes? }], ocean:[{ x, y }],
-//         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side }
+//         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
+//         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare }
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [];
@@ -54,7 +56,8 @@ function fromPlan(plan, opts){
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
     if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind, l.goes), ...(l.cell === undefined ? {} : { cell:l.cell }) };
-    else notes.push(`square (${l.x}, ${l.y}): no look for a ${l.kind} yet`);
+    else { notes.push(`square (${l.x}, ${l.y}): no look for a ${l.kind} yet`); continue; }
+    const cold = UP.includes(q.landmark.look) ? peakTemp(plan, l.x, l.y, per) : null; if (cold !== null) q.landmark.peakTemp = cold;      // whether its peak has snow (interiors.js)
   }
   if (opts.keep) squares = squares.filter(opts.keep);
   // the largest part joined by openings; an opening onto nothing closes
@@ -160,6 +163,17 @@ function fromPlan(plan, opts){
     if (any) diagonals.push({ a:i, b, side:s }); } });
   return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
     border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
+}
+// The yearly mean temperature at a square's highest ground, °C: the climate map's, which holds for the mean height of the few
+// kilometres one of its pixels covers, and colder by LAPSE for each kilometre above that. null where the plan has no climate or height
+const LAPSE = 6.5, PIXEL = 4.6;                  // °C per km (the standard atmosphere's); km across a pixel of data/chelsa
+function peakTemp(plan, x, y, per){
+  const w = plan.cw/per, h = plan.ch/per, t = plan.temp && plan.temp[y*w + x]; if (!plan.elev || t === null || !Number.isFinite(t)) return null;
+  const { sub } = plan, r = Math.max(0, Math.round((PIXEL/(plan.kmPerSquare || PIXEL) - 1)/2)); let sum = 0, n = 0, top = -Infinity;
+  for (let Y = Math.max(0, y - r); Y <= Math.min(h - 1, y + r); Y++) for (let X = Math.max(0, x - r); X <= Math.min(w - 1, x + r); X++)
+    for (let c = 0; c < sub*sub; c++){ const i = (Y*sub + ((c/sub) | 0))*w*sub + X*sub + c % sub; if (plan.terrain && plan.terrain[i] === 0) continue;
+      sum += plan.elev[i]; n++; if (X === x && Y === y) top = Math.max(top, plan.elev[i]); }
+  return Number.isFinite(top) ? Math.round((t - LAPSE*(top - sum/n)/1000)*10)/10 : null;
 }
 // How much a square's land rises, in metres, and the coarse cell of its highest ground
 function rise(plan, q, per){

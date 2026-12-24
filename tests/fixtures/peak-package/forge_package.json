@@ -5,6 +5,9 @@
     "tag": "expansion/1.17.2",
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
+  "enginePatches": [
+    "peakSnow"
+  ],
   "maps": [
     {
       "file": "maps/Peak_0_0.json",
@@ -366,7 +369,8 @@
                   8
                 ]
               },
-              "outdoor": true
+              "outdoor": true,
+              "snow": true
             }
           ]
         }

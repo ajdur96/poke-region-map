@@ -94,6 +94,12 @@ check(!Object.keys(r.gates.technical.approvedPairsUsed).length && !runPair(more,
   const u = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave', goes:'up' }, { x:1, y:0, kind:'cave', goes:'down' }] }, { seed:1 });
   const red = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'volcanic' }] }, { seed:1 });
   check(red.fixture.squares[0].landmark.look === 'volcano', 'a lava cave is a volcano');
+  { // the temperature at a peak: the climate map's, colder by 6.5 °C for each km its ground stands above the land round it; the sea isn't land
+    const plan = (over = {}) => fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'cave', goes:'up' }, { x:1, y:0, kind:'cave', goes:'down' }], sub:2, elev:[1000, 3000, 0, 0, 1000, 1000, 0, 0], terrain:[1, 1, 1, 1, 1, 0, 1, 1], temp:[5, 9], ...over }, { seed:1 }).fixture.squares.map(q => q.landmark.peakTemp);
+    const at = m => Math.round((5 - 6.5*(3000 - m)/1000)*10)/10;
+    check(plan()[0] === at(5000/3) && plan()[1] === undefined && plan({ kmPerSquare:1 })[0] === at(5000/7), `a peak's temperature from the climate map and its height (${plan()[0]} °C); a cave that goes down has none`);
+    check(plan({ temp:undefined })[0] === undefined && plan({ temp:[null, 9] })[0] === undefined && plan({ temp:[NaN, 9] })[0] === undefined && plan({ elev:undefined })[0] === undefined, 'no climate or no height, no temperature');
+  }
   const mines = fromPlan({ per, cw:2*per, ch:per, mass:Array(2*per*per).fill(0), squares:[sq(0), sq(1)], landmarks:[{ x:0, y:0, kind:'mine' }, { x:1, y:0, kind:'mine', goes:'down' }] }, { seed:1 });
   check(mines.fixture.squares.every(q => q.landmark.look === 'pit'), 'a mine is always a pit');
   check(u.fixture.squares.map(q => q.landmark.look).join() === 'mountain,pit', 'a cave that goes up is a mountain, the first that goes down a pit');

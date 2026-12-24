@@ -166,7 +166,7 @@ const REGIONS = {
   cityLandmarks:() => makeLandmarkFixture('cityLandmarks', 8404, CITY_MARKS, FOUR),
   kantoLandmarks:() => makeLandmarkFixture('kantoLandmarks', 8505, KANTO_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
-  peak:() => makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR),
+  peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   wideRiver:() => makeHarborFixture('wideRiver', 9303, { wide:true }).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),

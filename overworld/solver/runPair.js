@@ -19,7 +19,7 @@ const sceneryBlocks = blocks => blocks.map(b => (b & 0x3ff) | (1 << 10));
 const shutBlocks = (blocks, shut) => { const out = blocks.slice(); for (const c of shut) if (!((out[c] >> 10) & 3)) out[c] = (out[c] & 0x3ff) | (1 << 10); return out; };
 
 // a dungeon with two ways out, and the square with its second door, know of each other
-const ways = l => ({ ...(l.exit ? { exit:l.exit } : {}), ...(l.exitOf ? { exitOf:l.exitOf } : {}) });
+const ways = l => ({ ...(l.exit ? { exit:l.exit } : {}), ...(l.exitOf ? { exitOf:l.exitOf } : {}), ...(l.peakTemp !== undefined ? { peakTemp:l.peakTemp } : {}) });
 
 function runPair(fx, opts = {}){
   const kb = opts.kb || loadKb();

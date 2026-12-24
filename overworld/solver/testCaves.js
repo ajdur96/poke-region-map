@@ -52,6 +52,8 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(Object.keys(STYLES).every(k => { const all = Array.from({ length:12 }, (_, i) => summit(rules.peak, 131*i + 7, k)); return all.every(Boolean) && new Set(all.map(p => p.cells.join())).size === 12; }), `peak: ${Object.keys(STYLES).join(', ')}, 12 of each, no two alike`);
   const tops = peaks.map(f => { const w = f.w, open = c => !((f.blocks[c] >> 10) & 3), seen = new Set([f.ways.end[1]*w + f.ways.end[0]]); for (const c of seen) for (const d of [1, -1, w, -w]) if (open(c + d) && !rules.peak.stairs.includes(f.blocks[c + d] & 0x3ff)) seen.add(c + d); return seen.size; });
   check(peaks.some(f => f.ledges) && Math.max(...tops) <= 60, `precarious: a top of ${Math.min(...tops)} to ${Math.max(...tops)} tiles; ledges on some`);
+  const cold = (t, below = 0) => I.interiors(squares('cave', 'mountain', 1).map(q => ({ ...q, landmark:{ ...q.landmark, peakTemp:t } })), rules, { ...styles, peaks:{ snowBelow:below } }, 99)[0].floors.map(f => !!f.snow).join();
+  check(cold(0) === 'false,false,false,true' && cold(0.1) === cold(undefined) && cold(3, 5) === cold(-9) && !cold(0.1).includes('true') && peaks.every(f => !f.snow), 'snow lies on a peak at or below the cutoff in dungeonStyles.json, on no floor inside, and nowhere without a temperature');
   check(peaks.every(f => (f.w + 15)*(f.h + 14) <= 10240 && f.ways.end[1] < f.ways.back[1]), 'every peak fits the engine and rises behind its cave mouth');
 }
 { // a second way out, past the deepest floor
