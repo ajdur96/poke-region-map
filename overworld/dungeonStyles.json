@@ -47,8 +47,8 @@
       "passageWidth": [3, 4], "loops": 0.25, "terraces": 0.45, "bridges": [0, 1, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [8, 8, 6], "rocks": 14, "lakes": 0.5, "alcoves": 0.6, "surfWays": [0, 0.3, 0.3], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
     },
     "sea-cave": {
-      "looks": ["shoal"], "floors": [[70, 58], [66, 56], [58, 52]], "rooms": [9, 8, 6], "roomWidth": [10, 18], "roomHeight": [6, 11], "roughness": 0.8,
-      "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [2, 2, 1], "deepPools": 0.8, "lakes": [0, 0.5, 1], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "sandStrips": 5, "ledges": [3, 3, 2], "rocks": 10, "ladderSteps": [60, 60, 45], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 3]
+      "looks": ["shoal"], "fog": 1, "dive": true, "floors": [[70, 58], [66, 56], [66, 58]], "rooms": [9, 8, 6], "roomWidth": [10, 18], "roomHeight": [6, 11], "roughness": 0.8,
+      "passageWidth": [3, 6], "loops": 0.2, "terraces": 0.3, "bridges": [0, 0, 0], "beaches": [3, 3, 2], "deepPools": 0.5, "lakes": [0, 0.5, 0], "alcoves": 0.6, "surfWays": [0, 0.5, 0], "sandStrips": 9, "ledges": [3, 3, 2], "rocks": 10, "ladderSteps": [60, 60, 45], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 3]
     },
     "mine": {
       "looks": ["gems"], "pit": true, "nooks": [3, 3, 2], "smash": [2, 2, 2], "rubble": 12, "floors": [[74, 58], [72, 58], [64, 50]], "rooms": [9, 9, 7], "roomWidth": [11, 14], "roomHeight": [9, 11], "roughness": 0,

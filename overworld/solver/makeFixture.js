@@ -158,8 +158,9 @@ const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'b
 const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansion', 'devon'], [1, 1, 'landfill', 'junkyard']];      // looks cut from Emerald's cities, set on grass
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
 const RUIN_MARKS = [[0, 0, 'ruins', 'tanoby'], [1, 0, 'ruins', 'oldFort'], [0, 1, 'ruins', 'stoneAvenue'], [1, 1, 'ruins', 'stones']];
-const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a cave that goes up, and its second way out
+const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'sea-cave'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a sea cave with a pool to dive in, a cave that goes up, and its second way out
 const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano'], [1, 0, 'cave', 'townLedge', [1, 1]]];      // a mountain with a square to its north stands whole, and so does a volcano; the cave's second door lets the player out into a town
+const TUCKED_MARKS = [[0, 0, 'cave', 'mound'], [1, 0, 'cave', 'townSmash', [0, 0]], [0, 1, 'cave', 'brownCave'], [1, 1, 'cave', 'townSurf', [0, 1]]];      // two towns: one hides a cave's second door behind a breakable rock, the other behind a pond
 const RANGE_MARKS = [[1, 1, 'cave', 'mountain'], [1, 0, 'cave', 'townRock', [1, 1]]];      // a mountainy town and the land round it, one range over all four squares
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
@@ -187,6 +188,7 @@ const REGIONS = {
   ruins:() => makeLandmarkFixture('ruins', 8506, RUIN_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
   peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
+  tucked:() => makeLandmarkFixture('tucked', 8615, TUCKED_MARKS, FOUR),
   range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
     const { pastRocky, joins } = require('./fromPlan.js'), none = { role:'beyond', look:true, rocky:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:'1'.repeat(81), water:'0'.repeat(81) };
     for (const k of pastRocky(fx.squares)){ const [x, y] = k.split(',').map(Number); fx.squares.push({ x, y, ...none }); }

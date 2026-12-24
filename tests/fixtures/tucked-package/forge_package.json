@@ -1,0 +1,932 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "caveTiles"
+  ],
+  "maps": [
+    {
+      "file": "maps/Tucked_0_0.json",
+      "group": "gMapGroup_Tucked"
+    },
+    {
+      "file": "maps/Tucked_1_0.json",
+      "group": "gMapGroup_Tucked"
+    },
+    {
+      "file": "maps/Tucked_0_1.json",
+      "group": "gMapGroup_Tucked"
+    },
+    {
+      "file": "maps/Tucked_1_1.json",
+      "group": "gMapGroup_Tucked"
+    },
+    {
+      "file": "maps/Tucked_0_0_1F.json",
+      "group": "gMapGroup_TuckedInside"
+    },
+    {
+      "file": "maps/Tucked_0_0_B1F.json",
+      "group": "gMapGroup_TuckedInside"
+    },
+    {
+      "file": "maps/Tucked_0_0_B2F.json",
+      "group": "gMapGroup_TuckedInside"
+    },
+    {
+      "file": "maps/Tucked_0_1_1F.json",
+      "group": "gMapGroup_TuckedInside"
+    },
+    {
+      "file": "maps/Tucked_0_1_B1F.json",
+      "group": "gMapGroup_TuckedInside"
+    },
+    {
+      "file": "maps/Tucked_0_1_B2F.json",
+      "group": "gMapGroup_TuckedInside"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_TUCKED_0_0",
+    "x": 17,
+    "y": 16
+  },
+  "region": {
+    "name": "Tucked",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_TUCKED_0_0",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "drawn": [
+          [
+            15,
+            17,
+            5,
+            5
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "mound",
+          "door": [
+            17,
+            20
+          ],
+          "exit": [
+            1,
+            0
+          ],
+          "floors": [
+            {
+              "map": "MAP_TUCKED_0_0_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  7,
+                  46
+                ],
+                "on": [
+                  59,
+                  8
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "W",
+                  "x": 27,
+                  "y": 8
+                },
+                {
+                  "dir": "S",
+                  "x": 22,
+                  "y": 32
+                },
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 40
+                },
+                {
+                  "dir": "S",
+                  "x": 61,
+                  "y": 29
+                },
+                {
+                  "dir": "W",
+                  "x": 25,
+                  "y": 21
+                },
+                {
+                  "dir": "S",
+                  "x": 39,
+                  "y": 28
+                },
+                {
+                  "dir": "S",
+                  "x": 31,
+                  "y": 31
+                },
+                {
+                  "dir": "S",
+                  "x": 32,
+                  "y": 21
+                }
+              ],
+              "mood": "galleries",
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 43,
+                  "y": 49
+                },
+                {
+                  "kind": "rock",
+                  "x": 54,
+                  "y": 25
+                },
+                {
+                  "kind": "rock",
+                  "x": 55,
+                  "y": 25
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 61,
+                  "y": 49,
+                  "by": "smash"
+                },
+                {
+                  "x": 52,
+                  "y": 17,
+                  "by": "smash"
+                }
+              ]
+            },
+            {
+              "map": "MAP_TUCKED_0_0_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  10,
+                  43
+                ],
+                "on": [
+                  60,
+                  9
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 19,
+                  "x1": 24,
+                  "y": 16
+                }
+              ],
+              "lakes": [
+                {
+                  "x": 37,
+                  "y": 36,
+                  "from": [
+                    37,
+                    35
+                  ],
+                  "size": 104,
+                  "walls": "SE"
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 35,
+                  "y": 16
+                },
+                {
+                  "dir": "S",
+                  "x": 25,
+                  "y": 28
+                },
+                {
+                  "dir": "E",
+                  "x": 26,
+                  "y": 12
+                },
+                {
+                  "dir": "S",
+                  "x": 11,
+                  "y": 13
+                },
+                {
+                  "dir": "W",
+                  "x": 29,
+                  "y": 22
+                },
+                {
+                  "dir": "E",
+                  "x": 35,
+                  "y": 30
+                },
+                {
+                  "dir": "W",
+                  "x": 43,
+                  "y": 23
+                },
+                {
+                  "dir": "S",
+                  "x": 45,
+                  "y": 10
+                }
+              ],
+              "mood": "halls",
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 50,
+                  "y": 21,
+                  "way": true
+                },
+                {
+                  "kind": "rock",
+                  "x": 50,
+                  "y": 22,
+                  "way": true
+                },
+                {
+                  "kind": "rock",
+                  "x": 51,
+                  "y": 46
+                },
+                {
+                  "kind": "rock",
+                  "x": 51,
+                  "y": 47
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 46,
+                  "y": 47,
+                  "by": "smash"
+                }
+              ]
+            },
+            {
+              "map": "MAP_TUCKED_0_0_B2F",
+              "name": "B2F",
+              "ways": {
+                "exit": [
+                  43,
+                  15
+                ],
+                "back": [
+                  22,
+                  35
+                ],
+                "end": [
+                  43,
+                  33
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 47,
+                  "y": 28,
+                  "from": [
+                    48,
+                    28
+                  ],
+                  "size": 172,
+                  "walls": "NW",
+                  "alcove": [
+                    40,
+                    29,
+                    45,
+                    34
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "W",
+                  "x": 18,
+                  "y": 16
+                },
+                {
+                  "dir": "S",
+                  "x": 51,
+                  "y": 28
+                },
+                {
+                  "dir": "S",
+                  "x": 51,
+                  "y": 11
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 26
+                },
+                {
+                  "dir": "E",
+                  "x": 50,
+                  "y": 40
+                },
+                {
+                  "dir": "S",
+                  "x": 40,
+                  "y": 8
+                }
+              ],
+              "surfWay": true,
+              "mood": "mixed",
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 20,
+                  "y": 7
+                },
+                {
+                  "kind": "rock",
+                  "x": 21,
+                  "y": 7
+                },
+                {
+                  "kind": "rock",
+                  "x": 22,
+                  "y": 7
+                },
+                {
+                  "kind": "rock",
+                  "x": 15,
+                  "y": 12
+                },
+                {
+                  "kind": "rock",
+                  "x": 15,
+                  "y": 13
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 23,
+                  "y": 5,
+                  "by": "smash"
+                },
+                {
+                  "x": 10,
+                  "y": 13,
+                  "by": "smash"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_TUCKED_1_0",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "S": [
+            1283,
+            1284,
+            1285,
+            1286,
+            1287
+          ]
+        },
+        "drawn": [
+          [
+            16,
+            16,
+            4,
+            4
+          ],
+          [
+            7,
+            16,
+            4,
+            4
+          ],
+          [
+            28,
+            20,
+            4,
+            4
+          ],
+          [
+            19,
+            24,
+            4,
+            4
+          ],
+          [
+            25,
+            2,
+            9,
+            12
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "townSmash",
+          "door": [
+            29,
+            9
+          ],
+          "exitOf": [
+            0,
+            0
+          ],
+          "behind": "smash",
+          "foot": [
+            29,
+            14
+          ],
+          "rocks": [
+            [
+              29,
+              12
+            ]
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_TUCKED_0_1",
+        "openings": {
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "drawn": [
+          [
+            18,
+            17,
+            5,
+            4
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "brownCave",
+          "door": [
+            20,
+            20
+          ],
+          "exit": [
+            1,
+            1
+          ],
+          "floors": [
+            {
+              "map": "MAP_TUCKED_0_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  5,
+                  19
+                ],
+                "on": [
+                  64,
+                  50
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 15,
+                  "y": 32,
+                  "from": [
+                    15,
+                    31
+                  ],
+                  "size": 60,
+                  "walls": "SWE"
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "E",
+                  "x": 50,
+                  "y": 50
+                },
+                {
+                  "dir": "S",
+                  "x": 46,
+                  "y": 30
+                },
+                {
+                  "dir": "W",
+                  "x": 21,
+                  "y": 10
+                },
+                {
+                  "dir": "E",
+                  "x": 28,
+                  "y": 46
+                },
+                {
+                  "dir": "S",
+                  "x": 26,
+                  "y": 38
+                },
+                {
+                  "dir": "S",
+                  "x": 46,
+                  "y": 39
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 16
+                },
+                {
+                  "dir": "E",
+                  "x": 30,
+                  "y": 18
+                }
+              ],
+              "mood": "galleries",
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 64,
+                  "y": 29
+                },
+                {
+                  "kind": "rock",
+                  "x": 65,
+                  "y": 29
+                },
+                {
+                  "kind": "rock",
+                  "x": 52,
+                  "y": 13
+                },
+                {
+                  "kind": "rock",
+                  "x": 52,
+                  "y": 14
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 62,
+                  "y": 19,
+                  "by": "smash"
+                },
+                {
+                  "x": 65,
+                  "y": 5,
+                  "by": "smash"
+                }
+              ]
+            },
+            {
+              "map": "MAP_TUCKED_0_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  9,
+                  16
+                ],
+                "on": [
+                  57,
+                  38
+                ]
+              },
+              "bridges": [
+                {
+                  "x": 27,
+                  "y0": 31,
+                  "y1": 37
+                }
+              ],
+              "lakes": [
+                {
+                  "x": 61,
+                  "y": 41,
+                  "from": [
+                    61,
+                    42
+                  ],
+                  "size": 100,
+                  "walls": "E",
+                  "alcove": [
+                    53,
+                    35,
+                    58,
+                    39
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 59,
+                  "y": 14
+                },
+                {
+                  "dir": "E",
+                  "x": 29,
+                  "y": 16
+                },
+                {
+                  "dir": "S",
+                  "x": 33,
+                  "y": 40
+                },
+                {
+                  "dir": "E",
+                  "x": 26,
+                  "y": 22
+                },
+                {
+                  "dir": "S",
+                  "x": 21,
+                  "y": 30
+                }
+              ],
+              "surfWay": true,
+              "mood": "warren",
+              "objects": [
+                {
+                  "kind": "boulder",
+                  "x": 39,
+                  "y": 34
+                },
+                {
+                  "kind": "boulder",
+                  "x": 39,
+                  "y": 35
+                },
+                {
+                  "kind": "boulder",
+                  "x": 40,
+                  "y": 35
+                },
+                {
+                  "kind": "rock",
+                  "x": 8,
+                  "y": 37
+                },
+                {
+                  "kind": "rock",
+                  "x": 9,
+                  "y": 37
+                },
+                {
+                  "kind": "rock",
+                  "x": 24,
+                  "y": 10
+                },
+                {
+                  "kind": "rock",
+                  "x": 25,
+                  "y": 10
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 38,
+                  "y": 41,
+                  "by": "strength",
+                  "pushes": 3,
+                  "play": [
+                    [
+                      39,
+                      34,
+                      "R"
+                    ],
+                    [
+                      40,
+                      34,
+                      "R"
+                    ],
+                    [
+                      40,
+                      35,
+                      "D"
+                    ]
+                  ]
+                },
+                {
+                  "x": 4,
+                  "y": 43,
+                  "by": "smash"
+                },
+                {
+                  "x": 22,
+                  "y": 4,
+                  "by": "smash"
+                }
+              ]
+            },
+            {
+              "map": "MAP_TUCKED_0_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "exit": [
+                  48,
+                  10
+                ],
+                "back": [
+                  12,
+                  19
+                ],
+                "end": [
+                  27,
+                  18
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 37,
+                  "x1": 42,
+                  "y": 13
+                },
+                {
+                  "x0": 21,
+                  "x1": 28,
+                  "y": 35
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 39,
+                  "y": 36
+                },
+                {
+                  "dir": "W",
+                  "x": 33,
+                  "y": 18
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 37
+                },
+                {
+                  "dir": "E",
+                  "x": 20,
+                  "y": 41
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 33
+                },
+                {
+                  "dir": "S",
+                  "x": 53,
+                  "y": 13
+                },
+                {
+                  "dir": "W",
+                  "x": 35,
+                  "y": 41
+                },
+                {
+                  "dir": "E",
+                  "x": 31,
+                  "y": 10
+                },
+                {
+                  "dir": "E",
+                  "x": 29,
+                  "y": 32
+                },
+                {
+                  "dir": "S",
+                  "x": 52,
+                  "y": 18
+                }
+              ],
+              "mood": "heights"
+            }
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_TUCKED_1_1",
+        "openings": {
+          "N": [
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ]
+        },
+        "drawn": [
+          [
+            15,
+            20,
+            4,
+            4
+          ],
+          [
+            19,
+            11,
+            4,
+            4
+          ],
+          [
+            28,
+            11,
+            4,
+            4
+          ],
+          [
+            28,
+            19,
+            4,
+            4
+          ],
+          [
+            2,
+            8,
+            9,
+            14
+          ]
+        ],
+        "landmark": {
+          "kind": "cave",
+          "look": "townSurf",
+          "door": [
+            6,
+            15
+          ],
+          "exitOf": [
+            0,
+            1
+          ],
+          "behind": "surf",
+          "foot": [
+            6,
+            22
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

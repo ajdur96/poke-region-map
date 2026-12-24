@@ -713,7 +713,7 @@ function townTopo(R, fx, sq, seed, water, edge){
   let t = null, cave = null;
   if (sq.landmark){                                         // a dungeon's second door finds its place first, then the town is laid round it, with as many buildings as it can keep
     const legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1), main = new Set(Town.mainStreet(sq, N, fx.cell).flatMap(([x0, y0, x1, y1]) => { const s = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) s.push(y*N + x); return s; }));
-    for (const look of TownCave.looks(sq.landmark.look === 'townLedge' ? 'ledge' : 'rock', R, legal, grass, hash32(seed, 0xCA7E))){
+    for (const look of TownCave.looks({ townLedge:'ledge', townSmash:'smash', townSurf:'surf' }[sq.landmark.look] || 'rock', R, legal, grass, hash32(seed, 0xCA7E))){
       const spots = TownCave.spots(look, N, (i, j) => clear(i, j) && !main.has(j*N + i), hash32(seed, 0xCA7F));
       for (let k = 0; k < CAVE_PLANS && !t; k++) for (const [x, y] of spots){      // one street plan at every spot before the next
         const n = lay((i, j) => clear(i, j) && !(i >= x - 1 && i <= x + look.w && j >= y - 1 && j <= y + look.h + 1), k, k + 1); if (n.why) continue;
@@ -741,7 +741,7 @@ function townTopo(R, fx, sq, seed, water, edge){
     }
     for (const c of ring) topo.reserved[c] = topo.reserved[c] || 2;
     for (const [c, s] of body) topo.walls.set(c, s);
-    topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:x0, y:y0, w:l.w, h:l.h, door:[x0 + l.door[0], y0 + l.door[1]], ...(l.oneWay ? { oneWay:[x0 + l.sill[0], y0 + l.sill[1]] } : {}) };
+    topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:x0, y:y0, w:l.w, h:l.h, door:[x0 + l.door[0], y0 + l.door[1]], ...(l.oneWay ? { oneWay:[x0 + l.sill[0], y0 + l.sill[1]] } : {}), ...(l.behind ? { behind:l.behind, foot:[x0 + l.foot[0], y0 + l.foot[1]] } : {}), ...(l.rocks ? { rocks:l.rocks.map(([x, y]) => [x0 + x, y0 + y]) } : {}) };
   }
   return topo;
 }
