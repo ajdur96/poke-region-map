@@ -11,7 +11,7 @@
 (function (root){
 'use strict';
 
-const BOXES = 700, LAYOUTS = 30, SLIDES = 3, LEAST = 22, ROUND = 24;            // ROUND: a rink with dry ground all round it must save this many steps
+const BOXES = 1500, LAYOUTS = 30, SLIDES = 3, LEAST = 22, ROUND = 36, BARS = 0.7;            // a rink with dry ground round it must save ROUND steps, and is taken only after BARS of the tries: one that bars a passage is the better puzzle
 const CRACKED = [0.15, 0.4], THIN_LEAST = 12;
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
@@ -47,6 +47,7 @@ function rinks(f, L, spec, seed){
     // its mouths, by what joins them on foot without it
     const mouths = new Map(); for (const c of S) for (const d of DIR) if (!S.has(c + d) && open(c + d)) mouths.set(c + d, -d); if (mouths.size < 2) continue;
     const group = new Map(); let n = 0; for (const m of mouths.keys()) if (!group.has(m)){ const d = steps(m, S); for (const k of mouths.keys()) if (d.has(k) && !group.has(k)) group.set(k, n); n++; }
+    if (n < 2 && t < BARS*BOXES) continue;
     let pairs; if (n > 1) pairs = (a, b) => group.get(a) !== group.get(b); else { const all = new Map([...mouths.keys()].map(m => [m, steps(m, S)])); pairs = (a, b) => (all.get(a).get(b) ?? 1e9) >= ROUND; if (![...mouths.keys()].some(a => [...mouths.keys()].some(b => pairs(a, b)))) continue; }
     const list = [...S].sort((a, b) => a - b); let best = null;
     for (let k = 0; k < LAYOUTS; k++){

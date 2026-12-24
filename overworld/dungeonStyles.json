@@ -9,7 +9,7 @@
     "roughness": "share of rooms that are not plain boxes, 0 to 1",
     "passageWidth": "narrowest and widest passage, in tiles",
     "loops": "extra passages that make a way round, as a share of the rooms",
-    "terraces": "share of rooms with ground a level up, 0 to 1 (not in the origin look, which has no stairs)",
+    "terraces": "share of rooms with ground a level up; above 1 goes round the rooms again, for more in one room (not in the origin look, which has no stairs)",
     "bridges": "bridges to walk over and under on each floor, always two walls up, half of them west to east and half north to south (granite and gems looks only). A floor of 62 by 48 holds 3, 72 by 60 holds 4, 84 by 80 holds 6",
     "beaches": "beaches with sand and a pool on each floor (shoal look only)",
     "deepPools": "chance that a beach's pool is a big one with deep water to surf on, 0 to 1 (shoal look only)",
@@ -57,8 +57,8 @@
       "passageWidth": [2, 2], "loops": 0.4, "terraces": 0.2, "bridges": [2, 2, 1], "beaches": [0, 0, 0], "sandStrips": 0, "rocks": 45, "gems": 24, "machines": [7, 7, 5], "lakes": [0, 0.4, 0.6], "alcoves": 0.6, "surfWays": [0, 0.2, 0.2], "ladderSteps": [80, 80, 55], "wallsTouched": [2, 3, 3, 2], "wallHeight": [3, 5]
     },
     "ice-cave": {
-      "looks": ["ice"], "fog": 0.5, "rinks": [3, 3, 2], "thinIce": 1, "nooks": [5, 4, 3], "floors": [[72, 56], [70, 56], [60, 50]], "rooms": [10, 9, 7], "roomWidth": [9, 18], "roomHeight": [6, 11], "roughness": 0.9,
-      "passageWidth": [3, 5], "loops": 0.25, "terraces": 0.8, "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [4, 4, 3], "rocks": 8, "lakes": [2, 2, 2], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
+      "looks": ["ice"], "fog": 0.5, "rinks": [3, 3, 2], "thinIce": 1, "nooks": [5, 4, 3], "floors": [[72, 56], [70, 56], [60, 50]], "rooms": [11, 10, 8], "roomWidth": [11, 18], "roomHeight": [7, 11], "roughness": 0.9,
+      "passageWidth": [3, 5], "loops": 0.25, "terraces": 1.6, "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": [4, 4, 3], "rocks": 8, "lakes": [2, 2, 2], "alcoves": 0.6, "surfWays": [0, 0.5, 0.5], "ladderSteps": [70, 70, 50], "wallsTouched": [2, 3, 3, 2], "wallHeight": [2, 4]
     },
     "volcanic": {
       "looks": ["volcano"], "nooks": [10, 10, 8], "floors": [[84, 66], [80, 64], [72, 58]], "rooms": [20, 19, 15], "roomWidth": [6, 11], "roomHeight": [4, 7], "roughness": 1,

@@ -174,8 +174,8 @@ function draw(L, spec, r, legal){
   for (const a of nooks){ const [x0, y0, x1, y1] = a.box; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (has(keep, x, y, 0)) keep[at(x, y)] = 0;
     if (rooms.filter(b => !b.cove).sort((p, q) => far(a, p) - far(a, q)).slice(0, 5).some(to => join(a, to, 2, true))) carve(a.x, a.y, a.x + a.w - 1, a.y + a.h - 1); else if (a.thin) return no('no way to thin ice'); }
   for (let c = 0; c < w*h; c++) if (keep[c]) air[c] = was[c];
-  // terraces: a room or a part of one, a level up
-  if (L.stairs) for (const a of rooms) if (!a.fixed && a.h >= 5 && r() < spec.terraces){ const part = a.w >= 10 && r() < 0.6 ? even(int(4, a.w - 4)) : 0, west = r() < 0.5; carve(a.x + (west ? 0 : part) - 2, a.y - 1, a.x + a.w - 1 - (west ? part : 0) + (part ? 0 : 2), a.y + a.h - int(2, 3), high); }
+  // terraces: a room or a part of one, a level up; more than 1 goes round the rooms again
+  if (L.stairs) for (let more = spec.terraces; more > 0; more--) for (const a of rooms) if (!a.fixed && a.h >= 5 && r() < more){ const part = a.w >= 10 && r() < 0.6 ? even(int(4, a.w - 4)) : 0, west = r() < 0.5; carve(a.x + (west ? 0 : part) - 2, a.y - 1, a.x + a.w - 1 - (west ? part : 0) + (part ? 0 : 2), a.y + a.h - int(2, 3), high); }
 
   const rock = open(air.map(v => 1 - v), 4), up1 = mask();
   for (let c = 0; c < w*h; c++) up1[c] = rock[c] || high[c] ? 1 : 0;

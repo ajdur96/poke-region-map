@@ -430,9 +430,12 @@ def inside(floors, maps, kb, front, far=None, through=False):
         moves.append((next(d for d, s in STEP.items() if (a[0] + s[0], a[1] + s[1]) == b), (floors[below]['map'], *b), 'warp'))
         if below > k:
             homeward(below, b, floors[below]['ways']['back'], (f['map'], *f['ways']['on']), swum=False)
-            return f['ways']['on']
-        onward(below, b, floors[below]['ways']['on'], (f['map'], *f['ways']['back']))
-        return f['ways']['back']
+        else:
+            onward(below, b, floors[below]['ways']['on'], (f['map'], *f['ways']['back']))
+        x, y = f['ways']['on' if below > k else 'back']                # off the ladder, so that it can be taken again
+        d, c = next((d, (x + dx, y + dy)) for d, (dx, dy) in STEP.items() if grids[k].get((x + dx, y + dy), (False,))[0])
+        moves.append((d, (f['map'], *c)))
+        return c
 
     def swim(k, start, goal, last=None):
         """Over floor k's water to a cell, not onto its ladders."""
