@@ -79,13 +79,15 @@ function placeHill(T, fx, sq, clear, dry, seed, legal, grass){
 }
 
 // Ledges in a square's open ground, before any tile is chosen: runs of 4 to 9 tiles with open ground above, below and at both
-// ends, off the corridors and a tile from any dirt (Emerald only ever sets a ledge against its straight edges), that leave the open ground in one piece. Returns [{ x, y, w }] and frees their tiles in ground.
-function placeLedges(fx, topo, seed){
+// ends, off the corridors and a tile from any dirt (Emerald only ever sets a ledge against its straight edges), that leave the open ground in one piece,
+// and never two below water, whose shore has only tall grass under it, which no ledge follows. Returns [{ x, y, w }] and frees their tiles in ground.
+function placeLedges(fx, topo, seed, water){
   const N = fx.N, ground = topo.ground, out = [], open = (x, y) => x > 1 && y > 1 && x < N - 2 && y < N - 2 && ground[y*N + x] === Open.OPEN, want = 1 + hash(seed, 1) % 3;
   for (let tries = 0; tries < 80 && out.length < want; tries++){
     const w = 4 + hash(seed, tries, 2) % 6, x0 = 3 + hash(seed, tries, 3) % (N - 6 - w), y0 = 3 + hash(seed, tries, 4) % (N - 6); let ok = true;
     for (let y = -1; y <= 1 && ok; y++) for (let x = -1; x <= w && ok; x++) { const c = (y0 + y)*N + x0 + x; ok = open(x0 + x, y0 + y) && !(topo.walls && topo.walls.has(c)) && !topo.road.has(c) && topo.reserved[c] !== 1; }
     const cells = Array.from({ length:w }, (_, i) => y0*N + x0 + i);
+    if (ok && water && water.any) for (let x = 0; x < w; x++) if (!water.dry(x0 + x, y0 - 2)) ok = false;
     if (!ok || cells.some(c => topo.reserved[c]) || out.some(l => Math.abs(l.y - y0) < 4 && x0 < l.x + l.w + 2 && l.x < x0 + w + 2)) continue;
     if (!Open.staysJoined(ground, N, new Set(cells))) continue;
     for (const c of cells) ground[c] = Open.FREE;

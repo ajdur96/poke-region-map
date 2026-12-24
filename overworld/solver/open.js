@@ -16,6 +16,7 @@
 const SHARE = { forest:0.42, meadow:0.6 };      // of a square's land, by the plan's mass; mixed squares fall between
 const GRAIN = 6;                                // tiles between the noise's lattice points: the size of a clearing
 const CLUMP = 70;                               // tiles of land per clump of trees kept standing in the open
+const NEAR = 0.12;                              // what each tile from a path costs open ground in a rocky square
 const EDGE = 2;                                 // tiles kept along a square's edge, for the trees that close it
 const FREE = 0, OPEN = 1, CLOSED = 2, APART = 3;
 
@@ -41,11 +42,15 @@ function openGround(sq, fx, topo, shut, water, seed){
   const may = c => inner(c % N, (c/N) | 0) && dry(c) && !shut(c) && !clump[c];
   let land = 0, forest = 0;
   for (let c = 0; c < N*N; c++) if (dry(c)){ land++; if (massAt(c) === 1) forest++; }
-  const target = land*(SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
-  const cost = c => noiseAt(seed, c % N, (c/N) | 0) + (massAt(c) === 1 ? 0.3 : 0);
+  const target = land*(sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
+  // in a rocky square the open ground keeps to the paths, so the rock beyond them is broad and runs on into the next square
+  const far = new Int32Array(sq.rocky ? N*N : 0).fill(-1), walk = [];
+  if (sq.rocky){ for (let c = 0; c < N*N; c++) if (topo.reserved[c]){ far[c] = 0; walk.push(c); }
+    for (const c of walk) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = c % N + i, y = ((c/N) | 0) + j, d = y*N + x; if (x >= 0 && y >= 0 && x < N && y < N && far[d] < 0){ far[d] = far[c] + 1; walk.push(d); } } }
+  const cost = c => noiseAt(seed, c % N, (c/N) | 0) + (sq.rocky ? NEAR*far[c] : massAt(c) === 1 ? 0.3 : 0);
   // clumps: 2 or 4 wide, 2 to 4 tall, clear of the corridors by two tiles
   const nearPath = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++){ const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < N && Y < N && topo.reserved[Y*N + X]) return true; } return false; };
-  for (let k = 0; k < Math.round(land/CLUMP); k++){
+  for (let k = 0; k < (sq.rocky ? 0 : Math.round(land/CLUMP)); k++){
     const w = 2 + 2*(hash(seed, k, 1) % 2), h = 2 + hash(seed, k, 2) % 3, x0 = 3 + hash(seed, k, 3) % (N - 6 - w), y0 = 3 + hash(seed, k, 4) % (N - 6 - h), cells = [];
     for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) cells.push([x, y]);
     if (cells.every(([x, y]) => may(y*N + x) && !nearPath(x, y) && !(water && water.any && water.near(x, y, 2)))) for (const [x, y] of cells) clump[y*N + x] = 1;

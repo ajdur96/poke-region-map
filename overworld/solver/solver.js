@@ -38,6 +38,7 @@ const Landmark = typeof module !== 'undefined' && module.exports ? require('./la
 const TownCave = typeof module !== 'undefined' && module.exports ? require('./townCave.js') : root.OverworldTownCave;
 const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
 const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
+const Range = typeof module !== 'undefined' && module.exports ? require('./range.js') : root.OverworldRange;
 const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
 const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
@@ -49,6 +50,7 @@ const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief 
 const MAX_BACKTRACKS = 4000;
 const CLASHES = 8;                              // new tries for the seams across a seam line that clashes with them
 const REDRAWS = 3;                              // whole new drawings of a region no rung of the ladder can finish
+const RIM = 2;                                  // tiles along the region's edge that stay with the trees
 const CAVE_PLANS = 3;                           // and round each place for a cave's second door
 const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
 const SIGN = 3;                                 // General's signpost: a landmark's square has only the landmark's own
@@ -611,19 +613,23 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
   const N = fx.N, nW = R.words, bare = { stamps:false, templates:false };
   const views = [...fx.squares.map((q, i) => ({ W:N, H:N, at:(x, y) => [i, y*N + x] })), ...blocksToSolve], tries = new Map();
   let freed = 0; const stuck = new Map();                                   // views no freeing helps: the solve will say why
+  // only what changed is looked at again: a view whose squares are as they were when it passed passes still
+  const dd = fx.squares.map(() => null), changed = new Set(fx.squares.keys()), sees = views.map(B => { const t = new Set(); for (const y of [0, B.H - 1]) for (let x = 0; x < B.W; x++) t.add(B.at(x, y)[0]); for (const x of [0, B.W - 1]) for (let y = 0; y < B.H; y++) t.add(B.at(x, y)[0]); return t; }), due = new Set(views.keys());
   for (let round = 0; round < 200; round++){
-    const dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], bare, 0, edges[i], water[i])); let clean = true;
-    for (const [vi, B] of views.entries()){
-      if (stuck.has(vi)) continue;
+    for (const i of changed) dd[i] = squareDomains(R, fx, fx.squares[i], topo[i], bare, 0, edges[i], water[i]);
+    changed.clear(); let clean = true;
+    for (const vi of [...due].sort((a, b) => a - b)){
+      const B = views[vi]; if (stuck.has(vi)) continue;
       const res = solveGrid(R, B.W, B.H, blockFrom(dd, nW, B.W, B.H, B.at).dom, new Float32Array(B.W*B.H*4).fill(1), 0, 0, true);
-      if (res.ok) continue;
+      if (res.ok){ due.delete(vi); continue; }
       clean = false;
       const k = `${B.W}:${res.at}`, reach = 1 + (tries.get(k) || 0), bx = res.at % B.W, by = (res.at/B.W) | 0; tries.set(k, reach);
       for (let y = Math.max(0, by - reach); y <= Math.min(B.H - 1, by + reach); y++) for (let x = Math.max(0, bx - reach); x <= Math.min(B.W - 1, bx + reach); x++){
-        const [i, c] = B.at(x, y), g = topo[i].ground; if (g && g[c] === Open.CLOSED){ g[c] = Open.APART; freed++; } }
+        const [i, c] = B.at(x, y), g = topo[i].ground; if (g && g[c] === Open.CLOSED){ g[c] = Open.APART; freed++; changed.add(i); } }
       if (reach > 6) stuck.set(vi, `no way to close it near (${bx}, ${by}) of ${vi < fx.squares.length ? `square (${fx.squares[vi].x}, ${fx.squares[vi].y})` : B.name}`);
     }
     if (clean) break;
+    sees.forEach((t, vi) => { for (const i of changed) if (t.has(i)) due.add(vi); });
   }
   return `open ground: ${freed} closed tiles set free${[...stuck.values()].map(w => `; ${w}`).join('')}`;
 }
@@ -660,8 +666,15 @@ function townTopo(R, fx, sq, seed, water, edge){
       if (x >= 0 && y >= 0 && x < b.w && y < b.h) topo.walls.set(c, kit.cells[y*b.w + x]); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
   }
   if (cave){
-    const { look:l, x:x0, y:y0 } = cave;
-    for (let y = -1; y <= l.h; y++) for (let x = -1; x <= l.w; x++){ const c = (y0 + y)*N + x0 + x, s = x >= 0 && y >= 0 && x < l.w && y < l.h ? l.cells[y*l.w + x] : null; if (s !== null) topo.walls.set(c, s); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+    const { look:l, x:x0, y:y0 } = cave, body = new Map(), ring = [];
+    for (let y = -1; y <= l.h; y++) for (let x = -1; x <= l.w; x++){ const c = (y0 + y)*N + x0 + x, s = x >= 0 && y >= 0 && x < l.w && y < l.h ? l.cells[y*l.w + x] : null; if (s !== null) body.set(c, s); else if (!topo.reserved[c]) ring.push(c); }
+    if (sq.rocky && !l.oneWay){                              // the mountain may grow into the range, so a way to its door is kept from the street
+      const way = Uint8Array.from({ length:N*N }, (_, c) => t.road.has(c) ? 1 : 0), start = [x0 + l.door[0] - 1, y0 + l.h];
+      if (Landmark.approach({ body, hold:new Set(topo.walls.keys()), start }, way, N, (x, y) => !shut(y*N + x) && !(water && water.any && water.near(x, y, 1)))){
+        way.forEach((v, c) => { if (v === 2) topo.reserved[c] = topo.reserved[c] || 2; }); topo.peak = { body:[...body.keys()], ring:ring.filter(c => !topo.reserved[c]), door:[x0 + l.door[0], y0 + l.door[1]] }; }
+    }
+    for (const c of ring) topo.reserved[c] = topo.reserved[c] || 2;
+    for (const [c, s] of body) topo.walls.set(c, s);
     topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:x0, y:y0, w:l.w, h:l.h, door:[x0 + l.door[0], y0 + l.door[1]], ...(l.oneWay ? { oneWay:[x0 + l.sill[0], y0 + l.sill[1]] } : {}) };
   }
   return topo;
@@ -696,6 +709,7 @@ function lookTopo(R, fx, sq, seed, water, shut, look){
   const topo = chisel({ ...sq, path:at.path, trail:at.trail }, fx, seed, water);
   for (const c of at.body.keys()) if (topo.reserved[c] || topo.road.has(c)) return { why:`square (${sq.x}, ${sq.y}): its route runs into its landmark` };
   if (at.start && !Landmark.approach(at, topo.reserved, N, clear)) return { why:`square (${sq.x}, ${sq.y}): no way to its landmark's door` };
+  if (sq.landmark.look === 'mountain' && !look.offTop) topo.peak = { body:[...at.body.keys()], ring:[...at.ring].filter(c => !topo.reserved[c]), door:[at.x + look.door[0], at.y + look.door[1]] };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
   topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.offTop ? { offTop:true } : {}) };
@@ -713,6 +727,39 @@ function hillTopo(R, fx, sq, seed, water, edge){
   topo.walls = at.body; topo.hold = at.hold;
   topo.hill = { x:at.x, y:at.y, w:at.look.w, h:at.look.h, tiers:at.look.tiers, stairs:[at.x + at.look.door[0], at.y + at.look.door[1]], top:[at.x + at.look.top[0], at.y + at.look.top[1]] };
   return topo;
+}
+// Rock over the closed ground of the rocky squares, drawn as one field so it runs on over the seams (range.js), before any other tile is chosen
+function layRange(R, fx, topo, edges, water){
+  const N = fx.N, xs = fx.squares.map(q => q.x), ys = fx.squares.map(q => q.y), x0 = Math.min(...xs), y0 = Math.min(...ys), W = (Math.max(...xs) - x0 + 1)*N, H = (Math.max(...ys) - y0 + 1)*N;
+  const legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, K = Range.kit(R.relief, legal, R.states.findIndex(s => s.free && s.id === 1));
+  const rocky = fx.squares.map((q, i) => i).filter(i => fx.squares[i].rocky && topo[i].ground && !fx.squares[i].look), at = new Map(rocky.map(i => [`${fx.squares[i].x},${fx.squares[i].y}`, i]));
+  const has = (q, dx, dy) => fx.squares.some(o => !o.look && o.x === q.x + dx && o.y === q.y + dy), alone = new Set();       // alone: a mountain that found no way into the range
+  for (;;){
+    const ground = new Uint8Array(W*H), bare = new Uint8Array(W*H), doors = [], owner = new Map();
+    for (const [i, q] of fx.squares.entries()){ if (q.look) continue;      // every square, for rock may end right above one that isn't rocky
+      const t = topo[i];
+      const open = new Set(Object.values(t.openings).flat());
+      for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0, k = (q.y - y0)*N*W + (y - 1)*W + (q.x - x0)*N + x; if (k >= 0 && (x === 0 || y === 0 || x === N - 1 || y === N - 1) && !open.has(c) && !t.reserved[c]) bare[k] = 1; }      // edges stay shut
+    }
+    for (const i of rocky){
+      const q = fx.squares[i], t = topo[i], near = nearScenery(edges[i].patch, N), peak = !alone.has(i) && t.peak, body = new Set(peak ? peak.body : []), walls = t.walls || new Map();
+      const by = (x, y, r, on) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (x + a >= 0 && y + b >= 0 && x + a < N && y + b < N && on((y + b)*N + x + a)) return true; return false; };
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x;
+        if (t.ground[c] === Open.OPEN || t.ground[c] === Open.APART || t.reserved[c] || near(c) || edges[i].patch.has(c)) continue;
+        if ((x < RIM && !has(q, -1, 0)) || (y < RIM && !has(q, 0, -1)) || (x >= N - RIM && !has(q, 1, 0)) || (y >= N - RIM && !has(q, 0, 1))) continue;       // the border's trees
+        if ((water[i].any && water[i].near(x, y, 2)) || by(x, y, 1, k => (walls.has(k) && !body.has(k)) || (t.hold && t.hold.has(k))) || by(x, y, 2, k => t.road.has(k))) continue;
+        ground[(q.y - y0)*N*W + y*W + (q.x - x0)*N + x] = 1; }
+      if (peak){ const d = [(q.x - x0)*N + peak.door[0], (q.y - y0)*N + peak.door[1]]; doors.push(d); owner.set(d, i); }
+    }
+    const { faces, lost } = Range.range(K, W, H, ground, doors, bare, hash32(fx.seed, 0x4A6E));
+    if (lost.length){ for (const d of lost) alone.add(owner.get(d)); continue; }
+    for (const i of rocky) if (topo[i].peak && !alone.has(i)) for (const c of topo[i].peak.body) topo[i].walls.delete(c);
+    let over = 0; const full = new Set(), split = c => { const X = c % W, Y = (c/W) | 0; return [at.get(`${((X/N) | 0) + x0},${((Y/N) | 0) + y0}`), (Y % N)*N + X % N]; };
+    for (const [c, f] of faces){ const [i, k] = split(c); (topo[i].walls = topo[i].walls || new Map()).set(k, f.state); full.add(i);
+      for (const [dx, dy] of DIRS){ const X = c % W + dx, Y = ((c/W) | 0) + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const [j, m] = split(Y*W + X); if (j === undefined) continue;
+        if (faces.has(Y*W + X)){ if (j > i) over++; } else if (topo[j].ground[m] === Open.CLOSED) topo[j].ground[m] = Open.APART; } }       // beside the rock a tree or grass, whichever fits
+    return `range: ${faces.size} tiles of rock in ${full.size} of ${rocky.length} rocky squares, ${over} of them on over a seam${alone.size ? `; ${alone.size} mountains stand alone` : ''}`;
+  }
 }
 // the scenery's trees need a tile above for their crown and one below for their trunk
 function nearScenery(patch, N){
@@ -765,11 +812,14 @@ function solveOnce(R, fx, opts){
   if (disagree) return { ok:false, log, reject:disagree };
   const blocksToSolve = seamBlocks(fx);
   const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(water[i].any && water[i].rock(c % fx.N, (c/fx.N) | 0)) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
+  // in rocky squares a cave's mountain gives up the grass round it, to grow into the range
+  fx.squares.forEach((sq, i) => { if (!sq.rocky) delete topo[i].peak; else if (topo[i].peak) for (const c of topo[i].peak.ring) topo[i].reserved[c] = 0; });
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
   fx.squares.forEach((sq, i) => { if (sq.mass && !sq.look) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
+  if (fx.squares.some(q => q.rocky)) log.push(layRange(R, fx, topo, edges, water));
   if (fx.relief){
     const turn = Relief.order(fx, 0x1ED), want = Math.round(Relief.LEDGES*turn.length); let n = 0;
-    for (const i of turn){ if (n >= want) break; const all = Relief.placeLedges(fx, topo[i], hash32(fx.seed, i, 0x1ED6)); if (!all.length) continue;
+    for (const i of turn){ if (n >= want) break; const all = Relief.placeLedges(fx, topo[i], hash32(fx.seed, i, 0x1ED6), water[i]); if (!all.length) continue;
       n++; topo[i].ledges = all; topo[i].walls = new Map([...(topo[i].walls || []), ...all.flatMap(l => Relief.ledgeCells(R.relief, l, fx.N))]); }
   }
   if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
@@ -791,12 +841,21 @@ function solveOnce(R, fx, opts){
     clashes.set(bi, n); setFree(topo[i].ground, fx.N, c, 2 + n); touching.forEach((t, b) => { if (b < bi && t.has(i)) shake[b]++; });
     log.push(`${ladder[rung[i]].name}: ${blocksToSolve[bi].name}: ${why}; the seams across it are solved again`); return true;
   };
-  const failed = (name, why, i, blocks) => {
+  // the squares a few tiles from a conflict on a seam: a stamp over the edge can be what clashes
+  const nearby = (B, at) => { const t = new Set(); for (const y of [-4, 0, 4]) for (const x of [-4, 0, 4]){ const X = at % B.W + x, Y = ((at/B.W) | 0) + y; if (X >= 0 && Y >= 0 && X < B.W && Y < B.H) t.add(B.at(X, Y)[0]); } return t; };
+  const failed = (name, why, i, blocks, also = []) => {
     lastWhy = `${name}: ${why}`; log.push(`${ladder[rung[i]].name}: ${lastWhy}`);
-    rung[i]++; for (const b of blocks) shake[b]++;
+    for (const j of new Set([i, ...also])) if (j === i || rung[j] < ladder.length - 1) rung[j]++;
+    for (const b of blocks) shake[b]++;
+  };
+  // a square's domains are worked out again only when its rung or its open ground changed
+  const known = new Map(), domainsOf = (sq, i, seed) => {
+    const mark = `${rung[i]}:${topo[i].ground ? digest(topo[i].ground) : ''}`; let k = known.get(i);
+    if (!k || k.mark !== mark) known.set(i, k = { mark, d:squareDomains(R, fx, sq, topo[i], ladder[rung[i]], hash32(seed, i), edges[i], water[i]) });
+    return { ...k.d, dom:k.d.dom.slice() };                 // the seams lock tiles in it
   };
   while (rung.every(k => k < ladder.length)){
-    const top = Math.max(...rung), seeds = rung.map(seedOf), dd = fx.squares.map((sq, i) => squareDomains(R, fx, sq, topo[i], ladder[rung[i]], hash32(seeds[i], i), edges[i], water[i]));
+    const top = Math.max(...rung), seeds = rung.map(seedOf), dd = fx.squares.map((sq, i) => domainsOf(sq, i, seeds[i]));
     const beyond = rivers.map((r, k) => Beyond.strip(R, fx, r, dd[r.square], water[r.square], borderStates(R, fx.border), solveGrid, hash32(seeds[r.square], 0xBE1, k)));
     const stuck = beyond.findIndex(b => b.why); if (stuck >= 0){ failed('scenery', beyond[stuck].why, rivers[stuck].square, []); continue; }
     for (const b of beyond) for (const [c, s] of b.locks){ const d = dd[b.square].dom; d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); }
@@ -809,7 +868,7 @@ function solveOnce(R, fx, opts){
       if (!res.ok){ const [i, c] = B.at((res.at || 0) % B.W, ((res.at || 0)/B.W) | 0);
         if (clashed(bi, i, c, res.why)){ stop = true; break; }
         setFree(topo[i].ground, fx.N, c, 2);
-        failed(B.name, res.why, i, [bi]); stop = true; break; }
+        failed(B.name, res.why, i, [bi], nearby(B, res.at || 0)); stop = true; break; }
       lockBlock(dd, nW, B, res.cells);
       done.push(`${B.name} solved (${res.backtracks} backtracks)`);
     }

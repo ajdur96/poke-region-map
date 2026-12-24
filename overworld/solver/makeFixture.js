@@ -142,6 +142,7 @@ const CITY_MARKS = [[0, 0, 'sewer'], [1, 0, 'mansion', 'museum'], [0, 1, 'mansio
 const KANTO_MARKS = [[0, 0, 'power-plant'], [1, 0, 'mansion', 'pokemonMansion'], [0, 1, 'ruins'], [1, 1, 'landfill', 'stoneDoorYard']];      // FireRed's, in the tileset engine/kantoLandmarks cuts
 const CAVE_MARKS = [[0, 1, 'mine', 'pit'], [1, 0, 'cave', 'mountain'], [1, 1, 'tower'], [0, 0, 'cave', 'mound', [1, 0]]];      // a mine, which goes down, a cave that goes up, and its second way out
 const PEAK_MARKS = [[1, 1, 'cave', 'mountain'], [0, 0, 'volcanic', 'volcano'], [1, 0, 'cave', 'townLedge', [1, 1]]];      // a mountain with a square to its north stands whole, and so does a volcano; the cave's second door lets the player out into a town
+const RANGE_MARKS = [[1, 1, 'cave', 'mountain'], [1, 0, 'cave', 'townRock', [1, 1]]];      // a mountainy town and the land round it, one range over all four squares
 const FOUR = { water:false, missing:[[2, 0], [2, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1]] };
 const NINE = { water:false, links:[[0, 0, 1, 0], [1, 0, 2, 0], [0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [2, 1, 2, 2], [1, 1, 2, 1], [0, 2, 1, 2]] };
 // O8a hills3x3: the same forest and meadow with relief: higher ground to the north-east, every square's highest cell given
@@ -167,6 +168,8 @@ const REGIONS = {
   kantoLandmarks:() => makeLandmarkFixture('kantoLandmarks', 8505, KANTO_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
   peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
+  range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
+    fx.diagonals = [{ a:at(0, 0), b:at(1, 1), side:'SE' }, { a:at(1, 0), b:at(0, 1), side:'SW' }]; return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   wideRiver:() => makeHarborFixture('wideRiver', 9303, { wide:true }).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
