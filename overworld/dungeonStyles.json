@@ -51,6 +51,8 @@
     "straight": "tanoby and sewer: how often a passage goes straight on instead of turning, 0 to 1",
     "water": "sewer: share of the corridors that are under water, 0 to 1. Its floors are counted in stretches of corridor three tiles by three, each four tiles from the next across and six down; loops is the chance of a way round at every wall between two",
     "stretch": "sewer: shortest and longest a flooded stretch of corridor is drawn, in cells; two that meet make a longer one",
+    "trees": "swamp: trees that stand alone or by twos and threes, as a share of the ground; a swamp has no passages",
+    "mud": "swamp: share of the ground that is mud, where nobody runs or cycles, 0 to 1. Its tallGrass is the very tall kind",
     "roomLeast": "power plant: the narrowest and the shortest a room may be, in tiles of floor. roomMost: a room no larger than this is left whole at a chance of halls",
     "halls": "power plant: chance that a room no larger than roomMost isn't cut in two again, 0 to 1",
     "doorWidth": "power plant: how wide a doorway in a wall from west to east is, in tiles. doorHeight: how high one in a wall from north to south is. loops is the chance of a second doorway in a wall",
@@ -112,6 +114,10 @@
     "desert-ruins": {
       "looks": ["mirage"], "floors": [[58, 48], [54, 46], [48, 42]], "rooms": [6, 5, 4], "roomWidth": [8, 12], "roomHeight": [8, 12], "square": true, "gap": 6, "apart": true, "roughness": 0, "passageWidth": [2, 3], "loops": 0.4, "terraces": 0,
       "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 12, "ledges": 0, "rugs": 0.9, "rugEdge": 2, "rocks": 12, "thinIce": 1, "collapses": true, "ladderSteps": [45, 45, 35], "wallHeight": [2, 3]
+    },
+    "swamp": {
+      "looks": ["swamp"], "floors": [[52, 46], [60, 58], [54, 50]], "trees": 0.07, "mud": 0.16, "pitch": [5, 5], "loops": 0, "passages": [1, 1, 1], "clearings": 0, "clearingWidth": [4, 7], "clearingHeight": [3, 5], "ponds": [3, 4, 3],
+      "tallGrass": 0.55, "ledges": [1, 2, 1], "gateSteps": [40, 50, 40]
     },
     "power-plant": {
       "floors": [[49, 40], [45, 36], [41, 32]], "roomLeast": [7, 5], "roomMost": [16, 9], "halls": 0.5, "doorWidth": 3, "doorHeight": 3, "loops": 0.35,

@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
 FULL = (1 << 64) - 1
 
 
@@ -353,7 +353,61 @@ def plant(engine):
         'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
 
 
-SETS = {'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A swamp: Petalburg Woods' gates, the foot of Route 119's very tall grass, and mud drawn for this project in the browns of the Cave tileset's rock, on General's grass. Mud's corners say where
+# it lies: north-west, north-east, south-west, south-east
+MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
+       'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}          # tools/overworld/buildCaveRules.py has them too
+WAVE = [0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]          # how the edge of the mud runs, over a tile
+RIPPLES = {'': [(3, 4, 4), (9, 10, 5)], 'wet': [(2, 9, 5), (10, 3, 4), (8, 13, 3)]}          # x, y, how long
+
+
+def mudTile(corners, ripples):
+    """Sixteen rows of a mud tile, colours by their number in the Cave tileset's palette 6: 6 the mud, 7 its shaded edge, 5 light, 0 the grass."""
+    nw, ne, sw, se = corners
+
+    def mud(x, y):
+        west, north = x < 8, y < 8
+        own, side, over = ((nw, ne), (sw, se))[not north][not west], ((nw, ne), (sw, se))[not north][west], ((nw, ne), (sw, se))[north][not west]
+        dx, dy = (x if west else 15 - x), (y if north else 15 - y)
+        if own:
+            return True
+        if side and over:          # grass in this corner alone
+            return dx*dx + dy*dy >= 10
+        if side:
+            return dx >= 2 + WAVE[y]
+        if over:
+            return dy >= 2 + WAVE[x]
+        return dx >= 7 and dy >= 7 or (7 - dx)**2 + (7 - dy)**2 <= 27
+    inside = [[mud(x, y) for x in range(16)] for y in range(16)]
+    at = lambda x, y: inside[y][x] if 0 <= x < 16 and 0 <= y < 16 else True          # noqa: E731
+    rows = [['0' if not inside[y][x] else '7' if not at(x, y - 1) or not at(x, y - 2) or not at(x - 1, y) or not at(x + 1, y) else '5' if not at(x, y + 1) else '6' for x in range(16)] for y in range(16)]
+    for x0, y, n in RIPPLES[ripples]:
+        for x in range(x0, x0 + n):
+            if rows[y][x] == '6' and rows[y + 1][x] == '6':
+                rows[y][x], rows[y + 1][x] = '5', '7'
+    return [''.join(r) for r in rows]
+
+
+def swamp(engine):
+    cut, out = Cutter(engine), []
+    for name, m, b in (('path', 517, 'NORMAL'), ('gate N', 515, 'NORTH_ARROW_WARP'), ('gate S', 516, 'SOUTH_ARROW_WARP')):
+        out.append((name, *cut.entries('primary/general', 'secondary/rustboro', m), b, int(name == 'path'), 0))
+    out.append(('foot of very tall grass', *cut.entries('primary/general', 'secondary/fortree', 520), 'LONG_GRASS_SOUTH_EDGE', 0, 3))
+    grass = list(struct.unpack_from('<4H', cut.half('primary/general').meta, 16))          # General's own grass
+    cut.half('secondary/cave')          # for the mud's colours
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, 'secondary/cave', 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            out.append(('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), grass + top, 1, 'NO_RUNNING', 0, 3))
+    write('swamp', cut, out, {
+        'status': "Emerald's gates and very tall grass; the mud is ours (new art for mud approved by the owner, this drawing to be shown)",
+        'note': "What a swamp needs beside General's own tiles: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. "
+                "No pixel or colour of the games is stored here. Tiles below 512 are General's grass. The mud is this project's drawing ('drawn', colours by their number in the palette); nobody runs or cycles on it.",
+        'tileset': 'gTileset_Swamp', 'secondary': 'swamp', 'folder': 'data/tilesets/secondary/swamp'})
+
+
+SETS = {'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():

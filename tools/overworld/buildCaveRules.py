@@ -637,6 +637,41 @@ def woods(kb):
     return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
 
 
+# Which corners of a mud tile are mud: north-west, north-east, south-west, south-east
+MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
+       'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}
+
+
+def swampPairs(kb):
+    """What may stand beside what in a swamp, but for General's own pairs: Petalburg Woods' gates and the foot of Route 119's very tall grass as Emerald has them, and mud whose corners meet."""
+    n, wood, wild = named('swamp'), {517: 'path', 515: 'gate N', 516: 'gate S'}, {520: 'foot of very tall grass'}
+    general, out = set(gather({k: v for k, v in WOODS.items() if k != 'border'})) | {WOODS['grass'], VERY_TALL}, {}
+    mud = {i: MUD[name.partition('edge ')[2] if 'edge' in name else ''] for name, i in n.items() if name.startswith('mud')} | {WOODS['grass']: (0, 0, 0, 0)}
+    for d, (a0, a1, b0, b1) in (('east', (1, 3, 0, 2)), ('south', (2, 3, 0, 1))):
+        have = set()
+        for ctx, own in (('rustboro', wood), ('fortree', wild)):
+            at = lambda i: n[own[i]] if i in own else i if i in general else None          # noqa: E731,B023
+            have |= {(at(a), at(b)) for a, b, *_ in kb['adjacency'][ctx][d] if (a in own or b in own) and at(a) is not None and at(b) is not None}
+        # the side of a mud tile with no mud on it is grass, and stands wherever grass may
+        like = lambda i, q0, q1: [i] + ([m for m, p in mud.items() if m != i and (p[q0], p[q1]) == (0, 0)] if i == WOODS['grass'] else [])          # noqa: E731
+        beside = have | {(a, b) for a, b, *_ in kb['adjacency']['general'][d] if WOODS['grass'] in (a, b) and a in general and b in general}
+        have |= {(p, q) for a, b in beside for p in like(a, a0, a1) for q in like(b, b0, b1) if p > 511 or q > 511}
+        out[d] = sorted(list(p) for p in have | {(a, b) for a, p in mud.items() for b, q in mud.items() if a + b > 2*WOODS['grass'] and (p[a0], p[a1]) == (q[b0], q[b1])})
+    return out
+
+
+VERY_TALL = 21
+
+
+def swamp(kb):
+    """A swamp (overworld/solver/forest.js, engine/swamp): the forest's trees and ponds on open ground, very tall grass and mud."""
+    n = named('swamp')
+    own = {**WOODS, 'secondary': 'swamp', 'tall': VERY_TALL, 'tallFoot': n['foot of very tall grass'], 'path': n['path'], 'gate': {'N': n['gate N'], 'S': n['gate S']},
+           'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet']}
+    ids, pairs = set(gather(own)), swampPairs(kb)
+    return {**own, **{d: sorted({(a, b) for a, b, *_ in kb['adjacency']['general'][d] if a in ids and b in ids} | {tuple(p) for p in pairs[d]}) for d in ('east', 'south')}}
+
+
 def graves(kb):
     ids = set(gather(GRAVES))
     return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
@@ -649,7 +684,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'inFog': IN_FOG}
 
 
 def main():
