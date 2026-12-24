@@ -29,7 +29,7 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
   cells.forEach((s, i) => { if (s !== null) solid.push([i % w, (i/w) | 0, s]); });
   const far = solid.filter(([, , s]) => foreign(s)), lane = v => Math.min(N - 2 - fx.pathWidth, Math.max(2, v*C));
   const near = sq.landmark.cell === undefined ? null : [(sq.landmark.cell % per)*C + 1, ((sq.landmark.cell/per) | 0)*C + 1];
-  let best = null;
+  let best = null, shutIn = false;
   const top = look.offTop ? Mountain.VIEW : 0, [yA, yB, xA] = top ? [0, 0, Mountain.SIDE] : [EDGE, N - EDGE - h, EDGE];       // the rows out of the player's sight
   for (let y0 = yA; y0 <= yB; y0++) for (let x0 = xA; x0 + w <= N - xA; x0++){
     if (far.some(([x, y]) => x0 + x < SEAM || y0 + y < SEAM || x0 + x >= N - SEAM || y0 + y >= N - SEAM)) continue;
@@ -42,25 +42,33 @@ function placeLandmark(sq, fx, look, foreign, clear, dry, seed){
     const front = look.entry ? [x0 + look.entry[0], y0 - 1] : look.door ? [x0 + look.door[0], y0 + h] : [x0 + w/2, y0 + h/2];
     const away = Math.min(...[...plan.path, ...plan.trail].map(c => Math.abs((c % per)*C + 1 - front[0]) + Math.abs(((c/per) | 0)*C + 1 - front[1])));
     const score = away + plan.cost + (near ? 2*(Math.abs(near[0] - front[0]) + Math.abs(near[1] - front[1])) : 0) + (hash(seed, x0, y0) % 1000)/125;
-    if (!best || score < best.score) best = { score, x:x0, y:y0, plan };
+    if (best && score >= best.score) continue;
+    const at = stand(x0, y0, plan); if (at.start && !approach(at, corridors(plan), N, clear)){ shutIn = true; continue; }       // water may stand between the door and the way
+    best = { score, at };
   }
-  if (!best) return { why:`square (${sq.x}, ${sq.y}): no place for its landmark (${sq.landmark.kind})` };
-  const { x:X0, y:Y0, plan } = best, body = new Map(solid.map(([x, y, s]) => [(Y0 + y)*N + X0 + x, s])), ring = new Set();
-  const add = (x, y) => { const c = y*N + x; if (!body.has(c)) ring.add(c); };
-  if (look.ring === 'all'){ for (let y = top ? top + 1 : -1; y <= h; y++) for (let x = -1; x <= w; x++) add(X0 + x, Y0 + y); }
-  else for (let x = 0; x < w; x++) add(X0 + x, Y0 + h);
-  cells.forEach((s, i) => { if (s === null) add(X0 + i % w, Y0 + ((i/w) | 0)); });
-  // the woods close in on a gate, so nothing opens up right behind or beside it
-  const hold = new Set(); if (look.ring !== 'all') for (let y = -1; y < h; y++) for (const x of y < 0 ? Array.from({ length:w + 2 }, (_, i) => i - 1) : [-1, w]) hold.add((Y0 + y)*N + X0 + x);
-  if (top) for (let c = 0; c < (top + 1)*N; c++) if (!body.has(c)) hold.add(c);                    // one row more: the lowest trees may thin out
-  let start = null;
-  if (look.entry) start = [X0 + look.entry[0], Y0 + look.entry[1] - 2];    // from above: two rows over the stairs
-  else if (look.door){                                                     // the first open row below the door
-    const sx = look.door[0] - (look.wide ? 0 : 1), free = y => [0, 1].every(i => y >= h || cells[y*w + sx + i] === null);
-    let y = h; while (y - 1 > look.door[1] && free(y - 1)) y--;
-    start = [X0 + sx, Y0 + y];
+  if (!best) return { why:`square (${sq.x}, ${sq.y}): ${shutIn ? "no way to its landmark's door" : `no place for its landmark (${sq.landmark.kind})`}` };
+  return best.at;
+
+  // the tiles the square's corridors take at least
+  function corridors(plan){ const out = new Uint8Array(N*N); for (const c of [...plan.path, ...plan.trail]) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) out[(lane((c/per) | 0) + j)*N + lane(c % per) + i] = 1; return out; }
+  function stand(X0, Y0, plan){
+    const body = new Map(solid.map(([x, y, s]) => [(Y0 + y)*N + X0 + x, s])), ring = new Set();
+    const add = (x, y) => { const c = y*N + x; if (!body.has(c)) ring.add(c); };
+    if (look.ring === 'all'){ for (let y = top ? top + 1 : -1; y <= h; y++) for (let x = -1; x <= w; x++) add(X0 + x, Y0 + y); }
+    else for (let x = 0; x < w; x++) add(X0 + x, Y0 + h);
+    cells.forEach((s, i) => { if (s === null) add(X0 + i % w, Y0 + ((i/w) | 0)); });
+    // the woods close in on a gate, so nothing opens up right behind or beside it
+    const hold = new Set(); if (look.ring !== 'all') for (let y = -1; y < h; y++) for (const x of y < 0 ? Array.from({ length:w + 2 }, (_, i) => i - 1) : [-1, w]) hold.add((Y0 + y)*N + X0 + x);
+    if (top) for (let c = 0; c < (top + 1)*N; c++) if (!body.has(c)) hold.add(c);                    // one row more: the lowest trees may thin out
+    let start = null;
+    if (look.entry) start = [X0 + look.entry[0], Y0 + look.entry[1] - 2];    // from above: two rows over the stairs
+    else if (look.door){                                                     // the first open row below the door
+      const sx = look.door[0] - (look.wide ? 0 : 1), free = y => [0, 1].every(i => y >= h || cells[y*w + sx + i] === null);
+      let y = h; while (y - 1 > look.door[1] && free(y - 1)) y--;
+      start = [X0 + sx, Y0 + y];
+    }
+    return { x:X0, y:Y0, body, ring, hold, start, path:plan.path, trail:plan.trail };
   }
-  return { x:X0, y:Y0, body, ring, hold, start, path:plan.path, trail:plan.trail };
 }
 
 // A look in open sea: its own tiles and one row round it lie on plain sea (sea(x, y)); its plain sea tiles are null, like grass on land.

@@ -25,7 +25,7 @@ function slidePorts(squares, per){
 
 // q: a planRoutes square. mass: its 81 plan masses (4 = water). Returns { path, trail, crossings } or throws. With 'swim', water too
 // wide for a bridge is crossed as well, straight from bank to bank by Surf: then also { landings, swim }, the shores the way leaves and
-// lands on, and the openings by what joins them on foot.
+// lands on, and the openings by what joins them on foot. swim 'only': no bridges at all.
 function crossWater(q, mass, per, newPorts = q.ports, swim = false){
   const wet = c => mass[c] === 4, xy = c => [c % per, (c/per) | 0], id = (x, y) => y*per + x, inside = (x, y) => x >= 0 && y >= 0 && x < per && y < per;
   const isWet = (x, y) => inside(x, y) && wet(id(x, y));
@@ -58,6 +58,7 @@ function crossWater(q, mass, per, newPorts = q.ports, swim = false){
         }
         // a bridge: straight over 1 to MAX_SPAN river cells. The bank south or east of it is a cell the road can only
         // cross straight (its lane touches the water), so that one is part of the step, whichever way it is walked
+        if (swim === 'only') return;
         const lead = dx + dy < 0 ? 1 : 0;
         if (lead && (!inside(...at(1)) || isWet(...at(1)))) return;
         let span = 0; while (span < MAX_SPAN + 1 && isWet(...at(lead + span + 1))) span++;
