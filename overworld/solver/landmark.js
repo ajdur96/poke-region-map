@@ -117,9 +117,9 @@ function reroute(sq, per, blocked, dry){
 }
 
 // The trail from the door: a brush two tiles wide, by the shortest way to a corridor. Adds to reserved; false if there is none.
-function approach(at, reserved, N, clear){
-  const fits = (x, y) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++){ const c = (y + j)*N + x + i; if (x + i < 1 || y + j < 1 || x + i > N - 2 || y + j > N - 2 || at.body.has(c) || at.hold.has(c) || !clear(x + i, y + j)) return false; } return true; };
-  const brush = c => [c, c + 1, c + N, c + N + 1], from = at.start[1]*N + at.start[0], prev = new Map([[from, -1]]), todo = [from];
+function approach(at, reserved, N, clear, wide = 2){
+  const fits = (x, y) => { for (let j = 0; j < wide; j++) for (let i = 0; i < wide; i++){ const c = (y + j)*N + x + i; if (x + i < 1 || y + j < 1 || x + i > N - 2 || y + j > N - 2 || at.body.has(c) || at.hold.has(c) || !clear(x + i, y + j)) return false; } return true; };
+  const brush = c => wide === 1 ? [c] : [c, c + 1, c + N, c + N + 1], from = at.start[1]*N + at.start[0], prev = new Map([[from, -1]]), todo = [from];
   if (!fits(...at.start)) return false;
   for (const c of todo){
     if (brush(c).some(k => reserved[k])){ for (let k = c; k !== -1; k = prev.get(k)) for (const b of brush(k)) reserved[b] = reserved[b] || 2; return true; }
@@ -128,7 +128,7 @@ function approach(at, reserved, N, clear){
   return false;
 }
 
-const api = { placeLandmark, placeAtSea, approach };
+const api = { placeLandmark, placeAtSea, approach, hash };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldLandmark = api;
 })(typeof self !== 'undefined' ? self : this);

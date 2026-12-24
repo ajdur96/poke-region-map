@@ -77,6 +77,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/range-package
           python tools/overworld/regionCheck.py tests/fixtures/city-landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
+          python tools/overworld/regionCheck.py tests/fixtures/gorge-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -286,6 +287,11 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/range-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/range_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/range-package --no-build --out "$RUNNER_TEMP/range"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/range-package --out "$RUNNER_TEMP/range_views"
+      - name: Build the region with a raised bridge from hill to hill, walk over it and surf under it (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/gorge-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/gorge_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/gorge-package --no-build --out "$RUNNER_TEMP/gorge"
+          python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/gorge-package --out "$RUNNER_TEMP/gorge_views"
       - name: Build the region with open sea, walk it, then surf to the wreck, the island cave and the dive spot (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/open-sea-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/openSea_report.json"

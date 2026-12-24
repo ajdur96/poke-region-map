@@ -124,14 +124,16 @@ function makeHarborFixture(name, seed, opts = {}){
   if (!opts.sea) put(terrain, 17, 13, 18, 14, 1);
   const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3], ...(opts.sea ? [[5, 3]] : [])]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
   const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
-  const inp = { gridW, gridH, sub, terrain, cover, river, lake, elev:new Float32Array(SW*SH).fill(60), links, roads:[], kmPerSquare:2, seed, N, routes };
+  const elev = new Float32Array(SW*SH).fill(60); if (opts.steep) for (const [x, y] of opts.steep) for (let c = 0; c < sub*sub; c++) elev[(y*sub + (c >> 2))*SW + x*sub + (c & 3)] += 40*(c & 3);
+  const inp = { gridW, gridH, sub, terrain, cover, river, lake, elev, links, roads:[], kmPerSquare:2, seed, N, routes };
   const plan = OG.planMasses(inp), rp = OG.planRoutes(inp, plan);
   const houses = ['pokemonCenter', 'mart', 'house', 'house'];
   return fromPlan({ per:rp.per, cw:plan.CW, ch:plan.CH, mass:Array.from(plan.mass), squares:rp.squares, towns:[{ x:1, y:1, buildings:houses }, { x:3, y:1, buildings:houses }],
-    routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })), ...(opts.sea ? { landmarks:opts.sea } : {}) },
+    routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })), ...(opts.steep ? { elev:Array.from(elev), sub } : {}), ...(opts.sea ? { landmarks:opts.sea } : {}) },
   { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; fromPlan.js)` });
 }
 // O8a wideRiver: the harbor with a river between its towns that no bridge spans, so the way there needs Surf
+// O8a gorge: the harbor with steep land where the road crosses the river, so its bridge runs from hill to hill (gorge.js)
 // O8a openSea: the harbor with open sea drawn as sea, a look that stands in it in each of its three squares, and a river of
 // its own that never meets it
 const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5, y:3, kind:'dive-spot' }];
@@ -175,6 +177,7 @@ const REGIONS = {
     for (const k of pastRocky(fx.squares)){ const [x, y] = k.split(',').map(Number); fx.squares.push({ x, y, ...none }); }
     Object.assign(fx, joins(fx.squares, 9)); return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
+  gorge:() => makeHarborFixture('gorge', 9404, { steep:[[2, 1], [3, 1]] }).fixture,
   wideRiver:() => makeHarborFixture('wideRiver', 9303, { wide:true }).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),
   rivers3x3:() => makeWoodsFixture('rivers3x3', 7107, { rivers:RIVERS }),
