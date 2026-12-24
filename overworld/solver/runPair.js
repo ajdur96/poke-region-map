@@ -32,7 +32,7 @@ function runPair(fx, opts = {}){
   res.squares.forEach((q, i) => { if (q.landmark) q.landmark = { ...q.landmark, ...ways(fx.squares[i].landmark || {}) }; });
   for (const q of res.squares) if (q.landmark && q.landmark.exit && !stands(q.landmark.exit)) delete q.landmark.exit;
   const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
-    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}) }));
+    ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   // a landmark's look may bring another secondary (landmark.js keeps its tiles away from the edges)
@@ -52,7 +52,7 @@ function runPair(fx, opts = {}){
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, hills:gameplay.hills, issues:gameplay.issues.slice(0, 50) }, visual,
             ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
-      secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
+      secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
     secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}),
   };
 }

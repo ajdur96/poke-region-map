@@ -9,7 +9,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
    square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
-   not walked on yet and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
+   not walked on yet, over the top of every hill that runs on over an edge (and back) and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -37,6 +37,7 @@ import regionCheck as rc  # noqa: E402
 from walkTest import fail, symbolAddress, mapId  # noqa: E402
 
 NUM_PRIMARY = 512
+HILLTOP = 113              # the top of Emerald's General cliff
 STEP = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
 
 
@@ -207,6 +208,21 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 moves.append(('D', owner[cur]))
                 if not grid[cur][0]:
                     fail(f'the ledge above {owner[cur]} lands on a tile nobody can stand on')
+    # over the edge on top of every hill that runs on into the next square, and back
+    def topped(m, c):
+        return maps[m]['blocks']['metatile'][c // N][c % N] == HILLTOP
+    for s in sq.values() if not doorsOnly else ():
+        for side, d, mate, back in (('E', 'R', 'W', 'L'), ('S', 'D', 'N', 'U')):
+            if side not in s.get('over', {}):
+                continue
+            o = next(o for o in sq.values() if (o['x'], o['y']) == (s['x'] + STEP[d][0], s['y'] + STEP[d][1]))
+            goals = {at(s, (c % N, c // N)) for c, f in zip(s['over'][side], o['over'][mate]) if topped(s['map'], c) and topped(o['map'], f)}
+            path, _, elev = way(grid, cur, elev, goals) if goals else (None, None, None)
+            if path is None:
+                fail(f'no way over the top of the hill between {s["map"]} and {o["map"]}')
+            for k in path + [d, back]:
+                cur = (cur[0] + STEP[k.upper()][0], cur[1] + STEP[k.upper()][1])
+                moves.append((k, owner[cur]))
     # through every dungeon with a one-way door first: in at the first, out at the second, off its ledge into town, and round again
     twice = [s for s in sq.values() if 'floors' in s.get('landmark', {})]
     ledgeOf = {id(s): o for s in twice for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit') and 'oneWay' in o['landmark']}

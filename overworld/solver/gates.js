@@ -220,14 +220,17 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   // seam: walkable edge cells only at the openings, and they face walkable cells
   for (const s of seams){
     const A = maps[s.a], east = s.side !== 'S', key = east ? c => (c/N) | 0 : c => c % N;
-    const open = new Set((A.ports[east ? 'E' : 'S'] || []).map(key));
+    const open = new Set((A.ports[east ? 'E' : 'S'] || []).map(key)), over = new Set(((A.over || {})[east ? 'E' : 'S'] || []).map(key));      // over: a hill runs on here, its top and foot walked on both sides
+    let onward = 0;
     for (let k = 0; k < (east ? H0 : N); k++){
       const a = world[cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k)], b = world[cellOf(s.b, east ? k*N : k)];
       const pa = passable(a), pb = passable(b), at = `${s.a}${east ? '|' : '/'}${s.b}`;
       if (open.has(k) && !(pa && pb && fits(a.elev, b) && fits(b.elev, a))) issues.push({ rule:'seam opening blocked', seam:at, k });
       // off the openings an edge is closed: both sides block, or by the water one side may be bank the player steps on and no further
+      if (over.has(k) && pa === pb){ if (pa && fits(a.elev, b) && fits(b.elev, a)) onward++; continue; }
       if (!open.has(k) && ((pa && pb) || ((pa || pb) && !byWater(cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k))))) issues.push({ rule:'seam open outside the agreed openings', seam:at, k });
     }
+    if (over.size && onward < 3) issues.push({ rule:'a hill that stops at the edge', seam:`${s.a}|${s.b}` });      // the foot on either side of it, and the top
   }
   // the region's end on water: no edge tile a surfer could cross
   maps.forEach((m, mi) => {
@@ -262,7 +265,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   }
   let climbed = 0;
   const ground = maps.map((m, mi) => {
-    if (m.hill){ const up = [m.hill.stairs, m.hill.top].map(([x, y]) => cellOf(mi, y*m.w + x)); if (up.every(c => (sailed || onFoot).has(c))) climbed++; else issues.push({ rule:"a hill's stairs out of reach", map:mi }); }
+    if (m.hill){ const up = [m.hill.stairs, m.hill.top].filter(Boolean).map(([x, y]) => cellOf(mi, y*m.w + x)); if (up.every(c => (sailed || onFoot).has(c))) climbed++; else issues.push({ rule:"a hill's stairs out of reach", map:mi }); }
     const g = { land:0, reached:0, walkable:0, tall:0, tallReached:0 };
     for (let i = 0; i < m.w*m.h; i++){ const c = cellOf(mi, i), t = world[c], got = overWater[mi] ? sailed || onFoot : onFoot, L = m.landmark;
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
