@@ -4,26 +4,31 @@
 (function (root){
 'use strict';
 const Cave = typeof module !== 'undefined' && module.exports ? require('./cave.js') : root.OverworldCave;
+const Seabed = typeof module !== 'undefined' && module.exports ? require('./seabed.js') : root.OverworldSeabed;
 const Summit = typeof module !== 'undefined' && module.exports ? require('./summit.js') : root.OverworldSummit;
 
 const UP = ['mountain', 'volcano'];                                         // entrances of a cave that goes up
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
-// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }], a floor with mood, fog, and the rocks, boulders and nooks of puzzles.js where it has them; a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough (peakTemp from fromPlan.js, peaks.snowBelow)
+// squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }], a floor with mood, fog, and the rocks, boulders and nooks of puzzles.js where it has them; a last floor with a pool to dive in (dive) has seabed:{ name, floor, w, h, blocks, from, to } beside the floors (seabed.js);
+// a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough (peakTemp from fromPlan.js, peaks.snowBelow)
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
     const l = q.landmark, style = l && l.door && !l.exitOf && styles.kinds[l.kind]; if (!style) continue;          // a second door leads into the first one's dungeon
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
+    const needs = l.exit && squares[exit].landmark.behind;          // what the second door stands behind
     const look = style.looks[(turn[l.kind] = (turn[l.kind] ?? -1) + 1) % style.looks.length];          // several of a kind take its looks in turn
-    const L = rules.looks[look], goes = UP.includes(l.look) ? 'up' : 'down', peak = goes === 'up', inside = Cave.floors(L, style, goes, hash(seed, q.x, q.y, 0xD4), heading, peak), top = peak && Summit.summit(rules.peak, hash(seed, q.x, q.y, 0xD5)), name = names(goes);
+    const L = rules.looks[look], goes = UP.includes(l.look) ? 'up' : 'down', peak = goes === 'up', TRIES = 8;
+    let bed = null; const draw = t => { const s = hash(seed, q.x, q.y, 0xD4, ...(t ? [t] : [])), f = Cave.floors(L, style, goes, s, heading, peak, needs), k = f ? f.findIndex(o => o.dive) : -1; if (k < 0) return f; const { from, to } = f[k].dive; bed = Seabed.seabed(rules.seabed, f[k].w, f[k].h, from, to, s); return bed && Object.assign(bed, { floor:k }) && f; },
+      inside = Array.from({ length:TRIES }).reduce((f, _, t) => f || draw(t), null), top = peak && Summit.summit(rules.peak, hash(seed, q.x, q.y, 0xD5)), name = names(goes);
     if (!inside || top === null) throw new Error(`square (${q.x}, ${q.y}): no floors for its ${l.kind} hold together`);
-    if (hash(seed, q.x, q.y, 0xD6)/2**32 < (style.fog || 0)) inside[inside.length - 1].fog = true;          // on the floor furthest in
+    if (hash(seed, q.x, q.y, 0xD6)/2**32 < (style.fog || 0)) { const f = inside[inside.length - 1]; f.fog = true; for (const v of f.cells) v[0] = rules.inFog[v[0]] || v[0]; }          // on the floor furthest in
     const floors = top ? [...inside, { ...top, bridges:[], lakes:[], own:{ ...(l.peakTemp <= styles.peaks.snowBelow ? { snow:true } : {}), secondary:rules.peak.secondary, music:rules.peak.music, border:rules.peak.sky, outdoor:true } }] : inside;
-    out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look, secondary:L.secondary, goes, music:L.music, border:L.top, floors:floors.map((f, k) => ({ name:name[k], w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)),
-      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...Object.fromEntries(['mood', 'fog', 'objects', 'nooks'].filter(k => f[k]).map(k => [k, f[k]])), ...f.own })) });
+    out.push({ square:i, ...(l.exit ? { exit, heading } : {}), ...(needs ? { needs } : {}), kind:l.kind, look, secondary:L.secondary, goes, music:L.music, border:L.top, ...(bed ? { seabed:{ name:'Seabed', floor:bed.floor, w:bed.w, h:bed.h, blocks:bed.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)), from:bed.from, to:bed.to, secondary:rules.seabed.secondary, music:rules.seabed.music, border:rules.seabed.top } } : {}), floors:floors.map((f, k) => ({ name:name[k], w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c << 10) | (e << 12)),
+      ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...Object.fromEntries(['mood', 'fog', 'objects', 'nooks', 'dive'].filter(k => f[k]).map(k => [k, f[k]])), ...f.own })) });
   }
   return out;
 }
