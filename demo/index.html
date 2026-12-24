@@ -4152,6 +4152,42 @@ if (typeof window !== 'undefined') window.CityShapes = CityShapes;
 
 </script>
 <script>
+// What a region export says about the land of each square, for the overworld maps (overworld/solver/fromPlan.js): yearly mean
+// temperature, which decides where a peak has snow, and the built-up share, which keeps raised bridges out of cities.
+// Loadable in the browser (SquareLand) and in Node.
+(function (root){
+'use strict';
+
+const NONE = v => v === null || v === undefined || !Number.isFinite(v);
+const round = (list, digits) => Array.from(list, v => (NONE(v) ? null : +v.toFixed(digits)));
+
+// g: { w, h, kmPerSquare, temp (°C by square, NaN where unknown) or null, tempSource, zoneLc (Uint8, nFields to a square, 255 = all of it) or null, nFields, builtUp: its field, estimated: from coarser land cover than WorldCover's own 10 m }
+// -> the export's "squareLand": lists by square, row by row, null where a value is unknown
+function pack(g){
+  const n = g.w*g.h, built = g.zoneLc ? Array.from({ length:n }, (_, i) => g.zoneLc[i*g.nFields + g.builtUp]/255) : null;
+  return { width:g.w, height:g.h, kmPerSquare:g.kmPerSquare, temp:g.temp ? round(g.temp, 2) : null, ...(g.temp ? { tempSource:g.tempSource } : {}), builtUp:built && round(built, 3), ...(built && g.estimated ? { builtUpEstimated:true } : {}) };
+}
+
+// An export -> { temp, builtUp, kmPerSquare, elev, sub }, as fromPlan reads them; what an export does not hold is left out.
+// Exports from before "squareLand" still give the built-up share, by the land cover saved with them, but no temperature.
+function read(out, fields){
+  const e = out.editorState || {}, own = out.squareLand, w = own ? own.width : out.emerald.width, h = own ? own.height : out.emerald.height, res = {};
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  if (own && own.temp) res.temp = own.temp;
+  if (own && own.builtUp) res.builtUp = own.builtUp;
+  else if (e.zoneLc) res.builtUp = pack({ w, h, zoneLc:bytes(e.zoneLc.data), nFields:fields.length, builtUp:fields.indexOf('builtUp') }).builtUp;
+  const km = own ? own.kmPerSquare : (out.sourceBounds || {}).kmPerSquare; if (!NONE(km)) res.kmPerSquare = km;
+  if (e.elev){ res.elev = new Float32Array(bytes(e.elev).buffer); res.sub = Math.round(Math.sqrt(res.elev.length/(w*h))); }
+  return res;
+}
+
+const api = { pack, read };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.SquareLand = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
 // Rivers and streams on the region's sub-grid. Pure: lines in, marked cells out.
 // Plain script and Node module, like townPacking.js, until F2 brings ES modules.
 (() => {
@@ -5984,6 +6020,7 @@ async function buildClimate(b){
 // bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm); 0 = no data. Each square gets the mean of its land
 // sub-cells; squares with none borrow the nearest square that has values. Fills zone.climateWC like add_climate.py.
 const CHELSA_VER = 'chelsa-bundle-1';
+const CLIMATE_WAIT = 8000;                                   // ms an export waits for the climate to load
 let chelsaJob = null;
 async function buildChelsa(){
   state.chelsa = null; if (!state.gen || !state.terrain) return;
@@ -6035,7 +6072,7 @@ function chelsaSync(){                                     // (re)load for the c
   if (!state.terrain || state.forging) return;
   const key = idOf(state.terrain); if (chelsaJob && chelsaJob.key === key) return;
   chelsaJob = { key }; state.chelsa = null; zoneCache = null;
-  buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
+  chelsaJob.done = buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
     pyrKey = ''; render(); if (layout === 'dex'){ pyramidSync(); dexSync(); } }).catch(() => {});
 }
 // Most common climate in a square (land sub-cells only)
@@ -9441,8 +9478,10 @@ $('encBtn').onclick = () => {
     exportedAt:new Date().toISOString(), summary:er.summary, zones:er.zones }, null, 1)], { type:'application/json' })), 400);
   setStatus(`${er.summary.zones} zones · ${er.summary.tables} tables · ${er.summary.familiesUsed} species families used`);
 };
-$('jsonBtn').onclick = () => {
+$('jsonBtn').onclick = async () => {
   if (!state.terrain) return;
+  const region = state.terrain;
+  if (!state.chelsa && chelsaJob && chelsaJob.done){ setStatus('Waiting for the climate data…'); await Promise.race([chelsaJob.done, new Promise(r => setTimeout(r, CLIMATE_WAIT))]); if (state.terrain !== region) return; }
   // Emerald-style section layout: one MAPSEC per square (like region_map_section_layout)
   const layout = buildLayout().map(row => row.map(e => e ? e.mapsec : 'MAPSEC_NONE'));
   const paths = routePaths();
@@ -9466,6 +9505,10 @@ $('jsonBtn').onclick = () => {
       squares:paths[i].squares.length, corners:corners(paths[i].squares),
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
+  // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
+  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc;
+  out.squareLand = SquareLand.pack({ w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
+  setStatus(state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.');
   out.editorState = serialize();                   // lets IMPORT JSON restore the region exactly
   download('regionMap.json', new Blob([JSON.stringify(out, null, 2)], { type:'application/json' }));
 };
