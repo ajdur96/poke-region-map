@@ -41,6 +41,7 @@ STEP = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 MATE = {'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'}
 PORT_SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
 JUMP = {'JUMP_SOUTH': 'down', 'JUMP_NORTH': 'up', 'JUMP_EAST': 'right', 'JUMP_WEST': 'left'}
+BRIDGE = 'BRIDGE_OVER'
 WET = ('WATER', 'POND', 'PUDDLE_DEEP', 'WATERFALL', 'CURRENT')
 
 # what the engine keeps around a map: 7 cells on every side, 8 on the east (MAP_OFFSET, include/fieldmap.h)
@@ -176,7 +177,12 @@ class Region:
 
     def walkable(self, c):
         _, coll, _, beh = self.cell(c)
-        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or not any(w in beh for w in WET))
+        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+
+    def under(self, c):
+        """A raised bridge, which whoever surfs passes under."""
+        _, coll, elev, beh = self.cell(c)
+        return coll == 0 and elev == 15 and beh.startswith(BRIDGE)
 
     def surfable(self, c):
         _, coll, elev, beh = self.cell(c)
@@ -185,7 +191,7 @@ class Region:
     def moves(self, state, surf=False):
         """Steps from (cell, elevation). surf: also onto open water from field ground (elevation 3), over it, and back."""
         c, elev = state
-        afloat = surf and elev == 1 and self.surfable(c)
+        afloat = surf and elev == 1 and (self.surfable(c) or self.under(c))
         for d, (dx, dy) in STEP.items():
             n = self.at(c[0], c[1] + dx, c[2] + dy)
             if n and JUMP.get(self.cell(n)[3]) == d:
@@ -195,6 +201,9 @@ class Region:
             if surf and self.surfable(n):
                 if afloat or elev == 3:
                     yield n, 1
+                continue
+            if afloat and self.under(n):
+                yield n, 1
                 continue
             if not self.walkable(n):
                 continue
