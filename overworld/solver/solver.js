@@ -50,6 +50,9 @@ const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief 
 const MAX_BACKTRACKS = 4000;
 const CLASHES = 8;                              // new tries for the seams across a seam line that clashes with them
 const REDRAWS = 3;                              // whole new drawings of a region no rung of the ladder can finish
+const PAST = 14;                                // tiles a mountain may run on past the region's edge; the screen shows 8
+const GAPS = 0.68;                              // where the noise there is above this, woods stand between the mountains
+const REDRAWN = 12;                             // how often the range is drawn again round a spot nothing fits
 const RIM = 2;                                  // tiles along the region's edge that stay with the trees
 const CAVE_PLANS = 3;                           // and round each place for a cave's second door
 const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
@@ -390,7 +393,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   const lock = (d, c, s) => { d.fill(0, c*nW, c*nW + nW); d[c*nW + (s >>> 5)] = 1 << (s & 31); };
   const wetCell = c => W !== null && W.wet(c % N, (c/N) | 0);
   if (W) for (let c = 0; c < N*N; c++) if (wetCell(c) || W.rock(c % N, (c/N) | 0)){ const s = W.state(c % N, (c/N) | 0); lock(dom, c, s); locked[c] = s; }
-  if (look && edge.border) for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0; if (!(W && W.near(x, y, Beyond.NEAR))) lock(dom, c, edge.border[y & 1][x & 1]); }
+  if (look && edge.border) for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0; if (!(W && W.near(x, y, Beyond.NEAR)) && !(topo.byRock && topo.byRock.has(c))) lock(dom, c, edge.border[y & 1][x & 1]); }
   for (const [c, d, s] of edge.facing) if (!wetCell(c)) for (let w = 0; w < nW; w++) dom[c*nW + w] &= R.compat[(d + 2) & 3][s][w];
   const byRoad = c => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (topo.road.has(c + dy*N + dx)) return true; return false; };
   for (const [c, s] of edge.patch) if (!topo.reserved[c] && !openAt.has(c) && !byRoad(c) && !(W && W.near(c % N, (c/N) | 0, 2))) lock(dom, c, s);   // dirt never meets a trunk
@@ -612,7 +615,7 @@ function setFree(ground, N, at, reach){
 function loosen(R, fx, topo, edges, water, blocksToSolve){
   const N = fx.N, nW = R.words, bare = { stamps:false, templates:false };
   const views = [...fx.squares.map((q, i) => ({ W:N, H:N, at:(x, y) => [i, y*N + x] })), ...blocksToSolve], tries = new Map();
-  let freed = 0; const stuck = new Map();                                   // views no freeing helps: the solve will say why
+  let freed = 0; const stuck = new Map(), where = [];                                   // views no freeing helps: the solve will say why
   // only what changed is looked at again: a view whose squares are as they were when it passed passes still
   const dd = fx.squares.map(() => null), changed = new Set(fx.squares.keys()), sees = views.map(B => { const t = new Set(); for (const y of [0, B.H - 1]) for (let x = 0; x < B.W; x++) t.add(B.at(x, y)[0]); for (const x of [0, B.W - 1]) for (let y = 0; y < B.H; y++) t.add(B.at(x, y)[0]); return t; }), due = new Set(views.keys());
   for (let round = 0; round < 200; round++){
@@ -626,12 +629,12 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
       const k = `${B.W}:${res.at}`, reach = 1 + (tries.get(k) || 0), bx = res.at % B.W, by = (res.at/B.W) | 0; tries.set(k, reach);
       for (let y = Math.max(0, by - reach); y <= Math.min(B.H - 1, by + reach); y++) for (let x = Math.max(0, bx - reach); x <= Math.min(B.W - 1, bx + reach); x++){
         const [i, c] = B.at(x, y), g = topo[i].ground; if (g && g[c] === Open.CLOSED){ g[c] = Open.APART; freed++; changed.add(i); } }
-      if (reach > 6) stuck.set(vi, `no way to close it near (${bx}, ${by}) of ${vi < fx.squares.length ? `square (${fx.squares[vi].x}, ${fx.squares[vi].y})` : B.name}`);
+      if (reach > 6) where.push(B.at(bx, by)), stuck.set(vi, `no way to close it near (${bx}, ${by}) of ${vi < fx.squares.length ? `square (${fx.squares[vi].x}, ${fx.squares[vi].y})` : B.name}`);
     }
     if (clean) break;
     sees.forEach((t, vi) => { for (const i of changed) if (t.has(i)) due.add(vi); });
   }
-  return `open ground: ${freed} closed tiles set free${[...stuck.values()].map(w => `; ${w}`).join('')}`;
+  return { text:`open ground: ${freed} closed tiles set free${[...stuck.values()].map(w => `; ${w}`).join('')}`, stuck:where };
 }
 // what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
 function townKit(R){
@@ -729,11 +732,11 @@ function hillTopo(R, fx, sq, seed, water, edge){
   return topo;
 }
 // Rock over the closed ground of the rocky squares, drawn as one field so it runs on over the seams (range.js), before any other tile is chosen
-function layRange(R, fx, topo, edges, water){
+function layRange(R, fx, topo, edges, water, avoid = []){
   const N = fx.N, xs = fx.squares.map(q => q.x), ys = fx.squares.map(q => q.y), x0 = Math.min(...xs), y0 = Math.min(...ys), W = (Math.max(...xs) - x0 + 1)*N, H = (Math.max(...ys) - y0 + 1)*N;
   const legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, K = Range.kit(R.relief, legal, R.states.findIndex(s => s.free && s.id === 1));
-  const rocky = fx.squares.map((q, i) => i).filter(i => fx.squares[i].rocky && topo[i].ground && !fx.squares[i].look), at = new Map(rocky.map(i => [`${fx.squares[i].x},${fx.squares[i].y}`, i]));
-  const has = (q, dx, dy) => fx.squares.some(o => !o.look && o.x === q.x + dx && o.y === q.y + dy), alone = new Set();       // alone: a mountain that found no way into the range
+  const rocky = fx.squares.map((q, i) => i).filter(i => fx.squares[i].rocky && (topo[i].ground || fx.squares[i].look)), at = new Map(rocky.map(i => [`${fx.squares[i].x},${fx.squares[i].y}`, i])), all = new Map(fx.squares.map((q, i) => [`${q.x},${q.y}`, i]));
+  const has = (q, dx, dy) => fx.squares.some(o => (!o.look || o.rocky) && o.x === q.x + dx && o.y === q.y + dy), alone = new Set();       // alone: a mountain that found no way into the range
   for (;;){
     const ground = new Uint8Array(W*H), bare = new Uint8Array(W*H), doors = [], owner = new Map();
     for (const [i, q] of fx.squares.entries()){ if (q.look) continue;      // every square, for rock may end right above one that isn't rocky
@@ -741,7 +744,11 @@ function layRange(R, fx, topo, edges, water){
       const open = new Set(Object.values(t.openings).flat());
       for (let c = 0; c < N*N; c++){ const x = c % N, y = (c/N) | 0, k = (q.y - y0)*N*W + (y - 1)*W + (q.x - x0)*N + x; if (k >= 0 && (x === 0 || y === 0 || x === N - 1 || y === N - 1) && !open.has(c) && !t.reserved[c]) bare[k] = 1; }      // edges stay shut
     }
-    for (const i of rocky){
+    // past the region's edge, as far as PAST tiles from a rocky square: nobody walks there, so a mountain is cut off by the screen, not by the map
+    const lie = fx.squares.filter(q => q.rocky && !q.look);
+    for (const i of rocky) if (fx.squares[i].look){ const q = fx.squares[i];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!(water[i].any && water[i].near(x, y, 2)) && Range.noise(fx.seed, q.x*N + x + 4096, q.y*N + y + 4096, 9) < GAPS && lie.some(o => { const X = (q.x - o.x)*N + x, Y = (q.y - o.y)*N + y; return Math.max(-X, X - N + 1) <= PAST && Math.max(-Y, Y - N + 1) <= PAST; })) ground[((q.y - y0)*N + y)*W + (q.x - x0)*N + x] = 1; }
+    for (const i of rocky){ if (fx.squares[i].look) continue;
       const q = fx.squares[i], t = topo[i], near = nearScenery(edges[i].patch, N), peak = !alone.has(i) && t.peak, body = new Set(peak ? peak.body : []), walls = t.walls || new Map();
       const by = (x, y, r, on) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (x + a >= 0 && y + b >= 0 && x + a < N && y + b < N && on((y + b)*N + x + a)) return true; return false; };
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x;
@@ -751,13 +758,17 @@ function layRange(R, fx, topo, edges, water){
         ground[(q.y - y0)*N*W + y*W + (q.x - x0)*N + x] = 1; }
       if (peak){ const d = [(q.x - x0)*N + peak.door[0], (q.y - y0)*N + peak.door[1]]; doors.push(d); owner.set(d, i); }
     }
+    for (const [x, y] of avoid) for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++){ const X = x + a - x0*N, Y = y + b - y0*N; if (X >= 0 && Y >= 0 && X < W && Y < H) ground[Y*W + X] = 0; }
     const { faces, lost } = Range.range(K, W, H, ground, doors, bare, hash32(fx.seed, 0x4A6E));
     if (lost.length){ for (const d of lost) alone.add(owner.get(d)); continue; }
     for (const i of rocky) if (topo[i].peak && !alone.has(i)) for (const c of topo[i].peak.body) topo[i].walls.delete(c);
     let over = 0; const full = new Set(), split = c => { const X = c % W, Y = (c/W) | 0; return [at.get(`${((X/N) | 0) + x0},${((Y/N) | 0) + y0}`), (Y % N)*N + X % N]; };
     for (const [c, f] of faces){ const [i, k] = split(c); (topo[i].walls = topo[i].walls || new Map()).set(k, f.state); full.add(i);
       for (const [dx, dy] of DIRS){ const X = c % W + dx, Y = ((c/W) | 0) + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const [j, m] = split(Y*W + X); if (j === undefined) continue;
-        if (faces.has(Y*W + X)){ if (j > i) over++; } else if (topo[j].ground[m] === Open.CLOSED) topo[j].ground[m] = Open.APART; } }       // beside the rock a tree or grass, whichever fits
+        if (faces.has(Y*W + X)){ if (j > i) over++; } else if (topo[j].ground && topo[j].ground[m] === Open.CLOSED) topo[j].ground[m] = Open.APART; } }       // beside the rock a tree or grass, whichever fits
+    // round the rock: scenery that isn't the border's own trees, and where a tile that fits nothing is the range's doing
+    for (const c of faces.keys()) for (let b = -Beyond.NEAR; b <= Beyond.NEAR; b++) for (let a = -Beyond.NEAR; a <= Beyond.NEAR; a++){ const X = c % W + a, Y = ((c/W) | 0) + b; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const j = all.get(`${((X/N) | 0) + x0},${((Y/N) | 0) + y0}`); if (j !== undefined) (topo[j].byRock = topo[j].byRock || new Set()).add((Y % N)*N + X % N); }
     return `range: ${faces.size} tiles of rock in ${full.size} of ${rocky.length} rocky squares, ${over} of them on over a seam${alone.size ? `; ${alone.size} mountains stand alone` : ''}`;
   }
 }
@@ -822,13 +833,22 @@ function solveOnce(R, fx, opts){
   fx.squares.forEach((sq, i) => { if (!sq.rocky) delete topo[i].peak; else if (topo[i].peak) for (const c of topo[i].peak.ring) topo[i].reserved[c] = 0; });
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't
   fx.squares.forEach((sq, i) => { if (sq.mass && !sq.look) topo[i].ground = Open.openGround(sq, fx, topo[i], shutIn(i), water[i], hash32(fx.seed, i, 0x09E2)); });
-  if (fx.squares.some(q => q.rocky)) log.push(layRange(R, fx, topo, edges, water));
-  if (fx.relief){
-    const turn = Relief.order(fx, 0x1ED), want = Math.round(Relief.LEDGES*turn.length); let n = 0;
-    for (const i of turn){ if (n >= want) break; const all = Relief.placeLedges(fx, topo[i], hash32(fx.seed, i, 0x1ED6), water[i]); if (!all.length) continue;
-      n++; topo[i].ledges = all; topo[i].walls = new Map([...(topo[i].walls || []), ...all.flatMap(l => Relief.ledgeCells(R.relief, l, fx.N))]); }
+  // Where rock leaves a spot no tile fits, it is drawn again and keeps off that spot, REDRAWN times
+  const plain = topo.map(t => ({ ...t, ground:t.ground && t.ground.slice(), walls:t.walls && new Map(t.walls) })), avoid = [];
+  for (let k = 0; ; k++){
+    if (k) plain.forEach((t, i) => { topo[i] = { ...t, ground:t.ground && t.ground.slice(), walls:t.walls && new Map(t.walls) }; });
+    const lines = [];
+    if (fx.squares.some(q => q.rocky)) lines.push(layRange(R, fx, topo, edges, water, avoid));
+    if (fx.relief){
+      const turn = Relief.order(fx, 0x1ED), want = Math.round(Relief.LEDGES*turn.length); let n = 0;
+      for (const i of turn){ if (n >= want) break; const all = Relief.placeLedges(fx, topo[i], hash32(fx.seed, i, 0x1ED6), water[i]); if (!all.length) continue;
+        n++; topo[i].ledges = all; topo[i].walls = new Map([...(topo[i].walls || []), ...all.flatMap(l => Relief.ledgeCells(R.relief, l, fx.N))]); }
+    }
+    const { text, stuck } = topo.some(t => t.ground) ? loosen(R, fx, topo, edges, water, blocksToSolve) : { stuck:[] }; if (text) lines.push(text);
+    const bad = stuck.filter(([i, c]) => topo[i].byRock && topo[i].byRock.has(c));
+    if (!bad.length || k === REDRAWN){ log.push(...lines); if (k) log.push(`range: drawn again ${k} times, off ${avoid.length} spots`); break; }
+    for (const [i, c] of bad) avoid.push([fx.squares[i].x*fx.N + c % fx.N, fx.squares[i].y*fx.N + ((c/fx.N) | 0)]);
   }
-  if (topo.some(t => t.ground)) log.push(loosen(R, fx, topo, edges, water, blocksToSolve));
   // Retry only what failed: every square stands on its own rung of the ladder, every seam block and scenery strip has its own
   // sub-seed. A failure moves up the squares it touches; everything else comes out as before (and out of the cache).
   const ladder = opts.ladder || LADDER, rung = fx.squares.map(() => 0), shake = blocksToSolve.map(() => 0), seedOf = k => hash32(fx.seed, (ladder[k] || { seed:k }).seed, 0x5EED);

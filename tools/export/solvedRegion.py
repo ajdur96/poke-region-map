@@ -75,7 +75,7 @@ def borderBlock(solved):
 
 
 def mapNames(name, x, y, side=None):
-    folder = f'{name}_{x}_{y}' + (f'_{side}' if side else '')
+    folder = f'{name}_{x}_{y}'.replace('-', 'm') + (f'_{side}' if side else '')          # a square past the plan's own edge: m1
     const = folder.upper()
     return folder, f'MAP_{const}', f'LAYOUT_{const}'
 

@@ -15,7 +15,7 @@
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
 //   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
 //             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
-//   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them)
+//   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them), and those round rocky squares, for a mountain to run off the edge
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
@@ -153,19 +153,34 @@ function fromPlan(plan, opts){
   for (const q of out) if (q.swim) notes.push(`square (${q.x}, ${q.y}): the way over its water needs Surf (${q.swim.map(g => g.join('')).join(' to ')})`);
   for (const q of out) if (q.sea) land(q, per);
   if (plan.elev) for (const q of out) if (!q.town) Object.assign(q, rise(plan, q, per));
-  for (const k of beyond){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
-    out.push({ x, y, role:'beyond', look:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
+  const past = new Set(pastRocky(squares));
+  for (const k of new Set([...beyond, ...past])){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
+    out.push({ x, y, role:'beyond', look:true, ...(past.has(k) ? { rocky:true } : {}), ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
   markSea(out, per, plan.ocean || [], notes);
+  const { seams, diagonals } = joins(out, per, wet);
+  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
+    border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
+}
+// The squares round the rocky ones that aren't in the region: a range runs on into them, so a mountain needn't fit on ground the
+// player walks (owner, 2026-12-23: "that's why we have the scenery squares, so that things look right without needing to use up playable space")
+const AROUND = [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => [dx, dy])).filter(([x, y]) => x || y);
+function pastRocky(squares){
+  const real = new Set(squares.map(q => key(q.x, q.y))), out = new Set();
+  for (const q of squares) if (q.rocky) for (const [dx, dy] of AROUND) if (!real.has(key(q.x + dx, q.y + dy))) out.add(key(q.x + dx, q.y + dy));
+  return [...out];
+}
+// Which squares touch along an edge, and which are to see each other past a corner. wet(x, y): a coarse cell of water
+function joins(out, per, wet = () => false){
   const idx = new Map(out.map((q, i) => [key(q.x, q.y), i])), seams = [], diagonals = [];
   out.forEach((q, i) => { for (const [s, dx, dy] of [['E', 1, 0], ['S', 0, 1]]){ const b = idx.get(key(q.x + dx, q.y + dy)); if (b !== undefined) seams.push({ a:i, b, side:s }); } });
   out.forEach((q, i) => { for (const [s, dx] of [['SE', 1], ['SW', -1]]){ const b = idx.get(key(q.x + dx, q.y + 1)); if (b === undefined || (q.look && out[b].look)) continue;
     const cx = (q.x + (dx > 0 ? 1 : 0))*per, cy = (q.y + 1)*per; let any = false;
     for (let y = cy - CORNER; y < cy + CORNER; y++) for (let x = cx - CORNER; x < cx + CORNER; x++) if (wet(x, y)) any = true;
-    // where a range may run past a corner of four rocky squares, they see each other over it too
-    if (q.rocky && [[q.x, q.y + 1], [q.x + dx, q.y], [q.x + dx, q.y + 1]].every(([x, y]) => out[idx.get(key(x, y))]?.rocky)) any = true;
+    // where a range may run past a corner they see each other over it too: four rocky squares, or three and up with scenery among them
+    const four = [q, out[b], out[idx.get(key(q.x, q.y + 1))], out[idx.get(key(q.x + dx, q.y))]];
+    if (four.every(Boolean) && (four.every(o => o.rocky) || four.some(o => o.rocky && o.look))) any = true;
     if (any) diagonals.push({ a:i, b, side:s }); } });
-  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
-    border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
+  return { seams, diagonals };
 }
 // The yearly mean temperature at a square's highest ground, °C: the climate map's, which holds for the mean height of the few
 // kilometres one of its pixels covers, and colder by LAPSE for each kilometre above that. null where the plan has no climate or height
@@ -272,4 +287,4 @@ function land(q, per){
     q.landings.push(shore);
   }
 }
-module.exports = { fromPlan };
+module.exports = { fromPlan, pastRocky, joins };

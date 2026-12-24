@@ -106,7 +106,7 @@ function range(K, W, H, ground, doors, bare, seed){
   return { faces, lost };
 }
 
-const api = { kit, range, stout, TOP };
+const api = { kit, range, noise, TOP };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldRange = api;
 })(typeof self !== 'undefined' ? self : this);

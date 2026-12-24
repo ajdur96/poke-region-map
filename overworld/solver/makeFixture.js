@@ -169,7 +169,9 @@ const REGIONS = {
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
   peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
   range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
-    fx.diagonals = [{ a:at(0, 0), b:at(1, 1), side:'SE' }, { a:at(1, 0), b:at(0, 1), side:'SW' }]; return fx; },
+    const { pastRocky, joins } = require('./fromPlan.js'), none = { role:'beyond', look:true, rocky:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:'1'.repeat(81), water:'0'.repeat(81) };
+    for (const k of pastRocky(fx.squares)){ const [x, y] = k.split(',').map(Number); fx.squares.push({ x, y, ...none }); }
+    Object.assign(fx, joins(fx.squares, 9)); return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   wideRiver:() => makeHarborFixture('wideRiver', 9303, { wide:true }).fixture,
   winding:() => makeWoodsFixture('winding', 8101, WINDING),

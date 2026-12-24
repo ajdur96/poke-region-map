@@ -30,16 +30,19 @@ const R = S.loadRules(load(path.join(__dirname, 'rules-rustboro.json'))), legal 
   check(JSON.stringify(REGIONS.range()) === JSON.stringify(fx), 'the fixture regenerates'); check(r.ok, `solved, all gates pass (${r.reject || r.step})`);
   const T = R.relief, rock = new Set([...Object.entries(T.cliff).filter(([k]) => k !== 'top').map(([, s]) => R.states[s].id), R.states[T.rock.top].id]), is = (q, x, y) => rock.has(q.blocks[y*N + x] & 0x3ff); let over = 0;
   for (const s of fx.seams) for (let k = 0; k < N; k++) if (s.side === 'E' ? is(r.squares[s.a], N - 1, k) && is(r.squares[s.b], 0, k) : is(r.squares[s.a], k, N - 1) && is(r.squares[s.b], k, 0)) over++;
+  const off = fx.seams.filter(s => !!r.squares[s.a].look !== !!r.squares[s.b].look), run = off.map(s => Array.from({ length:N }, (_, k) => s.side === 'E' ? is(r.squares[s.a], N - 1, k) && is(r.squares[s.b], 0, k) : is(r.squares[s.a], k, N - 1) && is(r.squares[s.b], k, 0)).filter(Boolean).length);
+  check(run.filter(n => n > 3).length >= 4, `mountains run off the region's edge into the scenery (${run.join(' ')} tiles)`);
+  check(r.squares.filter(q => q.look).every(q => q.blocks.every(b => (b >> 10) & 3)), 'nobody can enter the scenery');
   check(over >= 20, `the rock runs on over the seams (${over} tiles)`);
   check(r.squares.every(q => q.blocks.filter((b, c) => is(q, c % N, (c/N) | 0)).length > 60), 'every rocky square has rock');
   check(r.squares.filter(q => q.landmark).every(q => ((q.blocks[q.landmark.door[1]*N + q.landmark.door[0]]) & 0x3ff) === R.states[T.rock.door].id), 'both doorways stand in it');
   const flat = runPair({ ...fx, squares:fx.squares.map(({ rocky, ...q }) => q) }, { kb }); check(flat.ok && !flat.log.some(l => /^range/.test(l)), 'without rocky squares nothing changes');
   const dir = path.join(ROOT, 'tests', 'fixtures', 'range-package', 'maps');
-  check(r.squares.every(q => { const m = load(path.join(dir, `Range_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((b, i) => m.metatile[(i/N) | 0][i % N] === (b & 0x3ff)); }), 'tests/fixtures/range-package holds this solve (regenerate: runPair.js + tools/export/solvedRegion.py)');
+  check(r.squares.every(q => { const m = load(path.join(dir, `Range_${q.x}_${q.y}.json`.replace(/-/g, 'm'))).blocks; return q.blocks.every((b, i) => m.metatile[(i/N) | 0][i % N] === (b & 0x3ff)); }), 'tests/fixtures/range-package holds this solve (regenerate: runPair.js + tools/export/solvedRegion.py)');
 }
 { // which squares are rocky: steep ones that touch, by the plan's heights; none without them
   const per = 9, n = 6, line = Array.from({ length:per }, (_, k) => 4*per + k), sq = x => ({ x, y:0, role:'traverse', ports:{ ...(x ? { W:4 } : {}), ...(x < n - 1 ? { E:4 } : {}) }, path:[], trail:line, junction:null, cells:[] });
-  const plan = elev => fromPlan({ per, cw:n*per, ch:per, mass:Array(n*per*per).fill(0), squares:Array.from({ length:n }, (_, x) => sq(x)), sub:2, elev }, { seed:1 }).fixture.squares.filter(q => q.rocky).map(q => q.x).join();
+  const plan = elev => fromPlan({ per, cw:n*per, ch:per, mass:Array(n*per*per).fill(0), squares:Array.from({ length:n }, (_, x) => sq(x)), sub:2, elev }, { seed:1 }).fixture.squares.filter(q => q.rocky && !q.look).map(q => q.x).join();
   const elev = Array.from({ length:4*n }, (_, i) => (i % (2*n) >= 8 ? 400*(i % 2) : 0));
   check(plan(elev) === '3,4,5' && plan(undefined) === '' && plan(elev.map(() => 5)) === '', `steep squares side by side are rocky (${plan(elev)}); level land and land without heights are not`);
 }

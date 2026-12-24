@@ -23,6 +23,54 @@
       "group": "gMapGroup_Range"
     },
     {
+      "file": "maps/Range_m1_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_0_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_m1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_0.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_1.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_m1_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_0_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_1_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
+      "file": "maps/Range_2_2.json",
+      "group": "gMapGroup_Range"
+    },
+    {
       "file": "maps/Range_1_1_1F.json",
       "group": "gMapGroup_RangeInside"
     },
@@ -349,6 +397,44 @@
         "a": 2,
         "b": 3,
         "side": "E"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_RANGE_M1_M1"
+      },
+      {
+        "map": "MAP_RANGE_0_M1"
+      },
+      {
+        "map": "MAP_RANGE_1_M1"
+      },
+      {
+        "map": "MAP_RANGE_M1_0"
+      },
+      {
+        "map": "MAP_RANGE_M1_1"
+      },
+      {
+        "map": "MAP_RANGE_2_M1"
+      },
+      {
+        "map": "MAP_RANGE_2_0"
+      },
+      {
+        "map": "MAP_RANGE_2_1"
+      },
+      {
+        "map": "MAP_RANGE_M1_2"
+      },
+      {
+        "map": "MAP_RANGE_0_2"
+      },
+      {
+        "map": "MAP_RANGE_1_2"
+      },
+      {
+        "map": "MAP_RANGE_2_2"
       }
     ]
   }
