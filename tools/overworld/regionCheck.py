@@ -441,6 +441,8 @@ def loadPackage(packageDir):
     for s in pkg['region']['squares']:                      # the floors behind the doors aren't part of the open region
         for f in s.get('landmark', {}).get('floors', []):
             del maps[f['map']]
+            if 'dive' in f:
+                del maps[f['dive']['map']]
     qs = pkg['quickStart']
     ports = [(s['map'], PORT_SIDE[side], [(i % maps[s['map']]['layout']['width'], i // maps[s['map']]['layout']['width']) for i in cells])
              for s in pkg['region']['squares'] for side, cells in s['openings'].items()]

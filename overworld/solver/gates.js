@@ -138,7 +138,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 const planks = b => { const out = []; if ('x' in b) for (let y = b.y0 + 1; y < b.y1; y++) out.push([b.x, y], [b.x + 1, y]); else for (let x = b.x0 + 1; x < b.x1; x++) out.push([x, b.y], [x, b.y + 1]); return out; };
 const VIEW = [19, 17], ALIVE = 14;                       // tiles round the player where the engine keeps objects moving, and how many it can besides the player and a follower
 function inside(kb, list, approved = null){
-  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), t = technical(kb, 'general', floors, [], approved), issues = t.issues.slice();
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), t = technical(kb, 'general', [...floors, ...beds], [], approved), issues = t.issues.slice();
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
@@ -157,8 +157,9 @@ function inside(kb, list, approved = null){
     const noReturn = ({ seen, into }) => { const first = `${start}:${cells[start].elev}`, home = new Set([first]), back = [first]; for (const k of back) for (const p of into.get(k) || []) if (!home.has(p)){ home.add(p); back.push(p); }
       for (const k of seen) if (!home.has(k)) bad(+k.split(':')[0], 'no way back from here'); };
     noReturn({ seen, into });
-    if (f.objects){            // none in the way: with all of them standing, only the nooks they shut off are out of reach, and each is found
-      const shut = new Set(f.objects.map(o => at([o.x, o.y]))), left = walk(shut), nook = new Set(); noReturn(left);
+    if (f.objects){            // none in the way, but for rocks right across it that are said to be (way): with all others standing, only the nooks they shut off are out of reach, and each is found
+      const barred = f.objects.filter(o => o.way); if (barred.length && walk(new Set(barred.map(o => at([o.x, o.y])))).got.has(at(f.ways.exit || f.ways.on || f.ways.end))) bad(at(f.ways.exit || f.ways.on || f.ways.end), 'rocks across the way on that can be walked round');
+      const shut = new Set(f.objects.filter(o => !o.way).map(o => at([o.x, o.y]))), left = walk(shut), nook = new Set(); noReturn(left);
       for (const o of f.objects){ const c = at([o.x, o.y]), v = cells[c]; if (v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || Object.values(f.ways).some(p => Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y) < 2)) bad(c, `a ${o.kind} where none can stand`);
         for (const p of f.objects) if (f.objects.filter(q => q.x >= o.x && q.x < o.x + VIEW[0] && q.y >= p.y && q.y < p.y + VIEW[1]).length > ALIVE) bad(c, 'more rocks and boulders in view than the engine moves'); }
       if (f.objects.filter(o => o.kind === 'rock').length > 15) bad(start, 'more rocks than there are flags for');
@@ -167,10 +168,20 @@ function inside(kb, list, approved = null){
       for (const [way, p] of Object.entries(f.ways)) if (got.has(at(p)) && !left.got.has(at(p))) bad(at(p), `the way ${way} is shut off by a rock or a boulder`);
     }
     cells.forEach((v, c) => { if (JUMP[K.behaviour(v.id)] && !jumped.has(c)) bad(c, 'a ledge nobody can jump'); });
-    const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), alcove = c => (f.lakes || []).some(l => l.alcove && c % f.w >= l.alcove[0] && c % f.w <= l.alcove[2] && ((c/f.w) | 0) >= l.alcove[1] && ((c/f.w) | 0) <= l.alcove[3]);
+    const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), within = (c, [x0, y0, x1, y1]) => c % f.w >= x0 && c % f.w <= x1 && ((c/f.w) | 0) >= y0 && ((c/f.w) | 0) <= y1, alcove = c => (f.lakes || []).some(l => l.alcove && within(c, l.alcove)) || !!(f.dive && within(c, f.dive.chamber));
     cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });
     const afloat = new Set([...seen].filter(k => k.endsWith(':3')).map(k => +k.split(':')[0]));
-    for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n);
+    const surf = () => { for (const c of afloat) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (!afloat.has(n) && (wet(n) || (cells[n] && stand(n) && cells[n].elev === 3))) afloat.add(n); }; surf();
+    const bed = f.of.seabed && f.of.floors[f.of.seabed.floor].name === f.name ? f.of.seabed : null; if (!!bed !== !!f.dive) bad(start, 'a pool to dive in without its seabed, or a seabed without its pool');
+    if (bed && f.dive){          // down through one pool, along the seabed, up through the other: the chamber has no other way in, and a diver comes up nowhere but in the pools
+      if (bed.w !== f.w || bed.h !== f.h) bad(start, 'a seabed of another size than its floor');
+      const B = kbIndex(kb, bed.secondary), under = bed.blocks.map(unpack), pool = c => within(c, f.dive.from) || within(c, f.dive.to), first = [...afloat].find(c => within(c, f.dive.from)), swum = new Set(first === undefined ? [] : [first]);
+      if ([...afloat].some(c => within(c, f.dive.chamber))) bad(start, 'a hidden chamber that needs no dive');
+      for (const c of swum) for (const n of [c - f.w, c + f.w, c - 1, c + 1]) if (under[n] && !under[n].coll) swum.add(n);
+      under.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll) return; if (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1) bad(c, 'open seabed on the edge'); if (!swum.has(c)) bad(c, 'seabed nobody can reach'); if (!/NO_SURFACING/.test(B.behaviour(v.id)) !== pool(c)) bad(c, 'a diver comes up where there is no pool, or not where there is one'); });
+      cells.forEach((v, c) => { if (stand(c) && /DEEP_WATER/.test(K.behaviour(v.id)) !== pool(c)) bad(c, 'deep water with no seabed below it, or none where there is one'); if (pool(c) && under[c].coll) bad(c, 'a dive into rock'); });
+      for (const c of swum) if (within(c, f.dive.to)) afloat.add(c); surf();
+    }
     cells.forEach((v, c) => { if ((wet(c) || (alcove(c) && stand(c))) && !afloat.has(c)) bad(c, 'nobody can surf here'); });
     // a dungeon with two doors leads the way they lie outdoors, on every floor
     if (f.of.heading && !f.outdoor){ const a = f.ways.out || f.ways.back, b = f.ways.exit || f.ways.on, v = [b[0] - a[0], b[1] - a[1]], u = f.of.heading; if ((v[0]*u[0] + v[1]*u[1])/Math.hypot(...v)/Math.hypot(...u) < 0.7) bad(at(b), 'a floor that leads away from its second door'); }
@@ -179,6 +190,7 @@ function inside(kb, list, approved = null){
     for (const [way, p] of Object.entries(f.ways)){ const swum = f.surfWay && (way === 'on' || way === 'end'); if (swum ? !alcove(at(p)) || !afloat.has(at(p)) : !got.has(at(p))) bad(at(p), `the way ${way} can't be reached`);
       const b = K.behaviour(cells[at(p)].id), want = way === 'out' || way === 'exit' ? 'SOUTH_ARROW_WARP' : way === 'end' ? null : f.outdoor ? 'NON_ANIMATED_DOOR' : 'LADDER'; if (want && b !== want) bad(at(p), `the way ${way} is no ${want}`); }
   });
+  for (const l of list) if (l.needs && !l.floors.some(f => (l.needs === 'smash' ? (f.objects || []).some(o => o.way) : f.surfWay))) issues.push({ rule:`a door behind ${l.needs} and no floor that asks for it` });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }
 
@@ -304,6 +316,10 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       const [x, y] = m.landmark.door, front = cellOf(mi, (y + 1)*m.w + x), out = reach(front);
       if (onFoot.has(front) || (sailed && sailed.has(front))) issues.push({ rule:'a one-way door that can be walked into', map:mi });
       if (![...out].some(c => (overWater[mi] ? sailed || onFoot : onFoot).has(c))) issues.push({ rule:'no way out from a one-way door', map:mi });
+    } else if (m.landmark && m.landmark.behind){             // a door behind a pond or a breakable rock: only that keeps the player from it
+      const [x, y] = m.landmark.door, front = cellOf(mi, (y + 1)*m.w + x), rocks = (m.landmark.rocks || []).map(([i, j]) => cellOf(mi, j*m.w + i)), was = rocks.map(c => world[c].coll), smash = m.landmark.behind === 'smash';
+      if (!(smash ? onFoot : anywhere).has(front)) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look });
+      for (const c of rocks) world[c].coll = 1; if ((smash ? reach(openings[0].cell) : onFoot).has(front)) issues.push({ rule:`a door behind a ${smash ? 'rock' : 'pond'} that can be walked round`, map:mi }); rocks.forEach((c, k) => { world[c].coll = was[k]; });
     } else if (m.landmark && m.landmark.door){ let [x, y] = m.landmark.door; if ((m.blocks[y*m.w + x] >> 10) & 3) y++;     // a door that opens from in front of it
       if (!(m.landmark.sea || overWater[mi] ? sailed || onFoot : onFoot).has(cellOf(mi, y*m.w + x))) issues.push({ rule:'landmark door out of reach', map:mi, look:m.landmark.look }); }
     if (m.sea && !g.sailed) issues.push({ rule:'sea route square never reached over water', map:mi });

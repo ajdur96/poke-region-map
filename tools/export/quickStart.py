@@ -47,7 +47,7 @@ STORY_VARS = [('VAR_ROUTE101_STATE', 3), ('VAR_BIRCH_LAB_STATE', 5), ('VAR_LITTL
 class QuickStartError(Exception):
     pass
 
-FIELD_MOVES = [('MOVE_STRENGTH', 3, 'FLAG_BADGE04_GET'), ('MOVE_ROCK_SMASH', 2, 'FLAG_BADGE03_GET'), ('MOVE_SURF', 1, 'FLAG_BADGE05_GET')]      # move, slot from the last, badge
+FIELD_MOVES = [('MOVE_DIVE', 4, 'FLAG_BADGE07_GET'), ('MOVE_STRENGTH', 3, 'FLAG_BADGE04_GET'), ('MOVE_ROCK_SMASH', 2, 'FLAG_BADGE03_GET'), ('MOVE_SURF', 1, 'FLAG_BADGE05_GET')]      # move, slot from the last, badge
 
 
 def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
