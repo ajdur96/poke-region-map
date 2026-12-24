@@ -6,6 +6,7 @@ needs are cut into one tileset of Emerald's layout. metatiles.json holds no pixe
   palettes   Emerald's secondary palettes 6 to 12, each colour as "source:palette:index"
   tiles      a palette and its parts, "source:tile:flip:paletteSource:palette:keep"; flip is 0, h, v or hv, keep a 64-bit mask in
              hex of the pixels taken (bit 0 top left, row by row); a pixel no part takes shows the layer below
+             or 'drawn', this project's own: a row of colour numbers a line
 Standard library only.
 """
 import os
@@ -81,6 +82,9 @@ def cut(engine, added):
     tiles = []
     for t in added['tiles']:
         index = {shade(c): i for i, c in reversed(list(enumerate(palettes[t['palette'] - FIRST_PALETTE]))) if i}
+        if 'drawn' in t:
+            tiles.append([[int(v, 16) for v in row] for row in t['drawn']])
+            continue
         out = [[0]*8 for _ in range(8)]
         for part in t['parts']:
             s, tile, flip, ps, p, keep = part.split(':')

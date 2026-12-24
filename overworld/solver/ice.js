@@ -83,8 +83,8 @@ function thinIce(f, L, seed){
     const all = []; for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) all.push(y*w + x); const is = new Set(all); if (all.some(c => !plain(c)) || all.length < THIN_LEAST) continue;
     const doors = all.filter(c => DIR.some(d => open(c + d) && !is.has(c + d))); if (!doors.length || Object.values(f.ways).some(v => is.has(v))) continue;
     // nothing but the room behind it: the rest hangs together without it
-    const whole = ground(f, L, f.jumps), without = ground(f, L, f.jumps, is); if (!whole || !without || [...whole].some(c => !is.has(c) && !without.has(c))) continue;
-    const dist = new Map(doors.map(c => [c, 0])); for (const [c, n] of dist) for (const d of DIR) if (is.has(c + d) && !dist.has(c + d)) dist.set(c + d, n + 1); const goal = [...dist].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; if (dist.get(goal) < 3) continue;
+    const whole = ground(f, L, f.jumps || new Map()), without = ground(f, L, f.jumps || new Map(), is); if (!whole || !without || [...whole].some(c => !is.has(c) && !without.has(c))) continue;
+    const dist = new Map(doors.map(c => [c, 0])); for (const [c, n] of dist) for (const d of DIR) if (is.has(c + d) && !dist.has(c + d)) dist.set(c + d, n + 1); const goal = [...dist].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0]; if (dist.get(goal) < (L.deep ?? 3)) continue;
     let best = null; for (let k = 0; k < 300; k++){ const share = CRACKED[0] + r()*(CRACKED[1] - CRACKED[0]), weak = new Set(all.filter(c => c !== goal && r() < share)), firm = new Set(all.filter(c => c !== goal && !weak.has(c)));
       const ins = doors.filter(c => firm.has(c)), ways = ins.flatMap((a, i) => ins.slice(i + 1).map(z => [a, z])).reduce((got, [a, z]) => got || loops(firm, w, a, z, goal), null);
       if (ways && (!best || weak.size > best.weak.size)) best = { weak, ways }; }

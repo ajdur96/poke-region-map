@@ -7,9 +7,11 @@ const Cave = typeof module !== 'undefined' && module.exports ? require('./cave.j
 const Seabed = typeof module !== 'undefined' && module.exports ? require('./seabed.js') : root.OverworldSeabed;
 const Summit = typeof module !== 'undefined' && module.exports ? require('./summit.js') : root.OverworldSummit;
 
-const UP = ['mountain', 'volcano'];                                         // entrances of a cave that goes up
+const UP = ['mountain', 'volcano'];                                         // entrances of a cave that goes up to an open peak
+const TOWER = 'mirageTower';                                                // and of a ruin that goes up
 const Forest = typeof module !== 'undefined' && module.exports ? require('./forest.js') : root.OverworldForest;
 const Graves = typeof module !== 'undefined' && module.exports ? require('./graves.js') : root.OverworldGraves;
+const Chambers = typeof module !== 'undefined' && module.exports ? require('./chambers.js') : root.OverworldChambers;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -22,8 +24,9 @@ const packed = f => ({ w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c <<
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
-    const l = q.landmark, style = l && l.door && !l.exitOf && styles.kinds[l.kind]; if (!style) continue;          // a second door leads into the first one's dungeon
+    const l = q.landmark, kind = l && l.door && !l.exitOf && styles.kinds[l.kind]; if (!kind) continue;          // a second door leads into the first one's dungeon
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
+    const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
     if (l.kind === 'deep-forest'){          // no floors but three parts, each at the end of the one before
       const L = rules.woods, parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its forest hold together`);
@@ -35,9 +38,14 @@ function interiors(squares, rules, styles, seed){
       out.push({ square:i, kind:l.kind, look:'graves', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:`${k + 1}F`, ...packed(f), shrines:f.shrines, stairs:true, ...(k ? {} : { gates:{ out:'S' } }) })) });
       continue;
     }
+    if (own === 'tanoby'){          // walls of stone on a grid, black beyond them
+      const L = rules.chambers, floors = Chambers.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its ruins hold together`);
+      out.push({ square:i, kind:l.kind, look:own, secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f) })) });
+      continue;
+    }
     const needs = l.exit && squares[exit].landmark.behind;          // what the second door stands behind
-    const look = style.looks[(turn[l.kind] = (turn[l.kind] ?? -1) + 1) % style.looks.length];          // several of a kind take its looks in turn
-    const L = rules.looks[look], goes = UP.includes(l.look) ? 'up' : 'down', peak = goes === 'up', TRIES = 8;
+    const look = own || style.looks[(turn[l.kind] = (turn[l.kind] ?? -1) + 1) % style.looks.length];          // several of a kind take its looks in turn
+    const L = rules.looks[look], peak = UP.includes(l.look), goes = peak || l.look === TOWER ? 'up' : 'down', TRIES = 8;
     let bed = null; const draw = t => { const s = hash(seed, q.x, q.y, 0xD4, ...(t ? [t] : [])), f = Cave.floors(L, style, goes, s, heading, peak, needs), k = f ? f.findIndex(o => o.dive) : -1; if (k < 0) return f; const { from, to } = f[k].dive; bed = Seabed.seabed(rules.seabed, f[k].w, f[k].h, from, to, s); return bed && Object.assign(bed, { floor:k }) && f; },
       inside = Array.from({ length:TRIES }).reduce((f, _, t) => f || draw(t), null), top = peak && Summit.summit(rules.peak, hash(seed, q.x, q.y, 0xD5)), name = names(goes);
     if (!inside || top === null) throw new Error(`square (${q.x}, ${q.y}): no floors for its ${l.kind} hold together`);

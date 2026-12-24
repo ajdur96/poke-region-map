@@ -200,7 +200,7 @@ function draw(L, spec, r, legal){
     const o = (i, j) => !has(m, x + i, y + j, 1), N = o(0, -1), S = o(0, 1), W = o(-1, 0), E = o(1, 0); if ((N && S) || (E && W)) return no('a wall too thin');
     const p = S ? (E ? 'SE' : W ? 'SW' : 'S') : N ? (W ? 'NW' : E ? 'NE' : 'N') : E ? 'E' : W ? 'W' : o(1, 1) ? 'inSE' : o(-1, 1) ? 'inSW' : o(1, -1) || o(-1, -1) ? 'inN' : null;
     if (!p) continue; if (part[at(x, y)]) return no('two walls on one tile');
-    part[at(x, y)] = p + (k + 1); cand[at(x, y)] = L.wall[p];
+    part[at(x, y)] = p + (k + 1); cand[at(x, y)] = (k && L.raised ? L.raised : L.wall)[p];          // raised: a look with walls of its own behind the first
   }
   // bridges from wall to wall, two tiles deep, over low ground that goes on to the north and south
   const terrace = c => !part[c] && R1[c] && (R2[c] ? tall[c] : 1), span = new Map(), stair = new Set(), fixed = new Map();
@@ -365,7 +365,10 @@ function draw(L, spec, r, legal){
       for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++){ const c = at(dx + i, dy + j), k = (j === 0 ? 0 : j === dh - 1 ? 2 : 1)*3 + (i === 0 ? 0 : i === dw - 1 ? 2 : 1); mid[c] = L.deep[k]; if (k < 6){ deep.add(c); own.push(c); } }
       const c = at(dx + (dw >> 1), dy); wet.push({ own, walls:z.walls, from:[c, c - w] }); }
   }
-  if (L.sand) for (let t = 0, n = 0; t < 200 && n < spec.sandStrips; t++){ const sw = int(3, 8), c = lows[int(0, lows.length - 1)], x = c % w, y = Math.floor(c/w); if (!free(x - 1, y - 1, x + sw, y + 2)) continue; lay(L.sand, x, y, sw, 2, true); n++; }
+
+  // the squares of sand of Dotted Hole and Mirage Tower, in the middle of a room
+  if (L.rug) for (const a of rooms) if (!a.fixed && !a.rock && r() < spec.rugs){ const size = Math.min(a.w, a.h) - (spec.rugEdge || 4) - int(0, 1), x = a.x + ((a.w - size) >> 1), y = a.y + ((a.h - size) >> 1); if (size >= 3 && free(x - 1, y - 1, x + size, y + size)) lay(L.rug, x, y, size, size, true); }
+  if (L.sand || L.rug) for (let t = 0, n = 0; t < 200 && n < spec.sandStrips; t++){ const sw = int(3, 8), c = lows[int(0, lows.length - 1)], x = c % w, y = Math.floor(c/w); if (!free(x - 1, y - 1, x + sw, y + 2)) continue; lay(L.sand || L.rug, x, y, sw, 2, true); n++; }
 
   // every wall tile the first of its kind that Emerald sets beside what already stands
   for (let c = 0; c < w*h; c++) if (cand[c] && !stair.has(c) && !fixed.has(c)) mid[c] = -1;

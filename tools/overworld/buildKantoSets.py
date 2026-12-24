@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Works out engine/<set>/metatiles.json for tilesets cut from the engine's own, most of them FireRed's (engine/cutTileset.py): which 8x8 tiles, palettes and metatiles, never a pixel.
+
+FireRed's maps draw their halves of a tileset by other numbers than Emerald's (640 tiles, metatiles and seven palettes in the first one), so
+every tile is written down by where it is in the engine's own files. A metatile is listed here by its FireRed id, or put together out of the
+quarters of others. Usage, with the pinned engine checked out:  python tools/overworld/buildKantoSets.py ENGINE [SET ...]
+"""
+import json
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import cutTileset  # noqa: E402
+
+FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
+FULL = (1 << 64) - 1
+
+
+class Half:
+    """One of the engine's tilesets: its metatiles, and where its tiles and palettes end."""
+    def __init__(self, engine, folder):
+        self.folder, path = folder, os.path.join(engine, 'data', 'tilesets', folder)
+        self.meta = open(os.path.join(path, 'metatiles.bin'), 'rb').read()
+        attributes = open(os.path.join(path, 'metatile_attributes.bin'), 'rb').read()
+        self.wide = len(attributes)//(len(self.meta)//16) == 4          # FireRed's attributes are twice as long
+        self.layers = [(struct.unpack_from('<I', attributes, 4*i)[0] >> 29) & 3 if self.wide else struct.unpack_from('<H', attributes, 2*i)[0] >> 12 for i in range(len(self.meta)//16)]
+        self.sheet = cutTileset.readPng(os.path.join(path, 'tiles.png'))
+
+
+class Cutter:
+    def __init__(self, engine):
+        self.engine, self.halves, self.sources, self.palettes, self.tiles, self.at = engine, {}, [], [], [], {}
+
+    def half(self, folder):
+        if folder not in self.halves:
+            self.halves[folder] = Half(self.engine, folder)
+            self.sources.append(folder)
+        return self.halves[folder]
+
+    def palette(self, folder, p):
+        if (folder, p) not in self.palettes:
+            self.palettes.append((folder, p))
+        return FIRST_PALETTE + self.palettes.index((folder, p))
+
+    def tile(self, folder, t, p, folderOfPalette, keep=None):
+        """The entry for one 8x8 tile in a palette, with only the pixels of 'keep' (a test of x, y and colour index)."""
+        self.half(folderOfPalette)
+        sheet = self.half(folder).sheet
+        across, mask = len(sheet[0])//8, 0
+        for y in range(8):
+            for x in range(8):
+                if t//across*8 + y < len(sheet):
+                    v = sheet[t//across*8 + y][t % across*8 + x]
+                    mask |= (v != 0 and (keep is None or keep(x, y, v))) << (8*y + x)
+        if not mask:
+            return 0
+        k = self.palette(folderOfPalette, p)
+        key = (f'{self.sources.index(folder)}:{t}:0:{self.sources.index(folderOfPalette)}:{p}:{mask:x}', k)
+        if key not in self.at:
+            self.at[key] = len(self.tiles)
+            self.tiles.append({'palette': k, 'parts': [key[0]]})
+        return FIRST_TILE + self.at[key] | k << 12
+
+    def entries(self, primary, secondary, m, keep=None):
+        """A metatile's eight entries and its layers, out of a pair of tilesets."""
+        count, tiles, palettes = (640, 640, 7) if primary.endswith('frlg') else (512, 512, 6)
+        half = self.half(primary if m < count else secondary)
+        k, out = m if m < count else m - count, []
+        for q, e in enumerate(struct.unpack_from('<8H', half.meta, 16*k)):
+            t, p = e & 1023, e >> 12
+            v = self.tile(primary if t < tiles else secondary, t if t < tiles else t - tiles, p, primary if p < palettes else secondary, keep and (lambda x, y, c, q=q: keep(q, x, y, c)))
+            out.append(v and v | e & 0xC00)
+        return out, half.layers[k]
+
+
+def drawn(cutter, folder, p, rows):
+    """An 8x8 tile this project drew, in a cut palette: 'drawn' holds its colours' numbers, a row a string."""
+    k = cutter.palette(folder, p)
+    cutter.tiles.append({'palette': k, 'drawn': rows})
+    return FIRST_TILE + len(cutter.tiles) - 1 | k << 12
+
+
+def write(name, cutter, metatiles, about):
+    """metatiles: [(name, entries, layers, behaviour, collision, elevation)] in the order of their ids."""
+    count = [len(cutTileset.readPalettes(os.path.join(cutter.engine, 'data', 'tilesets', f))[p]) for f, p in cutter.palettes]
+    if len(cutter.palettes) > LAST_PALETTE - FIRST_PALETTE + 1 or len(cutter.tiles) > 512 or min(count) < 16:
+        raise SystemExit(f'{name}: {len(cutter.palettes)} palettes and {len(cutter.tiles)} tiles do not fit')
+    out = {'format': 'poke-region-map-added-metatiles/1', **about, 'newTileset': True, 'vanillaCount': 0, 'sources': cutter.sources,
+           'palettes': [[f'{cutter.sources.index(f)}:{p}:{i}' for i in range(1, 16)] for f, p in cutter.palettes], 'tiles': cutter.tiles,
+           'metatiles': [{'id': FIRST_ID + i, 'name': n, 'like': 1, 'behaviour': b, 'entries': e, 'attributes': BEHAVIOUR[b] | layers << 12, 'collision': c, 'elevation': z}
+                         for i, (n, e, layers, b, c, z) in enumerate(metatiles)]}
+    with open(os.path.join(ROOT, 'engine', name, 'metatiles.json'), 'w', encoding='utf-8') as f:
+        rows = [json.dumps(k) + ': ' + ('[\n  ' + ',\n  '.join(json.dumps(v) for v in out[k]) + '\n ]' if k in ('palettes', 'tiles', 'metatiles') else json.dumps(out[k])) for k in out]
+        f.write('{\n ' + ',\n '.join(rows) + '\n}\n')
+    print(f'{name}: {len(cutter.palettes)} palettes, {len(cutter.tiles)} tiles, {len(metatiles)} metatiles')
+
+
+# Tanoby's chambers. A wall is a strip of its top, which the player walks behind, over its face; the shadow it throws to the south and east is in the floor.
+# Its maps have corners and ends, but no wall that branches: those are put together from the halves of its corners (JOINTS).
+TANOBY = ('primary/building_frlg', 'secondary/tanoby_ruins_frlg')
+BRICK = {'white': 10, 'grey': 11, 'blue': 12, 'orange': 8}          # the bricks' caps, a colour a floor
+TOPS = {'EW': 673, 'E': 677, 'W': 678, 'S': 675, 'ES': 672, 'SW': 674, 'EN': 688, 'NW': 690, 'N': 683, 'NS': 680}
+JOINTS = {'ESW': (674, 672), 'ENW': (690, 688), 'ENS': (680, (688, 672)), 'NSW': ((690, 674), 680), 'ENSW': ((690, 674), (688, 672))}
+WORN = {'EW': [707], 'E': [720], 'W': [721], 'S': [714, 715], 'ES': [712], 'SW': [713], 'EN': [728], 'NW': [729], 'N': [730, 731], 'NS': [706, 727],
+        'face': [726], 'faceE': [722], 'faceW': [723], 'faceN': [724, 725]}
+
+
+def floorOf(cut, shade):
+    """The floor's four quarters, 'shade' the ones in shadow (0 top left, 1 top right, 2 bottom left, 3 bottom right)."""
+    return [cut.tile(TANOBY[1], (n if i not in shade else d) - 640, 7, TANOBY[1]) for i, (n, d) in enumerate([(641, 643), (642, 644), (657, 659), (658, 660)])]
+
+
+def tanoby(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*TANOBY, m)[0]          # noqa: E731
+    add = lambda name, e, layers=1, b='CAVE', c=0, z=3: out.append((name, e, layers, b, c, z))          # noqa: E731
+    cave = ('primary/general', 'secondary/cave')
+    hole = lambda m: overFloor(cut, cave, m)          # noqa: E731
+    floors = [(), (0, 1), (0, 1, 2), (0, 2), (0,), (2,), (0, 1, 2, 3)]
+    for s in floors[:6]:
+        add('floor' + (', shadow ' + ''.join(map(str, s)) if s else ''), floorOf(cut, s) + [0]*4)
+    add('hole', floorOf(cut, ()) + hole(518), 1, 'CRACKED_FLOOR_HOLE')           # 518, where STEP_CB_THIN_ICE looks for it
+    add('floor, all in shadow', floorOf(cut, floors[6]) + [0]*4)
+    add('ladder down', floorOf(cut, ()) + hole(517), 1, 'LADDER')
+    add('ladder up', floorOf(cut, ()) + cut.entries(*cave, 573)[0][4:], 1, 'LADDER')
+    add('way out', whole(705), 1, 'SOUTH_ARROW_WARP')
+    slab = lambda rows: [drawn(cut, TANOBY[1], 7, r) for r in rows]          # noqa: E731
+    add('loose slab', slab(SLAB) + [0]*4, 1, 'THIN_ICE')
+    add('cracked slab', slab(CRACKED) + [0]*4, 1, 'CRACKED_ICE')
+    # the walls: under a strip the floor may lie in the shadow of a wall to the west
+    pick = lambda part, i: cut.entries(*TANOBY, part if isinstance(part, int) else part[i//2])[0][4:][i]          # noqa: E731
+    tops = {k: cut.entries(*TANOBY, m)[0][4:] for k, m in TOPS.items()} | {k: [pick(a, 0), pick(b, 1), pick(a, 2), pick(b, 3)] for k, (a, b) in JOINTS.items()}
+    solid = lambda k: 'N' in k or 'S' in k          # noqa: E731
+    for k, e in tops.items():
+        add(f'wall top {k}', floorOf(cut, ()) + e, 1, 'NORMAL' if solid(k) else 'CAVE', int(solid(k)), 0 if solid(k) else 3)
+    for k in ('EW', 'W'):
+        add(f'wall top {k}, in shadow', floorOf(cut, (0, 2)) + tops[k])
+    for k, m in {'face': 697, 'faceE': 685, 'faceW': 686, 'faceN': 691}.items():
+        add(f'wall {k}', whole(m), 1, 'NORMAL', 1, 0)
+    for k, ms in WORN.items():
+        for i, m in enumerate(ms):
+            up = cut.entries(*TANOBY, m)[0]
+            face = k.startswith('face')
+            add(f'wall {"" if face else "top "}{k}, worn {i}', (whole(697)[:4] if m == 726 else up[:4]) + up[4:], 1, 'NORMAL' if face or solid(k) else 'CAVE', int(face or solid(k)), 0 if face or solid(k) else 3)
+    # the bricks to the north, the edge all round
+    for k, m in {'shadow, west corner': 670, 'shadow, east corner': 671, 'shadow under a pillar': 654, 'shadow, west': 732, 'shadow, east': 733}.items():
+        add(k, whole(m))
+    for k, m in {'north-west corner': 704, 'north-east corner': 655, 'west edge': 684, 'east edge': 687, 'south edge': 693, 'south edge, west': 664, 'way out, light': 694,
+                 'south-west corner': 692, 'south-east corner': 695, 'bricks': 647, 'bricks, west end': 662, 'bricks, east end': 663}.items():
+        add(k, whole(m), 1, 'NORMAL', 1, 0)
+    add('black', [cut.tile(TANOBY[0], 16, 5, TANOBY[0])]*4 + [0]*4, 1, 'NORMAL', 1, 0)
+    for colour, p in BRICK.items():
+        for k, m in {'bricks\' cap': 641, 'pillar\'s cap': 646, 'pillar': 649, 'cap, west end': 657, 'cap, east end': 665}.items():
+            src = [struct.unpack_from('<8H', cut.half(TANOBY[1]).meta, 16*(m - 640))[i] for i in range(4)]
+            t = [cut.tile(TANOBY[1], (v & 1023) - 640, p, TANOBY[1]) | v & 0xC00 for v in src]
+            add(f'{k}, {colour}', t + [0]*4, 1, 'NORMAL', 1, 0)
+    write('tanobyChambers', cut, out, {
+        'status': "the owner chose FireRed's tileset 2026-12-24; its joints and its slabs are ours, waiting for the owner's OK", 'needs': ['caveTiles', 'iceCave'],
+        'note': "The chambers of FireRed's Tanoby Ruins as a tileset of its own, for ruins: cut from the engine's FireRed tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; "
+                "worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. Walls that branch are put together from the halves of its corners. "
+                "Emerald's ladders and hole stand on its floor; the loose slab and the cracked one are this project's drawing ('drawn', colours by their number in the palette).",
+        'tileset': 'gTileset_TanobyChambers', 'secondary': 'tanobychambers', 'folder': 'data/tilesets/secondary/tanoby_chambers'})
+
+
+def overFloor(cut, pair, m):
+    """The top of a metatile that is a hole with floor round it: row by row, only what lies between its darkest pixels."""
+    DARK = 7
+    half = cut.half(pair[1])
+    raw = struct.unpack_from('<8H', half.meta, 16*(m - 512))
+    across = len(half.sheet[0])//8
+    pixel = lambda q, x, y: half.sheet[((raw[q] & 1023) - 512)//across*8 + y][((raw[q] & 1023) - 512) % across*8 + x]          # noqa: E731
+    ends = {}
+    for y in range(16):
+        dark = [x for x in range(16) if pixel(y//8*2 + x//8, x % 8, y % 8) in (DARK, 12, 13, 14, 15)]
+        if dark:
+            ends[y] = (min(dark), max(dark))
+    keep = lambda q, x, y, c: q//2*8 + y in ends and ends[q//2*8 + y][0] <= q % 2*8 + x <= ends[q//2*8 + y][1]          # noqa: E731
+    return cut.entries(*pair, m, keep)[0][:4]
+
+
+# in the colours of Tanoby's floor: D light, E dark, A darker, 2 and C the lines
+SLAB = [['EEEEEEEE', 'EDDDDDDD', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEAEE'], ['EEEEEEEC', 'DDDDDDAC', 'EEEEEEAC', 'EEEEEEAC', 'EEEEEEAC', 'EEAEEEAC', 'EEEEEEAC', 'EEEEEEAC'],
+        ['EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EDEEEEEE', 'EAAAAAAA', 'CCCCCCCC'], ['EEEEEEAC', 'EEEEEEAC', 'EEEEEEAC', 'EEEAEEAC', 'EEEEEEAC', 'EEEEEEAC', 'AAAAAAAC', 'CCCCCCCC']]
+CRACKED = [['EEEEEEEE', 'EDDDDDDD', 'EDEEEEBE', 'EDEEEB2E', 'EDBEB2EE', 'ED2B2EEE', 'EDEE2BEE', 'EDEEE2BB'], ['EEEEEEEC', 'DDDDDDAC', 'EEEEEEAC', 'EEEEBEAC', 'EEEB2EAC', 'EEB2EEAC', 'EB2EEEAC', 'B2EEEEAC'],
+           ['EDEEEEB2', 'EDEEEB2E', 'EDEEB2EE', 'EDEB2EEE', 'EDB2EEEE', 'EDEEEEEE', 'EAAAAAAA', 'CCCCCCCC'], ['2BEEEEAC', 'E2BEEEAC', 'EE2BBEAC', 'EEEE2BAC', 'EEEEE2AC', 'EEEEEEAC', 'AAAAAAAC', 'CCCCCCCC']]
+# the same slabs in Dotted Hole's colours
+IN_DOTTED = str.maketrans('EDAC2B', '4352FE')
+SLAB_DOTTED, CRACKED_DOTTED = ([[r.translate(IN_DOTTED) for r in t] for t in s] for s in (SLAB, CRACKED))
+
+
+# Dotted Hole, the ruin behind Ruin Valley's stone door: a floor of teal stones between walls of pale rock. The names say what overworld/solver/cave.js calls each part of
+# a wall; 'raised' are those that stand on rock instead of floor, for a second wall behind the first.
+DOTTED = ('primary/general_frlg', 'secondary/navel_rock_frlg')
+
+
+def dotted(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*DOTTED, m)[0]          # noqa: E731
+    add = lambda name, e, b='NORMAL', c=1, z=0: out.append((name, e, 1, b, c, z))          # noqa: E731
+    slab = lambda rows: [drawn(cut, DOTTED[1], 8, r) for r in rows]          # noqa: E731
+    add('floor', whole(641), 'CAVE', 0, 3)
+    add('top', whole(657))
+    add('loose slab', slab(SLAB_DOTTED) + [0]*4, 'THIN_ICE', 0, 3)
+    add('cracked slab', slab(CRACKED_DOTTED) + [0]*4, 'CRACKED_ICE', 0, 3)
+    add('boulder', whole(642))
+    add('rubble', whole(643))
+    add('hole', whole(646), 'CRACKED_FLOOR_HOLE', 0, 3)           # 518, where STEP_CB_THIN_ICE looks for it
+    add('ladder down', whole(645), 'LADDER', 0, 3)
+    add('ladder up', whole(655), 'LADDER', 0, 3)
+    add('way out', whole(647), 'SOUTH_ARROW_WARP', 0, 3)
+    for k, m in {'west': 712, 'middle': 713, 'east': 714}.items():
+        add(f'way out, light, {k}', whole(m))
+    for k, ms in {'S': (665, 708), 'SW': (664, 707), 'SE': (666, 709), 'W': (656, 710), 'E': (658, 711), 'inSE': (667,), 'inSW': (668,), 'N': (649, 673), 'NW': (648, 672), 'NE': (650, 674), 'inNE': (675,), 'inNW': (676,)}.items():
+        for i, m in enumerate(ms):
+            add(f'wall {k}' + (', raised' if i else ''), whole(m))
+    for i, m in enumerate((755, 756, 757, 763, 764, 765, 771, 772, 773)):
+        add(f'sand {("north", "middle", "south")[i//3]} {("west", "middle", "east")[i % 3]}', whole(m), 'CAVE', 0, 3)
+    write('dottedHole', cut, out, {
+        'status': "the owner chose FireRed's tileset 2026-12-24; its slabs are ours, waiting for the owner's OK", 'needs': ['caveTiles', 'iceCave'],
+        'note': "FireRed's Dotted Hole as a tileset of its own, for ruins: cut from the engine's FireRed tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; "
+                "worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The loose slab and the cracked one "
+                "are this project's drawing ('drawn', colours by their number in the palette).",
+        'tileset': 'gTileset_DottedHole', 'secondary': 'dottedhole', 'folder': 'data/tilesets/secondary/dotted_hole'})
+
+
+# Mirage Tower, Emerald's own ruin: its rock has the shapes and the numbers of the Cave tileset, with planer cuts. A set of its own only for the slabs, which
+# behave as thin ice does (engine/iceCave): Emerald's cracked floor gives way at the first step, with no loose slab before it. By the Cave's numbers (also in tools/overworld/buildCaveRules.py)
+MIRAGE = ('primary/general', 'secondary/mirage_tower')
+MIRAGE_FLOOR = {'floor': 513, 'way out': 519, 'ladder up': 573, 'ladder down': 575}
+MIRAGE_ROCK = [514, 515, 520, 521, 522, 528, 529, 530, 536, 537, 538, 539, 540, 544, 545, 546, 547, 548, 600, 601, 602]
+MIRAGE_SAND = [664, 665, 666, 672, 673, 674, 680, 681, 682]
+SLAB_MIRAGE = [['66666666', '63336333', '63446344', '63444654', '63444634', '63444463', '63444446', '63444446'], ['66666666', '33333336', '44444456', '44464456', '46633456', '65444456', '44444456', '34444456'],
+               ['63444444', '63444544', '63444444', '63444334', '63433443', '63444444', '63555555', '66666666'], ['64443456', '63444456', '46444456', '43444456', '44444456', '44444456', '55555556', '66666666']]
+
+
+def mirage(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*MIRAGE, m)[0]          # noqa: E731
+    add = lambda name, e, b='NORMAL', c=1, z=0: out.append((name, e, 1, b, c, z))          # noqa: E731
+    for k, m in MIRAGE_FLOOR.items():
+        add(k, whole(m), {'floor': 'CAVE', 'way out': 'SOUTH_ARROW_WARP'}.get(k, 'LADDER'), 0, 3)
+    add('loose slab', [drawn(cut, MIRAGE[1], 6, r) for r in SLAB_MIRAGE] + [0]*4, 'THIN_ICE', 0, 3)
+    add('cracked slab', whole(559), 'CRACKED_ICE', 0, 3)
+    add('hole', whole(518), 'CRACKED_FLOOR_HOLE', 0, 3)           # 518, where STEP_CB_THIN_ICE looks for it
+    for m in MIRAGE_ROCK:
+        add(f'rock {m}', whole(m))
+    for m in MIRAGE_SAND:
+        add(f'sand {m}', whole(m), 'CAVE', 0, 3)
+    write('mirageRuins', cut, out, {
+        'status': "Emerald's Mirage Tower, chosen by the owner 2026-12-24; its loose slab is ours, waiting for the owner's OK", 'needs': ['caveTiles', 'iceCave'],
+        'note': "The inside of Emerald's Mirage Tower as a tileset of its own, for ruins in a desert: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; "
+                "worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The loose slab is this project's drawing ('drawn', colours by their number in the palette).",
+        'tileset': 'gTileset_MirageRuins', 'secondary': 'mirageruins', 'folder': 'data/tilesets/secondary/mirage_ruins'})
+
+
+SETS = {'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+
+
+def main():
+    engine, names = sys.argv[1], sys.argv[2:] or list(SETS)
+    for name in names:
+        SETS[name](engine)
+
+
+if __name__ == '__main__':
+    main()

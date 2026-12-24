@@ -25,12 +25,12 @@
     "pit": "true: the way in stands on high ground with stairs down to the rest of every floor",
     "rinks": "rinks of slick ice on each floor, at most (ice look only). Each is played through first: at least three slides, no trap",
     "thinIce": "chance of ice that cracks and breaks in a dead end of the floor highest up, over a fall to the next one, 0 to 1 (ice look only)",
-    "collapses": "true: every floor but the lowest has a room of slabs that crack and give way, like thinIce, over a fall to the next one (ruins look)",
+    "collapses": "true: every floor but the lowest has a room of slabs that crack and give way, like thinIce, over a fall to the next one (ruins only)",
     "square": "true: rooms as tall as they are wide, whatever roomHeight says",
     "apart": "true: passages keep off other rooms and each other where they can, so they stay narrow",
     "gap": "least rock between two rooms, in tiles; 3 unless said otherwise. More makes longer passages",
     "fog": "chance of fog on the floor furthest in, 0 to 1",
-    "sandStrips": "loose strips of sand on each floor, at most (shoal look only)",
+    "sandStrips": "loose strips of sand on each floor, at most (shoal and mirage looks only)",
     "rocks": "loose rocks on each floor, at most",
     "ladderSteps": "least steps from the way in to the way on, by floor",
     "gems": "gems in the walls of each floor, at most (gems look only)",
@@ -44,6 +44,13 @@
     "gateSteps": "deep forest: least steps from one end of a part to the other, by part",
     "bands": "cemetery: walls right across each floor, each with one flight of steps through it",
     "shrines": "cemetery: pale gravestones in a nook of their own on each floor, at most",
+    "inside": "ruins: which of the games' ruins lies behind each entrance",
+    "byLook": "ruins: the settings of each of those looks. For tanoby, FireRed's Tanoby chambers, floors are counted in cells of two tiles by two with a wall between them",
+    "rugs": "dotted and desert-ruins: chance of a square of sand in the middle of a room, 0 to 1. rugEdge: tiles of bare floor round it, both sides together, 4 unless said otherwise",
+    "roomCells": "tanoby: how many cells a square room is across, as a list to draw from; a number that stands twice comes up twice as often",
+    "straight": "tanoby: how often a passage goes straight on instead of turning, 0 to 1",
+    "moreDoors": "tanoby: chance of one more door at every place a room could have one, 0 to 1; a room has two at most, three where the floor needs it",
+    "worn": "tanoby: share of the walls that are cracked, 0 to 1",
     "steps": "cemetery: least steps from the way in to the way on, by floor",
     "wallHeight": "lowest and highest a floor's outer walls stand, in steps of rock, 2 or more: each floor takes one between them. Tall walls take ground from the floor: 5 fits today's sizes, 8 wants about 84 by 80"
   },
@@ -81,8 +88,20 @@
       "looks": ["graves"], "floors": [[36, 32], [34, 32], [30, 28]], "bands": [1, 1, 1], "shrines": [2, 2, 3], "loops": 0.06, "steps": [60, 60, 50]
     },
     "ruins": {
-      "looks": ["ruins"], "floors": [[72, 62], [68, 60], [62, 54]], "rooms": [10, 9, 7], "roomWidth": [6, 8], "roomHeight": [6, 8], "square": true, "gap": 8, "apart": true, "roughness": 0,
-      "passageWidth": [2, 2], "loops": 0.3, "terraces": 0, "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": 0, "rocks": 6, "thinIce": 1, "collapses": true, "ladderSteps": [60, 60, 45], "wallHeight": [2, 3]
+      "inside": { "tanoby": "tanoby", "stoneAvenue": "tanoby", "oldFort": "dotted", "stones": "dotted" },
+      "byLook": {
+        "tanoby": {
+          "floors": [[17, 12], [16, 12], [14, 11]], "rooms": [10, 9, 7], "roomCells": [2, 2, 3], "straight": 0.85, "moreDoors": 0.05, "loops": 0.04, "worn": 0.2, "collapses": true, "ladderSteps": [50, 50, 40]
+        },
+        "dotted": {
+          "floors": [[72, 62], [68, 60], [62, 54]], "rooms": [10, 9, 7], "roomWidth": [8, 10], "roomHeight": [8, 10], "square": true, "gap": 8, "apart": true, "roughness": 0, "passageWidth": [2, 2], "loops": 0.3, "terraces": 0,
+          "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 0, "ledges": 0, "rugs": 0.5, "rocks": 10, "thinIce": 1, "collapses": true, "ladderSteps": [60, 60, 45], "wallHeight": [2, 3]
+        }
+      }
+    },
+    "desert-ruins": {
+      "looks": ["mirage"], "floors": [[58, 48], [54, 46], [48, 42]], "rooms": [6, 5, 4], "roomWidth": [8, 12], "roomHeight": [8, 12], "square": true, "gap": 6, "apart": true, "roughness": 0, "passageWidth": [2, 3], "loops": 0.4, "terraces": 0,
+      "bridges": [0, 0, 0], "beaches": [0, 0, 0], "sandStrips": 12, "ledges": 0, "rugs": 0.9, "rugEdge": 2, "rocks": 12, "thinIce": 1, "collapses": true, "ladderSteps": [45, 45, 35], "wallHeight": [2, 3]
     },
     "deep-forest": {
       "looks": ["woods"], "floors": [[56, 50], [62, 72], [64, 56]], "pitch": [5, 5], "loops": 0.3, "passages": [6, 3, 1], "clearings": 0.35, "clearingWidth": [3, 6], "clearingHeight": [3, 5],
