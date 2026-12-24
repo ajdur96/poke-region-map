@@ -589,11 +589,11 @@ function reshape(t, n, next = false){
   const now = String(footprint(t).map(f => [f.x - t.x, f.y - t.y]).sort()), sorted = sh => String(sh.slice().sort());
   const fits = CityShapes.placements(n).filter(sh => sh.every(([dx, dy]) => inner(t.x + dx, t.y + dy) && !occupiedIn(state.towns, t.x + dx, t.y + dy, t)));
   if (!fits.length) return false;
-  const i = next ? fits.findIndex(sh => sorted(sh) === now) : -1, pick = i >= 0 ? fits[(i + 1) % fits.length] : fits.find(CityShapes.isBlock) || fits[0];
+  const i = next ? fits.findIndex(sh => sorted(sh) === now) : -1, pick = i >= 0 ? fits[(i + 1) % fits.length] : fits[0];
   if (next && sorted(pick) === now) return false;
   setShape(t, pick); return true;
 }
-// Cities grow over real built-up land, as far as their real population earns it, on squares no route uses where they can
+// Cities grow over real built-up land, as far as their real footprint and population earn it, on squares no route uses where they can
 // (owner, 2026-12-24: sizes and shapes like HGSS, none forced on a place that wouldn't deserve it).
 const MAX_HABITAT_ROUTES = 4;
 function growTowns(){
@@ -610,7 +610,7 @@ function growTowns(){
   const walkable = new Set([...used, ...squaresOf(towns)]).size;
   const shapes = CityShapes.growCities({ gap:TOWN_GAP, walkable,
     towns:towns.map(t => ({ id:t.id, x:t.x, y:t.y, pop:t.pop || 0, squares:footprint(t), fixed:!!(t.locked || t.floating) })),
-    built:(x, y) => state.zoneLc.data[at(x, y)*NZ + B]/255, onRoute:(x, y) => used.has(at(x, y)),
+    built:(x, y) => inSq(x, y) ? state.zoneLc.data[at(x, y)*NZ + B]/255 : 0, onRoute:(x, y) => used.has(at(x, y)),
     free:(x, y) => inner(x, y) && sqKind(x, y) !== 'water' && sqKind(x, y) !== 'mountain' && !occupiedIn(state.towns, x, y) });
   for (const t of towns) if (shapes.has(t.id)){ setShape(t, shapes.get(t.id)); if (t.size >= 4) t.kind = 'city'; }
   // Bigger cities shorten the routes between them. More links between neighbours make up the lost habitat, a few at most.
