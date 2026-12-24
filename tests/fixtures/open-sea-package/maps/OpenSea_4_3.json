@@ -58,7 +58,15 @@
       }
     ],
     "object_events": [],
-    "warp_events": [],
+    "warp_events": [
+      {
+        "x": 17,
+        "y": 19,
+        "elevation": 0,
+        "dest_map": "MAP_OPENSEA_4_3_1F",
+        "dest_warp_id": "0"
+      }
+    ],
     "coord_events": [],
     "bg_events": []
   },

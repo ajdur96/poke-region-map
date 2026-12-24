@@ -214,10 +214,10 @@ def hideRepeatPopup(engineRoot):
     return True
 
 
-def wireNewMaps(engineRoot, headers):
+def wireNewMaps(engineRoot, headers, scripts=None):
     """Give brand-new maps what the build needs beyond map.json (X4): an empty data/maps/<Name>/scripts.inc
     (the header points at <Name>_MapScripts) and its .include line in data/event_scripts.s, after the last
-    map's outside an .if block. Maps that already have a scripts.inc are left alone. Returns the files written."""
+    map's outside an .if block. scripts: {map name: the text after its <Name>_MapScripts label} for a map with scripts of its own. Maps that already have a scripts.inc are left alone. Returns the files written."""
     eventScripts = os.path.join(engineRoot, 'data', 'event_scripts.s')
     with open(eventScripts, encoding='utf-8') as f:
         text = f.read()
@@ -245,7 +245,7 @@ def wireNewMaps(engineRoot, headers):
         if os.path.exists(full):
             continue
         with open(full, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(f'{name}_MapScripts::\n\t.byte 0\n')
+            f.write(f'{name}_MapScripts::\n' + (scripts or {}).get(name, '\t.byte 0\n'))
         written.append(rel)
         inc = f'{marker}{name}/scripts.inc"\n'
         if inc not in text:

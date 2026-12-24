@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..f796c06 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -1427,6 +1427,28 @@ const u16 gTilesetPalettes_BattlePyramid[][16] =
+     INCGFX_U16("data/tilesets/secondary/battle_pyramid/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_MirageRuins[] = INCGFX_U32("data/tilesets/secondary/mirage_ruins/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_MirageRuins[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/mirage_ruins/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_MirageTower[] = INCGFX_U32("data/tilesets/secondary/mirage_tower/tiles.png", ".4bpp.fastSmol", "-num_tiles 420 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_MirageTower[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..c3cd620 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -734,6 +734,17 @@ const struct Tileset gTileset_BattlePyramid =
+     .callback = InitTilesetAnim_BattlePyramid,
+ };
+ 
++const struct Tileset gTileset_MirageRuins =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_MirageRuins,
++    .palettes = gTilesetPalettes_MirageRuins,
++    .metatiles = gMetatiles_MirageRuins,
++    .metatileAttributes = gMetatileAttributes_MirageRuins,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_MirageTower =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..f9f4795 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -183,6 +183,9 @@ const u16 gMetatileAttributes_BattleArena[] = INCBIN_U16("data/tilesets/secondar
+ const u16 gMetatiles_BattlePyramid[] = INCBIN_U16("data/tilesets/secondary/battle_pyramid/metatiles.bin");
+ const u16 gMetatileAttributes_BattlePyramid[] = INCBIN_U16("data/tilesets/secondary/battle_pyramid/metatile_attributes.bin");
+ 
++const u16 gMetatiles_MirageRuins[] = INCBIN_U16("data/tilesets/secondary/mirage_ruins/metatiles.bin");
++const u16 gMetatileAttributes_MirageRuins[] = INCBIN_U16("data/tilesets/secondary/mirage_ruins/metatile_attributes.bin");
++
+ const u16 gMetatiles_MirageTower[] = INCBIN_U16("data/tilesets/secondary/mirage_tower/metatiles.bin");
+ const u16 gMetatileAttributes_MirageTower[] = INCBIN_U16("data/tilesets/secondary/mirage_tower/metatile_attributes.bin");
+ 

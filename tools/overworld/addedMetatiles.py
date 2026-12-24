@@ -28,6 +28,15 @@ def withAdded(kb, added):
         if added['secondary'] in kb['tilesets']:
             raise ValueError(f'{added["secondary"]}: Emerald has a tileset of that name')
         kb['tilesets'][added['secondary']], kb['cells'][added['secondary']] = [], {}
+    if 'copyOf' in added:               # the same tileset in other colours, with everything known of it
+        to, of = added['secondary'], added['copyOf']
+        if to in kb['tilesets']:
+            raise ValueError(f'{to}: Emerald has a tileset of that name')
+        kb['tilesets'][to], kb['cells'][to] = list(kb['tilesets'][of]), dict(kb['cells'][of])
+        for k in ('adjacency', 'seamAdjacency'):
+            if of in kb[k]:
+                kb[k][to] = kb[k][of]
+        kb.setdefault('copies', {})[to] = of
     tiles, cells = kb['tilesets'][added['secondary']], kb['cells'][added['secondary']]
     for m in added['metatiles']:
         if added.get('replaces'):       # General is full: takes the place of a metatile no map uses
@@ -39,6 +48,8 @@ def withAdded(kb, added):
         if m['id'] - NUM_PRIMARY != len(tiles):
             raise ValueError(f'{added["secondary"]}: metatile {m["id"]} does not follow the {len(tiles)} already there')
         tiles.append(dict(kb['tilesets']['general'][m['like']] if m['like'] < NUM_PRIMARY else tiles[m['like'] - NUM_PRIMARY]))
+        if 'behaviour' in m:
+            tiles[-1]['behaviour'] = m['behaviour']
         cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]]
     return kb
 
@@ -63,6 +74,16 @@ def addToRenderer(ns):
             own, palettes = cutTileset.cut(ns['PE'], added)
             ns['_cache'][key] = (pal[:cutTileset.FIRST_PALETTE] + palettes, tiles[:NUM_PRIMARY] + own, prim, cutTileset.tables(added)[0], primAttr,
                                  cutTileset.tables(added)[1])
+            continue
+        if 'copyOf' in added:
+            pal, tiles, prim, sec, primAttr, secAttr = ns['tileset_pair']('general', added['copyOf'])
+            pal = [list(p) for p in cutTileset.recoloured(ns['PE'], added)]
+            pal[:cutTileset.FIRST_PALETTE] = ns['tileset_pair']('general', 'petalburg')[0][:cutTileset.FIRST_PALETTE]
+            tiles = list(tiles) + [[[0]*8]*8]*(2*NUM_PRIMARY - len(tiles))
+            for t, rows in added.get('drawnTiles', {}).items():
+                tiles[int(t)] = [[int(v, 16) for v in row] for row in rows]
+            ns['_cache'][key] = (pal, tiles, prim, sec + b''.join(struct.pack('<8H', *m['entries']) for m in added['metatiles']), primAttr,
+                                 secAttr + b''.join(struct.pack('<H', m['attributes']) for m in added['metatiles']))
             continue
         pal, tiles, prim, sec, primAttr, secAttr = ns['tileset_pair'](*key)
         if len(sec) == 16*added['vanillaCount']:

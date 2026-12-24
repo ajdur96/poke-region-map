@@ -44,7 +44,7 @@ class FreshnessTests(unittest.TestCase):
         for path in addedMetatiles.ADDED:
             with self.subTest(path):
                 added = addedMetatiles.readJson(path)
-                (self.checkCut if added.get('newTileset') else self.checkPieces)(added)
+                (self.checkCut if added.get('newTileset') else self.checkCopy if 'copyOf' in added else self.checkPieces)(added)
 
     def checkCut(self, added):
         """A tileset of our own: it fits Emerald's layout, and every tile is cut whole from what the engine carries."""
@@ -52,7 +52,7 @@ class FreshnessTests(unittest.TestCase):
         self.assertLessEqual(len(tiles), 512)
         self.assertLessEqual(len(palettes), 7)
         self.assertTrue(all(len(p) == 16 for p in palettes))
-        self.assertTrue(all(v for t, spec in zip(tiles, added['tiles']) for p in spec['parts']
+        self.assertTrue(all(v for t, spec in zip(tiles, added['tiles']) for p in spec.get('parts', [])
                             for i in range(64) if int(p.split(':')[5], 16) >> i & 1 for v in [t[i//8][i % 8]]), 'a part takes a see-through pixel')
         self.assertEqual([m['id'] for m in added['metatiles']], list(range(512, 512 + len(added['metatiles']))))
         for m in added['metatiles']:
@@ -60,6 +60,13 @@ class FreshnessTests(unittest.TestCase):
                 if e & 0x3FF >= 512:
                     self.assertLess((e & 0x3FF) - 512, len(tiles), m['name'])
                     self.assertEqual(e >> 12, added['tiles'][(e & 0x3FF) - 512]['palette'], m['name'])
+
+    def checkCopy(self, added):
+        """Another tileset's tiles in colours of our own: whole palettes from the engine's, its own metatiles behind the other's, their tiles in the shared sheet."""
+        palettes = cutTileset.recoloured(os.environ['ENGINE_DIR'], added)
+        self.assertTrue(all(len(palettes[int(k)]) == 16 for k in added['palettes']))
+        self.assertEqual([m['id'] for m in added['metatiles']], list(range(added['firstId'], added['firstId'] + len(added['metatiles']))))
+        self.assertTrue(all(len(t) == 8 and all(len(r) == 8 for r in t) and 512 <= int(k) < 1024 for k, t in added.get('drawnTiles', {}).items()))
 
     def checkPieces(self, added):
         folder = os.path.join(os.environ['ENGINE_DIR'], 'data', 'tilesets')

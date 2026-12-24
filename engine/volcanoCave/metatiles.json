@@ -1,0 +1,19 @@
+{
+ "format": "poke-region-map-added-metatiles/1",
+ "status": "to be shown to the owner, waiting for the owner's OK",
+ "note": "The Cave tileset in the red rock of Magma Hideout and Fiery Path, for volcanoes: a second tileset with the Cave tileset's own 8x8 tiles, metatiles and animations (caveTiles applied first), its lava among them. 'palettes' says where each colour comes from, source:palette:index; no colour or pixel is stored here. It has no metatiles of its own.",
+ "copyOf": "cave",
+ "needs": ["caveTiles"],
+ "tileset": "gTileset_VolcanoCave",
+ "secondary": "volcanocave",
+ "folder": "data/tilesets/secondary/volcano_cave",
+ "from": "data/tilesets/secondary/cave",
+ "firstId": 992,
+ "sources": ["primary/general", "secondary/cave", "secondary/lavaridge"],
+ "palettes": {
+  "6": ["2:11:0", "2:11:1", "2:11:9", "2:11:10", "2:11:11", "2:11:12", "2:11:13", "2:11:14", "1:6:8", "1:6:9", "1:6:10", "1:6:11", "1:6:12", "1:6:13", "1:6:14", "1:6:15"],
+  "7": ["2:11:0", "2:11:1", "2:11:9", "2:11:10", "2:11:11", "2:11:12", "2:11:13", "2:11:14", "1:7:8", "1:7:9", "1:7:10", "1:7:11", "1:7:12", "1:7:13", "1:7:14", "1:7:15"],
+  "11": ["0:3:0", "0:3:1", "0:3:2", "0:3:3", "0:3:4", "0:3:5", "0:3:6", "0:3:7", "2:11:14", "2:11:9", "2:11:10", "2:11:11", "2:11:12", "2:11:13", "2:11:14", "0:3:15"]
+ },
+ "metatiles": []
+}

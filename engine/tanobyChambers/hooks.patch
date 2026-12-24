@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..1710fb8 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -877,6 +877,28 @@ const u16 gTilesetPalettes_Contest[][16] =
+     INCGFX_U16("data/tilesets/secondary/contest/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_TanobyChambers[] = INCGFX_U32("data/tilesets/secondary/tanoby_chambers/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_TanobyChambers[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/tanoby_chambers/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_LilycoveMuseum[] = INCGFX_U32("data/tilesets/secondary/lilycove_museum/tiles.png", ".4bpp.fastSmol", "-num_tiles 431 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_LilycoveMuseum[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..9e5fae6 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -470,6 +470,17 @@ const struct Tileset gTileset_Contest =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_TanobyChambers =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_TanobyChambers,
++    .palettes = gTilesetPalettes_TanobyChambers,
++    .metatiles = gMetatiles_TanobyChambers,
++    .metatileAttributes = gMetatileAttributes_TanobyChambers,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_LilycoveMuseum =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..371ff8f 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -108,6 +108,9 @@ const u16 gMetatileAttributes_InsideOfTruck[] = INCBIN_U16("data/tilesets/second
+ const u16 gMetatiles_Contest[] = INCBIN_U16("data/tilesets/secondary/contest/metatiles.bin");
+ const u16 gMetatileAttributes_Contest[] = INCBIN_U16("data/tilesets/secondary/contest/metatile_attributes.bin");
+ 
++const u16 gMetatiles_TanobyChambers[] = INCBIN_U16("data/tilesets/secondary/tanoby_chambers/metatiles.bin");
++const u16 gMetatileAttributes_TanobyChambers[] = INCBIN_U16("data/tilesets/secondary/tanoby_chambers/metatile_attributes.bin");
++
+ const u16 gMetatiles_LilycoveMuseum[] = INCBIN_U16("data/tilesets/secondary/lilycove_museum/metatiles.bin");
+ const u16 gMetatileAttributes_LilycoveMuseum[] = INCBIN_U16("data/tilesets/secondary/lilycove_museum/metatile_attributes.bin");
+ 
