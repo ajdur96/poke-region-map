@@ -194,6 +194,66 @@ def insideMaps(solved, names, name):
     return maps, floorsOf, doors
 
 
+# The rewards' flags are the first item balls' of Hoenn, whose maps no region leads to: an item that is taken stays taken
+REWARD_FLAGS = ['ROUTE_102_POTION', 'ROUTE_116_X_SPECIAL', 'ROUTE_104_PP_UP', 'ROUTE_105_IRON', 'ROUTE_106_PROTEIN', 'ROUTE_109_PP_UP', 'ROUTE_110_RARE_CANDY', 'ROUTE_110_DIRE_HIT', 'ROUTE_111_TM_SANDSTORM', 'ROUTE_111_STARDUST',
+                'ROUTE_111_HP_UP', 'ROUTE_112_NUGGET', 'ROUTE_113_MAX_ETHER', 'ROUTE_113_SUPER_REPEL', 'ROUTE_114_RARE_CANDY', 'ROUTE_114_PROTEIN', 'ROUTE_115_SUPER_POTION', 'ROUTE_115_TM_FOCUS_PUNCH', 'ROUTE_115_IRON', 'ROUTE_116_ETHER']
+
+
+def itemBall(item, spot, n):
+    if n >= len(REWARD_FLAGS):
+        raise RegionError(f'more than {len(REWARD_FLAGS)} rewards; tools/export/solvedRegion.py has a flag for each')
+    return {'graphics_id': 'OBJ_EVENT_GFX_ITEM_BALL', 'x': spot[0], 'y': spot[1], 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 1, 'movement_range_y': 1,
+            'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': item, 'script': 'Common_EventScript_FindItem', 'flag': f'FLAG_ITEM_{REWARD_FLAGS[n]}'}
+
+
+def diveMaps(solved, names):
+    """What lies under the dive spots (overworld/solver/diveSpot.js): the seabed, tile for tile under its square, joined by the engine's own dive and
+    emerge connections; behind its cave mouth the way up to the hidden rooms, joined by scripts as Emerald joins the Sealed Chamber. Returns the maps,
+    {square: its dive for the package} and the reward that lies on a square itself."""
+    maps, diveOf, lying = [], {}, {}
+
+    def add(folder, room, weather, mapType, **own):
+        c = folder.upper()
+        warps = [{'x': x, 'y': y, 'elevation': 0, 'dest_map': to, 'dest_warp_id': '0'} for (x, y), to in own.get('warps', [])]
+        maps.append({
+            'format': mf.MAP_FORMAT, **({'scripts': own['scripts']} if 'scripts' in own else {}),
+            'map': {
+                'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}', 'music': room['music'], 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
+                'requires_flash': False, 'weather': weather, 'map_type': mapType,
+                'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False, 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
+                'connections': own.get('connections'), 'object_events': own.get('objects', []), 'warp_events': warps, 'coord_events': [], 'bg_events': [],
+            },
+            'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': room['w'], 'height': room['h'],
+                       'primary_tileset': INSIDE[room['secondary']][0], 'secondary_tileset': INSIDE[room['secondary']][1], 'layout_version': 'emerald'},
+            'blocks': splitBlocks(room['blocks'], room['w'], room['h']),
+            'border': {'metatile': [[room['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
+        })
+
+    def surfacing(folder, to, spot):
+        """A diver goes up or down here to one spot of another map, wherever on this one."""
+        return f'\tmap_script MAP_SCRIPT_ON_DIVE_WARP, {folder}_OnDive\n\t.byte 0\n\n{folder}_OnDive:\n\tsetdivewarp {to}, {spot[0]}, {spot[1]}\n\tend\n'
+    for n, d in enumerate(solved.get('dives', [])):
+        folder, own, _ = names[d['square']]
+        sea = ('WEATHER_UNDERWATER_BUBBLES', 'MAP_TYPE_UNDERWATER')
+        bed, item = f'{folder}_{d["seabed"]["name"]}', itemBall(d['item'], d.get('reward') or d['rooms'][-1]['reward'], n)
+        about = {'look': d['look'], 'map': f'MAP_{bed.upper()}'}
+        up = [{'map': own, 'offset': 0, 'direction': 'emerge'}]
+        if d['look'] == 'cove':
+            add(bed, d['seabed'], *sea, connections=up)
+            lying[d['square']] = item
+            diveOf[d['square']] = {**about, 'reward': d['reward']}
+            continue
+        way, (outer, inner) = d['passage'], d['rooms']
+        under, first, last = (f'{folder}_{r["name"]}' for r in (way, outer, inner))
+        add(bed, d['seabed'], *sea, connections=up, warps=[(d['seabed']['mouth'], f'MAP_{under.upper()}')])
+        add(under, way, *sea, warps=[(way['back'], f'MAP_{bed.upper()}')], scripts=surfacing(under, f'MAP_{first.upper()}', outer['up']))
+        add(first, outer, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(outer['ways']['on'], f'MAP_{last.upper()}')], scripts=surfacing(first, f'MAP_{under.upper()}', way['up']))
+        add(last, inner, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(inner['ways']['back'], f'MAP_{first.upper()}')], objects=[item])
+        diveOf[d['square']] = {**about, 'mouth': d['seabed']['mouth'], 'passage': {'map': f'MAP_{under.upper()}', 'back': way['back'], 'up': way['up']},
+                               'rooms': [{'map': f'MAP_{first.upper()}', 'up': outer['up'], 'on': outer['ways']['on']}, {'map': f'MAP_{last.upper()}', 'back': inner['ways']['back'], 'reward': inner['reward']}]}
+    return maps, diveOf, lying
+
+
 def startSpot(square, w):
     """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
     a square with grass trails only gives a trail cell."""
@@ -246,6 +306,10 @@ def build(solved, name, start=None):
     maps = []
     drawn = squares + [{**s, 'secondary': tilesets[s['square']]} for s in scenery]
     inside, floorsOf, doors = insideMaps(solved, names, name)
+    below, diveOf, lying = diveMaps(solved, names)
+    inside += below
+    for i in diveOf:
+        conns[i].append({'map': diveOf[i]['map'], 'offset': 0, 'direction': 'dive'})
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
@@ -257,8 +321,8 @@ def build(solved, name, start=None):
                 'requires_flash': False, 'weather': 'WEATHER_SUNNY', 'map_type': 'MAP_TYPE_ROUTE',
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
-                'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
+                'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -285,7 +349,7 @@ def build(solved, name, start=None):
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
-             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {})}} if q.get('landmark') else {}),
+             **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks', 'up') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {}), **({'dive': diveOf[i]} if i in diveOf else {})}} if q.get('landmark') else {}),
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],

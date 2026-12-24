@@ -185,7 +185,7 @@ def landmarkLooks(kb):
             c = max(seen, key=lambda t: t[2])
             elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea', 'up', 'reward') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 

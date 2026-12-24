@@ -7,7 +7,7 @@
  * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
  *
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
- * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
+ * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands, or (smash) an item ball lies.
  *
  * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/statueSwitches).
  *

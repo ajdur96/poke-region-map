@@ -109,7 +109,21 @@ IN_FOG = {m['like']: m['id'] for m in _added if 'under the fog' in m['name']}
 # The seabed under a sea cave (overworld/solver/seabed.js), as Underwater Route 124 is drawn: rock one wall high, dark sand and seaweed where a
 # diver can't come up, and light sand where one can, with the dark sand's edges by the side of the light sand they stand on
 SEABED = {'secondary': 'underwater', 'top': 531, 'dark': 681, 'light': 534, 'weed': 641, 'shade': {'N': 649, 'S': 633, 'W': 642, 'E': 640}, 'music': 'MUS_UNDERWATER',
-          'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]}}
+          'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]},
+          # a cave mouth in a wall, as Route 127's to the Marine Cave, in a rise of its own three tiles high; mouth: which tile of it the diver swims into
+          'mouth': {'at': [2, 3], 'cells': [[525, 526, 526, 526, 527], [533, 531, 531, 531, 535], [541, 542, 550, 542, 543], [644, 644, 558, 644, 644]]}}
+# What lies behind such a mouth (overworld/solver/diveSpot.js): the Marine Cave's own way in from the sea, where a diver comes up anywhere, and the
+# two rooms of the Sealed Chamber, three walls deep, whose shapes and mounds diveSpot.js draws. up: where a diver is who came down from the chamber
+PASSAGE = {'secondary': 'underwater', 'border': 531, 'music': 'MUS_UNDERWATER', 'back': [9, 8], 'up': [9, 6], 'cells': [
+    [531]*20, [531]*3 + [518] + [542]*11 + [519] + [531]*4, [531]*3 + [532, 531, 518] + [542]*7 + [519, 531, 530] + [531]*4, [531]*3 + [532, 518, 543] + [531]*7 + [541, 519, 530] + [531]*4,
+    [531]*3 + [532, 532, 531, 518] + [542]*5 + [519, 531, 530, 530] + [531]*4, [531]*3 + [532, 532, 531, 532, 518, 542, 542, 542, 519, 530, 531, 530, 530] + [531]*4,
+    *[[531]*3 + [532, 532, 531, 532, 532, 552, 552, 552, 530, 530, 531, 530, 530] + [531]*4]*2, [531]*3 + [532, 532, 531, 532, 532, 552, 548, 552, 530, 530, 531, 530, 530] + [531]*4,
+    [531]*3 + [546]*5 + [555, 556, 557] + [546]*5 + [531]*4]}
+SEALED = {'secondary': 'cave', 'floor': 513, 'border': 35, 'music': 'MUS_SEALED_CHAMBER',
+          'outer': {'N': 537, 'NW': 539, 'NE': 540, 'W': 530, 'E': 528, 'SW': 548, 'SE': 547, 'foot': 615, 'S': 521, 'door': [[608, 554, 555, 556, 609], [553, 562, 563, 564, 553]], 'mound': [[520, 521, 522], [536, 565, 538]],
+                    'pool': [[384, 393, 393, 393, 385], [400, 342, 342, 342, 402], [400, 342, 327, 342, 402]], 'under': 607},
+          'inner': {'N': 761, 'NW': 747, 'NE': 748, 'W': 754, 'E': 752, 'SW': 756, 'SE': 755, 'foot': 745, 'S': 745, 'mat': 519, 'exit': [741, 742, 743], 'pillar': [[744, 745, 746], [752, 753, 754], [760, 567, 762]],
+                    'altar': [[748, 753, 753, 753, 747], [752, 753, 753, 753, 754], [760, 567, 567, 567, 762]]}}
 
 
 # A deep forest (overworld/solver/forest.js), as Petalburg Woods is drawn: trees two tiles wide whose crowns stand over the tile behind them (crownTall over
@@ -186,6 +200,10 @@ def gather(v):
 def seabed(kb):
     ids = set(gather(SEABED))
     return {**SEABED, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for p in kb['adjacency']['underwater'][d]} if a in ids and b in ids) for d in ('east', 'south')}}
+
+
+def sealed():
+    return {**SEALED, 'passage': PASSAGE}
 
 
 def peak(kb):
@@ -1070,7 +1088,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

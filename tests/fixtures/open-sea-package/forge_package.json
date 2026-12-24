@@ -49,6 +49,10 @@
       "group": "gMapGroup_OpenSea"
     },
     {
+      "file": "maps/OpenSea_6_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
       "file": "maps/OpenSea_2_0.json",
       "group": "gMapGroup_OpenSea"
     },
@@ -89,11 +93,19 @@
       "group": "gMapGroup_OpenSea"
     },
     {
-      "file": "maps/OpenSea_6_3.json",
+      "file": "maps/OpenSea_6_4.json",
       "group": "gMapGroup_OpenSea"
     },
     {
-      "file": "maps/OpenSea_6_4.json",
+      "file": "maps/OpenSea_7_2.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_7_3.json",
+      "group": "gMapGroup_OpenSea"
+    },
+    {
+      "file": "maps/OpenSea_7_4.json",
       "group": "gMapGroup_OpenSea"
     },
     {
@@ -118,6 +130,26 @@
     },
     {
       "file": "maps/OpenSea_4_3_B2F.json",
+      "group": "gMapGroup_OpenSeaInside"
+    },
+    {
+      "file": "maps/OpenSea_5_3_Seabed.json",
+      "group": "gMapGroup_OpenSeaInside"
+    },
+    {
+      "file": "maps/OpenSea_5_3_SeabedCave.json",
+      "group": "gMapGroup_OpenSeaInside"
+    },
+    {
+      "file": "maps/OpenSea_5_3_Chamber.json",
+      "group": "gMapGroup_OpenSeaInside"
+    },
+    {
+      "file": "maps/OpenSea_5_3_InnerChamber.json",
+      "group": "gMapGroup_OpenSeaInside"
+    },
+    {
+      "file": "maps/OpenSea_6_3_Seabed.json",
       "group": "gMapGroup_OpenSeaInside"
     }
   ],
@@ -360,6 +392,11 @@
         },
         "ledges": [
           {
+            "x": 8,
+            "y": 13,
+            "w": 7
+          },
+          {
             "x": 17,
             "y": 19,
             "w": 4
@@ -368,11 +405,6 @@
             "x": 17,
             "y": 3,
             "w": 5
-          },
-          {
-            "x": 14,
-            "y": 12,
-            "w": 8
           }
         ]
       },
@@ -2467,7 +2499,8 @@
         "map": "MAP_OPENSEA_5_3",
         "openings": {},
         "sea": [
-          "W"
+          "W",
+          "E"
         ],
         "drawn": [
           [
@@ -2484,7 +2517,88 @@
             17,
             17
           ],
-          "sea": true
+          "sea": true,
+          "dive": {
+            "look": "chamber",
+            "map": "MAP_OPENSEA_5_3_SEABED",
+            "mouth": [
+              8,
+              6
+            ],
+            "passage": {
+              "map": "MAP_OPENSEA_5_3_SEABEDCAVE",
+              "back": [
+                9,
+                8
+              ],
+              "up": [
+                9,
+                6
+              ]
+            },
+            "rooms": [
+              {
+                "map": "MAP_OPENSEA_5_3_CHAMBER",
+                "up": [
+                  10,
+                  13
+                ],
+                "on": [
+                  9,
+                  2
+                ]
+              },
+              {
+                "map": "MAP_OPENSEA_5_3_INNERCHAMBER",
+                "back": [
+                  8,
+                  14
+                ],
+                "reward": [
+                  8,
+                  5
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "map": "MAP_OPENSEA_6_3",
+        "openings": {},
+        "sea": [
+          "W"
+        ],
+        "drawn": [
+          [
+            3,
+            9,
+            25,
+            16
+          ]
+        ],
+        "landmark": {
+          "kind": "dive-spot",
+          "look": "coveF",
+          "door": [
+            4,
+            19
+          ],
+          "sea": true,
+          "up": [
+            14,
+            16
+          ],
+          "dive": {
+            "look": "cove",
+            "map": "MAP_OPENSEA_6_3_SEABED",
+            "reward": [
+              20,
+              16
+            ]
+          }
         }
       }
     ],
@@ -2528,6 +2642,11 @@
         "a": 7,
         "b": 8,
         "side": "E"
+      },
+      {
+        "a": 8,
+        "b": 9,
+        "side": "E"
       }
     ],
     "scenery": [
@@ -2562,10 +2681,16 @@
         "map": "MAP_OPENSEA_6_2"
       },
       {
-        "map": "MAP_OPENSEA_6_3"
+        "map": "MAP_OPENSEA_6_4"
       },
       {
-        "map": "MAP_OPENSEA_6_4"
+        "map": "MAP_OPENSEA_7_2"
+      },
+      {
+        "map": "MAP_OPENSEA_7_3"
+      },
+      {
+        "map": "MAP_OPENSEA_7_4"
       }
     ]
   }

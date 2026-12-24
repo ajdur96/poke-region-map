@@ -30,7 +30,7 @@ const packed = f => ({ w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c <<
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
-    const l = q.landmark, kind = l && l.door && !l.exitOf && styles.kinds[l.kind]; if (!kind) continue;          // a second door leads into the first one's dungeon
+    const l = q.landmark, kind = l && l.door && !l.exitOf && l.kind !== 'dive-spot' && styles.kinds[l.kind]; if (!kind) continue;          // a second door leads into the first one's dungeon; a dive spot has none (diveSpot.js)
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles

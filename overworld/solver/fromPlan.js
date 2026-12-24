@@ -59,7 +59,7 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
-  const shown = {}, nextLook = (k, goes) => { if (ALWAYS[k]) return ALWAYS[k]; if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  const shown = {}, nextLook = (k, goes) => { if (ALWAYS[k]) return ALWAYS[k]; if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea && !(SHAPES[all[1]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? (k === 'dive-spot' ? opts.seed % all.length : 0) - 1) + 1; return all[shown[k] % all.length]; };       // several looks take turns; which dive spot comes first is up to the seed, for a region may have only one
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
     if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind, l.goes), ...(l.cell === undefined ? {} : { cell:l.cell }) };
@@ -245,9 +245,9 @@ function markRocky(plan, squares, per, notes){
   if (rocky.size) notes.push(`${rocky.size} of ${squares.length} squares are rocky`);
 }
 // Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.
-function roomAtSea(q, per){
+function roomAtSea(q, per, look = q.landmark.look){
   if (!q.wide) return false;
-  const l = SHAPES[q.landmark.look], wet = (x, y) => { const c = v => Math.min(per - 1, Math.max(0, Math.floor(v/4))); return q.wide[c(y)*per + c(x)] === 1; };
+  const l = SHAPES[look], wet = (x, y) => { const c = v => Math.min(per - 1, Math.max(0, Math.floor(v/4))); return q.wide[c(y)*per + c(x)] === 1; };
   const sea = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!wet(x + i, y + j)) return false; return true; };
   return !Landmark.placeAtSea(q, { N:per*4 }, { w:l.cells[0].length, h:l.cells.length, cells:l.cells.flat().map(id => id === SEA ? null : id) }, id => id >= 512, sea, 0).why;
 }
@@ -266,7 +266,7 @@ function markSea(squares, per, ocean, notes){
   }
   for (const q of squares){
     if (atSea(q) && !roomAtSea(q, per)){
-      const other = [LOOKS[q.landmark.kind]].flat().find(l => !SHAPES[l].sea);
+      const other = [LOOKS[q.landmark.kind]].flat().find(l => (SHAPES[l].sea ? l !== q.landmark.look && roomAtSea(q, per, l) : true));
       if (other) q.landmark.look = other; else { notes.push(`square (${q.x}, ${q.y}): no open sea wide enough for its ${q.landmark.kind}`); delete q.landmark; }
     }
     if (q.wide){ q.ocean = Array.from(q.wide).join(''); delete q.wide; }

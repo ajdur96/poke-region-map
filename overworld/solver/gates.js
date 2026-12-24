@@ -219,6 +219,31 @@ function inside(kb, list, approved = null){
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
 }
 
+// What lies under the dive spots (diveSpot.js): the diver gets from the square's deep water along the seabed to the reward and back, comes up nowhere but
+// where there is water above, and nobody gets to the reward without a dive.
+function dives(kb, list, squares){
+  const rooms = list.flatMap(d => [d.seabed, ...(d.passage ? [d.passage, ...d.rooms] : [])].map(f => ({ ...f, sec:f.secondary, of:d }))), t = technical(kb, 'general', rooms, []), issues = t.issues.slice();
+  const flood = (cells, w, from, pass) => { const seen = new Set(from); for (const c of seen) for (const n of [c - w, c + w, c % w ? c - 1 : -1, (c + 1) % w ? c + 1 : -1]) if (cells[n] && !seen.has(n) && pass(cells[n], cells[c])) seen.add(n); return seen; }, dry = v => !v.coll;
+  for (const d of list){
+    const q = squares[d.square], w = q.w || 36, top = q.blocks.map(unpack), T = kbIndex(kb, q.secondary || 'petalburg'), B = kbIndex(kb, d.seabed.secondary), bed = d.seabed.blocks.map(unpack), at = ([x, y], W = w) => y*W + x, bad = (rule, room = 'Seabed') => issues.push({ square:d.square, room, rule });
+    const deep = c => !top[c].coll && /DEEP_WATER/.test(T.behaviour(top[c].id)), within = (c, [x0, y0, x1, y1]) => c % w >= x0 && c % w <= x1 && ((c/w) | 0) >= y0 && ((c/w) | 0) <= y1, light = c => !bed[c].coll && !/NO_SURFACING/.test(B.behaviour(bed[c].id)) && !/DOOR/.test(B.behaviour(bed[c].id));
+    if (d.seabed.w !== w || d.seabed.h*w !== top.length){ bad('a seabed of another size than its square'); continue; }
+    const door = q.landmark.door, swum = flood(bed, w, [at(door)], dry); bed.forEach((v, c) => { if (v.coll) return; const x = c % w, y = (c/w) | 0; if (!x || !y || x === w - 1 || y === d.seabed.h - 1) bad('open seabed on the edge'); if (!swum.has(c)) bad('seabed nobody can reach');
+      if (light(c) && !(within(c, d.seabed.from) || (d.seabed.to && within(c, d.seabed.to)))) bad('a diver comes up where there is no pool'); if (light(c) && (top[c].coll || !/WATER/.test(T.behaviour(top[c].id)))) bad('a diver comes up on land'); });
+    top.forEach((v, c) => { if (deep(c) && !light(c)) bad('a dive into rock or to where nobody can come up again'); });
+    // on the square: afloat or wading, from the edge of the map to the deep water, and never into a cove
+    const wade = v => !v.coll && !JUMP[T.behaviour(v.id)], out = flood(top, w, [at(door)], wade);
+    if (d.look === 'cove'){ const up = q.landmark.up, pocket = flood(top, w, [at(up)], wade), prize = at(d.reward);
+      if (out.has(at(up)) || [...pocket].some(c => { const x = c % w, y = (c/w) | 0; return !x || !y || x === w - 1 || y === d.seabed.h - 1; })) bad('a cove that needs no dive', 'square'); if (!pocket.has(prize) || top[prize].elev !== 3) bad('a reward out of reach', 'square'); if (!swum.has(at(up)) || !light(at(up))) bad('no way up into the cove'); continue; }
+    const P = d.passage, [out1, in1] = d.rooms, mouth = at(d.seabed.mouth), pc = P.blocks.map(unpack), pt = kbIndex(kb, P.secondary), way = flood(pc, P.w, [at(P.back, P.w)], dry);
+    if (!swum.has(mouth) || B.behaviour(bed[mouth].id) !== 'NON_ANIMATED_DOOR' || pt.behaviour(pc[at(P.back, P.w)].id) !== 'WATER_SOUTH_ARROW_WARP' || !way.has(at(P.up, P.w)) || /NO_SURFACING/.test(pt.behaviour(pc[at(P.up, P.w)].id))) bad('no way through the cave mouth', P.name);
+    for (const [f, start, goal] of [[out1, out1.up, out1.ways.on], [in1, in1.ways.back, in1.reward]]){ const cells = f.blocks.map(unpack), K = kbIndex(kb, f.secondary), got = flood(cells, f.w, [at(start, f.w)], (v, u) => !v.coll && (!v.elev || !u.elev || v.elev === u.elev || v.elev + u.elev === 4)), goalAt = at(goal, f.w);
+      if (!got.has(goalAt)) bad('the way on is shut', f.name); cells.forEach((v, c) => { if (!v.coll && !got.has(c)) bad('open tile nobody can reach', f.name); if (!v.coll && /DEEP_WATER/.test(K.behaviour(v.id)) !== !!(f.pool && c % f.w >= f.pool[0] && c % f.w <= f.pool[2] && ((c/f.w) | 0) >= f.pool[1] && ((c/f.w) | 0) <= f.pool[3])) bad('deep water that is not the pool', f.name); }); }
+    const beh = (f, p) => kbIndex(kb, f.secondary).behaviour(unpack(f.blocks[at(p, f.w)]).id); if (beh(out1, out1.ways.on) !== 'NON_ANIMATED_DOOR' || beh(in1, in1.ways.back) !== 'SOUTH_ARROW_WARP') bad('no door between the rooms', out1.name);
+  }
+  return { pass:!issues.length, rooms:rooms.length, pairsChecked:t.pairsChecked, issues };
+}
+
 // A floor with barriers that statues or floor buttons switch: found either way round (the switch is one for all floors, and stays), from either end, every tile is reached and left again, and the way on asks for a press.
 function switched(f, cells, K, bad){
   const w = f.w, after = f.blocks.slice(); for (const [c, b] of f.switches.after) after[c] = b; const ways = Object.entries(f.ways).map(([way, [x, y]]) => [way, y*w + x]), first = ways[0][1];
@@ -387,7 +412,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { SEAM_BAND, MIN_REACHED, technical, inside, gameplay, visual, kbIndex, withAdded, unpack };
+const api = { SEAM_BAND, MIN_REACHED, technical, inside, dives, gameplay, visual, kbIndex, withAdded, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

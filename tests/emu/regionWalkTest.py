@@ -296,6 +296,72 @@ def plan(pkg, maps, kb, doorsOnly=False):
             if not grid[cur][0]:
                 fail(f'the ledge of a one-way door in {other["map"]} lands on a tile nobody can stand on')
             elev = grid[cur][1]
+    # by Surf to every dive spot, down, up at its other end, the reward picked up there, and back the same way
+    for s in sq.values():
+        if 'dive' not in s.get('landmark', {}):
+            continue
+        deep = at(s, s['landmark']['door'])
+        path, _, _ = bfs(grid, cur, elev, {deep}, water)
+        if path is None:
+            fail(f'no way by Surf to the dive spot of {s["map"]}')
+        for d in path:
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+            moves.append((d, owner[cur]))
+        elev = 1
+        moves += under(s, maps, lambda c, s=s: grid[at(s, c)] if at(s, c) not in water else (True, 1))
+    return moves
+
+
+def under(s, maps, top):
+    """The moves of one dive spot (overworld/solver/diveSpot.js), from its deep water back to it. top: a cell of its square -> (passable, elevation)."""
+    dive, door, moves = s['landmark']['dive'], tuple(s['landmark']['door']), []
+
+    def cellsOf(m):
+        b = maps[m]['blocks']
+        return {(x, y): (c == 0, b['elevation'][y][x]) for y, row in enumerate(b['collision']) for x, c in enumerate(row)}
+
+    def go(m, start, goal, grid, shut=()):
+        moves.extend((d, (m, *c)) for d, c in surfTo({c: (ok, e or 3) for c, (ok, e) in grid.items()}, tuple(start), tuple(goal), {tuple(c) for c in shut} - {tuple(goal)}))
+
+    def take(m, start, spot, grid):
+        """Up to the item ball from one side, pick it up, step where it lay."""
+        for d, (dx, dy) in STEP.items():
+            c = (spot[0] - dx, spot[1] - dy)
+            if grid.get(c, (False,))[0] and grid[c][1] != 1:
+                go(m, start, c, grid, [spot])
+                moves.append((d.lower(), (m, *spot), 'smash'))
+                return
+        fail(f'{m}: nobody can stand beside the item at {spot}')
+    bed, below = dive['map'], cellsOf(dive['map'])
+    moves.append(('D', (bed, *door), 'dive'))
+    if 'mouth' not in dive:
+        up, w, h = tuple(s['landmark']['up']), maps[s['map']]['layout']['width'], maps[s['map']]['layout']['height']
+        pocket = {(x, y): top((x, y)) for x in range(w) for y in range(h)}
+        go(bed, door, up, below)
+        moves.append(('U', (s['map'], *up), 'rise'))
+        take(s['map'], up, dive['reward'], pocket)
+        go(s['map'], dive['reward'], up, pocket)
+        moves.append(('D', (bed, *up), 'dive'))
+        go(bed, up, door, below)
+    else:
+        (mx, my), way, (outer, inner) = dive['mouth'], dive['passage'], dive['rooms']
+        cave, first, last = (cellsOf(r['map']) for r in (way, outer, inner))
+        go(bed, door, (mx, my + 1), below, [(mx, my)])
+        moves.append(('U', (way['map'], *way['back']), 'warp'))
+        go(way['map'], way['back'], way['up'], cave)
+        moves.append(('U', (outer['map'], *outer['up']), 'rise'))
+        x, y = outer['on']
+        go(outer['map'], outer['up'], (x, y + 1), first, [(x, y)])
+        moves.append(('U', (inner['map'], *inner['back']), 'warp'))
+        take(inner['map'], inner['back'], inner['reward'], last)
+        go(inner['map'], inner['reward'], inner['back'], last)
+        moves.append(('D', (outer['map'], x, y + 1), 'warp'))
+        go(outer['map'], (x, y + 1), outer['up'], first, [(x, y)])
+        moves.append(('D', (way['map'], *way['up']), 'dive'))
+        go(way['map'], way['up'], way['back'], cave)
+        moves.append(('D', (bed, mx, my + 1), 'warp'))
+        go(bed, (mx, my + 1), door, below, [(mx, my)])
+    moves.append(('U', (s['map'], *door), 'rise'))
     return moves
 
 
