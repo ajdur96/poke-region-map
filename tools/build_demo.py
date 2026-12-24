@@ -72,7 +72,7 @@ rep('<script src="encounters/safariGen.js"></script>', '<script>\n' + _sg + '\n<
 rep('<script src="encounters/zoneProfiles.js"></script>', '<script>\n' + _zp + '\n</script>')
 _dp = open(os.path.join(ROOT, 'encounters', 'dungeonPlace.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonPlace.js"></script>', '<script>\n' + _dp + '\n</script>')
-for _f in ('src/forge/townPacking.js', 'src/forge/waterways.js', 'src/export/pokeemerald/slots.js'):
+for _f in ('src/forge/townPacking.js', 'src/forge/cityShapes.js', 'src/forge/waterways.js', 'src/export/pokeemerald/slots.js'):
     rep(f'<script src="{_f}"></script>', '<script>\n' + open(os.path.join(ROOT, *_f.split('/')), encoding='utf-8').read() + '\n</script>')
 _dd = open(os.path.join(ROOT, 'encounters', 'dungeonData.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonData.js"></script>', '<script>\n' + _dd + '\n</script>')
@@ -282,6 +282,18 @@ function demoPlaces(rng, used){
   return places;
 }
 
+// Built-up land round each place, wider for a bigger one, so the biggest cities can grow over it as they do on real land
+// cover. It goes into the land cover shares only: the drawn map keeps its own cover.
+function demoCities(places){
+  const drawn = state.cover; state.cover = drawn.slice();
+  for (const p of places){
+    const f = toSqF(p.lat, p.lon), r = SUB*0.35*Math.log10(p.pop/2000);
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++)
+      if ((state.terrain[y*SW + x] === T.LAND || state.terrain[y*SW + x] === T.HILL) && Math.hypot(x + .5 - f.x*SUB, y + .5 - f.y*SUB) < r) state.cover[y*SW + x] = C.URBAN;
+  }
+  state.zoneLc = buildZoneLc(null, 'cover', null); state.cover = drawn;
+}
+
 // A few named roads linking the biggest places (a spanning tree), so routes can follow and be named after them
 const ROAD_NAMES = ['Old Coast Road', "King's Highway", 'Ridgeline Road', 'Lantern Way', 'Sunset Highway', "Miner's Road",
   'Pilgrim Road', 'Harbor Road', 'Valley Highway', 'Market Road', 'Lighthouse Road', 'Meadow Way'];
@@ -310,10 +322,10 @@ function demoForge(opts = {}){                   // opts.seed: a repeatable regi
   state.gen = makeGen(demoBounds(rng), 10);
   demoTerrain(rng, used);
   const landmarks = demoFeatures(rng, used), places = demoPlaces(rng, used);
-  demoRoads(rng, places);
+  demoRoads(rng, places); demoCities(places);
   state.source = { places, landmarks };
   state.towns = pickTowns(places, TOWN_COUNT, $('landmarks').checked, landmarks, { variant:0 });
-  layRoutes(); renumber(); suggestRegionName();
+  growTowns(); layRoutes(); renumber(); suggestRegionName();
   const st = townById(state.startId); state.cursor = st ? { x:st.x, y:st.y } : { x:0, y:0 };
   startReveal('terrain'); startReveal('routes');
   refreshTheme(); render(); showInfo();
