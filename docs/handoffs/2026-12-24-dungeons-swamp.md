@@ -1,7 +1,7 @@
 # Dungeon interiors handoff, 2026-12-24 (swamps)
 
 ## 1. Phase, branch, PR, account
-D4. Built on top of PR 52 and kept out of it; goes up as its own pull request once that one is merged. Account A.
+D4. Built after PR 52 (merged 2026-12-24; the owner approved its looks with it, so their sets in `overworld/approvedPairs.json` say so now). Branch `claude/project-thread-w87sit`. Account A.
 - `overworld/solver/forest.js` draws swamps too: open ground, single trees, very tall grass, mud. Settings `trees` and `mud` in `overworld/dungeonStyles.json`.
 - `engine/swamp`: gates, the foot of very tall grass, and mud drawn for this project.
 - Walked in the game (`landmarks`): 8,807 of 8,807 steps.
@@ -16,7 +16,7 @@ None.
 The mud, by eye (set `swamp` in `overworld/approvedPairs.json`).
 
 ## 5. Next step
-Trick house, then shipwreck, dive spot and tower after the owner's word on the sketches.
+The mansion (rooms and statue switches, the owner's pick), then the trick house, then shipwreck, dive spot and tower after the owner's word on the sketches.
 
 ## 6. Sessions spent
 1.
