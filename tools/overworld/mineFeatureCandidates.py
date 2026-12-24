@@ -30,9 +30,6 @@ import os
 import struct
 import sys
 
-import numpy as np
-from PIL import Image, ImageDraw
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from measureForestSecondaries import loadClassifier   # noqa: E402
@@ -193,6 +190,7 @@ def mineTemplates(routes):
 
 
 def mineTemplatesOfSize(routes, CHUNK):
+    import numpy as np      # here, so that reading the routes needs only Python itself
     chunks = []
     for m in routes:
         w, h, cl = m['w'], m['h'], m['cl']
@@ -261,6 +259,7 @@ LABEL = 14
 
 
 def drawWindow(render, routes, src, ww, hh, mask=None):
+    from PIL import Image
     m = next(r for r in routes if r['route'] == src['route'])
     im = Image.new('RGB', (ww*16, hh*16), (40, 40, 40))
     for y in range(hh):
@@ -276,6 +275,7 @@ def drawWindow(render, routes, src, ww, hh, mask=None):
 
 
 def sheet(render, routes, stamps, templates, outPath, ids=None):
+    from PIL import Image, ImageDraw
     items = []
     ids = ids or [f'H{i}' for i in range(1, len(stamps) + 1)] + [f'T{i}' for i in range(1, len(templates) + 1)]
     for i, c in enumerate(stamps, 1):
