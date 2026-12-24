@@ -6,7 +6,8 @@ patches the engine's C after the package is applied, so the harness's next run r
   - the truck and the house are skipped: the player starts on Route 101 at START, away from the
     Birch-rescue triggers
   - the player is named PLAYER (boy); one Pokémon (STARTER at STARTER_LEVEL) is in the party
-  - the party's Pokémon knows Surf in its last move slot and the player has the badge for it, so sea routes can be tried
+  - the party's Pokémon knows Strength, Rock Smash and Surf in its last three move slots and the player has the badges for them, so
+    sea routes and the caves' puzzles can be tried
   - the PokéNav is in the Start menu, so the region map (the Forge's Town Map) can be looked at
   - the opening story is marked done (Birch rescued, starter, Pokédex, running shoes), so Route 101's
     and Littleroot's intro triggers stay quiet. Later story (rival, Route 103) is untouched; the
@@ -46,6 +47,8 @@ STORY_VARS = [('VAR_ROUTE101_STATE', 3), ('VAR_BIRCH_LAB_STATE', 5), ('VAR_LITTL
 class QuickStartError(Exception):
     pass
 
+FIELD_MOVES = [('MOVE_STRENGTH', 3, 'FLAG_BADGE04_GET'), ('MOVE_ROCK_SMASH', 2, 'FLAG_BADGE03_GET'), ('MOVE_SURF', 1, 'FLAG_BADGE05_GET')]      # move, slot from the last, badge
+
 
 def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
     """(file, exact text, replacement): each target must appear exactly once on the pinned engine.
@@ -77,8 +80,7 @@ def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
          '        StringCopy(gSaveBlock2Ptr->playerName, sQuickStartName);\n'
          '        gSaveBlock2Ptr->playerGender = MALE;\n'
          f'        ScriptGiveMon({starter}, {level}, ITEM_NONE);\n'
-         '        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], MOVE_SURF, MAX_MON_MOVES - 1);\n'
-         '        FlagSet(FLAG_BADGE05_GET);\n'
+         + ''.join(f'        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], {move}, MAX_MON_MOVES - {slot});\n        FlagSet({badge});\n' for move, slot, badge in FIELD_MOVES)
          + ''.join(f'        FlagSet({f});\n' for f in STORY_FLAGS)
          + ''.join(f'        VarSet({v}, {n});\n' for v, n in STORY_VARS)
          + '    }\n}\n'),
