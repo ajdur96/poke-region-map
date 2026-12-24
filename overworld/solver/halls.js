@@ -18,12 +18,10 @@ function floor(L, style, k, seed){
   return null;
 }
 
-function draw(L, style, k, r){
-  const first = k === 0, last = k === style.floors.length - 1, [w, h] = style.floors[k], int = (a, b) => a + Math.floor(r()*(b - a + 1)), pick = a => a[Math.floor(r()*a.length)], no = why => { if (style.why) style.why(why); return null; };
-  const at = (x, y) => y*w + x, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h, [minW, minH] = style.roomLeast, [maxW, maxH] = style.roomMost;
-
-  // the plan: tops of walls
-  const top = new Uint8Array(w*h), cuts = [];
+// The walls of a floor: a plan of their tops, with a doorway through every cut, and what stands where below them. Null where they come too close to one another; the mansion's walls are laid out by it too (mansion.js)
+function plan(w, h, style, r, no){
+  const int = (a, b) => a + Math.floor(r()*(b - a + 1)), pick = a => a[Math.floor(r()*a.length)], at = (x, y) => y*w + x, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h, [minW, minH] = style.roomLeast, [maxW, maxH] = style.roomMost;
+  const top = new Uint8Array(w*h), cuts = [], doors = [];
   for (let x = 0; x < w; x++) top[at(x, 0)] = top[at(x, h - 1)] = 1;
   for (let y = 0; y < h; y++) top[at(0, y)] = top[at(w - 1, y)] = 1;
   const cut = (x0, y0, x1, y1) => {          // the ground within a wall all round, faces included
@@ -39,10 +37,10 @@ function draw(L, style, k, r){
     const spots = [];
     if (c.x !== undefined){ const g = FACE + style.doorHeight; for (let y = c.y0; y + g - 1 <= c.y1; y++){ if (y !== c.y0 && y - c.y0 < 3) continue; if (y + g - 1 !== c.y1 && c.y1 - (y + g - 1) < 2) continue;
       let ok = true; for (let j = y - 1; j <= y + g && ok; j++) if (j > c.y0 - 1 && j <= c.y1) for (const i of [-1, 1]) if (top[at(c.x + i, j)] || (j >= y && j < y + FACE && y !== c.y0 && top[at(c.x + i, j - FACE)])) ok = false;
-      if (ok) spots.push(() => { for (let j = y; j < y + g; j++) top[at(c.x, j)] = 0; }); } }
+      if (ok) spots.push(() => { for (let j = y; j < y + g; j++) top[at(c.x, j)] = 0; doors.push({ x:c.x, y, w:1, h:g }); }); } }
     else { const g = style.doorWidth; for (let x = c.x0; x + g - 1 <= c.x1; x++){ if (x !== c.x0 && x - c.x0 < 2) continue; if (x + g - 1 !== c.x1 && c.x1 - (x + g - 1) < 2) continue;
       let ok = true; for (let i = x - 1; i <= x + g && ok; i++) if (i >= c.x0 && i <= c.x1 && (top[at(i, c.y - 1)] || top[at(i, c.y + 1)])) ok = false;
-      if (ok) spots.push(() => { for (let i = x; i < x + g; i++) top[at(i, c.y)] = 0; }); } }
+      if (ok) spots.push(() => { for (let i = x; i < x + g; i++) top[at(i, c.y)] = 0; doors.push({ x, y:c.y, w:g, h:1 }); }); } }
     if (!spots.length) return false; pick(spots)(); return true;
   };
   for (const c of cuts){ if (!open(c)) return no('a wall with no place for a door'); if (r() < style.loops) open(c); }
@@ -52,6 +50,14 @@ function draw(L, style, k, r){
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++){ const m = K(x, y);
     if (m === 'C' && (K(x, y + 1) !== 'F' || K(x, y + 2) !== '.' || K(x, y + 3) !== '.')) return no('a wall too close to another');
     if (m === 'C' && K(x + 1, y) === 'F' || m === 'F' && K(x + 1, y) === 'C') return no('faces of two heights side by side'); }
+  return { top, cuts, doors, kind, K };
+}
+
+function draw(L, style, k, r){
+  const first = k === 0, last = k === style.floors.length - 1, [w, h] = style.floors[k], int = (a, b) => a + Math.floor(r()*(b - a + 1)), pick = a => a[Math.floor(r()*a.length)], no = why => { if (style.why) style.why(why); return null; };
+  const at = (x, y) => y*w + x, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+  const p = plan(w, h, style, r, no); if (!p) return null;
+  const { top, cuts, kind, K } = p;
 
   const cells = new Array(w*h).fill(null), solid = (c, v) => { cells[c] = [v, 1, 0]; }, free = (c, v) => { cells[c] = [v, 0, 3]; }, T = (x, y) => K(x, y) === 'T';
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (T(x, y)){
@@ -117,7 +123,7 @@ function draw(L, style, k, r){
 
 function floors(L, style, seed){ const out = style.floors.map((_, k) => floor(L, style, k, (seed + k*1009) >>> 0)); return out.every(Boolean) ? out : null; }
 
-const api = { floors, floor };
+const api = { floors, floor, plan };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldHalls = api;
 })(typeof self !== 'undefined' ? self : this);

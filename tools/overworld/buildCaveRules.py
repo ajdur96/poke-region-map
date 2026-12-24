@@ -574,6 +574,241 @@ def hallPairs():
     return {d: sorted([at(names[a]), at(names[b])] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
 
 
+# A mansion as FireRed's (overworld/solver/mansion.js, engine/mansionHalls), by FireRed's numbers. Tops of walls by the sides they go on to, west, east and south
+MANSION_BARS = [760, 761, 762, 768, 769, 770, 848, 856, 864, 872, 880]
+MANSION = {'black': 8, 'side': {'left': {'': 680, 'wall': 672, 'edge': 739}, 'right': {'': 684, 'wall': 676, 'edge': 740}}, 'foot': {'left': [817, 825, 833], 'right': [818, 826, 834]},
+           'join': {'E': 749, 'W': 750, 'WE': 751}, 'wall': {'': 701, 'S': 692, 'WE': 674, 'E': 755, 'W': 756, 'ES': 757, 'WS': 758, 'WES': 759, 'first': 673, 'last': 675},
+           'cap': {'': 682, 'W': 763, 'E': 764, 'WE': 677, 'first': 681, 'last': 683}, 'face': {'': 690, 'W': 771, 'E': 772, 'WE': 685, 'first': 689, 'last': 691},
+           'edge': {'': 693, 'E': 747, 'W': 748, 'WE': 668, 'dark': 731, 'first': 667, 'last': 669}, 'floor': {'': 644, 'dark': 645, 'first': 648, 'last': 649}, 'dark': {'right': 652, 'under': 653, 'corner': 661},
+           'stairs': {'up': [[0, 0, 884], [725, 726, 727], [733, 734, 735], [741, 742, 743], [890, 653, 653]], 'down': [[0, 0, 0], [723, 0, 0], [720, 721, 722], [728, 729, 730], [736, 737, 738]], 'open': [733, 741, 890, 653, 722, 730, 736, 737, 738]},
+           'rug': [694, 710, 695], 'way': [744, 745, 746], 'wayUnder': [26, 27, 28], 'statue': 796, 'pillar': [[693, 0], [701, 0], [709, 652], [717, 652], [653, 661]], 'rubble': [715, 716],
+           'table': [[776, 777, 778, 0], [784, 785, 786, 652], [792, 793, 794, 652], [800, 801, 802, 652]], 'chair': {'W': 752, 'E': 753}, 'plant': [779, 787], 'potted': [804, 803],
+           'consoles': [[682, 797, 805], [682, 798, 806], [791, 799, 807]], 'window': [[888, 889], [896, 897]],
+           'torn': {'NW': 696, 'N': 697, 'NE': 698, 'W': 704, 'E': 706, 'SW': 712, 'S': 713, 'SE': 714, 'inNW': 708, 'inNE': 707, 'inSW': 700, 'inSE': 699},
+           'open': [644, 652, 653, 661, 693, 776, 777, 778, 800, 801, 802]}
+
+
+def mansion():
+    """The same with the ids of engine/mansionHalls."""
+    n = named('mansionHalls')
+    own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else v and n[f'mansion {v}']          # noqa: E731
+    with open(os.path.join(HERE, '..', '..', 'engine', 'mansionHalls', 'metatiles.json'), encoding='utf-8') as f:
+        solid = {m['id']: m['collision'] for m in json.load(f)['metatiles']}
+    runs = [[n[f'switch {s}: {b} shut in {i}'] for i in (0, 1) for b in MANSION_BARS] + [n[f'switch {s}: statue']] for s in (0, 1)]
+    return {'secondary': 'mansionhalls', 'music': 'MUS_RG_POKE_MANSION', **own(MANSION), 'bar': len(MANSION_BARS), 'switch': runs, 'switchShut': [[solid[m] for m in run] for run in runs]}
+
+
+def mansionPairs():
+    """What may stand beside what in the mansion: the tops of walls join where both go on, their edge lies over the floor behind them, two tiles of face stand below every top with nothing
+    south of it, floor is in shadow beside and below a wall, and whatever is made of several tiles stands whole. Written without a look at overworld/solver/mansion.js, which it is there to check."""
+    n, t = named('mansionHalls'), {}
+    put = lambda m, kind, v='', **more: t.__setitem__(m, {'kind': kind, 'v': v, 'E': None, 'W': None, 'S': None, 'N': None, **more})          # noqa: E731
+    M = MANSION
+    for m, k in ((701, 'N'), (692, 'NS'), (674, 'EW'), (673, 'EW first'), (675, 'EW last'), (755, 'E'), (756, 'W'), (757, 'ES'), (758, 'SW'), (759, 'ESW'), (749, 'NS e'), (750, 'NS w'), (751, 'NS ew')):
+        put(m, 'top', k)
+    for side, d in M['side'].items():
+        for k, m in d.items():
+            put(m, side, k)
+    for side, ms in M['foot'].items():
+        for i, m in enumerate(ms):
+            put(m, side, f'foot {i}')
+    for kind in ('cap', 'face'):
+        for k, m in M[kind].items():
+            put(m, kind, k)
+    for m in (884, 888, 889, 791):
+        put(m, 'cap')
+    for m in (725, 726, 727, 723, 797, 798, 799, 804, 896, 897):
+        put(m, 'face')
+    for k, m in M['edge'].items():
+        put(m, 'edge', k)
+    # floor: '' in the light, 'dark' in a wall's shadow, '*' either; what several tiles make is joined below
+    for m, k in ((644, ''), (645, 'dark'), (648, 'first'), (649, 'last'), (652, ''), (653, ''), (661, ''), (694, '*'), (710, '*'), (695, '*'), (744, ''), (745, ''), (746, ''), (715, ''), (716, ''), (752, ''), (753, ''), (779, ''), (787, ''),
+                 (803, 'dark'), (805, 'dark'), (806, 'dark'), (807, 'dark'), (722, 'dark'), (720, 'dark'), (721, 'dark'), (728, ''), (729, ''), (730, ''), (736, ''), (737, ''), (738, ''), (733, 'dark'), (734, 'dark'), (735, 'dark'),
+                 (741, ''), (742, ''), (743, ''), (890, ''), (796, ''), (709, ''), (717, ''), *((m, '') for row in M['table'] for m in row[:3]), *((m, '') for m in M['torn'].values())):
+        put(m, 'floor', k)
+    for m in (26, 27, 28, 8):
+        put(m, 'black')
+    for s in (0, 1):
+        for i in (0, 1):
+            for b, o in ((760, 645), (761, 644), (762, 644), (768, 645), (769, 644), (770, 644), (848, 677), (856, 685), (864, 645), (872, 644), (880, 693)):
+                put(f'switch {s}: {b} shut in {i}', 'bar', (b if i == s else o, i, s, b))
+        put(f'switch {s}: statue', 'floor', '')
+    join = lambda a, b, d: (t[a].__setitem__(d, b), t[b].__setitem__({'E': 'W', 'S': 'N'}[d], a))          # noqa: E731
+    pieces = [[row[:3] for row in M['table']], [[720, 721, 722], [728, 729, 730], [736, 737, 738]], [[733, 734, 735], [741, 742, 743]], [[888, 889], [896, 897]], [[725, 726, 727], [733, 734, 735]], [[744, 745, 746], [26, 27, 28]]]
+    for piece in pieces:
+        for y, row in enumerate(piece):
+            for x, m in enumerate(row):
+                if x + 1 < len(row):
+                    join(m, row[x + 1], 'E')
+                if y + 1 < len(piece):
+                    join(m, piece[y + 1][x], 'S')
+    for a, b in ((694, 710), (710, 695)):
+        join(a, b, 'E')
+    for a, b in ((723, 720), (884, 727), (779, 787), (804, 803), (791, 799), (799, 807), (797, 805), (798, 806), (709, 717)):
+        join(a, b, 'S')
+    t[741]['S'], t[890]['N'] = 890, 741
+    fixed = {(k, d): m[d] for k, m in t.items() for d in 'EWSN' if m[d] is not None}
+    torn, inner = {m: k for k, m in M['torn'].items()}, {715, 716}
+    # a torn tile's sides that go on as torn floor: for each side, which of its two halves
+    half = {'NW': 'es', 'N': 'ews', 'NE': 'ws', 'W': 'nes', 'E': 'nws', 'SW': 'ne', 'S': 'new', 'SE': 'nw', 'inNW': 'news', 'inNE': 'news', 'inSW': 'news', 'inSE': 'news'}
+    corner = lambda m, c: m in inner or m in torn and (torn[m] != f'in{c}' if torn[m].startswith('in') else {'NW': 'SE', 'N': 'SW SE', 'NE': 'SW', 'W': 'NE SE', 'E': 'NW SW', 'SW': 'NE', 'S': 'NW NE', 'SE': 'NW'}[torn[m]].split().__contains__(c))          # noqa: E731
+    sides = lambda m, d: m in inner or m in torn and d in half[torn[m]]          # noqa: E731
+    shut = lambda q: q['kind'] in ('top', 'cap', 'face', 'left', 'right')          # noqa: E731
+    lit = {760: 'dark', 768: 'dark', 864: 'dark'}
+
+    def view(m, d):
+        """A barrier's tile as what it stands in the place of: floor between two faces, or the end of a wall and the floor before it."""
+        q = t[m]
+        if q['kind'] != 'bar':
+            return q
+        b = q['v'][3]
+        return {**q, 'kind': 'cap' if b == 848 else 'face' if b == 856 else 'edge' if b == 880 else 'floor', 'v': 'WE' if b in (848, 856) else '' if b not in lit else lit[b]}
+
+    def beside(a, b):
+        if (a, 'E') in fixed or (b, 'W') in fixed:
+            return fixed.get((a, 'E')) == b and fixed.get((b, 'W')) == a
+        p, q = view(a, 'E'), view(b, 'W')
+        if t[a]['kind'] == 'bar' or t[b]['kind'] == 'bar':          # a barrier across a face stands whole, between two faces or tops
+            u, v = t[a], t[b]
+            wide = lambda z: z['kind'] == 'bar' and z['v'][3] < 800          # noqa: E731
+            tops = lambda side: (('top', 'NS'), ('top', 'N'), ('top', 'ES' if side == 'right' else 'SW'), ('top', 'NS e' if side == 'right' else 'NS w'), (side, ''))          # noqa: E731
+            if wide(u) and wide(v):
+                return u['v'][1:3] == v['v'][1:3] and v['v'][3] == u['v'][3] + 1
+            if wide(u):
+                part = {762: 'cap', 770: 'face'}.get(u['v'][3])
+                return part is not None and (q['kind'], q['v']) in ((part, 'W'), (part, 'WE'), *tops('right'))
+            if wide(v):
+                part = {760: 'cap', 768: 'face'}.get(v['v'][3])
+                return part is not None and (p['kind'], p['v']) in ((part, 'E'), (part, 'WE'), *tops('left'))
+            if u['kind'] == v['kind']:
+                return False
+        k, m = p['kind'], q['kind']
+        if a in torn or a in inner or b in torn or b in inner:
+            if sides(a, 'e') != sides(b, 'w') or sides(a, 'e') and (corner(a, 'NE') != corner(b, 'NW') or corner(a, 'SE') != corner(b, 'SW')):
+                return False
+        if k == 'left':
+            v = p['v']
+            if v.startswith('foot'):
+                return (m, q['v']) == (('top', 'EW'), ('cap', ''), ('face', ''))[int(v[-1])]
+            if v == 'wall':
+                return b == 673
+            if v == 'edge':
+                return b == 667
+            return m in ('cap', 'face') and q['v'] == 'first' or m == 'floor' and q['v'] in ('dark', 'first', '*')
+        if m == 'right':
+            v = q['v']
+            if v.startswith('foot'):
+                return (k, p['v']) == (('top', 'EW'), ('cap', ''), ('face', ''))[int(v[-1])]
+            if v == 'wall':
+                return a == 675
+            if v == 'edge':
+                return a == 669
+            return a in (884, 727) or k in ('cap', 'face') and p['v'] == 'last' or k == 'floor' and p['v'] not in ('first',)
+        if 'black' in (k, m):
+            return k == m
+        if m == 'left' or k == 'right':
+            return False
+        arms = lambda z: z['v'].split(' ')[0]          # noqa: E731
+        if k == m == 'top':
+            if 'last' in p['v'] or 'first' in q['v']:
+                return False
+            return 'E' in arms(p) and 'W' in arms(q)
+        if k == 'top' and 'E' in arms(p) or m == 'top' and 'W' in arms(q):
+            return False
+        # the edge of a top, over the floor behind it, goes on where the top does
+        on = lambda z, d: z['kind'] == 'edge' and (d in z['v'] and z['v'] not in ('first', 'last', 'dark') or z['v'] in ('dark', 'first', 'last')) or z['kind'] == 'top' and d.lower() in z['v'].partition(' ')[2] and arms(z) == 'NS'          # noqa: E731
+        if on(p, 'E') != on(q, 'W'):
+            return False
+        if m == 'edge':
+            return {'dark': k in ('top', 'cap', 'face'), 'first': False}.get(q['v'], k in ('floor', 'edge') or k == 'top' and q['v'] == 'last') and not (k == 'floor' and q['v'] == 'dark')
+        if k in ('cap', 'face') and m in ('cap', 'face'):
+            return k == m and p['v'] in ('', 'W', 'first') and q['v'] in ('', 'E', 'last')
+        if k in ('cap', 'face') and p['v'] == 'last' or m in ('cap', 'face') and q['v'] == 'first':
+            return False
+        if k in ('cap', 'face'):
+            if ('E' in p['v']) != (m in ('floor', 'edge')):
+                return False
+        if m in ('cap', 'face') and ('W' in q['v']) != (k in ('floor', 'edge')):
+            return False
+        if m == 'floor':
+            if q['v'] == 'first':
+                return False
+            if shut(p):
+                return q['v'] in ('dark', '*', 'last') or (a, b) == (701, 644)          # a pillar's top casts none
+        return not (k == 'floor' and p['v'] == 'last')
+
+    def below(a, b):
+        if (a, 'S') in fixed or (b, 'N') in fixed:
+            return fixed.get((a, 'S')) == b and fixed.get((b, 'N')) == a
+        p, q = view(a, 'S'), view(b, 'N')
+        if t[a]['kind'] == 'bar' or t[b]['kind'] == 'bar':
+            u, v = t[a], t[b]
+            order = {760: 768, 761: 769, 762: 770, 848: 856, 856: 864, 864: 872, 872: 880}
+            if u['kind'] == v['kind'] == 'bar':
+                return u['v'][1:3] == v['v'][1:3] and order.get(u['v'][3]) == v['v'][3]
+            if u['kind'] == 'bar':
+                b0 = u['v'][3]
+                return b in (692, 749, 750, 751) if b0 == 880 else b0 in (768, 769, 770) and q['kind'] in ('floor', 'edge') and (q['v'] == 'dark' or b0 != 768 and q['v'] == '') and q['kind'] == 'floor'
+            b0 = v['v'][3]
+            return a == 701 if b0 == 848 else b0 in (760, 761, 762) and p['kind'] == 'floor' and a in (645, 644) and (a == 645 or b0 != 760)
+        k, m = p['kind'], q['kind']
+        if a in torn or a in inner or b in torn or b in inner:
+            if sides(a, 's') != sides(b, 'n') or sides(a, 's') and (corner(a, 'SW') != corner(b, 'NW') or corner(a, 'SE') != corner(b, 'NE')):
+                return False
+        if k in ('left', 'right') or m in ('left', 'right'):
+            if k != m:
+                return k == 'left' and b == 8 or k == 'right' and b == 8
+            u, v = p['v'], q['v']
+            if u.startswith('foot') or v == 'foot 1' or v == 'foot 2':
+                return u.startswith('foot') and v.startswith('foot') and int(v[-1]) == int(u[-1]) + 1
+            return (u == 'edge') == (v in ('wall', 'foot 0'))
+        if 'black' in (k, m):
+            return m == 'black' and (k in ('floor', 'black') and b == 8 and a not in (26, 27, 28) or a == 692 and b == 8 or k == 'black' and False)
+        arms = lambda z: z['v'].split(' ')[0]          # noqa: E731
+        south = {'EW', 'E', 'W', 'N'}
+        if m == 'top':
+            want = {'EW': 'ew', 'ESW': 'ew', 'E': 'e', 'ES': 'e', 'W': 'w', 'SW': 'w'}.get(arms(q))
+            if k == 'top':
+                return p['v'].partition(' ')[2] == want if want else (arms(p) in ('NS', 'ES', 'SW', 'ESW') and not p['v'].partition(' ')[2])
+            if k != 'edge':
+                return False
+            v = p['v']
+            if want is None:
+                return v == ''
+            if v == 'first' or 'first' in q['v']:
+                return v == 'first' and (b in (673, 674))
+            if v == 'last' or 'last' in q['v']:
+                return v == 'last' and (b in (675, 674))
+            return v == 'dark' and want == 'ew' or v.lower() in (want, want[::-1])
+        if k == 'edge':
+            return b == 701 and a == 693 or b in (709,) and False
+        if k == 'top':
+            if a == 701 and b == 709:
+                return True
+            if arms(p) not in south:
+                return False
+            if m != 'cap':
+                return False
+            if a == 673:
+                return q['v'] == 'first'
+            if a == 675:
+                return q['v'] == 'last' or b == 884
+            if a == 674:
+                return q['v'] == ''
+            return q['v'] == {'E': 'W', 'W': 'E', 'N': 'WE'}[arms(p)]
+        if k == 'cap':
+            return m == 'face' and p['v'] == q['v']
+        if k == 'face':
+            if m == 'black':
+                return b == 8
+            return m == 'floor' and (q['v'] == '*' or q['v'] == {'first': 'first', 'last': 'last'}.get(p['v'], 'dark'))
+        if m in ('cap', 'face'):
+            return False
+        return not (m == 'floor' and q['v'] in ('first', 'last')) and not (b in (720, 733, 709, 803, 805, 806, 807))
+    names = {m: m if isinstance(m, str) else f'mansion {m}' for m in t}
+    return {d: sorted([n[names[a]], n[names[b]]] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
+
+
 # The heights of a Dotted Hole tile's corners, north-west, north-east, south-west, south-east: 0 floor, 1 the top of the wall that borders it, 2 of one behind that
 CORNERS = {'S': (1, 1, 0, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'inSE': (1, 1, 1, 0), 'inSW': (1, 1, 0, 1),
            'N': (0, 0, 1, 1), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'inNE': (1, 0, 1, 1), 'inNW': (0, 1, 1, 1)}
@@ -637,6 +872,41 @@ def woods(kb):
     return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
 
 
+# Which corners of a mud tile are mud: north-west, north-east, south-west, south-east
+MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
+       'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}
+
+
+def swampPairs(kb):
+    """What may stand beside what in a swamp, but for General's own pairs: Petalburg Woods' gates and the foot of Route 119's very tall grass as Emerald has them, and mud whose corners meet."""
+    n, wood, wild = named('swamp'), {517: 'path', 515: 'gate N', 516: 'gate S'}, {520: 'foot of very tall grass'}
+    general, out = set(gather({k: v for k, v in WOODS.items() if k != 'border'})) | {WOODS['grass'], VERY_TALL}, {}
+    mud = {i: MUD[name.partition('edge ')[2] if 'edge' in name else ''] for name, i in n.items() if name.startswith('mud')} | {WOODS['grass']: (0, 0, 0, 0)}
+    for d, (a0, a1, b0, b1) in (('east', (1, 3, 0, 2)), ('south', (2, 3, 0, 1))):
+        have = set()
+        for ctx, own in (('rustboro', wood), ('fortree', wild)):
+            at = lambda i: n[own[i]] if i in own else i if i in general else None          # noqa: E731,B023
+            have |= {(at(a), at(b)) for a, b, *_ in kb['adjacency'][ctx][d] if (a in own or b in own) and at(a) is not None and at(b) is not None}
+        # the side of a mud tile with no mud on it is grass, and stands wherever grass may
+        like = lambda i, q0, q1: [i] + ([m for m, p in mud.items() if m != i and (p[q0], p[q1]) == (0, 0)] if i == WOODS['grass'] else [])          # noqa: E731
+        beside = have | {(a, b) for a, b, *_ in kb['adjacency']['general'][d] if WOODS['grass'] in (a, b) and a in general and b in general}
+        have |= {(p, q) for a, b in beside for p in like(a, a0, a1) for q in like(b, b0, b1) if p > 511 or q > 511}
+        out[d] = sorted(list(p) for p in have | {(a, b) for a, p in mud.items() for b, q in mud.items() if a + b > 2*WOODS['grass'] and (p[a0], p[a1]) == (q[b0], q[b1])})
+    return out
+
+
+VERY_TALL = 21
+
+
+def swamp(kb):
+    """A swamp (overworld/solver/forest.js, engine/swamp): the forest's trees and ponds on open ground, very tall grass and mud."""
+    n = named('swamp')
+    own = {**WOODS, 'secondary': 'swamp', 'tall': VERY_TALL, 'tallFoot': n['foot of very tall grass'], 'path': n['path'], 'gate': {'N': n['gate N'], 'S': n['gate S']},
+           'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet']}
+    ids, pairs = set(gather(own)), swampPairs(kb)
+    return {**own, **{d: sorted({(a, b) for a, b, *_ in kb['adjacency']['general'][d] if a in ids and b in ids} | {tuple(p) for p in pairs[d]}) for d in ('east', 'south')}}
+
+
 def graves(kb):
     ids = set(gather(GRAVES))
     return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
@@ -649,7 +919,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'inFog': IN_FOG}
 
 
 def main():

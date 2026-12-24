@@ -9,6 +9,8 @@
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
  * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
  *
+ * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/mansionHalls).
+ *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *
  * A step whose NAME starts with "dive" or "rise" goes under water or comes up from there, on the spot: A asks (B under water), A says yes.
@@ -46,6 +48,7 @@ static size_t NUM_STEPS;
 #define SURF_MAX 3600
 #define TALK 400             /* a field move's questions and pictures, before the direction is tried again */
 #define WARP_MAX 600
+#define READ 150             /* a line of text, before A goes on */
 #define DIVE_FADE 240
 #define BOOT_MAX 7200
 
@@ -204,6 +207,10 @@ int main(int argc, char** argv) {
             now = readState();
             if (now.x != before.x || now.y != before.y || now.group != before.group || now.num != before.num)
                 break;
+        }
+        for (int b = 0; !strncmp(s->name, "press", 5) && b < 4; b++) {          // the switch, the question, yes, the answer
+            frames(2, 1u << KEY_A);
+            frames(READ, 0);
         }
         int walkAt = !strncmp(s->name, "push", 4) || !strncmp(s->name, "smash", 5);
         if (s->surf) {                 // facing the water, rock or boulder now: A opens the question, A again says yes; a rock or boulder is then walked at
