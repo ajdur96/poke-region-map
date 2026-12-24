@@ -3,9 +3,12 @@
 //
 //   Mt. Pyre       terraces of grass one behind the other against the sky, cliffs several steps high, pockets off to the side
 //   Mt. Ember      fronts that step every tile or four, never two terraces alike, and a small top
-//   Mt. Chimney    a wide top, the ground falling away in uneven steps on both sides
+//   Mt. Chimney    the ground falling away in uneven steps on both sides
 //   Jagged Pass    one-way ledges, lone rocks, tall grass in odd patches
 //   Sevault Canyon outcrops in the way, and a cave mouth in the cliff itself
+//
+// Owner, the same day: they should "feel precarious, not like you could play soccer". So the top is a few tiles across, the terraces are
+// shelves three or four deep, and the cliffs between them are high.
 //
 // A peak is a stack of levels, each lying inside the one below it: terraces of grass, and between and around them bare rock, a level for
 // each step of a cliff. The way up through the mountain comes out of a cave mouth on the lowest terrace; stairs lead from terrace to
@@ -15,17 +18,18 @@
 
 const DRAWS = 1500, SIDE = 8, ABOVE = 7, BELOW = 7;           // rock or sky kept round the ground, more than a screen shows
 // how many terraces, how wide the top is, how far each terrace reaches past the one above on either side, how deep it is, how high the
-// cliffs are, how often there is a small lake. Claude's starting values
+// cliffs are. Claude's starting values
 const STYLES = {
-  steps:   { tiers:[3, 4], top:[8, 12], side:[3, 8],  deep:[4, 7],  cliff:[1, 3], outcrops:[2, 4], ledges:[0, 1], tarn:0 },
-  meadow:  { tiers:[2, 2], top:[16, 24], side:[3, 9], deep:[8, 11], cliff:[1, 2], outcrops:[4, 7], ledges:[1, 3], tarn:0.7 },
-  spire:   { tiers:[2, 3], top:[6, 9],  side:[6, 12], deep:[7, 10], cliff:[3, 5], outcrops:[3, 6], ledges:[0, 2], tarn:0.3 },
-  lopsided:{ tiers:[3, 3], top:[8, 13], side:[3, 15], deep:[5, 8],  cliff:[1, 4], outcrops:[3, 5], ledges:[1, 2], tarn:0.3 },
+  steps:   { tiers:[3, 5], top:[4, 6], side:[3, 4], deep:[3, 4], cliff:[1, 3], outcrops:[1, 3], ledges:[0, 1] },
+  spire:   { tiers:[2, 3], top:[3, 5], side:[3, 5], deep:[3, 4], cliff:[4, 7], outcrops:[1, 3], ledges:[0, 0] },
+  lopsided:{ tiers:[3, 4], top:[4, 6], side:[3, 9], deep:[3, 4], cliff:[2, 4], outcrops:[2, 4], ledges:[0, 1] },
+  knob:    { tiers:[2, 3], top:[4, 7], side:[3, 7], deep:[3, 4], cliff:[2, 4], outcrops:[1, 3], ledges:[0, 1] },
 };
+const MOUTH = 3;                                              // steps of the cliff over the lowest terrace: a cave mouth fits in it
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
-// L: rules-cave.json's peak. { w, h, cells:[metatile, collision, elevation], ways:{ back:the cave mouth, end:the highest ground }, style, lakes, ledges } or null
+// L: rules-cave.json's peak. { w, h, cells:[metatile, collision, elevation], ways:{ back:the cave mouth, end:the highest ground }, style, ledges } or null
 function summit(L, seed, style = null){
   const legal = L.legal || (L.legal = [L.east, L.south].map(p => new Set(p.map(([a, b]) => a*1024 + b)))), names = Object.keys(STYLES), name = style || names[Math.floor(rng(seed ^ 0x5EA7)()*names.length)];
   for (let n = 0; n < DRAWS; n++){ const s = draw(L, STYLES[name], rng((seed + n*7919) >>> 0), legal); if (s){ s.draws = n + 1; s.style = name; return s; } }
@@ -46,11 +50,11 @@ function draw(L, spec, r, legal){
   const ring = (g, loose) => { const at = x => Math.max(...[x - 1, x, x + 1].map(i => (g.B.has(i) ? g.B.get(i) : -1))), B = new Map(); let add = 0, run = 0;
     for (let x = g.x0 - 1; x <= g.x1 + 1; x++){ if (loose && run-- <= 0){ add = int(0, 2); run = int(2, 6); } B.set(x, at(x) + 1 + add); } return { x0:g.x0 - 1, x1:g.x1 + 1, top:g.top + 1, B:stout(B), grass:false }; };
   const tiers = int(...spec.tiers), levels = [], wide = int(...spec.top); let g = { x0:0, x1:wide - 1, top:0, grass:true };
-  g.B = front(0, wide - 1, int(...spec.deep) - 1, int(0, 2), () => 3); levels.push(g);
+  g.B = front(0, wide - 1, int(...spec.deep) - 1, int(0, 1), () => 3); levels.push(g);
   for (let k = 1; k < tiers; k++){
-    for (let n = int(...spec.cliff); n > 1; n--) levels.push(g = ring(g, false));
-    const a = int(...spec.side), b = int(...spec.side), up = g, x0 = g.x0 - a, x1 = g.x1 + b, low = Math.max(...g.B.values()), foot = low + int(...spec.deep) + (k === tiers - 1 ? 3 : 0);
-    g = { x0, x1, top:g.top + 1, grass:true }; g.B = front(x0, x1, foot, int(2, 11), x => (up.B.has(x) ? up.B.get(x) + 2 : 0) || g.top + 3); levels.push(g);
+    for (let n = Math.max(int(...spec.cliff), k === tiers - 1 ? MOUTH : 1); n > 1; n--) levels.push(g = ring(g, false));
+    const a = int(...spec.side), b = int(...spec.side), up = g, x0 = g.x0 - a, x1 = g.x1 + b, low = Math.max(...g.B.values()), foot = low + int(...spec.deep) ;
+    g = { x0, x1, top:g.top + 1, grass:true }; g.B = front(x0, x1, foot, int(1, 5), x => (up.B.has(x) ? up.B.get(x) + 2 : 0) || g.top + 3); levels.push(g);
   }
   const west = g.x0 - SIDE, low = Math.max(...g.B.values()) + BELOW, east = g.x1 + SIDE;
   for (let n = 0; n < 60 && (g.x0 > west - 2 || g.x1 < east + 2 || Math.min(...[...g.B].filter(([x]) => x >= west - 2 && x <= east + 2).map(([, y]) => y)) < low + 2); n++) levels.push(g = ring(g, true));
@@ -68,7 +72,7 @@ function draw(L, spec, r, legal){
   // the cave mouth: in the cliff above the lowest terrace where one is three steps high, else in a mound of its own
   const id = new Array(w*h).fill(0), M = L.mound; let door = null;
   const mouths = []; for (let y = 3; y < h - 2; y++) for (let x = 2; x < w - 2; x++) if (isLast(L0(x, y + 1)) && [-1, 0, 1].every(i => L0(x + i, y + 1) === L0(x, y + 1) && L0(x + i, y + 2) === L0(x, y + 1) && [0, 1].every(j => { const n = L0(x + i, y - j); return n < SKY && !levels[n].grass && n === L0(x, y + 1) - 1 - j; }) && L0(x + i, y - 2) < L0(x, y - 1))) mouths.push([x, y]);
-  if (mouths.length && r() < 0.6){ const [x, y] = mouths[int(0, mouths.length - 1)]; door = y*w + x; id[door] = L.mound[L.door[1]][L.door[0]]; id[door - w] = L.lintel; }
+  if (mouths.length){ const [x, y] = mouths[int(0, mouths.length - 1)]; door = y*w + x; id[door] = L.mound[L.door[1]][L.door[0]]; id[door - w] = L.lintel; }
   else { const at = find(M[0].length, M.length + 1, 1, (x, y) => isLast(L0(x, y)) && L0(x, y - 2) === L0(x, y)); if (!at) return no('no room for a cave mouth'); const [mx, my] = at;
     M.forEach((row, j) => row.forEach((v, i) => { const c = (my + j)*w + mx + i; lump.set(c, 'mound'); if (v !== L.grass) id[c] = v; else lump.set(c, 'gap'); })); door = (my + L.door[1])*w + mx + L.door[0]; }
   if (id[door + w]) return no('a shut cave mouth'); lump.set(door + w, 'gap');
@@ -81,13 +85,6 @@ function draw(L, spec, r, legal){
     for (let k = r() < 0.25 ? 2 : 1; k > 0; k--){ const [x, y] = spots[int(0, spots.length - 1)]; if ([...stairs.keys()].some(c => Math.abs(c % w - x) < 5 && Math.abs(Math.floor(c/w) - y) < tall + 2)) continue;
       for (let j = 0; j < tall; j++) for (let i = 0; i < bw; i++) stairs.set((y + j)*w + x + i, L.stairs[Math.min(i, 1)]); for (let i = 0; i < bw; i++){ lump.set((y - 1)*w + x + i, 'gap'); lump.set((y + tall)*w + x + i, 'gap'); } }
   }
-  // a small lake, its corners cut
-  const lakes = [];
-  if (r() < spec.tarn){ const bw = int(6, 9), bh = int(3, 5), at = find(bw, bh, 2); if (at){ const [x0, y0] = at, cut = [int(0, 1), bw > 7 ? int(0, 1) : 0], T = L.tarn, own = [];
-    const is = (x, y) => x >= x0 && x < x0 + bw && y >= y0 && y < y0 + bh && !(y < y0 + 1 && (x < x0 + 2*cut[0] || x >= x0 + bw - 2*cut[1]));
-    for (let y = y0; y < y0 + bh; y++) for (let x = x0; x < x0 + bw; x++) if (is(x, y)){ const N = !is(x, y - 1), W = !is(x - 1, y), E = !is(x + 1, y), k = N ? (W ? 'NW' : E ? 'NE' : 'N') : W ? 'W' : E ? 'E' : !is(x - 1, y - 1) ? 'inNW' : !is(x + 1, y - 1) ? 'inNE' : 'fill'; id[y*w + x] = T[k]; lump.set(y*w + x, 'water'); own.push([x, y]); }
-    for (let x = x0; x < x0 + bw; x++){ id[(y0 + bh)*w + x] = F.rim; lump.set((y0 + bh)*w + x, 'gap'); }
-    const x = x0 + (bw >> 1), y = y0 + bh - 1; lakes.push({ x, y, from:[x, y + 1], own }); } }
   for (let k = int(...spec.outcrops); k > 0; k--){ const bw = int(2, 5), bh = int(2, 3), at = find(bw, bh, 1, (x, y) => L0(x, y - 2) === L0(x, y)); if (!at) continue; const [x0, y0] = at;
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++){ const row = y === 0 ? ['NW', 'N', 'NE'] : y === bh - 1 ? ['SW', 'S', 'SE'] : ['W', null, 'E'], p = row[x === 0 ? 0 : x === bw - 1 ? 2 : 1]; id[(y0 + y)*w + x0 + x] = p ? F[p] : L.rock; lump.set((y0 + y)*w + x0 + x, 'rock'); } }
   // one-way ledges, run by run
@@ -107,20 +104,21 @@ function draw(L, spec, r, legal){
     else v = o(-1, 1) ? F.inSW : o(1, 1) ? F.inSE : top;
     id[c] = v;
   }
-  const walk = c => stairs.has(c) || c === door || (grassy(lev[c]) && [L.grass, L.tall, L.flower].includes(id[c])) || (lump.get(c) === 'gap' && id[c] === F.rim);
+  const walk = c => stairs.has(c) || c === door || (grassy(lev[c]) && [L.grass, L.tall, L.flower].includes(id[c]));
   // tall grass, for the Pokémon that live up here, in uneven patches, and a few flowers
   const plain = c => id[c] === L.grass && !lump.has(c) && [1, -1, w, -w].every(d => id[c + d] === L.grass || id[c + d] === L.tall);
   for (let k = int(4, 8); k > 0; k--){ const seedAt = find(2, 2, 1); if (!seedAt) break; const patch = new Set([seedAt[1]*w + seedAt[0]]), n = lev[[...patch][0]], size = int(6, 22);
     for (let t = 0; t < 200 && patch.size < size; t++){ const a = [...patch], c = a[int(0, a.length - 1)] + [1, -1, 1, -1, w, -w][int(0, 5)]; if (lev[c] === n && plain(c)) patch.add(c); }
     for (const c of patch) if (plain(c)) id[c] = L.tall; }
+  if (!id.includes(L.tall)) return no('no tall grass');
   for (let k = int(0, 6); k > 0; k--){ const at = find(1, 1, 1); if (at && plain(at[1]*w + at[0])) id[at[1]*w + at[0]] = L.flower; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const c = y*w + x; if (x < w - 1 && !legal[0].has(id[c]*1024 + id[c + 1])) return no(`E ${id[c]} ${id[c + 1]}`); if (y < h - 1 && !legal[1].has(id[c]*1024 + id[c + w])) return no(`S ${id[c]} ${id[c + w]}`); }
   // all of it reached on foot from the cave mouth, and home again, without a ledge
   const seen = new Set([door + w]); for (const c of seen) for (const d of [1, -1, w, -w]) if (walk(c + d) && !seen.has(c + d) && (d === w || d === -w || (!stairs.has(c) && !stairs.has(c + d)))) seen.add(c + d);
   const open = id.map((_, c) => c).filter(walk); if (open.some(c => c !== door && !seen.has(c))) return no('ground cut off');
   const peak = open.filter(c => lev[c] === 0 && id[c] === L.grass); if (!peak.length) return no('no top'); const mid = peak.reduce((s, c) => s + c % w, 0)/peak.length, end = peak.sort((p, q) => Math.floor(p/w) - Math.floor(q/w) || Math.abs(p % w - mid) - Math.abs(q % w - mid))[0];
-  const cell = (v, c) => (c === door ? [v, 0, 0] : lump.get(c) === 'water' ? [v, 0, 1] : walk(c) ? [v, 0, 3] : [v, 1, 0]);
-  return { w, h, cells:id.map(cell), ways:{ back:door, end }, tiers, ledges, lakes:lakes.map(({ x, y, from }) => ({ x, y, from })) };
+  const cell = (v, c) => (c === door ? [v, 0, 0] : walk(c) ? [v, 0, 3] : [v, 1, 0]);
+  return { w, h, cells:id.map(cell), ways:{ back:door, end }, tiers, ledges };
 }
 
 const api = { summit, STYLES };

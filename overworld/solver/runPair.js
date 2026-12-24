@@ -28,7 +28,9 @@ function runPair(fx, opts = {}){
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
   const t0 = Date.now(), res = S.solvePair(R, fx, opts), ms = Date.now() - t0;
   if (!res.ok) return { ok:false, ms, log:res.log, reject:res.reject };
+  const stands = ([x, y]) => res.squares.some((q, i) => q.landmark && fx.squares[i].x === x && fx.squares[i].y === y);           // a town without room for the second door has none
   res.squares.forEach((q, i) => { if (q.landmark) q.landmark = { ...q.landmark, ...ways(fx.squares[i].landmark || {}) }; });
+  for (const q of res.squares) if (q.landmark && q.landmark.exit && !stands(q.landmark.exit)) delete q.landmark.exit;
   const maps = res.squares.map((q, i) => ({ blocks:shutBlocks(S.blocks(R, q.cells), q.shut), w:fx.N, h:fx.N, ports:q.openings, x:fx.squares[i].x, y:fx.squares[i].y, planned:!!fx.squares[i].mass && !fx.squares[i].look,
     ...(fx.squares[i].look ? { look:true, blocks:sceneryBlocks(S.blocks(R, q.cells)) } : {}), ...(fx.squares[i].sea ? { sea:fx.squares[i].sea } : {}), ...(fx.squares[i].swim ? { swim:fx.squares[i].swim } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.hill ? { hill:q.hill } : {}) }));
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg

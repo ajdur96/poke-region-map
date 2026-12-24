@@ -78,7 +78,6 @@ PEAK = {'secondary': 'facility', 'grass': 1, 'tall': 13, 'flower': 4, 'rock': 11
         'ledge': GRASS_LEDGE,
         'face': {**CLIFF, 'wall': 169, 'foot': 145, 'backNW': 107, 'backN': 108, 'backNE': 109,
                  'skyNW': 833, 'skyNE': 835, 'edge': 834, 'rim': 2, 'rimW': 211, 'rimE': 212},
-        'tarn': {'fill': 161, 'N': 177, 'NW': 176, 'NE': 178, 'W': 184, 'E': 186, 'inNW': 192, 'inNE': 194},
         'mound': [[1, 104, 105, 106, 1], [104, 115, 113, 117, 106], [112, 123, 100, 125, 114], [120, 121, 167, 145, 122]], 'door': [2, 3], 'lintel': 159}
 
 

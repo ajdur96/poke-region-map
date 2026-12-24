@@ -54,6 +54,22 @@ check(town.blocks.every(b => kb.tilesets.general[b & 0x3ff] === undefined || kb.
   const full = T.layTown(fx.squares[4], N, fx.cell, KIT, (x, y) => x < 12, 1);
   check(/no place for the/.test(full.why), `a town without room is refused, not patched (${full.why})`);
 }
+{ // a dungeon's second door in a town: in a mountain, open both ways, or behind a ledge that only lets the player out
+  const { runPair } = require('./runPair.js'), G = require('./gates.js');
+  for (const look of ['townRock', 'townLedge']){
+    const f = makeTownFixture('t', 6101), q = f.squares[4]; q.landmark = { kind:'cave', look, exitOf:[0, 0] }; q.town.buildings = ['pokemonCenter', 'mart', 'house', 'house'];
+    const out = runPair(f, { kb }), t = out.ok && out.squares[4], one = t && t.landmark.oneWay;
+    check(out.ok && t.buildings.length >= 3 && !!one === (look === 'townLedge') && t.landmark.exitOf.join() === '0,0', `${look}: the town stands round it, gates passed (${out.ok ? t.buildings.length : out.reject} buildings)`);
+    if (!one) continue;
+    const maps = out.squares.map((m, i) => ({ ...m, blocks:m.blocks.slice(), ports:m.openings, sec:m.secondary, planned:!!f.squares[i].mass })), rules = () => G.gameplay(kb, 'petalburg', maps, out.seams).issues.map(i => i.rule).join(), at = ([x, y]) => y*N + x, sill = maps[4].blocks[at(one)];
+    maps[4].blocks[at(one)] = maps[4].blocks[at([one[0], one[1] - 1])]; check(/walked into/.test(rules()), 'gate: a one-way door with a gap in its ledge is caught');
+    maps[4].blocks[at(one)] = sill; for (let x = -3; x <= 3; x++) maps[4].blocks[at([one[0] + x, one[1] - 1])] |= 1 << 10; check(/no way out/.test(rules()), 'gate: a one-way door that lets nobody out is caught');
+  }
+  const TC = require('./townCave.js'), was = TC.spots, f = makeTownFixture('t', 6101); TC.spots = () => [];
+  f.squares[4].landmark = { kind:'cave', look:'townLedge', exitOf:[0, 0] }; f.squares[0].landmark = { kind:'cave', look:'mound', exit:[1, 1] };
+  const out = runPair(f, { kb }); TC.spots = was;
+  check(out.ok && !out.squares[4].landmark && out.squares[4].buildings.length === 6 && out.squares[0].landmark && !out.squares[0].landmark.exit && out.log.some(l => /no place in town/.test(l)), `a town without room keeps its houses, and the cave its one door (${out.ok ? 'gates passed' : out.reject || 'gates failed'})`);
+}
 { // the committed package is this solve
   const dir = path.join(ROOT, 'tests', 'fixtures', 'town3x3-package', 'maps');
   check(r.squares.every(q => { const m = load(path.join(dir, `Town3x3_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((b, i) => m.metatile[(i/N) | 0][i % N] === (b & 0x3ff) && m.collision[(i/N) | 0][i % N] === ((b >> 10) & 3)); }),

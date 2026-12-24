@@ -12,7 +12,7 @@
 const GROUPS = [{ kinds:['cave', 'ice-cave', 'volcanic'], share:10/18 }, { kinds:['deep-forest'], share:3/4 }];
 const REACH = 4, DETOUR = 2;                     // Claude's starting values, told to the owner
 
-// squares: [{ x, y, landmark? }]; next(q) → the squares its openings lead to; fits(q): room for a second door there.
+// squares: [{ x, y, landmark? }]; next(q) → the squares its openings lead to; fits(q, from): room there for the second door of the dungeon in square from.
 // Returns [{ from, to, walk, straight }], one for every dungeon that gets a second way out.
 function secondExits(squares, next, fits){
   const out = [], taken = new Set();
@@ -21,7 +21,7 @@ function secondExits(squares, next, fits){
     for (const from of all){
       const walk = new Map([[from, 0]]); for (const [q, d] of walk) for (const n of next(q)) if (!walk.has(n)) walk.set(n, d + 1);
       const best = [...walk].map(([to, d]) => ({ from, to, walk:d, straight:Math.abs(to.x - from.x) + Math.abs(to.y - from.y) }))
-        .filter(e => e.straight > 0 && e.straight <= REACH && e.walk >= DETOUR*e.straight && !e.to.landmark && fits(e.to)).sort(longest);
+        .filter(e => e.straight > 0 && e.straight <= REACH && e.walk >= DETOUR*e.straight && !e.to.landmark && fits(e.to, from)).sort(longest);
       if (best.length) found.push(best);
     }
     let left = Math.round(share*all.length); found.sort((a, b) => longest(a[0], b[0]));

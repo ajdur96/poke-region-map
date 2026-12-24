@@ -35,6 +35,7 @@ const Water = typeof module !== 'undefined' && module.exports ? require('./water
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
+const TownCave = typeof module !== 'undefined' && module.exports ? require('./townCave.js') : root.OverworldTownCave;
 const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
 const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
 const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
@@ -48,6 +49,7 @@ const FLAT_ONLY_EXCLUDED = ['cliff corner', 'stairs', 'ledge end'];   // relief 
 const MAX_BACKTRACKS = 4000;
 const CLASHES = 8;                              // new tries for the seams across a seam line that clashes with them
 const REDRAWS = 3;                              // whole new drawings of a region no rung of the ladder can finish
+const CAVE_PLANS = 3;                           // and round each place for a cave's second door
 const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
 const SIGN = 3;                                 // General's signpost: a landmark's square has only the landmark's own
 const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
@@ -635,14 +637,32 @@ function townTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
   if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
   const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
-  let t = null; for (let k = 0; k < TOWN_TRIES && (!t || t.why); k++) t = Town.layTown(sq, N, fx.cell, townKit(R), clear, k ? hash32(seed, 0x7043, k) : hash32(seed, 0x7043));
+  const lay = (clear, from = 0, to = TOWN_TRIES) => { let t = null; for (let k = from; k < to && (!t || t.why); k++) t = Town.layTown(sq, N, fx.cell, townKit(R), clear, k ? hash32(seed, 0x7043, k) : hash32(seed, 0x7043)); return t; };
+  let t = null, cave = null;
+  if (sq.landmark){                                         // a dungeon's second door finds its place first, then the town is laid round it, with as many buildings as it can keep
+    const legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, grass = R.states.findIndex(s => s.free && s.id === 1), main = new Set(Town.mainStreet(sq, N, fx.cell).flatMap(([x0, y0, x1, y1]) => { const s = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) s.push(y*N + x); return s; }));
+    for (const look of TownCave.looks(sq.landmark.look === 'townLedge' ? 'ledge' : 'rock', R, legal, grass, hash32(seed, 0xCA7E))){
+      const spots = TownCave.spots(look, N, (i, j) => clear(i, j) && !main.has(j*N + i), hash32(seed, 0xCA7F));
+      for (let k = 0; k < CAVE_PLANS && !t; k++) for (const [x, y] of spots){      // one street plan at every spot before the next
+        const n = lay((i, j) => clear(i, j) && !(i >= x - 1 && i <= x + look.w && j >= y - 1 && j <= y + look.h + 1), k, k + 1); if (n.why) continue;
+        if (!t || n.buildings.length > t.buildings.length){ t = n; cave = { look, x, y }; } if (t.buildings.length === sq.town.buildings.length) break; }
+      if (t) break;
+    }
+  }
+  const doorless = !!sq.landmark && !cave;                  // no room beside the houses: the town keeps them, and the dungeon its one door
+  if (!t) t = lay(clear);
   if (t.why) return t;
   topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1; for (const c of t.grass || []) topo.reserved[c] = 2;
-  topo.buildings = t.buildings; topo.walls = new Map();
+  topo.buildings = t.buildings; topo.walls = new Map(); topo.doorless = doorless;
   for (const b of t.buildings){
     const kit = R.buildings[b.id];
     for (let y = -1; y <= b.h; y++) for (let x = -1; x <= b.w; x++){ const c = (b.y + y)*N + b.x + x;
       if (x >= 0 && y >= 0 && x < b.w && y < b.h) topo.walls.set(c, kit.cells[y*b.w + x]); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+  }
+  if (cave){
+    const { look:l, x:x0, y:y0 } = cave;
+    for (let y = -1; y <= l.h; y++) for (let x = -1; x <= l.w; x++){ const c = (y0 + y)*N + x0 + x, s = x >= 0 && y >= 0 && x < l.w && y < l.h ? l.cells[y*l.w + x] : null; if (s !== null) topo.walls.set(c, s); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+    topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:x0, y:y0, w:l.w, h:l.h, door:[x0 + l.door[0], y0 + l.door[1]], ...(l.oneWay ? { oneWay:[x0 + l.sill[0], y0 + l.sill[1]] } : {}) };
   }
   return topo;
 }
@@ -737,6 +757,7 @@ function solveOnce(R, fx, opts){
   for (const [i, sq] of fx.squares.entries()){
     const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : hills.has(i) ? hills.get(i) : chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
+    if (t.doorless) log.push(`square (${sq.x}, ${sq.y}): no place in town for the second door of the dungeon at (${sq.landmark.exitOf}), which keeps one`);
     topo.push(t);
   }
   const disagree = seamContracts(fx, topo);

@@ -71,7 +71,7 @@ def doorways(squares, stand):
     """Every landmark's doorway, or the cell in front of one that is shut or leads inside: how the look itself is drawn."""
     out = []
     for s in squares:
-        if 'door' in s.get('landmark', {}):
+        if 'door' in s.get('landmark', {}) and 'oneWay' not in s['landmark']:          # a one-way door is only seen from its own side
             x, y = s['landmark']['door']
             y += (x, y) not in stand[s['map']] or rc.leadsInside(s['landmark'], squares)          # an open door would take the player in
             if (x, y) not in stand[s['map']]:

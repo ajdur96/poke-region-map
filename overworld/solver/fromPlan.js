@@ -19,7 +19,7 @@
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
-const { secondExits } = require('./exits.js');
+const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
@@ -84,8 +84,10 @@ function fromPlan(plan, opts){
   }
   // ---- second ways out, once it is known which openings are walked
   const dryShare = q => { let n = 0; for (let y = 0; y < per; y++) for (let x = 0; x < per; x++) if (!wet(q.x*per + x, q.y*per + y)) n++; return n/(per*per); };
-  for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), q => !q.town && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
-    e.to.landmark = { kind:e.from.landmark.kind, look:BACK[e.from.landmark.kind], exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
+  for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), (q, from) => (!q.town || (from.landmark.kind !== 'deep-forest' && !q.town.start && !Object.keys(q.ports).some(s => (near(q, s) || {}).town))) && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
+    // in a town: in a mountain where the land round it is hilly, else over a ledge that only lets the player out (townCave.js)
+    e.to.landmark = { kind:e.from.landmark.kind, look:!e.to.town ? BACK[e.from.landmark.kind] : hilly(plan, squares, e.to, per) ? 'townRock' : 'townLedge', exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
+    if (e.to.town) notes.push(`town (${e.to.x}, ${e.to.y}): the way out ${e.to.landmark.look === 'townRock' ? 'stands in a mountain, for the land round it is hilly' : 'is shut in by a ledge, one way only'}`);
     notes.push(`square (${e.from.x}, ${e.from.y}): its ${e.from.landmark.kind} comes out again in square (${e.to.x}, ${e.to.y}), ${e.walk} squares' walk for ${e.straight} straight across`);
   }
   if (plan.routes) layDirt(squares, plan.routes, per, near);
@@ -166,6 +168,12 @@ function rise(plan, q, per){
   if (land.length < 4) return {};
   land.sort((a, b) => a[0] - b[0]); const at = f => land[Math.round((land.length - 1)*f)], [top, x, y] = at(0.9), mid = v => Math.floor((v + 0.5)*per/sub);
   return { rise:Math.round(top - at(0.1)[0]), high:mid(y)*per + mid(x) };
+}
+// Does a town lie among hills: is the land of its square and those round it steeper than round most squares, by the share that gets hills?
+function hilly(plan, squares, town, per){
+  if (!plan.elev) return false;
+  const own = new Map(squares.map(q => [q, rise(plan, q, per).rise ?? 0])), area = q => { const near = squares.filter(o => Math.abs(o.x - q.x) < 2 && Math.abs(o.y - q.y) < 2); return near.reduce((n, o) => n + own.get(o), 0)/near.length; };
+  const mine = area(town); return mine > 0 && squares.filter(q => area(q) > mine).length < HILLS*squares.length;
 }
 // Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.
 function roomAtSea(q, per){

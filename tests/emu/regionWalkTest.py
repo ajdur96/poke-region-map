@@ -207,19 +207,32 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 moves.append(('D', owner[cur]))
                 if not grid[cur][0]:
                     fail(f'the ledge above {owner[cur]} lands on a tile nobody can stand on')
-    for s in sq.values():
-        if 'floors' in s.get('landmark', {}):
-            door = at(s, s['landmark']['door'])
-            front = (door[0], door[1] + 1)
-            path, _, elev = way({**grid, door: (False, 0)}, cur, elev, {front})
-            if path is None:
-                fail(f'no walk reaches the door of {s["map"]}')
-            for d in path:
-                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
-                moves.append((d, owner[cur]))
-            other = next((o for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit')), None)
-            far = at(other, other['landmark']['door']) if other else None
-            moves += inside(s['landmark']['floors'], maps, kb, owner[front], far and owner[far[0], far[1] + 1])
+    # through every dungeon with a one-way door first: in at the first, out at the second, off its ledge into town, and round again
+    twice = [s for s in sq.values() if 'floors' in s.get('landmark', {})]
+    ledgeOf = {id(s): o for s in twice for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit') and 'oneWay' in o['landmark']}
+    for s, through in [(s, True) for s in twice if id(s) in ledgeOf] + [(s, False) for s in twice]:
+        door = at(s, s['landmark']['door'])
+        front = (door[0], door[1] + 1)
+        path, _, elev = way({**grid, door: (False, 0)}, cur, elev, {front})
+        if path is None:
+            fail(f'no walk reaches the door of {s["map"]}')
+        for d in path:
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+            moves.append((d, owner[cur]))
+        other = next((o for o in sq.values() if [o['x'], o['y']] == s['landmark'].get('exit')), None)
+        far = at(other, other['landmark']['door']) if other else None
+        moves += inside(s['landmark']['floors'], maps, kb, owner[front], far and owner[far[0], far[1] + 1], through)
+        if through:
+            cur = (far[0], far[1] + 1)
+            lip = at(other, other['landmark']['oneWay'])
+            while cur[1] < lip[1] - 1:
+                cur = (cur[0], cur[1] + 1)
+                moves.append(('D', owner[cur]))
+            cur = (cur[0], cur[1] + 2)
+            moves.append(('D', owner[cur]))
+            if not grid[cur][0]:
+                fail(f'the ledge of a one-way door in {other["map"]} lands on a tile nobody can stand on')
+            elev = grid[cur][1]
     return moves
 
 
@@ -243,9 +256,9 @@ def surfTo(grid, start, goal, shut=()):
     fail(f'no way over the water from {start} to {goal}')
 
 
-def inside(floors, maps, kb, front, far=None):
+def inside(floors, maps, kb, front, far=None, through=False):
     """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
-    again, to the far end of the last floor, and back to the tile before the door."""
+    again, to the far end of the last floor, and back to the tile before the door. `through`: only straight from door to door."""
     grids, jumps = [], []
     for f in floors:
         m = maps[f['map']]
@@ -294,6 +307,14 @@ def inside(floors, maps, kb, front, far=None):
             cur = shoreOf(k)
         walk(k, cur, goal, last)
 
+    if through:
+        cur = floors[0]['ways']['out']
+        for k, f in enumerate(floors):
+            if 'exit' in f['ways']:
+                homeward(k, cur, f['ways']['exit'])
+                return moves + [('D', far, 'warp')]
+            onward(k, cur, f['ways']['on'], (floors[k + 1]['map'], *floors[k + 1]['ways']['back']))
+            cur = floors[k + 1]['ways']['back']
     for k, f in enumerate(floors):
         cur = f['ways']['out' if k == 0 else 'back']
         cur, high = [cur[0], cur[1] + bool(f.get('outdoor'))], {c for c, (ok, e) in grids[k].items() if ok and e == 4}

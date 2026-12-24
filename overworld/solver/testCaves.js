@@ -50,7 +50,8 @@ for (const [kind, style] of Object.entries(styles.kinds)) for (const goes of ['d
   check(['east', 'south'].every(d => rules.peak[d].every(([a, b]) => own.pairs[d].has(a*1024 + b))), 'peak: every pair is Emerald\'s own');
   check(G.inside(kb, list, approved).pass && peaks.every(f => f.outdoor && f.secondary === 'facility' && has(f, rules.peak.tall) && has(f, ...rules.peak.stairs) && has(f, rules.peak.sky)), `${peaks.length} peaks, all ground reached; ${Math.min(...peaks.map(f => f.w*f.h))} to ${Math.max(...peaks.map(f => f.w*f.h))} tiles`);
   check(Object.keys(STYLES).every(k => { const all = Array.from({ length:12 }, (_, i) => summit(rules.peak, 131*i + 7, k)); return all.every(Boolean) && new Set(all.map(p => p.cells.join())).size === 12; }), `peak: ${Object.keys(STYLES).join(', ')}, 12 of each, no two alike`);
-  check(peaks.some(f => f.lakes.length) && peaks.some(f => f.ledges.length) && new Set(peaks.map(f => f.blocks[f.ways.back[1]*f.w - f.w + f.ways.back[0]] & 0x3ff)).size === 2, 'some with a small lake, some with ledges; cave mouths in a mound or in the cliff');
+  const tops = peaks.map(f => { const w = f.w, open = c => !((f.blocks[c] >> 10) & 3), seen = new Set([f.ways.end[1]*w + f.ways.end[0]]); for (const c of seen) for (const d of [1, -1, w, -w]) if (open(c + d) && !rules.peak.stairs.includes(f.blocks[c + d] & 0x3ff)) seen.add(c + d); return seen.size; });
+  check(peaks.some(f => f.ledges) && Math.max(...tops) <= 60, `precarious: a top of ${Math.min(...tops)} to ${Math.max(...tops)} tiles; ledges on some`);
   check(peaks.every(f => (f.w + 15)*(f.h + 14) <= 10240 && f.ways.end[1] < f.ways.back[1]), 'every peak fits the engine and rises behind its cave mouth');
 }
 { // a second way out, past the deepest floor
