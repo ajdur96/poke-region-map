@@ -345,6 +345,8 @@ def inside(floors, maps, kb, front, far=None, through=False):
         ices.append({c for c, v in beh.items() if v == 'ICE' and grids[-1][c][0]})
         for c in f.get('thinIce', {}).get('ice', []):           # ice that breaks: walked only on purpose
             grids[-1][tuple(c)] = (False, 0)
+        for way in f.get('gates', {}):                          # the other half of a gate two tiles wide
+            grids[-1][f['ways'][way][0] + 1, f['ways'][way][1]] = (False, 0)
         for o in f.get('objects', []):                  # breakable rocks and boulders: walked round, never through
             if not o.get('way'):
                 grids[-1][o['x'], o['y']] = (False, 0)
@@ -369,7 +371,11 @@ def inside(floors, maps, kb, front, far=None, through=False):
                 continue
             moves.append((d.lower(), (floors[k]['map'], *c), 'smash') if c in barred[k] else (d, (floors[k]['map'], *c)))
         if last:
-            moves[-1] = (moves[-1][0], last, 'warp')
+            side = next((g for way, g in floors[k].get('gates', {}).items() if tuple(floors[k]['ways'][way]) == tuple(goal)), None)
+            if side:                                    # a gate lets out whoever walks on past it; a ladder takes whoever steps on it
+                moves.append(({'N': 'U', 'S': 'D'}[side], last, 'warp'))
+            else:
+                moves[-1] = (moves[-1][0], last, 'warp')
 
     def visitNooks(k, cur):
         """Smash a way through the rocks and push the boulders aside, to the end of every nook."""

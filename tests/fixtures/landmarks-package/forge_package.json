@@ -46,6 +46,18 @@
       "group": "gMapGroup_Landmarks"
     },
     {
+      "file": "maps/Landmarks_0_0_Edge.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_0_0_Interior.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
+      "file": "maps/Landmarks_0_0_Heart.json",
+      "group": "gMapGroup_LandmarksInside"
+    },
+    {
       "file": "maps/Landmarks_2_0_1F.json",
       "group": "gMapGroup_LandmarksInside"
     },
@@ -59,9 +71,9 @@
     }
   ],
   "quickStart": {
-    "map": "MAP_LANDMARKS_0_0",
-    "x": 21,
-    "y": 11
+    "map": "MAP_LANDMARKS_1_1",
+    "x": 20,
+    "y": 14
   },
   "region": {
     "name": "Landmarks",
@@ -101,6 +113,222 @@
           "door": [
             16,
             26
+          ],
+          "floors": [
+            {
+              "map": "MAP_LANDMARKS_0_0_EDGE",
+              "name": "Edge",
+              "ways": {
+                "out": [
+                  42,
+                  42
+                ],
+                "on": [
+                  44,
+                  6
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 7,
+                  "y": 14
+                },
+                {
+                  "dir": "S",
+                  "x": 44,
+                  "y": 31
+                },
+                {
+                  "dir": "S",
+                  "x": 34,
+                  "y": 22
+                },
+                {
+                  "dir": "S",
+                  "x": 24,
+                  "y": 23
+                },
+                {
+                  "dir": "S",
+                  "x": 40,
+                  "y": 37
+                },
+                {
+                  "dir": "S",
+                  "x": 31,
+                  "y": 36
+                },
+                {
+                  "dir": "S",
+                  "x": 34,
+                  "y": 18
+                }
+              ],
+              "gates": {
+                "out": "S",
+                "on": "N"
+              }
+            },
+            {
+              "map": "MAP_LANDMARKS_0_0_INTERIOR",
+              "name": "Interior",
+              "ways": {
+                "back": [
+                  8,
+                  64
+                ],
+                "on": [
+                  46,
+                  6
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 19,
+                  "y": 49,
+                  "from": [
+                    19,
+                    50
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 48,
+                  "y": 27
+                },
+                {
+                  "dir": "S",
+                  "x": 16,
+                  "y": 32
+                },
+                {
+                  "dir": "S",
+                  "x": 37,
+                  "y": 55
+                },
+                {
+                  "dir": "S",
+                  "x": 16,
+                  "y": 36
+                },
+                {
+                  "dir": "S",
+                  "x": 8,
+                  "y": 11
+                },
+                {
+                  "dir": "S",
+                  "x": 44,
+                  "y": 43
+                },
+                {
+                  "dir": "S",
+                  "x": 26,
+                  "y": 29
+                },
+                {
+                  "dir": "S",
+                  "x": 38,
+                  "y": 50
+                },
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 20
+                },
+                {
+                  "dir": "S",
+                  "x": 52,
+                  "y": 38
+                },
+                {
+                  "dir": "S",
+                  "x": 28,
+                  "y": 11
+                }
+              ],
+              "gates": {
+                "back": "S",
+                "on": "N"
+              }
+            },
+            {
+              "map": "MAP_LANDMARKS_0_0_HEART",
+              "name": "Heart",
+              "ways": {
+                "back": [
+                  46,
+                  48
+                ],
+                "end": [
+                  57,
+                  48
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 44,
+                  "y": 35,
+                  "from": [
+                    44,
+                    36
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 46
+                },
+                {
+                  "dir": "S",
+                  "x": 19,
+                  "y": 10
+                },
+                {
+                  "dir": "S",
+                  "x": 21,
+                  "y": 15
+                },
+                {
+                  "dir": "S",
+                  "x": 15,
+                  "y": 32
+                },
+                {
+                  "dir": "S",
+                  "x": 18,
+                  "y": 24
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 46
+                },
+                {
+                  "dir": "S",
+                  "x": 44,
+                  "y": 18
+                },
+                {
+                  "dir": "S",
+                  "x": 18,
+                  "y": 20
+                },
+                {
+                  "dir": "S",
+                  "x": 32,
+                  "y": 34
+                }
+              ],
+              "gates": {
+                "back": "S"
+              }
+            }
           ]
         }
       },
@@ -324,16 +552,6 @@
               ],
               "lakes": [
                 {
-                  "x": 17,
-                  "y": 39,
-                  "from": [
-                    17,
-                    40
-                  ],
-                  "size": 106,
-                  "walls": ""
-                },
-                {
                   "x": 48,
                   "y": 35,
                   "from": [
@@ -348,6 +566,16 @@
                     41,
                     34
                   ]
+                },
+                {
+                  "x": 17,
+                  "y": 39,
+                  "from": [
+                    17,
+                    40
+                  ],
+                  "size": 106,
+                  "walls": ""
                 }
               ],
               "ledges": [

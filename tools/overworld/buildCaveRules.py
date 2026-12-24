@@ -112,6 +112,13 @@ SEABED = {'secondary': 'underwater', 'top': 531, 'dark': 681, 'light': 534, 'wee
           'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]}}
 
 
+# A deep forest (overworld/solver/forest.js), as Petalburg Woods is drawn: trees two tiles wide whose crowns stand over the tile behind them (crownTall over
+# tall grass), fences either side of a dirt path at its gates, and General's pond, whose bank to the south belongs to the ground
+WOODS = {'secondary': 'rustboro', 'grass': 1, 'tall': 13, 'path': 517, 'low': 329, 'gate': {'N': 515, 'S': 516}, 'ledge': GRASS_LEDGE, 'border': [468, 469, 476, 477],
+         'tree': {'crown': [462, 463], 'crownTall': [454, 455], 'top': [468, 469], 'topW': 470, 'topE': 471, 'body': [476, 477], 'foot': [484, 485], 'footW': 486, 'footE': 487},
+         'pond': {'fill': 161, 'n': 177, 'nw': 176, 'ne': 178, 'w': 184, 'e': 186, 'cnw': 192, 'cne': 194, 'bank': 2}, 'music': 'MUS_PETALBURG_WOODS'}
+
+
 def gather(v):
     """Every metatile id in a look."""
     for x in v.values() if isinstance(v, dict) else v if isinstance(v, list) else []:
@@ -265,6 +272,11 @@ def idsOf(look):
     return out - {None}
 
 
+def woods(kb):
+    ids = set(gather(WOODS))
+    return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
+
+
 def build(kb):
     looks = {}
     for name, look in LOOKS.items():
@@ -272,7 +284,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'][ctx][d]] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'inFog': IN_FOG}
 
 
 def main():
