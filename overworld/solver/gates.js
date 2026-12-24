@@ -136,23 +136,36 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 // The floors behind the landmark doors (interiors.js): Emerald's own pairs and those the owner approved; rock along the whole edge; every
 // way and every tile of dry ground reached on foot from every other, over ledges only the way they are jumped, and all open water, the alcoves and a floor's way on (surfWay) by surfing from there.
 const planks = b => { const out = []; if ('x' in b) for (let y = b.y0 + 1; y < b.y1; y++) out.push([b.x, y], [b.x + 1, y]); else for (let x = b.x0 + 1; x < b.x1; x++) out.push([x, b.y], [x, b.y + 1]); return out; };
+const VIEW = [19, 17], ALIVE = 14;                       // tiles round the player where the engine keeps objects moving, and how many it can besides the player and a follower
 function inside(kb, list, approved = null){
   const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), t = technical(kb, 'general', floors, [], approved), issues = t.issues.slice();
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
     cells.forEach((v, c) => { const x = c % f.w, y = (c/f.w) | 0; if (v.coll === 0 && (x === 0 || y === 0 || x === f.w - 1 || y === f.h - 1)) bad(c, 'open tile on the edge of a floor'); });
-    const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]), into = new Map(), jumped = new Set();
-    const go = (from, n, u) => { const k = `${n}:${u}`; if (!into.has(k)) into.set(k, []); into.get(k).push(from); if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, u]); } };
+    const walk = shut => { const seen = new Set([`${start}:${cells[start].elev}`]), todo = [[start, cells[start].elev]], got = new Set([start]), into = new Map(), jumped = new Set();
+      const go = (from, n, u) => { const k = `${n}:${u}`; if (!into.has(k)) into.set(k, []); into.get(k).push(from); if (!seen.has(k)){ seen.add(k); got.add(n); todo.push([n, u]); } };
     for (const [c, e] of todo) for (const [d, n] of [['N', c - f.w], ['S', c + f.w], ['W', c - 1], ['E', c + 1]]){
       const v = cells[n];
-      if (v && JUMP[K.behaviour(v.id)] === d){ const to = 2*n - c, t = cells[to]; jumped.add(n); if (!t || t.coll || t.elev !== e || JUMP[K.behaviour(t.id)]) bad(n, 'a ledge with nowhere to land'); else go(`${c}:${e}`, to, t.elev); continue; }
-      if (!v || v.coll || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
+      if (v && JUMP[K.behaviour(v.id)] === d){ if (shut.has(2*n - c)) continue; const to = 2*n - c, t = cells[to]; jumped.add(n); if (!t || t.coll || t.elev !== e || JUMP[K.behaviour(t.id)]) bad(n, 'a ledge with nowhere to land'); else go(`${c}:${e}`, to, t.elev); continue; }
+      if (!v || v.coll || shut.has(n) || (e && v.elev && v.elev !== 15 && v.elev !== e)) continue;
       if ((d === 'S' && K.behaviour(cells[n].id) === 'IMPASSABLE_NORTH') || (d === 'N' && K.behaviour(cells[c].id) === 'IMPASSABLE_NORTH')) continue;
       go(`${c}:${e}`, n, v.elev === 15 ? e : v.elev);          // 15: a bridge, passed at either height
     }
+    return { seen, got, into, jumped }; };
+    const { seen, got, into, jumped } = walk(new Set());
     // no ledge leads where there is no way back, and none is out of reach
-    const first = `${start}:${cells[start].elev}`, home = new Set([first]), back = [first]; for (const k of back) for (const p of into.get(k) || []) if (!home.has(p)){ home.add(p); back.push(p); }
-    for (const k of seen) if (!home.has(k)) bad(+k.split(':')[0], 'no way back from here');
+    const noReturn = ({ seen, into }) => { const first = `${start}:${cells[start].elev}`, home = new Set([first]), back = [first]; for (const k of back) for (const p of into.get(k) || []) if (!home.has(p)){ home.add(p); back.push(p); }
+      for (const k of seen) if (!home.has(k)) bad(+k.split(':')[0], 'no way back from here'); };
+    noReturn({ seen, into });
+    if (f.objects){            // none in the way: with all of them standing, only the nooks they shut off are out of reach, and each is found
+      const shut = new Set(f.objects.map(o => at([o.x, o.y]))), left = walk(shut), nook = new Set(); noReturn(left);
+      for (const o of f.objects){ const c = at([o.x, o.y]), v = cells[c]; if (v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || Object.values(f.ways).some(p => Math.abs(p[0] - o.x) + Math.abs(p[1] - o.y) < 2)) bad(c, `a ${o.kind} where none can stand`);
+        for (const p of f.objects) if (f.objects.filter(q => q.x >= o.x && q.x < o.x + VIEW[0] && q.y >= p.y && q.y < p.y + VIEW[1]).length > ALIVE) bad(c, 'more rocks and boulders in view than the engine moves'); }
+      if (f.objects.filter(o => o.kind === 'rock').length > 15) bad(start, 'more rocks than there are flags for');
+      for (const n of f.nooks || []){ const q = [at([n.x, n.y])]; if (left.got.has(q[0]) || shut.has(q[0]) || !got.has(q[0])) bad(q[0], 'a nook that is not shut off'); for (const c of q) if (!nook.has(c)){ nook.add(c); for (const d of [-1, 1, -f.w, f.w]) for (const e of cells[c + d] && JUMP[K.behaviour(cells[c + d].id)] ? [c + 2*d] : [c + d]) if (cells[e] && !left.got.has(e) && got.has(e)) q.push(e); } }
+      for (const c of got) if (!left.got.has(c) && !shut.has(c) && !nook.has(c)) bad(c, 'ground shut off by a rock or a boulder');
+      for (const [way, p] of Object.entries(f.ways)) if (got.has(at(p)) && !left.got.has(at(p))) bad(at(p), `the way ${way} is shut off by a rock or a boulder`);
+    }
     cells.forEach((v, c) => { if (JUMP[K.behaviour(v.id)] && !jumped.has(c)) bad(c, 'a ledge nobody can jump'); });
     const wet = c => cells[c] && stand(c) && cells[c].elev === 1 && /WATER|POND/.test(K.behaviour(cells[c].id)), alcove = c => (f.lakes || []).some(l => l.alcove && c % f.w >= l.alcove[0] && c % f.w <= l.alcove[2] && ((c/f.w) | 0) >= l.alcove[1] && ((c/f.w) | 0) <= l.alcove[3]);
     cells.forEach((v, c) => { if (stand(c) && !wet(c) && got.has(c) === alcove(c)) bad(c, alcove(c) ? 'an alcove that needs no Surf' : 'open tile nobody can reach'); });

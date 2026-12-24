@@ -39,6 +39,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `mountain.js` | The mountain over a cave that goes up: cliff terraces running off the square's top edge, never seen to end. Tests: `testLandmarks.js` (fixture `caves`). |
 | `pit.js` | The pit of a cave that goes down: stairs and doorway in its north wall, a new stepped shape each time. Tests: `testLandmarks.js` (fixture `caves`). |
 | `cave.js`, `interiors.js` | D4: the three floors behind the door of a cave, sea cave or mine, in one of Emerald's own cave looks (`rules-cave.json`, from `tools/overworld/buildCaveRules.py`), and which door gets which. Each kind's sizes, rooms, bridges and the rest are settings in `overworld/dungeonStyles.json`. Browser-loadable. Tests: `testCaves.js`. |
+| `puzzles.js` | D4: breakable rocks and boulders on a finished cave floor: dead ends shut off by Rock Smash or Strength, and loose rocks. Each boulder puzzle is solved before it is kept. `cave.js` calls it. Browser-loadable, before `cave.js`. Tests: `testCaves.js`. |
 | `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |
 | `loadKb.js` | The knowledge base plus every metatile this project adds (`engine/*/metatiles.json`), for Node. |
 | `../landmarks.json` | What stands at each kind of landmark, tile by tile, and where in Emerald it comes from. |
