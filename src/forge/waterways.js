@@ -4,9 +4,17 @@
 'use strict';
 const MIN_NAMED = 3, MIN_UNNAMED = 6;         // squares inside the frame a waterway must run for, so short bits don't clutter
 
+// Below this frame width streams join the rivers: the bundled map has only the world's big rivers, and streams are where a
+// road gets a bridge. On wider frames a square is over 2 km across and most streams would be noise.
+const STREAM_FRAME_KM = 60;
+// Rivers and named streams from OpenStreetMap. No canals or ditches (dug, and often beside a real river), and nothing
+// that is dry for part of the year.
+const overpassQuery = bb => `[out:json][timeout:40];(way["waterway"="river"]["intermittent"!="yes"](${bb});way["waterway"="stream"]["name"]["intermittent"!="yes"](${bb}););out tags geom;`;
+const isWaterway = tags => (tags.waterway === 'river' || (tags.waterway === 'stream' && !!tags.name)) && tags.intermittent !== 'yes';
+
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-// ways: [{ id, tags:{ name? }, geometry:[{ lat, lon }] }]; toSq(lat, lon) → { x, y } in squares; grid: { MW, MH, SUB }.
+// ways: [{ id, tags:{ waterway, name? }, geometry:[{ lat, lon }] }]; toSq(lat, lon) → { x, y } in squares; grid: { MW, MH, SUB }.
 // Ways of one name count as one waterway. Returns { river:Uint8Array per sub-cell, names:Map square → name }.
 function traceWaterways(ways, toSq, { MW, MH, SUB }){
   const SW = MW*SUB, SH = MH*SUB, inSub = (x, y) => x >= 0 && y >= 0 && x < SW && y < SH;
@@ -46,7 +54,7 @@ function traceWaterways(ways, toSq, { MW, MH, SUB }){
   return { river, names };
 }
 
-const Waterways = { MIN_NAMED, MIN_UNNAMED, traceWaterways };
+const Waterways = { STREAM_FRAME_KM, overpassQuery, isWaterway, MIN_NAMED, MIN_UNNAMED, traceWaterways };
 if (typeof module !== 'undefined' && module.exports) module.exports = Waterways;
 if (typeof window !== 'undefined') window.Waterways = Waterways;
 })();

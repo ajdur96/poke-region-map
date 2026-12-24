@@ -1435,6 +1435,14 @@ async function fetchWays(b, z, withRivers, onBytes){
 }
 
 // Rivers: drawn as thin lines on the terrain sub-grid. Short, unnamed streams are skipped to avoid clutter.
+// Real rivers and streams for a zoomed-in frame. Optional like the landmarks: if Overpass is busy, the bundled rivers stay.
+async function fetchStreams(b, onBytes, deadline){
+  const ways = (await overpass(Waterways.overpassQuery(bboxStr(b)), onBytes, deadline)).elements
+    .filter(e => e.geometry && e.tags && Waterways.isWaterway(e.tags));
+  const named = ways.filter(w => w.tags.name).map(w => ({ w, name:bestOsmName(w.tags).name }));
+  await normalizeNames(named); named.forEach(o => o.w.tags.name = o.name);
+  return ways;
+}
 function ingestRivers(ways){
   const { river, names } = Waterways.traceWaterways(ways, toSqF, { MW, MH, SUB });
   state.river = river; state.riverNames = names;
@@ -3124,6 +3132,8 @@ async function forge(opts = {}){
     // dungeon features are asked for on every forge (not only when towns are thin); awaited later with a deadline
     const dgDeadline = Date.now() + 25000, dgTask = timed('OSM dungeons', ob => fetchDungeonFeatures(b, ob, dgDeadline), onBytes)
       .then(v => v, () => null);
+    const wantStreams = frameKm(b).w < Waterways.STREAM_FRAME_KM;
+    const streamTask = wantStreams ? timed('OSM streams', ob => fetchStreams(b, ob, dgDeadline), onBytes).then(v => v, () => null) : null;
 
     // Optional extras from OpenStreetMap: villages, neighborhoods and more landmarks.
     // Only asked for when the bundled towns are thin or the frame is zoomed in, with a hard time limit.
@@ -3168,6 +3178,11 @@ async function forge(opts = {}){
 
     const dgFeatures = await Promise.race([dgTask, sleep(Math.max(0, dgDeadline - Date.now()))]);
     if (!dgFeatures) state.notes.push('OpenStreetMap dungeon features unavailable — dungeons placed from terrain and known landmarks only.');
+    if (wantStreams){
+      const ways = await Promise.race([streamTask, sleep(Math.max(0, dgDeadline - Date.now()))]);
+      if (ways && ways.length) ingestRivers(ways);      // the same rivers in finer detail, so they replace the bundled ones
+      else if (!ways) state.notes.push('OpenStreetMap streams unavailable — only big rivers shown, so fewer bridges. Forge again for the small ones.');
+    }
     setProgress(92, 'route', '');
     await new Promise(r => setTimeout(r, 30));     // let the bar paint before the heavy work
     await normalizeNames([...places, ...landmarks, ...nearby, ...(dgFeatures || []).filter(f => f.name)]);
