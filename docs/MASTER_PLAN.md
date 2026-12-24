@@ -171,7 +171,7 @@ _Now: region map, editor and Town Map export are mature. R1 done Dec 22 (PR 20):
 **Draws on:** Arnis's per-element OSM processing (R3).
 
 ### C. Custom C and engine config
-_Now: C1 done (PR 49); C2 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts, wild tables, the Town Map, Fly and heal locations all load from data._
+_Now: C1 done (PR 49); C2 built, PR 54 open; C3 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts, wild tables, the Town Map, Fly and heal locations all load from data._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
