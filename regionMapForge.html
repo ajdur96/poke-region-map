@@ -381,6 +381,7 @@
 <script src="encounters/dungeonPlace.js"></script>
 <script src="src/forge/townPacking.js"></script>
 <script src="src/forge/cityShapes.js"></script>
+<script src="src/forge/squareLand.js"></script>
 <script src="src/forge/waterways.js"></script>
 <script src="src/export/pokeemerald/slots.js"></script>
 <script src="encounters/dungeonData.js"></script>
@@ -840,6 +841,7 @@ async function buildClimate(b){
 // bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm); 0 = no data. Each square gets the mean of its land
 // sub-cells; squares with none borrow the nearest square that has values. Fills zone.climateWC like add_climate.py.
 const CHELSA_VER = 'chelsa-bundle-1';
+const CLIMATE_WAIT = 8000;                                   // ms an export waits for the climate to load
 let chelsaJob = null;
 async function buildChelsa(){
   state.chelsa = null; if (!state.gen || !state.terrain) return;
@@ -891,7 +893,7 @@ function chelsaSync(){                                     // (re)load for the c
   if (!state.terrain || state.forging) return;
   const key = idOf(state.terrain); if (chelsaJob && chelsaJob.key === key) return;
   chelsaJob = { key }; state.chelsa = null; zoneCache = null;
-  buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
+  chelsaJob.done = buildChelsa().then(() => { if (chelsaJob.key !== key) return; zoneCache = null; encCache = null; planCache = null; spawnCache = null; safariCache = null;
     pyrKey = ''; render(); if (layout === 'dex'){ pyramidSync(); dexSync(); } }).catch(() => {});
 }
 // Most common climate in a square (land sub-cells only)
@@ -4297,8 +4299,10 @@ $('encBtn').onclick = () => {
     exportedAt:new Date().toISOString(), summary:er.summary, zones:er.zones }, null, 1)], { type:'application/json' })), 400);
   setStatus(`${er.summary.zones} zones · ${er.summary.tables} tables · ${er.summary.familiesUsed} species families used`);
 };
-$('jsonBtn').onclick = () => {
+$('jsonBtn').onclick = async () => {
   if (!state.terrain) return;
+  const region = state.terrain;
+  if (!state.chelsa && chelsaJob && chelsaJob.done){ setStatus('Waiting for the climate data…'); await Promise.race([chelsaJob.done, new Promise(r => setTimeout(r, CLIMATE_WAIT))]); if (state.terrain !== region) return; }
   // Emerald-style section layout: one MAPSEC per square (like region_map_section_layout)
   const layout = buildLayout().map(row => row.map(e => e ? e.mapsec : 'MAPSEC_NONE'));
   const paths = routePaths();
@@ -4322,6 +4326,10 @@ $('jsonBtn').onclick = () => {
       squares:paths[i].squares.length, corners:corners(paths[i].squares),
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
+  // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
+  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc;
+  out.squareLand = SquareLand.pack({ w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
+  setStatus(state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.');
   out.editorState = serialize();                   // lets IMPORT JSON restore the region exactly
   download('regionMap.json', new Blob([JSON.stringify(out, null, 2)], { type:'application/json' }));
 };

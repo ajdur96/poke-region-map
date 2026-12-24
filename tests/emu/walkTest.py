@@ -54,6 +54,18 @@ def symbolAddress(engine, name):
     return int(m.group(1), 16)
 
 
+def saveOffset(engine, field):
+    """Offset of a SaveBlock1 field in this build, from the compiler (the Makefile's ABI flags): FREE_* settings move them."""
+    probe = f'#include "global.h"\nchar probe[offsetof(struct SaveBlock1, {field}) + 1];\n'
+    r = subprocess.run(['arm-none-eabi-gcc', '-mthumb', '-mabi=apcs-gnu', '-mtune=arm7tdmi', '-march=armv4t', '-std=gnu17', '-w',
+                        '-iquote', 'include', '-DMODERN=1', '-DTESTING=0', '-DEMERALD', '-x', 'c', '-S', '-o', '-', '-'],
+                       cwd=engine, input=probe, capture_output=True, text=True)
+    m = re.search(r'\.size\s+probe, (\d+)', r.stdout)
+    if r.returncode or not m:
+        fail(f'no offset for SaveBlock1.{field}:\n' + r.stderr[-2000:])
+    return int(m.group(1)) - 1
+
+
 def mapId(engine, folderName):
     """(group, num) the way mapjson numbers them: group = index in group_order, num = index within the group."""
     groups = json.load(open(os.path.join(engine, 'data', 'maps', 'map_groups.json'), encoding='utf-8'))

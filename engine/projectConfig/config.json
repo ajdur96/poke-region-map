@@ -1,0 +1,22 @@
+{
+  "note": "The game's own engine settings (MASTER_PLAN C1). enginePatches.py sets each #define; reasons are in docs/decisions/mechanics.md, C1.",
+  "include/config/overworld.h": {
+    "OW_ROCK_CLIMB_FIELD_MOVE": "TRUE",
+    "OW_HIDE_REPEAT_MAP_POPUP": "TRUE"
+  },
+  "include/config/save.h": {
+    "FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK1": "TRUE",
+    "FREE_TRAINER_HILL": "TRUE",
+    "FREE_TRAINER_TOWER": "TRUE",
+    "FREE_MYSTERY_EVENT_BUFFERS": "TRUE",
+    "FREE_MATCH_CALL": "FALSE",
+    "FREE_UNION_ROOM_CHAT": "FALSE",
+    "FREE_ENIGMA_BERRY": "TRUE",
+    "FREE_LINK_BATTLE_RECORDS": "FALSE",
+    "FREE_MYSTERY_GIFT": "TRUE",
+    "FREE_BATTLE_TOWER_E_READER": "TRUE",
+    "FREE_POKEMON_JUMP": "FALSE",
+    "FREE_RECORD_MIXING_HALL_RECORDS": "TRUE",
+    "FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2": "TRUE"
+  }
+}

@@ -43,7 +43,6 @@ import regionBlock  # noqa: E402
 import regionEvents  # noqa: E402
 import walkTest  # noqa: E402
 
-FLAGS_OFFSET = 0x1270        # SaveBlock1.flags (include/global.h)
 TRAINER_FLAGS_START = 0x500  # include/constants/flags.h
 BATTLE_MON_SIZE = 140        # struct BattlePokemon; species is its first field
 STRING_VAR_4, BATTLE_TEXT, BATTLE_TEXT_SIZE = 'gStringVar4', 'gDisplayedStringBattle', 425
@@ -220,7 +219,7 @@ def main():
         rom, actionsPath = os.path.join(out, f'{name}.gba'), os.path.join(caseOut, 'actions.txt')
         info = regionBlock.writeRom(base, rom, maps, engine, region, manifest)
         open(actionsPath, 'w', encoding='utf-8').write('\n'.join(actions) + '\n')
-        cmd = [driver, rom, caseOut, address('gSaveBlock1Ptr'), str(FLAGS_OFFSET), *map(str, routeId),
+        cmd = [driver, rom, caseOut, address('gSaveBlock1Ptr'), str(walkTest.saveOffset(engine, 'flags')), *map(str, routeId),
                *map(str, walkTest.START), actionsPath]
         running.append((name, info, rom, caseOut, len(actions), subprocess.Popen(cmd)))
     for name, info, rom, caseOut, wanted, process in running:
