@@ -104,7 +104,7 @@ _Now: X1, X2, X3 merged Dec 18 (harness, Route 101 round trip walked, Forge enco
 **Decisions needed:** none open (PL-08 decided 2026-12-21).
 
 ### O. Overworld (order of work: OA-05)
-_Now: O4, O5, O6 and X4 merged; O7 built (checkers, Porymap flags, edges and corners solved against the border block): the 3×3 passes every checker and walks in game; the owner approved it at the check-in (PR 30); O8a started Dec 22: forest, rivers and bridges built (PR 33), walked in game; towns built with streets that end at doors, walked in game; rivers run on past the region's edge; next in O8a, landmarks._
+_Now: O4, O5, O6 and X4 merged; O7 built (checkers, Porymap flags, edges and corners solved against the border block): the 3×3 passes every checker and walks in game; the owner approved it at the check-in (PR 30); O8a started Dec 22: forest, rivers and bridges built (PR 33), walked in game; towns built with streets that end at doors, walked in game; rivers run on past the region's edge; cities of several squares planned as one place (`cityPlan.js`, Dec 24), their own tilesets next._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
@@ -160,7 +160,7 @@ _Now: areas, pools and stages built; no tables per stage yet._
 | S3 Safari maps | M | O8a, C5 | areas built as maps; tables swap by stage in game |
 
 ### R. Forge core
-_Now: region map, editor and Town Map export are mature. R1 done Dec 22 (PR 20): 24 landmark names, nine borrowed from Kanto, checked in game; 16 towns in every region, short ones filled by moving, borrowing names, then floating; cities of 1, 2, 3, 4 or 6 squares by footprint and population done Dec 24 (PR 47), their ROM maps still to fill; next is F2._
+_Now: region map, editor and Town Map export are mature. R1 done Dec 22 (PR 20): 24 landmark names, nine borrowed from Kanto, checked in game; 16 towns in every region, short ones filled by moving, borrowing names, then floating; cities of 1, 2, 3, 4 or 6 squares by footprint and population done Dec 24 (PR 47), their ROM maps are section O's; next is F2._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|

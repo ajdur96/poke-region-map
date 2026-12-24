@@ -35,6 +35,7 @@ const Water = typeof module !== 'undefined' && module.exports ? require('./water
 const Open = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.OverworldOpen;
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
+const CityLay = typeof module !== 'undefined' && module.exports ? require('./cityLay.js') : root.OverworldCityLay;
 const TownCave = typeof module !== 'undefined' && module.exports ? require('./townCave.js') : root.OverworldTownCave;
 const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
 const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
@@ -57,6 +58,7 @@ const SHORES = 4;                               // how often boulders are set al
 const REDRAWN = 12;                             // how often the range is drawn again round a spot nothing fits
 const RIM = 2;                                  // tiles along the region's edge that stay with the trees
 const CAVE_PLANS = 3;                           // and round each place for a cave's second door
+const CITY_EDGE = 3;                            // tiles of trees along a city's outer edges
 const TOWN_TRIES = 12;                          // street plans tried when a town's buildings don't all fit
 const SIGN = 3;                                 // General's signpost: a landmark's square has only the landmark's own
 const DIRT_BRIDGE = 0.5;                        // share of the roads' bridges the dirt runs up to
@@ -304,10 +306,10 @@ function threeWide(road, N, open){
   return keep;
 }
 // per-cell corner keys (NW NE SW SE, 'A' grass, 'B' dirt): a corner is dirt where both sides next to it are road
-function roadCorners(road, N, open, bridged = new Set()){
+function roadCorners(road, N, open, bridged = new Set(), past = () => undefined){      // past: a city's streets go on into its next square, and run along its edges
   const cells = new Map();
   for (const c of road){
-    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => inRoad(road, N, x + dx, y + dy, open) || bridged.has((y + dy)*N + x + dx));
+    const x = c % N, y = (c/N) | 0, [n, s, w, e] = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => (past(x + dx, y + dy) ?? inRoad(road, N, x + dx, y + dy, open)) || bridged.has((y + dy)*N + x + dx));
     cells.set(c, [n && w, n && e, s && w, s && e].map(b => b ? 'B' : 'A').join(''));
   }
   return cells;
@@ -422,7 +424,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   }
   // the road piece: its cells are locked to the dirt path edge set by their corners
   const road = [];
-  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt, topo.bridged)){
+  if (R.road && !step.plain) for (const [c, k] of roadCorners(topo.road, N, openAt, topo.bridged, topo.past)){
     const st = k === 'BBBB' ? R.road.fillState : R.road.corners[k];
     if (st === undefined) throw new Error(`road cell (${c % N}, ${(c/N) | 0}) has no tile for corners ${k}`);
     dom.fill(0, c*nW, c*nW + nW); dom[c*nW + (st >>> 5)] = 1 << (st & 31); locked[c] = st; road.push(c);
@@ -596,14 +598,14 @@ function seamBlocks(fx){
 function agreeRoads(fx, topo){
   const N = fx.N;
   for (const sm of fx.seams){
-    const A = topo[sm.a], B = topo[sm.b], east = sm.side === 'E';
+    const A = topo[sm.a], B = topo[sm.b], east = sm.side === 'E'; if (A.shared && A.shared.includes(sm.side)) continue;      // laid as one
     const edge = (t, far, k) => t.road.has(east ? k*N + (far ? N - 1 : 0) : (far ? N - 1 : 0)*N + k);
     let same = true;
     for (let k = 0; k < N; k++) if (edge(A, true, k) !== edge(B, false, k)) same = false;
     if (same) continue;
     for (const [t, far] of [[A, true], [B, false]]){
       for (let k = 0; k < N; k++) for (let d = 0; d < 2; d++){ const e = far ? N - 1 - d : d; t.road.delete(east ? k*N + e : e*N + k); }
-      t.road = threeWide(t.road, N, new Set(Object.values(t.openings).flat()));
+      if (!t.shared) t.road = threeWide(t.road, N, new Set(Object.values(t.openings).flat()));
     }
   }
 }
@@ -744,6 +746,31 @@ function townTopo(R, fx, sq, seed, water, edge){
   }
   return topo;
 }
+// the squares of a city of several, laid as one (cityLay.js): a map from square to its topology, or { why }
+function cityTopos(R, fx, water, edges){
+  const N = fx.N, out = new Map(), groups = new Map();
+  fx.squares.forEach((q, i) => { if (q.town && q.town.city !== undefined) groups.set(q.town.city, [...(groups.get(q.town.city) || []), i]); });
+  for (const ids of groups.values()){
+    if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
+    const x0 = Math.min(...ids.map(i => fx.squares[i].x)), y0 = Math.min(...ids.map(i => fx.squares[i].y)), at = new Map(ids.map(i => [`${fx.squares[i].x - x0},${fx.squares[i].y - y0}`, i])), has = (x, y) => at.has(`${x},${y}`);
+    const shut = new Map(ids.map(i => [i, new Set([...edges[i].patch.keys()].flatMap(c => [c, c - N, c + N, ...(c % N ? [c - 1] : []), ...(c % N < N - 1 ? [c + 1] : [])]))])), kit = townKit(R), seed = hash32(fx.seed, ids[0], 0xC17);
+    const squares = ids.map(i => { const q = fx.squares[i]; return { x:q.x - x0, y:q.y - y0, i, ports:q.ports, quiet:q.quiet, district:q.town.district, built:q.town.built, pond:q.town.pond }; });
+    // ground a street or a building may have: dry, off the border trees, and off the region's other squares but for the ways in
+    const lane = t => Math.min(N - 2 - fx.pathWidth, Math.max(2, t*fx.cell)), clear = (X, Y) => { const sx = Math.floor(X/N), sy = Math.floor(Y/N), i = at.get(`${sx},${sy}`); if (i === undefined) return false;
+      const x = X - sx*N, y = Y - sy*N, w = water[i], q = fx.squares[i]; if (shut.get(i).has(y*N + x) || (w && w.any && w.near(x, y, 1))) return false;
+      for (const [s, d, k, ox, oy] of [['N', y, x, 0, -1], ['S', N - 1 - y, x, 0, 1], ['W', x, y, -1, 0], ['E', N - 1 - x, y, 1, 0]]) if (d < CITY_EDGE && !has(sx + ox, sy + oy) && !(q.ports[s] !== undefined && k >= lane(q.ports[s]) - 1 && k <= lane(q.ports[s]) + fx.pathWidth)) return false;
+      return true; };
+    const plan = CityLay.layCity({ squares, buildings:ids.flatMap(i => fx.squares[i].town.buildings) }, N, fx.cell, kit, clear, seed); if (plan.why) return { why:plan.why };
+    for (const q of squares){
+      const sq = fx.squares[q.i], topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, hash32(fx.seed, q.i, 0x70), water[q.i]), mine = CityLay.cutSquare(plan, q, N, clear, id => R.states.findIndex(s => s.id === id), kit, has);
+      const shared = Object.keys(sq.ports).filter(s => has(q.x + { E:1, W:-1, N:0, S:0 }[s], q.y + { E:0, W:0, N:-1, S:1 }[s]));
+      if (shared.some(s => !mine.openings[s])) return { why:`square (${sq.x}, ${sq.y}): no way on into the rest of its city` };
+      Object.assign(topo, { road:mine.road, past:mine.past, buildings:mine.buildings, walls:mine.walls, open:mine.open, shared, doorless:false }); mine.reserved.forEach((v, c) => { if (v) topo.reserved[c] = v; }); Object.assign(topo.openings, mine.openings);
+      out.set(q.i, topo);
+    }
+  }
+  return out;
+}
 // a square with a landmark: its look finds a place first (landmark.js), then the corridor is cut round it
 function landmarkTopo(R, fx, sq, seed, water, edge){
   const N = fx.N, shut = nearScenery(edge.patch, N);
@@ -877,7 +904,14 @@ function seamContracts(fx, topo){
 
 // The whole region; when the ladder runs out, the corridors, open ground, hills and ledges are all drawn anew from another seed,
 // REDRAWS times. A plan that can't be built at all is refused at once.
+// Flowers side by side, as in Emerald's towns; the rules are read off its routes, which have them one by one. Only regions with a city use it
+function withBeds(R){
+  const f = R.states.findIndex(s => s.free && s.id === CityLay.FLOWER), compat = R.compat.map(d => d.slice()); if (f < 0) return R;
+  for (const d of compat){ d[f] = d[f].slice(); d[f][f >>> 5] |= 1 << (f & 31); }
+  return { ...R, compat };
+}
 function solveRegion(R, fx, opts = {}){
+  if (fx.squares.some(q => q.town && q.town.city !== undefined)) R = withBeds(R);
   let res = null, log = [];
   for (let k = 0; k <= (opts.ladder ? 0 : REDRAWS); k++){
     res = solveOnce(R, k ? { ...fx, seed:hash32(fx.seed, 0xD4A, k) } : fx, opts);
@@ -908,8 +942,9 @@ function solveOnce(R, fx, opts){
     for (const i of turn) if (hills.size < want && !hills.has(i) && !raised.has(i) && !fx.squares[i].landmark){ const t = hillTopo(R, fx, fx.squares[i], hash32(fx.seed, i, 0x70), water[i], edges[i]); if (t) hills.set(i, t); else full.push(i); }
     log.push(`relief: ${hills.size} hills of ${want} wanted, ${crossed.size/2} of them over an edge${full.length ? `; no room in ${full.map(i => `(${fx.squares[i].x}, ${fx.squares[i].y})`).join(' ')}` : ''}`);
   }
+  const cities = cityTopos(R, fx, water, edges); if (cities.why) return { ok:false, log, reject:cities.why };
   for (const [i, sq] of fx.squares.entries()){
-    const seed = hash32(fx.seed, i, 0x70), t = sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : hills.get(i) || raised.get(i) || chisel(sq, fx, seed, water[i]);
+    const seed = hash32(fx.seed, i, 0x70), t = cities.has(i) ? cities.get(i) : sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : hills.get(i) || raised.get(i) || chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
     if (t.doorless) log.push(`square (${sq.x}, ${sq.y}): no place in town for the second door of the dungeon at (${sq.landmark.exitOf}), which keeps one`);
     topo.push(t);

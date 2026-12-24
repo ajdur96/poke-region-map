@@ -124,6 +124,7 @@ function layTown(sq, N, C, kit, clear, seed){
     if (ports < 2 && !trimEnd(road, built, N, sq, C)){ why = 'the main street ends at no door'; continue; }
     // towards a grass trail the street stops at the last door or side street; the way on to the opening is grass
     const before = new Set(road); for (let k = 0; k < 3; k++) for (const s of sq.quiet || []) trimEdge(road, built, N, sq.ports[s], s, C);
+    if ((sq.quiet || []).length) trimStubs(road, built, N);
     const grass = new Set([...before].filter(c => !road.has(c)));
     if (grass.size && !(road.size && tidy(road, N) && built.every(o => o.front === 'grass' ? road.has((o.door[1] + 2)*N + o.door[0]) : touches(kit, o, road, N)))){ why = 'a street that ends at a door'; continue; }
     if (built.length === sq.town.buildings.length) return { road, grass, buildings:built };
@@ -132,6 +133,12 @@ function layTown(sq, N, C, kit, clear, seed){
   }
   if (most) return most;
   return { why:`square (${sq.x}, ${sq.y}): ${why}` };
+}
+// how far a building would stand from the nearest one, past the gap every two keep
+function next(built, x, y, b){
+  let near = built.length ? Infinity : 0;
+  for (const o of built) near = Math.min(near, Math.max(0, o.x - x - b.w - GAP, x - o.x - o.w - GAP) + Math.max(0, o.y - y - b.h - GAP, y - o.y - o.h - GAP));
+  return near;
 }
 // ways from the stretch of street in front of a building (wide tiles from sx) to a street
 function frontStreets(road, N, sx, sy, wide){
@@ -177,6 +184,21 @@ function trimEnd(road, built, N, sq, C){
   return false;
 }
 
+// a tile of street that a building's door needs: it lies in front of it
+const serves = (built, [x, y]) => built.some(b => x >= b.x - 1 && x <= b.x + b.w && y > b.door[1] && y - b.door[1] <= (b.front === 'grass' ? 4 : 3));
+// what is left of a street that turned a corner towards such an opening: a dead end with no door goes too
+// keep(c): a tile where a street may end
+function trimStubs(road, built, N, keep = () => false){
+  const has = (x, y) => road.has(y*N + x);
+  for (let cut = true; cut;){ cut = false;
+    for (const c of [...road]){ const x = c % N, y = (c/N) | 0;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){
+        const [i, j] = dy ? [1, 0] : [0, 1], line = Array.from({ length:WIDE }, (_, k) => [x + i*k, y + j*k]);
+        if (line.some(([X, Y]) => X < 1 || Y < 1 || X > N - 2 || Y > N - 2 || !has(X, Y) || has(X + dx, Y + dy))) continue;      // an end, inside the square
+        if (has(x - i, y - j) || has(x + i*WIDE, y + j*WIDE)) continue;                                                  // as wide as one street
+        if (line.some(([X, Y]) => keep(Y*N + X)) || !line.every(([X, Y]) => [1, 2, 3].every(k => has(X - dx*k, Y - dy*k))) || line.some(p => serves(built, p))) continue;
+        for (const [X, Y] of line) road.delete(Y*N + X); cut = true; } } }
+}
 // the street running in from this opening, taken back from the edge to where something joins it
 function trimEdge(road, built, N, t, side, C){
   const a = Math.min(N - 2 - WIDE, Math.max(2, t*C)), down = side === 'N' || side === 'S', has = ([x, y]) => road.has(y*N + x);
@@ -185,12 +207,12 @@ function trimEdge(road, built, N, t, side, C){
   let k = 0; while (k < N && !line(k).every(has)) k++;
   for (; k < N && line(k).every(has); k++){
     const cells = line(k); if (has([cells[0][0] - i, cells[0][1] - j]) || has([cells[2][0] + i, cells[2][1] + j])) return;
-    if (cells.some(([x, y]) => built.some(b => x >= b.x - 1 && x <= b.x + b.w && y > b.door[1] && y - b.door[1] <= (b.front === 'grass' ? 4 : 3)))) return;
+    if (cells.some(p => serves(built, p))) return;
     for (const [x, y] of cells) road.delete(y*N + x);
   }
 }
 
-const api = { layTown, mainStreet, WIDE };
+const api = { layTown, mainStreet, close, tidy, touches, aprons, next, trimStubs, hash, WIDE, GAP, GRASSY };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldTown = api;
 })(typeof self !== 'undefined' ? self : this);
