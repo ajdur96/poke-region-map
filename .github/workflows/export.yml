@@ -202,8 +202,8 @@ jobs:
           if-no-files-found: ignore
 
   build-landmarks:
-    # The other half of the region builds, side by side with build-rom so that neither nears its time limit:
-    # rivers past the edge, wet corners, every landmark look, caves and open sea, each built, walked and looked at.
+    # More region builds, side by side with build-rom and build-caves so that none nears its time limit:
+    # rivers past the edge, wet corners and every landmark look, each built, walked and looked at.
     needs: round-trip
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -225,10 +225,6 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/harbor-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/harbor_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/harbor-package --no-build --out "$RUNNER_TEMP/harbor"
           python3 tests/emu/regionViewTest.py "$RUNNER_TEMP/engine" tests/fixtures/harbor-package --out "$RUNNER_TEMP/harbor_views"
-      - name: Build the region with a river no bridge spans, and surf over it on the way (O8a)
-        run: |
-          python3 tools/export/buildRom.py tests/fixtures/wide-river-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/wideRiver_report.json"
-          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/wide-river-package --no-build --out "$RUNNER_TEMP/wideRiver"
       - name: Build the region with a square for every landmark, walk into each doorway and look at it (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/landmarks-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/landmarks_report.json"
@@ -253,6 +249,24 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/ruins-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/ruins_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/ruins-package --no-build --out "$RUNNER_TEMP/ruins"
+
+  build-caves:
+    # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.
+    needs: round-trip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md) and the emulator library
+        # GitHub's Ubuntu mirror (azure) sometimes slows to a trickle without ever failing, so apt waits for hours.
+        # Downloads get a time limit, then a second try without that mirror; apt keeps what it already fetched.
+        # No recommended packages: they add 463 MB of C++ libraries for ARM, and the engine is C.
+        timeout-minutes: 15
+        run: bash tools/export/ciToolchain.sh
+      - name: Build the region with a river no bridge spans, and surf over it on the way (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/wide-river-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/wideRiver_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/wide-river-package --no-build --out "$RUNNER_TEMP/wideRiver"
       - name: Build the region with a mine, a mountain cave and the tower, walk to each door and through mine and cave (O8a, D4)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/caves-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/caves_report.json"
