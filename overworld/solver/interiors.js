@@ -14,7 +14,12 @@ const Graves = typeof module !== 'undefined' && module.exports ? require('./grav
 const Chambers = typeof module !== 'undefined' && module.exports ? require('./chambers.js') : root.OverworldChambers;
 const Sewer = typeof module !== 'undefined' && module.exports ? require('./sewer.js') : root.OverworldSewer;
 const Halls = typeof module !== 'undefined' && module.exports ? require('./halls.js') : root.OverworldHalls;
+const Mauville = typeof module !== 'undefined' && module.exports ? require('./mauville.js') : root.OverworldMauville;
 const Mansion = typeof module !== 'undefined' && module.exports ? require('./mansion.js') : root.OverworldMansion;
+const Pillar = typeof module !== 'undefined' && module.exports ? require('./pillar.js') : root.OverworldPillar;
+const Wreck = typeof module !== 'undefined' && module.exports ? require('./wreck.js') : root.OverworldWreck;
+const Trick = typeof module !== 'undefined' && module.exports ? require('./trick.js') : root.OverworldTrick;
+const Dump = typeof module !== 'undefined' && module.exports ? require('./dump.js') : root.OverworldDump;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -27,7 +32,7 @@ const packed = f => ({ w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c <<
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
-    const l = q.landmark, kind = l && l.door && !l.exitOf && styles.kinds[l.kind]; if (!kind) continue;          // a second door leads into the first one's dungeon
+    const l = q.landmark, kind = l && l.door && !l.exitOf && l.kind !== 'dive-spot' && styles.kinds[l.kind]; if (!kind) continue;          // a second door leads into the first one's dungeon; a dive spot has none (diveSpot.js)
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
@@ -46,14 +51,35 @@ function interiors(squares, rules, styles, seed){
       out.push({ square:i, kind:l.kind, look:'hideout', secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true })) });
       continue;
     }
-    if (l.kind === 'power-plant'){          // halls with thin walls, up stairs set in them; black beyond its edges
-      const L = rules.halls.plant, floors = Halls.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its power plant hold together`);
-      out.push({ square:i, kind:l.kind, look:'plant', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true })) });
+    if (l.kind === 'power-plant'){          // FireRed's halls with thin walls and Emerald's rooms in the dark take turns, the region's seed says which first, both with bars that floor buttons open; up stairs set in the walls; black beyond their edges
+      const look = kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xD8) % kind.looks.length - 1) + 1) % kind.looks.length], dim = look === 'mauville', L = dim ? rules.mauville : rules.halls.plant, floors = (dim ? Mauville : Halls).floors(L, kind.byLook[look], hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its power plant hold together`);
+      out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes:'up', music:L.music, border:dim ? L.tile.black : L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, ...(dim && !k ? { stairsOut:true } : {}), switches:f.switches })) });
       continue;
     }
     if (l.kind === 'mansion'){          // rooms with thin walls and barriers that statues switch; black beyond its edges
       const L = rules.mansion, floors = Mansion.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its mansion hold together`);
       out.push({ square:i, kind:l.kind, look:'mansion', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, sides:f.sides, switches:f.switches })) });
+      continue;
+    }
+    if (l.kind === 'wreck'){          // decks in sections that only cabins join, all on one map; stairs walked into from the side; black beyond its edges
+      const L = rules.wreck, floors = Wreck.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its shipwreck hold together`);
+      out.push({ square:i, kind:l.kind, look:'ship', secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true, sides:{ ...(f.ways.back === undefined ? {} : { back:'arrow' }), ...(f.ways.on === undefined ? {} : { on:'arrow' }) }, ...(k ? {} : { gates:{ out:'S' } }), doors:f.doors, locked:f.locked })) });
+      continue;
+    }
+    if (l.kind === 'tower'){          // up stairs set in the walls, over cracked ground that gives way; black beyond its edges
+      const L = rules.pillar, floors = Pillar.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its tower hold together`);
+      out.push({ square:i, kind:l.kind, look:'pillar', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, ...(k ? {} : { gates:{ out:'S' } }), ...(f.cracks ? { cracks:f.cracks } : {}) })) });
+      continue;
+    }
+    if (l.kind === 'trick-house'){          // three rooms, each with a puzzle of another kind, a scroll and a locked door; behind the last one the player is out in front again
+      const L = rules.trick, floors = Trick.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no rooms for its trick house hold together`);
+      const n = turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDA) % style.rewards.length - 1) + 1;
+      out.push({ square:i, kind:l.kind, look:'trick', secondary:L.secondary, goes:'up', music:L.music, border:L.black, item:style.rewards[n % style.rewards.length], floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, gates:{ [k ? 'back' : 'out']:'S' }, puzzle:f.puzzle, scroll:f.scroll, ...(f.buttons ? { buttons:f.buttons } : {}), ...(f.pads ? { pads:f.pads } : {}), ...(f.reward ? { reward:f.reward } : {}) })) });
+      continue;
+    }
+    if (l.kind === 'landfill'){          // one big room a floor: a pit in the earth, joined by ladders, and a hall between walls, joined by stairs, take turns; the region's seed says which first
+      const look = kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDB) % kind.looks.length - 1) + 1) % kind.looks.length], L = rules.landfill[look], floors = Dump.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its landfill hold together`);
+      out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes:'down', music:L.music, border:L.top ?? L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), ...(L.stairs ? { stairs:true } : {}) })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

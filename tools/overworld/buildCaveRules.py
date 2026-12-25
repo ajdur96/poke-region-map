@@ -109,7 +109,21 @@ IN_FOG = {m['like']: m['id'] for m in _added if 'under the fog' in m['name']}
 # The seabed under a sea cave (overworld/solver/seabed.js), as Underwater Route 124 is drawn: rock one wall high, dark sand and seaweed where a
 # diver can't come up, and light sand where one can, with the dark sand's edges by the side of the light sand they stand on
 SEABED = {'secondary': 'underwater', 'top': 531, 'dark': 681, 'light': 534, 'weed': 641, 'shade': {'N': 649, 'S': 633, 'W': 642, 'E': 640}, 'music': 'MUS_UNDERWATER',
-          'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]}}
+          'wall': {'S': [644], 'SW': [645], 'SE': [646], 'E': [653], 'W': [654], 'N': [636], 'NW': [637], 'NE': [638], 'inSE': [518], 'inSW': [519], 'inNE': [547, 546], 'inNW': [546, 547]},
+          # a cave mouth in a wall, as Route 127's to the Marine Cave, in a rise of its own three tiles high; mouth: which tile of it the diver swims into
+          'mouth': {'at': [2, 3], 'cells': [[525, 526, 526, 526, 527], [533, 531, 531, 531, 535], [541, 542, 550, 542, 543], [644, 644, 558, 644, 644]]}}
+# What lies behind such a mouth (overworld/solver/diveSpot.js): the Marine Cave's own way in from the sea, where a diver comes up anywhere, and the
+# two rooms of the Sealed Chamber, three walls deep, whose shapes and mounds diveSpot.js draws. up: where a diver is who came down from the chamber
+PASSAGE = {'secondary': 'underwater', 'border': 531, 'music': 'MUS_UNDERWATER', 'back': [9, 8], 'up': [9, 6], 'cells': [
+    [531]*20, [531]*3 + [518] + [542]*11 + [519] + [531]*4, [531]*3 + [532, 531, 518] + [542]*7 + [519, 531, 530] + [531]*4, [531]*3 + [532, 518, 543] + [531]*7 + [541, 519, 530] + [531]*4,
+    [531]*3 + [532, 532, 531, 518] + [542]*5 + [519, 531, 530, 530] + [531]*4, [531]*3 + [532, 532, 531, 532, 518, 542, 542, 542, 519, 530, 531, 530, 530] + [531]*4,
+    *[[531]*3 + [532, 532, 531, 532, 532, 552, 552, 552, 530, 530, 531, 530, 530] + [531]*4]*2, [531]*3 + [532, 532, 531, 532, 532, 552, 548, 552, 530, 530, 531, 530, 530] + [531]*4,
+    [531]*3 + [546]*5 + [555, 556, 557] + [546]*5 + [531]*4]}
+SEALED = {'secondary': 'cave', 'floor': 513, 'border': 35, 'music': 'MUS_SEALED_CHAMBER',
+          'outer': {'N': 537, 'NW': 539, 'NE': 540, 'W': 530, 'E': 528, 'SW': 548, 'SE': 547, 'foot': 615, 'S': 521, 'door': [[608, 554, 555, 556, 609], [553, 562, 563, 564, 553]], 'mound': [[520, 521, 522], [536, 565, 538]],
+                    'pool': [[384, 393, 393, 393, 385], [400, 342, 342, 342, 402], [400, 342, 327, 342, 402]], 'under': 607},
+          'inner': {'N': 761, 'NW': 747, 'NE': 748, 'W': 754, 'E': 752, 'SW': 756, 'SE': 755, 'foot': 745, 'S': 745, 'mat': 519, 'exit': [741, 742, 743], 'pillar': [[744, 745, 746], [752, 753, 754], [760, 567, 762]],
+                    'altar': [[748, 753, 753, 753, 747], [752, 753, 753, 753, 754], [760, 567, 567, 567, 762]]}}
 
 
 # A deep forest (overworld/solver/forest.js), as Petalburg Woods is drawn: trees two tiles wide whose crowns stand over the tile behind them (crownTall over
@@ -122,6 +136,33 @@ WOODS = {'secondary': 'rustboro', 'grass': 1, 'tall': 13, 'path': 517, 'low': 32
 # A cemetery (overworld/solver/graves.js), as the inside of Mt. Pyre is drawn: gravestones on a tiled floor, darker right below a wall and along the floor's west side
 GRAVES = {'secondary': 'facility', 'black': 513, 'floor': 742, 'shade': 743, 'grave': 750, 'graveShade': 806, 'pale': 749, 'steps': 734, 'beside': [744, 745], 'mat': [518, 519],
           'wall': {'plain': [751, 759], 'post': [740, 748], 'gapW': [746, 747]}, 'up': [[691, 692, 693], [699, 700, 701]], 'down': [[707, 708, 709], [715, 716, 717]], 'music': 'MUS_MT_PYRE'}
+
+
+# A tower (overworld/solver/pillar.js), as the inside of Sky Pillar is drawn: a wall two tiles high to the north, its shadow, pits, rubble, cracked ground
+PILLAR = {'secondary': 'pacifidlog', 'black': 513, 'wall': [551, 559], 'floor': 701, 'shade': 702, 'cracked': 566, 'rubble': [527, 543], 'shadeRubble': [519, 535], 'mat': [546, 547],
+          'up': [[571, 572, 573], [579, 580, 581]], 'down': [[571, 572, 573], [579, 588, 581]],
+          'pit': {'nw': 568, 'n': 569, 'ne': 570, 'w': 576, 'fill': 577, 'e': 578, 'sw': 585, 's': 589, 'se': 586}, 'music': 'MUS_MT_CHIMNEY'}
+# Sky Pillar's floors without wild Pokémon have tiles of their own that look the same
+PILLAR_SAME = {564: 701, 565: 702}
+
+
+# A shipwreck (overworld/solver/wreck.js), as the inside of the Abandoned Ship is drawn: decks of corridors round blocks of cabins, and the cabins behind their doors
+WRECK = {'secondary': 'insideship', 'black': 513, 'hull': [[520, 521, 680, 681], [528, 529, 688, 689]], 'shade': 515, 'floor': 514, 'holeW': 685, 'holeE': 684, 'mat': [667, 668],
+         'down': [[522, 523], [514, 531]], 'up': [[545, 545], [553, 671], [678, 679]],
+         'block': {'top': [536, 540], 'joint': [539, 537], 'notch': {'open': 538, 'locked': 564}, 'fill': [560, 561, 562], 'face': [[549, 550], [557, 558]], 'faceJoint': [[548, 546], [556, 554]],
+                   'door': {'open': [547, 555], 'locked': [547, 563], 'broken': [686, 694]}, 'east': 516, 'under': [517, 518, 519]},
+         'cabin': {'wall': [[566, 551, 567], [574, 559, 575]], 'nw': 570, 'n': 571, 'w': 573, 'floor': 568, 'inner': 572, 'bedInner': 614, 'mat': [612, 613], 'holeW': 683, 'holeE': 682,
+                   'door': {'open': [[661, 611, 662], [669, 663, 670]], 'broken': [[661, 687, 662], [669, 695, 670]]}, 'passage': 573, 'linkE': [583, 591, 571], 'linkW': [582, 590, 571],
+                   'bedW': [[576, 577, 578], [584, 585, 586], [592, 593, 570], [600, 601, 573], [570, 571, 572]], 'bedWDoor': [619, 627], 'bedE': [[579, 580, 581], [587, 588, 589], [571, 596, 597], [568, 604, 605], [568, 571, 571]], 'bedEDoor': [621, 629],
+                   'table': [[598, 599], [606, 607]], 'small': [608, 609, 610]},
+         'water': {'nw': 384, 'n': 393, 'ne': 385, 'w': 400, 'fill': 368, 'e': 402}, 'music': 'MUS_ABANDONED_SHIP'}
+# Emerald's own maps of the ship end in these tiles, west, east, north and south, with its black border beyond: a deck here is several such maps in one
+WRECK_ENDS = {'W': [393, 515, 520, 528, 545, 553, 566, 574, 667, 678, 685], 'E': [514, 515, 518, 520, 523, 528, 531, 548, 556, 561, 567, 575, 684], 'N': [520, 521, 545, 551, 560, 561, 566, 567, 576, 577, 578, 579, 580, 581, 611, 619, 621, 661, 662, 680, 681, 687],
+              'S': [400, 402, 514, 515, 568, 573, 574, 575, 606, 607, 608, 609, 610, 612, 613, 667, 668, 682, 683]}
+# and what the owner saw on the sketch: deeper water without its dark patches, and a flood in the middle of a deck rather than against a block
+WRECK_FLOOD = {'east': [(513, 368), (368, 513), (393, 513), (385, 514), (402, 514), (514, 384), (514, 400)], 'south': [(368, 513), (514, 384), (514, 393), (514, 540)]}
+# a door and a doorway look the same open and locked
+WRECK_SAME = {538: 564, 564: 538, 555: 563, 563: 555}
 
 
 def named(secondary):
@@ -159,6 +200,38 @@ def gather(v):
 def seabed(kb):
     ids = set(gather(SEABED))
     return {**SEABED, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for p in kb['adjacency']['underwater'][d]} if a in ids and b in ids) for d in ('east', 'south')}}
+
+
+# A trick house (overworld/solver/trick.js), as the eight rooms of Emerald's: low walls by the sides they go on to (1 east, 2 south, 4 west, 8 north), its
+# buttons and holes, warp pads, polished floor with iron balls, and what each turns into: a button pressed, a hole shut, the door open. door: open here, shut by a script until the code is written on it
+TRICK = {'secondary': 'trickhousepuzzle', 'music': 'MUS_TRICK_HOUSE', 'black': 1, 'floor': 520, 'shade': 528, 'mat': [529, 530], 'scroll': 531, 'hole': 617, 'button': 600, 'pad': 647, 'shutHole': 618, 'pressed': 601, 'shutDoor': 631, 'openDoor': 523,
+         'back': {'plain': [513, 521], 'window': [517, 525], 'beam': [518, 526, 534]}, 'door': [[514, 623, 516], [522, 631, 524]], 'slick': {'floor': 619, 'ball': 620, 'ballMat': 532, 'ballShade': 533},
+         'wall': {'0': 644, '1': 641, '2': 640, '3': 649, '4': 643, '5': 642, '6': 650, '7': 659, '8': 656, '9': 657, '10': 648, '11': 652, '12': 658, '13': 660, '14': 651}}
+
+
+# what a thing in a trick house stands on: floor, polished floor, floor in the wall's shade, the shut door
+TRICK_ON = {600: 520, 601: 520, 617: 520, 618: 520, 647: 520, 531: 520, 532: 520, 620: 619, 533: 528, 534: 528, 523: 631}
+
+
+def trickPairs():
+    """Pairs Emerald's eight rooms don't show, but show with the bare floor in the place of what stands on it: a button, a hole, a pad or the scroll beside any end of a wall, a ball on the last row of polished floor."""
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['trickhousepuzzle']
+    ids, out = sorted(set(gather(TRICK)) - {TRICK['black']}), {}
+    for d in ('east', 'south'):
+        shown = {(a, b) for a, b, _ in near[d]}
+        out[d] = [[a, b] for a in ids for b in ids if (a, b) not in shown and (TRICK_ON.get(a, a), TRICK_ON.get(b, b)) in shown and not (d == 'south' and b == 534)]
+    return {**out, 'cells': [[523, 0, 3], [601, 0, 3], [618, 0, 0]]}
+
+
+def trick(kb):
+    ids, seen = set(gather(TRICK)), kb['cells']['trickhousepuzzle']
+    most = {m: max(seen[str(m)], key=lambda c: c[2])[:2] for m in ids if str(m) in seen}
+    return {**TRICK, 'solid': sorted(m for m, c in most.items() if c[0]), 'elevation': {str(m): c[1] for m, c in sorted(most.items())}, **{d: sorted([a, b] for a, b, _ in kb['adjacency']['trickhousepuzzle'][d] if a in ids and b in ids) + trickPairs()[d] for d in ('east', 'south')}}
+
+
+def sealed():
+    return {**SEALED, 'passage': PASSAGE}
 
 
 def peak(kb):
@@ -476,7 +549,7 @@ def halls():
     """The same with the ids of engine/powerPlant."""
     n = named('powerPlant')
     own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else n[f'plant {v}']          # noqa: E731
-    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}}
+    return {'plant': {'secondary': 'powerplanthalls', 'black': n['plant 648'], 'music': 'MUS_RG_POKE_MANSION', **own(PLANT_HALLS), 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}, **switchRuns('powerPlant', 13, ('blue button', 'green button'))}}
 
 
 def hallPairs():
@@ -522,10 +595,24 @@ def hallPairs():
                 join(f'{k} {i}', f'{k} {i + 1}', 'E')
             if i < 3:
                 join(f'{k} {i}', f'{k} {i + 3}', 'S')
+    # the bars and the buttons, each looked at as what it stands on: across a doorway from floor to floor between two walls, or from a wall's cap down over the floor
+    base, bars = (667, 671, 671, 667, 671, 671, 653, 661, 680, 688, 669, 671, 671), {}
+    for s in (0, 1):
+        for c in ('blue', 'green'):
+            for j, m in enumerate(base):
+                name = f'switch {s}: {c} {j}'
+                t[name], bars[name] = {**t[m]}, (j, s, c)
+            t[f'switch {s}: {c} button'] = {**t[671]}
     built, barrel = ('top', 'cap', 'face'), {720: 'top', 721: 'top', 728: 'mid', 729: 'low'}
 
     def beside(a, b):
         p, q = t[a], t[b]
+        (i, *u), (j, *v) = bars.get(a, (-1, 0)), bars.get(b, (-1, 0))
+        if 0 <= i < 6 or 0 <= j < 6:          # three tiles side by side, with a wall at either end
+            if i in (0, 1, 3, 4) or j in (1, 2, 4, 5):
+                return u == v and j == i + 1
+            if i >= 0 and j >= 0 or 'floor' == (q if i >= 0 else p)['kind']:
+                return False
         if p['E'] is not None or q['W'] is not None:
             return p['E'] == b
         k, m = p['kind'], q['kind']
@@ -550,6 +637,10 @@ def hallPairs():
 
     def below(a, b):
         p, q = t[a], t[b]
+        (i, *u), (j, *v) = bars.get(a, (-1, 0)), bars.get(b, (-1, 0))
+        follows = {0: 3, 1: 4, 2: 5, 6: 7, 7: 10, 8: 9, 9: 10, 10: 11, 11: 12}
+        if i in follows or j in follows.values():
+            return u == v and follows.get(i) == j
         if a in barrel or b in barrel:
             u, v = barrel.get(a), barrel.get(b)
             if u in ('top', 'mid') or v in ('mid', 'low'):
@@ -570,7 +661,7 @@ def hallPairs():
             return k == 'floor' and 'N' not in arms(q) and 't' not in edge(q)
         return m == 'floor' and (q['v'] == '*' and k == 'floor' or q['v'] != '*' and ('N' in q['v']) == (k == 'face'))
     at = lambda m: n[m if isinstance(m, str) else f'plant {m}']          # noqa: E731
-    names = {m: f'stairs {m}' if isinstance(m, str) else m for m in t}
+    names = {m: f'stairs {m}' if isinstance(m, str) and not m.startswith('switch') else m for m in t}
     return {d: sorted([at(names[a]), at(names[b])] for a in t for b in t if rule(a, b)) for d, rule in (('east', beside), ('south', below))}
 
 
@@ -588,6 +679,15 @@ MANSION = {'black': 8, 'side': {'left': {'': 680, 'wall': 672, 'edge': 739}, 'ri
            'open': [644, 652, 653, 661, 693, 776, 777, 778, 800, 801, 802]}
 
 
+def switchRuns(folder, bar, shown):
+    """The tiles a switch changes, before and after it, and which of them are solid: of 'bar' tiles of each colour and the 'shown' that show how it stands."""
+    n = named(folder)
+    with open(os.path.join(HERE, '..', '..', 'engine', folder, 'metatiles.json'), encoding='utf-8') as f:
+        solid = {m['id']: m['collision'] for m in json.load(f)['metatiles']}
+    runs = [[n[f'switch {s}: {c} {j}'] for c in ('blue', 'green') for j in range(bar)] + [n[f'switch {s}: {c}'] for c in shown] for s in (0, 1)]
+    return {'bar': bar, 'switch': runs, 'switchShut': [[solid[m] for m in run] for run in runs]}
+
+
 def mansion():
     """The same with the ids of engine/mansionHalls."""
     n = named('mansionHalls')
@@ -596,6 +696,66 @@ def mansion():
         solid = {m['id']: m['collision'] for m in json.load(f)['metatiles']}
     runs = [[n[f'switch {s}: {b} shut in {i}'] for i in (0, 1) for b in MANSION_BARS] + [n[f'switch {s}: statue']] for s in (0, 1)]
     return {'secondary': 'mansionhalls', 'music': 'MUS_RG_POKE_MANSION', **own(MANSION), 'bar': len(MANSION_BARS), 'switch': runs, 'switchShut': [[solid[m] for m in run] for run in runs]}
+
+
+# A power plant as Emerald's New Mauville (overworld/solver/mauville.js, engine/newMauville), by Emerald's numbers. What a wall or a floor tile is, as mauville.js calls it, and what stands on the floors
+MAUVILLE_TILES = {'black': 520, 'wall': 551, 'wall west': 677, 'wall east': 678, 'foot': 551, 'foot west': 661, 'foot east': 662, 'foot thin': 656, 'face': 551, 'face west': 659, 'face east': 660,
+                  'face thin': 672, 'cap': 543, 'cap west': 651, 'cap east': 652, 'cap thin': 664, 'cap over west': 608, 'cap over east': 609, 'thin low': 657, 'west joined': 649, 'east joined':
+                  650, 'west low': 632, 'east low': 634, 'side west': 624, 'side east': 626, 'side thin': 656, 'corner west': 640, 'corner east': 642, 'top west': 616, 'top west joined': 671, 'top east joined': 679, 'top east': 618, 'top thin':
+                  648, 'lip': 567, 'lip dark': 633, 'lip dark joined': 663, 'lip post': 658, 'lip end': 669, 'lip start': 670, 'lip side end': 653, 'lip side start': 654, 'floor': 528, 'floor dark':
+                  637, 'floor shade': 559, 'floor shade corner': 629, 'floor shade start': 639, 'floor corner': 638, 'floor notch': 645}
+MAUVILLE = {'machine': [[724, 725, 0], [732, 733, 629], [740, 741, 637], [639, 559, 638]], 'shelf': [[665, 666], [673, 674], [681, 682]], 'table': [[675, 676], [683, 684]], 'chair': 712,
+            'consoles': {'first': [[[726], [750]], [[727], [751]]], 'next': [[[726], [734]], [[727], [735]]]}, 'wallThings': [[[688, 689], [696, 697]], [[690], [698]], [[691], [699]], [[692], [700]], [[692, 692], [700, 701]]],
+            'crate': {'lit': [704, 704, 705], 'dark': [706, 706, 707]}, 'window': [623, 631], 'under': [559, 629, 637, 638, 639, 681, 682, 696, 697, 698, 699, 700, 701, 734, 735, 750, 751]}
+
+
+def mauville():
+    """The same with the ids of engine/newMauville."""
+    n = named('newMauville')
+    own = lambda v: {k: own(q) for k, q in v.items()} if isinstance(v, dict) else [own(q) for q in v] if isinstance(v, list) else v and n[f'mauville {v}']          # noqa: E731
+    framed = {k: [[n[f'stairs {k} {i}'] for i in range(j, j + 3)] for j in (0, 3)] for k in ('up', 'down')}
+    return {'secondary': 'newmauvillehalls', 'music': 'MUS_MT_PYRE', 'tile': own(MAUVILLE_TILES), **own(MAUVILLE), 'stairs': {'out': own([[604, 622, 605], [659, 630, 660]]), **framed}, **switchRuns('newMauville', 4, ('blue button', 'green button'))}
+
+
+# what a tile of New Mauville's stands in the place of: a bar, a console or a crate is a piece of cap, face, shaded floor or floor to whatever is beside it
+MAUVILLE_PLAIN = {543: (694, 695, 617, 665, 666, 680, 622), 551: (702, 703, 625, 673, 674, 688, 689, 690, 691, 692, 724, 725, 726, 727, 720, 721, 722, 723, 631), 559: (710, 711, 621, 681, 682, 696, 697, 698, 699, 700, 701, 708,
+                  732, 733, 734, 735, 750, 751, 728, 729, 730, 731, 630), 567: (718, 719, 641, 623), 528: (558, 566, 574, 591, 600, 675, 676, 683, 684, 704, 705, 712, 740, 741, 736, 737, 738, 739, 744, 745, 746, 747), 637: (706, 707), 629: (693,),
+                  633: (647,), 608: (604,), 609: (605,)}
+MAUVILLE_PIECES = [[[665, 666], [673, 674], [681, 682]], [[675, 676], [683, 684]], [[688, 689], [696, 697]], [[724, 725], [732, 733], [740, 741]], [[604, 622, 605], [659, 630, 660]]]
+
+
+def mauvillePairs():
+    """What may stand beside what in New Mauville's rooms: whatever Emerald's own New Mauville shows, with anything that stands against a wall or on a floor looked at as the wall or floor it hides;
+    and whatever is made of several tiles stands whole. MAUVILLE_MORE are the joints that Emerald has the tiles for but doesn't show."""
+    n = named('newMauville')
+    with open(os.path.join(HERE, '..', '..', 'engine', 'newMauville', 'metatiles.json'), encoding='utf-8') as f:
+        shown = json.load(f)['shown']
+    plain = {m: k for k, ms in MAUVILLE_PLAIN.items() for m in ms}
+    view = {name: int(name.split()[1]) for name in n if name.startswith('mauville')}
+    view.update({f'stairs {k} {i}': (543, 551)[i//3] for k in ('up', 'down') for i in range(6)})
+    view.update({f'switch {s}: {c} {j}': (543, 551, 559, 567)[j] for s in (0, 1) for c in ('blue', 'green') for j in range(4)})
+    view.update({f'switch {s}: {c} button': 528 for s in (0, 1) for c in ('blue', 'green')})
+    view = {name: plain.get(m, m) for name, m in view.items()}
+    may = {d: {(plain.get(a, a), plain.get(b, b)) for a, b in shown[d] + MAUVILLE_MORE[d]} for d in ('east', 'south')}
+    pieces = [[[f'mauville {m}' for m in row] for row in p] for p in MAUVILLE_PIECES] + [[[f'stairs {k} {i}' for i in range(j, j + 3)] for j in (0, 3)] for k in ('up', 'down')]
+    pieces += [[[f'switch {s}: {c} {j}'] for j in range(4)] for s in (0, 1) for c in ('blue', 'green')]
+    joined = {'east': {}, 'south': {}}
+    for p in pieces:
+        for y, row in enumerate(p):
+            for x, m in enumerate(row):
+                if m not in ('mauville 659', 'mauville 660'):          # the ends of a wall, beside the stairs and elsewhere
+                    if x + 1 < len(row) and row[x + 1] != 'mauville 660':
+                        joined['east'][m] = row[x + 1]
+                    if y + 1 < len(p) and p[y + 1][x] not in ('mauville 659', 'mauville 660'):
+                        joined['south'][m] = p[y + 1][x]
+    ends = {d: set(v.values()) for d, v in joined.items()}
+    rule = lambda d, a, b: joined[d][a] == b if a in joined[d] else b not in ends[d] and (view[a], view[b]) in may[d]          # noqa: E731
+    return {d: sorted([n[a], n[b]] for a in n for b in n if rule(d, a, b)) for d in ('east', 'south')}
+
+
+# Emerald has these tiles, but not beside one another in the one map it draws with them
+MAUVILLE_MORE = {'east': [(520, 649), (567, 652), (653, 567), (661, 551), (663, 669), (677, 660), (678, 677)],
+                 'south': [(551, 608), (551, 609), (551, 616), (551, 648), (551, 671), (551, 679), (567, 677), (640, 543), (640, 671), (642, 618), (642, 679), (661, 649), (661, 651)]}
 
 
 def mansionPairs():
@@ -907,9 +1067,103 @@ def swamp(kb):
     return {**own, **{d: sorted({(a, b) for a, b, *_ in kb['adjacency']['general'][d] if a in ids and b in ids} | {tuple(p) for p in pairs[d]}) for d in ('east', 'south')}}
 
 
+LANDFILL_FLOOR = {513: 'floor', 519: 'way out', 573: 'ladder up', 575: 'ladder down'}
+
+
+def landfillPairs(kb):
+    """What may stand beside what in a landfill: Emerald's cave rock and floor as in its caves, and junk and mud wherever the bare floor may be, mud's corners meeting."""
+    n = named('landfill')
+    old = {n[v]: k for k, v in LANDFILL_FLOOR.items()} | {i: int(k.split()[1]) for k, i in n.items() if k.startswith('rock')}
+    new, junk, out = {v: k for k, v in old.items()}, [i for k, i in n.items() if k.startswith('junk')], {}
+    mud = {i: MUD[name.partition('edge ')[2] if 'edge' in name else ''] for name, i in n.items() if name.startswith('mud')} | {n['floor']: (0, 0, 0, 0)}
+    for d, (a0, a1, b0, b1) in (('east', (1, 3, 0, 2)), ('south', (2, 3, 0, 1))):
+        have = {(new[a], new[b]) for a, b, *_ in kb['adjacency']['cave'][d] if a in new and b in new}
+        like = lambda i, q0, q1: [i] + (junk + [m for m, p in mud.items() if m != i and (p[q0], p[q1]) == (0, 0)] if i == n['floor'] else [])          # noqa: E731
+        both = {(p, q) for a, b in have for p in like(a, a0, a1) for q in like(b, b0, b1)}
+        out[d] = sorted(list(p) for p in both | {(a, b) for a, p in mud.items() for b, q in mud.items() if (p[a0], p[a1]) == (q[b0], q[b1])})
+    return out
+
+
+HALL = {552: 'floor', 553: 'floor, in shadow', 531: 'floor, foot of a post', 710: 'floor, stairs, west', 711: 'floor, stairs, east', 522: 'wall side', 601: 'wall top', 523: 'wall top, in shadow', 521: 'wall joint', 542: 'wall end',
+        736: 'wall face', 545: 'wall face below', 528: 'wall post', 544: 'wall post below', 529: 'wall post, wall goes on', 513: 'black',
+        **{m: f'stairs {k} {i}' for k, ms in (('up', (691, 692, 693, 699, 700, 701)), ('down', (707, 708, 709, 715, 716, 717))) for i, m in enumerate(ms)}}
+
+
+def hallPairs(kb):
+    """What may stand beside what in a landfill's hall: Emerald's pairs of Aqua Hideout and the sewer's, both by the names of their tiles, and junk and mud wherever the same floor, bare, may be."""
+    n, sewers, out = named('wasteHall'), {i: k for k, i in named('sewer').items()}, {}
+    mud = {i: MUD[name.partition('edge ')[2] if 'edge' in name else ''] for name, i in n.items() if name.startswith('mud')} | {n['floor']: (0, 0, 0, 0)}
+    on = {n[floor]: [i for k, i in n.items() if k.startswith('junk') and ('shadow' in k) == ('shadow' in floor) and ('behind' in k) == ('top' in floor)]
+          for floor in ('floor', 'floor, in shadow', 'wall top', 'wall top, in shadow')}
+    ours = sewerPairs()
+    for d, (a0, a1, b0, b1) in (('east', (1, 3, 0, 2)), ('south', (2, 3, 0, 1))):
+        have = {(n[HALL[a]], n[HALL[b]]) for a, b, *_ in kb['adjacency']['facility'][d] if a in HALL and b in HALL}
+        have |= {(n[sewers[a]], n[sewers[b]]) for a, b in ours[d] if sewers.get(a) in n and sewers.get(b) in n}
+        like = lambda i, q0, q1: [i] + on.get(i, []) + ([m for m, p in mud.items() if m != i and (p[q0], p[q1]) == (0, 0)] if i == n['floor'] else [])          # noqa: E731
+        both = {(p, q) for a, b in have for p in like(a, a0, a1) for q in like(b, b0, b1)}
+        out[d] = sorted(list(p) for p in both | {(a, b) for a, p in mud.items() for b, q in mud.items() if (p[a0], p[a1]) == (q[b0], q[b1])})
+    return out
+
+
+def wasteHall(kb):
+    """A landfill between walls (overworld/solver/dump.js, engine/wasteHall)."""
+    n, tiles = named('wasteHall'), sewer()['tiles']
+    back = {i: k for k, i in named('sewer').items()}
+    floors = {'floor': '', 'floor, in shadow': ', in shadow', 'wall top': ', behind a wall', 'wall top, in shadow': ', in shadow, behind a wall'}
+    return {'secondary': 'wastehall', 'black': n['black'], 'out': n['way out'], 'outLight': n['way out, light'], 'floor': n['floor'], 'tiles': {k: n[back[i]] for k, i in tiles.items() if back[i] in n},
+            'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}, 'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet'],
+            'junk': {str(n[f]): {k[5:len(k) - len(tail)]: i for k, i in n.items() if k.startswith('junk') and k.endswith(tail) and k[5:len(k) - len(tail) or None].count(',') == ('chair' in k)} for f, tail in floors.items()},
+            'music': 'MUS_AQUA_MAGMA_HIDEOUT', **hallPairs(kb)}
+
+
+def landfill(kb):
+    """A landfill (overworld/solver/dump.js, engine/landfill): a pit in cave rock with junk heaped into a maze, and mud."""
+    n = named('landfill')
+    rock = {k: [n[f'rock {i}'] for i in v] for k, v in GRANITE.items()}
+    return {'secondary': 'landfill', 'floor': n['floor'], 'top': n['rock 529'], 'wall': rock, 'exit': [n[f'rock {i}'] for i in (600, 601, 602)], 'exitFloor': n['way out'], 'ladder': {'up': n['ladder up'], 'down': n['ladder down']},
+            'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet'], 'junk': {str(n['floor']): {k[5:]: i for k, i in n.items() if k.startswith('junk')} | {'rock': n['rock 514'], 'rocks': n['rock 515']}}, 'music': 'MUS_ABANDONED_SHIP', **landfillPairs(kb)}
+
+
 def graves(kb):
     ids = set(gather(GRAVES))
     return {**GRAVES, **{d: sorted([a, b] for a, b, *_ in kb['adjacency']['facility'][d] if a in ids and b in ids) for d in ('east', 'south')}}
+
+
+def pillarPairs():
+    """Pairs Sky Pillar shows, but for which of two tiles of one picture it shows them on: its cracked ground lies on floors without wild Pokémon, a tower here has them on every floor."""
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['pacifidlog']
+    ids = set(gather(PILLAR)) - {PILLAR['black']}
+    out = {}
+    for d in ('east', 'south'):
+        shown = {(a, b) for a, b, *_ in near[d]}
+        out[d] = sorted([a, b] for a, b in {(PILLAR_SAME.get(a, a), PILLAR_SAME.get(b, b)) for a, b in shown} - shown if a in ids and b in ids)
+    return out
+
+
+def pillar(kb):
+    ids = set(gather(PILLAR))
+    added = pillarPairs()
+    return {**PILLAR, **{d: sorted([[a, b] for a, b, *_ in kb['adjacency']['pacifidlog'][d] if a in ids and b in ids] + added[d]) for d in ('east', 'south')}}
+
+
+def wreckPairs():
+    """What the Abandoned Ship's maps do not show beside each other but at their ends (WRECK_ENDS), and its floods (WRECK_FLOOD)."""
+    black, out = WRECK['black'], {}
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['insideship']
+    ids = set(gather(WRECK))
+    for d, before, after in (('east', 'E', 'W'), ('south', 'S', 'N')):
+        shown = {(a, b) for a, b, *_ in near[d]}
+        same = {(x, y) for a, b in shown | set(WRECK_FLOOD[d]) for x in (a, WRECK_SAME.get(a, a)) for y in (b, WRECK_SAME.get(b, b)) if x in ids and y in ids}
+        out[d] = sorted([a, b] for a, b in (same | {(m, black) for m in WRECK_ENDS[before]} | {(black, m) for m in WRECK_ENDS[after]}) - shown)
+    return out
+
+
+def wreck(kb):
+    ids, added = set(gather(WRECK)), wreckPairs()
+    most = {m: max(kb['cells']['insideship' if m >= 512 else 'general'][str(m)], key=lambda c: c[2])[:2] for m in ids}
+    return {**WRECK, 'cells': {str(m): c for m, c in sorted(most.items())}, **{d: sorted({(a, b) for ctx in ('general', 'insideship') for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids} | {tuple(p) for p in added[d]}) for d in ('east', 'south')}}
 
 
 def build(kb):
@@ -919,7 +1173,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

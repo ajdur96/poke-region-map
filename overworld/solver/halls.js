@@ -4,11 +4,14 @@
 //   rooms     the floor is cut in two again and again; every cut leaves a doorway, and some a second one, so there are ways round
 //   walls     drawn from a plan of their tops alone: two tiles of face stand below every top with none south of it, and floor is in shadow right of a wall and below a face
 //   things    rubble, rows of barrels, generators and consoles, never where they would cut a place off
+//   buttons   as in Emerald's New Mauville: a blue button on the floor opens the blue bars across doorways and shuts the green ones, a green button does the reverse, on all floors at once (switches.js)
 //   ways      the first floor opens to the south over a mat; stairs set in the walls' faces join the floors
 (function (root){
 'use strict';
 
-const DRAWS = 600, FACE = 2;                       // tiles of face below a wall's top
+const Switches = typeof module !== 'undefined' && module.exports ? require('./switches.js') : root.OverworldSwitches;
+
+const DRAWS = 4000, FACE = 2;                       // tiles of face below a wall's top
 const STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
@@ -96,11 +99,25 @@ function draw(L, style, k, r){
   let goal; if (last){ const ends = [...dist].filter(([c, n]) => n >= style.ladderSteps[k] && kind[c] === '.' && !keep.has(c)); if (!ends.length) return no('the way on too near'); goal = pick(ends)[0]; ways.end = goal; guard(goal % w - 1, ((goal/w) | 0) - 1, goal % w + 1, ((goal/w) | 0) + 1); }
   else { if (!far.length) return no('the way on too near'); goal = ways.on = stairs(pick(far.slice(0, 5)), 'up'); }
 
-  // things: each is put down only if all the floor that is left still hangs together
-  const whole = blocked => { const seen = new Set([start]); for (const c of seen) for (const [i, j] of STEP){ const q = c + i + j*w; if (walk(q) && !blocked.has(q)) seen.add(q); } let n = 0; for (let c = 0; c < w*h; c++) if (walk(c) && !blocked.has(c)) n++; return seen.size === n; };
+  // bars: across a doorway three tiles wide, or from the cap to the last row of floor of one in a wall from north to south
+  const id = (x, y) => (on(x, y) ? cells[at(x, y)][0] : -1), lit = L.floor[''], stands = (x, y) => on(x, y) && walk(at(x, y)), bars = [];
+  for (const { x, y, w:wide, h:q } of p.doors.filter((d, i) => p.doors.findIndex(o => o.x === d.x && o.y === d.y) === i)){
+    if (wide === 3){ if ([1, 2].every(j => id(x, y + j) === L.floor.W && id(x + 1, y + j) === lit && id(x + 2, y + j) === lit && !stands(x - 1, y + j) && !stands(x + 3, y + j))) bars.push({ x, y:y + 1, w:3, h:2, tiles:[0, 1, 2, 3, 4, 5] }); }
+    else if (q === 5 && T(x, y + 5) && id(x, y + 2) === L.floor.N && id(x, y + 3) === lit && id(x, y + 4) === lit && [-1, 1].every(i => [2, 3, 4].every(j => stands(x + i, y + j)))){ const v = ['', 'EW'].findIndex(o => id(x, y) === L.cap[o] && id(x, y + 1) === L.face[o]); if (v >= 0) bars.push({ x, y, w:1, h:5, tiles:[6 + 2*v, 7 + 2*v, 10, 11, 12] }); } }
+  const own = b => b.tiles.map((_, i) => at(b.x + i % b.w, b.y + ((i/b.w) | 0))), across = new Set(bars.flatMap(own)), flood = (s, shut) => { const d = new Set([s]); for (const c of d) for (const [i, j] of STEP){ const q = c + i + j*w; if (walk(q) && !shut.has(q)) d.add(q); } return d; }, roomOf = new Map(); let rooms = 0;
+  for (let c = 0; c < w*h; c++) if (walk(c) && !across.has(c) && !roomOf.has(c)){ for (const q of flood(c, across)) roomOf.set(q, rooms); rooms++; }
+  const links = bars.map(b => (b.w === 3 ? [at(b.x + 1, b.y - 1), at(b.x + 1, b.y + 2)] : [at(b.x - 1, b.y + 3), at(b.x + 1, b.y + 3)]).map(c => roomOf.get(c)));
+  if (across.has(goal)) return no('the way on under a bar'); for (const b of bars) guard(b.x - 1, b.y - 1, b.x + b.w, b.y + b.h);
+
+  // things: each is put down only if every room still hangs together
+  const whole = blocked => { const seen = new Set(); let n = 0; for (const c of roomOf.keys()) if (walk(c) && !blocked.has(c) && !seen.has(c)){ for (const q of flood(c, new Set([...across, ...blocked]))) seen.add(q); n++; } return n === rooms; };
   const bare = (x, y) => on(x, y) && kind[at(x, y)] === '.' && walk(at(x, y)) && !keep.has(at(x, y)), things = { machines:0, consoles:0, barrels:0, rubble:0 };
   const doorway = new Set(); for (const c of cuts) for (let i = c.x ?? c.x0; i <= (c.x ?? c.x1); i++) for (let j = c.y ?? c.y0; j <= (c.y ?? c.y1); j++) if (kind[at(i, j)] !== 'T') for (let a = -1; a <= 1; a++) for (let b = -1; b <= 3; b++) if (on(i + a, j + b)) doorway.add(at(i + a, j + b));
   const clear = (x, y) => bare(x, y) && !doorway.has(at(x, y));
+  const spots = new Map(); for (let y = 3; y < h - 2; y++) for (let x = 2; x < w - 2; x++) if (clear(x, y) && id(x, y) === lit && [-1, 0, 1].every(i => [-1, 0, 1].every(j => bare(x + i, y + j)))){ const q = roomOf.get(at(x, y)); if (!spots.has(q)) spots.set(q, []); spots.get(q).push([x, y]); }
+  const best = Switches.choose({ rooms, links, able:[...spots.keys()], A:roomOf.get(start), B:roomOf.get(goal), style, r, buttons:true }); if (!best || best.presses[0] + best.presses[1] < style.presses[k]) return no('a puzzle too easy, or none');
+  const after = [], run = (i, c) => { const was = s => [L.switch[s][i], L.switchShut[s][i], 3]; cells[c] = was(0); after.push([c, was(1)]); }, barriers = [], buttons = [];
+  for (const [q, sets] of best.switches) for (const s of [0, 1]) if (sets & (1 + s)){ const left = spots.get(q).filter(([x, y]) => !keep.has(at(x, y))); if (!left.length) return no('a room too small for its buttons'); const [x, y] = pick(left); run(2*L.bar + 1 - s, at(x, y)); guard(x - 1, y - 1, x + 1, y + 1); buttons.push({ x, y, sets:s }); }
   const faces = []; for (let y = 1; y < h - 5; y++) for (let x = 1; x < w - 1; x++) if (K(x, y) === 'C') faces.push([x, y]);
   for (let t = 0; t < 200 && things.machines < style.generators[k]; t++){ const [x, y] = pick(faces); if (![-1, 0, 1, 2, 3].every(i => K(x + i, y) === 'C') || ![0, 1, 2].every(i => plain(x + i, y) && [2, 3, 4].every(j => clear(x + i, y + j)) && walk(at(x + i, y + 5))) || !clear(x - 1, y + 2) || !clear(x + 3, y + 2)) continue;
     const own = new Set([0, 1, 2].flatMap(i => [2, 3].map(j => at(x + i, y + j)))); if (!whole(own)) continue; L.machine.forEach((q, j) => q.forEach((v, i) => (j < 3 ? solid : free)(at(x + i, y + 1 + j), v))); guard(x - 1, y, x + 3, y + 4); things.machines++; }
@@ -117,8 +134,9 @@ function draw(L, style, k, r){
     const x = int(1, w - 2), y = int(3, h - 2); if (!clear(x, y) || (!shadeOf(x, y) && r() < 0.75)) continue;
     const heap = [[x, y]], size = int(2, 7); for (let g = 0; g < 20 && heap.length < size; g++){ const [a, b] = pick(heap), [i, j] = pick(STEP); if (clear(a + i, b + j) && !heap.some(([p, q]) => p === a + i && q === b + j)) heap.push([a + i, b + j]); }
     if (!whole(new Set(heap.map(q => at(...q))))) continue; for (const [a, b] of heap){ solid(at(a, b), L.rubble[shadeOf(a, b)]); things.rubble++; } }
-  const steps = from(start), n = steps.get(goal); if (n === undefined) return no('the way on is cut off');
-  return { w, h, cells, ways, bridges:[], lakes:[], ledges:[], things, walked:cells.filter(v => !v[1]).length, steps:n, rooms:cuts.length + 1 };
+  const n = from(start).get(goal); if (n === undefined || !whole(new Set())) return no('the way on is cut off');
+  bars.forEach((b, i) => { const s = best.shut[i]; if (s === null) return; own(b).forEach((c, j) => run(s*L.bar + b.tiles[j], c)); barriers.push({ x:b.x, y:b.y, w:b.w, h:b.h, shut:s }); });
+  return { w, h, cells, ways, bridges:[], lakes:[], ledges:[], things, switches:{ buttons, barriers, presses:best.presses, after:after.map(([c, [m, q, z]]) => [c, m | (q << 10) | (z << 12)]) }, walked:cells.filter(v => !v[1]).length, steps:n, rooms };
 }
 
 function floors(L, style, seed){ const out = style.floors.map((_, k) => floor(L, style, k, (seed + k*1009) >>> 0)); return out.every(Boolean) ? out : null; }

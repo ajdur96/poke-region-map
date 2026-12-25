@@ -7,9 +7,12 @@
   },
   "enginePatches": [
     "junkyard",
+    "landfill",
     "mansionHalls",
     "sewer",
-    "sewerDoor"
+    "sewerDoor",
+    "statueSwitches",
+    "swamp"
   ],
   "maps": [
     {
@@ -62,6 +65,18 @@
     },
     {
       "file": "maps/CityLandmarks_0_1_3F.json",
+      "group": "gMapGroup_CityLandmarksInside"
+    },
+    {
+      "file": "maps/CityLandmarks_1_1_1F.json",
+      "group": "gMapGroup_CityLandmarksInside"
+    },
+    {
+      "file": "maps/CityLandmarks_1_1_B1F.json",
+      "group": "gMapGroup_CityLandmarksInside"
+    },
+    {
+      "file": "maps/CityLandmarks_1_1_B2F.json",
       "group": "gMapGroup_CityLandmarksInside"
     }
   ],
@@ -2868,6 +2883,50 @@
           "door": [
             14,
             20
+          ],
+          "floors": [
+            {
+              "map": "MAP_CITYLANDMARKS_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  42,
+                  42
+                ],
+                "on": [
+                  20,
+                  36
+                ]
+              }
+            },
+            {
+              "map": "MAP_CITYLANDMARKS_1_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  49,
+                  15
+                ],
+                "on": [
+                  24,
+                  22
+                ]
+              }
+            },
+            {
+              "map": "MAP_CITYLANDMARKS_1_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  36,
+                  31
+                ],
+                "end": [
+                  12,
+                  31
+                ]
+              }
+            }
           ]
         }
       }

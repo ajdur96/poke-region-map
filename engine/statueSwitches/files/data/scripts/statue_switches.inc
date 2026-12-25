@@ -15,6 +15,21 @@ StatueSwitch_EventScript_DontPress::
 	releaseall
 	end
 
+@ Floor buttons, as New Mauville's: stepping on one that is already down does nothing
+StatueSwitch_EventScript_BlueButton::
+	goto_if_set FLAG_STATUE_SWITCH, StatueSwitch_EventScript_AlreadyDown
+	goto StatueSwitch_EventScript_ButtonDown
+
+StatueSwitch_EventScript_GreenButton::
+	goto_if_unset FLAG_STATUE_SWITCH, StatueSwitch_EventScript_AlreadyDown
+StatueSwitch_EventScript_ButtonDown:
+	lockall
+	playse SE_PIN
+	callnative PressStatueSwitch
+	releaseall
+StatueSwitch_EventScript_AlreadyDown:
+	end
+
 StatueSwitch_OnLoad::
 	callnative SetStatueSwitchTiles
 	end

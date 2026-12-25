@@ -1,7 +1,8 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "FireRed's Pokemon Mansion; to be shown to the owner",
+ "status": "FireRed's Pokemon Mansion; approved by the owner",
  "note": "The inside of FireRed's Pokemon Mansion as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other.",
+ "needs": ["statueSwitches"],
  "tileset": "gTileset_MansionHalls",
  "secondary": "mansionhalls",
  "folder": "data/tilesets/secondary/mansion_halls",

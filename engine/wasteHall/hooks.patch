@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..54849f5 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -176,6 +176,28 @@ const u16 gTilesetPalettes_Lavaridge[][16] =
+     INCGFX_U16("data/tilesets/secondary/lavaridge/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_WasteHall[] = INCGFX_U32("data/tilesets/secondary/waste_hall/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_WasteHall[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/waste_hall/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_Fallarbor[] = INCGFX_U32("data/tilesets/secondary/fallarbor/tiles.png", ".4bpp.fastSmol");
+ 
+ const u16 gTilesetPalettes_Fallarbor[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..a642450 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -107,6 +107,17 @@ const struct Tileset gTileset_Lavaridge =
+     .callback = InitTilesetAnim_Lavaridge,
+ };
+ 
++const struct Tileset gTileset_WasteHall =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_WasteHall,
++    .palettes = gTilesetPalettes_WasteHall,
++    .metatiles = gMetatiles_WasteHall,
++    .metatileAttributes = gMetatileAttributes_WasteHall,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_Fallarbor =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..159694a 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -27,6 +27,9 @@ const u16 gMetatileAttributes_Mauville[] = INCBIN_U16("data/tilesets/secondary/m
+ const u16 gMetatiles_Lavaridge[] = INCBIN_U16("data/tilesets/secondary/lavaridge/metatiles.bin");
+ const u16 gMetatileAttributes_Lavaridge[] = INCBIN_U16("data/tilesets/secondary/lavaridge/metatile_attributes.bin");
+ 
++const u16 gMetatiles_WasteHall[] = INCBIN_U16("data/tilesets/secondary/waste_hall/metatiles.bin");
++const u16 gMetatileAttributes_WasteHall[] = INCBIN_U16("data/tilesets/secondary/waste_hall/metatile_attributes.bin");
++
+ const u16 gMetatiles_Fallarbor[] = INCBIN_U16("data/tilesets/secondary/fallarbor/metatiles.bin");
+ const u16 gMetatileAttributes_Fallarbor[] = INCBIN_U16("data/tilesets/secondary/fallarbor/metatile_attributes.bin");
+ 

@@ -812,7 +812,7 @@ function lookTopo(R, fx, sq, seed, water, shut, look){
   if (sq.landmark.look === 'mountain' && !look.offTop) topo.peak = { body:[...at.body.keys()], ring:[...at.ring].filter(c => !topo.reserved[c]), door:[at.x + look.door[0], at.y + look.door[1]] };
   for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
   topo.walls = at.body; topo.hold = at.hold;
-  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.offTop ? { offTop:true } : {}) };
+  topo.landmark = { look:sq.landmark.look, kind:sq.landmark.kind, x:at.x, y:at.y, w:look.w, h:look.h, ...(look.door ? { door:[at.x + look.door[0], at.y + look.door[1]] } : {}), ...(look.secondary ? { secondary:look.secondary } : {}), ...(look.sea ? { sea:true } : {}), ...(look.up ? { up:[at.x + look.up[0], at.y + look.up[1]], reward:[at.x + look.reward[0], at.y + look.reward[1]] } : {}), ...(look.offTop ? { offTop:true } : {}) };
   return topo;
 }
 // a square whose way crosses its river on a raised bridge (gorge.js), or null where it keeps the flat one. Changes the region's bridges when it fits
