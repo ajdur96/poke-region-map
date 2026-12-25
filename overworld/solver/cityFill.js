@@ -26,14 +26,21 @@ const yard = (w, h, tree = trees(1)) => garden(w, h, (x, y) => x > 1 && x < 4 &&
 const bed = (w, h) => grid(w, h, () => FLOWER);
 const PIECES = [['pond', pond(9, 6, 3)], ['pond', pond(7, 5, 2)], ['pond', pond(6, 4)], ['trees', trees(4)], ['trees', trees(3)], ['trees', trees(2)], ['trees', trees(1)],
   ['yard', yard(10, 7)], ['yard', yard(9, 7)], ['garden', beds(8, 5)], ['garden', beds(7, 5)], ['bed', bed(5, 2)], ['bed', bed(3, 2)], ['bed', bed(2, 2)], ['bed', bed(2, 1)]];
+// long and square-cornered, for a city of more than four squares: the pools on Washington's Mall
+const POOLS = [pond(14, 4), pond(12, 4), pond(10, 4), pond(9, 3), pond(7, 3)], POOLS_EACH = 2, MALL = 40;      // two, within so many tiles of the museum's steps
 const PONDS = 2;                                  // per city without a park
 
 // at(x, y): open ground nothing stands on; astride(x, y, w, h): on or across the line between two squares; rnd: seeded.
 // Returns a map of tile to metatile; the tiles of a piece that stay grass are left out.
-function fillCity({ M, at, astride, rnd, ponds = PONDS }){
+function fillCity({ M, at, astride, rnd, ponds = PONDS, mall = null }){
   const out = new Map(), free = new Uint8Array(M*M), put = [], near = new Int16Array(M*M), skip = new Uint8Array(M*M);
   for (let y = 1; y < M - 1; y++) for (let x = 1; x < M - 1; x++) free[y*M + x] = at(x, y) ? 1 : 0;
   const room = (x, y, w, h) => { for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (x + i < 0 || y + j < 0 || x + i >= M || y + j >= M || !free[(y + j)*M + x + i]) return false; return true; };
+  const place = ({ kind, p, x, y }) => { put.push({ kind, x:x + p.w/2, y:y + p.h/2 }); p.cells.forEach((t, i) => { const c = (y + ((i/p.w) | 0))*M + x + i % p.w; free[c] = 0; if (t !== null) out.set(c, t); }); };
+  // the pools first, the longest that fit, as near the mall as they can
+  if (mall) for (let n = 0; n < POOLS_EACH; n++) for (const p of POOLS){ let best = null;
+    for (let y = 1; y < M - p.h; y++) for (let x = 1; x < M - p.w; x++){ const far = Math.hypot(x + p.w/2 - mall[0], y + p.h/2 - mall[1]); if (far > MALL || (best && far >= best.far) || astride(x, y, p.w, p.h) || !room(x, y, p.w, p.h)) continue; best = { far, kind:'pond', p, x, y }; }
+    if (best){ place(best); break; } }
   for (let n = 0; n < 400; n++){
     // the widest empty square that ends at each tile
     let top = null;
@@ -46,8 +53,7 @@ function fillCity({ M, at, astride, rnd, ponds = PONDS }){
         const score = Math.sqrt(p.w*p.h) - 3*twins - 0.5*Math.hypot(mid[0] - cx - 0.5, mid[1] - cy - 0.5) + 2.5*rnd(21, k, n) + (kind === 'pond' ? 4 : 0);
         if (!best || score > best.score) best = { score, kind, p, x, y, mid }; } }
     if (!best){ skip[y1*M + x1] = 1; continue; }
-    const { p, x, y } = best; put.push({ kind:best.kind, x:best.mid[0], y:best.mid[1] });
-    p.cells.forEach((t, i) => { const c = (y + ((i/p.w) | 0))*M + x + i % p.w; free[c] = 0; if (t !== null) out.set(c, t); });
+    place(best);
   }
   return out;
 }

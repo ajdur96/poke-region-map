@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { cityPlan, HOMES } = require('./cityPlan.js'), { loadKb } = require('./loadKb.js');
-const { REGIONS, makeCityFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js'), { POST, TALL } = require('./cityLay.js');
+const { REGIONS, makeCityFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js'), { POST, TALL } = require('./cityLay.js'), { deadEnds } = require('./deadEnds.js');
 
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 const count = (list, id) => list.filter(b => b === id).length;
@@ -25,15 +25,6 @@ const count = (list, id) => list.filter(b => b === id).length;
 const fx = REGIONS.cities(), kb = loadKb(), N = fx.N;
 check(JSON.stringify(fx) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'cities.json'), 'utf8'))), 'cities fixture equals a fresh makeFixture');
 
-// a dead end no door asks for: three tiles across, street behind, grass beyond, no building at it
-function deadEnds(q){
-  const road = new Set(); q.reserved.forEach((v, c) => { if (v === 1) road.add(c); }); const has = (x, y) => x < 0 || y < 0 || x >= N || y >= N || road.has(y*N + x), out = [];
-  for (const c of road) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){
-    const x = c % N, y = (c/N) | 0, [i, j] = dy ? [1, 0] : [0, 1], line = [0, 1, 2].map(k => [x + i*k, y + j*k]);
-    if (has(x - i, y - j) || has(x + 3*i, y + 3*j) || !line.every(([X, Y]) => has(X, Y) && !has(X + dx, Y + dy) && !q.reserved[(Y + dy)*N + X + dx] && [1, 2, 3].every(k => has(X - dx*k, Y - dy*k)))) continue;
-    if (!q.buildings.some(b => line.some(([X, Y]) => X >= b.x - 1 && X <= b.x + b.w && b.door && Y > b.door[1] && Y - b.door[1] <= 4))) out.push([x, y]); }
-  return out;
-}
 const FENCE = Object.values(POST), id = b => b & 0x3ff, side = { E:[1, 0], S:[0, 1] };
 let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { apart:0, tame:0, mown:0, twins:0, paved:0, services:0, whole:0, seams:0, middle:0, park:0 };
 for (const seed of seeds){
@@ -49,7 +40,7 @@ for (const seed of seeds){
     if (tall.length < 25*mine.length) bad.tame++; if (tall.some(t => all.some(b => gap(t, b) < 4))) bad.mown++;
     if (mine.length === 4){ const kinds = have.filter(b => HOMES.includes(b)); if (new Set(kinds).size !== kinds.length) bad.twins++;
       if (count(mine.flatMap(q => q.blocks.map(b => id(b))), 699) < 300) bad.paved++; }
-    for (const q of mine){ ends += deadEnds(q).length;
+    for (const q of mine){ ends += deadEnds(q, N).length;
       if (!q.buildings.every(b => b.x > 0 && b.y > 0 && b.x + b.w < N && b.y + b.h < N)) bad.whole++;
       if (q.plan.town.pond && !FENCE.every(t => q.blocks.some(b => id(b) === t))) bad.park++;
       for (const [s, [dx, dy]] of Object.entries(side)){ const o = mine.find(o => o.x === q.x + dx && o.y === q.y + dy); if (!o) continue;
