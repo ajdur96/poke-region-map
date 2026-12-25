@@ -12,14 +12,14 @@
 // The canvas is a square of M tiles, so town.js's helpers work on it as they do on one square of N.
 'use strict';
 const DEEP = 9;                                 // tiles from the city's edge to where a tileset of its own begins (gates.js SEAM_BAND, and one)
-const SOFT = [4, 13];                             // flowers and tall grass: walked through
-const T = require('./town.js'), { paintCity } = require('./cityPaint.js'), { fillCity, wildLots } = require('./cityFill.js');
+const T = require('./town.js'), { paintCity } = require('./cityPaint.js'), { fillCity } = require('./cityFill.js'), { placeParks, plantBlocks, YARDS, DIRT, PATTERNS, WALKED:SOFT } = require('./cityParks.js');      // SOFT: walked through
 
 const WIDE = T.WIDE, COLUMNS = 19;    // a street's width; from one street to the next across (down: ROWS in tryCity)
 const NEAR = 3, CORE = 5, POCKET = 60;           // open ground round streets and buildings; further than CORE from both a city is wild; woods in the city smaller than this open too
 const BETWEEN = 12;                              // woods between two streets this close open as well
 const TRIES = 100, REACH = 15, LEAST = 8;                    // layouts tried; how far a street runs on past its last crossing, at most and at least
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] };
+const PATH = 14;                                  // a park's path runs this far to a street, at most
 const FLOWER = 4, GARDEN = [7, 5], PER_GARDEN = 2;               // Emerald's General flowers; a fenced garden's size, and how many buildings to one
 const SERVICES = ['pokemonCenter', 'gym', 'mart'], SIGHTS = ['fountain', 'tower', 'tanBlock'];      // placed first, and last
 
@@ -27,7 +27,7 @@ const SERVICES = ['pokemonCenter', 'gym', 'mart'], SIGHTS = ['fountain', 'tower'
 //         buildings:[ids] }
 // kit: solver.js townKit; clear(x, y): dry ground nothing else holds. Returns { road, grass, buildings, parks, open } in
 // canvas tiles, or { why }.
-function layCity(city, N, C, kit, ground, seed){
+function layCity(city, N, C, kit, ground, seed, used = new Set()){
   const M = N*Math.max(...city.squares.flatMap(q => [q.x + 1, q.y + 1])), at = new Map(city.squares.map(q => [`${q.x},${q.y}`, q]));
   const seen = new Int8Array(M*M), clear = (x, y) => { if (x < 0 || y < 0 || x >= M || y >= M) return false; const c = y*M + x; return (seen[c] || (seen[c] = ground(x, y) ? 1 : -1)) === 1; };      // asked for every tile of every layout tried
   const lane = v => Math.min(N - 2 - WIDE, Math.max(2, v*C));
@@ -43,7 +43,7 @@ function layCity(city, N, C, kit, ground, seed){
     if (r.why){ why = r.why; continue; }
     if (!best || r.score < best.score) best = r;
   }
-  if (best) best.decor = best.dress();                      // only the layout that is kept
+  if (best) best.decor = best.dress(used, city.number);                      // only the layout that is kept
   return best || { why:`city at (${city.squares[0].x}, ${city.squares[0].y}): ${why}` };
 }
 
@@ -194,46 +194,61 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
     for (const c of own) for (const [d, a, b] of [[0, c, c + 1], [0, c - 1, c], [1, c, c + M], [1, c - M, c]]) if (road.has(a) && road.has(b) && !kit.legal(d, tile(a), tile(b))) return { why:'a street that leaves the city askew' };
     ground = { paint, stone:own };
   }
-  const open = openGround();
-  return { M, road, grass, ...(ground || {}), buildings:built, parks, open, core, paved:!!P, dress:() => decorate(open), score:left*80 + wide*6 + apart*4 + spread + road.size*0.05 + (before.size - road.size)*0.02 };
+  const open = openGround(); let parkGround = null, parkRects = null;
+  return { M, road, grass, ...(ground || {}), buildings:built, parks, open, core, paved:!!P, dress(used, number){ const decor = decorate(open, used, number); this.held = parkGround; this.gardens = parkRects; return decor; }, score:left*80 + wide*6 + apart*4 + spread + road.size*0.05 + (before.size - road.size)*0.02 };
+
+  // a park's path runs on to the street above or below it, a tile of grass short of it, where the ground between is free
+  function joinPath({ x, y, way }, out, free){
+    way.forEach((p, d) => { if (!p) return; const s = d ? 1 : -1, x0 = x + p.x, from = y + p.y, row = (k, a, b, f) => { for (let i = a; i < b; i++) if (!f(id(x0 + i, from + s*k))) return false; return true; }; let k = 1;
+      while (k <= PATH && !row(k, 0, p.n, c => road.has(c))){ if (!row(k, k > 1 ? -1 : 0, p.n + (k > 1 ? 1 : 0), free)) return; k++; }
+      if (k > PATH || k < 4) return;
+      const put = (j, base) => { for (let i = 0; i < p.n; i++) out.set(id(x0 + i, from + s*j), DIRT[base + (i === 0 ? 0 : i === p.n - 1 ? 2 : 1)]); };
+      for (let j = 0; j < k - 2; j++) put(j, 3); put(k - 2, d ? 6 : 0); });
+  }
 
   // ---- what a street looks like anywhere in the city: the parks' fence, flower beds in the yards and by the streets, and
   // the fenced gardens. Returns a map of tile to metatile
-  function decorate(open){
+  function decorate(open, used, number){
+    const yards = used.yards = used.yards || { n:Math.floor(rnd(34)*YARDS.length) + (number || 0) };      // no two gardens alike either, till all have been used
     const out = new Map(fences.flatMap(f => [...f])), taken = new Uint8Array(M*M), hold = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < M && y < M) taken[id(x, y)] = 1; };
     for (const c of [...road, ...grass, ...out.keys()]) taken[c] = 1;
     for (const b of built) hold(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1);
     const free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x < 0 || y < 0 || x >= M || y >= M || taken[id(x, y)] || !open[id(x, y)]) return false; return true; };
     const bed = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.set(id(x + i, y + j), FLOWER); hold(x - 1, y - 1, x + w, y + h); };
     // gardens: a fence open towards the street, flowers inside
-    for (const { x, y, w, h } of gardens){
+    for (const [k, { x, y, w, h }] of gardens.entries()){
       for (let i = 0; i < w; i++) for (let j = 0; j < h; j++){ const l = i === 0, r = i === w - 1, t = j === 0, b = j === h - 1; if (!l && !r && !t && !b) continue; if (b && i > 1 && i < w - 2) continue;
         out.set(id(x + i, y + j), t ? (l ? POST.tl : r ? POST.tr : POST.rail) : b ? (l ? POST.bl : r ? POST.br : POST.rail) : POST.post); }
-      bed(x + 2, y + 1, w - 4, h - 3); hold(x - 1, y - 1, x + w, y + h); }
-    if (P) return furnish(out, taken, open);
+      YARDS[(yards.n++) % YARDS.length].cells.forEach((t, i) => { if (t !== null) out.set(id(x + 1 + i % (w - 2), y + 1 + ((i/(w - 2)) | 0)), t); }); hold(x - 1, y - 1, x + w, y + h); }
+    if (P) return furnish(out, taken, open, used, number);
     // a bed at the foot of a house, between it and the next, where there is one
     for (const [k, b] of built.entries()) if (b.id === 'house' && rnd(8, k) < 0.6){ const x = b.x + b.w, y = b.y + b.h - 1, below = [-1, 0, 1, 2].map(i => road.has(id(x + i, y + 1)));
-      if (free(x, y, x + 1, y) && !road.has(id(x + 2, y)) && !built.some(o => o.id !== 'house' && o.x === x + 2 && o.y <= y && y < o.y + o.h) && (below.every(v => v) || !below[1] && !below[2])) {      // no flower stands over the corner of a street, or against its side or a shop's wall
+      if (free(x, y, x + 1, y) && !astride(x, y, 2, 1) && !road.has(id(x + 2, y)) && !built.some(o => o.id !== 'house' && o.x === x + 2 && o.y <= y && y < o.y + o.h) && (below.every(v => v) || !below[1] && !below[2])) {      // no flower stands over the corner of a street, or against its side or a shop's wall
          out.set(id(x, y), FLOWER); out.set(id(x + 1, y), FLOWER); taken[id(x, y)] = taken[id(x + 1, y)] = 1; } }
-    if (S) return furnish(out, taken, open);                                   // more varied pieces, and its pools, take that place
+    if (S) return furnish(out, taken, open, used, number);                                   // more varied pieces, and its pools, take that place
     // beds along the streets' lower side, and along the paths of the parks
     for (const c of [...road].sort((a, b) => a - b)){ const x = c % M, y = ((c/M) | 0) + 2; if (road.has(c + M) || rnd(9, (x/7) | 0, y) > 0.45 || x % 7 !== 2 || !free(x - 1, y - 1, x + 3, y + 2)) continue; bed(x, y, 3, 2); }
-    return furnish(out, taken, open);
+    return furnish(out, taken, open, used, number);
   }
   // ponds, trees and gardens wherever the ground is still bare
-  function furnish(out, taken, open){
+  function furnish(out, taken, open, used, number){
     if (ground) for (const c of ground.paint.keys()) taken[c] = 1;
     for (const [c, t] of fillCity({ M, astride, rnd, ponds:parks.length ? 0 : 2, mall:S && built.some(b => b.id === 'museum') ? built.find(b => b.id === 'museum').door : null, at:(x, y) => open[id(x, y)] && core[id(x, y)] && !taken[id(x, y)] })) out.set(c, t);
-    // lots gone wild round the core: a fence with gaps, tall grass inside
-    // each with a clearing to the streets; a lot nobody could walk to is not set
+    // parks round the core, each with a way to the streets; one nobody could walk to is not set
     const wilds = c => inCity(c % M, (c/M) | 0) && clear(c % M, (c/M) | 0) && !taken[c] && !(out.has(c) && !SOFT.includes(out.get(c))), step = c => [c - 1, c + 1, c - M, c + M].filter(d => d >= 0 && d < M*M);
     const met = new Set([...road, ...grass]); for (const c of met) for (const d of step(c)) if (open[d] && wilds(d)) met.add(d);
-    for (const [cells, inside] of wildLots({ M, astride, rnd, at:(x, y) => inCity(x, y) && clear(x, y) && !core[id(x, y)] && !taken[id(x, y)] && !out.has(id(x, y)) })){
-      const shut = c => cells.has(c) && cells.get(c) !== null && !SOFT.includes(cells.get(c)), from = new Map([[inside, -1]]); let end = -1;
+    const by = (x, y) => inCity(x, y) && clear(x, y) && !taken[id(x, y)] && !out.has(id(x, y)), mine = new Set(); parkRects = [];
+    for (const { cells, x, y, w, h, way, name } of placeParks({ M, N, middle, rnd, used, by, city:number, at:(x, y) => by(x, y) && !core[id(x, y)] })){
+      const shut = c => cells.has(c) && cells.get(c) !== null && !SOFT.includes(cells.get(c)), from = new Map(); let end = -1;
+      for (let i = -1; i <= w; i++) for (const c of [id(x + i, y - 1), id(x + i, y + h)]) from.set(c, -1);
       for (const c of from.keys()){ if (met.has(c)){ end = c; break; } for (const d of step(c)) if (!from.has(d) && wilds(d) && !shut(d) && Math.floor((d % M)/N) === Math.floor((c % M)/N) && Math.floor(((d/M) | 0)/N) === Math.floor(((c/M) | 0)/N)) from.set(d, c); }      // not over a line between two squares, which only opens where it is wide
-      if (end < 0) continue;
-      for (const [c, t] of cells){ if (t !== null) out.set(c, t); open[c] = 1; }
+      if (end < 0){ used.delete(name); continue; }
+      for (const [c, t] of cells){ if (t !== null) out.set(c, t); mine.add(c); }
+      for (let j = -1; j <= h + 1; j++) for (let i = -1; i <= w; i++){ const c = id(x + i, y + j); open[c] = 1; mine.add(c); }      // two rows below, for the crowns of the trees there
+      parkRects.push({ name, x, y, w, h });
+      joinPath({ x, y, way }, out, c => cells.get(c) === null || (wilds(c) && !out.has(c)));
       for (let c = end; c >= 0; c = from.get(c)) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const d = c + j*M + i; if (wilds(d)){ open[d] = 1; met.add(d); } } }
+    parkGround = mine;
     return out;
   }
   function openGround(){
@@ -300,7 +315,7 @@ function cutSquare(plan, q, N, clear, stateOf, kit, has){
   const road = new Set(), reserved = new Uint8Array(N*N), openings = {}, walls = new Map(), paint = new Map(), stone = new Set(), buildings = [], open = new Uint8Array(N*N), wild = new Uint8Array(N*N);
   // is there street just past the square's edge? undefined where that is outside the city
   const past = (x, y) => has(Math.floor((X0 + x)/N), Math.floor((Y0 + y)/N)) ? plan.road.has(id(x, y)) : undefined;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x, g = id(x, y); open[c] = plan.open[g]; wild[c] = plan.core[g] ? 0 : 1;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x, g = id(x, y); open[c] = plan.open[g]; wild[c] = plan.core[g] || plan.held.has(g) ? 0 : 1;
     if (plan.grass.has(g)) reserved[c] = 2;
     if (plan.paint && plan.paint.has(g)){ const s = plan.paint.get(g); if (kit.walk(s)){ reserved[c] = 2; paint.set(c, s); } else walls.set(c, s); if (plan.stone.has(g)) stone.add(c); continue; }
     if (!plan.road.has(g)) continue;
@@ -318,6 +333,7 @@ function cutSquare(plan, q, N, clear, stateOf, kit, has){
     const cells = []; for (let k = 0; k < N; k++){ let a = k, b = k; if (!free(k)) continue; while (a > 0 && free(a - 1)) a--; while (b < N - 1 && free(b + 1)) b++; if (b - a >= 3 || known(k)) cells.push((dy ? (dy > 0 ? N - 1 : 0) : k)*N + (dx ? (dx > 0 ? N - 1 : 0) : k)); }
     if (cells.length) openings[side] = cells;
     const kept = new Set(cells); for (let k = 0; k < N; k++){ const c = (dy ? (dy > 0 ? N - 1 : 0) : k)*N + (dx ? (dx > 0 ? N - 1 : 0) : k); if (!kept.has(c)) open[c] = 0; } }
-  return { road, past, reserved, openings, buildings, walls, open, wild, paint, stone };
+  const parks = plan.gardens.flatMap(p => { const at = own(p.y*M + p.x); return at < 0 ? [] : [{ ...p, x:at % N, y:(at/N) | 0 }]; });
+  return { road, past, reserved, openings, buildings, walls, open, wild, paint, stone, parks };
 }
-module.exports = { layCity, cutSquare, POST, FLOWER, TALL:13 };
+module.exports = { layCity, cutSquare, plantBlocks, PATTERNS, POST, FLOWER, TALL:13 };

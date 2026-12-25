@@ -25,11 +25,18 @@ const count = (list, id) => list.filter(b => b === id).length;
 const fx = REGIONS.cities(), kb = loadKb(), N = fx.N;
 check(JSON.stringify(fx) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'cities.json'), 'utf8'))), 'cities fixture equals a fresh makeFixture');
 
+// is any tall grass scattered? A planted patch has straight edges: a tile has a neighbour across or down, and no patch has more than twelve corners
+const ragged = tall => { const on = new Set(tall.map(t => `${t.x},${t.y}`)), has = (x, y) => on.has(`${x},${y}`), seen = new Set();
+  return tall.some(t => { if (seen.has(`${t.x},${t.y}`)) return false; const patch = [t]; seen.add(`${t.x},${t.y}`); let corners = 0;
+    for (const { x, y } of patch){ for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (has(x + i, y) === has(x, y + j) && !(has(x + i, y) && has(x + i, y + j))) corners++;
+      for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (has(x + i, y + j) && !seen.has(`${x + i},${y + j}`)){ seen.add(`${x + i},${y + j}`); patch.push({ x:x + i, y:y + j }); } }
+    return patch.length < 3 || corners > 12; }); };
 const FENCE = Object.values(POST), id = b => b & 0x3ff, side = { E:[1, 0], S:[0, 1] };
-let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { apart:0, tame:0, mown:0, twins:0, paved:0, services:0, whole:0, seams:0, middle:0, park:0 };
+let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { apart:0, tame:0, mown:0, ragged:0, alike:0, twins:0, paved:0, services:0, whole:0, seams:0, middle:0, park:0 };
 for (const seed of seeds){
   const f = seed === 6102 ? fx : makeCityFixture('t', seed).fixture, r = runPair(f, { kb }); if (!r.ok){ console.log(seed, r.reject || JSON.stringify(r.gates.gameplay.issues.slice(0, 3))); continue; } passed++;
   const town = f.squares.map((q, i) => q.town ? { ...r.squares[i], plan:q } : null).filter(Boolean);
+  const seen = new Set();                                  // the region's parks so far
   for (const n of new Set(town.map(q => q.plan.town.city))){
     const mine = town.filter(q => q.plan.town.city === n), want = mine.flatMap(q => q.plan.town.buildings), have = mine.flatMap(q => q.buildings.map(b => b.id));
     asked += want.length; stood += have.length; if (!['gym', 'pokemonCenter', 'mart'].every(b => count(want, b) === count(have, b))) bad.services++;
@@ -37,7 +44,8 @@ for (const seed of seeds){
     const all = mine.flatMap(q => q.buildings.map(b => ({ x:q.x*N + b.x, y:q.y*N + b.y, w:b.w, h:b.h }))), gap = (a, b) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
     if (all.some(a => !all.some(b => b !== a && gap(a, b) <= 12))) bad.apart++;
     const tall = mine.flatMap(q => q.blocks.flatMap((b, c) => id(b) === TALL ? [{ x:q.x*N + c % N, y:q.y*N + ((c/N) | 0), w:1, h:1 }] : []));
-    if (tall.length < 25*mine.length) bad.tame++; if (tall.some(t => all.some(b => gap(t, b) < 4))) bad.mown++;
+    if (tall.length < 15*mine.length) bad.tame++; if (tall.some(t => all.some(b => gap(t, b) < 4))) bad.mown++;
+    if (ragged(tall)) bad.ragged++; { const parks = mine.flatMap(q => q.parks.map(p => p.name)); if (!parks.length || parks.some(p => seen.has(p))) bad.alike++; parks.forEach(p => seen.add(p)); }
     if (mine.length === 4){ const kinds = have.filter(b => HOMES.includes(b)); if (new Set(kinds).size !== kinds.length) bad.twins++;
       if (count(mine.flatMap(q => q.blocks.map(b => id(b))), 699) < 300) bad.paved++; }
     for (const q of mine){ ends += deadEnds(q, N).length;
@@ -52,6 +60,8 @@ check(passed === seeds.length, `a city of four squares and a town of two solve a
 check(!bad.services, 'each has the gym, Center and Mart it asks for, wherever in the city they stand');
 check(!bad.apart, 'the buildings of a city stand together');
 check(!bad.tame && !bad.mown, 'tall grass grows round the core of a city, and none by its buildings');
+check(!bad.ragged, 'tall grass in a city stands in blocks: straight-edged, none alone');
+check(!bad.alike, 'every city has a park, and no two parks of a region are the same');
 check(!bad.twins && !bad.paved, 'a city of four squares is paved, and no two of its houses look alike');
 check(!bad.whole, 'no building stands on or across the line between two squares');
 check(!bad.seams, 'two squares of one city open onto each other, alike on both sides');

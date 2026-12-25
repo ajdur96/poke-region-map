@@ -57,24 +57,4 @@ function fillCity({ M, at, astride, rnd, ponds = PONDS, mall = null }){
   }
   return out;
 }
-// Round the core the city is wild, a home for the Pokémon of built-up land (the owner, 2026-12-25: "outside that cluster gets
-// something that looks wild, we have encounters for urban anyhow"): empty lots, their fences half gone, full of tall grass.
-// at(x, y): wild ground nothing stands on. Returns one [cells, inside] for
-// each lot: a map of tile to metatile, null where it stays plain grass, and a tile in its middle.
-const TALL = 13, LOTS = [[11, 7], [9, 6], [8, 6], [7, 5]], LOT_EACH = 280;      // one lot for so many tiles of wild ground, at most
-function lot(w, h, left){
-  const gone = left ? 0 : w - 1;                  // the side whose posts are gone; the rail above it just ends
-  return garden(w, h, () => null).cells.map((t, i) => { const x = i % w, y = (i/w) | 0; return x === gone || (y === h - 1 && x === (left ? 1 : w - 2)) ? null : y > 0 && y < h - 1 && x > 1 && x < w - 2 ? TALL : t; });
-}
-function wildLots({ M, at, astride, rnd }){
-  const out = [], used = new Uint8Array(M*M); let ground = 0; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) if (at(x, y)) ground++;
-  for (let n = 0; n < Math.floor(ground/LOT_EACH); n++){ const [w, h] = LOTS[(rnd(31, n)*LOTS.length) | 0]; let best = null;
-    for (let y = 2; y < M - h - 2; y++) for (let x = 2; x < M - w - 2; x++){ const score = rnd(32 + n, x, y); if ((best && score <= best.score) || astride(x, y, w, h)) continue; let free = true;
-      for (let j = -2; j <= h + 1 && free; j++) for (let i = -2; i <= w + 1; i++) if (!at(x + i, y + j) || used[(y + j)*M + x + i]){ free = false; break; }
-      if (free) best = { score, x, y }; }
-    if (!best) continue;
-    out.push([new Map(lot(w, h, rnd(33, n) < 0.5).map((t, i) => [(best.y + ((i/w) | 0))*M + best.x + i % w, t])), (best.y + (h >> 1))*M + best.x + (w >> 1)]);
-    for (let j = -4; j < h + 4; j++) for (let i = -4; i < w + 4; i++) if (best.x + i >= 0 && best.y + j >= 0 && best.x + i < M && best.y + j < M) used[(best.y + j)*M + best.x + i] = 1; }
-  return out;
-}
-module.exports = { fillCity, wildLots, lot, PIECES };
+module.exports = { fillCity, PIECES };
