@@ -36,16 +36,11 @@
    "junction": null,
    "crossings": [],
    "town": {
-    "buildings": [
-     "house",
-     "house",
-     "house",
-     "house",
-     "house"
-    ],
+    "buildings": [],
     "district": "homes",
     "city": 0,
-    "built": 0.8
+    "built": 0.8,
+    "look": "paved"
    }
   },
   {
@@ -92,13 +87,7 @@
    "junction": null,
    "crossings": [],
    "town": {
-    "buildings": [
-     "house",
-     "house",
-     "house",
-     "house",
-     "house"
-    ],
+    "buildings": [],
     "district": "homes",
     "city": 1,
     "built": 0.5
@@ -160,18 +149,19 @@
      "gym",
      "pokemonCenter",
      "mart",
-     "house",
-     "house",
-     "house",
-     "house",
-     "house",
-     "house",
-     "house",
-     "house"
+     "office",
+     "fountain",
+     "tower",
+     "tower",
+     "grayHouse",
+     "tanHouse",
+     "tanShop",
+     "tanWide"
     ],
     "district": "downtown",
     "city": 0,
-    "built": 0.9
+    "built": 0.9,
+    "look": "paved"
    }
   },
   {
@@ -330,11 +320,6 @@
      "mart",
      "house",
      "house",
-     "house",
-     "house",
-     "house",
-     "house",
-     "house",
      "house"
     ],
     "district": "downtown",
@@ -357,16 +342,11 @@
    "junction": null,
    "crossings": [],
    "town": {
-    "buildings": [
-     "house",
-     "house",
-     "house",
-     "house",
-     "house"
-    ],
+    "buildings": [],
     "district": "homes",
     "city": 0,
-    "built": 0.6
+    "built": 0.6,
+    "look": "paved"
    }
   },
   {
@@ -384,13 +364,11 @@
    "junction": null,
    "crossings": [],
    "town": {
-    "buildings": [
-     "house",
-     "house"
-    ],
+    "buildings": [],
     "district": "park",
     "city": 0,
     "built": 0.2,
+    "look": "paved",
     "pond": [
      2,
      2,

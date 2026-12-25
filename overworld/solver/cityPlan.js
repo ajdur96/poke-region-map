@@ -9,7 +9,10 @@
 'use strict';
 
 const PARK = 0.5, BUILT_UP = 0.5;                // a park has at least this share of trees and less than this built up; downtown at least this built up
-const HOUSES = { downtown:8, homes:5, park:2 };  // houses a square adds to the city; those of a park look onto it
+const HOUSES = n => Math.min(5, 2 + Math.ceil(n/2));      // houses to a city of n squares, each one a room to furnish: Emerald's cities have two to five (owner, 2026-12-24: "wayy too many houses")
+const HOMES = ['grayHouse', 'tanHouse', 'tanShop', 'tanWide'];                       // a paved city's, no two alike as far as they go
+// what else stands in one, by its number of squares: one big building to enter, and places with no door at all
+const SIGHTS = n => ['office', 'fountain', 'tower', ...(n > 3 ? ['tower'] : []), ...(n > 5 ? ['fountain', 'tower'] : [])];
 const POND = [3, 2];                             // coarse cells
 const ONE = { city:['gym', 'pokemonCenter', 'mart', 'house', 'house', 'house'], town:['pokemonCenter', 'mart', 'house', 'house'] };
 
@@ -18,14 +21,14 @@ const ONE = { city:['gym', 'pokemonCenter', 'mart', 'house', 'house', 'house'], 
 // Returns [{ x, y, buildings, city, district, built, pond }] as fromPlan.js takes them, one for each square.
 function cityPlan(cities, land, per){
   return cities.flatMap((c, k) => {
-    const extra = c.start ? { start:c.start } : {}, gym = c.kind === 'city';
+    const extra = c.start ? { start:c.start } : {}, gym = c.kind === 'city', n = c.squares.length;
     if (c.squares.length === 1) return [{ x:c.squares[0].x, y:c.squares[0].y, buildings:ONE[gym ? 'city' : 'town'].slice(), ...extra }];
-    const all = c.squares.map(({ x, y }) => ({ x, y, city:k, built:land.built(x, y), district:land.trees(x, y) >= PARK && land.built(x, y) < BUILT_UP ? 'park' : 'homes' }));
+    const all = c.squares.map(({ x, y }) => ({ x, y, city:k, ...(gym ? { look:'paved' } : {}), built:land.built(x, y), district:land.trees(x, y) >= PARK && land.built(x, y) < BUILT_UP ? 'park' : 'homes' }));
     if (all.every(q => q.district === 'park')) all[0].district = 'homes';                         // a city is never all park
     const paved = all.filter(q => q.district !== 'park'), top = paved.reduce((a, b) => b.built > a.built ? b : a); if (top.built >= BUILT_UP) top.district = 'downtown';
     const mid = f => paved.reduce((n, q) => n + f(q), 0)/paved.length, side = (own, other, size) => other < own ? 2 : other > own ? per - 2 - size : (per - size) >> 1;
     for (const q of all) if (q.district === 'park') q.pond = [side(q.x, mid(o => o.x), POND[0]), side(q.y, mid(o => o.y), POND[1]), ...POND];
-    return all.map(q => ({ ...q, buildings:[...(q === top ? [...(gym ? ['gym'] : []), 'pokemonCenter', 'mart'] : []), ...Array(HOUSES[q.district]).fill('house')], ...extra }));
+    return all.map(q => ({ ...q, buildings:q !== top ? [] : [...(gym ? ['gym'] : []), 'pokemonCenter', 'mart', ...(gym ? [...SIGHTS(n), ...Array.from({ length:HOUSES(n) }, (_, i) => HOMES[i % HOMES.length])] : Array(HOUSES(n)).fill('house'))], ...extra }));
   });
 }
-module.exports = { cityPlan, HOUSES };
+module.exports = { cityPlan, HOUSES, HOMES };

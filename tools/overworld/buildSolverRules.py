@@ -87,6 +87,16 @@ CRATER = [[635, 628, 628, 628, 636], [838, 811, 811, 811, 649], [838, 701, 701, 
 RAISED_SECONDARY = 'fortree'
 RAISED = {'deck': [[751, 779, 661, 663, 662, 780, 751], [759, 787, 669, 671, 670, 788, 759]], 'shadow': [622, 631, 623]}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
+# O8a a paved city (overworld/solver/cityPaint.js), Rustboro's: the corners of its paving on grass and of its stone streets on the paving
+# (NW NE SW SE, 'A' the ground outside, 'B' inside; an inner corner is the plain tile, as with dirt), and its buildings, cut whole with the
+# paving, roof overhang and shadow round them: x, y, w, h, door column and row (None: nothing to enter), the kind the map records
+PAVED_TOWN = 'RustboroCity'
+PAVING = {'fill': 699, 'corners': {'AAAB': 736, 'AABB': 737, 'AABA': 738, 'ABAB': 744, 'BABA': 746, 'ABAA': 752, 'BBAA': 753, 'BAAA': 754}}
+STONE = {'fill': 94, 'corners': {'AAAB': 760, 'AABB': 761, 'AABA': 762, 'ABAB': 768, 'BABA': 770, 'ABAA': 776, 'BBAA': 777, 'BAAA': 778}}
+PIECES = {'gym': (24, 15, 6, 5, 3, 4), 'pokemonCenter': (15, 35, 4, 4, 1, 3), 'mart': (15, 42, 4, 4, 1, 3), 'grayHouse': (31, 15, 5, 5, 2, 4),
+          'tanHouse': (7, 34, 5, 5, 2, 4), 'tanShop': (24, 42, 6, 5, 2, 4), 'tanWide': (24, 30, 7, 5, 3, 4), 'office': (9, 25, 10, 7, 4, 5),
+          'tower': (31, 39, 5, 9, None, None), 'fountain': (27, 38, 3, 3, None, None), 'lamp': (19, 15, 1, 2, None, None), 'gymSign': (23, 18, 1, 2, None, None)}
+RAILING = {'left': 702, 'mid': 679, 'right': 703}
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
@@ -158,6 +168,23 @@ def buildingCells(engine):
         assert all(c[0] < NUM_PRIMARY for c in cells), f'{name} uses secondary tiles'
         out[name] = {'w': w, 'h': h, 'door': [dx, dy], 'cells': cells}
     return out
+
+
+def pavedCity(engine, kb, sec):
+    """The paved city's ground and pieces, cells as (key, collision, elevation); every cell as vanilla has it."""
+    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{PAVED_TOWN}_Layout')
+    data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
+    blocks, w = struct.unpack(f'<{len(data)//2}H', data), lay['width']
+    key = lambda m: m if m < NUM_PRIMARY else f'{sec}:{m}'   # noqa: E731
+    cell = lambda v: (key(v & 0x3FF), v >> 10 & 3, v >> 12)   # noqa: E731
+
+    def most(m):
+        seen = kb['cells']['general' if m < NUM_PRIMARY else sec].get(str(m))
+        return (key(m), *max(seen, key=lambda x: x[2])[:2]) if seen else (key(m), 0, 3)      # three of the nine tiles of the paving's edge stand on no map
+    ground = lambda s: {'fill': (key(s['fill']), 0, 3), 'corners': {k: (key(m), 0, 3) for k, m in s['corners'].items()}}   # noqa: E731
+    pieces = {n: {'w': pw, 'h': ph, 'door': None if dx is None else [dx, dy], 'cells': [cell(v) for y in range(ph) for v in blocks[(y0 + y)*w + x0:][:pw]]}
+              for n, (x0, y0, pw, ph, dx, dy) in PIECES.items()}
+    return {'paving': ground(PAVING), 'stone': ground(STONE), 'pieces': pieces, 'railing': {k: most(m) for k, m in RAILING.items()}}
 
 
 def landmarkLooks(kb):
@@ -294,6 +321,9 @@ def build(engine, sec):
     bank = set(BANK_CELLS) if wet else set()
     kit = buildingCells(engine) if wet else {}
     walls = {c for b in kit.values() for c in b['cells']}
+    paved = pavedCity(engine, kb, sec) if wet else {}
+    if paved:
+        walls |= {c for g in ('paving', 'stone') for c in [paved[g]['fill'], *paved[g]['corners'].values()]} | {c for p in paved['pieces'].values() for c in p['cells']} | set(paved['railing'].values())
     looks = landmarkLooks(kb) if wet else {}
     relief = reliefCells(kb) if wet else {}
     red = volcanoCells(kb) if wet else {}
@@ -380,6 +410,9 @@ def build(engine, sec):
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
+    if paved:
+        out['paved'] = {**{g: {'fill': index[paved[g]['fill']], 'corners': {k: index[c] for k, c in paved[g]['corners'].items()}} for g in ('paving', 'stone')},
+                        'pieces': {n: {**p, 'cells': [index[c] for c in p['cells']]} for n, p in paved['pieces'].items()}, 'railing': {k: index[c] for k, c in paved['railing'].items()}}
     if looks:
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     if relief:
