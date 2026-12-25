@@ -87,6 +87,31 @@ CRATER = [[635, 628, 628, 628, 636], [838, 811, 811, 811, 649], [838, 701, 701, 
 RAISED_SECONDARY = 'fortree'
 RAISED = {'deck': [[751, 779, 661, 663, 662, 780, 751], [759, 787, 669, 671, 670, 788, 759]], 'shadow': [622, 631, 623]}
 CLIFF_TOP, STAIRS, LEDGE = 113, [175, 207], [213, 135, 214]
+# O8a a paved city (overworld/solver/cityPaint.js), Rustboro's: the corners of its paving on grass and of its stone streets on the paving
+# (NW NE SW SE, 'A' the ground outside, 'B' inside; an inner corner is the plain tile, as with dirt), and its buildings, cut whole with the
+# paving, roof overhang and shadow round them: x, y, w, h, door column and row (None: nothing to enter), the kind the map records
+PAVED_TOWN = 'RustboroCity'
+PAVING = {'fill': 699, 'corners': {'AAAB': 736, 'AABB': 737, 'AABA': 738, 'ABAB': 744, 'BABA': 746, 'ABAA': 752, 'BBAA': 753, 'BAAA': 754}}
+STONE = {'fill': 94, 'corners': {'AAAB': 760, 'AABB': 761, 'AABA': 762, 'ABAB': 768, 'BABA': 770, 'ABAA': 776, 'BBAA': 777, 'BAAA': 778}}
+PIECES = {'gym': (24, 15, 6, 5, 3, 4), 'pokemonCenter': (15, 35, 4, 4, 1, 3), 'mart': (15, 42, 4, 4, 1, 3), 'grayHouse': (31, 15, 5, 5, 2, 4),
+          'tanHouse': (7, 34, 5, 5, 2, 4), 'tanShop': (24, 42, 6, 5, 2, 4), 'tanWide': (24, 30, 7, 5, 3, 4), 'office': (9, 25, 10, 7, 4, 5),
+          'tower': (31, 39, 5, 9, None, None), 'fountain': (27, 38, 3, 3, None, None), 'lamp': (19, 15, 1, 2, None, None), 'gymSign': (23, 18, 1, 2, None, None)}
+# O8a a city of more than four squares: Lilycove's tan streets on grass, and its buildings whole, metatile by metatile (0 is grass). Its museum
+# is the landmark look. The department store has the roof its tileset holds and Emerald's map cuts off; tanBlock is put together from the
+# front of the Safari Zone's gate, without its door. All of Lilycove stands at elevation 5, COAST_LEVEL, brought down to the field.
+COAST, COAST_LEVEL = 'lilycove', 5
+COAST_STREET = {'fill': 563, 'corners': {'AAAB': 554, 'AABB': 555, 'AABA': 556, 'ABAB': 562, 'BABA': 564, 'ABAA': 570, 'BBAA': 571, 'BAAA': 572}}
+COAST_PIECES = {
+    'departmentStore': ([4, 7], [[744, *[745]*7, 746], [752, *[753]*7, 754], [760, *[761]*7, 762], [768, 749, 750, 769, 763, 769, 749, 750, 770], [768, *[769]*7, 770],
+                                 [768, 749, 750, 757, 758, 759, 749, 750, 770], [766, 764, 783, 771, 772, 773, 782, 764, 767], [774, 765, 727, 779, 780, 781, 726, 765, 775]]),
+    'contestHall': ([3, 6], [[704, *[705]*5, 706], *[[712, *[713]*5, 714]]*3, [720, *[721]*5, 722], [728, 729, 730, 467, 731, 729, 732], [736, 737, 738, 475, 739, 737, 740]]),
+    'motel': ([1, 4], [[0, 659, 660, 660, 661, 0], [659, 662, 668, 668, 663, 661], [667, 670, 703, 703, 671, 669], [675, 646, 687, 677, 677, 678], [683, 654, 695, 685, 685, 686]]),
+    'terminal': ([3, 5], [[840, *[841]*5, 842], *[[848, *[849]*5, 850]]*2, [856, *[857]*5, 858], [859, 843, 844, 845, 846, 847, 860], [861, 851, 852, 743, 854, 851, 862]]),
+    'blueHouse': ([1, 3], [[557, 558, 558, 559], [565, 566, 566, 567], [573, 574, 575, 589], [581, 582, 583, 597]]),
+    'blueWide': ([2, 3], [[557, 558, 558, 558, 559], [565, 566, 566, 566, 567], [579, 580, 574, 575, 589], [587, 588, 582, 583, 597]]),
+    'tanBlock': (None, [[808, *[809]*5, 810], [816, *[817]*5, 818], [824, *[825]*5, 826], *[[811, 822, 823, 820, 822, 823, 751], [811, *[820]*5, 751]]*2,
+                        [811, 822, 823, 820, 822, 823, 751], [827, *[828]*5, 829]])}
+RAILING = {'left': 702, 'mid': 679, 'right': 703}
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
@@ -160,11 +185,45 @@ def buildingCells(engine):
     return out
 
 
+def pavedCity(engine, kb, sec):
+    """The paved city's ground and pieces, cells as (key, collision, elevation); every cell as vanilla has it."""
+    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{PAVED_TOWN}_Layout')
+    data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
+    blocks, w = struct.unpack(f'<{len(data)//2}H', data), lay['width']
+    key = lambda m: m if m < NUM_PRIMARY else f'{sec}:{m}'   # noqa: E731
+    cell = lambda v: (key(v & 0x3FF), v >> 10 & 3, v >> 12)   # noqa: E731
+
+    def most(m):
+        seen = kb['cells']['general' if m < NUM_PRIMARY else sec].get(str(m))
+        return (key(m), *max(seen, key=lambda x: x[2])[:2]) if seen else (key(m), 0, 3)      # three of the nine tiles of the paving's edge stand on no map
+    ground = lambda s: {'fill': (key(s['fill']), 0, 3), 'corners': {k: (key(m), 0, 3) for k, m in s['corners'].items()}}   # noqa: E731
+    pieces = {n: {'w': pw, 'h': ph, 'door': None if dx is None else [dx, dy], 'cells': [cell(v) for y in range(ph) for v in blocks[(y0 + y)*w + x0:][:pw]]}
+              for n, (x0, y0, pw, ph, dx, dy) in PIECES.items()}
+    return {'paving': ground(PAVING), 'stone': ground(STONE), 'pieces': pieces, 'railing': {k: most(m) for k, m in RAILING.items()}}
+
+
+def coastCity(kb, looks):
+    """The streets and buildings of a city in Lilycove's look; its cells as landmarkLooks has them, None for grass."""
+    with open(os.path.join(ROOT, 'overworld', 'approvedPairs.json'), encoding='utf-8') as f:
+        own = {c[0]: c[1:] for s in json.load(f)['sets'] if s['secondary'] == COAST for c in s.get('cells', [])}
+
+    def cell(m):
+        seen = kb['cells']['general' if m < NUM_PRIMARY else COAST].get(str(m))
+        coll, elev = max(seen, key=lambda t: t[2])[:2] if seen else own[m]
+        return (m if m < NUM_PRIMARY else f'{COAST}:{m}', coll, 3 if elev == COAST_LEVEL else elev, 'landmark')
+    pieces = {n: {'w': len(rows[0]), 'h': len(rows), 'door': door, 'cells': [cell(m) if m else None for r in rows for m in r]} for n, (door, rows) in COAST_PIECES.items()}
+    museum = looks['museum']      # the way up to its door starts at the foot of the steps
+    pieces['museum'] = {'w': museum['w'], 'h': museum['h'], 'door': [museum['door'][0], museum['h'] - 1], 'enter': museum['door'], 'cells': museum['cells']}
+    return {'secondary': COAST, 'street': {'fill': cell(COAST_STREET['fill']), 'corners': {k: cell(m) for k, m in COAST_STREET['corners'].items()}}, 'pieces': pieces}
+
+
 def landmarkLooks(kb):
     """{look: spec} from overworld/landmarks.json, its cells as (key, collision, elevation) with the collision and elevation
     each metatile carries most in vanilla ('landmark' keeps them apart from the field's own states: they only stand in a look);
     plain grass (plain sea for a look at sea) is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset, or approved for it."""
     looks = json.load(open(os.path.join(ROOT, 'overworld', 'landmarks.json')))['looks']
+    with open(os.path.join(ROOT, 'overworld', 'approvedPairs.json'), encoding='utf-8') as f:
+        approved = json.load(f)['sets']
     out = {}
     for name, look in looks.items():
         sec, rows, legal = look['secondary'] or 'petalburg', look['cells'], {}
@@ -178,11 +237,12 @@ def landmarkLooks(kb):
                     p = (at(x, y), at(x + dx, y + dy))
                     assert p in legal[d], f'landmark {name}: {d} pair {p} at ({x}, {y}) never occurs in Emerald and is not approved'
         def cell(m):
-            seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
+            own = [[*c[1:], 1] for s in approved if s['secondary'] == sec for c in s.get('cells', []) if c[0] == m]   # noqa: B023  (a door a script opens stands in no map)
+            seen = kb['cells']['general' if m < NUM_PRIMARY else sec].get(str(m)) or own   # noqa: B023
             c = max(seen, key=lambda t: t[2])
             elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea', 'up', 'reward') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 
@@ -291,11 +351,15 @@ def build(engine, sec):
     bank = set(BANK_CELLS) if wet else set()
     kit = buildingCells(engine) if wet else {}
     walls = {c for b in kit.values() for c in b['cells']}
+    paved = pavedCity(engine, kb, sec) if wet else {}
+    if paved:
+        walls |= {c for g in ('paving', 'stone') for c in [paved[g]['fill'], *paved[g]['corners'].values()]} | {c for p in paved['pieces'].values() for c in p['cells']} | set(paved['railing'].values())
     looks = landmarkLooks(kb) if wet else {}
+    coast = coastCity(kb, looks) if wet else {}
     relief = reliefCells(kb) if wet else {}
     red = volcanoCells(kb) if wet else {}
     raised = raisedCells(kb) if wet else {}
-    marks = {c for b in looks.values() for c in b['cells'] if c} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
+    marks = {c for b in [*looks.values(), *(coast['pieces'].values() if coast else [])] for c in b['cells'] if c} | ({coast['street']['fill'], *coast['street']['corners'].values()} if coast else set()) | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
                                                                            *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside']} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
@@ -377,6 +441,12 @@ def build(engine, sec):
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
         out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
+    if paved:
+        out['paved'] = {**{g: {'fill': index[paved[g]['fill']], 'corners': {k: index[c] for k, c in paved[g]['corners'].items()}} for g in ('paving', 'stone')},
+                        'pieces': {n: {**p, 'cells': [index[c] for c in p['cells']]} for n, p in paved['pieces'].items()}, 'railing': {k: index[c] for k, c in paved['railing'].items()}}
+    if coast:
+        out['coast'] = {**coast, 'street': {'fill': index[coast['street']['fill']], 'corners': {k: index[c] for k, c in coast['street']['corners'].items()}},
+                        'pieces': {n: {**p, 'cells': [index[c] if c else None for c in p['cells']]} for n, p in coast['pieces'].items()}}
     if looks:
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     if relief:

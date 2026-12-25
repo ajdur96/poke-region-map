@@ -3,6 +3,8 @@
 Each checker is shown a region with one fault put in on purpose, and the shipped 3x3 must pass."""
 import collections
 import copy
+import glob
+import json
 import os
 import sys
 import unittest
@@ -21,6 +23,20 @@ MIDDLE = 'MAP_GRASS3X3_1_1'
 def put(maps, m, x, y, cell):
     for k, v in zip(('metatile', 'collision', 'elevation'), cell):
         maps[m]['blocks'][k][y][x] = v
+
+
+class Packages(unittest.TestCase):
+    def testEnginePatchesComeWithWhatTheyNeed(self):
+        """A committed package lists every engine patch another one of its patches needs: a tileset that gains a need makes older packages stale."""
+        root = os.path.join(HERE, '..', '..')
+        for path in sorted(glob.glob(os.path.join(root, 'tests', 'fixtures', '*', 'forge_package.json'))):
+            with open(path, encoding='utf-8') as f:
+                patches = json.load(f).get('enginePatches', [])
+            for name in patches:
+                added = os.path.join(root, 'engine', name, 'metatiles.json')
+                if os.path.exists(added):
+                    with open(added, encoding='utf-8') as f, self.subTest(package=path, patch=name):
+                        self.assertLessEqual(set(json.load(f).get('needs', [])), set(patches))
 
 
 class RegionCheck(unittest.TestCase):

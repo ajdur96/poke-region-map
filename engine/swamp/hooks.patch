@@ -1,0 +1,114 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..bfa76a5 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -617,6 +617,28 @@ const u16 gTilesetPalettes_SeashoreHouse[][16] =
+     INCGFX_U16("data/tilesets/secondary/seashore_house/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_Swamp[] = INCGFX_U32("data/tilesets/secondary/swamp/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_Swamp[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/swamp/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_PrettyPetalFlowerShop[] = INCGFX_U32("data/tilesets/secondary/pretty_petal_flower_shop/tiles.png", ".4bpp.fastSmol", "-num_tiles 345 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_PrettyPetalFlowerShop[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..bb19c4f 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -327,6 +327,17 @@ const struct Tileset gTileset_SeashoreHouse =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_Swamp =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_Swamp,
++    .palettes = gTilesetPalettes_Swamp,
++    .metatiles = gMetatiles_Swamp,
++    .metatileAttributes = gMetatileAttributes_Swamp,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_PrettyPetalFlowerShop =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..269f0cc 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -87,6 +87,9 @@ const u16 gMetatileAttributes_CableClub[] = INCBIN_U16("data/tilesets/secondary/
+ const u16 gMetatiles_SeashoreHouse[] = INCBIN_U16("data/tilesets/secondary/seashore_house/metatiles.bin");
+ const u16 gMetatileAttributes_SeashoreHouse[] = INCBIN_U16("data/tilesets/secondary/seashore_house/metatile_attributes.bin");
+ 
++const u16 gMetatiles_Swamp[] = INCBIN_U16("data/tilesets/secondary/swamp/metatiles.bin");
++const u16 gMetatileAttributes_Swamp[] = INCBIN_U16("data/tilesets/secondary/swamp/metatile_attributes.bin");
++
+ const u16 gMetatiles_PrettyPetalFlowerShop[] = INCBIN_U16("data/tilesets/secondary/pretty_petal_flower_shop/metatiles.bin");
+ const u16 gMetatileAttributes_PrettyPetalFlowerShop[] = INCBIN_U16("data/tilesets/secondary/pretty_petal_flower_shop/metatile_attributes.bin");
+ 
+diff --git a/src/event_object_movement.c b/src/event_object_movement.c
+index 04c7234..9bd00bc 100644
+--- a/src/event_object_movement.c
++++ b/src/event_object_movement.c
+@@ -9770,8 +9770,10 @@ static void GetGroundEffectFlags_ShortGrass(struct ObjectEvent *objEvent, u32 *f
+ 
+ static void GetGroundEffectFlags_HotSprings(struct ObjectEvent *objEvent, u32 *flags)
+ {
+-    if (MetatileBehavior_IsHotSprings(objEvent->currentMetatileBehavior)
++    if ((MetatileBehavior_IsHotSprings(objEvent->currentMetatileBehavior)
+         && MetatileBehavior_IsHotSprings(objEvent->previousMetatileBehavior))
++        || (objEvent->currentMetatileBehavior == MB_NO_RUNNING // the swamp's mud (src/mud_sink.c)
++        && objEvent->previousMetatileBehavior == MB_NO_RUNNING))
+     {
+         if (!objEvent->inHotSprings)
+         {
+diff --git a/src/field_effect_helpers.c b/src/field_effect_helpers.c
+index 7e7e6e4..6512148 100644
+--- a/src/field_effect_helpers.c
++++ b/src/field_effect_helpers.c
+@@ -7,6 +7,7 @@
+ #include "fieldmap.h"
+ #include "gpu_regs.h"
+ #include "metatile_behavior.h"
++#include "mud_sink.h"
+ #include "palette.h"
+ #include "sound.h"
+ #include "sprite.h"
+@@ -15,6 +16,7 @@
+ #include "constants/event_objects.h"
+ #include "constants/field_effects.h"
+ #include "constants/rgb.h"
++#include "constants/metatile_behaviors.h"
+ #include "constants/songs.h"
+ #include "constants/species.h"
+ 
+@@ -998,7 +1000,7 @@ u32 FldEff_HotSpringsWater(void)
+ {
+     u8 objectEventId = GetObjectEventIdByLocalIdAndMap(gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2]);
+     struct ObjectEvent *objectEvent = &gObjectEvents[objectEventId];
+-    u8 spriteId = CreateSpriteAtEndUnchecked(gFieldEffectObjectTemplatePointers[FLDEFFOBJ_HOT_SPRINGS_WATER], 0, 0, 0);
++    u8 spriteId = CreateSpriteAtEndUnchecked(objectEvent->currentMetatileBehavior == MB_NO_RUNNING ? LoadMudRim() : gFieldEffectObjectTemplatePointers[FLDEFFOBJ_HOT_SPRINGS_WATER], 0, 0, 0);
+     if (spriteId != MAX_SPRITES)
+     {
+         struct Sprite *sprite = &gSprites[spriteId];

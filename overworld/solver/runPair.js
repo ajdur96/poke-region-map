@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
 const Relief = require('./relief.js');
-const { interiors } = require('./interiors.js');
+const { interiors } = require('./interiors.js'), { dives } = require('./diveSpot.js');
 const { loadKb } = require('./loadKb.js');
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -36,7 +36,8 @@ function runPair(fx, opts = {}){
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   // a landmark's look may bring another secondary (landmark.js keeps its tiles away from the edges)
-  for (const m of maps) m.sec = m.landmark && m.landmark.secondary ? m.landmark.secondary : m.raised ? m.raised.secondary : m.blocks.some(b => (b & 0x3ff) >= 512) ? fx.secondary : 'petalburg';
+  const drawn = res.squares.map(q => { const s = Array.from(q.cells).find(s => R.states[s].sec); return s === undefined ? null : R.states[s].sec; });      // a city's own tileset
+  for (const [i, m] of maps.entries()) m.sec = m.landmark && m.landmark.secondary ? m.landmark.secondary : m.raised ? m.raised.secondary : drawn[i] ? drawn[i] : m.blocks.some(b => (b & 0x3ff) >= 512) ? fx.secondary : 'petalburg';
   const own = maps.map(m => m.sec), B = G.SEAM_BAND, N = fx.N;
   for (const s of fx.seams) for (const [m, o, far] of [[s.a, s.b, true], [s.b, s.a, false]])
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];
@@ -45,15 +46,17 @@ function runPair(fx, opts = {}){
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
   const visual = G.visual(atlas, fx.secondary, maps);
-  const inside = interiors(res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), load(path.join(__dirname, 'rules-cave.json')), load(path.join(ROOT, 'overworld', 'dungeonStyles.json')), fx.seed), indoors = G.inside(kb, inside, approved);
+  const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));
+  const inside = interiors(placed, caveRules, styles, fx.seed), indoors = G.inside(kb, inside, approved);
+  const under = dives(placed, caveRules, styles, fx.seed), dived = G.dives(kb, under, res.squares.map((q, i) => ({ ...q, w:fx.N, blocks:maps[i].blocks, secondary:maps[i].sec })));
   return {
-    ok:technical.pass && gameplay.pass && indoors.pass, ms, step:res.step, log:res.log,
+    ok:technical.pass && gameplay.pass && indoors.pass && dived.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
             gameplay:{ pass:gameplay.pass, openings:gameplay.openings, seamOpenings:gameplay.seamOpenings, ground:gameplay.ground, hills:gameplay.hills, issues:gameplay.issues.slice(0, 50) }, visual,
-            ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}) },
+            ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}), ...(under.length ? { dives:{ ...dived, issues:dived.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.raised ? { raised:q.raised } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
   };
 }
 

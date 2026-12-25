@@ -56,6 +56,15 @@ function draw(L, style, k, heading, r, legal){
     for (let u = i - 1; u <= i + 1; u++) for (const v of [j, j - s]) set(u, v, OPEN);
     set(i - 2, j, TREE); set(i + 2, j, TREE); }
 
+  // a swamp has no passages: all of it is open but for trees that stand alone or by twos and threes, and an uneven edge
+  function openUp(){
+    carve(0, 0, U, V); for (let n = 0; n < 40 && glades.length < 6; n++){ const a = int(...style.clearingWidth), b = int(...style.clearingHeight), x = int(SIDE + 1, U - SIDE - a - 1), y = int(END + 1, V - END - b - 1); if (!glades.some(g => x < g[0] + g[2] + 1 && g[0] < x + a + 1 && y < g[1] + g[3] + 1 && g[1] < y + b + 1)) glades.push([x, y, a, b]); }
+    const plant = (i, j) => { if (i >= SIDE && j >= END && i < U - SIDE && j < V - END && !fixed[at(i, j)] && !glades.some(([x, y, a, b]) => i >= x && i < x + a && j >= y && j < y + b)) unit[at(i, j)] = TREE; };
+    for (let i = SIDE; i < U - SIDE; i++) for (const [j, s] of [[END, 1], [V - END - 1, -1]]) if (r() < 0.45){ plant(i, j); if (r() < 0.4) plant(i, j + s); }
+    for (let j = END; j < V - END; j++) for (const [i, s] of [[SIDE, 1], [U - SIDE - 1, -1]]) if (r() < 0.45){ plant(i, j); if (r() < 0.4) plant(i + s, j); }
+    for (let n = Math.round(style.trees*U*V); n > 0; n--){ const i = int(SIDE, U - SIDE - 1), j = int(END, V - END - 1); plant(i, j); if (r() < 0.2) plant(i + (r() < 0.5 ? 1 : -1), j); }
+    const met = new Set([at(gates[0].i, gates[0].j)]); for (const c of met) for (const d of [1, -1, U, -U]) if (unit[c + d] === OPEN) met.add(c + d); unit.forEach((v, c) => { if (v === OPEN && !met.has(c) && !fixed[c]) unit[c] = TREE; });          // no pocket behind the trees
+  }
   // clearings on a loose grid, and passages between them: a maze first, then loops
   const carve = (i0, j0, i1, j1) => { for (let j = Math.max(END, Math.min(j0, j1)); j <= Math.min(V - END - 1, Math.max(j0, j1)); j++) for (let i = Math.max(SIDE, Math.min(i0, i1)); i <= Math.min(U - SIDE - 1, Math.max(i0, i1)); i++) if (!fixed[at(i, j)]) unit[at(i, j)] = OPEN; };
   const [px, py] = style.pitch, nx = Math.max(2, Math.floor((U - 2*SIDE)/px)), ny = Math.max(2, Math.floor((V - 2*END)/py)), sx = (U - 2*SIDE)/nx, sy = (V - 2*END)/ny, nodes = [];
@@ -66,7 +75,7 @@ function draw(L, style, k, heading, r, legal){
   const beside = n => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [n % nx + a, ((n/nx) | 0) + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < nx && b < ny).map(([a, b]) => b*nx + a);
   while (way.length){ const n = way[way.length - 1], next = beside(n).filter(m => !seen.has(m)); if (!next.length){ way.pop(); continue; } const m = next[Math.floor(r()*next.length)]; seen.add(m); way.push(m); join(nodes[n], nodes[m]); }
   for (let n = 0; n < nodes.length; n++) for (const m of beside(n)) if (m > n && r() < style.loops) join(nodes[n], nodes[m]);
-  const glades = []; for (const [i, j] of nodes) if (r() < style.clearings){ const a = int(...style.clearingWidth), b = int(...style.clearingHeight), x = i - (a >> 1), y = j - (b >> 1); carve(x, y, x + a - 1, y + b - 1); glades.push([x, y, a, b]); }
+  const glades = []; if (style.trees) openUp(); else for (const [i, j] of nodes) if (r() < style.clearings){ const a = int(...style.clearingWidth), b = int(...style.clearingHeight), x = i - (a >> 1), y = j - (b >> 1); carve(x, y, x + a - 1, y + b - 1); glades.push([x, y, a, b]); }
   for (const { side, i, j } of gates){ const s = side === 'N' ? 1 : -1, near = nodes.filter(n => (n[1] - j)*s > 1).sort((a, b) => Math.hypot(a[0] - i, a[1] - j) - Math.hypot(b[0] - i, b[1] - j))[0]; if (!near) return no('a gate with nothing beyond it'); carve(i, j + 2*s, i, near[1]); carve(i, near[1], near[0], near[1]); }
   // two trees never meet by a corner alone: Emerald's don't
   const free = (i, j) => i >= 0 && j >= 0 && i < U && j < V && unit[at(i, j)] !== TREE;
@@ -74,7 +83,7 @@ function draw(L, style, k, heading, r, legal){
     const o = [a, b].find(p => !fixed[at(...p)] && p[0] >= SIDE && p[0] < U - SIDE && p[1] >= END && p[1] < V - END); if (!o) return no('trees that meet by a corner'); unit[at(...o)] = OPEN; again = 1; } }
 
   // tiles
-  const id = new Uint16Array(w*h), T = L.tree, tile = (x, y) => y*w + x, ground = c => id[c] === L.grass || id[c] === L.tall;
+  const id = new Uint16Array(w*h), T = L.tree, tile = (x, y) => y*w + x, soft = new Set(L.mud ? [...Object.values(L.mud), L.mudWet] : []), ground = c => id[c] === L.grass || id[c] === L.tall || id[c] === L.tallFoot || soft.has(id[c]);
   const mid = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : id[y*w + x]);
   for (let j = 0; j < V; j++) for (let i = 0; i < U; i++){
     const v = unit[at(i, j)], up = j ? unit[at(i, j - 1)] : TREE, down = j < V - 1 ? unit[at(i, j + 1)] : TREE, left = free(i - 1, j), right = free(i + 1, j), x = 2*i, y = 2*j, put = (a, b, c, d) => { id[tile(x, y)] = a; id[tile(x + 1, y)] = b; id[tile(x, y + 1)] = c; id[tile(x + 1, y + 1)] = d; };
@@ -99,12 +108,29 @@ function draw(L, style, k, heading, r, legal){
   }
 
   const fits = (x, y) => [[x - 1, y, x, y], [x, y, x + 1, y]].every(([a, b, c, d]) => legal[0].has(mid(a, b)*1024 + mid(c, d))) && [[x, y - 1, x, y], [x, y, x, y + 1]].every(([a, b, c, d]) => legal[1].has(mid(a, b)*1024 + mid(c, d)));
+  // mud in patches with grass all round, drawn by which corners of a tile it has
+  if (L.mud){ const mud = new Uint8Array((w + 1)*(h + 1)), free0 = (x, y) => mid(x, y) === L.grass && !near(tile(x, y)); let n = 0, want = 0; for (let c = 0; c < w*h; c++) want += id[c] === L.grass; want *= style.mud;
+    for (let t = 0; t < 600 && n < want; t++){          // corners between tiles, so that no patch is thinner than its edges
+      const cx = int(4, w - 5), cy = int(4, h - 5), a = int(2, 6), b = int(1, 3), own = []; let ok = true;
+      for (let y = cy - b; y <= cy + b; y++) for (let x = cx - a; x <= cx + a; x++) if (((x - cx)/(a + 0.5))**2 + ((y - cy)/(b + 0.5))**2 <= 1) own.push([x, y]);
+      for (const [x, y] of own) for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) if (!free0(x + i, y + j)) ok = false;
+      if (!ok) continue; const before = mud.slice(); for (const [x, y] of own) mud[y*(w + 1) + x] = 1;
+      const kinds = Object.fromEntries(Object.entries({ '':15, N:12, S:3, W:10, E:5, NW:8, NE:4, SW:2, SE:1, inNW:14, inNE:13, inSW:11, inSE:7 }).map(([q, v]) => [v, q])), bits = (x, y) => mud[y*(w + 1) + x] | mud[y*(w + 1) + x + 1] << 1 | mud[(y + 1)*(w + 1) + x] << 2 | mud[(y + 1)*(w + 1) + x + 1] << 3;
+      for (let y = cy - b - 1; y <= cy + b && ok; y++) for (let x = cx - a - 1; x <= cx + a && ok; x++){ const q = bits(x, y); if (q && (kinds[q] === undefined || ((q & 12) === 0 && (bits(x, y + 1) & 3) === 0 && bits(x, y + 1)) || ((q & 3) === 0 && (bits(x, y - 1) & 12) === 0 && bits(x, y - 1)) || ((q & 10) === 0 && (bits(x + 1, y) & 5) === 0 && bits(x + 1, y)) || ((q & 5) === 0 && (bits(x - 1, y) & 10) === 0 && bits(x - 1, y)))) ok = false; }          // nor a sliver of grass between two patches
+      if (!ok){ mud.set(before); continue; } n = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (bits(x, y)) n++;
+      if (n >= want || t === 599) n = Math.max(n, want); mud.kinds = kinds; mud.bits = bits; }
+    if (mud.bits) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const q = mud.bits(x, y); if (q) id[tile(x, y)] = q === 15 && r() < 0.3 ? L.mudWet : L.mud[mud.kinds[q]]; } }
+
   // tall grass in patches until enough of the ground is under it
   const plain = []; for (let c = 0; c < w*h; c++) if (id[c] === L.grass && !near(c)) plain.push(c);
-  for (let t = 0, n = 0, want = plain.length*style.tallGrass; t < 400 && n < want; t++){ const c = plain[Math.floor(r()*plain.length)], a = int(2, 5), b = int(1, 3), cx = c % w, cy = (c/w) | 0;
-    for (let y = cy - b; y <= cy + b; y++) for (let x = cx - a; x <= cx + a; x++) if (((x - cx)/(a + 0.5))**2 + ((y - cy)/(b + 0.5))**2 <= 1 && mid(x, y) === L.grass && !near(tile(x, y))){ id[tile(x, y)] = L.tall; n++; } }
-  for (let y = 1; y < h; y++) for (let x = 0; x < w; x += 2) if (id[tile(x, y)] === T.crown[0] && [0, 1].every(i => mid(x + i, y - 1) === L.tall)) for (const i of [0, 1]) id[tile(x + i, y)] = T.crownTall[i];
+  const grows = () => { for (let t = 0, n = L.tallFoot ? plain.filter(c => id[c] !== L.grass).length : 0, want = plain.length*style.tallGrass; t < 400 && n < want; t++){ const c = plain[Math.floor(r()*plain.length)], a = int(2, 5), b = int(1, 3), cx = c % w, cy = (c/w) | 0;
+    for (let y = cy - b; y <= cy + b; y++) for (let x = cx - a; x <= cx + a; x++) if (((x - cx)/(a + 0.5))**2 + ((y - cy)/(b + 0.5))**2 <= 1 && mid(x, y) === L.grass && !near(tile(x, y))){ id[tile(x, y)] = L.tall; n++; } } };
+  grows();
+  for (let y = 1; y < h; y++) for (let x = 0; x < w; x += 2) if (id[tile(x, y)] === T.crown[0] && !L.tallFoot && [0, 1].every(i => mid(x + i, y - 1) === L.tall)) for (const i of [0, 1]) id[tile(x + i, y)] = T.crownTall[i];
 
+  // the lowest tile of very tall grass has a foot of its own; a tile that fits nowhere goes, until all do
+  if (L.tallFoot) for (let round = 0; round < 6; round++ < 5 && grows()) for (let again = true; again;){ again = false; for (let c = 0; c < w*h; c++) if (id[c] === L.tall || id[c] === L.tallFoot) id[c] = id[c + w] === L.tall || id[c + w] === L.tallFoot ? L.tall : L.tallFoot;
+    for (let c = 0; c < w*h; c++) if ((id[c] === L.tall || id[c] === L.tallFoot) && (!fits(c % w, (c/w) | 0) || (id[c] === L.tallFoot && id[c - w] !== L.tall))){ id[c] = L.grass; again = true; } }
   for (let c = 0; c < w*h; c++) if (id[c] === L.tall && !fits(c % w, (c/w) | 0)) id[c] = L.grass;
 
   const start = tile(2*gates[0].i, 2*gates[0].j), crown = c => (T.crown.includes(id[c]) || T.crownTall.includes(id[c])) && id[c - w] !== L.low, walks = c => ground(c) || crown(c) || id[c] === P.bank || id[c] === L.gate.N || id[c] === L.gate.S, isLedge = c => L.ledge.includes(id[c]);

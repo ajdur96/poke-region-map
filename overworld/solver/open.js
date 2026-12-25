@@ -18,7 +18,7 @@
 (function (root){
 'use strict';
 
-const SHARE = { forest:0.42, meadow:0.6 };      // of a square's land, by the plan's mass; mixed squares fall between
+const SHARE = { forest:0.42, meadow:0.6, city:0.56 };      // of a square's land, by the plan's mass; mixed squares fall between
 const GRAIN = 6;                                // tiles between the noise's lattice points: the size of a clearing
 const CLUMP = 70;                               // tiles of land per clump of trees kept standing in the open
 const NEAR = 0.12;                              // what each tile from a path costs open ground in a rocky square
@@ -51,7 +51,8 @@ function openGround(sq, fx, topo, shut, water, seed, off = new Set()){
   const may = c => inner(c % N, (c/N) | 0) && dry(c) && !shut(c) && !clump[c] && !off.has(c) && !hedge.has(c);
   let land = 0, forest = 0;
   for (let c = 0; c < N*N; c++) if (dry(c)){ land++; if (massAt(c) === 1) forest++; }
-  const target = land*(sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
+  // a city's own ground is laid out already; round its core a square gets clearings, a little over a forest's share
+  const target = land*(topo.open ? SHARE.city : sq.rocky ? SHARE.forest : SHARE.meadow + (SHARE.forest - SHARE.meadow)*forest/Math.max(1, land));
   // in a rocky square the open ground keeps to the paths, so the rock beyond them is broad and runs on into the next square
   const far = new Int32Array(sq.rocky ? N*N : 0).fill(-1), walk = [];
   if (sq.rocky){ for (let c = 0; c < N*N; c++) if (topo.reserved[c]){ far[c] = 0; walk.push(c); }
@@ -72,9 +73,9 @@ function openGround(sq, fx, topo, shut, water, seed, off = new Set()){
   const add = c => { if (out[c] === OPEN) return; out[c] = OPEN; if (dry(c)) n++;
     const x = c % N, y = (c/N) | 0;
     for (const [i, j] of [[-1, 0], [-1, -1], [0, 0], [0, -1]]) push(x + i, y + j); };     // blocks that share this tile
-  for (let c = 0; c < N*N; c++) if (topo.reserved[c]) add(c);
+  for (let c = 0; c < N*N; c++) if (topo.reserved[c] || (topo.open && topo.open[c] && dry(c) && !shut(c) && !off.has(c) && !hedge.has(c))) add(c);      // topo.open: a city's own ground (cityLay.js)
   // from every opening straight in past the edge trees, so a square a route only touches still opens up
-  for (const [side, cells] of Object.entries(topo.openings)) for (const c of cells) for (let k = 0; k < EDGE + 2; k++){
+  for (const [side, cells] of Object.entries(topo.openings)) if (!(topo.shared && topo.shared.includes(side))) for (const c of cells) for (let k = 0; k < EDGE + 2; k++){
     const d = c + k*({ E:-1, W:1, S:-N, N })[side]; if (dry(d) && (k === 0 || !shut(d))) add(d); }
   const grow = most => { while (n < most && heap.length){
     let bi = 0; for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;

@@ -1,22 +1,23 @@
 // D4: the seabed under a sea cave's deepest floor. Owner, 2026-12-24: "the deepest floor should have a dive spot", which leads to a sealed
 // chamber. The seabed has the floor's own size and each of its tiles lies right under the floor's, so a dive and a climb need only the
-// engine's dive and emerge connections. Light sand is where a diver can come up: only right under the two pools.
+// engine's dive and emerge connections. Light sand is where a diver can come up: only right under the two pools. A dive spot (diveSpot.js) has
+// one too, under its square; without a second patch of deep water it leads to a cave mouth in a wall instead.
 //
 // L: rules-cave.json's seabed, General's and the underwater tileset's own tiles and pairs. Browser-loadable (OverworldSeabed).
 (function (root){
 'use strict';
 
-const TRIES = 200, EDGE = 3, ROCK = 3;                        // rock kept along the map's edge, and the thinnest there is
+const TRIES = 200, EDGE = 3, ROCK = 3, FAR = 16;                        // rock kept along the map's edge, and the thinnest there is
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
-// from, to: [x0, y0, x1, y1], the deep water of the pool dived into and of the sealed one. { w, h, cells:[metatile, collision, elevation], from, to } or null
+// from, to: [x0, y0, x1, y1], the deep water of the pool dived into and of the sealed one, or null for a cave mouth (mouth, the tile swum into, at least FAR tiles away). { w, h, cells:[metatile, collision, elevation], from, to or mouth } or null
 function seabed(L, w, h, from, to, seed){
   const legal = [L.east, L.south].map(p => new Set(p.map(([a, b]) => a*1024 + b)));
   for (let t = 0; t < TRIES; t++){ const f = draw(L, legal, w, h, from, to, (seed + Math.imul(t, 0x9E3779B1)) >>> 0); if (f) return f; }
   return null;
 }
-function draw(L, legal, w, h, from, to, seed){
-  const r = rng(seed), int = (a, b) => a + Math.floor(r()*(b - a + 1)), at = (x, y) => y*w + x, open = new Uint8Array(w*h);
+function draw(L, legal, w, h, from, light2, seed){
+  const r = rng(seed), int = (a, b) => a + Math.floor(r()*(b - a + 1)), blind = [int(EDGE + 4, w - EDGE - 8), int(EDGE + 6, h - EDGE - 8)], to = light2 || [...blind, blind[0] + 3, blind[1] + 3], at = (x, y) => y*w + x, open = new Uint8Array(w*h);
   const carve = (x0, y0, x1, y1) => { for (let y = Math.max(EDGE, Math.min(y0, y1)); y <= Math.min(h - 1 - EDGE, Math.max(y0, y1)); y++) for (let x = Math.max(EDGE, Math.min(x0, x1)); x <= Math.min(w - 1 - EDGE, Math.max(x0, x1)); x++) open[at(x, y)] = 1; };
   const mid = ([x0, y0, x1, y1]) => [(x0 + x1) >> 1, (y0 + y1) >> 1], room = ([x0, y0, x1, y1]) => carve(x0 - int(3, 6), y0 - int(3, 5), x1 + int(3, 6), y1 + int(3, 5));
   // a room under each pool and a winding way between them, wider here and there
@@ -26,7 +27,7 @@ function draw(L, legal, w, h, from, to, seed){
     if (k < stops.length - 1) carve(qx - int(2, 5), qy - int(2, 4), qx + int(2, 5), qy + int(2, 4)); }
   // no rock thinner than ROCK: it is worn away
   const rock = new Uint8Array(w*h); for (let y = 0; y + ROCK <= h; y++) for (let x = 0; x + ROCK <= w; x++){ let all = true; for (let j = 0; j < ROCK && all; j++) for (let i = 0; i < ROCK && all; i++) all = !open[at(x + i, y + j)]; if (all) for (let j = 0; j < ROCK; j++) for (let i = 0; i < ROCK; i++) rock[at(x + i, y + j)] = 1; }
-  const low = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !rock[at(x, y)], within = (x, y, b) => x >= b[0] && y >= b[1] && x <= b[2] && y <= b[3], light = (x, y) => within(x, y, from) || within(x, y, to);
+  const low = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !rock[at(x, y)], within = (x, y, b) => x >= b[0] && y >= b[1] && x <= b[2] && y <= b[3], light = (x, y) => within(x, y, from) || (!!light2 && within(x, y, to));
   const cand = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
     if (low(x, y)){ cand.push([light(x, y) ? L.light : light(x, y + 1) ? L.shade.N : light(x, y - 1) ? L.shade.S : light(x + 1, y) ? L.shade.W : light(x - 1, y) ? L.shade.E : L.dark]); continue; }
     const N = low(x, y - 1), S = low(x, y + 1), W = low(x - 1, y), E = low(x + 1, y); if ((N && S) || (W && E)) return null;
@@ -40,6 +41,15 @@ function draw(L, legal, w, h, from, to, seed){
   for (let k = Math.round(floor.length/60); k > 0; k--){ const c = floor[int(0, floor.length - 1)], [x, y] = [c % w, (c/w) | 0], a = int(2, 4), b = int(1, 3); for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++){ const e = at(x + i, y + j); if (r() < 0.9 && ids[e] === L.dark && fits(e, L.weed)) ids[e] = L.weed; } }
   // from pool to pool
   const start = at(...mid(from)), seen = new Set([start]); for (const c of seen) for (const d of [1, -1, w, -w]) if (!rock[c + d]) seen.add(c + d); if (!seen.has(at(...mid(to))) || rock.some((v, c) => !v && !seen.has(c))) return null;
+  let mouth = null; if (!light2){          // in a wall to the north with room for its rise, as far off as one is found
+    const M = L.mouth, [mx, my] = M.at, mw = M.cells[0].length, far = new Map([[start, 0]]); for (const [c, n] of far) for (const d of [1, -1, w, -w]) if (!rock[c + d] && !far.has(c + d)) far.set(c + d, n + 1);
+    for (const [c, n] of far){ const x = c % w - mx, y = ((c/w) | 0) - my - 1; if (n < FAR || (mouth && n <= mouth.n) || x < 1 || y < 1 || x + mw >= w) continue;
+      let ok = true; for (let j = -1; j <= my && ok; j++) for (let i = -1; i <= mw && ok; i++) ok = ids[at(x + i, y + j)] === (j === my ? L.wall.S[0] : L.top); if (ok) mouth = { n, x, y }; }
+    if (!mouth) return null;
+    M.cells.forEach((row, j) => row.forEach((v, i) => { ids[at(mouth.x + i, mouth.y + j)] = v; })); mouth = [mouth.x + mx, mouth.y + my];
+    for (let c = 0; c < w*h; c++) if ((c % w && !ok(0, ids[c - 1], ids[c])) || (c >= w && !ok(1, ids[c - w], ids[c]))) return null;
+    const c = at(...mouth); return { w, h, cells:ids.map((v, k) => (k === c ? [v, 0, 0] : rock[k] ? [v, 1, 0] : [v, 0, 3])), from, mouth };
+  }
   return { w, h, cells:ids.map((v, c) => (rock[c] ? [v, 1, 0] : [v, 0, 3])), from, to };
 }
 

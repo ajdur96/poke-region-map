@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE}
 FULL = (1 << 64) - 1
 
 
@@ -46,8 +46,15 @@ class Cutter:
             self.palettes.append((folder, p))
         return FIRST_PALETTE + self.palettes.index((folder, p))
 
-    def tile(self, folder, t, p, folderOfPalette, keep=None):
-        """The entry for one 8x8 tile in a palette, with only the pixels of 'keep' (a test of x, y and colour index)."""
+    def mix(self, *parts):
+        """A palette put together: (folder, palette, colours) and so on, in the place of a cut one."""
+        for folder, _, _ in parts:
+            self.half(folder)
+        self.palettes.append(tuple((f, p, i) for f, p, ids in parts for i in ids))
+        return FIRST_PALETTE + len(self.palettes) - 1
+
+    def tile(self, folder, t, p, folderOfPalette, keep=None, into=None, flip='0'):
+        """The entry for one 8x8 tile in a palette, with only the pixels of 'keep' (a test of x, y and colour index); 'into' is a mixed palette that has its colours."""
         self.half(folderOfPalette)
         sheet = self.half(folder).sheet
         across, mask = len(sheet[0])//8, 0
@@ -55,11 +62,11 @@ class Cutter:
             for x in range(8):
                 if t//across*8 + y < len(sheet):
                     v = sheet[t//across*8 + y][t % across*8 + x]
-                    mask |= (v != 0 and (keep is None or keep(x, y, v))) << (8*y + x)
+                    mask |= (v != 0 and (keep is None or keep(x, y, v))) << (8*(7 - y if flip == 'v' else y) + x)
         if not mask:
             return 0
-        k = self.palette(folderOfPalette, p)
-        key = (f'{self.sources.index(folder)}:{t}:0:{self.sources.index(folderOfPalette)}:{p}:{mask:x}', k)
+        k = into or self.palette(folderOfPalette, p)
+        key = (f'{self.sources.index(folder)}:{t}:{flip}:{self.sources.index(folderOfPalette)}:{p}:{mask:x}', k)
         if key not in self.at:
             self.at[key] = len(self.tiles)
             self.tiles.append({'palette': k, 'parts': [key[0]]})
@@ -86,11 +93,12 @@ def drawn(cutter, folder, p, rows):
 
 def write(name, cutter, metatiles, about):
     """metatiles: [(name, entries, layers, behaviour, collision, elevation)] in the order of their ids."""
-    count = [len(cutTileset.readPalettes(os.path.join(cutter.engine, 'data', 'tilesets', f))[p]) for f, p in cutter.palettes]
+    refs = [[(f, p, i) for i in range(1, 16)] if isinstance(f, str) else k for k in cutter.palettes for f, p, *_ in [k]]
+    count = [len(cutTileset.readPalettes(os.path.join(cutter.engine, 'data', 'tilesets', f))[p]) for k in refs for f, p, _ in k]
     if len(cutter.palettes) > LAST_PALETTE - FIRST_PALETTE + 1 or len(cutter.tiles) > 512 or min(count) < 16:
         raise SystemExit(f'{name}: {len(cutter.palettes)} palettes and {len(cutter.tiles)} tiles do not fit')
     out = {'format': 'poke-region-map-added-metatiles/1', **about, 'newTileset': True, 'vanillaCount': 0, 'sources': cutter.sources,
-           'palettes': [[f'{cutter.sources.index(f)}:{p}:{i}' for i in range(1, 16)] for f, p in cutter.palettes], 'tiles': cutter.tiles,
+           'palettes': [[f'{cutter.sources.index(f)}:{p}:{i}' for f, p, i in k] for k in refs], 'tiles': cutter.tiles,
            'metatiles': [{'id': FIRST_ID + i, 'name': n, 'like': 1, 'behaviour': b, 'entries': e, 'attributes': BEHAVIOUR[b] | layers << 12, 'collision': c, 'elevation': z}
                          for i, (n, e, layers, b, c, z) in enumerate(metatiles)]}
     with open(os.path.join(ROOT, 'engine', name, 'metatiles.json'), 'w', encoding='utf-8') as f:
@@ -336,6 +344,11 @@ PLANT_SOLID = [641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 
                689, 692, 693, 694, 696, 697, 698, 700, 701, 711, 713, 714, 715, 719, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 738, 742, 743, 747, 748, 749, 750, 751, 755, 756, 757, 763, 764, 765, 776, 784]
 PLANT_FLOOR = [667, 668, 669, 670, 671, 690, 691, 705, 706, 707, 716, 720, 721, 758, 759, 771, 772, 773, 792]
 
+# what a bar stands on, row by row: across a doorway three tiles wide, then through a wall from its cap to the third row of floor, twice, for the wall's middle and for a wall one tile wide. (tile, end of the bar, floor)
+PLANT_BARS = [(667, 'top', True), (671, 'top', True), (671, 'top', True), (667, 'foot', True), (671, 'foot', True), (671, 'foot', True), (653, 'top', False), (661, '', False), (680, 'top', False), (688, '', False),
+              (669, '', True), (671, '', True), (671, 'foot', True)]
+BAR_TILES, BUTTON_TILES = {'blue': (581, 535), 'green': (580, 596)}, {'blue': (583, 599, 8), 'green': (582, 598, 7), 'pressed': (584, 600, 7)}          # 8x8 tiles of New Mauville's: a bar's end and its middle; a button's upper and lower half and its palette
+
 
 def plant(engine):
     cut, out = Cutter(engine), []
@@ -346,14 +359,254 @@ def plant(engine):
         for i, m in enumerate(ms):
             door = i == 4
             out.append((f'stairs {k} {i}', *cut.entries(*HIDEOUT, m), 'NON_ANIMATED_DOOR' if door else 'NORMAL', int(not door), 3 if door else 0))
+    # New Mauville's coloured bars and buttons on this floor: two bars to a tile, with the end of one turned over for its foot
+    shop = MAUVILLE[1]
+    colours, ground = cut.mix((shop, 8, [1, 2, 3, 4, 5, 12]), (shop, 7, [5, 6, 7])), {m: cut.entries(*PLANT, m) for m, _, _ in PLANT_BARS}
+    part = lambda c, t, flip='0': cut.tile(shop, t - FIRST_TILE, {'blue': 8, 'green': 7}[c], shop, into=colours, flip=flip)          # noqa: E731
+    bar = lambda c, end: [part(c, BAR_TILES[c][0]) if end == 'top' else part(c, BAR_TILES[c][1])]*2 + [part(c, BAR_TILES[c][0], 'v') if end == 'foot' else part(c, BAR_TILES[c][1])]*2          # noqa: E731
+    for state, up in enumerate(('blue', 'green')):
+        for c in ('blue', 'green'):
+            for j, (m, end, walk) in enumerate(PLANT_BARS):
+                (below, layers), shut = ground[m], c == up
+                out.append((f'switch {state}: {c} {j}', below[:4] + bar(c, end) if shut else below, 1 if shut else layers, 'CAVE' if walk and not shut else 'NORMAL', int(shut or not walk), 3))
+        for c in ('blue', 'green'):
+            t = BUTTON_TILES[c if c == up else 'pressed']
+            tops = [cut.tile(shop, t[k] - FIRST_TILE, t[2], shop, into=colours) for k in (0, 1)]
+            out.append((f'switch {state}: {c} button', ground[671][0][:4] + [tops[0], tops[0] | 0x400, tops[1], tops[1] | 0x400], 1, 'CAVE', 0, 3))
     write('powerPlant', cut, out, {
-        'status': "FireRed's Power Plant, with Aqua Hideout's stairs in its walls; to be shown to the owner",
+        'status': "FireRed's Power Plant, with Aqua Hideout's stairs in its walls (approved), and New Mauville's bars and buttons (to be shown to the owner)",
         'note': "The inside of FireRed's Power Plant as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
                 "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here.",
-        'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
+        'needs': ['statueSwitches'], 'tileset': 'gTileset_PowerPlantHalls', 'secondary': 'powerplanthalls', 'folder': 'data/tilesets/secondary/power_plant_halls'})
 
 
-SETS = {'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A swamp: Petalburg Woods' gates, the foot of Route 119's very tall grass, and mud drawn for this project in the browns of the Cave tileset's rock, on General's grass. Mud's corners say where
+# it lies: north-west, north-east, south-west, south-east
+MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
+       'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}          # tools/overworld/buildCaveRules.py has them too
+WAVE = [0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]          # how the edge of the mud runs, over a tile
+RIPPLES = {'': [(3, 4, 4), (9, 10, 5)], 'wet': [(2, 9, 5), (10, 3, 4), (8, 13, 3)]}          # x, y, how long
+
+
+def mudTile(corners, ripples):
+    """Sixteen rows of a mud tile, colours by their number in the Cave tileset's palette 6: 6 the mud, 7 its shaded edge, 5 light, 0 the grass."""
+    nw, ne, sw, se = corners
+
+    def mud(x, y):
+        west, north = x < 8, y < 8
+        own, side, over = ((nw, ne), (sw, se))[not north][not west], ((nw, ne), (sw, se))[not north][west], ((nw, ne), (sw, se))[north][not west]
+        dx, dy = (x if west else 15 - x), (y if north else 15 - y)
+        if own:
+            return True
+        if side and over:          # grass in this corner alone
+            return dx*dx + dy*dy >= 10
+        if side:
+            return dx >= 2 + WAVE[y]
+        if over:
+            return dy >= 2 + WAVE[x]
+        return dx >= 7 and dy >= 7 or (7 - dx)**2 + (7 - dy)**2 <= 27
+    inside = [[mud(x, y) for x in range(16)] for y in range(16)]
+    at = lambda x, y: inside[y][x] if 0 <= x < 16 and 0 <= y < 16 else True          # noqa: E731
+    rows = [['0' if not inside[y][x] else '7' if not at(x, y - 1) or not at(x, y - 2) or not at(x - 1, y) or not at(x + 1, y) else '5' if not at(x, y + 1) else '6' for x in range(16)] for y in range(16)]
+    for x0, y, n in RIPPLES[ripples]:
+        for x in range(x0, x0 + n):
+            if rows[y][x] == '6' and rows[y + 1][x] == '6':
+                rows[y][x], rows[y + 1][x] = '5', '7'
+    return [''.join(r) for r in rows]
+
+
+def swamp(engine):
+    cut, out = Cutter(engine), []
+    for name, m, b in (('path', 517, 'NORMAL'), ('gate N', 515, 'NORTH_ARROW_WARP'), ('gate S', 516, 'SOUTH_ARROW_WARP')):
+        out.append((name, *cut.entries('primary/general', 'secondary/rustboro', m), b, int(name == 'path'), 0))
+    out.append(('foot of very tall grass', *cut.entries('primary/general', 'secondary/fortree', 520), 'LONG_GRASS_SOUTH_EDGE', 0, 3))
+    grass = list(struct.unpack_from('<4H', cut.half('primary/general').meta, 16))          # General's own grass
+    cut.half('secondary/cave')          # for the mud's colours
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, 'secondary/cave', 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            out.append(('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), grass + top, 1, 'NO_RUNNING', 0, 3))
+    write('swamp', cut, out, {
+        'status': "Emerald's gates and very tall grass; the mud is ours (approved by the owner)",
+        'note': "What a swamp needs beside General's own tiles: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. "
+                "No pixel or colour of the games is stored here. Tiles below 512 are General's grass. The mud is this project's drawing ('drawn', colours by their number in the palette); nobody runs or cycles on it.",
+        'tileset': 'gTileset_Swamp', 'secondary': 'swamp', 'folder': 'data/tilesets/secondary/swamp'})
+
+
+# A mansion in the tiles of FireRed's Pokemon Mansion. Its tiles keep their FireRed numbers in their names (also in tools/overworld/buildCaveRules.py). The tiles a statue's switch changes come
+# last, twice in the same order: as they are until it is pressed, then as they are after it (engine/mansionHalls/files/src/statue_switches.c swaps them by that order)
+MANSION = ('primary/building_frlg', 'secondary/pokemon_mansion_frlg')
+MANSION_SOLID = [8, 26, 27, 28, 672, 673, 674, 675, 676, 677, 680, 681, 682, 683, 684, 685, 689, 690, 691, 692, 701, 709, 717, 715, 716, 723, 725, 726, 727, 739, 740, 749, 750, 751, 755, 756, 757, 758, 759, 763, 764, 771, 772,
+                 720, 721, 728, 729, 734, 735, 742, 743, 784, 785, 786, 787, 791, 792, 793, 794, 796, 797, 798, 799, 803, 804, 817, 818, 825, 826, 833, 834, 884, 888, 889, 896, 897]
+MANSION_FLOOR = [644, 645, 648, 649, 652, 653, 661, 667, 668, 669, 693, 694, 695, 696, 697, 698, 699, 700, 704, 706, 707, 708, 710, 712, 713, 714, 722, 730, 731, 733, 736, 737, 738, 741,
+                 744, 745, 746, 747, 748, 752, 753, 776, 777, 778, 779, 800, 801, 802, 805, 806, 807, 890]
+MANSION_BARS = [(760, 645), (761, 644), (762, 644), (768, 645), (769, 644), (770, 644), (848, 677), (856, 685), (864, 645), (872, 644), (880, 693)]          # a barrier's tiles, shut and open
+MANSION_WARPS = {722: 'DOWN_LEFT_STAIR_WARP', 733: 'UP_RIGHT_STAIR_WARP', 745: 'SOUTH_ARROW_WARP'}
+
+
+def mansion(engine):
+    cut, out = Cutter(engine), []
+
+    def add(m, name, walk, height=None):
+        out.append((name, *cut.entries(*MANSION, m), MANSION_WARPS.get(m, 'CAVE' if walk else 'NORMAL'), int(not walk), (3 if walk else 0) if height is None else height))
+    for m in MANSION_SOLID + MANSION_FLOOR:
+        add(m, f'mansion {m}', m in MANSION_FLOOR)
+    for state in (0, 1):
+        for shutIn in (0, 1):          # the barriers shut before the switch is pressed, then those shut after it
+            for shut, open_ in MANSION_BARS:
+                m = shut if shutIn == state else open_
+                add(m, f'switch {state}: {shut} shut in {shutIn}', m in MANSION_FLOOR, 3)          # swapped in place, so at one height
+        add((788, 845)[state], f'switch {state}: statue', True)
+    write('mansionHalls', cut, out, {
+        'status': "FireRed's Pokemon Mansion; approved by the owner",
+        'note': "The inside of FireRed's Pokemon Mansion as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
+                "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other.",
+        'needs': ['statueSwitches'], 'tileset': 'gTileset_MansionHalls', 'secondary': 'mansionhalls', 'folder': 'data/tilesets/secondary/mansion_halls'})
+
+
+# A power plant in the tiles of Emerald's New Mauville, which keep their Emerald numbers in their names (also in tools/overworld/buildCaveRules.py), with Aqua Hideout's framed stairs. The tiles its
+# buttons change come last, twice in the same order, as the mansion's do: the blue bars, shut until a blue button is pressed, the green bars, and a button of each colour
+MAUVILLE = ('primary/general', 'secondary/bike_shop')
+MAUVILLE_SOLID = [520, 543, 551, 604, 605, 608, 609, 616, 618, 671, 679, 622, 624, 626, 631, 632, 634, 640, 642, 648, 649, 650, 651, 652, 656, 657, 659, 660, 661, 662, 664, 672, 677, 678,
+                  665, 666, 673, 674, 675, 676, 683, 684, 688, 689, 690, 691, 692, 704, 705, 706, 707, 712, 724, 725, 726, 727, 732, 733, 740, 741]
+MAUVILLE_FLOOR = [528, 559, 567, 623, 629, 630, 633, 637, 638, 639, 645, 653, 654, 658, 663, 669, 670, 681, 682, 696, 697, 698, 699, 700, 701, 734, 735, 750, 751]
+MAUVILLE_BARS = {'blue': [695, 703, 711, 719], 'green': [694, 702, 710, 718], 'open': [617, 625, 621, 641]}          # from the wall's cap down to the last row of floor
+MAUVILLE_BUTTONS = {'blue': 566, 'green': 558, 'pressed': 591}
+
+
+def mauville(engine):
+    cut, out = Cutter(engine), []
+
+    def add(m, name, walk, height=None, warp=False):
+        out.append((name, *cut.entries(*MAUVILLE, m), 'NON_ANIMATED_DOOR' if warp else 'CAVE' if walk else 'NORMAL', int(not walk), (3 if walk else 0) if height is None else height))
+    for m in MAUVILLE_SOLID + MAUVILLE_FLOOR:
+        add(m, f'mauville {m}', m in MAUVILLE_FLOOR, warp=m == 630)
+    for k, ms in STAIRS.items():
+        for i, m in enumerate(ms):
+            out.append((f'stairs {k} {i}', *cut.entries(*HIDEOUT, m), 'NON_ANIMATED_DOOR' if i == 4 else 'NORMAL', int(i != 4), 3 if i == 4 else 0))
+    for state, up in enumerate(('blue', 'green')):          # which bars stand, and which button does
+        for colour in ('blue', 'green'):
+            for j in range(4):
+                add(MAUVILLE_BARS[colour if colour == up else 'open'][j], f'switch {state}: {colour} {j}', j > 1 and colour != up, 3)
+        for colour in ('blue', 'green'):
+            add(MAUVILLE_BUTTONS[colour if colour == up else 'pressed'], f'switch {state}: {colour} button', True)
+    with open(os.path.join(engine, 'data', 'layouts', 'NewMauville_Inside', 'map.bin'), 'rb') as f:
+        grid = [v & 1023 for v, in struct.iter_unpack('<H', f.read())]
+    wide = 41
+    shown = {'east': sorted({(a, b) for i, (a, b) in enumerate(zip(grid, grid[1:])) if i % wide != wide - 1}), 'south': sorted(set(zip(grid, grid[wide:])))}
+    write('newMauville', cut, out, {
+        'status': "Emerald's New Mauville, with Aqua Hideout's stairs in its walls; to be shown to the owner",
+        'note': "The inside of Emerald's New Mauville as a tileset of its own: cut from the engine's tilesets by engine/cutTileset.py, which explains sources, palettes and tiles; worked out by "
+                "tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The metatiles named 'switch' come in two runs of the same length: statue_switches.c turns one into the other. 'shown' is what stands beside what in Emerald's own New Mauville, by Emerald's numbers.",
+        'shown': shown, 'needs': ['statueSwitches'], 'tileset': 'gTileset_NewMauvilleHalls', 'secondary': 'newmauvillehalls', 'folder': 'data/tilesets/secondary/new_mauville_halls'})
+
+
+# A landfill: a pit in the Cave tileset's rock, with mud on its ground as in the swamp and the games' own crates, barrels, chairs and machines thrown away in it
+CAVE = ('primary/general', 'secondary/cave')
+LANDFILL_ROCK = [514, 515, 520, 521, 522, 528, 529, 530, 536, 537, 538, 539, 540, 544, 545, 546, 547, 548, 600, 601, 602]
+JUNK = {'marked crate': (138, 7), 'plain crate': (136, 7), 'barrel': (102, 7)}          # Slateport's: the first of its four tiles, its palette
+THROWN = [('box', 'primary/general', 'secondary/facility', 575), ('drum', 'primary/general', 'secondary/facility', 517), ('monitor', 'primary/general', 'secondary/facility', 560), ('console', 'primary/general', 'secondary/facility', 561),
+          ('cabinet', 'primary/general', 'secondary/facility', 612), ('chair, left', 'primary/building', 'secondary/inside_ship', 542), ('chair, right', 'primary/building', 'secondary/inside_ship', 543),
+          ('jar', 'primary/building', 'secondary/inside_ship', 565), ('machine', 'primary/building_frlg', 'secondary/pokemon_mansion_frlg', 798)]
+
+
+def alone(cut, primary, secondary, m):
+    """A thing without the floor it stands on: its top layer, or what is left of its only one once the colours of that tileset's floor (its second metatile) are taken off from the edges in."""
+    count, tiles, palettes = (640, 640, 7) if primary.endswith('frlg') else (512, 512, 6)
+    top = cut.entries(primary, secondary, m, lambda q, x, y, c: q > 3)[0][4:]
+    if any(top):
+        return top
+
+    def picture(i):
+        raw, out = struct.unpack_from('<8H', cut.half(secondary).meta, 16*(i - count)), {}
+        for q, e in enumerate(raw[:4]):
+            t, p = e & 1023, e >> 12
+            sheet = cut.half(primary if t < tiles else secondary).sheet
+            colours = cutTileset.readPalettes(os.path.join(cut.engine, 'data', 'tilesets', primary if p < palettes else secondary))[p]
+            t, across = t if t < tiles else t - tiles, len(sheet[0])//8
+            for y in range(8):
+                for x in range(8):
+                    out[q % 2*8 + (7 - x if e & 0x400 else x), q//2*8 + (7 - y if e & 0x800 else y)] = (tuple(colours[sheet[t//across*8 + y][t % across*8 + x]]), (q, x, y))
+        return out
+    here, floor = picture(m), {c for c, _ in picture(count + 1).values()}
+    todo, gone = [(x, y) for x in range(16) for y in range(16) if x in (0, 15) or y in (0, 15)], set()
+    while todo:
+        x, y = c = todo.pop()
+        if c in gone or c not in here or here[c][0] not in floor:
+            continue
+        gone.add(c)
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    off = {here[c][1] for c in gone}
+    return cut.entries(primary, secondary, m, lambda q, x, y, c: q < 4 and (q, x, y) not in off)[0][:4]
+
+
+def junkOf(cut, but=()):
+    """What lies in a landfill, each thing as the four quarters of a top layer."""
+    return [(name, [cut.tile('secondary/slateport', t + i, p, 'secondary/slateport') for i in (0, 1, 16, 17)]) for name, (t, p) in JUNK.items()] + [(name, alone(cut, *at)) for name, *at in THROWN if name not in but]
+
+
+def landfill(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*CAVE, m)          # noqa: E731
+    for name, m, b in (('floor', 513, 'CAVE'), ('way out', 519, 'SOUTH_ARROW_WARP'), ('ladder up', 573, 'LADDER'), ('ladder down', 575, 'LADDER')):
+        out.append((name, *whole(m), b, 0, 3))
+    for m in LANDFILL_ROCK:
+        out.append((f'rock {m}', *whole(m), 'NORMAL', 1, 0))
+    ground = whole(513)[0][:4]
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, CAVE[1], 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            out.append(('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), ground + top, 1, 'NO_RUNNING', 0, 3))
+    for name, e in junkOf(cut):
+        out.append((f'junk {name}', ground + e, 1, 'NORMAL', 1, 0))
+    write('landfill', cut, out, {
+        'status': "Emerald's cave rock and the games' own things, chosen by the owner 2026-12-25; the mud is ours (approved by the owner on grass)", 'needs': ['swamp'],
+        'note': "A landfill as a tileset of its own: the rock of Emerald's caves, and crates, barrels, chairs and machines of Emerald and FireRed on its ground; cut from the engine's tilesets by engine/cutTileset.py, "
+                "which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The mud is this project's drawing, the swamp's; nobody runs or cycles on it.",
+        'tileset': 'gTileset_Landfill', 'secondary': 'landfill', 'folder': 'data/tilesets/secondary/landfill'})
+
+
+# A landfill's other look: a waste hall between the walls of Emerald's Aqua Hideout, with the same mud and junk on its matted floor. Beyond the walls all is black.
+# The colours of the pit's 'machine' would be a palette too many
+def wasteHall(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*HIDEOUT, m)          # noqa: E731
+    add = lambda name, e, layers, b='NORMAL', c=1, z=0: out.append((name, e, layers, b, c, z))          # noqa: E731
+    floors = {'': 552, ', in shadow': 553}
+    for k, m in {'floor': 552, 'floor, in shadow': 553, 'floor, foot of a post': 531, 'floor, stairs, west': 710, 'floor, stairs, east': 711}.items():
+        add(k, *whole(m), 'CAVE', 0, 3)
+    for k, m in WALLS.items():
+        top = k.startswith('top')
+        add(f'wall {k}', *whole(m), 'CAVE' if top else 'NORMAL', 0 if top else 1, 3 if top else 0)
+    for k, ms in STAIRS.items():
+        for i, m in enumerate(ms):
+            door = i == 4
+            add(f'stairs {k} {i}', *whole(m), 'NON_ANIMATED_DOOR' if door else 'NORMAL', 0 if door else 1, 3 if door else 0)
+    add('way out', whole(552)[0], 1, 'SOUTH_ARROW_WARP', 0, 3)
+    black, cap = whole(513)[0], whole(601)[0][4:]
+    add('way out, light', black[:4] + [drawn(cut, HIDEOUT[1], 6, r) for r in LIGHT[:1]]*2 + [0]*2, 1)
+    add('black', *whole(513))
+    ground = whole(552)[0][:4]
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, CAVE[1], 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            add('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), ground + top, 1, 'NO_RUNNING', 0, 3)
+    for name, e in junkOf(cut, but=['machine']) + [(k, alone(cut, *CAVE, m)) for k, m in (('rock', 514), ('rocks', 515))]:
+        for shade, m in floors.items():
+            add(f'junk {name}{shade}', whole(m)[0][:4] + e, 1)
+            add(f'junk {name}{shade}, behind a wall', whole(m)[0][:4] + e[:2] + cap[2:], 0)          # the player walks behind a wall's top too
+    write('wasteHall', cut, out, {
+        'status': "Aqua Hideout's walls and the games' own things, chosen by the owner 2026-12-25; the mud is ours (approved by the owner on grass)", 'needs': ['swamp'],
+        'note': "A landfill's hall as a tileset of its own: the walls, floor and stairs of Emerald's Aqua Hideout, and crates, barrels, chairs and machines of Emerald and FireRed on its floor; cut from the engine's tilesets by "
+                "engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The mud is this project's drawing, the swamp's, "
+                "and so is the light of the way out.",
+        'tileset': 'gTileset_WasteHall', 'secondary': 'wastehall', 'folder': 'data/tilesets/secondary/waste_hall'})
+
+
+SETS = {'wasteHall': wasteHall, 'landfill': landfill, 'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():

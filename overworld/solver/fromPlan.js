@@ -1,6 +1,7 @@
 // O8a: a whole region's plan (overworldGen.js planMasses + planRoutes, plus the towns) made into the solver's input.
 //
 //   towns     take the openings their route neighbours ask for
+//   cities    a town of several squares is planned as one place (cityPlan.js, cityLay.js); a park of its own gets a pond where the ground is dry
 //   dirt      runs the whole length of a route, from one town or landmark to the next, or not at all (owner, 2026-12-22): a
 //             route gets it when enough of it follows real roads; the others are grass trails, and a town's street ends at
 //             its last door on their side
@@ -22,6 +23,7 @@
 'use strict';
 const { crossWater, slidePorts } = require('./plan.js');
 const { bend, unloop, gorgeRoom } = require('./streams.js');
+const { cityPlan } = require('./cityPlan.js');
 const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
@@ -36,11 +38,11 @@ const BUILT_UP = 0.5;                            // a square with more of it bui
 const ROAD_SHARE = 0.25;                         // share of a route on real roads that makes it a dirt road
 const key = (x, y) => `${x},${y}`;
 
-// plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }],
+// plan: { per, cw, ch, mass:[...cw*ch], squares:[planRoutes squares], towns:[{ x, y, buildings }] or cities (cityPlan.js) with trees,
 //         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell?, goes? }], ocean:[{ x, y }],
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
 //         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
-//         builtUp: share of each square that is built up, row by row (the Forge's WorldCover count) }
+//         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
 // src/forge/squareLand.js reads elev, sub, temp, kmPerSquare and builtUp from a region the Forge exported
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
@@ -51,7 +53,7 @@ function fromPlan(plan, opts){
   const extra = new Map(), at = (x, y) => extra.has(key(x, y)) ? extra.get(key(x, y)) : cells[clamp(y, ch)*cw + clamp(x, cw)];
   const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < cw && y < ch) cells[y*cw + x] = v; else extra.set(key(x, y), v); };
   let squares = plan.squares.map(q => ({ ...q, ports:{ ...q.ports } })); const has = new Map(squares.map(q => [key(q.x, q.y), q]));
-  for (const t of plan.towns || []){
+  for (const t of plan.cities ? cityPlan(plan.cities, landOf(plan, per), per) : plan.towns || []){
     const q = has.get(key(t.x, t.y)); if (q){ q.town = t; continue; }
     const n = { x:t.x, y:t.y, town:t, ports:{}, path:[], trail:[], junction:null, cells:[] }; squares.push(n); has.set(key(t.x, t.y), n);
   }
@@ -59,7 +61,7 @@ function fromPlan(plan, opts){
     const n = has.get(key(q.x + dx, q.y + dy)); if (!n) continue;
     if (n.town) q.ports[s] = (per/2) | 0; else if (n.ports[MATE[s]] !== undefined) q.ports[s] = n.ports[MATE[s]];
   }
-  const shown = {}, nextLook = (k, goes) => { if (ALWAYS[k]) return ALWAYS[k]; if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? -1) + 1; return all[shown[k] % all.length]; };       // several looks take turns
+  const shown = {}, nextLook = (k, goes) => { if (ALWAYS[k]) return ALWAYS[k]; if (goes === 'up') return 'mountain'; const all = k === 'cave' && goes ? DOWN : [LOOKS[k]].flat(); if ((SHAPES[all[0]] || {}).sea && !(SHAPES[all[1]] || {}).sea) return all[0]; shown[k] = (shown[k] ?? (k === 'dive-spot' ? opts.seed % all.length : 0) - 1) + 1; return all[shown[k] % all.length]; };       // several looks take turns; which dive spot comes first is up to the seed, for a region may have only one
   for (const l of plan.landmarks || []){
     const q = has.get(key(l.x, l.y)); if (!q || q.town || q.landmark) continue;
     if (LOOKS[l.kind]) q.landmark = { kind:l.kind, look:nextLook(l.kind, l.goes), ...(l.cell === undefined ? {} : { cell:l.cell }) };
@@ -96,7 +98,7 @@ function fromPlan(plan, opts){
   const tucked = e => (e.from.landmark.kind === 'cave' ? ['townLedge', 'townSmash', 'townSurf'][(e.to.x*7 + e.to.y*3 + e.from.x + e.from.y) % 3] : 'townLedge');
   // ---- second ways out, once it is known which openings are walked
   const dryShare = q => { let n = 0; for (let y = 0; y < per; y++) for (let x = 0; x < per; x++) if (!wet(q.x*per + x, q.y*per + y)) n++; return n/(per*per); };
-  for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), (q, from) => (!q.town || (from.landmark.kind !== 'deep-forest' && !q.town.start && !Object.keys(q.ports).some(s => (near(q, s) || {}).town))) && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
+  for (const e of secondExits(squares, q => Object.keys(q.ports).map(s => near(q, s)).filter(Boolean), (q, from) => (!q.town || (q.town.city === undefined && from.landmark.kind !== 'deep-forest' && !q.town.start && !Object.keys(q.ports).some(s => (near(q, s) || {}).town))) && q.role !== 'sea route' && !q.sea && dryShare(q) >= DRY)){
     // in a town: in a mountain where the land round it is hilly, else over a ledge that only lets the player out (townCave.js)
     e.to.landmark = { kind:e.from.landmark.kind, look:!e.to.town ? BACK[e.from.landmark.kind] : hilly(plan, squares, e.to, per) ? 'townRock' : tucked(e), exitOf:[e.from.x, e.from.y] }; e.from.landmark.exit = [e.to.x, e.to.y];
     if (e.to.town) notes.push(`town (${e.to.x}, ${e.to.y}): the way out ${e.to.landmark.look === 'townRock' ? 'stands in a mountain, for the land round it is hilly' : { townLedge:'is shut in by a ledge, one way only', townSmash:'stands behind a breakable rock', townSurf:'stands behind a pond' }[e.to.landmark.look]}`);
@@ -130,7 +132,7 @@ function fromPlan(plan, opts){
     if (any) beyond.add(key(gx, gy));
   }
   tidy();
-  const massOf = (x, y, town) => Array.from({ length:per*per }, (_, c) => { const m = at(x*per + c % per, y*per + ((c/per) | 0)); return town && m === 1 ? 0 : m; });
+  const massOf = (x, y, town) => Array.from({ length:per*per }, (_, c) => { const m = at(x*per + c % per, y*per + ((c/per) | 0)); return town && town.district !== 'park' && m === 1 ? 0 : m; });      // a town's ground is cleared, a park keeps its trees
   // ---- paths, straight over the water by bridge or by Surf; where neither can be, the least water gives way to a strip of ground between
   // the openings, and the square is planned again
   const causeway = q => {
@@ -156,6 +158,11 @@ function fromPlan(plan, opts){
       const b = bend(q, per, at0[i], size, c => given.has(key(X + c % per, Y + ((c/per) | 0))), dry, (opts.seed ^ (q.x*7919 + q.y*104729)) >>> 0, massIn(plan, q, per)); if (!b) return;
       b.mass.forEach((m, c) => { if ((m === WATER) !== (q.mass[c] === WATER)) set(X + c % per, Y + ((c/per) | 0), m); }); moved++; notes.push(`square (${q.x}, ${q.y}): ${b.why}`); });
     if (moved) tidy(); }
+  for (const q of squares) if (q.town && q.town.pond){
+    const [px, py, w, h] = q.town.pond, X = q.x*per, Y = q.y*per; let dry = true;
+    for (let y = -2; y < h + 2; y++) for (let x = -2; x < w + 2; x++) if (wet(X + px + x, Y + py + y)) dry = false;
+    if (dry) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) set(X + px + x, Y + py + y, WATER); else delete q.town.pond;
+  }
   let bad = [], out = [], ports = null;
   for (let round = 0; round < 4; round++){
     bad = []; out = [];
@@ -163,7 +170,7 @@ function fromPlan(plan, opts){
     ports = slidePorts(squares, per);
     squares.forEach((q, i) => {
       const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}) };
-      if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings } }); return; }
+      if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings, ...(q.town.district ? { district:q.town.district, city:q.town.city, built:q.town.built, ...(q.town.look ? { look:q.town.look } : {}), ...(q.town.pond ? { pond:q.town.pond } : {}) } : {}) } }); return; }
       // a map has room for one tileset beside General, and the bridge is Rustboro's: a marker by it takes a look of General's, and by any other look the player surfs
       for (const swim of [false, true, 'only']) try {
         const way = crossWater(q, q.mass, per, ports[i], swim), own = q.landmark && SHAPES[q.landmark.look] || {};
@@ -186,6 +193,10 @@ function fromPlan(plan, opts){
   return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
     border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
 }
+// What cityPlan.js asks of the land
+function landOf(plan, per){
+  const w = plan.cw/per, share = a => (x, y) => a ? a[y*w + x] : 0; return { built:share(plan.builtUp), trees:share(plan.trees) };
+}
 // The squares round the rocky ones that aren't in the region: a range runs on into them, so a mountain needn't fit on ground the
 // player walks (owner, 2026-12-23: "that's why we have the scenery squares, so that things look right without needing to use up playable space")
 const AROUND = [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => [dx, dy])).filter(([x, y]) => x || y);
@@ -203,6 +214,8 @@ function joins(out, per, wet = () => false){
     for (let y = cy - CORNER; y < cy + CORNER; y++) for (let x = cx - CORNER; x < cx + CORNER; x++) if (wet(x, y)) any = true;
     // where a range may run past a corner they see each other over it too: four rocky squares, or three and up with scenery among them
     const four = [q, out[b], out[idx.get(key(q.x, q.y + 1))], out[idx.get(key(q.x + dx, q.y))]];
+    // and in the middle of a city, where the border block's trees would stand
+    if (four.every(o => o && o.town && o.town.city !== undefined && o.town.city === q.town?.city)) any = true;
     if (four.every(Boolean) && (four.every(o => o.rocky) || four.some(o => o.rocky && o.look))) any = true;
     if (any) diagonals.push({ a:i, b, side:s }); } });
   return { seams, diagonals };
@@ -245,9 +258,9 @@ function markRocky(plan, squares, per, notes){
   if (rocky.size) notes.push(`${rocky.size} of ${squares.length} squares are rocky`);
 }
 // Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.
-function roomAtSea(q, per){
+function roomAtSea(q, per, look = q.landmark.look){
   if (!q.wide) return false;
-  const l = SHAPES[q.landmark.look], wet = (x, y) => { const c = v => Math.min(per - 1, Math.max(0, Math.floor(v/4))); return q.wide[c(y)*per + c(x)] === 1; };
+  const l = SHAPES[look], wet = (x, y) => { const c = v => Math.min(per - 1, Math.max(0, Math.floor(v/4))); return q.wide[c(y)*per + c(x)] === 1; };
   const sea = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!wet(x + i, y + j)) return false; return true; };
   return !Landmark.placeAtSea(q, { N:per*4 }, { w:l.cells[0].length, h:l.cells.length, cells:l.cells.flat().map(id => id === SEA ? null : id) }, id => id >= 512, sea, 0).why;
 }
@@ -266,7 +279,7 @@ function markSea(squares, per, ocean, notes){
   }
   for (const q of squares){
     if (atSea(q) && !roomAtSea(q, per)){
-      const other = [LOOKS[q.landmark.kind]].flat().find(l => !SHAPES[l].sea);
+      const other = [LOOKS[q.landmark.kind]].flat().find(l => (SHAPES[l].sea ? l !== q.landmark.look && roomAtSea(q, per, l) : true));
       if (other) q.landmark.look = other; else { notes.push(`square (${q.x}, ${q.y}): no open sea wide enough for its ${q.landmark.kind}`); delete q.landmark; }
     }
     if (q.wide){ q.ocean = Array.from(q.wide).join(''); delete q.wide; }

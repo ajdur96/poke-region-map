@@ -22,7 +22,7 @@ check(r.ok, `openSea solves and passes both gates (${r.ms} ms)`);
   for (let y = 0; y < N; y++) for (let x = 0; x < N - 1; x++) if (!K.pairs.east.has((sea.blocks[y*N + x] & 0x3ff)*1024 + (sea.blocks[y*N + x + 1] & 0x3ff))) odd++;
   check(odd === 0, "the dive spot's square uses only Emerald's own pairs of General tiles, but for boulders and the tree at a bank");
   const put = r.squares.filter(q => q.landmark);
-  check(put.map(q => q.landmark.look).sort().join() === 'diveSpot,islandCave,shipwreck', 'the wreck, the island cave and the dive spot each stand in their square');
+  check(put.map(q => q.landmark.look).sort().join() === 'coveF,diveSpot,islandCave,shipwreck', 'the wreck, the island cave and both dive spots each stand in their square');
   check(put.every(q => { const m = q.landmark, l = looks[m.look]; return l.cells.every((row, y) => row.every((id, x) => (q.blocks[(m.y + y)*N + m.x + x] & 0x3ff) === id)); }), 'whole, tile for tile');
 }
 { // the gate sees a wreck nobody can surf to
@@ -52,7 +52,7 @@ check(r.ok, `openSea solves and passes both gates (${r.ms} ms)`);
   check(sides >= 4 && open === 0, `every tile of the ${sides} edges on open sea is blocked`);
   check(behindRock === tiles, `and a rock stands before each of them (${behindRock} of ${tiles})`);
   const maps = r.squares.map(q => ({ blocks:q.blocks.slice(), w:N, h:N, ports:q.openings, x:q.x, y:q.y, sec:q.secondary, look:q.look, sea:q.sea, planned:!q.look, landmark:q.landmark }));
-  const m = maps.find(q => q.x === 5 && q.y === 3); m.blocks[17*N + N - 1] = SEA | (1 << 12);
+  const m = maps.find(q => q.x === 6 && q.y === 3); m.blocks[17*N + N - 1] = SEA | (1 << 12);
   check(G.gameplay(kb, 'rustboro', maps, r.seams).issues.some(i => i.rule === 'open water at the edge of the region'), 'the gate sees an open tile there');
 }
 { const pkg = path.join(ROOT, 'tests', 'fixtures', 'open-sea-package', 'maps');
