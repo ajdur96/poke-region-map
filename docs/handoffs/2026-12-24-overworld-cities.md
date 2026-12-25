@@ -36,4 +36,5 @@ D.C., Crystal City and Seven Corners, then city buildings, Rustboro's first.
 - `cityParks.js` holds the 28 park drawings, the patterns of tall grass and the fillings of the fenced gardens. A new park is a few lines of text there; `testParks.js` checks every pair of tiles, that all of it can be walked and that no two are alike.
 - `cityLay.js` places them (`placeParks`) and runs a park's path on to a street; `solver.js` plants the open ground beside them (`plantBlocks`) and keeps lone flowers, boulders and signposts out of a city.
 - A drawing's tiles are set in the state of a structure's cell (`laid` in `townKit`). In the plain state two flowers side by side are no legal pair, which made seams fail and be solved again.
+- A plain square diagonally across from a paved city now gets the city's tileset too (`runPair.js`, `gates.js`). The view test found three brick tiles of the wrong tileset at a corner east of Arlington; the edge rule only looked at squares side by side.
 - A city solved apart from the others needs their parks in `fx.parks`, or two of them may show the same one.

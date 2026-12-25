@@ -84,11 +84,13 @@ const SHUT_BAND = 7;
 const WATER_ROCKS = new Set([336, 337, 344, 345, 370, 371, 372, 373, 374, 378, 380, 381, 382, 386, 388, 152, 153, 154, 160, 162, 168, 170, 189, 197, 205, 227, 228, 229, 230, 231, 396]), ROCK_MIDDLE = new Set([113, 121]);
 const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math.min(x, y, m.w - 1 - x, m.h - 1 - y) < SHUT_BAND;
 const SEAM_BAND = 8;
+// the cells of a map's corner that the square diagonally across may draw
+const corner = (m, side) => Array.from({ length:SEAM_BAND*SEAM_BAND }, (_, k) => { const i = k % SEAM_BAND, j = (k/SEAM_BAND) | 0; return (side[0] === 'S' ? m.h - 1 - j : j)*m.w + (side[1] === 'E' ? m.w - 1 - i : i); });
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
 // scenery: look-only strips past a free edge, [{ square, side, w, h, blocks }] (sceneryMaps.js). The square's own tileset draws them,
 // General tiles only; every tile must block, and every pair, the edge's included, must be attested. Their collision isn't looked up:
 // vanilla blocks plain pond water (Mt. Pyre's summit) but not its banks, and nobody can stand there.
-function technical(kb, sec, maps, seams, approved = null, scenery = []){
+function technical(kb, sec, maps, seams, approved = null, scenery = [], diagonals = []){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s, approved)); return index.get(s); };
   const issues = [], used = new Map();
   let pairsChecked = 0;
@@ -118,6 +120,8 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
         if ((m.blocks[c] & 0x3ff) >= NUM_PRIMARY) issues.push({ map:mi, x:c % m.w, y:(c/m.w) | 0, rule:'secondary tile where a neighbour with another tileset draws it', id:m.blocks[c] & 0x3ff });
     }
   }
+  for (const s of diagonals || []) if ((maps[s.a].sec || sec) !== (maps[s.b].sec || sec)) for (const [i, side] of [[s.a, s.side], [s.b, { SE:'NW', SW:'NE' }[s.side]]]) for (const c of corner(maps[i], side))
+    if ((maps[i].blocks[c] & 0x3ff) >= NUM_PRIMARY) issues.push({ map:i, x:c % maps[i].w, y:(c/maps[i].w) | 0, rule:'secondary tile where the square across the corner, with another tileset, draws it', id:maps[i].blocks[c] & 0x3ff });
   for (const s of scenery){
     const m = maps[s.square], K = of(m.sec || sec), name = `${s.square}${s.side} scenery`, ew = s.side === 'E' || s.side === 'W';
     const id = (x, y) => s.blocks[y*s.w + x] & 0x3ff, own = (x, y) => m.blocks[y*m.w + x] & 0x3ff;
@@ -430,7 +434,7 @@ function visual(atlas, sec, maps){
   return { windows2x2:n, seenInRoutes:n ? seen/n : 0 };
 }
 
-const api = { SEAM_BAND, MIN_REACHED, technical, inside, dives, gameplay, visual, kbIndex, withAdded, unpack };
+const api = { SEAM_BAND, corner, MIN_REACHED, technical, inside, dives, gameplay, visual, kbIndex, withAdded, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldGates = api;
 })(typeof self !== 'undefined' ? self : this);

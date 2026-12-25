@@ -41,9 +41,11 @@ function runPair(fx, opts = {}){
   const own = maps.map(m => m.sec), B = G.SEAM_BAND, N = fx.N;
   for (const s of fx.seams) for (const [m, o, far] of [[s.a, s.b, true], [s.b, s.a, false]])
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];
+  // the same over a corner, where the game draws the square diagonally across
+  for (const s of fx.diagonals || []) for (const [m, o] of [[s.a, s.b], [s.b, s.a]]) if (maps[o].sec === 'petalburg' && own[m] !== 'petalburg' && G.corner(maps[m], m === s.a ? s.side : { SE:'NW', SW:'NE' }[s.side]).some(c => (maps[m].blocks[c] & 0x3ff) >= 512)) maps[o].sec = own[m];
   // scenery maps: every tile blocks, so the river can't be surfed out of the region
   const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
-  const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery);
+  const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery, fx.diagonals);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
   const visual = G.visual(atlas, fx.secondary, maps);
   const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));

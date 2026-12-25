@@ -2,7 +2,7 @@
 // Usage: node overworld/solver/testCity.js
 'use strict';
 const fs = require('fs'), path = require('path');
-const { cityPlan, HOMES } = require('./cityPlan.js'), { loadKb } = require('./loadKb.js');
+const G = require('./gates.js'), { cityPlan, HOMES } = require('./cityPlan.js'), { loadKb } = require('./loadKb.js');
 const { REGIONS, makeCityFixture } = require('./makeFixture.js'), { runPair } = require('./runPair.js'), { POST, TALL } = require('./cityLay.js'), { deadEnds } = require('./deadEnds.js');
 
 const failures = [], check = (cond, msg) => { if (!cond) failures.push(msg); console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
@@ -31,6 +31,10 @@ const ragged = tall => { const on = new Set(tall.map(t => `${t.x},${t.y}`)), has
     for (const { x, y } of patch){ for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (has(x + i, y) === has(x, y + j) && !(has(x + i, y) && has(x + i, y + j))) corners++;
       for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (has(x + i, y + j) && !seen.has(`${x + i},${y + j}`)){ seen.add(`${x + i},${y + j}`); patch.push({ x:x + i, y:y + j }); } }
     return patch.length < 3 || corners > 12; }); };
+{ // over a corner the game draws the square diagonally across with the tileset of the map the player is in
+  const map = (sec, x) => ({ blocks:Array.from({ length:N*N }, (_, c) => c === (N - 1)*N + x ? 746 : 1), w:N, h:N, ports:{}, sec }), seen = (sec, x) => G.technical(kb, 'rustboro', [map('rustboro', x), { ...map(sec, 0), blocks:Array(N*N).fill(1) }], [], null, [], [{ a:0, b:1, side:'SE' }]).issues.some(o => /across the corner/.test(o.rule));
+  check(seen('petalburg', N - 3) && !seen('rustboro', N - 3) && !seen('petalburg', 3), 'paving near a corner is refused where the square across it has another tileset');
+}
 const FENCE = Object.values(POST), id = b => b & 0x3ff, side = { E:[1, 0], S:[0, 1] };
 let ends = 0, stood = 0, asked = 0, passed = 0; const seeds = [6102, 6103, 6104], bad = { apart:0, tame:0, mown:0, ragged:0, alike:0, twins:0, paved:0, services:0, whole:0, seams:0, middle:0, park:0 };
 for (const seed of seeds){
