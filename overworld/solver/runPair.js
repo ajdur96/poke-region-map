@@ -36,7 +36,8 @@ function runPair(fx, opts = {}){
   // a square that draws nothing of the rule set's secondary, and sees none of it over a seam, is a plain Petalburg
   // square (OW-10); the game draws a neighbour's edge with the current map's tiles, so both sides need the set there
   // a landmark's look may bring another secondary (landmark.js keeps its tiles away from the edges)
-  for (const m of maps) m.sec = m.landmark && m.landmark.secondary ? m.landmark.secondary : m.raised ? m.raised.secondary : m.blocks.some(b => (b & 0x3ff) >= 512) ? fx.secondary : 'petalburg';
+  const drawn = res.squares.map(q => { const s = Array.from(q.cells).find(s => R.states[s].sec); return s === undefined ? null : R.states[s].sec; });      // a city's own tileset
+  for (const [i, m] of maps.entries()) m.sec = m.landmark && m.landmark.secondary ? m.landmark.secondary : m.raised ? m.raised.secondary : drawn[i] ? drawn[i] : m.blocks.some(b => (b & 0x3ff) >= 512) ? fx.secondary : 'petalburg';
   const own = maps.map(m => m.sec), B = G.SEAM_BAND, N = fx.N;
   for (const s of fx.seams) for (const [m, o, far] of [[s.a, s.b, true], [s.b, s.a, false]])
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];

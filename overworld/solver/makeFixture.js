@@ -134,16 +134,18 @@ function makeHarborFixture(name, seed, opts = {}){
 }
 // O8a cities: a city of 2×2 squares (downtown, homes twice, a park) and a town of two, with a dirt road between them
 // and a grass trail on from the city (cityPlan.js, fromPlan.js)
-const CITY = { city:[[1, 1], [2, 1], [1, 2], [2, 2]], town:[[4, 1], [4, 2]], built:[0.6, 0.8, 0.9, 0.2, 0.5, 0.85], trees:[0.2, 0.2, 0.1, 0.8, 0.4, 0.1] };
-function makeCityFixture(name, seed){
+const CITIES = { city:[[1, 1], [2, 1], [1, 2], [2, 2]], town:[[4, 1], [4, 2]], built:[0.6, 0.8, 0.9, 0.2, 0.5, 0.85], trees:[0.2, 0.2, 0.1, 0.8, 0.4, 0.1], routes:[[[2, 1], [3, 1], [4, 1]], [[1, 2], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [4, 2]]] };
+// O8a capital: a city of 3×2 squares in Lilycove's look, with a dirt road into it from the south and a grass trail from the west
+const CAPITAL = { city:[[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]], town:[], built:[0.9, 1, 0.9, 0.9, 0.8, 0.6], trees:[0.1, 0, 0.1, 0.1, 0.2, 0.3], routes:[[[3, 2], [3, 3], [2, 3]], [[1, 1], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3]]] };
+function makeCityFixture(name, seed, CITY = CITIES){
   const gridW = 6, gridH = 4, sub = 4, SW = gridW*sub, SH = gridH*sub, N = 36, sq = ([x, y]) => ({ x, y });
   const terrain = new Uint8Array(SW*SH).fill(1), cover = new Uint8Array(SW*SH), dry = () => new Uint8Array(SW*SH);
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (y < 4 || y > 11 || (x > 8 && x < 12 && y > 8)) cover[y*SW + x] = 1;
-  const routes = [[[2, 1], [3, 1], [4, 1]], [[1, 2], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [4, 2]]].map((s, id) => ({ id, name:`Route ${id}`, squares:s.map(sq) }));
+  const routes = CITY.routes.map((s, id) => ({ id, name:`Route ${id}`, squares:s.map(sq) }));
   const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
   const inp = { gridW, gridH, sub, terrain, cover, river:dry(), lake:dry(), elev:new Float32Array(SW*SH).fill(60), links, roads:[], kmPerSquare:2, seed, N, routes };
   const plan = OG.planMasses(inp), rp = OG.planRoutes(inp, plan), all = [...CITY.city, ...CITY.town], share = a => { const v = Array(gridW*gridH).fill(0.1); all.forEach(([x, y], i) => { v[y*gridW + x] = a[i]; }); return v; };
-  return fromPlan({ per:rp.per, cw:plan.CW, ch:plan.CH, mass:Array.from(plan.mass), squares:rp.squares, cities:[{ kind:'city', squares:CITY.city.map(sq) }, { kind:'town', squares:CITY.town.map(sq) }],
+  return fromPlan({ per:rp.per, cw:plan.CW, ch:plan.CH, mass:Array.from(plan.mass), squares:rp.squares, cities:[{ kind:'city', squares:CITY.city.map(sq) }, ...(CITY.town.length ? [{ kind:'town', squares:CITY.town.map(sq) }] : [])],
     builtUp:share(CITY.built), trees:share(CITY.trees), routes:routes.map((r, k) => ({ squares:r.squares, roadShare:k ? 0 : 1 })) },
   { seed, border:BORDER, source:`overworld/solver/makeFixture.js ${name} (legacy planMasses + planRoutes, seed ${seed}; cityPlan.js, fromPlan.js)` });
 }
@@ -205,6 +207,7 @@ const REGIONS = {
   woods3x3:() => makeWoodsFixture('woods3x3', 5101),
   town3x3:() => makeTownFixture('town3x3', 6101),
   cities:() => makeCityFixture('cities', 6102).fixture,
+  capital:() => makeCityFixture('capital', 6202, CAPITAL).fixture,
 };
 
 if (require.main === module){
@@ -214,4 +217,4 @@ if (require.main === module){
   write('grassPair', makeFixture());
   for (const [name, fn] of Object.entries(REGIONS)) write(name, fn());
 }
-module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, makeCityFixture, makeHarborFixture, makeLandmarkFixture, REGIONS, RIVERS, WINDING };
+module.exports = { makeFixture, makeRegionFixture, makeWoodsFixture, makeTownFixture, makeCityFixture, CAPITAL, makeHarborFixture, makeLandmarkFixture, REGIONS, RIVERS, WINDING };
