@@ -502,7 +502,112 @@ def mauville(engine):
         'shown': shown, 'needs': ['statueSwitches'], 'tileset': 'gTileset_NewMauvilleHalls', 'secondary': 'newmauvillehalls', 'folder': 'data/tilesets/secondary/new_mauville_halls'})
 
 
-SETS = {'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# A landfill: a pit in the Cave tileset's rock, with mud on its ground as in the swamp and the games' own crates, barrels, chairs and machines thrown away in it
+CAVE = ('primary/general', 'secondary/cave')
+LANDFILL_ROCK = [514, 515, 520, 521, 522, 528, 529, 530, 536, 537, 538, 539, 540, 544, 545, 546, 547, 548, 600, 601, 602]
+JUNK = {'marked crate': (138, 7), 'plain crate': (136, 7), 'barrel': (102, 7)}          # Slateport's: the first of its four tiles, its palette
+THROWN = [('box', 'primary/general', 'secondary/facility', 575), ('drum', 'primary/general', 'secondary/facility', 517), ('monitor', 'primary/general', 'secondary/facility', 560), ('console', 'primary/general', 'secondary/facility', 561),
+          ('cabinet', 'primary/general', 'secondary/facility', 612), ('chair, left', 'primary/building', 'secondary/inside_ship', 542), ('chair, right', 'primary/building', 'secondary/inside_ship', 543),
+          ('jar', 'primary/building', 'secondary/inside_ship', 565), ('machine', 'primary/building_frlg', 'secondary/pokemon_mansion_frlg', 798)]
+
+
+def alone(cut, primary, secondary, m):
+    """A thing without the floor it stands on: its top layer, or what is left of its only one once the colours of that tileset's floor (its second metatile) are taken off from the edges in."""
+    count, tiles, palettes = (640, 640, 7) if primary.endswith('frlg') else (512, 512, 6)
+    top = cut.entries(primary, secondary, m, lambda q, x, y, c: q > 3)[0][4:]
+    if any(top):
+        return top
+
+    def picture(i):
+        raw, out = struct.unpack_from('<8H', cut.half(secondary).meta, 16*(i - count)), {}
+        for q, e in enumerate(raw[:4]):
+            t, p = e & 1023, e >> 12
+            sheet = cut.half(primary if t < tiles else secondary).sheet
+            colours = cutTileset.readPalettes(os.path.join(cut.engine, 'data', 'tilesets', primary if p < palettes else secondary))[p]
+            t, across = t if t < tiles else t - tiles, len(sheet[0])//8
+            for y in range(8):
+                for x in range(8):
+                    out[q % 2*8 + (7 - x if e & 0x400 else x), q//2*8 + (7 - y if e & 0x800 else y)] = (tuple(colours[sheet[t//across*8 + y][t % across*8 + x]]), (q, x, y))
+        return out
+    here, floor = picture(m), {c for c, _ in picture(count + 1).values()}
+    todo, gone = [(x, y) for x in range(16) for y in range(16) if x in (0, 15) or y in (0, 15)], set()
+    while todo:
+        x, y = c = todo.pop()
+        if c in gone or c not in here or here[c][0] not in floor:
+            continue
+        gone.add(c)
+        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    off = {here[c][1] for c in gone}
+    return cut.entries(primary, secondary, m, lambda q, x, y, c: q < 4 and (q, x, y) not in off)[0][:4]
+
+
+def junkOf(cut):
+    """What lies in a landfill, each thing as the four quarters of a top layer."""
+    return [(name, [cut.tile('secondary/slateport', t + i, p, 'secondary/slateport') for i in (0, 1, 16, 17)]) for name, (t, p) in JUNK.items()] + [(name, alone(cut, *at)) for name, *at in THROWN]
+
+
+def landfill(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*CAVE, m)          # noqa: E731
+    for name, m, b in (('floor', 513, 'CAVE'), ('way out', 519, 'SOUTH_ARROW_WARP'), ('ladder up', 573, 'LADDER'), ('ladder down', 575, 'LADDER')):
+        out.append((name, *whole(m), b, 0, 3))
+    for m in LANDFILL_ROCK:
+        out.append((f'rock {m}', *whole(m), 'NORMAL', 1, 0))
+    ground = whole(513)[0][:4]
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, CAVE[1], 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            out.append(('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), ground + top, 1, 'NO_RUNNING', 0, 3))
+    for name, e in junkOf(cut):
+        out.append((f'junk {name}', ground + e, 1, 'NORMAL', 1, 0))
+    write('landfill', cut, out, {
+        'status': "Emerald's cave rock and the games' own things; the mud is ours (approved by the owner on grass); the look waits for the owner's OK", 'needs': ['swamp'],
+        'note': "A landfill as a tileset of its own: the rock of Emerald's caves, and crates, barrels, chairs and machines of Emerald and FireRed on its ground; cut from the engine's tilesets by engine/cutTileset.py, "
+                "which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The mud is this project's drawing, the swamp's; nobody runs or cycles on it.",
+        'tileset': 'gTileset_Landfill', 'secondary': 'landfill', 'folder': 'data/tilesets/secondary/landfill'})
+
+
+# A landfill's other look: a waste hall between the walls of Emerald's Aqua Hideout, with the same mud and junk on its matted floor. Beyond the walls all is black
+def wasteHall(engine):
+    cut, out = Cutter(engine), []
+    whole = lambda m: cut.entries(*HIDEOUT, m)          # noqa: E731
+    add = lambda name, e, layers, b='NORMAL', c=1, z=0: out.append((name, e, layers, b, c, z))          # noqa: E731
+    floors = {'': 552, ', in shadow': 553}
+    for k, m in {'floor': 552, 'floor, in shadow': 553, 'floor, foot of a post': 531, 'floor, stairs, west': 710, 'floor, stairs, east': 711}.items():
+        add(k, *whole(m), 'CAVE', 0, 3)
+    for k, m in WALLS.items():
+        top = k.startswith('top')
+        add(f'wall {k}', *whole(m), 'CAVE' if top else 'NORMAL', 0 if top else 1, 3 if top else 0)
+    for k, ms in STAIRS.items():
+        for i, m in enumerate(ms):
+            door = i == 4
+            add(f'stairs {k} {i}', *whole(m), 'NON_ANIMATED_DOOR' if door else 'NORMAL', 0 if door else 1, 3 if door else 0)
+    add('way out', whole(552)[0], 1, 'SOUTH_ARROW_WARP', 0, 3)
+    black, cap = whole(513)[0], whole(601)[0][4:]
+    add('way out, light', black[:4] + [drawn(cut, HIDEOUT[1], 6, r) for r in LIGHT[:1]]*2 + [0]*2, 1)
+    add('black', *whole(513))
+    add('wall top over black', black[:4] + cap, 1)
+    add('wall end over black', black[:4] + whole(542)[0][4:], 1)
+    ground = whole(552)[0][:4]
+    for name, corners in MUD.items():
+        for ripples in RIPPLES if not name else ['']:
+            rows = mudTile(corners, ripples)
+            top = [drawn(cut, CAVE[1], 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
+            add('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), ground + top, 1, 'NO_RUNNING', 0, 3)
+    for name, e in junkOf(cut) + [(k, alone(cut, *CAVE, m)) for k, m in (('rock', 514), ('rocks', 515))]:
+        for shade, m in floors.items():
+            add(f'junk {name}{shade}', whole(m)[0][:4] + e, 1)
+            add(f'junk {name}{shade}, behind a wall', whole(m)[0][:4] + e[:2] + cap[2:], 0)          # the player walks behind a wall's top too
+    write('wasteHall', cut, out, {
+        'status': "Aqua Hideout's walls and the games' own things, chosen by the owner 2026-12-25; the mud is ours (approved by the owner on grass)", 'needs': ['swamp'],
+        'note': "A landfill's hall as a tileset of its own: the walls, floor and stairs of Emerald's Aqua Hideout, and crates, barrels, chairs and machines of Emerald and FireRed on its floor; cut from the engine's tilesets by "
+                "engine/cutTileset.py, which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The mud is this project's drawing, the swamp's, "
+                "and so is the light of the way out.",
+        'tileset': 'gTileset_WasteHall', 'secondary': 'wastehall', 'folder': 'data/tilesets/secondary/waste_hall'})
+
+
+SETS = {'wasteHall': wasteHall, 'landfill': landfill, 'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():
