@@ -811,7 +811,19 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Dirt up to the doors (owner, 2026-12-22):** "as often as emerald does." Petalburg City, the model, has dirt at 5 of its 6 doors, so one house in six keeps a tile of grass. Emerald's other dirt-street towns do it less (Oldale 2 of 4, Lavaridge 2 of 5). Which stretch of street may touch which building is read off vanilla's own pairs, so this adds none of ours.
 - **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
 - **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
-- **Not yet:** doors don't open (interiors and warps), town signs, people, towns over more than one square, water in town, floating towns.
+- **Not yet:** doors don't open (interiors and warps), town signs, people, water in town, floating towns.
+
+### Cities of several squares (built 2026-12-24)
+
+- **The owner approved the plan (2026-12-24, "Sounds great! Go ahead"):** a city is one place with one gym, one Pokémon Center and one Mart; each square is a district from its real land cover; streets carry through from square to square; the layout comes first with Petalburg's pieces, the bigger cities' own tilesets second.
+- **One canvas (owner, 2026-12-24, on the first version, planned square by square):** "you can tell that they are segmented into squares, can we make them look more integrated? It looks a little too spread out in places", and a park needs "something so that it still looks like part of the town and not a sparse route square." So `cityLay.js` lays the whole city on one canvas (streets, parks, buildings, gardens, flowers), scores 100 layouts, and only then cuts the best one into squares. No building stands across the line between two squares, since a map holds a building whole, and a street that would land just under that line moves to where houses fit above it.
+- **Who gets what (`cityPlan.js`):** one Center, one Mart and at most one gym for the whole city, near its middle, which the built-up squares pull towards themselves. Downtown brings 8 houses, a homes square 5, a park 2. A house that finds no place is left out. These counts are Claude's starting values.
+- **Districts:** the most built-up square is downtown. A square with at least half its land under trees and less than half built up is a park. The rest are homes.
+- **Parks:** a pond, a path loop round it, and Emerald's own post fence with gates to the streets above and below. There are no gates in the sides, because Emerald has no end piece for one on open grass. Streets run along the sides that face the city.
+- **The same street furniture everywhere:** fenced flower gardens (one place in six), flower beds by the streets and flowers beside houses. Emerald's towns set flowers side by side and its routes don't, so regions with a city allow that pair (`withBeds`).
+- **No grove in the middle:** where four squares of one city meet, the square diagonally across is connected as well, as for wet corners, so the border trees don't show. Woods and rock between two streets give way to open ground.
+- **Checks:** `testCity.js`, fixture `cities`. Arlington's Rosslyn (2 squares) and Arlington (4), with the routes round them, pass both gates and were walked in game: 4,548 of 4,548 steps, 112 of 112 seams, 18,158 of 18,158 tiles on screen as expected. The region checker has no failures and one seam flag, two border tiles that show at the corner of a route square beside Arlington.
+- **Not yet:** cities of 3 and 6 on the real map, and the city tilesets. The solver takes `plan.cities`; the step from the Forge's export to that plan is still a script outside the repo.
 
 ### Dirt up to the bridges (built 2026-12-22)
 
