@@ -167,7 +167,7 @@
       "rewards": ["ITEM_RARE_CANDY", "ITEM_TIMER_BALL", "ITEM_HARD_STONE", "ITEM_SMOKE_BALL", "ITEM_MAGNET", "ITEM_PP_MAX"]
     },
     "landfill": {
-      "looks": ["pit", "hall"], "floors": [[56, 46], [54, 44], [48, 40]], "hall": [[13, 7], [12, 7], [11, 6]], "pitch": 4, "loops": 0.12, "clearings": [2, 3], "heaps": 0.35, "alcoves": [4, 6], "alcoveWidth": [4, 8], "alcoveDepth": [2, 4], "mud": 8, "steps": [90, 90, 60],
+      "looks": ["pit", "hall"], "floors": [[64, 54], [62, 52], [56, 48]], "wallHeight": [4, 5], "hall": [[13, 7], [12, 7], [11, 6]], "pitch": 4, "loops": 0.12, "clearings": [2, 3], "heaps": 0.35, "alcoves": [4, 6], "alcoveWidth": [4, 8], "alcoveDepth": [2, 4], "mud": 8, "steps": [90, 90, 60],
       "junk": { "marked crate": 6, "plain crate": 6, "barrel": 4, "box": 4, "drum": 4, "jar": 3, "chair, left": 1, "chair, right": 1, "monitor": 1, "console": 1, "cabinet": 1, "machine": 1, "rock": 2, "rocks": 2 }
     },
     "tower": {

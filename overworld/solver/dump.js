@@ -2,7 +2,7 @@
 // Both looks, 2026-12-25: "I like both landfills, let's use both for different looks." The pit is cave rock; the hall has the walls of Emerald's Aqua Hideout and stairs.
 // Settings: overworld/dungeonStyles.json. Browser-loadable (OverworldDump).
 //
-//   pit       one big room cut out of cave rock, its corners stepped, with alcoves in its sides
+//   pit       one big room cut out of cave rock, its corners stepped, with alcoves in its sides, and as deep as a mine: 'wallHeight' rows of rock, one behind the other
 //   rubbish   a maze: rows of crates, barrels, chairs and machines on a grid, one way from any part to any other and a few ways round, with
 //             heaps where rows meet and a few clearings. Rows are one tile thick and the ways between them three wide
 //   mud       pools in the clearings and here and there across a way
@@ -10,7 +10,7 @@
 (function (root){
 'use strict';
 
-const DRAWS = 400, RIM = 3, STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const DRAWS = 400, RIM = 2, STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
 
 function floor(L, style, k, seed){
@@ -20,10 +20,10 @@ function floor(L, style, k, seed){
 // A room to fill: { w, h, open (1 where the player may walk), cells (its tiles), box: [x0, y0, x1, y1] the big room without its alcoves, plain (may mud lie on this tile?), wayOut(): puts it in and returns
 // where whoever comes in stands, sites(bare): where a ladder or stairs may go, as [tile, where one stands before it], place(tile, up or down) }, or null
 function pit(L, style, k, r, int, pick){
-  const [w, h] = style.floors[k], N = w*h, first = k === 0, at = (x, y) => y*w + x, open = new Uint8Array(N), get = (x, y) => x >= 0 && y >= 0 && x < w && y < h && open[at(x, y)] > 0;
+  const [w, h] = style.floors[k], N = w*h, first = k === 0, tall = int(...style.wallHeight), rim = RIM + tall, at = (x, y) => y*w + x, open = new Uint8Array(N), get = (x, y) => x >= 0 && y >= 0 && x < w && y < h && open[at(x, y)] > 0;
 
   // a rectangle, less a stepped corner each, and alcoves cut into the rock round it
-  const deep = style.alcoveDepth[1], x0 = RIM + deep, y0 = RIM + deep, x1 = w - 1 - RIM - deep, y1 = h - 1 - RIM - deep, corner = [0, 1, 2, 3].map(() => { const out = []; for (let s = int(2, 4); s > 0; s--) for (let i = int(1, 2); i > 0; i--) out.push(s); return out; });
+  const deep = style.alcoveDepth[1], x0 = rim + deep, y0 = rim + deep, x1 = w - 1 - rim - deep, y1 = h - 1 - rim - deep, corner = [0, 1, 2, 3].map(() => { const out = []; for (let s = int(2, 4); s > 0; s--) for (let i = int(1, 2); i > 0; i--) out.push(s); return out; });
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ const e = Math.min(x - x0, x1 - x), top = (corner[x - x0 < x1 - x ? 0 : 1][e] || 0), low = (corner[x - x0 < x1 - x ? 2 : 3][e] || 0); if (y >= y0 + top && y <= y1 - low) open[at(x, y)] = 1; }
   const alcoves = []; for (let n = int(...style.alcoves), t = 0; alcoves.length < n && t < 200; t++){
     const side = pick(first ? 'NWE' : 'NSWE'), wide = int(...style.alcoveWidth), d = int(...style.alcoveDepth), flat = side === 'N' || side === 'S', from = flat ? int(x0 + 6, x1 - 5 - wide) : int(y0 + 6, y1 - 5 - wide);
@@ -31,12 +31,19 @@ function pit(L, style, k, r, int, pick){
     if (alcoves.some(a => a.side === side && Math.abs(a.from - from) < style.alcoveWidth[1] + 4)) continue; alcoves.push({ side, from, box }); for (let y = box[1]; y <= box[3]; y++) for (let x = box[0]; x <= box[2]; x++) open[at(x, y)] = 1;
   }
 
-  // the rock: which wall by the sides and corners that are open
-  const cells = new Int32Array(N).fill(L.floor), W = L.wall;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ if (open[at(x, y)]) continue; const n = get(x, y - 1), s = get(x, y + 1), e = get(x + 1, y), v = get(x - 1, y); if ((n && s) || (e && v)) return null;
-    const p = s ? (v ? W.SW : e ? W.SE : W.S) : n ? (v ? W.NW : e ? W.NE : W.N) : v ? W.W : e ? W.E : get(x - 1, y + 1) ? W.inSW : get(x + 1, y + 1) ? W.inSE : get(x - 1, y - 1) ? W.inN.slice(1) : get(x + 1, y - 1) ? W.inN : null;
-    cells[at(x, y)] = p ? p[0] : L.top; }
-  return { w, h, open, cells, alcoves:alcoves.length, box:[x0, y0, x1, y1],
+  // the rock: row by row outwards, each a wall round all that lies below it; what is left between two of them stays a shelf where no wall of its own fits
+  const cells = new Int32Array(N).fill(L.floor), W = L.wall, level = new Int32Array(N).fill(tall + 1), below = (x, y, n) => x >= 0 && y >= 0 && x < w && y < h && level[at(x, y)] < n; for (let c = 0; c < N; c++) if (open[c]) level[c] = 0;
+  for (let n = 1; n <= tall; n++){
+    const edge = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (level[at(x, y)] > n) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (below(x + i, y + j, n)) edge.push(at(x, y));
+    for (const c of edge) level[c] = n;
+    const fits = new Uint8Array(N); for (let y = -2; y < h; y++) for (let x = -3; x < w; x++){ const block = Array.from({ length:12 }, (_, q) => [x + q % 4, y + (q >> 2)]); if (!block.some(([i, j]) => below(i, j, n + 1))) for (const [i, j] of block) if (i >= 0 && j >= 0 && i < w && j < h) fits[at(i, j)] = 1; }
+    for (let c = 0; c < N; c++) if (level[c] > n && !fits[c]) level[c] = n;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const q = level[at(x, y)]; if (!q) continue; const get = (i, j) => below(i, j, q), n = get(x, y - 1), s = get(x, y + 1), e = get(x + 1, y), v = get(x - 1, y); if ((n && s) || (e && v)) return null;
+    // rims have a tile over the floor and one over higher ground
+    const p = s ? (v ? W.SW : e ? W.SE : W.S) : n ? (v ? W.NW : e ? W.NE : W.N) : v ? W.W : e ? W.E : get(x - 1, y + 1) ? W.inSW : get(x + 1, y + 1) ? W.inSE : get(x - 1, y - 1) || get(x + 1, y - 1) ? W.inN : null;
+    cells[at(x, y)] = !p ? L.top : p[1] && p !== W.N && p !== W.inN && (q > 1 || (p === W.NW && cells[at(x - 1, y)] === W.inN[0])) ? p[1] : p[0]; }
+  return { w, h, open, cells, alcoves:alcoves.length, tall, box:[x0, y0, x1, y1],
     wayOut(){ const spots = []; for (let x = x0 + 6; x < x1 - 6; x++) if ([-2, -1, 0, 1, 2].every(i => get(x + i, y1) && !get(x + i, y1 + 1))) spots.push(x); if (!spots.length) return null; const x = pick(spots), c = at(x, y1); [0, 1, 2].forEach(i => { cells[c + w - 1 + i] = L.exit[i]; }); cells[c] = L.exitFloor; return c; },
     sites(roomy){ return Array.from({ length:N }, (_, c) => c).filter(roomy).map(c => [c, c]); }, place(c, kind){ cells[c] = L.ladder[kind]; } };
 }
@@ -110,7 +117,7 @@ function draw(L, style, k, r){
   const kinds = Object.entries(style.junk).flatMap(([name, n]) => Array(n).fill(name)).filter(name => L.junk[L.floor][name]), what = new Array(N); for (let c = 0; c < N; c++) if (junk[c]){ what[c] = r() < 0.3 && junk[c - 1] ? what[c - 1] : r() < 0.2 && junk[c - w] ? what[c - w] : pick(kinds); const on = L.junk[cells[c]]; if (!on) return null; cells[c] = on[what[c]]; }
   const walk = flood(start); if (walk[goal] < style.steps[k]) return null; for (let c = 0; c < N; c++) if (bare(c) && walk[c] < 0) return null;
   const dull = L.top ?? L.black, sets = L.sets || (L.sets = [L.east, L.south].map(p => new Set(p.map(([a, b]) => a*1024 + b)))); for (let c = 0; c < N; c++) if ((c % w < w - 1 && !(cells[c] === dull && cells[c + 1] === dull) && !sets[0].has(cells[c]*1024 + cells[c + 1])) || (c < N - w && !(cells[c] === dull && cells[c + w] === dull) && !sets[1].has(cells[c]*1024 + cells[c + w]))) return null;
-  return { w, h, cells:Array.from(cells, (m, c) => [m, bare(c) ? 0 : 1, bare(c) ? 3 : 0]), ways, bridges:[], lakes:[], ledges:[], steps:walk[goal], alcoves:room.alcoves };
+  return { w, h, cells:Array.from(cells, (m, c) => [m, bare(c) ? 0 : 1, bare(c) ? 3 : 0]), ways, bridges:[], lakes:[], ledges:[], steps:walk[goal], alcoves:room.alcoves, tall:room.tall };
 }
 function floors(L, style, seed){ const out = style.floors.map((_, k) => floor(L, style, k, (seed + k*1009) >>> 0)); return out.some(f => !f) ? null : out; }
 
