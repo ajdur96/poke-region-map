@@ -393,7 +393,7 @@
   {
    "id": "slateport-town",
    "secondary": "slateport",
-   "status": "waiting for the owner's OK",
+   "status": "approved by the owner 2026-12-25",
    "why": "A town of more than two squares in Slateport's look (MARKET_PIECES in tools/overworld/buildSolverRules.py): its buildings whole with plain grass beside and behind them, its pale street with corners and joints Slateport itself leaves out, that street under them (under the plain house, Pokémon Center and Mart too) and meeting the region's dirt path, and its market with fewer rows, open to the street and without its fence",
    "cells": [],
    "east": [[1, 517], [1, 565], [1, 573], [1, 704], [1, 712], [1, 720], [1, 776], [1, 784], [1, 800], [1, 808], [1, 881], [1, 897], [1, 905], [1, 913], [281, 521], [289, 529], [297, 537], [519, 1], [520, 562], [520, 830], [521, 281], [521, 529], [521, 530], [521, 537], [521, 831], [524, 521], [528, 521], [528, 537], [528, 563], [528, 571], [529, 289], [529, 521], [529, 537], [537, 297], [537, 529], [537, 530], [562, 530], [562, 571], [563, 522], [567, 1], [570, 530], [570, 563], [571, 538], [575, 1], [780, 1], [788, 1], [804, 1], [812, 1], [831, 836], [836, 522], [885, 1], [901, 1], [909, 1], [917, 1]],
