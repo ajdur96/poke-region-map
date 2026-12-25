@@ -7,6 +7,7 @@ import json
 import os
 import re
 import struct
+import subprocess
 import sys
 import unittest
 
@@ -36,6 +37,13 @@ class UnitTests(unittest.TestCase):
         for d in ('east', 'south'):
             self.assertTrue(all(0 <= a < n and 0 <= b < n for a, b, _c in r[d]))
         self.assertTrue(all(s['cls'] in sr.FREE_CLASSES for s in r['states'] if s['free']))
+
+
+class CoveTests(unittest.TestCase):
+    def testCovesFresh(self):
+        """overworld/landmarks.json holds the coves tools/overworld/drawCoves.py draws."""
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'drawCoves.py'), '--check'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 @unittest.skipUnless(os.environ.get('ENGINE_DIR'), 'set ENGINE_DIR to compare with a fresh build')

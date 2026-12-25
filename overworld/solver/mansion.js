@@ -10,25 +10,12 @@
 'use strict';
 const Halls = typeof module !== 'undefined' && module.exports ? require('./halls.js') : root.OverworldHalls;
 
-const DRAWS = 900, TRIES = 260;
+const Switches = typeof module !== 'undefined' && module.exports ? require('./switches.js') : root.OverworldSwitches;
+
+const DRAWS = 900;
 const STEP = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; }; }
-
-// links: [room, room, when it is shut: 0 or 1, null for never]; statues: rooms. Presses from every start (room, 0 or 1) to every room, or null where a room can't be reached or can't be left again, or a barrier never stands open to anybody
-function solve(rooms, links, statues, starts, goalOf){
-  const near = Array.from({ length:rooms }, () => []); links.forEach(([a, b, shut]) => { near[a].push([b, shut]); near[b].push([a, shut]); });
-  const from = (room, s) => { const d = new Array(rooms*2).fill(-1), q = [[room*2 + s, 0]]; d[room*2 + s] = 0;
-    for (let i = 0; i < q.length; i++){ const [k, n] = q[i]; if (d[k] !== n) continue; const a = k >> 1, t = k & 1;
-      const go = (j, m) => { if (d[j] < 0 || d[j] > m){ d[j] = m; if (m === n) q.splice(i + 1, 0, [j, m]); else q.push([j, m]); } };
-      for (const [b, shut] of near[a]) if (shut !== t) go(b*2 + t, n); if (statues.has(a)) go(a*2 + 1 - t, n + 1); }
-    return d; };
-  const whole = d => { for (let a = 0; a < rooms; a++) if (d[a*2] < 0 && d[a*2 + 1] < 0) return false; return true; };
-  const all = new Map(), get = (a, t) => { const k = a*2 + t; if (!all.has(k)) all.set(k, from(a, t)); return all.get(k); }, out = [];
-  for (const a of starts) for (const t of [0, 1]){ const d = get(a, t); if (!whole(d) || links.some(([p, , shut]) => shut !== null && d[p*2 + 1 - shut] < 0)) return null; for (let k = 0; k < rooms*2; k++) if (d[k] >= 0 && !whole(get(k >> 1, k & 1))) return null;
-    const g = goalOf(a); out.push(Math.min(...[d[g*2], d[g*2 + 1]].filter(n => n >= 0))); }
-  return out;
-}
 
 function floor(L, style, k, seed){
   for (let n = 0; n < DRAWS; n++){ const f = draw(L, style, k, rng((seed + n*7919) >>> 0)); if (f){ f.draws = n + 1; return f; } }
@@ -93,16 +80,12 @@ function draw(L, style, k, r){
   const clear = (x, y) => on(x, y) && id(x, y) === L.floor[''] && !keep.has(at(x, y)), spots = new Map();
   for (let y = 3; y < H - 3; y++) for (let x = 2; x < E - 2; x++) if ([-1, 0, 1].every(i => [-2, -1, 0, 1].every(j => clear(x + i, y + j)))){ const q = roomOf.get(at(x, y)); if (!spots.has(q)) spots.set(q, []); spots.get(q).push([x, y]); }
   const A = roomOf.get(start), B = roomOf.get(goal), able = [...spots.keys()]; if (A === B || able.length < style.statues[0]) return no('no puzzle to be had here');
-  let best = null;
-  for (let t = 0; t < TRIES; t++){ const n = Math.min(able.length, int(...style.statues)), pool = able.slice(), statues = new Set(); while (statues.size < n) statues.add(pool.splice(int(0, pool.length - 1), 1)[0]);
-    const shut = links.map(([a, b]) => (a !== b && r() < style.barriers ? int(0, 1) : null)); if (shut.filter(v => v !== null).length < 3 || ![0, 1].every(v => shut.includes(v))) continue;
-    const presses = solve(rooms, links.map((q, i) => [...q, shut[i]]), statues, [A, B], a => (a === A ? B : A)); if (!presses || Math.min(...presses) < 1) continue;
-    const score = presses[0] + presses[1] + 0.5*(presses[2] + presses[3]) - 0.6*n + 0.15*shut.filter(v => v !== null).length + r()*0.5; if (!best || score > best.score) best = { score, shut, statues, presses }; }
+  const best = Switches.choose({ rooms, links, able, A, B, style, r });
   if (!best || best.presses[0] + best.presses[1] < style.presses[k]) return no('a puzzle too easy, or none');
   const after = [], run = (i, x, y, j) => { const on1 = s => [L.switch[s][i], L.switchShut[s][i], 3]; cells[at(x, y)] = on1(0); after.push([at(x, y), on1(1)]); return j; }, barriers = [];
   bars.forEach((b, i) => { const s = best.shut[i]; if (s === null) return; for (let j = 0; j < b.w*b.h; j++) run(s*L.bar + b.from + j, b.x + j % b.w, b.y + ((j/b.w) | 0)); barriers.push({ x:b.x, y:b.y, w:b.w, h:b.h, shut:s }); });
   const statues = [];
-  for (const q of best.statues){ const [x, y] = pick(spots.get(q)); run(2*L.bar, x, y - 1); solid(at(x, y), L.statue); free(at(x + 1, y), L.dark.right); free(at(x, y + 1), L.dark.under); free(at(x + 1, y + 1), L.dark.corner); guard(x - 1, y - 1, x + 1, y + 1); statues.push({ x, y }); }
+  for (const q of best.switches){ const [x, y] = pick(spots.get(q)); run(2*L.bar, x, y - 1); solid(at(x, y), L.statue); free(at(x + 1, y), L.dark.right); free(at(x, y + 1), L.dark.under); free(at(x + 1, y + 1), L.dark.corner); guard(x - 1, y - 1, x + 1, y + 1); statues.push({ x, y }); }
 
   // things: each is put down only if every room still hangs together
   const roomy = shut => { const seen = new Set(); let n = 0; for (const c of roomOf.keys()) if (walk(c) && !shut.has(c) && !seen.has(c)){ for (const q of flood(c, new Set([...across, ...shut])).keys()) seen.add(q); n++; } return n === rooms; };
@@ -135,7 +118,7 @@ function draw(L, style, k, r){
 
 function floors(L, style, seed){ const out = style.floors.map((_, k) => floor(L, style, k, (seed + k*1009) >>> 0)); return out.every(Boolean) ? out : null; }
 
-const api = { floors, floor, solve };
+const api = { floors, floor };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldMansion = api;
 })(typeof self !== 'undefined' ? self : this);

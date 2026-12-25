@@ -39,6 +39,7 @@ import edgeSets  # noqa: E402
 KB_FORMAT = 'poke-region-map-metatile-kb/1'
 NUM_PRIMARY = 512                       # include/fieldmap.h NUM_METATILES_IN_PRIMARY
 PRIMARY = 'gTileset_General'
+OWN_ONLY = {'trickhousepuzzle': 'gTileset_Building'}      # tilesets of rooms drawn with another primary, not a tile of which they show: read the same way
 LAYER_TYPES = {0: 'normal', 1: 'covered', 2: 'split'}   # include/global.fieldmap.h METATILE_LAYER_TYPE_*
 PIECE_MIN_SEEN = 4                      # a forced partner must be seen at least this often to count
 DIRS = {'east': (1, 0), 'south': (0, 1)}
@@ -86,7 +87,7 @@ def readAttributes(engine, paths, symbol, behaviours):
 
 
 def loadMaps(engine, layouts):
-    """MAP_* constant -> (layout entry, connections) for every map drawn with the General primary."""
+    """MAP_* constant -> (layout entry, connections) for every map drawn with the General primary, and the rooms of OWN_ONLY."""
     byId = {l['id']: l for l in layouts}
     maps = {}
     root = os.path.join(engine, 'data/maps')
@@ -96,13 +97,15 @@ def loadMaps(engine, layouts):
             continue
         m = json.load(open(p))
         lay = byId.get(m.get('layout'))
-        if not lay or lay.get('primary_tileset') != PRIMARY or 'blockdata_filepath' not in lay:
+        if not lay or lay.get('primary_tileset') != OWN_ONLY.get(tilesetKey(lay['secondary_tileset']), PRIMARY) or 'blockdata_filepath' not in lay:
             continue
         bp = os.path.join(engine, lay['blockdata_filepath'])
         if not os.path.exists(bp):
             continue
         w, h = lay['width'], lay['height']
         cells = struct.unpack(f'<{w*h}H', open(bp, 'rb').read())
+        if tilesetKey(lay['secondary_tileset']) in OWN_ONLY and any(v & 0x3FF < NUM_PRIMARY for v in cells):
+            raise SystemExit(f'{m["name"]} draws with its primary tileset too')
         maps[m['id']] = {'name': m['name'], 'layout': lay['name'], 'secondary': tilesetKey(lay['secondary_tileset']),
                          'w': w, 'h': h, 'cells': cells, 'connections': m.get('connections') or []}
     return maps
@@ -117,7 +120,7 @@ def buildKb(engine):
     paths = attributePaths(engine)
     layouts = [l for l in json.load(open(os.path.join(engine, 'data/layouts/layouts.json')))['layouts'] if 'id' in l]
     maps = loadMaps(engine, layouts)
-    log(f'{len(maps)} maps drawn with the General primary')
+    log(f'{len(maps)} maps read')
 
     pairings = collections.defaultdict(list)
     for mid, m in sorted(maps.items()):
@@ -126,7 +129,7 @@ def buildKb(engine):
     tilesets = {'general': readAttributes(engine, paths, PRIMARY, behaviours)}
     for sec in pairings:
         sym = 'gTileset_' + next(l['secondary_tileset'] for l in layouts
-                                 if l.get('primary_tileset') == PRIMARY and tilesetKey(l['secondary_tileset']) == sec
+                                 if l.get('primary_tileset') == OWN_ONLY.get(sec, PRIMARY) and tilesetKey(l['secondary_tileset']) == sec
                                  ).replace('gTileset_', '')
         if sym.replace('gTileset_', '') in paths:
             tilesets[sec] = readAttributes(engine, paths, sym, behaviours)
@@ -192,7 +195,7 @@ def buildKb(engine):
         'seamAdjacency': packPairs(seam),
         'cells': dict(cells),
         'pieces': findPieces(inMap),
-        'edgeSets': edgeSets.findEdgeSets(list(maps.values()), NUM_PRIMARY),
+        'edgeSets': edgeSets.findEdgeSets([m for m in maps.values() if m['secondary'] not in OWN_ONLY], NUM_PRIMARY),
     }
 
 

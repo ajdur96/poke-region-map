@@ -165,6 +165,8 @@ def landmarkLooks(kb):
     each metatile carries most in vanilla ('landmark' keeps them apart from the field's own states: they only stand in a look);
     plain grass (plain sea for a look at sea) is None, for the solver to fill. Every pair inside and against the grass around must be attested in the look's own tileset, or approved for it."""
     looks = json.load(open(os.path.join(ROOT, 'overworld', 'landmarks.json')))['looks']
+    with open(os.path.join(ROOT, 'overworld', 'approvedPairs.json'), encoding='utf-8') as f:
+        approved = json.load(f)['sets']
     out = {}
     for name, look in looks.items():
         sec, rows, legal = look['secondary'] or 'petalburg', look['cells'], {}
@@ -178,11 +180,12 @@ def landmarkLooks(kb):
                     p = (at(x, y), at(x + dx, y + dy))
                     assert p in legal[d], f'landmark {name}: {d} pair {p} at ({x}, {y}) never occurs in Emerald and is not approved'
         def cell(m):
-            seen = kb['cells']['general' if m < NUM_PRIMARY else sec][str(m)]   # noqa: B023
+            own = [[*c[1:], 1] for s in approved if s['secondary'] == sec for c in s.get('cells', []) if c[0] == m]   # noqa: B023  (a door a script opens stands in no map)
+            seen = kb['cells']['general' if m < NUM_PRIMARY else sec].get(str(m)) or own   # noqa: B023
             c = max(seen, key=lambda t: t[2])
             elev = 3 if m >= NUM_PRIMARY and c[1] == look.get('level') else c[1]   # noqa: B023
             return (m if m < NUM_PRIMARY else f'{sec}:{m}', c[0], elev, 'landmark')   # noqa: B023
-        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea') if k in look}, 'w': w, 'h': h,
+        out[name] = {**{k: look[k] for k in ('secondary', 'door', 'wide', 'ring', 'sea', 'up', 'reward') if k in look}, 'w': w, 'h': h,
                      'cells': [None if m == ground else cell(m) for r in rows for m in r]}
     return out
 

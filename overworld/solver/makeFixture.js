@@ -122,7 +122,7 @@ function makeHarborFixture(name, seed, opts = {}){
   const put = (a, x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y*SW + x] = v; };
   put(cover, 0, 0, 7, 7, 1); put(terrain, 11, 11, SW - 1, 19, SEA); put(terrain, 13, 9, SW - 1, 10, SEA); put(river, 10, 6, 10, opts.sea ? 7 : 11, 1); put(river, 10, 3, 10, 5, 1); if (opts.wide) put(lake, 9, 3, 10, 7, 1);
   if (!opts.sea) put(terrain, 17, 13, 18, 14, 1);
-  const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3], ...(opts.sea ? [[5, 3]] : [])]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
+  const routes = [[[1, 1], [2, 1], [3, 1]], [[1, 1], [1, 2], [1, 3]], [[1, 3], [2, 3], [3, 3], [4, 3], ...(opts.sea ? [[5, 3], [6, 3]] : [])]].map((sq, id) => ({ id, name:`Route ${id}`, squares:sq.map(([x, y]) => ({ x, y })) }));
   const links = routes.flatMap(r => r.squares.slice(1).map((b, k) => ({ a:r.squares[k], b })));
   const elev = new Float32Array(SW*SH).fill(60); if (opts.steep) for (const [x, y] of opts.steep) for (let c = 0; c < sub*sub; c++) elev[(y*sub + (c >> 2))*SW + x*sub + (c & 3)] += 40*(c & 3);
   const inp = { gridW, gridH, sub, terrain, cover, river, lake, elev, links, roads:[], kmPerSquare:2, seed, N, routes };
@@ -149,9 +149,9 @@ function makeCityFixture(name, seed){
 }
 // O8a wideRiver: the harbor with a river between its towns that no bridge spans, so the way there needs Surf
 // O8a gorge: the harbor with steep land where the road crosses the river, so its bridge runs from hill to hill (gorge.js)
-// O8a openSea: the harbor with open sea drawn as sea, a look that stands in it in each of its three squares, and a river of
+// O8a openSea: the harbor with open sea drawn as sea, a look that stands in it in each of its four squares, and a river of
 // its own that never meets it
-const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5, y:3, kind:'dive-spot' }];
+const AT_SEA = [{ x:3, y:3, kind:'wreck' }, { x:4, y:3, kind:'ice-cave' }, { x:5, y:3, kind:'dive-spot' }, { x:6, y:3, kind:'dive-spot' }];
 // O8a landmarks: a square for every look (overworld/landmarks.json), in forest and in meadow
 const MARKS = [[0, 0, 'deep-forest'], [1, 0, 'cemetery'], [2, 0, 'cave'], [0, 1, 'great tree'], [2, 1, 'big rock with a sign'], [0, 2, 'power-plant', 'institute'], [1, 1, 'desert-ruins'], [1, 2, 'swamp'], [2, 2, 'ruins', 'stones']];
 const MORE_MARKS = [[0, 0, 'volcanic'], [1, 0, 'trick-house'], [0, 1, 'cave', 'brownCave'], [1, 1, 'tower']];      // the looks with pairs the owner approved

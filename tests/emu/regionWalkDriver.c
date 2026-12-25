@@ -7,9 +7,9 @@
  * A step whose NAME starts with "shot" saves NAME.ppm once the player has settled (regionViewTest.py).
  *
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
- * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands.
+ * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands, or (smash) an item ball lies.
  *
- * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/mansionHalls).
+ * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/statueSwitches).
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *
@@ -211,6 +211,13 @@ int main(int argc, char** argv) {
         for (int b = 0; !strncmp(s->name, "press", 5) && b < 4; b++) {          // the switch, the question, yes, the answer
             frames(2, 1u << KEY_A);
             frames(READ, 0);
+        }
+        if (!strncmp(s->name, "read", 4)) {            // a sign to its end: B closes it without reading it again
+            frames(2, 1u << KEY_A);
+            for (int b = 0; b < 8; b++) {
+                frames(READ, 0);
+                frames(2, 1u << KEY_B);
+            }
         }
         int walkAt = !strncmp(s->name, "push", 4) || !strncmp(s->name, "smash", 5);
         if (s->surf) {                 // facing the water, rock or boulder now: A opens the question, A again says yes; a rock or boulder is then walked at
