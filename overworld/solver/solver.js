@@ -109,7 +109,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, volcano:json.volcano || null, water:json.water || null, bridge:json.bridge || null, raised:json.raised || null, paved:json.paved || null, coast:json.coast || null,
+    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, volcano:json.volcano || null, water:json.water || null, bridge:json.bridge || null, raised:json.raised || null, paved:json.paved || null, cityLooks:json.cityLooks || {},
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -754,9 +754,9 @@ function pavedKit(R){
   return { paved:R.paved, dirt:{ fill:R.road.fillState, corners:R.road.corners },
     grass:R.states.findIndex(s => s.free && s.id === 1), flower:R.states.findIndex(s => s.free && s.id === CityLay.FLOWER) };
 }
-// a city in Lilycove's look: tan streets on grass, where the city's own tileset may be drawn
-function coastKit(R){
-  const { street, pieces } = R.coast, c = street.corners, grass = R.states.findIndex(s => s.free && s.id === 1);
+// a city in a tileset of its own (Lilycove's, Slateport's): its streets on grass, where that tileset may be drawn
+function lookKit(R, look){
+  const { street, pieces } = R.cityLooks[look], c = street.corners, grass = R.states.findIndex(s => s.free && s.id === 1);
   return { ...Object.fromEntries(Object.entries(pieces).map(([n, p]) => [n, { ...p, cells:p.cells.map(s => s ?? grass) }])), top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, street,
     grass, dirt:{ fill:R.road.fillState, corners:R.road.corners } };
 }
@@ -767,7 +767,7 @@ function cityTopos(R, fx, water, edges){
   for (const ids of groups.values()){
     if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
     const x0 = Math.min(...ids.map(i => fx.squares[i].x)), y0 = Math.min(...ids.map(i => fx.squares[i].y)), at = new Map(ids.map(i => [`${fx.squares[i].x - x0},${fx.squares[i].y - y0}`, i])), has = (x, y) => at.has(`${x},${y}`);
-    const shut = new Map(ids.map(i => [i, new Set([...edges[i].patch.keys()].flatMap(c => [c, c - N, c + N, ...(c % N ? [c - 1] : []), ...(c % N < N - 1 ? [c + 1] : [])]))])), seed = hash32(fx.seed, ids[0], 0xC17), look = fx.squares[ids[0]].town.look, kit = { ...townKit(R), walk:s => R.states[s].walk, ...(look === 'paved' && R.paved ? pavedKit(R) : look === 'coast' && R.coast ? coastKit(R) : {}) };
+    const shut = new Map(ids.map(i => [i, new Set([...edges[i].patch.keys()].flatMap(c => [c, c - N, c + N, ...(c % N ? [c - 1] : []), ...(c % N < N - 1 ? [c + 1] : [])]))])), seed = hash32(fx.seed, ids[0], 0xC17), look = fx.squares[ids[0]].town.look, kit = { ...townKit(R), walk:s => R.states[s].walk, ...(look === 'paved' && R.paved ? pavedKit(R) : R.cityLooks[look] ? { ...lookKit(R, look), ...(look === 'market' ? { beside:(x, y) => fx.squares.some(q => q.x === x + x0 && q.y === y + y0) } : {}) } : {}) };
     const squares = ids.map(i => { const q = fx.squares[i]; return { x:q.x - x0, y:q.y - y0, i, ports:q.ports, quiet:q.quiet, district:q.town.district, built:q.town.built, pond:q.town.pond }; });
     // ground a street or a building may have: dry, off the border trees, and off the region's other squares but for the ways in
     const lane = t => Math.min(N - 2 - fx.pathWidth, Math.max(2, t*fx.cell)), clear = (X, Y) => { const sx = Math.floor(X/N), sy = Math.floor(Y/N), i = at.get(`${sx},${sy}`); if (i === undefined) return false;

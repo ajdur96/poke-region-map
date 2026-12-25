@@ -122,7 +122,7 @@ def tour(region, start, targets, surf=False):
 ANIMS = [('water', 432, range(8)), ('sand_water_edge', 464, [0, 1, 2, 3, 4, 5, 6, 0]), ('waterfall', 496, [0, 1, 2, 3]*2), ('land_water_edge', 480, [0, 1, 2, 3]*2)]
 
 # moving tiles of a city's own tileset, on a clock of their own: folder, first tile, how many frames
-CITY_ANIMS = {'rustboro': ('fountain', 512 + 448, 2)}
+CITY_ANIMS = {'rustboro': ('fountain', 512 + 448, 2), 'slateport': ('balloons', 512 + 224, 4)}
 
 
 class Art:

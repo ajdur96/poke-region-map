@@ -111,6 +111,21 @@ COAST_PIECES = {
     'blueWide': ([2, 3], [[557, 558, 558, 558, 559], [565, 566, 566, 566, 567], [579, 580, 574, 575, 589], [587, 588, 582, 583, 597]]),
     'tanBlock': (None, [[808, *[809]*5, 810], [816, *[817]*5, 818], [824, *[825]*5, 826], *[[811, 822, 823, 820, 822, 823, 751], [811, *[820]*5, 751]]*2,
                         [811, 822, 823, 820, 822, 823, 751], [827, *[828]*5, 829]])}
+# O8a a town of more than two squares: Slateport's pale streets, houses, tent and museum, and its market, a plaza (0 is its floor) of the
+# rows round two lines of tents. Unlike Lilycove's street, this one draws the inside of a corner ('ABBB': grass to the north-west only).
+MARKET = 'slateport'
+MARKET_STREET = {'fill': 529, 'corners': {'AAAB': 520, 'AABB': 521, 'AABA': 522, 'ABAB': 528, 'BABA': 530, 'ABAA': 536, 'BBAA': 537, 'BAAA': 538,
+                                          'ABBB': 562, 'BABB': 563, 'BBAB': 570, 'BBBA': 571}}
+MARKET_PIECES = {
+    'purpleHouse': ([1, 3], [[704, 705, 705, 706], [712, 713, 713, 714], [720, 724, 721, 722], [32, 732, 19, 34]]),
+    'battleTent': ([2, 4], [[a + i for i in range(5)] for a in (881, 889, 897, 905, 913)]),
+    'oceanMuseum': ([2, 5], [[776, 777, 778, 778, 779, 780], [784, 785, 786, 763, 787, 788], [792, 793, 794, 771, 795, 796], [800, 801, 802, 802, 803, 804],
+                             [808, 809, 810, 810, 811, 812], [816, 817, 818, 818, 819, 820]]),
+    'market': (None, [[0, 830, 524, 540, 524, 0, 0, 0, 0, 831, 836, 0], [0]*12,
+                      [517, 525, 526, 527, 551, 555, 836, 0, 549, 525, 527, 519], [565, 760, 761, 762, 559, 830, 0, 0, 557, 760, 762, 567],
+                      [573, 539, 539, 645, 620, 539, 0, 0, 619, 654, 654, 575], [0, 524, 0, 0, 0, 0, 0, 0, 0, 0, 555, 0],
+                      [517, 525, 526, 527, 551, 547, 0, 0, 549, 525, 527, 519], [565, 760, 761, 762, 559, 831, 547, 0, 557, 760, 762, 567],
+                      [573, 653, 645, 645, 620, 836, 524, 0, 619, 645, 645, 575], [0]*12])}
 RAILING = {'left': 702, 'mid': 679, 'right': 703}
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
@@ -202,19 +217,28 @@ def pavedCity(engine, kb, sec):
     return {'paving': ground(PAVING), 'stone': ground(STONE), 'pieces': pieces, 'railing': {k: most(m) for k, m in RAILING.items()}}
 
 
-def coastCity(kb, looks):
-    """The streets and buildings of a city in Lilycove's look; its cells as landmarkLooks has them, None for grass."""
+def cityLooks(kb, looks):
+    """{look: its streets and buildings} for the cities drawn in a tileset of their own; cells as landmarkLooks has them, None for grass (in a
+    'plaza' for the street's own floor)."""
     with open(os.path.join(ROOT, 'overworld', 'approvedPairs.json'), encoding='utf-8') as f:
-        own = {c[0]: c[1:] for s in json.load(f)['sets'] if s['secondary'] == COAST for c in s.get('cells', [])}
+        sets = json.load(f)['sets']
+    out = {}
+    for name, (sec, level, street, rowsOf) in {'coast': (COAST, COAST_LEVEL, COAST_STREET, COAST_PIECES), 'market': (MARKET, None, MARKET_STREET, MARKET_PIECES)}.items():
+        own = {c[0]: c[1:] for s in sets if s['secondary'] == sec for c in s.get('cells', [])}
 
-    def cell(m):
-        seen = kb['cells']['general' if m < NUM_PRIMARY else COAST].get(str(m))
-        coll, elev = max(seen, key=lambda t: t[2])[:2] if seen else own[m]
-        return (m if m < NUM_PRIMARY else f'{COAST}:{m}', coll, 3 if elev == COAST_LEVEL else elev, 'landmark')
-    pieces = {n: {'w': len(rows[0]), 'h': len(rows), 'door': door, 'cells': [cell(m) if m else None for r in rows for m in r]} for n, (door, rows) in COAST_PIECES.items()}
-    museum = looks['museum']      # the way up to its door starts at the foot of the steps
-    pieces['museum'] = {'w': museum['w'], 'h': museum['h'], 'door': [museum['door'][0], museum['h'] - 1], 'enter': museum['door'], 'cells': museum['cells']}
-    return {'secondary': COAST, 'street': {'fill': cell(COAST_STREET['fill']), 'corners': {k: cell(m) for k, m in COAST_STREET['corners'].items()}}, 'pieces': pieces}
+        def cell(m):
+            seen = kb['cells']['general' if m < NUM_PRIMARY else sec].get(str(m))   # noqa: B023
+            coll, elev = max(seen, key=lambda t: t[2])[:2] if seen else own[m]   # noqa: B023
+            return (m if m < NUM_PRIMARY else f'{sec}:{m}', coll, 3 if elev == level else elev, 'landmark')   # noqa: B023
+        pieces = {n: {'w': len(rows[0]), 'h': len(rows), 'door': door, 'cells': [cell(m) if m else None for r in rows for m in r]} for n, (door, rows) in rowsOf.items()}
+        if name == 'coast':
+            museum = looks['museum']      # the way up to its door starts at the foot of the steps
+            pieces['museum'] = {'w': museum['w'], 'h': museum['h'], 'door': [museum['door'][0], museum['h'] - 1], 'enter': museum['door'], 'cells': museum['cells']}
+        else:
+            pieces['market']['plaza'] = True
+            pieces['oceanMuseum']['enter'] = [2, 4]      # its porch reaches over the row before the door
+        out[name] = {'secondary': sec, 'street': {'fill': cell(street['fill']), 'corners': {k: cell(m) for k, m in street['corners'].items()}}, 'pieces': pieces}
+    return out
 
 
 def landmarkLooks(kb):
@@ -355,11 +379,11 @@ def build(engine, sec):
     if paved:
         walls |= {c for g in ('paving', 'stone') for c in [paved[g]['fill'], *paved[g]['corners'].values()]} | {c for p in paved['pieces'].values() for c in p['cells']} | set(paved['railing'].values())
     looks = landmarkLooks(kb) if wet else {}
-    coast = coastCity(kb, looks) if wet else {}
+    cities = cityLooks(kb, looks) if wet else {}
     relief = reliefCells(kb) if wet else {}
     red = volcanoCells(kb) if wet else {}
     raised = raisedCells(kb) if wet else {}
-    marks = {c for b in [*looks.values(), *(coast['pieces'].values() if coast else [])] for c in b['cells'] if c} | ({coast['street']['fill'], *coast['street']['corners'].values()} if coast else set()) | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
+    marks = {c for b in [*looks.values(), *(p for t in cities.values() for p in t['pieces'].values())] for c in b['cells'] if c} | {c for t in cities.values() for c in [t['street']['fill'], *t['street']['corners'].values()]} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
                                                                            *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside']} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
@@ -444,9 +468,9 @@ def build(engine, sec):
     if paved:
         out['paved'] = {**{g: {'fill': index[paved[g]['fill']], 'corners': {k: index[c] for k, c in paved[g]['corners'].items()}} for g in ('paving', 'stone')},
                         'pieces': {n: {**p, 'cells': [index[c] for c in p['cells']]} for n, p in paved['pieces'].items()}, 'railing': {k: index[c] for k, c in paved['railing'].items()}}
-    if coast:
-        out['coast'] = {**coast, 'street': {'fill': index[coast['street']['fill']], 'corners': {k: index[c] for k, c in coast['street']['corners'].items()}},
-                        'pieces': {n: {**p, 'cells': [index[c] if c else None for c in p['cells']]} for n, p in coast['pieces'].items()}}
+    if cities:
+        out['cityLooks'] = {n: {**t, 'street': {'fill': index[t['street']['fill']], 'corners': {k: index[c] for k, c in t['street']['corners'].items()}},
+                                'pieces': {k: {**p, 'cells': [index[c] if c else None for c in p['cells']]} for k, p in t['pieces'].items()}} for n, t in cities.items()}
     if looks:
         out['landmarks'] = {n: {**b, 'cells': [index[c] if c else None for c in b['cells']]} for n, b in looks.items()}
     if relief:
