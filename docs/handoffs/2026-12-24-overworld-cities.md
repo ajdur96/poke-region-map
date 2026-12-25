@@ -26,6 +26,7 @@ D.C., Crystal City and Seven Corners, then city buildings, Rustboro's first.
 
 - Houses: 3 in a town of two squares, 4 in a city of four, 5 in one of six (`cityPlan.js`). Offices, towers without a door and fountains take the space.
 - A city with a gym is paved: `cityPaint.js` lays Rustboro's paving round streets and buildings, `buildSolverRules.py` (`pavedCity`) cuts the pieces, and `rules-rustboro.json` carries them under `paved`. Towns keep Petalburg's look.
+- `cityFill.js` fills the core (ponds, trees, gardens) and sets the overgrown lots outside it. `cityLay.js` marks `core`; `solver.js` lets tall grass grow outside it, and `open.js` gives city squares a share of their own (`SHARE.city`).
 - `regionViewTest.py` knows the fountain's two frames.
 - `cityLay.js` remembers which ground is free. Before, it asked again for every layout, and laying a paved city took three times as long.
 - Waiting: the owner's OK of the `paved-city` pairs. Next: a different look for the next city, cities of 3 and 6 on the real map, rooms behind the doors.

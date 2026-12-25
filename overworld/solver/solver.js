@@ -390,7 +390,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
       if (ground && ground[c] === Open.OPEN && !topo.reserved[c]) v &= below ? R.walkable[w] : R.freeWalk[w];
       else if (ground && ground[c] === Open.CLOSED) v &= R.blocking[w];
       else if (ground && ground[c] === Open.APART) v &= ~R.tall[w];      // no tall grass out of reach
-      if (sq.town) v &= ~R.tall[w];                              // Emerald's towns have no tall grass
+      if (sq.town && !(topo.wild && topo.wild[c])) v &= ~R.tall[w];      // Emerald's towns have no tall grass; the wild lots round a city's core do
       v &= ~R.pathArt[w];                                       // path art only inside the road piece (a plan rule)
       dom[c*nW + w] = v;
     }
@@ -406,6 +406,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
   const massAt = c => look ? 1 : sq.mass ? +sq.mass[(((c/N) | 0)/fx.cell | 0)*fx.per + ((c % N)/fx.cell | 0)] : -1;
   if (sq.mass) for (let c = 0; c < N*N; c++){ const m = massAt(c), k = m === 1 ? FOREST_BIAS : MEADOW_BIAS; for (let j = 0; j < 4; j++) bias[c*4 + j] *= k[j];
     if (ground && ground[c] === Open.OPEN && m === 1) bias[c*4] *= 4;                         // a clearing is part grass, part tall grass
+    if (topo.wild && topo.wild[c] && ground && ground[c] === Open.OPEN) bias[c*4 + 1] *= 3;      // a city's wild ground is overgrown
     if (ground && ground[c] === Open.FREE) bias[c*4 + 2] *= 4; }                              // clumps and the edge of the trees
   // soft templates: overlapping, jittered template class grids vote for classes (weights only); overlap keeps
   // the 8-tile lattice from showing as blocks
@@ -705,7 +706,7 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
 // what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
 function townKit(R){
   const c = R.road.corners;
-  return { ...R.buildings, top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, under:(a, b) => !!((R.compat[1][a][b >>> 5] >>> (b & 31)) & 1) };
+  return { ...R.buildings, legal:(d, a, b) => a !== undefined && b !== undefined && ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, find:id => R.states.findIndex(s => s.id === id && (s.id !== CityLay.TALL || s.free)), top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, under:(a, b) => !!((R.compat[1][a][b >>> 5] >>> (b & 31)) & 1) };
 }
 // a town square: the openings of any square, but its streets and buildings come from town.js
 function townTopo(R, fx, sq, seed, water, edge){
@@ -750,7 +751,7 @@ function townTopo(R, fx, sq, seed, water, edge){
 }
 // what cityPaint.js needs besides
 function pavedKit(R){
-  return { paved:R.paved, legal:(d, a, b) => a !== undefined && b !== undefined && ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, dirt:{ fill:R.road.fillState, corners:R.road.corners },
+  return { paved:R.paved, dirt:{ fill:R.road.fillState, corners:R.road.corners },
     grass:R.states.findIndex(s => s.free && s.id === 1), flower:R.states.findIndex(s => s.free && s.id === CityLay.FLOWER) };
 }
 // the squares of a city of several, laid as one (cityLay.js): a map from square to its topology, or { why }
@@ -769,10 +770,10 @@ function cityTopos(R, fx, water, edges){
       return true; };
     const plan = CityLay.layCity({ squares, buildings:ids.flatMap(i => fx.squares[i].town.buildings) }, N, fx.cell, kit, clear, seed); if (plan.why) return { why:plan.why };
     for (const q of squares){
-      const sq = fx.squares[q.i], topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, hash32(fx.seed, q.i, 0x70), water[q.i]), mine = CityLay.cutSquare(plan, q, N, clear, id => R.states.findIndex(s => s.id === id), kit, has);
+      const sq = fx.squares[q.i], topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, hash32(fx.seed, q.i, 0x70), water[q.i]), mine = CityLay.cutSquare(plan, q, N, clear, kit.find, kit, has);
       const shared = Object.keys(sq.ports).filter(s => has(q.x + { E:1, W:-1, N:0, S:0 }[s], q.y + { E:0, W:0, N:-1, S:1 }[s]));
       if (shared.some(s => !mine.openings[s])) return { why:`square (${sq.x}, ${sq.y}): no way on into the rest of its city` };
-      Object.assign(topo, { road:mine.road, past:mine.past, buildings:mine.buildings, walls:mine.walls, paint:mine.paint, bridged:mine.stone, open:mine.open, shared, doorless:false }); mine.reserved.forEach((v, c) => { if (v) topo.reserved[c] = v; }); Object.assign(topo.openings, mine.openings);
+      Object.assign(topo, { road:mine.road, past:mine.past, buildings:mine.buildings, walls:mine.walls, paint:mine.paint, bridged:mine.stone, open:mine.open, wild:mine.wild, shared, doorless:false }); mine.reserved.forEach((v, c) => { if (v) topo.reserved[c] = v; }); Object.assign(topo.openings, mine.openings);
       out.set(q.i, topo);
     }
   }

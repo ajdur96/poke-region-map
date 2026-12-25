@@ -11,10 +11,11 @@
 //   ground     what lies near a street, a building or a park is open, the rest of the squares is woods
 // The canvas is a square of M tiles, so town.js's helpers work on it as they do on one square of N.
 'use strict';
-const T = require('./town.js'), { paintCity } = require('./cityPaint.js');
+const SOFT = [4, 13];                             // flowers and tall grass: walked through
+const T = require('./town.js'), { paintCity } = require('./cityPaint.js'), { fillCity, wildLots } = require('./cityFill.js');
 
 const WIDE = T.WIDE, COLUMNS = 19;    // a street's width; from one street to the next across (down: ROWS in tryCity)
-const NEAR = 3, POCKET = 60;                     // open ground round streets and buildings; woods in the city smaller than this open too
+const NEAR = 3, CORE = 5, POCKET = 60;           // open ground round streets and buildings; further than CORE from both a city is wild; woods in the city smaller than this open too
 const BETWEEN = 12;                              // woods between two streets this close open as well
 const TRIES = 100, REACH = 15, LEAST = 8;                    // layouts tried; how far a street runs on past its last crossing, at most and at least
 const OUT = { E:[1, 0], S:[0, 1], W:[-1, 0], N:[0, -1] };
@@ -41,6 +42,7 @@ function layCity(city, N, C, kit, ground, seed){
     if (r.why){ why = r.why; continue; }
     if (!best || r.score < best.score) best = r;
   }
+  if (best) best.decor = best.dress();                      // only the layout that is kept
   return best || { why:`city at (${city.squares[0].x}, ${city.squares[0].y}): ${why}` };
 }
 
@@ -66,10 +68,8 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
     const set = [], add = (k, must) => { if (set.some(o => Math.abs(o - k) < (must ? 1 : down ? 9 : ROWS - 1))) return; set.push(k); };
     for (const p of parks) add(down ? (p.west ? p.x0 - WIDE - off : p.x1 + 1 + off) : p.north ? p.y0 - WIDE - off : p.y1 + 1 + off, true);
     const mid = Math.round(middle[down ? 0 : 1]) - 1, own = ports.filter(p => (p.side === 'N' || p.side === 'S') === down).sort((a, b) => Math.abs(a.k - mid) - Math.abs(b.k - mid));
-    for (const o of own) if (!set.some(k => Math.abs(k - o.k) < (down ? 9 : ROWS - 1))) add(o.k, true);
+    for (const o of own) if (Math.abs(o.k - mid) < (down ? 12 : 9) && !set.some(k => Math.abs(k - o.k) < (down ? 9 : ROWS - 1))) add(o.k, true);
     if (!set.length) add(mid + Math.round(rnd(1, +down)*6 - 3), true);
-    // every square but a park has a street across it with room for houses above, so that no part of the city is only a road through grass
-    if (!down) for (const v of new Set([...at.values()].filter(q => !q.pond).map(q => q.y))) if (!set.some(k => k > v*N + 10 && k < (v + 1)*N - 5)) add(Math.round((v + 0.5)*N) + Math.sign(mid - (v + 0.5)*N)*Math.round(rnd(8, v)*9 + 3));
     const step = down ? COLUMNS : ROWS, from = set.slice().sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0], jig = k => Math.round(rnd(2, +down, k)*(down ? 6 : 2) - (down ? 3 : 0));
     const wide = at.has('1,0') || at.has('0,1') && at.has('1,1'), want = down ? (wide ? 3 : 1) : Math.max(2, Math.ceil(list.length/(P ? 2.6 : wide ? 4 : 3.4)));
     for (let n = 1; n < 8 && set.length < want; n++) for (const s of mid > from ? [1, -1] : [-1, 1]){ const at = from + s*(n*step + jig(n*s)), k = down ? at : fits(at); if (set.length < want && k > 6 && k < M - 8) add(k); }
@@ -122,7 +122,6 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
   const astride = (x, y, w, h) => Math.floor(x/N) !== Math.floor((x + w - 1)/N) || Math.floor(y/N) !== Math.floor((y + h - 1)/N) || x % N === 0 || y % N === 0 || (x + w) % N === 0 || (y + h) % N === 0;
   const gardens = [], clash = (x, y, w, h) => [...built, ...gardens].some(o => x < o.x + o.w + T.GAP && o.x < x + w + T.GAP && y < o.y + o.h + T.GAP && o.y < y + h + T.GAP);
   const bare = (x, y, w, h) => { for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if ((j < h && road.has(id(x + i, y + j))) || grass.has(id(x + i, y + j)) || fence.has(id(x + i, y + j)) || (!road.has(id(x + i, y + j)) && !ok(x + i, y + j))) return false; return true; };
-  const empty = (x, y) => !built.some(b => Math.floor(b.x/N) === Math.floor(x/N) && Math.floor(b.y/N) === Math.floor(y/N));
   for (const [k, what] of order.entries()){
     // a fenced garden takes a place on the street now and then, as a house would
     if (!P && k % PER_GARDEN === PER_GARDEN - 1){ const [w, h] = GARDEN; let pick = null;
@@ -133,7 +132,7 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
     // what nobody enters needs no street: it stands where there is room, near the middle
     if (P && !b.door){ let best = null;
       for (let y = 3; y < M - b.h - 3; y++) for (let x = 3; x < M - b.w - 3; x++){ const cost = Math.hypot(x + b.w/2 - middle[0], y + b.h/2 - middle[1]) + 14*rnd(6, k, x >> 2, y >> 2); if (best && cost >= best.cost) continue;
-        if (astride(x, y, b.w, b.h) || clash(x, y, b.w, b.h)) continue; let free = true;
+        if (astride(x, y, b.w, b.h) || clash(x, y, b.w, b.h) || !built.some(o => x < o.x + o.w + 7 && o.x < x + b.w + 7 && y < o.y + o.h + 7 && o.y < y + b.h + 7)) continue; let free = true;      // among the others, not on its own
         for (let j = -3; j < b.h + 3 && free; j++) for (let i = -3; i < b.w + 3; i++){ const c = id(x + i, y + j); if (!ok(x + i, y + j) || (i >= -1 && j >= -1 && i <= b.w && j <= b.h && (road.has(c) || grass.has(c)))){ free = false; break; } }
         if (free) best = { cost, me:{ id:what, x, y, w:b.w, h:b.h, front:'paving', cells:b.cells, blind:true, door:[x + dx, y + dy] } }; }
       if (best) built.push(best.me); else left++; continue; }
@@ -142,10 +141,10 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
     for (const c of road){ const sx = c % M, sy = (c/M) | 0; if (road.has(c - M)) continue;             // the top edge of a street, under the door
       const x = sx - dx, y = P ? sy - 1 - b.h : sy - gap - b.h; if ((!P && dy !== b.h - 1) || y < 1 || x < 1) continue;
       if (astride(x, y, b.w, b.h)) continue;
-      const cost = (P ? 0.5 : 0.2)*Math.hypot(x + b.w/2 - middle[0], (y + b.h - middle[1])*1.1) + (what === 'house' ? 0.35*T.next(built, x, y, b) + 5*rnd(6, k, x, y) - (lawn ? 4 : 0) : 3*rnd(6, k, x, y)) - (!SERVICES.includes(what) && empty(x, y) ? 14 : 0) - (parks.some(p => Math.abs(sy - (p.y0 - 4)) < 3 && x > p.x0 && x < p.x1) ? 7 : 0);
+      const cost = (P ? 0.8 : 0.7)*Math.hypot(x + b.w/2 - middle[0], (y + b.h - middle[1])*1.1) + (what === 'house' ? 0.35*T.next(built, x, y, b) + 5*rnd(6, k, x, y) - (lawn ? 4 : 0) : 3*rnd(6, k, x, y)) - (parks.some(p => Math.abs(sy - (p.y0 - 4)) < 3 && x > p.x0 && x < p.x1) ? 7 : 0);
       if (pick && cost >= pick.cost) continue;
       const me = { id:what, x, y, w:b.w, h:b.h, door:[x + dx, y + dy], front:P ? 'paving' : lawn ? 'grass' : 'dirt', ...(P ? { cells:b.cells, ...(b.door ? {} : { blind:true }) } : {}) }, step = notch ? Array.from({ length:notch[1] }, (_, i) => id(x + notch[0] + i, sy - 1)) : [];
-      if (clash(x, y, b.w, b.h)) continue;
+      if (clash(x, y, b.w, b.h) || (built.length && !built.some(o => x < o.x + o.w + 12 && o.x < x + b.w + 12 && y < o.y + o.h + 12 && o.y < y + b.h + 12))) continue;      // close to another
       let free = true; for (let j = -side; j < b.h + (P ? 1 : gap) && free; j++) for (let i = -side; i < b.w + side; i++) if (road.has(id(x + i, y + j)) || grass.has(id(x + i, y + j)) || fence.has(id(x + i, y + j)) || !ok(x + i, y + j)){ free = false; break; }
       if (!free || ((lawn || P) && ![0, 1, 2].every(i => road.has(id(sx - 1 + i, sy)))) || (notch && !step.every(c => road.has(c + M) && !road.has(c)))) continue;
       if (!lawn && !P){ const all = notch ? new Set([...road, ...step]) : road; if (!T.touches(kit, me, all, M) || (notch && !T.tidy(all, M))) continue; }
@@ -162,18 +161,21 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
   { const gone = new Set([...before].filter(c => !road.has(c))), next = c => [c - 1, c + 1, c - M, c + M], todo = [...grass]; for (const c of todo) for (const d of next(c)) if (gone.has(d) && !grass.has(d)){ grass.add(d); todo.push(d); } }
   for (const c of grass) if (road.has(c)) grass.delete(c);
   if (!whole(road, grass, ends, M, parks)) return { why:'a street cut off' };
-  // every square of the city but a park has something standing in it
-  const vacant = [...at.values()].filter(q => !q.pond && empty(q.x*N, q.y*N)).length;
+  // the buildings stand close together: how far they are from their own middle, on average
+  const heart = [0, 1].map(d => built.reduce((n, b) => n + (d ? b.y + b.h/2 : b.x + b.w/2), 0)/built.length), wide = built.reduce((n, b) => n + Math.hypot(b.x + b.w/2 - heart[0], b.y + b.h/2 - heart[1]), 0)/built.length;
   // and no long stretch of bare road between one part and the next
   const apart = [0, 1].reduce((n, d) => { const at = built.map(b => d ? b.y + b.h/2 : b.x + b.w/2).sort((a, b) => a - b); return n + at.slice(1).reduce((m, v, k) => Math.max(m, v - at[k] - 16), 0); }, 0);
   let ground = null;
   if (P){
-    ground = paintCity({ M, N, streets:new Set([...inner].filter(c => road.has(c))), road, buildings:built, P, room:(x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!ok(x + i, y + j)) return false; return true; }, legal:kit.legal, dirt:kit.dirt, grass:kit.grass, flower:kit.flower, rnd });
+    ground = paintCity({ find:kit.find, M, N, streets:new Set([...inner].filter(c => road.has(c))), road, buildings:built, P, room:(x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!ok(x + i, y + j)) return false; return true; }, legal:kit.legal, dirt:kit.dirt, grass:kit.grass, flower:kit.flower, rnd });
     if (ground.why) return ground;
     for (const c of ground.paint.keys()) grass.delete(c);
   }
+  // the core: what is near a building, a park or a street between them. The rest of the squares is wild
+  const core = new Uint8Array(M*M); { const near = (x0, y0, x1, y1, d) => { for (let y = Math.max(0, y0 - d); y <= Math.min(M - 1, y1 + d); y++) for (let x = Math.max(0, x0 - d); x <= Math.min(M - 1, x1 + d); x++) core[id(x, y)] = 1; };
+    for (const b of built) near(b.x, b.y, b.x + b.w - 1, b.y + b.h - 1, CORE); for (const p of parks) near(p.x0, p.y0, p.x1, p.y1, 2); for (const c of inner) if (road.has(c)) near(c % M, (c/M) | 0, c % M, (c/M) | 0, CORE - 1); }
   const open = openGround();
-  return { M, road, grass, ...(ground || {}), buildings:built, parks, open, decor:decorate(open), score:left*80 + vacant*150 + apart*4 + spread + road.size*0.05 + (before.size - road.size)*0.02 };
+  return { M, road, grass, ...(ground || {}), buildings:built, parks, open, core, dress:() => decorate(open), score:left*80 + wide*6 + apart*4 + spread + road.size*0.05 + (before.size - road.size)*0.02 };
 
   // ---- what a street looks like anywhere in the city: the parks' fence, flower beds in the yards and by the streets, and
   // the fenced gardens. Returns a map of tile to metatile
@@ -188,13 +190,29 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
       for (let i = 0; i < w; i++) for (let j = 0; j < h; j++){ const l = i === 0, r = i === w - 1, t = j === 0, b = j === h - 1; if (!l && !r && !t && !b) continue; if (b && i > 1 && i < w - 2) continue;
         out.set(id(x + i, y + j), t ? (l ? POST.tl : r ? POST.tr : POST.rail) : b ? (l ? POST.bl : r ? POST.br : POST.rail) : POST.post); }
       bed(x + 2, y + 1, w - 4, h - 3); hold(x - 1, y - 1, x + w, y + h); }
-    if (P) return out;
+    if (P) return furnish(out, taken, open);
     // a bed at the foot of a house, between it and the next, where there is one
     for (const [k, b] of built.entries()) if (b.id === 'house' && rnd(8, k) < 0.6){ const x = b.x + b.w, y = b.y + b.h - 1, below = [-1, 0, 1, 2].map(i => road.has(id(x + i, y + 1)));
       if (free(x, y, x + 1, y) && !road.has(id(x + 2, y)) && !built.some(o => o.id !== 'house' && o.x === x + 2 && o.y <= y && y < o.y + o.h) && (below.every(v => v) || !below[1] && !below[2])) {      // no flower stands over the corner of a street, or against its side or a shop's wall
          out.set(id(x, y), FLOWER); out.set(id(x + 1, y), FLOWER); taken[id(x, y)] = taken[id(x + 1, y)] = 1; } }
     // beds along the streets' lower side, and along the paths of the parks
     for (const c of [...road].sort((a, b) => a - b)){ const x = c % M, y = ((c/M) | 0) + 2; if (road.has(c + M) || rnd(9, (x/7) | 0, y) > 0.45 || x % 7 !== 2 || !free(x - 1, y - 1, x + 3, y + 2)) continue; bed(x, y, 3, 2); }
+    return furnish(out, taken, open);
+  }
+  // ponds, trees and gardens wherever the ground is still bare
+  function furnish(out, taken, open){
+    if (ground) for (const c of ground.paint.keys()) taken[c] = 1;
+    for (const [c, t] of fillCity({ M, astride, rnd, ponds:parks.length ? 0 : 2, at:(x, y) => open[id(x, y)] && core[id(x, y)] && !taken[id(x, y)] })) out.set(c, t);
+    // lots gone wild round the core: a fence with gaps, tall grass inside
+    // each with a clearing to the streets; a lot nobody could walk to is not set
+    const wilds = c => inCity(c % M, (c/M) | 0) && clear(c % M, (c/M) | 0) && !taken[c] && !(out.has(c) && !SOFT.includes(out.get(c))), step = c => [c - 1, c + 1, c - M, c + M].filter(d => d >= 0 && d < M*M);
+    const met = new Set([...road, ...grass]); for (const c of met) for (const d of step(c)) if (open[d] && wilds(d)) met.add(d);
+    for (const [cells, inside] of wildLots({ M, astride, rnd, at:(x, y) => inCity(x, y) && clear(x, y) && !core[id(x, y)] && !taken[id(x, y)] && !out.has(id(x, y)) })){
+      const shut = c => cells.has(c) && cells.get(c) !== null && !SOFT.includes(cells.get(c)), from = new Map([[inside, -1]]); let end = -1;
+      for (const c of from.keys()){ if (met.has(c)){ end = c; break; } for (const d of step(c)) if (!from.has(d) && wilds(d) && !shut(d)) from.set(d, c); }
+      if (end < 0) continue;
+      for (const [c, t] of cells){ if (t !== null) out.set(c, t); open[c] = 1; }
+      for (let c = end; c >= 0; c = from.get(c)) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const d = c + j*M + i; if (wilds(d)){ open[d] = 1; met.add(d); } } }
     return out;
   }
   function openGround(){
@@ -249,10 +267,10 @@ function whole(road, grass, ends, M, parks){
 // A side towards another square of the city is open wherever both squares are; openings of other sides are the caller's.
 function cutSquare(plan, q, N, clear, stateOf, kit, has){
   const { M } = plan, X0 = q.x*N, Y0 = q.y*N, id = (x, y) => (Y0 + y)*M + X0 + x, own = c => { const x = c % M - X0, y = ((c/M) | 0) - Y0; return x >= 0 && y >= 0 && x < N && y < N ? y*N + x : -1; };
-  const road = new Set(), reserved = new Uint8Array(N*N), openings = {}, walls = new Map(), paint = new Map(), stone = new Set(), buildings = [], open = new Uint8Array(N*N);
+  const road = new Set(), reserved = new Uint8Array(N*N), openings = {}, walls = new Map(), paint = new Map(), stone = new Set(), buildings = [], open = new Uint8Array(N*N), wild = new Uint8Array(N*N);
   // is there street just past the square's edge? undefined where that is outside the city
   const past = (x, y) => has(Math.floor((X0 + x)/N), Math.floor((Y0 + y)/N)) ? plan.road.has(id(x, y)) : undefined;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x, g = id(x, y); open[c] = plan.open[g];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ const c = y*N + x, g = id(x, y); open[c] = plan.open[g]; wild[c] = plan.core[g] ? 0 : 1;
     if (plan.grass.has(g)) reserved[c] = 2;
     if (plan.paint && plan.paint.has(g)){ const s = plan.paint.get(g); if (kit.walk(s)){ reserved[c] = 2; paint.set(c, s); } else walls.set(c, s); if (plan.stone.has(g)) stone.add(c); continue; }
     if (!plan.road.has(g)) continue;
@@ -262,7 +280,7 @@ function cutSquare(plan, q, N, clear, stateOf, kit, has){
     if (plan.paint) continue;
     for (let j = -1; j <= b.h; j++) for (let i = -1; i <= b.w; i++){ const c = (y + j)*N + x + i; if (i >= 0 && j >= 0 && i < b.w && j < b.h) walls.set(c, kit[b.id].cells[j*b.w + i]); else if (!reserved[c]) reserved[c] = 2; } }
   for (const [g, tile] of plan.decor){ const c = own(g); if (c >= 0) walls.set(c, stateOf(tile)); }
-  const solid = g => (plan.decor.has(g) && plan.decor.get(g) !== FLOWER) || !!(plan.paint && plan.paint.has(g) && !kit.walk(plan.paint.get(g)));
+  const solid = g => (plan.decor.has(g) && !SOFT.includes(plan.decor.get(g))) || !!(plan.paint && plan.paint.has(g) && !kit.walk(plan.paint.get(g)));
   for (const [side, [dx, dy]] of Object.entries(OUT)) if (has(q.x + dx, q.y + dy)){
     // on the paving every tile is known: open where the player can walk on both sides
     const known = k => { const x = dx ? (dx > 0 ? N - 1 : 0) : k, y = dy ? (dy > 0 ? N - 1 : 0) : k, both = [id(x, y), id(x + dx, y + dy)]; return !!plan.paint && both.every(g => plan.paint.has(g)) && both.every(g => kit.walk(plan.paint.get(g))); };
@@ -270,6 +288,6 @@ function cutSquare(plan, q, N, clear, stateOf, kit, has){
     const cells = []; for (let k = 0; k < N; k++){ let a = k, b = k; if (!free(k)) continue; while (a > 0 && free(a - 1)) a--; while (b < N - 1 && free(b + 1)) b++; if (b - a >= 3 || known(k)) cells.push((dy ? (dy > 0 ? N - 1 : 0) : k)*N + (dx ? (dx > 0 ? N - 1 : 0) : k)); }
     if (cells.length) openings[side] = cells;
     const kept = new Set(cells); for (let k = 0; k < N; k++){ const c = (dy ? (dy > 0 ? N - 1 : 0) : k)*N + (dx ? (dx > 0 ? N - 1 : 0) : k); if (!kept.has(c)) open[c] = 0; } }
-  return { road, past, reserved, openings, buildings, walls, open, paint, stone };
+  return { road, past, reserved, openings, buildings, walls, open, wild, paint, stone };
 }
-module.exports = { layCity, cutSquare, POST, FLOWER };
+module.exports = { layCity, cutSquare, POST, FLOWER, TALL:13 };
