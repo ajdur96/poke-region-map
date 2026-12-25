@@ -144,7 +144,7 @@ function technical(kb, sec, maps, seams, approved = null, scenery = []){
 const planks = b => { const out = []; if ('x' in b) for (let y = b.y0 + 1; y < b.y1; y++) out.push([b.x, y], [b.x + 1, y]); else for (let x = b.x0 + 1; x < b.x1; x++) out.push([x, b.y], [x, b.y + 1]); return out; };
 const VIEW = [19, 17], ALIVE = 14;                       // tiles round the player where the engine keeps objects moving, and how many it can besides the player and a follower
 function inside(kb, list, approved = null){
-  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), after = floors.filter(f => f.switches).map(f => { const blocks = f.blocks.slice(); for (const [c, b] of f.switches.after) blocks[c] = b; return { ...f, blocks }; }),          // barriers as a statue's switch leaves them
+  const floors = list.flatMap(l => l.floors.map(f => ({ ...f, sec:f.secondary || l.secondary, of:l }))), beds = list.filter(l => l.seabed).map(l => ({ ...l.seabed, sec:l.seabed.secondary, of:l })), after = floors.filter(f => f.buttons).map(f => { const blocks = f.blocks.slice(); for (const b of f.buttons){ blocks[b.at[1]*f.w + b.at[0]] = PRESSED; blocks[b.hole[1]*f.w + b.hole[0]] = SHUT_HOLE; } blocks[f.w + 13] = SHUT_DOOR; return { ...f, blocks }; }).concat(floors.filter(f => f.switches).map(f => { const blocks = f.blocks.slice(); for (const [c, b] of f.switches.after) blocks[c] = b; return { ...f, blocks }; })),          // barriers as a statue's switch leaves them, holes and buttons as the last button does
     t = technical(kb, 'general', [...floors, ...beds, ...after], [], approved), issues = t.issues.slice(), onFoot = [], falls = [];
   floors.forEach((f, map) => {
     const K = kbIndex(kb, f.sec), cells = f.blocks.map(unpack), at = ([x, y]) => y*f.w + x, start = at(f.ways.out || f.ways.back), stand = c => cells[c].coll === 0, bad = (c, rule) => issues.push({ map, x:c % f.w, y:(c/f.w) | 0, rule });
@@ -163,6 +163,7 @@ function inside(kb, list, approved = null){
     } }
     return { seen, got, into, jumped }; };
     if (f.switches){ switched(f, cells, K, bad); return; }
+    if (f.puzzle){ tricked(f, cells, K, bad); return; }
     const { seen, got, into, jumped } = walk(new Set()); onFoot[map] = got;
     // cracked ground, which gives way at the first step: everything else is reached without it; the fall is looked at below
     const weak = cells.flatMap((v, c) => (/^CRACKED_FLOOR/.test(K.behaviour(v.id)) ? [c] : [])), told = new Set((f.cracks || []).map(at)); if (weak.length !== told.size || weak.some(c => !told.has(c))) bad(start, 'cracked ground that is not listed');
@@ -217,6 +218,23 @@ function inside(kb, list, approved = null){
   for (const { map, thin, w, below } of falls){ const f = floors[below], K = f && kbIndex(kb, f.sec); for (const c of thin){ const x = c % w, y = (c/w) | 0, n = f && x < f.w ? y*f.w + x : -1, v = n >= 0 && f.blocks[n] !== undefined ? unpack(f.blocks[n]) : null; if (!v || v.coll || v.elev !== 3 || K.behaviour(v.id) !== 'CAVE' || !onFoot[below].has(n) || Object.values(f.ways).some(p => p[0] === x && p[1] === y)) issues.push({ map, x, y, rule:'a fall with no open ground below' }); } }
   for (const l of list) if (l.needs && !l.floors.some(f => (l.needs === 'smash' ? (f.objects || []).some(o => o.way) : f.surfWay))) issues.push({ rule:`a door behind ${l.needs} and no floor that asks for it` });
   return { pass:!issues.length, floors:floors.length, pairsChecked:t.pairsChecked, issues, approvedPairsUsed:t.approvedPairsUsed };
+}
+
+// A room of a trick house (trick.js), played by the keys: from the mat to the scroll, by it to the door, and from anywhere, however few buttons are pressed, on
+// to both; with the door open (all holes are shut then) back to the mat too. Nobody gets by the holes without their buttons.
+const PRESSED = 601 | (3 << 12), SHUT_HOLE = 618, SHUT_DOOR = 631 | (1 << 10) | (3 << 12);
+function tricked(f, cells, K, bad){
+  const w = f.w, at = ([x, y]) => y*w + x, door = at(f.ways.on), start = at(f.ways.out || f.ways.back), scroll = at(f.scroll), button = new Map((f.buttons || []).map((b, k) => [at(b.at), k])), hole = new Map((f.buttons || []).map((b, k) => [at(b.hole), k])), pad = new Map((f.pads || []).flatMap(([a, b]) => [[at(a), at(b)], [at(b), at(a)]]));
+  const all = (1 << hole.size) - 1, slick = c => /PUZZLE_8_FLOOR/.test(K.behaviour(cells[c].id)), open = (c, m) => cells[c] && c !== (f.reward ? at(f.reward) : -1) && (hole.has(c) ? m >> hole.get(c) & 1 : !cells[c].coll), slid = new Set();
+  const next = ([c, m]) => [1, -1, w, -w].flatMap(d => { const go = q => { const n = q + d; return n >= 0 && n < cells.length && (Math.abs(d) > 1 || ((n/w) | 0) === ((q/w) | 0)) && open(n, m) ? n : null; }; let n = go(c); if (n === null || n === door) return []; while (slick(n)){ slid.add(n); const o = go(n); if (o === null || o === door) break; n = o; } if (pad.has(n)){ slid.add(n); n = pad.get(n); } return [[n, button.has(n) ? m | (1 << button.get(n)) : m]]; });
+  const reach = (c, m) => { const seen = new Map([[c*64 + m, [c, m]]]), into = new Map(); for (const [k, s] of seen) for (const n of next(s)){ const o = n[0]*64 + n[1]; if (!into.has(o)) into.set(o, []); into.get(o).push(k); if (!seen.has(o)) seen.set(o, n); } return { seen, into }; };
+  const home = ({ seen, into }, goal, rule) => { const got = new Set([...seen].filter(([, s]) => goal(s[0])).map(([k]) => k)); for (const k of got) for (const p of into.get(k) || []) got.add(p); for (const [k, s] of seen) if (!got.has(k)) bad(s[0], rule); }, byScroll = c => [1, -1, w, -w].some(d => c + d === scroll);
+  const first = reach(start, 0), later = reach(door + w, all); home(first, byScroll, 'no way to the scroll from here'); home(first, c => c === door + w, 'no way to the door from here'); home(later, c => c === start, 'no way back out from here');
+  if (hole.size && [...first.seen.values()].some(([c, m]) => c === door + w && m !== all)) bad(door, 'a door that needs no buttons');
+  const stood = new Set([...first.seen.values(), ...later.seen.values()].map(([c]) => c)); cells.forEach((v, c) => { if (!v.coll && c !== door && c !== start + 1 && !stood.has(c) && !slid.has(c) && !slick(c) && c !== (f.reward ? at(f.reward) : -1)) bad(c, 'open tile nobody can reach'); if (/GYM_WARP/.test(K.behaviour(v.id)) !== pad.has(c)) bad(c, 'a warp pad that leads nowhere, or a warp with no pad'); });
+  for (const [, c] of Object.entries(f.buttons || []).flatMap(([, b]) => [[0, at(b.hole)]])) if (!cells[c].coll) bad(c, 'a hole the player walks over');
+  if (f.reward && ![1, -1, w, -w].some(d => stood.has(at(f.reward) + d))) bad(at(f.reward), 'a reward out of reach'); if (!cells[scroll].coll) bad(scroll, 'a scroll the player walks over');
+  if (K.behaviour(cells[door].id) !== 'NON_ANIMATED_DOOR' || K.behaviour(cells[start].id) !== 'SOUTH_ARROW_WARP' || K.behaviour(cells[start + 1].id) !== 'SOUTH_ARROW_WARP') bad(door, 'no door, or no mat');
 }
 
 // What lies under the dive spots (diveSpot.js): the diver gets from the square's deep water along the seabed to the reward and back, comes up nowhere but

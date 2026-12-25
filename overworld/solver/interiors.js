@@ -18,6 +18,7 @@ const Mauville = typeof module !== 'undefined' && module.exports ? require('./ma
 const Mansion = typeof module !== 'undefined' && module.exports ? require('./mansion.js') : root.OverworldMansion;
 const Pillar = typeof module !== 'undefined' && module.exports ? require('./pillar.js') : root.OverworldPillar;
 const Wreck = typeof module !== 'undefined' && module.exports ? require('./wreck.js') : root.OverworldWreck;
+const Trick = typeof module !== 'undefined' && module.exports ? require('./trick.js') : root.OverworldTrick;
 const names = goes => (goes === 'up' ? ['1F', '2F', '3F', 'Peak'] : ['1F', 'B1F', 'B2F']);
 const hash = (...v) => v.reduce((h, n) => { h = Math.imul(h ^ (n >>> 0), 0x01000193) >>> 0; return (h ^ (h >>> 13)) >>> 0; }, 0x811c9dc5);
 
@@ -67,6 +68,12 @@ function interiors(squares, rules, styles, seed){
     if (l.kind === 'tower'){          // up stairs set in the walls, over cracked ground that gives way; black beyond its edges
       const L = rules.pillar, floors = Pillar.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its tower hold together`);
       out.push({ square:i, kind:l.kind, look:'pillar', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, ...(k ? {} : { gates:{ out:'S' } }), ...(f.cracks ? { cracks:f.cracks } : {}) })) });
+      continue;
+    }
+    if (l.kind === 'trick-house'){          // three rooms, each with a puzzle of another kind, a scroll and a locked door; behind the last one the player is out in front again
+      const L = rules.trick, floors = Trick.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no rooms for its trick house hold together`);
+      const n = turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDA) % style.rewards.length - 1) + 1;
+      out.push({ square:i, kind:l.kind, look:'trick', secondary:L.secondary, goes:'up', music:L.music, border:L.black, item:style.rewards[n % style.rewards.length], floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, gates:{ [k ? 'back' : 'out']:'S' }, puzzle:f.puzzle, scroll:f.scroll, ...(f.buttons ? { buttons:f.buttons } : {}), ...(f.pads ? { pads:f.pads } : {}), ...(f.reward ? { reward:f.reward } : {}) })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

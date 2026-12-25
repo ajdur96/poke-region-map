@@ -33,7 +33,9 @@
     "cabinRows": "shipwreck: rows of cabins behind each deck's doors, as many beside each other as the deck is wide for",
     "rounds": "shipwreck: cabins with two doors into the same section, at least and at most",
     "moundRows": "dive spot: rows of mounds in a hidden chamber, fewest and most. mounds: share of the places in them that hold one, 0 to 1. pillarRows: pairs of pillars in the room behind it. Its rooms are roomWidth wide and as long as these ask for",
-    "rewards": "dive spot: what lies at its end, by where it comes up: cove, a pocket of sea shut in by rocks, or chamber, two hidden rooms. The spots of a region take them in turn, the region's seed says from where",
+    "rewards": "trick house: what lies in its last room. dive spot: what lies at its end, by where it comes up: cove, a pocket of sea shut in by rocks, or chamber, two hidden rooms. The houses and spots of a region take them in turn, the region's seed says from where",
+    "holes": "trick house: holes in the maze of the room with buttons, fewest and most; each has a button that shuts it. parts: in how many parts the maze with warp pads falls, fewest and most. loose: share of its walls left out besides, 0 to 1. more: pairs of pads that lead nowhere new, at most. balls: share of the polished floor with an iron ball on it",
+    "least": "trick house: least key presses from the mat to the scroll, and from the mat to the door, for each kind of room",
     "empty": "shipwreck: chance that a place for a cabin stays empty; doors with no cabin are locked and say so",
     "floods, pools": "shipwreck: chance that sea water stands in a section's corner on each deck, and in a cabin, 0 to 1",
     "beds, broken": "shipwreck: chance of a bed on either side of a cabin, and that a door is broken in",
@@ -159,6 +161,10 @@
     "dive-spot": {
       "roomWidth": [17, 23], "moundRows": [2, 4], "mounds": 0.8, "pillarRows": [1, 3],
       "rewards": { "cove": ["ITEM_BIG_PEARL", "ITEM_STAR_PIECE", "ITEM_DEEP_SEA_SCALE", "ITEM_PEARL_STRING", "ITEM_DEEP_SEA_TOOTH"], "chamber": ["ITEM_RELIC_CROWN", "ITEM_ABILITY_CAPSULE", "ITEM_COMET_SHARD", "ITEM_PP_MAX"] }
+    },
+    "trick-house": {
+      "holes": [3, 4], "parts": [5, 7], "loose": 0.12, "more": 2, "balls": 0.12, "least": { "holes": [20, 30], "pads": [20, 30], "slippery": [7, 10] },
+      "rewards": ["ITEM_RARE_CANDY", "ITEM_TIMER_BALL", "ITEM_HARD_STONE", "ITEM_SMOKE_BALL", "ITEM_MAGNET", "ITEM_PP_MAX"]
     },
     "tower": {
       "floors": [[14, 14], [14, 14], [14, 14]], "pits": [1, 1, 1], "pitWidth": [3, 7], "pitHeight": [4, 6], "rubble": [18, 14, 12], "cracked": [0, 22, 20], "ladderSteps": [18, 20, 18]

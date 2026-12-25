@@ -44,6 +44,8 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `forest.js` | D4: the three parts of a deep forest, drawn as Petalburg Woods is: a maze of passages between blocks of trees, tall grass, ledges, ponds, and gates that lead from part to part. `testForest.js` runs the gates over many of them. |
 | `graves.js` | D4: the three floors of a cemetery, drawn as the inside of Mt. Pyre is: a maze one tile wide between gravestones, a wall across each floor with one flight of steps, and pale graves in nooks of their own. Browser-loadable. Tests: `testGraves.js`. |
 | `pillar.js` | D4: the three floors of a tower, drawn as the inside of Sky Pillar is: a pit, rubble and cracked ground a floor, always over open ground |
+| `trick.js` | D4: the three rooms of a trick house: buttons and holes, warp pads, a slippery floor; each is played through before it is taken |
+| `diveSpot.js` | D4: what lies under a dive spot at sea: the seabed, and a hidden chamber where it doesn't come up in a cove |
 | `wreck.js` | D4: the three decks of a shipwreck, drawn as the inside of the Abandoned Ship is: sections that only cabins with two doors join, all on one map |
 | `chambers.js` | D4: the three floors of ruins drawn as FireRed's Tanoby chambers are: walls one tile thick on a grid, square rooms, a maze of passages, and a room of slabs that collapse. The other two kinds of ruin, Dotted Hole and Mirage Tower, are drawn by `cave.js`. Browser-loadable |
 | `sewer.js` | D4: the three floors of a sewer: a maze of corridors three tiles wide with no rooms, dry or under water, in the walls of Emerald's Aqua Hideout. Browser-loadable. Tests: `testSewer.js`. |

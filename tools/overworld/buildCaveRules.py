@@ -202,6 +202,34 @@ def seabed(kb):
     return {**SEABED, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for p in kb['adjacency']['underwater'][d]} if a in ids and b in ids) for d in ('east', 'south')}}
 
 
+# A trick house (overworld/solver/trick.js), as the eight rooms of Emerald's: low walls by the sides they go on to (1 east, 2 south, 4 west, 8 north), its
+# buttons and holes, warp pads, polished floor with iron balls, and what each turns into: a button pressed, a hole shut, the door open. door: open here, shut by a script until the code is written on it
+TRICK = {'secondary': 'trickhousepuzzle', 'music': 'MUS_TRICK_HOUSE', 'black': 1, 'floor': 520, 'shade': 528, 'mat': [529, 530], 'scroll': 531, 'hole': 617, 'button': 600, 'pad': 647, 'shutHole': 618, 'pressed': 601, 'shutDoor': 631, 'openDoor': 523,
+         'back': {'plain': [513, 521], 'window': [517, 525], 'beam': [518, 526, 534]}, 'door': [[514, 623, 516], [522, 631, 524]], 'slick': {'floor': 619, 'ball': 620, 'ballMat': 532, 'ballShade': 533},
+         'wall': {'0': 644, '1': 641, '2': 640, '3': 649, '4': 643, '5': 642, '6': 650, '7': 659, '8': 656, '9': 657, '10': 648, '11': 652, '12': 658, '13': 660, '14': 651}}
+
+
+# what a thing in a trick house stands on: floor, polished floor, floor in the wall's shade, the shut door
+TRICK_ON = {600: 520, 601: 520, 617: 520, 618: 520, 647: 520, 531: 520, 532: 520, 620: 619, 533: 528, 534: 528, 523: 631}
+
+
+def trickPairs():
+    """Pairs Emerald's eight rooms don't show, but show with the bare floor in the place of what stands on it: a button, a hole, a pad or the scroll beside any end of a wall, a ball on the last row of polished floor."""
+    with open(os.path.join(OVERWORLD, 'metatileKb.json'), encoding='utf-8') as f:
+        near = json.load(f)['adjacency']['trickhousepuzzle']
+    ids, out = sorted(set(gather(TRICK)) - {TRICK['black']}), {}
+    for d in ('east', 'south'):
+        shown = {(a, b) for a, b, _ in near[d]}
+        out[d] = [[a, b] for a in ids for b in ids if (a, b) not in shown and (TRICK_ON.get(a, a), TRICK_ON.get(b, b)) in shown and not (d == 'south' and b == 534)]
+    return {**out, 'cells': [[523, 0, 3], [601, 0, 3], [618, 0, 0]]}
+
+
+def trick(kb):
+    ids, seen = set(gather(TRICK)), kb['cells']['trickhousepuzzle']
+    most = {m: max(seen[str(m)], key=lambda c: c[2])[:2] for m in ids if str(m) in seen}
+    return {**TRICK, 'solid': sorted(m for m, c in most.items() if c[0]), 'elevation': {str(m): c[1] for m, c in sorted(most.items())}, **{d: sorted([a, b] for a, b, _ in kb['adjacency']['trickhousepuzzle'][d] if a in ids and b in ids) + trickPairs()[d] for d in ('east', 'south')}}
+
+
 def sealed():
     return {**SEALED, 'passage': PASSAGE}
 
@@ -1088,7 +1116,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

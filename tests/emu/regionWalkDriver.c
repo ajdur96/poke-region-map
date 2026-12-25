@@ -212,6 +212,13 @@ int main(int argc, char** argv) {
             frames(2, 1u << KEY_A);
             frames(READ, 0);
         }
+        if (!strncmp(s->name, "read", 4)) {            // a sign to its end: B closes it without reading it again
+            frames(2, 1u << KEY_A);
+            for (int b = 0; b < 8; b++) {
+                frames(READ, 0);
+                frames(2, 1u << KEY_B);
+            }
+        }
         int walkAt = !strncmp(s->name, "push", 4) || !strncmp(s->name, "smash", 5);
         if (s->surf) {                 // facing the water, rock or boulder now: A opens the question, A again says yes; a rock or boulder is then walked at
             for (int t = 20; t < SURF_MAX && now.x == before.x && now.y == before.y; t += 20) {

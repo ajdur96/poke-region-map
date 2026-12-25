@@ -430,6 +430,86 @@ def switchedWalk(floor, grid, start, goal):
     fail(f'{floor["map"]}: no way from {start} to {goal}, whatever is pressed')
 
 
+def trickTour(floors, maps, kb, front):
+    """The moves of a trick house (overworld/solver/trick.js), from its doorstep back to it: in each room down every button, through every pair of warp pads both ways,
+    to the scroll, and with its code through the door; the reward in the last room and out by its door in front of the house; in again, through the open doors to
+    the last room, and all the way back out over the mats."""
+    moves, rooms = [], []
+    for f in floors:
+        b, sec = maps[f['map']]['blocks'], maps[f['map']]['layout']['secondary_tileset'].replace('gTileset_', '').lower()
+        cells = {(x, y): m for y, row in enumerate(b['metatile']) for x, m in enumerate(row)}
+        slick = {c for c, m in cells.items() if m >= NUM_PRIMARY and kb['tilesets'][sec][m % NUM_PRIMARY]['behaviour'] == 'TRICK_HOUSE_PUZZLE_8_FLOOR'}
+        pads = {tuple(a): tuple(o) for p in f.get('pads', []) for a, o in (p, p[::-1])}
+        rooms.append({'map': f['map'], 'door': tuple(f['ways']['on']), 'mat': tuple(f['ways'].get('out') or f['ways']['back']), 'scroll': tuple(f['scroll']), 'slick': slick, 'pads': pads, 'floor': {(x, y) for y, row in enumerate(b['collision']) for x, c in enumerate(row) if c == 0},
+                      'buttons': {tuple(o['at']): n for n, o in enumerate(f.get('buttons', []))}, 'holes': {tuple(o['hole']): n for n, o in enumerate(f.get('buttons', []))}, 'reward': tuple(f['reward']) if 'reward' in f else None})
+
+    def go(r, cur, goal, keys=''):
+        """From cur, a cell and the buttons that are down, by the fewest keys to where goal(cell, step) holds; then keys as they are."""
+        prev, q = {cur: None}, collections.deque([cur])
+        while q:
+            s = q.popleft()
+            for d, (dx, dy) in STEP.items():
+                def free(c):
+                    return c != r['door'] and c != r['reward'] and (c in r['floor'] or (c in r['holes'] and r['holes'][c] in s[1]))
+                n = (s[0][0] + dx, s[0][1] + dy)
+                if not free(n):
+                    continue
+                slid = n in r['slick']
+                while n in r['slick'] and free((n[0] + dx, n[1] + dy)):
+                    n = (n[0] + dx, n[1] + dy)
+                stepped, n = n, r['pads'].get(n, n)
+                t = (n, s[1] | {r['buttons'][n]} if n in r['buttons'] else s[1])
+                if t not in prev:
+                    prev[t] = (s, (d, (r['map'], *n), *(['warp'] if stepped != n else ['slide'] if slid else [])))
+                    q.append(t)
+                if goal(n, stepped):
+                    back, u = [], s
+                    while prev[u]:
+                        u, move = prev[u]
+                        back.append(move)
+                    moves.extend(back[::-1] + [(d, (r['map'], *n), *(['warp'] if stepped != n else ['slide'] if slid else []))])
+                    return t
+        fail(f'{r["map"]}: no way on from {cur[0]} with {len(cur[1])} buttons down')
+
+    def beside(r, cur, spot, kind):
+        """To a cell beside a thing, then face it: its cell if it is taken and stepped onto, else the player's own."""
+        near = {(spot[0] - dx, spot[1] - dy): d for d, (dx, dy) in STEP.items()}
+        if cur[0] not in near:
+            cur = go(r, cur, lambda n, stepped: n in near)
+        d = near[cur[0]]
+        moves.append((d.lower(), (r['map'], *spot), kind) if kind == 'smash' else (d, (r['map'], *cur[0]), kind))
+        return (spot, cur[1]) if kind == 'smash' else cur
+    for last in (False, True):
+        for k, r in enumerate(rooms):
+            moves.append(('U', (r['map'], *r['mat']), 'warp'))
+            cur, before = (r['mat'], frozenset(r['buttons'].values() if last else ())), (r['door'][0], r['door'][1] + 1)
+            if not last:
+                for n in r['buttons'].values():
+                    if n not in cur[1]:
+                        cur = go(r, cur, lambda c, stepped, n=n: r['buttons'].get(c) == n)
+                for pad in r['pads']:
+                    cur = go(r, cur, lambda c, stepped, pad=pad: stepped == pad)
+                cur = beside(r, cur, r['scroll'], 'read')
+                if r['reward']:
+                    cur = beside(r, cur, r['reward'], 'smash')
+                    r['reward'] = None
+            if last and k == len(rooms) - 1:
+                break
+            cur = go(r, cur, lambda c, stepped: c == before)
+            if not last:
+                moves.append(('U', (r['map'], *before), 'read'))
+        if not last:
+            moves.append(('U', front, 'warp'))
+    # the way back, first from the last room's mat
+    for k in range(len(rooms) - 1, -1, -1):
+        r = rooms[k]
+        if k < len(rooms) - 1:
+            cur = go(r, ((r['door'][0], r['door'][1] + 1), frozenset(r['buttons'].values())), lambda c, stepped: c == r['mat'])
+        up = rooms[k - 1]
+        moves.append(('D', (up['map'], up['door'][0], up['door'][1] + 1) if k else front, 'warp'))
+    return moves
+
+
 def doorWalk(floor, grid, start, goal):
     """The way over a floor whose parts are joined by doors (overworld/solver/wreck.js): [(key, cell, through a door)]."""
     doors = {(tuple(d['from']), d['key']): tuple(d['to']) for d in floor['doors']}
@@ -454,6 +534,8 @@ def doorWalk(floor, grid, start, goal):
 def inside(floors, maps, kb, front, far=None, through=False):
     """In at the door, over every terrace, bridge and ladder and under every bridge, off every ledge, onto every lake, out by the second door (`far`: the tile before it) and in
     again, to the far end of the last floor, and back to the tile before the door. `through`: only straight from door to door."""
+    if 'puzzle' in floors[0]:
+        return trickTour(floors, maps, kb, front)
     grids, jumps, ices = [], [], []
     for f in floors:
         m = maps[f['map']]

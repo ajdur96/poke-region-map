@@ -39,7 +39,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
+INSIDE = {'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
 SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -115,21 +115,61 @@ def fallScripts(folder, below, callback):
             f'{folder}_SetHoleWarp:\n\tsetstepcallback {callback}\n\tsetholewarp {below}\n\tend\n')
 
 
+TRICK_CODES = ['humble', 'patient', 'dizzy', 'cunning', 'tireless', 'sneaky', 'dazzling', 'modest', 'bold']
+TRICK_DOOR = (631, 523)                 # shut and open (rules-cave.json's trick)
+TRICK_HOUSES = 8                        # the engine has a variable for each of Emerald's eight rooms; a house of ours needs one
+
+
+def trickScripts(folder, f, house, room):
+    """The scripts of a room of a trick house (overworld/solver/trick.js). As in Emerald, the scroll holds a secret code that opens the door at the far end,
+    and the door stays open. One variable for each house: 2 * room + 1 once the room's scroll is read, 2 * room + 2 once its door is open. A floor button
+    shuts its hole until the player leaves the room; once the door is open all of them stay shut."""
+    var, read, opened = f'VAR_TRICK_HOUSE_PUZZLE_{house + 1}_STATE', 2*room + 1, 2*room + 2
+    code = TRICK_CODES[(3*house + room) % len(TRICK_CODES)]
+    (sx, sy), (dx, dy), buttons = f['scroll'], f['ways']['on'], f.get('buttons', [])
+    temps = [f'VAR_TEMP_{n + 1}' for n in range(len(buttons))]
+    out = f'\tmap_script MAP_SCRIPT_ON_TRANSITION, {folder}_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n'
+    out += f'{folder}_OnTransition:\n\tgoto_if_ge {var}, {opened}, {folder}_EventScript_AllShut\n\tend\n\n'
+    out += f'{folder}_EventScript_AllShut:\n' + ''.join(f'\tsetvar {t}, 1\n' for t in temps) + '\tend\n\n'
+    out += f'{folder}_OnLoad:\n' + ''.join(f'\tcall_if_eq {t}, 1, {folder}_EventScript_Press{n + 1}\n' for n, t in enumerate(temps))
+    out += f'\tcall_if_lt {var}, {opened}, {folder}_EventScript_ShutDoor\n\tend\n\n'
+    out += f'{folder}_EventScript_ShutDoor:\n\tsetmetatile {dx}, {dy}, {TRICK_DOOR[0]}, TRUE\n\treturn\n\n'
+    for n, (b, t) in enumerate(zip(buttons, temps)):
+        out += (f'{folder}_EventScript_Button{n + 1}::\n\tlockall\n\tsetvar {t}, 1\n\tplayse SE_PIN\n\tcall {folder}_EventScript_Press{n + 1}\n\tspecial DrawWholeMapView\n\treleaseall\n\tend\n\n'
+                f'{folder}_EventScript_Press{n + 1}:\n\tsetmetatile {b["at"][0]}, {b["at"][1]}, METATILE_TrickHousePuzzle_Button_Pressed, FALSE\n'
+                f'\tsetmetatile {b["hole"][0]}, {b["hole"][1]}, METATILE_TrickHousePuzzle_Door_Shuttered, FALSE\n\treturn\n\n')
+    out += (f'{folder}_EventScript_Scroll::\n\tlockall\n\tgoto_if_ge {var}, {read}, {folder}_EventScript_ReadAgain\n\tsetvar {var}, {read}\n\tplayse SE_SELECT\n'
+            f'\tmsgbox {folder}_Text_FoundScroll, MSGBOX_DEFAULT\n\treleaseall\n\tend\n\n{folder}_EventScript_ReadAgain:\n\tmsgbox {folder}_Text_ReadAgain, MSGBOX_DEFAULT\n\treleaseall\n\tend\n\n'
+            f'{folder}_EventScript_Door::\n\tlockall\n\tgoto_if_ge {var}, {opened}, {folder}_EventScript_DoorIsOpen\n\tgoto_if_eq {var}, {read}, {folder}_EventScript_OpenDoor\n'
+            f'\tmsgbox {folder}_Text_Locked, MSGBOX_DEFAULT\n\treleaseall\n\tend\n\n{folder}_EventScript_DoorIsOpen:\n\treleaseall\n\tend\n\n'
+            f'{folder}_EventScript_OpenDoor:\n\tmsgbox {folder}_Text_Opened, MSGBOX_DEFAULT\n\tsetvar {var}, {opened}\n\tplayse SE_PIN\n\tsetmetatile {dx}, {dy}, {TRICK_DOOR[1]}, FALSE\n\tspecial DrawWholeMapView\n\treleaseall\n\tend\n\n'
+            f'{folder}_Text_FoundScroll:\n\t.string "{{PLAYER}} found a scroll with a\\n"\n\t.string "secret code on it.\\p"\n\t.string "“TRICK MASTER is {code}.”$"\n\n'
+            f'{folder}_Text_ReadAgain:\n\t.string "The scroll says:\\n"\n\t.string "“TRICK MASTER is {code}.”$"\n\n'
+            f'{folder}_Text_Locked:\n\t.string "The door is locked. It has a space\\n"\n\t.string "to write a secret code in.$"\n\n'
+            f'{folder}_Text_Opened:\n\t.string "{{PLAYER}} wrote the secret code on\\n"\n\t.string "the door.\\p"\n\t.string "“TRICK MASTER is {code}.”\\p"\n\t.string "The lock clicked open!$"\n')
+    events = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': f'{folder}_EventScript_{what}'} for (x, y), what in (((sx, sy), 'Scroll'), ((dx, dy), 'Door'))]
+    steps = [{'type': 'trigger', 'x': b['at'][0], 'y': b['at'][1], 'elevation': 3, 'var': t, 'var_value': '0', 'script': f'{folder}_EventScript_Button{n + 1}'} for n, (b, t) in enumerate(zip(buttons, temps))]
+    return out, events, steps
+
+
 def insideMaps(solved, names, name):
     """The floors behind the landmark doors (overworld/solver/interiors.js), joined by warps: the doorway to the way out of the
     first floor, each ladder to its other end. Returns the maps, each landmark's list of floors for the package, and the
     warp each square's doorway needs."""
-    maps, floorsOf, doors = [], {}, {}
+    maps, floorsOf, doors, houses = [], {}, {}, 0
     for inside in solved.get('interiors', []):
         q = solved['squares'][inside['square']]
         ids = [f'{names[inside["square"]][0]}_{f["name"]}' for f in inside['floors']]
         const = [i.upper() for i in ids]
         door = q['landmark']['door']
+        house, houses = houses, houses + ('puzzle' in inside['floors'][0])
+        if houses > TRICK_HOUSES:
+            raise RegionError(f'more than {TRICK_HOUSES} trick houses; the engine has a variable for each')
         # a floor's warps: 0 is the way back (out of the first floor, down or up a ladder on the others), 1 the way on
         for k, (f, folder, c) in enumerate(zip(inside['floors'], ids, const)):
             ways = [('out' if k == 0 else 'back', names[inside['square']][1] if k == 0 else f'MAP_{const[k - 1]}', 0 if k == 0 else 1)]
             if 'on' in f['ways']:
-                ways.append(('on', f'MAP_{const[k + 1]}', 0))
+                ways.append(('on', f'MAP_{const[k + 1]}' if k + 1 < len(ids) else names[inside['square']][1], 0))          # behind a trick house's last door the player is out in front
             if 'exit' in f['ways']:                 # the second way out, at another square's door
                 ways.append(('exit', names[inside['exit']][1], 0))
                 x, y = solved['squares'][inside['exit']]['landmark']['door']
@@ -142,6 +182,12 @@ def insideMaps(solved, names, name):
                 f['thinIce']['below'] = under
             if f.get('locked'):                     # doors that say they are locked (overworld/solver/wreck.js)
                 fall = {'scripts': f'\t.byte 0\n\n{folder}_EventScript_LockedDoor::\n\tmsgbox {folder}_Text_LockedDoor, MSGBOX_SIGN\n\tend\n\n{folder}_Text_LockedDoor:\n\t.string "The door is locked.$"\n'}
+            signs, triggers, balls = [], [], []
+            if 'puzzle' in f:
+                scripts, signs, triggers = trickScripts(folder, f, house, k)
+                fall = {'scripts': scripts}
+                if 'reward' in f:
+                    balls = [itemBall(inside['item'], f['reward'], len(solved.get('dives', [])) + house)]
             own, border = f.get('secondary', inside['secondary']), f.get('border', inside['border'])
             maps.append({
                 'format': mf.MAP_FORMAT, **fall,
@@ -151,18 +197,20 @@ def insideMaps(solved, names, name):
                     'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_SHADE' if f.get('weather') == 'shade' else 'WEATHER_NONE',
                     'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') or inside['goes'] == 'level' else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
-                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])),
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls,
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                     for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
                                         {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                         for w, to, n in ways if w in f.get('gates', {})] + [       # doors between two parts of this map
                                             {'x': d['at'][0], 'y': d['at'][1], 'elevation': 0, 'dest_map': f'MAP_{c}', 'dest_warp_id': str(len(ways) + len(f.get('gates', {})) + next(i for i, o in enumerate(f['doors']) if o['from'] == d['to']))}
-                                            for d in f.get('doors', [])],
+                                            for d in f.get('doors', [])] + [       # warp pads, each to its other one
+                                                {'x': at[0], 'y': at[1], 'elevation': 0, 'dest_map': f'MAP_{c}', 'dest_warp_id': str(len(ways) + len(f.get('gates', {})) + 2*n + 1 - i)}
+                                                for n, pair in enumerate(f.get('pads', [])) for i, at in enumerate(pair)],
                     'coord_events': [{'type': 'trigger', 'x': b['x'], 'y': b['y'], 'elevation': 3, 'var': 'VAR_TEMP_1', 'var_value': '0',          # always 0 here: the script looks at the flag
-                                      'script': f'StatueSwitch_EventScript_{("Green", "Blue")[b["sets"]]}Button'} for b in f.get('switches', {}).get('buttons', [])],
+                                      'script': f'StatueSwitch_EventScript_{("Green", "Blue")[b["sets"]]}Button'} for b in f.get('switches', {}).get('buttons', [])] + triggers,
                     'bg_events': [{'type': 'sign', 'x': s['x'], 'y': s['y'], 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY',
                                                        'script': 'StatueSwitch_EventScript_Statue'} for s in f.get('switches', {}).get('statues', [])] + [
-                                      {'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': f'{folder}_EventScript_LockedDoor'} for x, y in f.get('locked', [])],
+                                      {'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': f'{folder}_EventScript_LockedDoor'} for x, y in f.get('locked', [])] + signs,
                 },
                 'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
                            'primary_tileset': SNOW if f.get('snow') else INSIDE[own][0], 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
@@ -189,7 +237,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
