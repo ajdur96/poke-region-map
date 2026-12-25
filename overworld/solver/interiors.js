@@ -77,9 +77,9 @@ function interiors(squares, rules, styles, seed){
       out.push({ square:i, kind:l.kind, look:'trick', secondary:L.secondary, goes:'up', music:L.music, border:L.black, item:style.rewards[n % style.rewards.length], floors:floors.map((f, k) => ({ name:names('up')[k], ...packed(f), stairs:true, gates:{ [k ? 'back' : 'out']:'S' }, puzzle:f.puzzle, scroll:f.scroll, ...(f.buttons ? { buttons:f.buttons } : {}), ...(f.pads ? { pads:f.pads } : {}), ...(f.reward ? { reward:f.reward } : {}) })) });
       continue;
     }
-    if (l.kind === 'landfill'){          // one big pit a floor, joined by ladders
-      const L = rules.landfill, floors = Dump.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its landfill hold together`);
-      out.push({ square:i, kind:l.kind, look:'pit', secondary:L.secondary, goes:'down', music:L.music, border:L.top, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f) })) });
+    if (l.kind === 'landfill'){          // one big room a floor: a pit in the earth, joined by ladders, and a hall between walls, joined by stairs, take turns; the region's seed says which first
+      const look = kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDB) % kind.looks.length - 1) + 1) % kind.looks.length], L = rules.landfill[look], floors = Dump.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its landfill hold together`);
+      out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes:'down', music:L.music, border:L.top ?? L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), ...(L.stairs ? { stairs:true } : {}) })) });
       continue;
     }
     if (own === 'tanoby'){          // walls of stone on a grid, black beyond them

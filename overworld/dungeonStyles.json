@@ -34,7 +34,7 @@
     "rounds": "shipwreck: cabins with two doors into the same section, at least and at most",
     "moundRows": "dive spot: rows of mounds in a hidden chamber, fewest and most. mounds: share of the places in them that hold one, 0 to 1. pillarRows: pairs of pillars in the room behind it. Its rooms are roomWidth wide and as long as these ask for",
     "rewards": "trick house: what lies in its last room. dive spot: what lies at its end, by where it comes up: cove, a pocket of sea shut in by rocks, or chamber, two hidden rooms. The houses and spots of a region take them in turn, the region's seed says from where",
-    "junk": "landfill: how often each thing lies in its rubbish, against the others. Its other numbers: pitch, tiles from one row of rubbish to the next; loops, share of the rows taken out again; clearings, places with no rows and a big pool of mud, fewest and most; heaps, share of the rows' meeting points with a heap; alcoves, alcoveWidth, alcoveDepth, fewest and most; mud, smaller pools; steps, least steps from the way in to the ladder on, a floor",
+    "junk": "landfill: how often each thing lies in its rubbish, against the others. Its other numbers: looks, a pit in the earth (floors, in tiles) and a hall between walls (hall, in cells of 4 by 6 tiles), which take turns; pitch, tiles from one row of rubbish to the next; loops, share of the rows taken out again; clearings, places with no rows and a big pool of mud, fewest and most; heaps, share of the rows' meeting points with a heap; alcoves, alcoveWidth, alcoveDepth, fewest and most; mud, smaller pools; steps, least steps from the way in to the ladder on, a floor",
     "holes": "trick house: holes in the maze of the room with buttons, fewest and most; each has a button that shuts it. parts: in how many parts the maze with warp pads falls, fewest and most. loose: share of its walls left out besides, 0 to 1. more: pairs of pads that lead nowhere new, at most. balls: share of the polished floor with an iron ball on it",
     "least": "trick house: least key presses from the mat to the scroll, and from the mat to the door, for each kind of room",
     "empty": "shipwreck: chance that a place for a cabin stays empty; doors with no cabin are locked and say so",
@@ -167,7 +167,7 @@
       "rewards": ["ITEM_RARE_CANDY", "ITEM_TIMER_BALL", "ITEM_HARD_STONE", "ITEM_SMOKE_BALL", "ITEM_MAGNET", "ITEM_PP_MAX"]
     },
     "landfill": {
-      "floors": [[56, 46], [54, 44], [48, 40]], "pitch": 4, "loops": 0.12, "clearings": [2, 3], "heaps": 0.35, "alcoves": [4, 6], "alcoveWidth": [4, 8], "alcoveDepth": [2, 4], "mud": 8, "steps": [90, 90, 60],
+      "looks": ["pit", "hall"], "floors": [[56, 46], [54, 44], [48, 40]], "hall": [[13, 7], [12, 7], [11, 6]], "pitch": 4, "loops": 0.12, "clearings": [2, 3], "heaps": 0.35, "alcoves": [4, 6], "alcoveWidth": [4, 8], "alcoveDepth": [2, 4], "mud": 8, "steps": [90, 90, 60],
       "junk": { "marked crate": 6, "plain crate": 6, "barrel": 4, "box": 4, "drum": 4, "jar": 3, "chair, left": 1, "chair, right": 1, "monitor": 1, "console": 1, "cabinet": 1, "machine": 1, "rock": 2, "rocks": 2 }
     },
     "tower": {

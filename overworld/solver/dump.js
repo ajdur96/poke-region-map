@@ -1,11 +1,12 @@
 // D4: the floors of a landfill. Owner, 2026-12-24: "mostly one open room, some alcoves. lots of rubbish that makes a maze. mud here too."
+// Both looks, 2026-12-25: "I like both landfills, let's use both for different looks." The pit is cave rock; the hall has the walls of Emerald's Aqua Hideout and stairs.
 // Settings: overworld/dungeonStyles.json. Browser-loadable (OverworldDump).
 //
 //   pit       one big room cut out of cave rock, its corners stepped, with alcoves in its sides
 //   rubbish   a maze: rows of crates, barrels, chairs and machines on a grid, one way from any part to any other and a few ways round, with
 //             heaps where rows meet and a few clearings. Rows are one tile thick and the ways between them three wide
 //   mud       pools in the clearings and here and there across a way
-//   ways      the first floor opens to the south; ladders join the floors, far apart by the maze
+//   ways      the first floor opens to the south; ladders, or stairs in the hall's walls, join the floors, far apart by the maze
 (function (root){
 'use strict';
 
@@ -16,11 +17,12 @@ function floor(L, style, k, seed){
   for (let n = 0; n < DRAWS; n++){ const f = draw(L, style, k, rng((seed + n*7919) >>> 0)); if (f){ f.draws = n + 1; return f; } }
   return null;
 }
-function draw(L, style, k, r){
-  const [w, h] = style.floors[k], N = w*h, first = k === 0, last = k === style.floors.length - 1, P = style.pitch, int = (a, b) => a + Math.floor(r()*(b - a + 1)), pick = a => a[Math.floor(r()*a.length)], at = (x, y) => y*w + x;
-  const open = new Uint8Array(N), get = (g, x, y) => x >= 0 && y >= 0 && x < w && y < h && g[at(x, y)] > 0;
+// A room to fill: { w, h, open (1 where the player may walk), cells (its tiles), box: [x0, y0, x1, y1] the big room without its alcoves, plain (may mud lie on this tile?), wayOut(): puts it in and returns
+// where whoever comes in stands, sites(bare): where a ladder or stairs may go, as [tile, where one stands before it], place(tile, up or down) }, or null
+function pit(L, style, k, r, int, pick){
+  const [w, h] = style.floors[k], N = w*h, first = k === 0, at = (x, y) => y*w + x, open = new Uint8Array(N), get = (x, y) => x >= 0 && y >= 0 && x < w && y < h && open[at(x, y)] > 0;
 
-  // the pit: a rectangle, less a stepped corner each, and alcoves cut into the rock round it
+  // a rectangle, less a stepped corner each, and alcoves cut into the rock round it
   const deep = style.alcoveDepth[1], x0 = RIM + deep, y0 = RIM + deep, x1 = w - 1 - RIM - deep, y1 = h - 1 - RIM - deep, corner = [0, 1, 2, 3].map(() => { const out = []; for (let s = int(2, 4); s > 0; s--) for (let i = int(1, 2); i > 0; i--) out.push(s); return out; });
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ const e = Math.min(x - x0, x1 - x), top = (corner[x - x0 < x1 - x ? 0 : 1][e] || 0), low = (corner[x - x0 < x1 - x ? 2 : 3][e] || 0); if (y >= y0 + top && y <= y1 - low) open[at(x, y)] = 1; }
   const alcoves = []; for (let n = int(...style.alcoves), t = 0; alcoves.length < n && t < 200; t++){
@@ -31,13 +33,47 @@ function draw(L, style, k, r){
 
   // the rock: which wall by the sides and corners that are open
   const cells = new Int32Array(N).fill(L.floor), W = L.wall;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ if (open[at(x, y)]) continue; const n = get(open, x, y - 1), s = get(open, x, y + 1), e = get(open, x + 1, y), v = get(open, x - 1, y); if ((n && s) || (e && v)) return null;
-    const p = s ? (v ? W.SW : e ? W.SE : W.S) : n ? (v ? W.NW : e ? W.NE : W.N) : v ? W.W : e ? W.E : get(open, x - 1, y + 1) ? W.inSW : get(open, x + 1, y + 1) ? W.inSE : get(open, x - 1, y - 1) ? W.inN.slice(1) : get(open, x + 1, y - 1) ? W.inN : null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ if (open[at(x, y)]) continue; const n = get(x, y - 1), s = get(x, y + 1), e = get(x + 1, y), v = get(x - 1, y); if ((n && s) || (e && v)) return null;
+    const p = s ? (v ? W.SW : e ? W.SE : W.S) : n ? (v ? W.NW : e ? W.NE : W.N) : v ? W.W : e ? W.E : get(x - 1, y + 1) ? W.inSW : get(x + 1, y + 1) ? W.inSE : get(x - 1, y - 1) ? W.inN.slice(1) : get(x + 1, y - 1) ? W.inN : null;
     cells[at(x, y)] = p ? p[0] : L.top; }
+  return { w, h, open, cells, alcoves:alcoves.length, box:[x0, y0, x1, y1],
+    wayOut(){ const spots = []; for (let x = x0 + 6; x < x1 - 6; x++) if ([-2, -1, 0, 1, 2].every(i => get(x + i, y1) && !get(x + i, y1 + 1))) spots.push(x); if (!spots.length) return null; const x = pick(spots), c = at(x, y1); [0, 1, 2].forEach(i => { cells[c + w - 1 + i] = L.exit[i]; }); cells[c] = L.exitFloor; return c; },
+    sites(roomy){ return Array.from({ length:N }, (_, c) => c).filter(roomy).map(c => [c, c]); }, place(c, kind){ cells[c] = L.ladder[kind]; } };
+}
 
-  // the way out: in the south wall, where it runs straight
+// the same between walls: cells of three tiles by four as in the sewer (sewer.js), all of them one room, with the walls only round its outside. 'hall' in the style: how many cells across and down
+function hall(L, style, k, r, int, pick){
+  const [W, H] = style.hall[k], T = L.tiles, first = k === 0, inside = new Uint8Array(W*H), has = (i, j) => i >= 0 && j >= 0 && i < W && j < H && inside[j*W + i] > 0, OX = 2, OY = 2, w = 4*W + 1 + 2*OX, h = 6*H + 2 + 2*OY, N = w*h, at = (x, y) => (y + OY)*w + x + OX;
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) inside[j*W + i] = 1;
+  for (const [i, j, d] of [[1, 1, 1], [W - 2, 1, -1], [1, H - 2, 1], [W - 2, H - 2, -1]]) if (r() < 0.6){ inside[j*W + i] = 0; if (r() < 0.4) inside[j*W + i + d] = 0; }
+  const cut = [], sides = first ? 'NWE' : 'NSWE'; for (let n = int(...style.alcoves), t = 0; cut.length < n && t < 200; t++){          // alcoves: cells past the room's sides, one deep and one to three wide
+    const side = pick(sides), flat = side === 'N' || side === 'S', wide = flat ? int(1, 3) : 1, from = flat ? int(3, W - 3 - wide) : int(2, H - 3), box = Array.from({ length:wide }, (_, q) => (flat ? [from + q, side === 'N' ? 0 : H - 1] : [side === 'W' ? 0 : W - 1, from]));
+    if (cut.some(o => o.some(([a, b]) => box.some(([i, j]) => Math.abs(a - i) + Math.abs(b - j) < 3))) || !box.every(([i, j]) => flat ? has(i, j ? j - 1 : 1) : has(i ? i - 1 : 1, j))) continue; cut.push(box); for (const [i, j] of box) inside[j*W + i] = 1; }
+  for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) if (has(i, j) === has(i - 1, j - 1) && has(i - 1, j) === has(i, j - 1) && has(i, j) !== has(i - 1, j)) return null;          // two corners that touch
+
+  const open = new Uint8Array(N), cells = new Int32Array(N).fill(L.black), over = new Uint8Array(N), solid = (x, y, v) => { cells[at(x, y)] = v; open[at(x, y)] = 0; over[at(x, y)] = 1; };
+  for (let y = 0; y < 6*H + 2; y++) for (let x = 0; x <= 4*W; x++){ const i = Math.floor(x/4), j = Math.floor(y/6), is = x % 4 ? [i] : [i - 1, i], js = y % 6 < 2 ? [j - 1, j] : [j]; if (is.every(a => js.every(b => has(a, b)))) open[at(x, y)] = 1; }
+  const across = (i, j) => has(i, j - 1) !== has(i, j), along = (i, j) => has(i - 1, j) !== has(i, j);
+  for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++){ const x = 4*i, y = 6*j, n = along(i, j - 1), s = along(i, j), e = across(i, j), v = across(i - 1, j);
+    if (e && v && !n && !s){ solid(x, y, T.face); solid(x, y + 1, T.faceBelow); }
+    else if (n || s || e || v){ if (n) solid(x, y - 1, e || v || !s ? T.joint : T.side); else if (open[at(x, y - 1)]) solid(x, y - 1, T.end); solid(x, y, s ? (n && !e && !v ? T.side : T.postOn) : T.post); solid(x, y + 1, s ? T.side : T.postBelow); }
+    if (s) for (let q = 2; q < 5; q++) solid(x, y + q, T.side);
+    if (e) for (let q = 1; q < 4; q++){ solid(x + q, y, T.face); solid(x + q, y + 1, T.faceBelow); } }
+  for (let c = 0; c < N; c++) if (open[c]){ const dark = over[c - w] || over[c - 1]; cells[c] = cells[c + w] === T.face ? (dark ? T.topShade : T.top) : over[c - w] && cells[c - w] === T.postBelow ? T.foot : dark ? T.shade : T.floor; }
+  const stand = c => [0, 1, 2].map(i => c + i), x0 = 5 + OX, y0 = 8 + OY, x1 = 4*(W - 1) - 1 + OX, y1 = 6*(H - 1) - 1 + OY;
+  return { w, h, open, cells, alcoves:cut.length, box:[x0, y0, x1, y1],
+    wayOut(){ const all = []; for (let i = 2; i < W - 2; i++) if ([-1, 0, 1].every(q => has(i + q, H - 2) && !has(i + q, H - 1))) all.push(i); if (!all.length) return null; const x = 4*pick(all) + 2, c = at(x, 6*(H - 1) - 1); cells[c] = L.out; cells[c + w] = L.outLight; cells[c + 2*w] = L.black; return c; },
+    // stairs stand in the face of a wall to the north, over a cell's three tiles
+    sites(roomy){ const all = []; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (has(i, j) && !has(i, j - 1)){ const c = at(4*i + 1, 6*j + 2); if (cells[c - w] === T.faceBelow && cells[c + 2 - w] === T.faceBelow && cells[c + 1 - w] === T.faceBelow && roomy(c + 1 + w)) all.push([c + 1 - w, c + 1]); } return all; },
+    place(c, kind){ const x = c - 1; for (let i = 0; i < 3; i++){ cells[x + i - w] = L.stairs[kind][i]; cells[x + i] = L.stairs[kind][3 + i]; } cells[x + w] = T.stairsWest; cells[x + 2 + w] = T.stairsEast; open[c] = 1; } };
+}
+
+function draw(L, style, k, r){
+  const P = style.pitch, int = (a, b) => a + Math.floor(r()*(b - a + 1)), pick = a => a[Math.floor(r()*a.length)], first = k === 0, last = k === style.floors.length - 1;
+  const room = (L.stairs ? hall : pit)(L, style, k, r, int, pick); if (!room) return null;
+  const { w, h, open, cells, box:[x0, y0, x1, y1] } = room, N = w*h, at = (x, y) => y*w + x, get = (g, x, y) => x >= 0 && y >= 0 && x < w && y < h && g[at(x, y)] > 0;
   const junk = new Uint8Array(N), keep = new Uint8Array(N), hold = (c, d) => { for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) if (c + j*w + i >= 0 && c + j*w + i < N) keep[c + j*w + i] = 1; }, ways = {};
-  if (first){ const spots = []; for (let x = x0 + 6; x < x1 - 6; x++) if ([-2, -1, 0, 1, 2].every(i => get(open, x + i, y1) && !get(open, x + i, y1 + 1))) spots.push(x); if (!spots.length) return null; const x = pick(spots), c = at(x, y1); [0, 1, 2].forEach(i => { cells[c + w - 1 + i] = L.exit[i]; }); cells[c] = L.exitFloor; ways.out = c; hold(c, 1); }
+  if (first){ const c = room.wayOut(); if (c === null) return null; ways.out = c; hold(c, 1); }
 
   // the maze on its grid: a tree, a few ways round, and clearings with no rows in them
   const cols = Math.floor((x1 - x0 + 2)/P), rows = Math.floor((y1 - y0 + 2)/P), ox = x0 + ((x1 - x0 + 2 - cols*P) >> 1), oy = y0 + ((y1 - y0 + 2 - rows*P) >> 1), M = cols*rows, name = (i, j) => j*cols + i, link = new Set(), key = (a, b) => (a < b ? a*1000 + b : b*1000 + a);
@@ -56,10 +92,10 @@ function draw(L, style, k, r){
   for (let j = 1; j < rows; j++) for (let i = 1; i < cols; i++) if (r() < style.heaps){ const c = at(ox + i*P - 1, oy + j*P - 1), x = pick([-1, 1]), y = pick([-1, 1]); if (junk[c]) for (const n of [c + x, c + y*w, c + x + y*w]) if (!keep[n] && r() < 0.8) heap(n % w, (n/w) | 0); }
 
   // corners nobody gets to fill up with rubbish
-  let start = first ? ways.out : -1; if (!first){ const spots = []; for (let c = 0; c < N; c++) if (roomy(c)) spots.push(c); if (!spots.length) return null; start = ways.back = pick(spots); cells[start] = L.ladder.up; hold(start, 1); }
   function roomy(c){ for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!bare(c + i + j*w) || keep[c + i + j*w]) return false; return true; }
+  let start = first ? ways.out : -1; if (!first){ const sites = room.sites(roomy); if (!sites.length) return null; const [c, before] = pick(sites); start = ways.back = c; room.place(c, 'up'); hold(before, 1); }
   const dist = flood(start); let lost = 0, all = 0; for (let c = 0; c < N; c++) if (open[c]){ all++; if (!junk[c] && dist[c] < 0){ junk[c] = 1; lost++; } } if (lost > all*0.04) return null;
-  const far = []; for (let c = 0; c < N; c++) if (dist[c] >= style.steps[k] && roomy(c)) far.push(c); if (!far.length) return null; far.sort((a, b) => dist[b] - dist[a]); const goal = far[int(0, Math.min(20, far.length - 1))]; ways[last ? 'end' : 'on'] = goal; if (!last) cells[goal] = L.ladder.down; hold(goal, 1);
+  const far = (last ? Array.from({ length:N }, (_, c) => [c, c]).filter(([c]) => roomy(c)) : room.sites(roomy)).filter(([, before]) => dist[before] >= style.steps[k]); if (!far.length) return null; far.sort((a, b) => dist[b[1]] - dist[a[1]]); const [goal, before] = far[int(0, Math.min(L.stairs && !last ? 2 : 20, far.length - 1))]; ways[last ? 'end' : 'on'] = goal; if (!last) room.place(goal, 'down'); hold(before, 1);
 
   // mud: where three or four tiles meet, in clearings first; its edge tiles lie round it
   const mud = new Uint8Array(N), dry = (x, y) => get(open, x, y) && !junk[at(x, y)] && !keep[at(x, y)] && cells[at(x, y)] === L.floor, soak = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].every(([i, j]) => dry(x + i, y + j)), spots = clear.map(([i, j]) => [ox + (i + 1)*P - 1, oy + (j + 1)*P - 1]);
@@ -70,11 +106,11 @@ function draw(L, style, k, r){
   let muddy = 0; for (let c = 0; c < N - w - 1; c++){ const s = `${mud[c]}${mud[c + 1]}${mud[c + w]}${mud[c + w + 1]}`; if (s === '0000') continue; if (NAMES[s] === undefined || !dry(c % w, (c/w) | 0)) return null; muddy++; cells[c] = s === '1111' && r() < 0.4 ? L.mudWet : L.mud[NAMES[s]]; }
   if (!muddy) return null;
 
-  // what lies where: the same thing often lies beside itself
-  const kinds = Object.entries(style.junk).flatMap(([name, n]) => Array(n).fill(L.junk[name])); for (let c = 0; c < N; c++) if (junk[c]) cells[c] = r() < 0.3 && junk[c - 1] ? cells[c - 1] : r() < 0.2 && junk[c - w] ? cells[c - w] : pick(kinds);
+  // what lies where: the same thing often lies beside itself, on the floor as it is there
+  const kinds = Object.entries(style.junk).flatMap(([name, n]) => Array(n).fill(name)).filter(name => L.junk[L.floor][name]), what = new Array(N); for (let c = 0; c < N; c++) if (junk[c]){ what[c] = r() < 0.3 && junk[c - 1] ? what[c - 1] : r() < 0.2 && junk[c - w] ? what[c - w] : pick(kinds); const on = L.junk[cells[c]]; if (!on) return null; cells[c] = on[what[c]]; }
   const walk = flood(start); if (walk[goal] < style.steps[k]) return null; for (let c = 0; c < N; c++) if (bare(c) && walk[c] < 0) return null;
-  const sets = L.sets || (L.sets = [L.east, L.south].map(p => new Set(p.map(([a, b]) => a*1024 + b)))); for (let c = 0; c < N; c++) if ((c % w < w - 1 && !(cells[c] === L.top && cells[c + 1] === L.top) && !sets[0].has(cells[c]*1024 + cells[c + 1])) || (c < N - w && !(cells[c] === L.top && cells[c + w] === L.top) && !sets[1].has(cells[c]*1024 + cells[c + w]))) return null;
-  return { w, h, cells:Array.from(cells, (m, c) => [m, bare(c) ? 0 : 1, bare(c) ? 3 : 0]), ways, bridges:[], lakes:[], ledges:[], steps:walk[goal], alcoves:alcoves.length };
+  const dull = L.top ?? L.black, sets = L.sets || (L.sets = [L.east, L.south].map(p => new Set(p.map(([a, b]) => a*1024 + b)))); for (let c = 0; c < N; c++) if ((c % w < w - 1 && !(cells[c] === dull && cells[c + 1] === dull) && !sets[0].has(cells[c]*1024 + cells[c + 1])) || (c < N - w && !(cells[c] === dull && cells[c + w] === dull) && !sets[1].has(cells[c]*1024 + cells[c + w]))) return null;
+  return { w, h, cells:Array.from(cells, (m, c) => [m, bare(c) ? 0 : 1, bare(c) ? 3 : 0]), ways, bridges:[], lakes:[], ledges:[], steps:walk[goal], alcoves:room.alcoves };
 }
 function floors(L, style, seed){ const out = style.floors.map((_, k) => floor(L, style, k, (seed + k*1009) >>> 0)); return out.some(f => !f) ? null : out; }
 

@@ -12,7 +12,9 @@
     "mansionHalls",
     "newMauville",
     "statueSwitches",
-    "tanobyChambers"
+    "swamp",
+    "tanobyChambers",
+    "wasteHall"
   ],
   "maps": [
     {
@@ -65,6 +67,18 @@
     },
     {
       "file": "maps/KantoLandmarks_0_1_B2F.json",
+      "group": "gMapGroup_KantoLandmarksInside"
+    },
+    {
+      "file": "maps/KantoLandmarks_1_1_1F.json",
+      "group": "gMapGroup_KantoLandmarksInside"
+    },
+    {
+      "file": "maps/KantoLandmarks_1_1_B1F.json",
+      "group": "gMapGroup_KantoLandmarksInside"
+    },
+    {
+      "file": "maps/KantoLandmarks_1_1_B2F.json",
       "group": "gMapGroup_KantoLandmarksInside"
     }
   ],
@@ -1932,6 +1946,53 @@
           "door": [
             19,
             15
+          ],
+          "floors": [
+            {
+              "map": "MAP_KANTOLANDMARKS_1_1_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  36,
+                  37
+                ],
+                "on": [
+                  12,
+                  9
+                ]
+              },
+              "stairs": true
+            },
+            {
+              "map": "MAP_KANTOLANDMARKS_1_1_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  44,
+                  9
+                ],
+                "on": [
+                  8,
+                  9
+                ]
+              },
+              "stairs": true
+            },
+            {
+              "map": "MAP_KANTOLANDMARKS_1_1_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  44,
+                  15
+                ],
+                "end": [
+                  36,
+                  16
+                ]
+              },
+              "stairs": true
+            }
           ]
         }
       }

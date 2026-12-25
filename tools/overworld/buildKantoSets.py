@@ -541,9 +541,9 @@ def alone(cut, primary, secondary, m):
     return cut.entries(primary, secondary, m, lambda q, x, y, c: q < 4 and (q, x, y) not in off)[0][:4]
 
 
-def junkOf(cut):
+def junkOf(cut, but=()):
     """What lies in a landfill, each thing as the four quarters of a top layer."""
-    return [(name, [cut.tile('secondary/slateport', t + i, p, 'secondary/slateport') for i in (0, 1, 16, 17)]) for name, (t, p) in JUNK.items()] + [(name, alone(cut, *at)) for name, *at in THROWN]
+    return [(name, [cut.tile('secondary/slateport', t + i, p, 'secondary/slateport') for i in (0, 1, 16, 17)]) for name, (t, p) in JUNK.items()] + [(name, alone(cut, *at)) for name, *at in THROWN if name not in but]
 
 
 def landfill(engine):
@@ -562,13 +562,14 @@ def landfill(engine):
     for name, e in junkOf(cut):
         out.append((f'junk {name}', ground + e, 1, 'NORMAL', 1, 0))
     write('landfill', cut, out, {
-        'status': "Emerald's cave rock and the games' own things; the mud is ours (approved by the owner on grass); the look waits for the owner's OK", 'needs': ['swamp'],
+        'status': "Emerald's cave rock and the games' own things, chosen by the owner 2026-12-25; the mud is ours (approved by the owner on grass)", 'needs': ['swamp'],
         'note': "A landfill as a tileset of its own: the rock of Emerald's caves, and crates, barrels, chairs and machines of Emerald and FireRed on its ground; cut from the engine's tilesets by engine/cutTileset.py, "
                 "which explains sources, palettes and tiles; worked out by tools/overworld/buildKantoSets.py. No pixel or colour of the games is stored here. The mud is this project's drawing, the swamp's; nobody runs or cycles on it.",
         'tileset': 'gTileset_Landfill', 'secondary': 'landfill', 'folder': 'data/tilesets/secondary/landfill'})
 
 
-# A landfill's other look: a waste hall between the walls of Emerald's Aqua Hideout, with the same mud and junk on its matted floor. Beyond the walls all is black
+# A landfill's other look: a waste hall between the walls of Emerald's Aqua Hideout, with the same mud and junk on its matted floor. Beyond the walls all is black.
+# The colours of the pit's 'machine' would be a palette too many
 def wasteHall(engine):
     cut, out = Cutter(engine), []
     whole = lambda m: cut.entries(*HIDEOUT, m)          # noqa: E731
@@ -587,15 +588,13 @@ def wasteHall(engine):
     black, cap = whole(513)[0], whole(601)[0][4:]
     add('way out, light', black[:4] + [drawn(cut, HIDEOUT[1], 6, r) for r in LIGHT[:1]]*2 + [0]*2, 1)
     add('black', *whole(513))
-    add('wall top over black', black[:4] + cap, 1)
-    add('wall end over black', black[:4] + whole(542)[0][4:], 1)
     ground = whole(552)[0][:4]
     for name, corners in MUD.items():
         for ripples in RIPPLES if not name else ['']:
             rows = mudTile(corners, ripples)
             top = [drawn(cut, CAVE[1], 6, [r[x:x + 8] for r in rows[y:y + 8]]) for y in (0, 8) for x in (0, 8)]
             add('mud' + (f', edge {name}' if name else '') + (', wet' if ripples else ''), ground + top, 1, 'NO_RUNNING', 0, 3)
-    for name, e in junkOf(cut) + [(k, alone(cut, *CAVE, m)) for k, m in (('rock', 514), ('rocks', 515))]:
+    for name, e in junkOf(cut, but=['machine']) + [(k, alone(cut, *CAVE, m)) for k, m in (('rock', 514), ('rocks', 515))]:
         for shade, m in floors.items():
             add(f'junk {name}{shade}', whole(m)[0][:4] + e, 1)
             add(f'junk {name}{shade}, behind a wall', whole(m)[0][:4] + e[:2] + cap[2:], 0)          # the player walks behind a wall's top too

@@ -1084,12 +1084,44 @@ def landfillPairs(kb):
     return out
 
 
+HALL = {552: 'floor', 553: 'floor, in shadow', 531: 'floor, foot of a post', 710: 'floor, stairs, west', 711: 'floor, stairs, east', 522: 'wall side', 601: 'wall top', 523: 'wall top, in shadow', 521: 'wall joint', 542: 'wall end',
+        736: 'wall face', 545: 'wall face below', 528: 'wall post', 544: 'wall post below', 529: 'wall post, wall goes on', 513: 'black',
+        **{m: f'stairs {k} {i}' for k, ms in (('up', (691, 692, 693, 699, 700, 701)), ('down', (707, 708, 709, 715, 716, 717))) for i, m in enumerate(ms)}}
+
+
+def hallPairs(kb):
+    """What may stand beside what in a landfill's hall: Emerald's pairs of Aqua Hideout and the sewer's, both by the names of their tiles, and junk and mud wherever the same floor, bare, may be."""
+    n, sewers, out = named('wasteHall'), {i: k for k, i in named('sewer').items()}, {}
+    mud = {i: MUD[name.partition('edge ')[2] if 'edge' in name else ''] for name, i in n.items() if name.startswith('mud')} | {n['floor']: (0, 0, 0, 0)}
+    on = {n[floor]: [i for k, i in n.items() if k.startswith('junk') and ('shadow' in k) == ('shadow' in floor) and ('behind' in k) == ('top' in floor)]
+          for floor in ('floor', 'floor, in shadow', 'wall top', 'wall top, in shadow')}
+    ours = sewerPairs()
+    for d, (a0, a1, b0, b1) in (('east', (1, 3, 0, 2)), ('south', (2, 3, 0, 1))):
+        have = {(n[HALL[a]], n[HALL[b]]) for a, b, *_ in kb['adjacency']['facility'][d] if a in HALL and b in HALL}
+        have |= {(n[sewers[a]], n[sewers[b]]) for a, b in ours[d] if sewers.get(a) in n and sewers.get(b) in n}
+        like = lambda i, q0, q1: [i] + on.get(i, []) + ([m for m, p in mud.items() if m != i and (p[q0], p[q1]) == (0, 0)] if i == n['floor'] else [])          # noqa: E731
+        both = {(p, q) for a, b in have for p in like(a, a0, a1) for q in like(b, b0, b1)}
+        out[d] = sorted(list(p) for p in both | {(a, b) for a, p in mud.items() for b, q in mud.items() if (p[a0], p[a1]) == (q[b0], q[b1])})
+    return out
+
+
+def wasteHall(kb):
+    """A landfill between walls (overworld/solver/dump.js, engine/wasteHall)."""
+    n, tiles = named('wasteHall'), sewer()['tiles']
+    back = {i: k for k, i in named('sewer').items()}
+    floors = {'floor': '', 'floor, in shadow': ', in shadow', 'wall top': ', behind a wall', 'wall top, in shadow': ', in shadow, behind a wall'}
+    return {'secondary': 'wastehall', 'black': n['black'], 'out': n['way out'], 'outLight': n['way out, light'], 'floor': n['floor'], 'tiles': {k: n[back[i]] for k, i in tiles.items() if back[i] in n},
+            'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}, 'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet'],
+            'junk': {str(n[f]): {k[5:len(k) - len(tail)]: i for k, i in n.items() if k.startswith('junk') and k.endswith(tail) and k[5:len(k) - len(tail) or None].count(',') == ('chair' in k)} for f, tail in floors.items()},
+            'music': 'MUS_AQUA_MAGMA_HIDEOUT', **hallPairs(kb)}
+
+
 def landfill(kb):
     """A landfill (overworld/solver/dump.js, engine/landfill): a pit in cave rock with junk heaped into a maze, and mud."""
     n = named('landfill')
     rock = {k: [n[f'rock {i}'] for i in v] for k, v in GRANITE.items()}
     return {'secondary': 'landfill', 'floor': n['floor'], 'top': n['rock 529'], 'wall': rock, 'exit': [n[f'rock {i}'] for i in (600, 601, 602)], 'exitFloor': n['way out'], 'ladder': {'up': n['ladder up'], 'down': n['ladder down']},
-            'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet'], 'junk': {k[5:]: i for k, i in n.items() if k.startswith('junk')} | {'rock': n['rock 514'], 'rocks': n['rock 515']}, 'music': 'MUS_ABANDONED_SHIP', **landfillPairs(kb)}
+            'mud': {k: n['mud' + (f', edge {k}' if k else '')] for k in MUD}, 'mudWet': n['mud, wet'], 'junk': {str(n['floor']): {k[5:]: i for k, i in n.items() if k.startswith('junk')} | {'rock': n['rock 514'], 'rocks': n['rock 515']}}, 'music': 'MUS_ABANDONED_SHIP', **landfillPairs(kb)}
 
 
 def graves(kb):
@@ -1141,7 +1173,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'landfill': landfill(kb), 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():
