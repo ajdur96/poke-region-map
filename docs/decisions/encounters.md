@@ -456,6 +456,10 @@ The generator answers four separate questions per table (zone × method × time 
   - **Habitats are IUCN Global Ecosystem Typology biomes (owner, 2026-12-26).** Functional groups are matched to the SV biomes and FRLG habitats for accuracy. Every square and every dungeon gets one biome.
   - **One task per biome the region has**, which unlocks the after tables for all of that biome. The tasks have no relation to the other missions.
   - **Rocky (T3.4) shares the Shrublands task, and mines are their own biome (S2),** as GET has them (owner, 2026-12-26).
+  - **What counts as Rocky (owner, 2026-12-25, picked on a card; not built):** bare ground (WorldCover) on slopes of 10° or more, filtered by geology. In the lower 48 the USGS state maps (SGMC) remove shale and loose sediment; elsewhere the global 250 m rock type map (Zenodo 1464846, CC BY-SA 4.0) removes only loose sediment. Mixed layers, such as sandstone with claystone, stay Rocky.
+    - Tested on 5 km squares in a 320 km box around each region: Rocky is 4.3% of squares near Cascade and 4.6% near Wasatch (6.5% without geology). The Cascade region itself gets none; it is lowland.
+    - Geology only filters: bedrock maps show the rock under the soil. Flat lava is missed.
+    - Overtaken: slope of 35° or more, and a 25° to 40° ramp times canopy cover. Failed: the rock classes of GLC_FCS30D, which never appear here.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
@@ -463,7 +467,8 @@ The generator answers four separate questions per table (zone × method × time 
   - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
   - **Open:**
-    - How slope counts, which the build waits on (PR 60 saves the slope shares; no cutoff chosen).
+    - Whether slope alone sets a separate cliff tag, so a steep forest stays Forest but can have Geodude (Claude's proposal).
+    - Whether location quotient compares with a fixed area, such as the ecoregion, instead of the drawn region (Claude's proposal; moving the region's edge relabels up to 29% of Wasatch squares).
     - Routes at least half built-up or farmed (9 in Cascade, 5 in Wasatch). The owner (2026-12-26) likes naming them by the land that isn't built, a built-up tag, a farm version, and maybe treating routes that touch a town differently, all while only town squares are urban. Claude's combination, not confirmed: the unbuilt land gives the biome; a city tag or a farm tag (whichever covers more) adds its Pokémon to the before table; after restoration those leave, except that routes touching a town keep a few city Pokémon. Tags are never a biome or a task.
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
