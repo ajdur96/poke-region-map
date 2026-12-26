@@ -10,7 +10,7 @@ tilesets, the tree border the solver planned its edges against ("border" in SOLV
 one), no events, and a connection across every
 seam (offset 0: the squares are the same size and line up edge to edge). Where a river leaves the region,
 <name>_<x>_<y>_<side> is a look-only map behind that edge: every tile blocks, and only the square connects to it. The maps go into their own map
-group, gMapGroup_<name>, so vanilla map numbers don't move.
+group, gMapGroup_<name>, and on into gMapGroup_<name>2 when that is full, so vanilla map numbers don't move.
 
 Placeholders, until X5 brings the region's own MAPSECs, music and weather: every square uses
 MAPSEC_ROUTE_101 (one shared name, so buildRom.py's banner switch hides it at the seams), Route 101's music, sunny weather, map type ROUTE.
@@ -79,6 +79,21 @@ def mapNames(name, x, y, side=None):
     folder = f'{name}_{x}_{y}'.replace('-', 'm') + (f'_{side}' if side else '')          # a square past the plan's own edge: m1
     const = folder.upper()
     return folder, f'MAP_{const}', f'LAYOUT_{const}'
+
+
+ENTERED, GROUP = 127, 255     # maps of a group the player may enter: the save keeps a map's number in a signed byte; maps in a group at all
+
+
+def inGroups(group, entered, seen=()):
+    """(map, its map group) for maps the player enters, and for those only seen past the edge, which may have the higher numbers."""
+    groups = [entered[k:k + ENTERED] for k in range(0, len(entered), ENTERED)]
+    seen = list(seen)
+    while seen:
+        if not groups or len(groups[-1]) == GROUP:
+            groups.append([])
+        free = GROUP - len(groups[-1])
+        groups[-1], seen = groups[-1] + seen[:free], seen[free:]
+    return [(m, group + (str(k + 1) if k else '')) for k, g in enumerate(groups) for m in g]
 
 
 def splitBlocks(blocks, w, h):
@@ -391,9 +406,9 @@ def build(solved, name, start=None):
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
-        'maps': [{'file': f'maps/{n[0]}.json', 'group': group} for n in names + look] +
-                # a group of their own: the save keeps a map's number in a signed byte, so a group holds 127 at most
-                [{'file': f'maps/{m["map"]["name"]}.json', 'group': f'{group}Inside'} for m in inside],
+        'maps': [{'file': f'maps/{n}.json', 'group': g} for n, g in
+                 inGroups(group, [n[0] for n in names[:len(real)]], [n[0] for n in names[len(real):] + look]) +
+                 inGroups(f'{group}Inside', [m['map']['name'] for m in inside])],
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
@@ -403,8 +418,6 @@ def build(solved, name, start=None):
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},
     }
-    if len(inside) > 127:
-        raise RegionError(f'{len(inside)} floors behind the doors: a map group holds 127')
     return package, maps + inside
 
 

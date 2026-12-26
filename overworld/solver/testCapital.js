@@ -33,5 +33,11 @@ check(!bad.seams, 'each of its squares opens onto the next, alike on both sides'
 check(!bad.pools, 'it has a pool');
 check(!bad.wild, 'a square with no building has tall grass');
 check(!bad.ends, `no street ends where there is no door (${bad.ends})`);
+{ // a dirt road that comes in right at the line where the city's own tiles begin (rows 8 to 10 of 9) stays dirt until it turns
+  const f = JSON.parse(JSON.stringify(fx)), at = (x, y) => f.squares.find(q => q.x === x && q.y === y), town = at(1, 1), out = at(0, 1), per = f.per;
+  town.ports.W = out.ports.E = 2; delete town.quiet; out.path = [8, 7, 6, 5, 4].map(x => 2*per + x).concat([3, 4, 5, 6, 7, 8].flatMap(y => y === 3 ? [2*per + 3, 3*per + 3] : [y*per + 3])); out.trail = [];
+  const r = runPair(f, { kb }), q = r.ok && r.squares.find(q => q.x === 1 && q.y === 1);
+  check(r.ok && [8, 9, 10].every(y => q.blocks.slice(y*N, y*N + 12).every(b => id(b) < 512)), `a road along that line comes in as dirt${r.ok ? '' : `: ${r.reject || JSON.stringify([r.gates.technical.issues.slice(0, 3), r.gates.gameplay.issues.slice(0, 3)])}`}`);
+}
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);

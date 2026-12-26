@@ -315,7 +315,7 @@ const PATTERNS = [
   { name:'bricks',  w:6,  h:2, right:8,  down:4, shift:4 }, { name:'chess', w:4, h:4, right:10, down:5, shift:5 }, { name:'beds', w:4, h:7, right:7, down:9 }, { name:'lines', w:9, h:1, right:11, down:3 },
 ];
 // what stands in the fenced gardens by the streets, five tiles by three: each its own while there are others left
-const YARDS = ['.FFF.\n.FFF.\n.....', '..RR.\n..RR.\n..RR.', 'F.F.F\nF.F.F\n.....', 'P.P.P\nP.P.P\n.....', '.TTT.\n.TTT.\n.....', 'FFFFF\n.....\nF...F'].map(drawn);
+const YARDS = ['.FFF.\n.FFF.\n.....', '..RR.\n..RR.\n..RR.', 'F.F.F\nF.F.F\n.....', '.P.P.\n.P.P.\n.....', '.TTT.\n.TTT.\n.....', 'FFFFF\n.....\nF...F'].map(drawn);
 const KEEP = 0.6;                                 // of a block: less than that and it is left out
 // at(c): open ground of a square a block may stand on, with nothing beside it that tall grass may not touch
 function plantBlocks(N, p, at){

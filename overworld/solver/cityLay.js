@@ -190,8 +190,13 @@ function tryCity({ N, M, at, ports, middle, parks, kit, clear, list }, rnd){
   if (S){
     const own = new Set([...road].filter(c => deep(c % M, (c/M) | 0))), on = (x, y) => road.has(id(x, y)), key = c => { const x = c % M, y = (c/M) | 0, [n, s, w, e] = [on(x, y - 1), on(x, y + 1), on(x - 1, y), on(x + 1, y)]; return [n && w, n && e, s && w, s && e].map(v => v ? 'B' : 'A').join(''); };
     const inside = c => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => road.has(c + j*M + i) ? 'B' : 'A').join('');      // a corner with street on both its sides
-    const tile = c => { const set = own.has(c) ? S : kit.dirt, k = key(c); return k === 'BBBB' ? set.corners[inside(c)] ?? set.fill : set.corners[k]; }, paint = new Map([...own].map(c => [c, tile(c)]));
-    for (const c of own) for (const [d, a, b] of [[0, c, c + 1], [0, c - 1, c], [1, c, c + M], [1, c - M, c]]) if (road.has(a) && road.has(b) && !kit.legal(d, tile(a), tile(b))) return { why:'a street that leaves the city askew' };
+    const tile = c => { const set = own.has(c) ? S : kit.dirt, k = key(c); return k === 'BBBB' ? set.corners[inside(c)] ?? set.fill : set.corners[k]; };
+    // the two meet only straight across a street: where a way in runs or turns right on that line, it stays dirt until it is past it
+    const askew = c => [[0, c, c + 1], [0, c - 1, c], [1, c, c + M], [1, c - M, c]].filter(([d, a, b]) => road.has(a) && road.has(b) && !kit.legal(d, tile(a), tile(b)));
+    for (const todo = [...own]; todo.length;){ const c = todo.pop(); if (!own.has(c) || !askew(c).some(([, a, b]) => !own.has(a) || !own.has(b))) continue;
+      if (inner.has(c)) return { why:'a street that leaves the city askew' }; own.delete(c); todo.push(c - 1, c + 1, c - M, c + M); }
+    if ([...own].some(c => askew(c).length)) return { why:'a street that leaves the city askew' };
+    const paint = new Map([...own].map(c => [c, tile(c)]));
     ground = { paint, stone:own };
   }
   const open = openGround(); let parkGround = null, parkRects = null;
