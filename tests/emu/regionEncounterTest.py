@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X8 wild encounters check: Forge tables written into a built ROM, rolled in game, with no recompiling.
+"""X8 and C2 wild encounters check: Forge tables written into a built ROM, rolled in game, with no recompiling.
 
 Usage (after tools/export/buildRom.py has built tests/fixtures/region-block-package into ENGINE):
     python3 tests/emu/regionEncounterTest.py ENGINE PACKAGE REGION_JSON FORGE_TABLES [--want 24] [--out DIR]
@@ -16,7 +16,11 @@ PACKAGE and REGION_JSON are regionNewMapTest.py's; FORGE_TABLES is the Forge's w
      new map     the nearest tall grass in the region, reached on foot from Route 101, at four clock times
      Route 101   the Forge's Night table instead of the compiled one
      untouched   the ROM as built, Route 101 at night: the compiled table (it has one for all times)
-   Every species must be in the right table, and the new map's tables must switch with the clock.
+     Champion    the new map at night again, with eight badges and the game cleared
+   The quick start gives badges for its field moves, so the driver takes them all away first.
+   Without a badge, only the species open from the start may appear, at the zone's lowest levels; as Champion the
+   locked species, high levels and evolved forms must turn up too. No form may appear below the level it can evolve
+   at. The new map's tables must switch with the clock. testWildZone.py checks the odds.
 Exit code 0 when everything holds.
 """
 import argparse
@@ -44,6 +48,10 @@ from regionNewMapTest import TO_NORTH_EDGE, compileDriver, openRegion  # noqa: E
 FORGE_FOR_NEW_MAP, FORGE_FOR_ROUTE101 = 'MAP_ROUTE_1_2', 'MAP_ROUTE_1_1'  # both differ between day and night
 TALL_GRASS = 0x00D
 GRASS_RUN = 4  # metatiles in a row
+CAPS = [15, 19, 24, 29, 31, 33, 42, 46, 58, 68]  # by badges; 9: Champion
+CHAMPION, CHAMPION_WANT = 9, 60
+ROUTE101_GRASS = 2, 5  # x on the start tile's row, as encounterDriver.c
+CHAMPION_FLAGS = [f'FLAG_BADGE0{i}_GET' for i in range(1, 9)] + ['FLAG_SYS_GAME_CLEAR']
 
 
 def compareCompiledTables(engine, rom, headersAt, constants, slots):
@@ -64,6 +72,18 @@ def compareCompiledTables(engine, rom, headersAt, constants, slots):
         else:
             wrong.append(mapId)
     return wrong + [m for m, left in wanted.items() if left], right
+
+
+def meetable(mons, unlocks, zone, badges, constants):
+    """{species number: lowest level it can have} of one table, by the zone's rules (src/wild_zone.c)."""
+    top = CAPS[badges] + zone['top_offset']
+    out, queue = {}, [(m['species'], zone['floor']) for m, need in zip(mons, unlocks) if need <= badges]
+    while queue:
+        species, level = queue.pop()
+        if constants[species] not in out and level <= top:
+            out[constants[species]] = level
+            queue += [(e['to'], max(level, e['level'] + 1)) for e in zone['evolutions'] if e['from'] == species]
+    return out
 
 
 def nearestGrass(pkg, maps, entryMap, entry, blocked):
@@ -142,30 +162,45 @@ def main():
     ok = ok and keptOk and inside
 
     # what each run may meet
-    forge = {}
-    for table in encounters.mapsGroup(mf.readJson(a.tables), a.tables)['encounters']:
+    forge, tables = {}, mf.readJson(a.tables)
+    zones = tables['zone_progression']
+    for table in encounters.mapsGroup(tables, a.tables)['encounters']:
         if 'land_mons' in table:
             time = encounters.splitLabel(table['base_label'])[1]
-            forge[table['map'], time] = [constants[m['species']] for m in table['land_mons']['mons']]
+            forge[table['map'], time] = table['land_mons']['mons'], zones[table['map']]['unlocks'][time]['land_mons']
+
+    def forgeRun(name, time, badges=0):
+        """{species: lowest level}, (floor, top), wanted encounters."""
+        zone = zones[name]
+        return (meetable(*forge[name, time], zone, badges, constants), (zone['floor'], max(zone['floor'], CAPS[badges] + zone['top_offset'])),
+                CHAMPION_WANT if badges == CHAMPION else a.want)
     vanilla = next(t for t in regionEncounters.engineGroup(engine)['encounters'] if t['map'] == 'MAP_ROUTE101')
-    vanilla = [constants[m['species']] for m in vanilla['land_mons']['mons']]
+    vanilla = vanilla['land_mons']['mons']
+    vanillaRun = ({constants[m['species']]: min(n['min_level'] for n in vanilla if n['species'] == m['species']) for m in vanilla},
+                  (min(m['min_level'] for m in vanilla), max(m['max_level'] for m in vanilla)), a.want)
     person = next(m for m in region['maps'] if m['map'] == maps[entryMap]['map']['name'])['object_events'][0]
     path, grass, (west, east) = nearestGrass(pkg, maps, entryMap, entry, [(person['x'], person['y'])])
     path = ''.join(k for k, _, _ in TO_NORTH_EDGE) + 'U' + path
-    runs = {f'new map, {time}': (romPath, time, forge[FORGE_FOR_NEW_MAP, time], [path, str(west), str(east)], [*newMap, *grass])
+    flagsAt = walkTest.saveOffset(engine, 'flags')
+    champion, none = (','.join(f'{flagsAt + constants[f] // 8}:{sign * (1 << constants[f] % 8)}' for f in CHAMPION_FLAGS)
+                      for sign in (1, -1))
+    toGrass = ['L' * (walkTest.START[0] - ROUTE101_GRASS[1]), *map(str, ROUTE101_GRASS)]
+    runs = {f'new map, {time}': (romPath, time, forgeRun(FORGE_FOR_NEW_MAP, time), [path, str(west), str(east), none], [*newMap, *grass])
             for time in encounters.TIMES}
-    runs['Route 101, Night'] = romPath, 'Night', forge[FORGE_FOR_ROUTE101, 'Night'], [], None
-    runs['untouched ROM, Route 101, Night'] = base, 'Night', vanilla, [], None
+    runs['new map, Champion'] = (romPath, 'Night', forgeRun(FORGE_FOR_NEW_MAP, 'Night', CHAMPION),
+                                 [path, str(west), str(east), champion], [*newMap, *grass])
+    runs['Route 101, Night'] = romPath, 'Night', forgeRun(FORGE_FOR_ROUTE101, 'Night'), [*toGrass, none], None
+    runs['untouched ROM, Route 101, Night'] = base, 'Night', vanillaRun, [], None
 
     driver = compileDriver('encounterDriver', out)
     saveBlock, log, count = (f'0x{walkTest.symbolAddress(engine, s):08X}'
                              for s in ('gSaveBlock1Ptr', 'gEncounterTestLog', 'gEncounterTestCount'))
     running = []
-    for i, (name, (rom, time, _, extra, _)) in enumerate(runs.items()):
+    for i, (name, (rom, time, (_, _, want), extra, _)) in enumerate(runs.items()):
         resultPath = os.path.join(out, f'encounters_{i}.json')
         running.append((name, resultPath, subprocess.Popen(
             [driver, rom, resultPath, saveBlock, *map(str, route), *map(str, walkTest.START), log, count, str(LOG_MAX),
-             str(HOURS[time]), str(a.want), *extra], env=dict(os.environ, TZ='UTC'), stdout=subprocess.DEVNULL)))
+             str(HOURS[time]), str(want), *extra], env=dict(os.environ, TZ='UTC'), stdout=subprocess.DEVNULL)))
     names = {}
     for name, value in constants.items():
         if name.startswith('SPECIES_'):
@@ -182,34 +217,54 @@ def main():
             result = mf.readJson(resultPath)
         except (OSError, ValueError):
             result = {'ok': False, 'encounters': [], 'error': 'the driver never finished'}
-        _, time, table, _, at = runs[name]
+        rom, time, (table, (floor, top), want), _, at = runs[name]
         rolls = result['encounters']
         rolled[name] = [e['species'] for e in rolls]
         seen = sorted({names.get(s, str(s)) for s in rolled[name]})
         problems = [result['error']] if result.get('error') else []
-        if len(rolls) < a.want:
-            problems.append(f'{len(rolls)} encounters, wanted {a.want}')
+        if len(rolls) < want:
+            problems.append(f'{len(rolls)} encounters, wanted {want}')
         if at and result.get('arrived') != at:
             problems.append(f'arrived at {result.get("arrived")}, wanted {at}')
         if set(rolled[name]) - set(table):
             problems.append(f'not in the table: {sorted(names.get(s, str(s)) for s in set(rolled[name]) - set(table))}')
+        levels = [e['level'] for e in rolls] or [0]
+        if min(levels) < floor or max(levels) > top:
+            problems.append(f'levels {min(levels)}-{max(levels)}, the range is {floor}-{top}')
+        early = sorted({f'{names.get(e["species"])} at {e["level"]}' for e in rolls if e['level'] < table.get(e['species'], 0)})
+        if early:
+            problems.append(f'evolved too early: {early}')
         # a map with one table for all times reports the time it falls back to, Morning
-        wantTime = 0 if table is vanilla else encounters.TIMES.index(time)
+        wantTime = 0 if rom is base else encounters.TIMES.index(time)
         if {e['time'] for e in rolls} != {wantTime}:
             problems.append(f'time of day {sorted({e["time"] for e in rolls})}, wanted {wantTime}')
-        print(f'{"FAIL" if problems else "PASS"}  {name}: {", ".join(seen)}{"; " + "; ".join(problems) if problems else ""}')
+        print(f'{"FAIL" if problems else "PASS"}  {name}: levels {min(levels)}-{max(levels)}; {", ".join(seen)}{"; " + "; ".join(problems) if problems else ""}')
         ok = ok and not problems
-        results[name] = {'encounters': len(rolls), 'seen': seen, 'arrived': result.get('arrived'), 'problems': problems}
+        results[name] = {'encounters': len(rolls), 'seen': seen, 'levels': [min(levels), max(levels)], 'arrived': result.get('arrived'), 'problems': problems}
 
     # had the new map used its Morning table at night, each roll would be in the Night table with chance pIn
     rates = next(f['encounter_rates'] for f in regionEncounters.engineGroup(engine)['fields'] if f['type'] == 'land_mons')
-    night = set(forge[FORGE_FOR_NEW_MAP, 'Night'])
-    pIn = sum(r for s, r in zip(forge[FORGE_FOR_NEW_MAP, 'Morning'], rates) if s in night) / sum(rates)
+    night = runs['new map, Night'][2][0]
+    morning = [(constants[m['species']] in night, rate) for m, need, rate in zip(*forge[FORGE_FOR_NEW_MAP, 'Morning'], rates) if need == 0]
+    pIn = sum(rate for shared, rate in morning if shared) / sum(rate for _, rate in morning)
     chance = pIn ** len(rolled['new map, Night'])
     switched = chance < 1e-3
     print(f'{"PASS" if switched else "FAIL"}  the new map\'s tables switch with the clock: chance of the night rolls from '
           f'the Morning table {chance:.1e}')
     ok = ok and switched
+
+    # badges bring back locked species, raise levels and let families evolve
+    start, (mons, unlocks) = runs['new map, Night'][2], forge[FORGE_FOR_NEW_MAP, 'Night']
+    slotSpecies = {constants[m['species']] for m in mons}
+    openMons = [m for m, need in zip(mons, unlocks) if need == 0]
+    openLines = meetable(openMons, [0] * len(openMons), zones[FORGE_FOR_NEW_MAP], CHAMPION, constants)
+    champion = mf.readJson(running[list(runs).index('new map, Champion')][1])['encounters'] if rolled['new map, Champion'] else []
+    signs = {'levels above the first range': sum(e['level'] > start[1][1] for e in champion),
+             'evolved forms': sum(e['species'] not in slotSpecies for e in champion),
+             'of families locked at the start': sum(e['species'] not in openLines for e in champion)}
+    healed = all(signs.values())
+    print(f'{"PASS" if healed else "FAIL"}  as Champion, of {len(champion)}: ' + ', '.join(f'{n} {what}' for what, n in signs.items()))
+    ok = ok and healed
     os.remove(romPath)
     with open(os.path.join(out, 'regionEncounterResult.json'), 'w') as f:
         json.dump({'ok': ok, 'compiledTables': {'right': right, 'wrong': wrong}, 'runs': results}, f, indent=1)

@@ -552,7 +552,7 @@ function generate(profiles, zoneRes, opt = {}){
     } else zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
     out[zi] = { zone:z, tables, log:zoneLog };
   }
-  return finish(out, fams, opt);
+  return finish(out, fams, profiles, zoneRes);
 }
 
 function logTable(sel, fitted, St, cand, rejected, rates){
@@ -567,11 +567,14 @@ function logTable(sel, fitted, St, cand, rejected, rates){
 const mapConst = name => 'MAP_' + name.normalize('NFKD').replace(/[^\w\s-–]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toUpperCase();
 const labelOf = name => 'g' + name.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').map(w => /^\d/.test(w) ? '_' + w : w[0].toUpperCase() + w.slice(1)).join('');
 
-function finish(out, fams, opt){
+const MON_KEYS = { grass:'land_mons', surf:'water_mons', rockSmash:'rock_smash_mons', fish:'fishing_mons' };
+
+function finish(out, fams, profiles, zoneRes){
+  const dangers = zoneDangers(zoneRes), progression = {};
   const encounters = [], used = new Map(), empty = [];
   for (const o of out){
     if (!o) continue;
-    const z = o.zone, label = labelOf(z.name), night = z.dungeon && z.dungeon.nightOnly;
+    const z = o.zone, label = labelOf(z.name), night = z.dungeon && z.dungeon.nightOnly, unlocks = {}, families = new Set();
     for (const t0 of TIMES){
       const t = night ? 'Night' : t0;     // Night-only dungeons: the Night table under every time label (no Morning fallback)
       const e = { map:mapConst(z.name), base_label:`${label}_${t0}` };
@@ -580,8 +583,16 @@ function finish(out, fams, opt){
       if (o.tables.surf && o.tables.surf[t]) e.water_mons = { encounter_rate:RATE.water_mons, mons:mons(o.tables.surf[t]) };
       if (o.tables.rockSmash && o.tables.rockSmash[t]) e.rock_smash_mons = { encounter_rate:RATE.rock_smash_mons, mons:mons(o.tables.rockSmash[t]) };
       if (o.tables.fish && o.tables.fish[t]) e.fishing_mons = { encounter_rate:RATE.fishing_mons, mons:mons(o.tables.fish[t]) };
+      for (const [m, k] of Object.entries(MON_KEYS)) if (e[k]){
+        const names = o.tables[m][t].map(f => f.rep.name);
+        (unlocks[t0] ||= {})[k] = unlockBadges(names, m); names.forEach(n => families.add(n));
+      }
       if (Object.keys(e).length > 2) encounters.push(e); else if (t0 === 'Day') empty.push(z.name);
       for (const k of ['land_mons', 'water_mons', 'rock_smash_mons', 'fishing_mons']) if (e[k]) e[k].mons.forEach(m => used.set(m.species, (used.get(m.species) || 0) + 1));
+    }
+    if (families.size){
+      const d = dangers[z.id].danger, [floor] = zoneLevelRange(d);
+      progression[mapConst(z.name)] = { floor, top_offset:topOffset(d), unlocks, evolutions:zoneEvolutions(profiles, families, z) };
     }
   }
   const json = { wild_encounter_groups:[{ label:'gWildMonHeaders', for_maps:true, fields:[
@@ -589,7 +600,7 @@ function finish(out, fams, opt){
     { type:'water_mons', encounter_rates:SLOTS.surf },
     { type:'rock_smash_mons', encounter_rates:SLOTS.rockSmash },
     { type:'fishing_mons', encounter_rates:[...SLOTS.oldRod, ...SLOTS.goodRod, ...SLOTS.superRod], groups:{ old_rod:[0,1], good_rod:[2,3,4], super_rod:[5,6,7,8,9] } }],
-    encounters }] };
+    encounters }], zone_progression:progression };
   // regional dex = every species of the families placed (later stages arrive through evolution)
   const famOfConst = new Map(fams.map(f => [f.rep.constant, f]));
   const dexSet = new Set(); for (const c of used.keys()){ const f = famOfConst.get(c); if (f) f.members.forEach(d => dexSet.add(d)); }
@@ -598,7 +609,7 @@ function finish(out, fams, opt){
     regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
     zonesWithoutTables:empty, settings:SET, notes:[
       'Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.',
-      `Levels are a placeholder (${PLACEHOLDER_LEVEL}); badge scaling comes later.`,
+      `Levels are a placeholder (${PLACEHOLDER_LEVEL}); the game sets the real ones from zone_progression and the badges.`,
       'Richness pressures are stand-ins (sea around the square, Köppen class, land cover diversity).',
       'No GBIF climate preferences yet (profiles v1). Encounter rates are vanilla defaults.'] };
   summary.dungeonFloors = out.filter(o => o && o.zone.dungeon).length;
@@ -671,17 +682,18 @@ function zoneDangers(zoneRes){                // id -> { danger, harsh, remote, 
   }
   return out;
 }
+const topOffset = danger => Math.round(LEVELS.topOffset[0] + (LEVELS.topOffset[1] - LEVELS.topOffset[0])*danger);
 function zoneLevelRange(danger, badges){
   const floor = Math.round(LEVELS.floor[0] + (LEVELS.floor[1] - LEVELS.floor[0])*danger);
-  const top = Math.round(badgeCap(badges) + LEVELS.topOffset[0] + (LEVELS.topOffset[1] - LEVELS.topOffset[0])*danger);
+  const top = badgeCap(badges) + topOffset(danger);
   return [floor, Math.max(floor, top)];
 }
 const ramp = (L, T) => Math.max(0, Math.min(1, (L - T)/10));
-/* Stages of one family at a level range: [{ name, dex, share (of the family's encounters), min, max }]. Branching
-   evolutions split evenly. Only stages with a share > 0 are returned. */
-function familyStages(profiles, repName, range, zone){
+/* One family's evolutions in a zone: { rep, evolve(p, t) }, or null for an unknown name. evolve gives null for a stage
+   that doesn't evolve, else { level: where its ramp starts, to: [[child, fraction of the evolving mass], …] }. */
+function familyTree(profiles, repName, zone){
   const sp = profiles.species || profiles, rep = sp.find(p => p.name === repName);
-  if (!rep) return [{ name:repName, dex:null, share:1, min:range[0], max:range[1] }];
+  if (!rep) return null;
   const fam = sp.filter(p => p.family === rep.family), kids = new Map();
   for (const p of fam) if (p.evolvesFrom && fam.some(q => q.dex === p.evolvesFrom)){
     if (!kids.has(p.evolvesFrom)) kids.set(p.evolvesFrom, []); kids.get(p.evolvesFrom).push(p);
@@ -720,15 +732,26 @@ function familyStages(profiles, repName, range, zone){
     const w = f.map(x => x >= SET.branchCutoff*top ? x : 0), sum = w.reduce((a, b) => a + b, 0);
     return live.map((c, i) => [c, w[i]/sum]);
   };
+  const evolve = (p, t) => {
+    const ch = kids.get(p.dex);
+    return ch ? { level:ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, to:split(ch, t) } : null;
+  };
+  return { rep, evolve };
+}
+/* Stages of one family at a level range: [{ name, dex, share (of the family's encounters), min, max }].
+   Only stages with a share > 0 are returned. */
+function familyStages(profiles, repName, range, zone){
+  const tree = familyTree(profiles, repName, zone);
+  if (!tree) return [{ name:repName, dex:null, share:1, min:range[0], max:range[1] }];
   const acc = new Map();                      // dex -> { share, byTime, min, max }
   const levels = []; for (let L = range[0]; L <= range[1]; L++) levels.push(L);
   const walk = (p, L, w, t) => {              // probability mass w at level L sits at stage p or flows on to its children
-    const ch = kids.get(p.dex) || [];
+    const e = tree.evolve(p, t);
     let stay = w;
-    if (ch.length){
-      const T = ch[0].evo && ch[0].evo.level ? ch[0].evo.level : 30, sp = split(ch, t), on = sp.length ? w*ramp(L, T) : 0;
+    if (e){
+      const on = e.to.length ? w*ramp(L, e.level) : 0;
       stay = w - on;
-      if (on > 0) for (const [c, fr] of sp) if (fr > 0) walk(c, L, on*fr, t);
+      if (on > 0) for (const [c, fr] of e.to) if (fr > 0) walk(c, L, on*fr, t);
     }
     if (stay > 1e-9){
       const a = acc.get(p.dex) || { p, share:0, byTime:{}, min:Infinity, max:-Infinity };
@@ -736,7 +759,7 @@ function familyStages(profiles, repName, range, zone){
       a.min = Math.min(a.min, L); a.max = Math.max(a.max, L); acc.set(p.dex, a);
     }
   };
-  for (const t of TIMES) for (const L of levels) walk(rep, L, 1, t);
+  for (const t of TIMES) for (const L of levels) walk(tree.rep, L, 1, t);
   return [...acc.values()].filter(a => a.share > 0.0005).sort((a, b) => a.p.dex - b.p.dex)
     .map(a => {
       const o = { name:a.p.name, dex:a.p.dex, share:+a.share.toFixed(4), min:a.min, max:a.max };
@@ -763,6 +786,36 @@ function levelPlan(profiles, zoneRes, genRes, badges){
   return { cap:badgeCap(badges), remoteKm:+remoteScaleKm(zoneRes).toFixed(1), zones:out };
 }
 
+/* ===== The same model as data for the game (C2) =====
+   The game rolls levels, unlocks and evolutions itself (engine/regionBlock, src/wild_zone.c); this is all it needs per map. */
+const UNLOCK = { start:0.5, badges:8 };       // share of a table's species open before the first badge; all are open at badges
+/* Per slot, the badge count its species needs: the most common species of the table are open from the start, the others come
+   one by one, rarest last. The most common species of each rod is always open, so no rod is ever empty. */
+function unlockBadges(names, method){
+  const order = tableShares(names, method).map(([n]) => n), open = Math.ceil(order.length*UNLOCK.start), late = order.length - open;
+  const at = new Map(order.map((n, i) => [n, i < open ? 0 : Math.ceil(UNLOCK.badges*(i - open + 1)/late)]));
+  if (method === 'fish') for (const first of [0, 2, 5]) at.set(names[first], 0);   // each rod's first slot is its most common
+  return names.map(n => at.get(n));
+}
+/* Six profiles have no engine constant (Mothim, Vivillon, Flabébé's line, Minior); the engine has their plain names. */
+const constantOf = p => p.constant || 'SPECIES_' + p.name.toUpperCase().replace(/\W+/g, '_');
+/* Every evolution the families can make in this zone: [{ from, to, level, shares: per time of day, 0–255 }]. */
+function zoneEvolutions(profiles, names, zone){
+  const out = [], done = new Set();
+  const walk = (tree, p) => {
+    if (done.has(p.dex)) return;
+    done.add(p.dex);
+    const by = new Map();
+    let level = 0;
+    TIMES.forEach((t, i) => { const e = tree.evolve(p, t); if (e){ level = e.level; for (const [c, fr] of e.to) if (fr > 0){
+      if (!by.has(c)) by.set(c, TIMES.map(() => 0));
+      by.get(c)[i] = Math.max(1, Math.round(fr*255)); } } });
+    for (const [c, shares] of by){ out.push({ from:constantOf(p), to:constantOf(c), level, shares }); walk(tree, c); }
+  };
+  for (const n of names){ const tree = familyTree(profiles, n, zone); if (tree) walk(tree, tree.rep); }
+  return out;
+}
+
 /* Shares by species name in a slot list (for previews). */
 function tableShares(names, method){
   const rates = method === 'fish' ? [...SLOTS.oldRod, ...SLOTS.goodRod, ...SLOTS.superRod].map((r, i) => i < 2 ? r/3 : i < 5 ? r/3 : r/3) : SLOTS[method];
@@ -771,7 +824,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, UNLOCK, unlockBadges, zoneEvolutions, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);
