@@ -24,6 +24,7 @@
     | Wasatch: species, type balance | 455, 11.2 | 351, 12.1 | 467, 15.4 |
     | Arlington: species, type balance (export not in the repo) | 316, 11.1 | 256, 10.5 | 381, 13.6 |
 
+    - **Known flaw:** the prototype redraws each after table instead of adding to it. Maps average about 7 Pokémon in day grass before and 6.5 after, and 40 to 50% of the before ones stay on their map. Claude proposes keeping the before Pokémon and adding 2 or 3; the owner has not answered.
     - Limits: haunted squares in Cascade and Wasatch are made up, because their zone files name no landmarks. Both files still mark lakes as sea.
     - Cliff squares: Cascade 6 of 76, Wasatch 23 of 63, Arlington none.
 6. **Still open with the owner:** the before and after repeat factors (0.9 and 0.75 recommended; the 25% limit on repeats would then apply only after restoration), and the restoration tasks (need C4). Two problems exist with or without tags: Toedscool is on about a third of Arlington's maps, and 16 to 19% of Cascade's placements are wetter than the animal's range (target 10%).
