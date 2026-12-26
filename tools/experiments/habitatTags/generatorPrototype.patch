@@ -1,6 +1,25 @@
 --- a/encounters/encounterGen.js
 +++ b/encounters/encounterGen.js
-@@ -447,6 +447,12 @@
+@@ -327,7 +327,7 @@
+ const sTarget = (m, P) => Math.round(S_MIN[m] + (S_CAP[m] - S_MIN[m])*(1 - P));
+ 
+ /* Q3 shares from a ranked list: geometric series, modifiers, renormalize, 4% floor, top cap. */
+-function shares(list, alpha, cap){
++function shares(list, alpha, cap, lift = false){
+   let L = list.slice();
+   for (;;){
+     let w = L.map((c, r) => alpha*Math.pow(1 - alpha, r)*c.mod);
+@@ -339,7 +339,8 @@
+         w = w.map(v => v > cap ? cap : v + ex*v/rest); }
+     }
+     let low = 0; w.forEach((v, i) => { if (v < w[low]) low = i; });
+-    if (w[low] < SET.floorShare && L.length > 1){ L = L.filter((_, i) => i !== low); continue; }   // drop the smallest and redo (decided floor)
++    if (lift){ w = w.map(v => Math.max(v, SET.floorShare)); const q = w.reduce((a, b) => a + b, 0); w = w.map(v => v/q); }
++    else if (w[low] < SET.floorShare && L.length > 1){ L = L.filter((_, i) => i !== low); continue; }   // drop the smallest and redo (decided floor)
+     return L.map((c, i) => ({ ...c, share:w[i] }));
+   }
+ }
+@@ -447,6 +448,12 @@
      castOf.set(owner, { set:cast, wanted:wantN, eligible:pool.length });
      return castOf.get(owner);
    };
@@ -13,7 +32,7 @@
    // outdoor zones, most constrained first (fewest grass candidates); then the dungeons, floor by floor
    const order = [...outdoor.sort((a, b) => grassN[a] - grassN[b] || a - b), ...dgIdx];
    const dgFams = new Map();                      // dungeon owner -> families seen on any of its floors
-@@ -469,7 +475,10 @@
+@@ -469,7 +476,10 @@
        if (!ok || (cast && !cast.set.has(f.id))) return null;
        const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
        const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
@@ -25,7 +44,7 @@
      }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
      // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
      const prelimByTable = [];
-@@ -500,7 +509,13 @@
+@@ -500,7 +510,18 @@
          let pool = ok;
          // apex: only on large tables (S ≥ 8), at most one per table (decided)
          if (St < 8) pool = pool.filter(c => { if (c.fam.rep.role === 'apex'){ rejected.push(`${c.fam.rep.name}: apex needs a table of 8+ species`); return false; } return true; });
@@ -37,10 +56,20 @@
 +        if (tg.farm) for (const c of pool) if (herd.has(c.fam.rep.name)) c.s *= 1.5;
 +        let picked = greedy(pool, Math.min(Math.max(2, St - tagged.length), pool.length));
 +        tagged.forEach(c => appearT.set(c.key, (appearT.get(c.key) || 0) + 1));
++        const kp = TAGS && TAGS.keep && TAGS.keep[z.id] && TAGS.keep[z.id][m];
++        if (kp){                                   // restored map: every before native stays, then a few new ones
++          const pool0 = cand.filter(c => kp.has(c.fam.rep.name)), room = Math.max(0, S_CAP[methodKey] - pool0.length - tagged.length), add = Math.min(room, m === 'grass' ? TAGS.add : m === 'fish' ? 1 : 1);
++          const fresh = greedy(pool.filter(c => !kp.has(c.fam.rep.name)), add); pool0.forEach(c => { c.adj = c.s; }); picked = [...pool0, ...fresh];
++        }
          let apexSeen = false;
          picked = picked.filter(c => { if (c.fam.rep.role !== 'apex') return true; if (apexSeen) return false; apexSeen = true; return true; });
          picked.sort((a, b) => b.adj - a.adj);
-@@ -514,12 +529,16 @@
+@@ -510,16 +531,20 @@
+           .map(c => ({ ...c, D:dFac(c.fam.rep, t), apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1)*dFac(c.fam.rep, t) }));
+         // re-rank after the food-chain modifiers so shares follow rank
+         const fin = (list, alpha, cap) => {
+-          const sh = shares(list, alpha, cap);
++          const sh = shares(list, kp ? Math.min(alpha, TAGS.keepAlpha || .2) : alpha, cap, !!kp);
            return sh.sort((a, b) => b.share - a.share);
          };
          if (m !== 'fish'){
@@ -59,7 +88,7 @@
          } else {
            // nested rods (decided): fish pool ordered by pioneer–mature; Old ⊂ Good ⊂ Super
            if (!withMod.length) continue;
-@@ -552,7 +571,7 @@
+@@ -552,7 +577,7 @@
      } else zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
      out[zi] = { zone:z, tables, log:zoneLog };
    }

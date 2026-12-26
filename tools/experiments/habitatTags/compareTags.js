@@ -1,7 +1,7 @@
 /* Prototype comparison of the habitat restoration rules (docs/handoffs/2026-12-25-habitat-rules.md). Not used by the Forge.
    Runs the generator three ways on the saved Cascade and Wasatch zones: as it is now, before restoration and after it.
    Applies generatorPrototype.patch to a temporary copy of encounters/, so the real generator is untouched.
-   Usage: node tools/experiments/habitatTags/compareTags.js [Cascade|Wasatch] [beforeRepeat=0.9] [afterRepeat=0.75] */
+   Usage: node tools/experiments/habitatTags/compareTags.js [Cascade|Wasatch] [beforeRepeat=0.85] [afterRepeat=0.75] */
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const root = path.resolve(__dirname, '../../..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'habitatTags-'));
@@ -14,7 +14,7 @@ const FILES = { Cascade:'data/profiles/Cascade_zones.json', Wasatch:'pyramid/dat
 const env = JSON.parse(fs.readFileSync(path.join(__dirname, 'squareEnv.json'))).regions;
 
 const TAG_SHARE = 1/3, SUBURBS_LEFT = 0.1, PLACE_SHARE = 1/6;       // suburbs before, suburbs after (squares touching a town), cliff and haunted
-const CLIFF = { deg:'30', share:0.1 }, PAVED = 0.5, FLOOR = 0.1, RARE_POWER = 0.5, RARE_MAX = 3;
+const CLIFF = { deg:'30', share:0.1 }, PAVED = 0.5, FLOOR = 0.1, RARE_POWER = 0.5, RARE_MAX = 3, ADD = 3, KEEP_ALPHA = 0.2;
 const NATURAL = ['tree', 'shrub', 'grass', 'bare', 'snowIce', 'wetland', 'mangrove', 'mossLichen'];
 const HERD = ['miltank', 'tauros', 'mareep', 'wooloo', 'ponyta', 'lechonk', 'skiddo', 'mudbray', 'blitzle', 'bouffalant'];   // hand picked, not approved
 const label = (p, ...k) => k.reduce((a, x) => a + ((p.habitat || {})[x] || 0), 0);
@@ -59,19 +59,20 @@ function report(name, res, opt, seen){
   console.log(name.padEnd(8), 'species', v.regionalDex.species, '| type balance', balance.toFixed(1), 'of 18 | types', v.types.basicStage, '| widest', v.repeat.top[0].family, v.repeat.top[0].share,
     '| misses:', v.targets.checks.filter(c => c.pass === false).map(c => `${c.name} ${c.value}`).join(', ') || 'none');
 }
-function restoreAll(res, tags, before, repeatR){       // after tables, then a patch that puts back Pokémon that lost their last home
-  const force = {}, opt = { repeatR, tags:{ ...tags, force, beforeBy:before.byZone, restore:rareBoost(before.types), typeFair:rareBoost(before.types) } };
-  let seen = look(res, opt), missing = [...before.all].filter(n => !seen.all.has(n)); const dropped = missing.length;
-  for (let pass = 0; missing.length && pass < 8; pass++){ const used = {}, F = seen.gen.fit;
-    for (const n of missing){ const f = famByName.get(n), j = F.fams.findIndex(q => q.id === f.id), urban = weight('city', f.rep) >= .5;
-      const best = res.zones.map((z, i) => ({ z, s:(F.fit[i][j] || 0) + (before.byZone[z.id] && before.byZone[z.id].has(n) ? 1 : 0) + (urban && (tags.byZone[z.id] || {}).city ? 2 : 0)
-        + (urban && z.kind === 'town' ? 1.5 : 0) - (used[z.id] || 0)*3 - (pass > 0 ? (force[z.id] || new Set()).size*.7 : 0) })).sort((a, b) => b.s - a.s)[0].z;
-      used[best.id] = (used[best.id] || 0) + 1; (force[best.id] = force[best.id] || new Set()).add(n); }
-    seen = look(res, opt); missing = [...before.all].filter(n => !seen.all.has(n)); }
-  return { seen, opt, dropped, missing };
+// After tables: every native of the before table stays on its map, then up to ADD new ones join. Suburbs Pokémon fade with their tag.
+function restoreAll(res, tags, before, repeatR){
+  const F = before.gen.fit, keep = {}, force = {}, boost = rareBoost(before.types);
+  const isTagged = (id, n) => F.fit[F.zones.findIndex(z => z.id === id)][F.fams.findIndex(f => f.id === famByName.get(n).id)] < EG.SET.minFit;
+  for (const z of before.gen.zones){ if (!tags.byZone[z.id]) continue;
+    const k = keep[z.id] = {}, tagged = new Set();
+    for (const m in z.tables){ k[m] = new Set(); for (const n of new Set(Object.values(z.tables[m]).flat())) (m === 'grass' && isTagged(z.id, n) ? tagged : k[m]).add(n); }
+    if (tagged.size) force[z.id] = tagged; }                                         // what a tag still brings is drawn from the same Pokémon first
+  const opt = { repeatR, tags:{ ...tags, keep, add:ADD, keepAlpha:KEEP_ALPHA, force, beforeBy:before.byZone, restore:boost, typeFair:boost } }, seen = look(res, opt);
+  return { seen, opt, missing:[...before.all].filter(n => !seen.all.has(n)) };
 }
+const perMap = (seen, tags) => { const n = seen.gen.zones.filter(z => tags.byZone[z.id] && z.tables.grass).map(z => new Set(z.tables.grass.Day).size); return (n.reduce((a, b) => a + b, 0)/n.length).toFixed(1); };
 
-const [only, rBefore = '0.9', rAfter = '0.75'] = process.argv.slice(2);
+const [only, rBefore = '0.85', rAfter = '0.75'] = process.argv.slice(2);
 for (const name of only ? [only] : Object.keys(FILES)){
   const base = JSON.parse(fs.readFileSync(path.join(root, FILES[name])));
   base.zones.forEach(z => { const e = env[name][z.id]; z.climateWC = { annualMeanTempC:e.tempC, annualPrecipMm:e.rainMm }; z.steep = e.steep; });
@@ -80,5 +81,5 @@ for (const name of only ? [only] : Object.keys(FILES)){
   const repeatR = +rBefore; b.tags.typeFair = rareBoost(look(b.res, { repeatR, tags:{ ...b.tags, byZone:{} } }).types);
   const before = look(b.res, { repeatR, tags:b.tags }); report('before', b.res, { repeatR, tags:b.tags }, before);
   const after = restoreAll(a.res, a.tags, before, +rAfter); report('after', a.res, after.opt, after.seen);
-  console.log(`         ${after.dropped} Pokémon lost their last home before the patch, still missing: ${after.missing.join(', ') || 'none'}`);
+  console.log(`         day grass Pokémon per map ${perMap(before, b.tags)} -> ${perMap(after.seen, a.tags)} | no home left after: ${after.missing.join(', ') || 'none'}`);
 }
