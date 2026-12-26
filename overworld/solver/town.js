@@ -1,7 +1,8 @@
 // O8a towns: streets and buildings, laid out before the solver picks any tile. Petalburg City is the model.
 //
 //   streets    dirt, three tiles wide, square corners. The main street joins the square's openings; every other street
-//              runs from a building's door to a street that is already there, straight or with one corner. So a street
+//              runs from a building's door to a street that is already there, straight or with one corner, or, where no house
+//              fits so, back up beside its house with two. So a street
 //              ends at a door or leaves the square, never in the middle of nowhere.
 //   buildings  Emerald's own, cut whole (rules.buildings, tools/overworld/buildSolverRules.py), doors facing south, with a
 //              ring of open ground around each.
@@ -93,7 +94,8 @@ function layTown(sq, N, C, kit, clear, seed){
   let why = '', most = null;
   const houses = sq.town.buildings.map((id, k) => id === 'house' ? k : -1).filter(k => k >= 0);
   const grassy = new Set(houses.sort((a, b) => hash(seed, a, 0x6A) - hash(seed, b, 0x6A)).slice(0, Math.round(sq.town.buildings.length/GRASSY)));
-  for (let t = 0; t < TRIES; t++){
+  // the second half, for a town with no house yet: there a street may also run back up beside its house to one above
+  for (let t = 0; t < (most ? TRIES : 2*TRIES); t++){
     let road = new Set(main); const built = []; let ok = true;
     for (const [k, id] of sq.town.buildings.entries()){
       const b = kit[id]; if (!b) throw new Error(`town: no building "${id}" in the rule set`);
@@ -103,7 +105,7 @@ function layTown(sq, N, C, kit, clear, seed){
         if (!free(x - 1, y - 1, x + b.w, y + b.h - 1 + gap)) continue;
         if (built.some(o => x < o.x + o.w + GAP && o.x < x + b.w + GAP && y < o.y + o.h + GAP + 1 && o.y < y + b.h + GAP + 1)) continue;
         const sy = y + dy + 1 + gap, jitter = (hash(seed, t, k, x, y) % 1000)/1000;
-        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(road, N, x + from, sy, wide)){
+        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(road, N, x + from, sy, wide, t >= TRIES)){
           const add = cellsOf(strips, N), score = len*0.5 + jitter*9 + Math.abs(x + b.w/2 - N/2)*0.1 + Math.abs(y + b.h/2 - N/2)*0.1;
           if (best && score - JOG*was >= best.score) continue;
           if ([...add].some(c => !road.has(c) && !clear(c % N, (c/N) | 0))) continue;
@@ -141,8 +143,8 @@ function next(built, x, y, b){
   return near;
 }
 // ways from the stretch of street in front of a building (wide tiles from sx) to a street
-function frontStreets(road, N, sx, sy, wide){
-  if (wide === WIDE) return sideStreets(road, N, sx, sy);
+function frontStreets(road, N, sx, sy, wide, up = false){
+  if (wide === WIDE) return sideStreets(road, N, sx, sy, up);
   const has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && road.has(y*N + x), out = [];
   const row = y => Array.from({ length:wide }, (_, i) => has(sx + i, y));
   // straight down onto a street that runs under all of it
@@ -153,8 +155,9 @@ function frontStreets(road, N, sx, sy, wide){
   for (const x of [sx, sx + wide - WIDE]) for (const [strips, len] of sideStreets(road, N, x, sy)) if (len) out.push([[front, ...strips], len]);
   return out;
 }
-// ways from a door's street end (three wide, top-left sx, sy) to a street: straight down, or down and across
-function sideStreets(road, N, sx, sy){
+// ways from a door's street end (three wide, top-left sx, sy) to a street: straight down, or down and across; with up, also
+// across and back up beside the building
+function sideStreets(road, N, sx, sy, up = false){
   const out = [], full = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!road.has((y + j)*N + x + i)) return false; return true; };
   const any = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (road.has((y + j)*N + x + i)) return true; return false; };
   for (let d = 0; d <= MAX_STREET && sy + d < N - 1; d++) if (any(sx, sy + d, WIDE, 1)){ if (full(sx, sy + d, WIDE, 1)) out.push([d ? [[sx, sy, sx + WIDE - 1, sy + d - 1]] : [], d]); break; }
@@ -166,6 +169,11 @@ function sideStreets(road, N, sx, sy){
       if (full(x, sy + d, 1, WIDE)) out.push([[[sx, sy, sx + WIDE - 1, sy + d + WIDE - 1], [Math.min(sx, x), sy + d, Math.max(sx + WIDE - 1, x), sy + d + WIDE - 1]], d + k]);
       break;
     }
+  }
+  if (up && sy + WIDE <= N - EDGE && !any(sx, sy, WIDE, WIDE)) for (const dir of [-1, 1]) for (let k = WIDE + 1; k <= MAX_STREET; k++){
+    const x = sx + dir*k; if (x < 1 || x + WIDE > N - 1 || any(x, sy, WIDE, WIDE)) break;
+    let y = sy - 1; while (y > 0 && sy - y <= MAX_STREET && !any(x, y, WIDE, 1)) y--;
+    if (full(x, y, WIDE, 1)) out.push([[[Math.min(sx, x), sy, Math.max(sx, x) + WIDE - 1, sy + WIDE - 1], [x, y + 1, x + WIDE - 1, sy - 1]], k + sy - y]);
   }
   return out;
 }

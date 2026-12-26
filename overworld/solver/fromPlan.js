@@ -134,7 +134,7 @@ function fromPlan(plan, opts){
   tidy();
   const massOf = (x, y, town) => Array.from({ length:per*per }, (_, c) => { const m = at(x*per + c % per, y*per + ((c/per) | 0)); return town && town.district !== 'park' && m === 1 ? 0 : m; });      // a town's ground is cleared, a park keeps its trees
   // ---- paths, straight over the water by bridge or by Surf; where neither can be, the least water gives way to a strip of ground between
-  // the openings, and the square is planned again
+  // the openings, clear of the square's corners as a path has to be (plan.js), and the square is planned again
   const causeway = q => {
     const cell = (s, t) => s === 'E' ? [per - 1, t] : s === 'W' ? [0, t] : s === 'S' ? [t, per - 1] : [t, 0], ends = Object.entries(q.ports).map(([s, t]) => cell(s, t));
     const X0 = q.x*per, Y0 = q.y*per, bare = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].filter(([i, j]) => x + i >= 0 && y + j >= 0).map(([i, j]) => [X0 + x + i, Y0 + y + j]);
@@ -142,7 +142,7 @@ function fromPlan(plan, opts){
     for (const end of ends.slice(1)){
       const D = new Map([[key(...ends[0]), 0]]), from = new Map(), open = [[0, ends[0]]], done = new Set();
       while (open.length){ open.sort((a, b) => a[0] - b[0]); const [d, [x, y]] = open.shift(); if (done.has(key(x, y))) continue; done.add(key(x, y));
-        for (const [dx, dy] of Object.values(OUT)){ const X = x + dx, Y = y + dy, inner = X > 0 && Y > 0 && X < per - 1 && Y < per - 1; if (!inner && !(X === end[0] && Y === end[1])) continue;
+        for (const [dx, dy] of Object.values(OUT)){ const X = x + dx, Y = y + dy, inner = X > 0 && Y > 0 && X < per - 1 && Y < per - 1 && !((X < 2 || X > per - 3) && (Y < 2 || Y > per - 3)); if (!inner && !(X === end[0] && Y === end[1])) continue;
           const nd = d + 1 + 6*bare(X, Y).filter(c => wet(...c)).length; if (nd < (D.get(key(X, Y)) ?? Infinity)){ D.set(key(X, Y), nd); from.set(key(X, Y), [x, y]); open.push([nd, [X, Y]]); } } }
       for (let c = end; c; c = from.get(key(...c))) for (const [x, y] of bare(...c)){ given.add(key(x, y)); if (wet(x, y)){ clear(x, y); n++; } }
     }
