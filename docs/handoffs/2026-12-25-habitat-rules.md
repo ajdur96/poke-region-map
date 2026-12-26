@@ -1,6 +1,6 @@
 # Habitat rules for restoration: catch-up (2026-12-25)
 
-**Read this if you are working on PR 61, on habitats, or on before and after tables.** It answers four of the five open questions in the write-up "Which habitat does each map belong to?" and changes what the tags do. Discussion and tests only: nothing is built, and no decisions log was edited.
+**Read this if you are working on Stage 7 of `docs/decisions/encounters.md`, on habitats, or on before and after tables.** It answers four of the five open questions in the write-up "Which habitat does each map belong to?" and changes what the tags do. Discussion and tests only: nothing is built, and no decisions log was edited.
 
 1. **Branch** `claude/project-thread-bb3jw7`, from the account that does not own PRs 60 and 61. Prototype in `tools/experiments/habitatTags/`: `node tools/experiments/habitatTags/compareTags.js` runs Cascade and Wasatch in seconds, on a temporary copy of the generator.
 2. **Decided by the owner on 2026-12-25 (evening, Denver), not logged yet:**
@@ -30,5 +30,5 @@
     - Limits: haunted squares in Cascade and Wasatch are made up, because their zone files name no landmarks. Both files still mark lakes as sea.
     - Cliff squares: Cascade 6 of 76, Wasatch 23 of 63, Arlington none.
 6. **Still open with the owner:** the restoration tasks (need C4), and whether the 25% repeat target should be relaxed for these tables. Two problems exist with or without tags: Toedscool is on about a third of Arlington's maps, and 16 to 19% of Cascade's placements are wetter than the animal's range (target 10%).
-7. **Where to read more:** `docs/decisions/encounters.md` Stage 7 on PR 61 (the design so far), PR 60 (slope per square), `encounters/encounterGen.js` and `encounters/validate.js` (scoring and targets).
-8. **Next step for the account that owns PR 61:** move section 2 into Stage 7, mark the matching open items there as settled, and keep section 3 labeled as Claude's values. **For Hub:** none beyond PR 61's own note.
+7. **Where to read more:** `docs/decisions/encounters.md` Stage 7 (the design so far, merged in PR 61), PR 60 (slope per square), `encounters/encounterGen.js` and `encounters/validate.js` (scoring and targets).
+8. **Next step for the account that wrote PR 61:** move section 2 into Stage 7, mark the matching open items there as settled, and keep section 3 labeled as Claude's values. **For Hub:** none beyond PR 61's own note.
