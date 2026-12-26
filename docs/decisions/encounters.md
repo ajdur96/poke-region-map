@@ -460,6 +460,14 @@ The generator answers four separate questions per table (zone × method × time 
     - Tested on 5 km squares in a 320 km box around each region: Rocky is 4.3% of squares near Cascade and 4.6% near Wasatch (6.5% without geology). The Cascade region itself gets none; it is lowland.
     - Geology only filters: bedrock maps show the rock under the soil. Flat lava is missed.
     - Overtaken: slope of 35° or more, and a 25° to 40° ramp times canopy cover. Failed: the rock classes of GLC_FCS30D, which never appear here.
+  - **How squares are named, and tags (owner, 2026-12-25 evening; from `docs/handoffs/2026-12-25-habitat-rules.md`, PR 63; not built):**
+    - **Paved and farmed routes:** the unbuilt land names the habitat, and no route is urban. The 10% minimum stays a share of the whole square. A square with nothing natural at 10% takes the commonest natural cover of the 3×3 squares around it.
+    - **Slope alone never sets a habitat.** It only sets a cliff tag. (Rocky, above, needs bare ground as well as slope.)
+    - **The location quotient keeps comparing with the drawn region,** not the ecoregion.
+    - **Four tags:** suburbs (the owner's name for the city tag), farm, cliff, and haunted (ruins, cemeteries, old manors). Suburbs and farm fade after restoration, except that suburbs touching a town keep a little. Cliff and haunted stay.
+    - **How tags work:** pavement and crops leave the habitat score, so suburbs Pokémon arrive only by tag. Tags together fill a fixed slice of a table. A Pokémon that fits the habitat is a native: it never leaves, and it counts toward the Dex. Tagged ones don't count. The farm tag makes herd Pokémon commoner instead of adding any.
+    - **Rare types:** tag slots favor types the region is short on, and Pokémon new to a map after restoration favor them "even more" (owner). The habitat minimum still applies.
+    - Claude's starting values for these, not confirmed, are in section 3 of that handoff.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
@@ -467,9 +475,9 @@ The generator answers four separate questions per table (zone × method × time 
   - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
   - **Open:**
-    - Whether slope alone sets a separate cliff tag, so a steep forest stays Forest but can have Geodude (Claude's proposal).
-    - Whether location quotient compares with a fixed area, such as the ecoregion, instead of the drawn region (Claude's proposal; moving the region's edge relabels up to 29% of Wasatch squares).
-    - Routes at least half built-up or farmed (9 in Cascade, 5 in Wasatch). The owner (2026-12-26) likes naming them by the land that isn't built, a built-up tag, a farm version, and maybe treating routes that touch a town differently, all while only town squares are urban. Claude's combination, not confirmed: the unbuilt land gives the biome; a city tag or a farm tag (whichever covers more) adds its Pokémon to the before table; after restoration those leave, except that routes touching a town keep a few city Pokémon. Tags are never a biome or a task.
+    - How much pavement and farmland gives a square the suburbs or farm tag (Claude's starting point: half the square together, and the larger one names the tag).
+    - The numbers in section 3 of the 2026-12-25 habitat rules handoff: how much of a table tags fill, and how much stays after restoration.
+    - The repeat factors before and after restoration, and whether an after table keeps every Pokémon of the before table and adds to it (Claude's proposal).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
     - Where the after tables sit on the Familiar to Diverse slider (Claude suggested the region's own setting).
