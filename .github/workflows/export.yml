@@ -57,7 +57,7 @@ jobs:
           git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
             '/data/tilesets/**/metatiles.bin' /data/event_scripts.s /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/ /charmap.txt
       - name: Unit tests and vanilla round trip
-        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py tools/export/testPeakSnow.py tools/export/testProjectConfig.py
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py tools/export/testPeakSnow.py tools/export/testProjectConfig.py tools/export/testSolvedRegion.py
       - name: Region checkers on the 3x3 (O7)
         run: |
           python -m unittest -v tools/overworld/testRegionCheck.py tools/overworld/testCaveRules.py

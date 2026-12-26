@@ -57,5 +57,13 @@ check(r.ok, `openSea solves and passes both gates (${r.ms} ms)`);
 }
 { const pkg = path.join(ROOT, 'tests', 'fixtures', 'open-sea-package', 'maps');
   check(r.squares.every(q => { const b = load(path.join(pkg, `OpenSea_${q.x}_${q.y}.json`)).blocks; return q.blocks.every((v, c) => b.metatile[(c/N) | 0][c % N] === (v & 0x3ff)); }), 'tests/fixtures/open-sea-package is the current solve'); }
+{ // a causeway keeps out of the square's corners, where no path may run: here the straight way from west to south would cut one
+  const per = 9, W = 3*per, H = 2*per, mass = Array(W*H).fill(0), wetRow = [0, 0, 0, 0, 0, 2, 1, 2, 4];
+  for (let y = 0; y < per; y++) for (let x = wetRow[y]; x < per; x++) mass[y*W + per + x] = 4;
+  const sq = (x, y, ports, path) => ({ x, y, ports, role:'traverse', path, trail:[], junction:null, cells:[] });
+  const p = fromPlan({ per, cw:W, ch:H, mass, squares:[sq(0, 0, { E:6 }, [62, 61]), sq(1, 0, { W:6, S:2 }, [54, 74]), sq(1, 1, { N:2 }, [2, 11])] }, { seed:1 });
+  const q = p.fixture.squares.find(q => q.x === 1 && q.y === 0), corner = c => (c % per < 2 || c % per > 6) && (c < 2*per || c >= 7*per);
+  check(!p.bad.length && q.path.length > 2 && !q.path.some(corner), `a causeway keeps clear of the square's corners${p.bad.map(b => `: ${b[1]}`).join('')}`);
+}
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);
