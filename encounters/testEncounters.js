@@ -45,6 +45,19 @@ for (const n of ['horsea', 'seadra', 'shellder']){
   ok(wv && wv.byTime.Day === 0 && wv.byTime.Night > 0, 'Weavile only at night');
   const ch = EG.familyStages(PR, 'happiny', [20, 30], zr.zones[0]).find(s => s.name === 'chansey');
   ok(ch && !ch.byTime, 'Chansey at all times'); }
+// badges for the game (C2): commonest species open from the start, the rest one by one, rarest last, all by badge 8
+{ const g = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].flatMap(n => n < 'f' ? [n, n] : [n]), at = EG.unlockBadges(g, 'grass');
+  ok(JSON.stringify(at) === '[0,0,0,0,0,0,0,0,3,3,6,8]', `7 species: 4 open, then badges 3, 6, 8 (${at})`);
+  ok(EG.unlockBadges(['a', 'a', 'a', 'a', 'a'], 'surf').every(n => n === 0), 'a single species is always open');
+  const zp = a.json.zone_progression, rods = [[0, 1], [2, 3, 4], [5, 6, 7, 8, 9]];
+  let open = true, full = true;
+  for (const e of enc){ const u = zp[e.map].unlocks[e.base_label.split('_').pop()];
+    for (const k of ['land_mons', 'water_mons', 'rock_smash_mons', 'fishing_mons']) if (e[k]){
+      if (!u[k] || u[k].length !== e[k].mons.length) full = false;
+      else if (!(k === 'fishing_mons' ? rods : [[...u[k].keys()]]).every(r => r.some(i => u[k][i] === 0))) open = false; } }
+  ok(full && open, 'every table and rod has unlock badges and a species open from the start');
+  ok(Object.values(zp).every(z => z.floor >= 2 && z.floor <= 10 && z.top_offset >= -6 && z.top_offset <= -1
+    && z.evolutions.every(e => /^SPECIES_\w+$/.test(e.from) && /^SPECIES_\w+$/.test(e.to) && e.shares.some(s => s > 0))), 'floors, tops and evolutions in range'); }
 // fishing: Old Rod ⊂ Good Rod ⊂ Super Rod
 let nested = true;
 for (const e of enc) if (e.fishing_mons){
