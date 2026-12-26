@@ -5,7 +5,7 @@ Usage (after tools/export/buildRom.py has built a package with "encounters" into
     python3 tests/emu/encounterTest.py ENGINE PACKAGE [--map MAP_ROUTE101] [--want 24] [--out DIR]
 
 1. Test build: the quick-start patches (tools/export/quickStart.py) plus one more: when the game
-   rolls a land encounter it logs (species | timeOfDay << 16) to gEncounterTestLog and skips the battle,
+   rolls a land encounter it logs (species | timeOfDay << 16 | level << 24) to gEncounterTestLog and skips the battle,
    so one walk can collect many encounters. The roll itself is the game's own: same header lookup,
    time of day and slot odds as a real encounter.
 2. For each time of day it runs encounterDriver.c with the cartridge clock fixed (TZ=UTC) at an hour in
@@ -48,7 +48,8 @@ ENCOUNTER_PATCH = (
     '                {\n'
     f'                    // encounterTest: log the roll and skip the battle\n'
     f'                    if (gEncounterTestCount < {LOG_MAX})\n'
-    '                        gEncounterTestLog[gEncounterTestCount] = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) | ((u32)timeOfDay << 16);\n'
+    '                        gEncounterTestLog[gEncounterTestCount] = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) | ((u32)timeOfDay << 16)\n'
+    '                                                                  | (GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LEVEL) << 24);\n'
     '                    gEncounterTestCount++;\n'
     '                    return FALSE;\n',
 )

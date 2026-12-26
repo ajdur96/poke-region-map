@@ -150,7 +150,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
@@ -165,12 +170,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_QUAXLY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_MUDKIP"
+                "species": "SPECIES_BARBOACH"
               }
             ]
           },
@@ -180,52 +180,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
                 "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CORPHISH"
               }
             ]
           }
@@ -304,7 +304,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_QUAXLY"
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
@@ -319,12 +324,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_QUAXLY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_MUDKIP"
+                "species": "SPECIES_BARBOACH"
               }
             ]
           },
@@ -334,52 +334,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
                 "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CORPHISH"
               }
             ]
           }
@@ -458,7 +458,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
@@ -473,12 +478,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MUDKIP"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_QUAXLY"
+                "species": "SPECIES_BARBOACH"
               }
             ]
           },
@@ -488,52 +488,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_LOTAD"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
                 "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_FEEBAS"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CORPHISH"
               }
             ]
           }
@@ -612,6 +612,16 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TYMPOLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_DEWPIDER"
               },
               {
@@ -622,17 +632,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_DEWPIDER"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_MUDKIP"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_BARBOACH"
               }
             ]
           },
@@ -642,7 +642,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_KRABBY"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BARBOACH"
               },
               {
                 "min_level": 5,
@@ -652,7 +657,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_BARBOACH"
               },
               {
                 "min_level": 5,
@@ -662,12 +667,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_KRABBY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_BARBOACH"
               },
               {
                 "min_level": 5,
@@ -677,17 +682,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_FEEBAS"
+                "species": "SPECIES_TYMPOLE"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CORPHISH"
+                "species": "SPECIES_BARBOACH"
               }
             ]
           }
@@ -706,7 +706,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_SEWADDLE"
+                "species": "SPECIES_ELECTRIKE"
               },
               {
                 "min_level": 5,
@@ -721,17 +721,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_SEWADDLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_BUDEW"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_BURMY_PLANT"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_HAPPINY"
               },
               {
                 "min_level": 5,
@@ -751,6 +746,11 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_HAPPINY"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_MAREEP"
               },
               {
@@ -766,27 +766,27 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_MUDKIP"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_DEWPIDER"
+                "species": "SPECIES_BASCULIN_RED_STRIPED"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           },
@@ -796,52 +796,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_CORPHISH"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           }
@@ -860,7 +860,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_SEWADDLE"
+                "species": "SPECIES_ELECTRIKE"
               },
               {
                 "min_level": 5,
@@ -875,17 +875,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_SEWADDLE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_BUDEW"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_HAPPINY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_HAPPINY"
               },
               {
                 "min_level": 5,
@@ -905,6 +900,11 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_HAPPINY"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_MAREEP"
               },
               {
@@ -920,27 +920,27 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_MUDKIP"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_DEWPIDER"
+                "species": "SPECIES_BASCULIN_RED_STRIPED"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           },
@@ -950,52 +950,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_CORPHISH"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           }
@@ -1009,12 +1009,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_HOPPIP"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CASTFORM_NORMAL"
+                "species": "SPECIES_ELECTRIKE"
               },
               {
                 "min_level": 5,
@@ -1029,22 +1024,27 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_HAPPINY"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_SEWADDLE"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
                 "species": "SPECIES_ELECTRIKE"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_HOPPIP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_CASTFORM_NORMAL"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_CASTFORM_NORMAL"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BUDEW"
               },
               {
                 "min_level": 5,
@@ -1074,27 +1074,27 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_MUDKIP"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_DEWPIDER"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_BASCULIN_RED_STRIPED"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           },
@@ -1104,52 +1104,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_GOLDEEN"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_CORPHISH"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           }
@@ -1168,17 +1168,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_BURMY_PLANT"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
-                "species": "SPECIES_CASTFORM_NORMAL"
-              },
-              {
-                "min_level": 5,
-                "max_level": 5,
                 "species": "SPECIES_ELECTRIKE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_BURMY_PLANT"
               },
               {
                 "min_level": 5,
@@ -1193,6 +1188,11 @@
               {
                 "min_level": 5,
                 "max_level": 5,
+                "species": "SPECIES_BURMY_PLANT"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
                 "species": "SPECIES_CASTFORM_NORMAL"
               },
               {
@@ -1203,12 +1203,12 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAREEP"
+                "species": "SPECIES_BURMY_PLANT"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_BURMY_PLANT"
+                "species": "SPECIES_ELECTRIKE"
               },
               {
                 "min_level": 5,
@@ -1218,7 +1218,7 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_ELECTRIKE"
+                "species": "SPECIES_MAREEP"
               }
             ]
           },
@@ -1228,27 +1228,27 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_MUDKIP"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_DONDOZO"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_TOTODILE"
+                "species": "SPECIES_BASCULIN_RED_STRIPED"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_DEWPIDER"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           },
@@ -1258,52 +1258,52 @@
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_KRABBY"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_MAGIKARP"
+                "species": "SPECIES_FEEBAS"
               },
               {
                 "min_level": 5,
                 "max_level": 5,
-                "species": "SPECIES_CORPHISH"
+                "species": "SPECIES_TATSUGIRI_CURLY"
               }
             ]
           }
@@ -2770,5 +2770,1398 @@
         }
       ]
     }
-  ]
+  ],
+  "zone_progression": {
+    "MAP_ROUTE_1_1": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            4,
+            8
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            4,
+            8
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            4,
+            6,
+            8,
+            0
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            4,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            4
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_CYNDAQUIL",
+          "to": "SPECIES_QUILAVA",
+          "level": 14,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_QUILAVA",
+          "to": "SPECIES_TYPHLOSION",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SUNKERN",
+          "to": "SPECIES_SUNFLORA",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SNIVY",
+          "to": "SPECIES_SERVINE",
+          "level": 17,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SERVINE",
+          "to": "SPECIES_SERPERIOR",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_CUTIEFLY",
+          "to": "SPECIES_RIBOMBEE",
+          "level": 25,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_ZIGZAGOON",
+          "to": "SPECIES_LINOONE",
+          "level": 20,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_VOLTORB_HISUI",
+          "to": "SPECIES_ELECTRODE_HISUI",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_CHARMANDER",
+          "to": "SPECIES_CHARMELEON",
+          "level": 16,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_CHARMELEON",
+          "to": "SPECIES_CHARIZARD",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_TYMPOLE",
+          "to": "SPECIES_PALPITOAD",
+          "level": 25,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_PALPITOAD",
+          "to": "SPECIES_SEISMITOAD",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_DEWPIDER",
+          "to": "SPECIES_ARAQUANID",
+          "level": 22,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_TOTODILE",
+          "to": "SPECIES_CROCONAW",
+          "level": 18,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_CROCONAW",
+          "to": "SPECIES_FERALIGATR",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BARBOACH",
+          "to": "SPECIES_WHISCASH",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_LOTAD",
+          "to": "SPECIES_LOMBRE",
+          "level": 14,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_LOMBRE",
+          "to": "SPECIES_LUDICOLO",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_KRABBY",
+          "to": "SPECIES_KINGLER",
+          "level": 28,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_1_2": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            8,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            8,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            8,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            8,
+            4
+          ],
+          "water_mons": [
+            0,
+            0,
+            0,
+            4,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            8,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_HOPPIP",
+          "to": "SPECIES_SKIPLOOM",
+          "level": 18,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SKIPLOOM",
+          "to": "SPECIES_JUMPLUFF",
+          "level": 27,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_ELECTRIKE",
+          "to": "SPECIES_MANECTRIC",
+          "level": 26,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BUDEW",
+          "to": "SPECIES_ROSELIA",
+          "level": 12,
+          "shares": [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        {
+          "from": "SPECIES_ROSELIA",
+          "to": "SPECIES_ROSERADE",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SEWADDLE",
+          "to": "SPECIES_SWADLOON",
+          "level": 20,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SWADLOON",
+          "to": "SPECIES_LEAVANNY",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_HAPPINY",
+          "to": "SPECIES_CHANSEY",
+          "level": 12,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_CHANSEY",
+          "to": "SPECIES_BLISSEY",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_MAREEP",
+          "to": "SPECIES_FLAAFFY",
+          "level": 15,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_FLAAFFY",
+          "to": "SPECIES_AMPHAROS",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BURMY_PLANT",
+          "to": "SPECIES_WORMADAM_PLANT",
+          "level": 20,
+          "shares": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "from": "SPECIES_BURMY_PLANT",
+          "to": "SPECIES_MOTHIM",
+          "level": 20,
+          "shares": [
+            128,
+            128,
+            128,
+            128
+          ]
+        },
+        {
+          "from": "SPECIES_MUDKIP",
+          "to": "SPECIES_MARSHTOMP",
+          "level": 16,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_MARSHTOMP",
+          "to": "SPECIES_SWAMPERT",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_FEEBAS",
+          "to": "SPECIES_MILOTIC",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_TRAPINCH",
+          "to": "SPECIES_VIBRAVA",
+          "level": 35,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_VIBRAVA",
+          "to": "SPECIES_FLYGON",
+          "level": 45,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_1_3": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "water_mons": [
+            0,
+            0,
+            0,
+            0,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Day": {
+          "water_mons": [
+            0,
+            0,
+            0,
+            0,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Evening": {
+          "water_mons": [
+            0,
+            0,
+            0,
+            0,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        "Night": {
+          "water_mons": [
+            0,
+            0,
+            0,
+            0,
+            8
+          ],
+          "fishing_mons": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_TYMPOLE",
+          "to": "SPECIES_PALPITOAD",
+          "level": 25,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_PALPITOAD",
+          "to": "SPECIES_SEISMITOAD",
+          "level": 36,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SURSKIT",
+          "to": "SPECIES_MASQUERAIN",
+          "level": 22,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BARBOACH",
+          "to": "SPECIES_WHISCASH",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_2": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_NATU",
+          "to": "SPECIES_XATU",
+          "level": 25,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_FOONGUS",
+          "to": "SPECIES_AMOONGUSS",
+          "level": 39,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BLITZLE",
+          "to": "SPECIES_ZEBSTRIKA",
+          "level": 27,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_APPLIN",
+          "to": "SPECIES_FLAPPLE",
+          "level": 30,
+          "shares": [
+            85,
+            85,
+            85,
+            85
+          ]
+        },
+        {
+          "from": "SPECIES_APPLIN",
+          "to": "SPECIES_APPLETUN",
+          "level": 30,
+          "shares": [
+            85,
+            85,
+            85,
+            85
+          ]
+        },
+        {
+          "from": "SPECIES_APPLIN",
+          "to": "SPECIES_DIPPLIN",
+          "level": 30,
+          "shares": [
+            85,
+            85,
+            85,
+            85
+          ]
+        },
+        {
+          "from": "SPECIES_DIPPLIN",
+          "to": "SPECIES_HYDRAPPLE",
+          "level": 35,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_TOEDSCOOL",
+          "to": "SPECIES_TOEDSCRUEL",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_DODUO",
+          "to": "SPECIES_DODRIO",
+          "level": 31,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_11_1": {
+      "floor": 4,
+      "top_offset": -5,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            6,
+            3,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_POLTCHAGEIST_COUNTERFEIT",
+          "to": "SPECIES_SINISTCHA_UNREMARKABLE",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SKITTY",
+          "to": "SPECIES_DELCATTY",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_TOEDSCOOL",
+          "to": "SPECIES_TOEDSCRUEL",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BLITZLE",
+          "to": "SPECIES_ZEBSTRIKA",
+          "level": 27,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_STANTLER",
+          "to": "SPECIES_WYRDEER",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_11_2": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            4,
+            8,
+            0,
+            0,
+            4,
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            4,
+            8,
+            0,
+            0,
+            4,
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            3,
+            6,
+            8,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            6,
+            0,
+            0,
+            8,
+            0,
+            6,
+            3
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_POOCHYENA",
+          "to": "SPECIES_MIGHTYENA",
+          "level": 18,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_GULPIN",
+          "to": "SPECIES_SWALOT",
+          "level": 26,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_FOMANTIS",
+          "to": "SPECIES_LURANTIS",
+          "level": 34,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_STUNKY",
+          "to": "SPECIES_SKUNTANK",
+          "level": 34,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    },
+    "MAP_ROUTE_11_3": {
+      "floor": 2,
+      "top_offset": -6,
+      "unlocks": {
+        "Morning": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            6,
+            0,
+            0,
+            8,
+            0,
+            6,
+            3
+          ]
+        },
+        "Day": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            6,
+            0,
+            0,
+            3,
+            0,
+            8,
+            6
+          ]
+        },
+        "Evening": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            6,
+            0,
+            8,
+            3
+          ]
+        },
+        "Night": {
+          "land_mons": [
+            0,
+            0,
+            0,
+            0,
+            4,
+            8,
+            0,
+            0,
+            0,
+            0,
+            8,
+            4
+          ]
+        }
+      },
+      "evolutions": [
+        {
+          "from": "SPECIES_SHROOMISH",
+          "to": "SPECIES_BRELOOM",
+          "level": 23,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_FOONGUS",
+          "to": "SPECIES_AMOONGUSS",
+          "level": 39,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_BLITZLE",
+          "to": "SPECIES_ZEBSTRIKA",
+          "level": 27,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_SKITTY",
+          "to": "SPECIES_DELCATTY",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_DODUO",
+          "to": "SPECIES_DODRIO",
+          "level": 31,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "from": "SPECIES_AIPOM",
+          "to": "SPECIES_AMBIPOM",
+          "level": 30,
+          "shares": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      ]
+    }
+  }
 }
