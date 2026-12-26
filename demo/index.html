@@ -4188,6 +4188,81 @@ else root.SquareLand = api;
 
 </script>
 <script>
+// Which water is lake and which is sea, by sub-cell. Water that doesn't touch the map edge is a lake. Water that does is
+// sea unless its elevation or the mapped lakes (Natural Earth, bundled) say otherwise.
+// Loadable in the browser (WaterBodies) and in Node.
+(function (root){
+'use strict';
+
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+const quantile = (list, f) => { list.sort((a, b) => a - b); return list[Math.floor((list.length - 1)*f)]; };
+
+// Calls put(i) for every sub-cell whose centre lies in an outline ([{ x, y }] in sub-cells); even-odd ray cast.
+function fillOutline(pts, w, h, put){
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(w - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(h - 1, Math.ceil(Math.max(...ys)));
+  for (let sy = y0; sy <= y1; sy++) for (let sx = x0; sx <= x1; sx++){
+    const px = sx + .5, py = sy + .5; let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+      const a = pts[i], c = pts[j];
+      if ((a.y > py) !== (c.y > py) && px < (c.x - a.x)*(py - a.y)/(c.y - a.y) + a.x) inside = !inside;
+    }
+    if (inside) put(sy*w + sx);
+  }
+}
+
+// g: { w, h, water (1 = water), elev (metres) or null, lakes: mapped lake outlines in sub-cells } -> Uint8Array, 1 = lake
+function findLakes(g){
+  const { w, h, water, elev } = g, n = w*h, lake = new Uint8Array(n), bodyOf = new Int32Array(n).fill(-1), bodies = [];
+  for (let s = 0; s < n; s++){
+    if (!water[s] || bodyOf[s] >= 0) continue;
+    const cells = [s], shore = []; let edge = false; bodyOf[s] = bodies.length;
+    for (let k = 0; k < cells.length; k++){
+      const x = cells[k] % w, y = (cells[k]/w) | 0;
+      for (let d = 0; d < 4; d++){
+        const nx = x + DX[d], ny = y + DY[d];
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h){ edge = true; continue; }
+        const j = ny*w + nx;
+        if (!water[j]){ if (elev) shore.push(elev[j]); }
+        else if (bodyOf[j] < 0){ bodyOf[j] = bodies.length; cells.push(j); }
+      }
+    }
+    // The elevation data carries the ocean floor (negative) and lake surfaces (their height), so a median above 1 m is a
+    // lake even where the map cuts it. It also carries some lake beds (Great Lakes), so a shallow body (median above
+    // −150 m; open sea near a coast is usually far deeper) is a lake too when even its lowest shore (10th percentile) is
+    // above 20 m: a sea coast always has low ground somewhere, a lake's shore sits at the lake's level.
+    const mid = elev ? quantile(cells.map(i => elev[i]), .5) : 0;
+    const isLake = !edge || (!!elev && (mid > 1 || (mid > -150 && shore.length > 0 && quantile(shore, .1) > 20)));
+    if (isLake) for (const i of cells) lake[i] = 1;
+    bodies.push({ cells, isLake });
+  }
+  // A lake whose bed lies below sea level and whose shore is low looks like the sea to those rules (Lake Washington), so
+  // mapped lakes have the last word. An outline speaks only for the body that holds most of its water: outlines are
+  // rough, and one may spill into the sea next door. A body mostly inside mapped lakes is a lake as a whole; one that also
+  // holds sea (joined to it by a canal) is a lake only inside the outlines.
+  const mapped = new Uint8Array(n), hits = new Map();
+  for (const pts of g.lakes || []){
+    const inside = [], count = new Map();
+    fillOutline(pts, w, h, i => { if (water[i]){ inside.push(i); count.set(bodyOf[i], (count.get(bodyOf[i]) || 0) + 1); } });
+    const [body, most] = [...count].sort((a, b) => b[1] - a[1])[0] || [];
+    if (body === undefined || bodies[body].isLake || most*2 <= inside.length) continue;
+    for (const i of inside) if (bodyOf[i] === body && !mapped[i]){ mapped[i] = 1; hits.set(body, (hits.get(body) || 0) + 1); }
+  }
+  for (const [body, count] of hits){
+    const { cells } = bodies[body], whole = count*2 >= cells.length;
+    for (const i of cells) if (whole || mapped[i]) lake[i] = 1;
+  }
+  return lake;
+}
+
+const api = { findLakes, fillOutline };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.WaterBodies = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
 // Rivers and streams on the region's sub-grid. Pure: lines in, marked cells out.
 // Plain script and Node module, like townPacking.js, until F2 brings ES modules.
 (() => {
@@ -5691,7 +5766,7 @@ const TOOL_HINTS = {
   cv0:'Drag to erase land cover back to plain ground. Changes the look only.'
 };
 
-const state = { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, sq:null, sqElev:null,
+const state = { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, lakeShapes:[], sq:null, sqElev:null,
   roadSq:new Float32Array(MW*MH), roadEdges:new Set(), river:null, riverNames:new Map(), gen:null, towns:[], routes:[],
   startId:null, sel:null, cursor:{x:0, y:0}, tool:'inspect', linkFrom:null, nextId:1, seed:0, ver:0, notes:[], coverPaint:null, coverVer:0 };
 
@@ -6309,7 +6384,9 @@ function buildTerrain(osm, dem, lakes = []){
     if (elev) elev[i] = sampleSub(dem, sx, sy, (r, g, b) => r*256 + g + b/256 - 32768);
     if (blue > 0.5 || (elev && elev[i] < -3)) terr[i] = T.SEA;
   }
-  if (!osm.data && lakes.length) paintLakes(terr, lakes);
+  // mapped lake outlines, in sub-cells: they tell lakes from sea, and stand in for the water when the map tiles couldn't be read
+  state.lakeShapes = lakes.map(poly => poly.map(p => { const f = toSqF(p.lat, p.lon); return { x:+(f.x*SUB).toFixed(1), y:+(f.y*SUB).toFixed(1) }; }));
+  if (!osm.data) for (const pts of state.lakeShapes) WaterBodies.fillOutline(pts, SW, SH, i => { terr[i] = T.SEA; });
   // Remove specks: flip sub-cells that disagree with 7+ of 8 neighbours
   const copy = terr.slice();
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++){
@@ -6339,29 +6416,11 @@ function buildTerrain(osm, dem, lakes = []){
   derive();
 }
 
-// Lakes and per-square summaries used by towns & routes. Water not touching the map edge is a lake. Water touching
-// the edge is sea only if it lies at sea level: the elevation data carries the ocean floor (negative) and lake
-// surfaces (their height), so a body whose median elevation is above 1 m is a lake even where the map cuts it
-// (owner, 2026-12-14: lakes always count as lakes; e.g. Yellowstone Lake). Without elevation, the edge rule stands.
+// Lakes and per-square summaries used by towns & routes. src/forge/waterBodies.js tells lakes from sea (owner, 2026-12-14:
+// lakes always count as lakes; e.g. Yellowstone Lake).
 function derive(){
-  const t = state.terrain, sea = new Uint8Array(SW*SH), seen = new Uint8Array(SW*SH), el = state.elev;
-  // The DEM carries lake-bed bathymetry for some lakes (Great Lakes), so a shallow body (median above −150 m; open
-  // sea near a coast is usually far deeper) is also a lake when even its lowest shore (10th percentile) is above
-  // 20 m: a sea coast always has low ground somewhere, a lake's shore sits at the lake's level.
-  const flood = s => { const comp = [s], els = [], shore = []; seen[s] = 1;
-    for (let h = 0; h < comp.length; h++){ const i = comp[h], x = i % SW, y = (i/SW) | 0;
-      if (el) els.push(el[i]);
-      for (let d = 0; d < 4; d++){ const nx = x+DX[d], ny = y+DY[d]; if (!inSub(nx, ny)) continue;
-        const j = ny*SW + nx;
-        if (t[j] === T.SEA){ if (!seen[j]){ seen[j] = 1; comp.push(j); } } else if (el) shore.push(el[j]); } }
-    const q = (a, f) => { a.sort((u, v) => u - v); return a[Math.floor((a.length - 1)*f)]; };
-    const med = el && els.length ? q(els, .5) : 0;
-    const lakeLike = el && els.length && (med > 1 || (med > -150 && shore.length && q(shore, .1) > 20));
-    if (!lakeLike) for (const i of comp) sea[i] = 1; };
-  for (let x = 0; x < SW; x++) for (const y of [0, SH-1]) if (t[y*SW+x] === T.SEA && !seen[y*SW+x]) flood(y*SW+x);
-  for (let y = 0; y < SH; y++) for (const x of [0, SW-1]) if (t[y*SW+x] === T.SEA && !seen[y*SW+x]) flood(y*SW+x);
-  state.lake = new Uint8Array(SW*SH);
-  for (let i = 0; i < SW*SH; i++) state.lake[i] = t[i] === T.SEA && !sea[i] ? 1 : 0;
+  const t = state.terrain;
+  state.lake = WaterBodies.findLakes({ w:SW, h:SH, water:t.map(v => v === T.SEA ? 1 : 0), elev:state.elev, lakes:state.lakeShapes });
 
   state.sq = new Array(MW*MH); state.sqElev = new Float32Array(MW*MH);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
@@ -6521,24 +6580,6 @@ function staticToApp(st, b){
            named:{ lakes:st.lakes.filter(l => l.attr).map(l => ({ name:l.attr, pts:l.pts })), seas:st.seas, regions:st.regions,
                    peaks:st.peaks.map(p => ({ name:p.name, lat:p.lat, lon:p.lon })) } };
 }
-// Fill bundled lake outlines into the terrain (used when the OSM map tiles couldn't be read)
-function paintLakes(terr, lakes){
-  for (const poly of lakes){
-    const pts = poly.map(p => { const f = toSqF(p.lat, p.lon); return { x:f.x*SUB, y:f.y*SUB }; });
-    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-    const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(SW-1, Math.ceil(Math.max(...xs)));
-    const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(SH-1, Math.ceil(Math.max(...ys)));
-    for (let sy = y0; sy <= y1; sy++) for (let sx = x0; sx <= x1; sx++){
-      const px0 = sx + .5, py0 = sy + .5; let inside = false;          // even-odd ray cast from the cell centre
-      for (let i = 0, j = pts.length-1; i < pts.length; j = i++){
-        const a = pts[i], c = pts[j];
-        if ((a.y > py0) !== (c.y > py0) && px0 < (c.x - a.x)*(py0 - a.y)/(c.y - a.y) + a.x) inside = !inside;
-      }
-      if (inside) terr[sy*SW + sx] = T.SEA;
-    }
-  }
-}
-
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Overpass is now only an optional extra, so it gets a hard deadline instead of minutes of retries.
@@ -8357,7 +8398,7 @@ function endProgress(){ $('progress').style.display = 'none'; $('progressFill').
 
 // Wipe the previous region so old towns never mix with the new one
 function clearRegion(){
-  Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, ndvi:null, zoneLc:null, sq:null, sqElev:null, towns:[], routes:[],
+  Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, lakeShapes:[], ndvi:null, zoneLc:null, sq:null, sqElev:null, towns:[], routes:[],
     startId:null, sel:null, linkFrom:null, river:null, riverNames:new Map(),
     roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0, habitatRoutes:0,
     regionName:'', regionNameCustom:false });
@@ -8845,7 +8886,7 @@ function takeSnap(over = {}){
     startId:state.startId, nextId:state.nextId, seed:state.seed, variant:state.variant, habitatRoutes:state.habitatRoutes || 0, grid:state.grid || 'emerald',
     regionName:state.regionName, regionNameCustom:state.regionNameCustom,
     flavor:over.flavor ?? $('flavorNames').checked, bendy:over.bendy ?? +$('bendy').value,
-    shared:{ elev:state.elev, ndvi:state.ndvi, zoneLc:state.zoneLc, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
+    shared:{ elev:state.elev, lakeShapes:state.lakeShapes, ndvi:state.ndvi, zoneLc:state.zoneLc, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
              roadEdgeName:state.roadEdgeName, names:state.names, gen:state.gen, notes:state.notes, timings:state.timings, source:state.source }
   };
 }
@@ -8926,7 +8967,7 @@ function serialize(){
     format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
-    riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
+    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
     towns:state.towns, routes:state.routes.map(r => ({ a:r.a, b:r.b, name:r.name, custom:!!r.custom })),
@@ -8947,7 +8988,7 @@ function deserialize(o){
     terrain:fromB64(o.terrain), cover:o.cover ? fromB64(o.cover) : null, coverPaint:o.coverPaint ? fromB64(o.coverPaint) : null, climate:o.climate ? fromB64(o.climate) : null, coast:o.coast ? unpackCoast(o.coast, G.w*TILE*G.h*TILE) : null, towns:o.towns, routes:o.routes, startId:o.startId, nextId:o.nextId, seed:o.seed ?? 0, variant:o.variant || 0, habitatRoutes:o.habitatRoutes || 0,
     regionName:o.regionName || '', regionNameCustom:!!o.regionNameCustom,
     flavor:!!o.ui?.flavor, bendy:o.ui?.bendy ?? 50,
-    shared:{ elev:o.elev ? b64ToF32(o.elev) : null, ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
+    shared:{ elev:o.elev ? b64ToF32(o.elev) : null, lakeShapes:o.lakeShapes || [], ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
       roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadLines:[],
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
       gen:o.gen, notes:o.notes || [], timings:{},
@@ -8978,7 +9019,7 @@ function fromLegacyExport(o){
   return {
     terrain, towns, routes:(o.routes || []).map(r => ({ a:r.from, b:r.to, name:r.name, custom:!!r.customName })),
     startId:start ? start.id : null, nextId:Math.max(0, ...towns.map(t => t.id)) + 1, seed:0, flavor:false, bendy:50, regionName:o.regionName || '',
-    shared:{ elev:null, ndvi:null, zoneLc:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[],
+    shared:{ elev:null, lakeShapes:[], ndvi:null, zoneLc:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[],
              names:null, gen, notes:['Imported from an older export: elevation, roads and feature names weren\'t saved in it.'], timings:{}, source:null }
   };
 }
