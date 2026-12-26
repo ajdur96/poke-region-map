@@ -468,9 +468,9 @@ The generator answers four separate questions per table (zone × method × time 
     - **How tags work:** pavement and crops leave the habitat score, so suburbs Pokémon arrive only by tag. Tags together fill a fixed slice of a table. A Pokémon that fits the habitat is a native: it never leaves, and it counts toward the Dex. Tagged ones don't count. The farm tag makes herd Pokémon commoner instead of adding any.
     - **Rare types:** tag slots favor types the region is short on, and Pokémon new to a map after restoration favor them "even more" (owner). The habitat minimum still applies.
     - **After tables keep and add:** a restored map keeps its before Pokémon and gains up to 3 new ones. The repeat factor (Familiar to Diverse) is 0.85 before and 0.75 after.
-    - Claude's starting values for these, not confirmed, are in section 3 of that handoff.
+    - The numbers behind these are Claude's, from section 3 of that handoff; which ones the owner accepted is below.
   - **Limits for the two tables (owner, 2026-12-26; not built):**
-    - The limit of one family on at most 25% of maps can be relaxed before restoration. It still applies after.
+    - The limit on how many maps one family may be on (25% until now) can be relaxed before restoration. After restoration it is 35%.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **Caught, not seen**; any member of the evolution family counts.
@@ -478,10 +478,13 @@ The generator answers four separate questions per table (zone × method × time 
   - The tasks can be completed before becoming Champion.
   - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
+  - **Accepted as starting values, tune later (owner, 2026-12-26):**
+    - When a square gets a tag: pavement and crops on half the square together, with the larger one naming suburbs or farm; cliff at 10% of the square at 30° or steeper.
+    - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
+    - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
   - **Open:**
-    - How much pavement and farmland gives a square the suburbs or farm tag (Claude's starting point: half the square together, and the larger one names the tag).
-    - The numbers in section 3 of the 2026-12-25 habitat rules handoff: how much of a table tags fill, and how much stays after restoration.
-    - How after tables get under the 25% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
+    - Which Pokémon count as cliff Pokémon, and how the herd list is chosen (both under discussion; the current ones are Claude's).
+    - How after tables get under the 35% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
     - The tasks themselves (needs C4).
