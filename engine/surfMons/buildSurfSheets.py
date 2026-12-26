@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Surf sprites for the engine: one sheet per Pokémon that can learn Surf.
 
-Usage: python engine/surfMons/buildSurfSheets.py ENGINE [--art FOLDER] [--report FILE]
+Usage: python engine/surfMons/buildSurfSheets.py ENGINE [--art ZIP_OR_FOLDER] [--report FILE]
 
---art FOLDER is an unpacked copy of Shiny-Miner/dynamic_surf_ows_masters-expansion. Its art isn't kept in this repo.
+--art is a copy of Shiny-Miner/dynamic_surf_ows_masters-expansion, zipped as GitHub gives it or unpacked. Its art isn't
+kept in this repo; the builds find it through buildRom.py --surf-art or $SURF_ART.
 Every other Surf learner (or every one, without --art) gets a sheet made from the engine's own follower sprite,
 lowered into the water. Writes ENGINE/graphics/surf_mons/ and ENGINE/src/data/surf_mons.h. Needs Pillow.
 
@@ -12,10 +13,12 @@ ride, drawn behind the player, and the overlay, what covers the player. Both go 
 isn't west mirrored), two frames each (Snorlax: four).
 """
 import argparse
+import io
 import json
 import os
 import re
 import sys
+import zipfile
 
 from PIL import Image
 
@@ -33,13 +36,54 @@ class SurfSheetError(Exception):
     pass
 
 
+class Art:
+    """The project's files by their path inside it, from a zip or a folder. Nothing is unpacked to disk."""
+
+    HEADER = 'src/surf_mons.h'
+
+    def __init__(self, path):
+        self.path, self.zip = path, None
+        if os.path.isdir(path):
+            self.names = {os.path.relpath(os.path.join(root, n), path).replace(os.sep, '/') for root, _, names in os.walk(path) for n in names}
+            self.top = ''
+        elif zipfile.is_zipfile(path):
+            self.zip = zipfile.ZipFile(path)
+            self.names = set(self.zip.namelist())
+            self.top = min((n[:-len(self.HEADER)] for n in self.names if n.endswith(self.HEADER)), key=len, default='')
+        else:
+            raise SurfSheetError(f'surf art {path}: no such folder or zip')
+        if self.top + self.HEADER not in self.names:
+            raise SurfSheetError(f'surf art {path}: no {self.HEADER} in it')
+
+    def has(self, rel):
+        return self.top + rel in self.names
+
+    def read(self, rel):
+        if self.zip:
+            return self.zip.read(self.top + rel)
+        with open(os.path.join(self.path, rel), 'rb') as f:
+            return f.read()
+
+    def image(self, rel):
+        return Image.open(io.BytesIO(self.read(rel)))
+
+    def drawn(self):
+        start = self.top + 'graphics/'
+        return {n[len(start):-4] for n in self.names if n.startswith(start) and n.endswith('.png') and '/' not in n[len(start):]}
+
+
 def paletteOf(im):
     p = (im.getpalette() or [])[:48]
     return p + [0] * (48 - len(p))
 
 
+def readText(*path):
+    with open(os.path.join(*path), encoding='utf-8') as f:
+        return f.read()
+
+
 def readJasc(path):
-    lines = open(path, encoding='ascii').read().split('\n')
+    lines = readText(path).split('\n')
     return [int(v) for line in lines[3:19] for v in line.split()]
 
 
@@ -58,9 +102,8 @@ def save(sheet, palette, path):
     sheet.save(path, bits=4)
 
 
-def artOrder(header):
+def artOrder(text):
     """name -> (ride frames, overlay frames), as the project's surf_mons.h lists them: some sheets are drawn in another order."""
-    text = open(header, encoding='utf-8').read()
     order = {}
     for kind, name, body in re.findall(r'SpriteFrameImage gSurfing(Overworld|Overlay)PicTable_(\w+)\[\] = \{(.*?)\};', text, re.S):
         frames = [int(n) for n in re.findall(r'overworld_frame\([^)]*,\s*(\d+)\)', re.sub(r'//.*', '', body))]
@@ -69,16 +112,16 @@ def artOrder(header):
     return order
 
 
-def fromArt(folder, name, order):
-    im = Image.open(os.path.join(folder, 'graphics', name + '.png'))
+def fromArt(art, name, order):
+    im = art.image(f'graphics/{name}.png')
     w = im.width
     cut = [im.crop((0, y, w, y + w)) for y in range(0, im.height, w)]
     ride = [cut[i] for i in order['Overworld']]
     overlay = [cut[i] for i in order.get('Overlay', []) if i < len(cut)]
     if len(ride) not in ANIMS or len(overlay) not in (0, len(ride)):
         raise SurfSheetError(f'{name}: {len(ride)} ride frames and {len(overlay)} overlay frames')
-    shiny = os.path.join(folder, 'graphics', 'shiny', name + 'Shiny.png')
-    return ride, overlay, paletteOf(im), paletteOf(Image.open(shiny)) if os.path.exists(shiny) else None
+    shiny = f'graphics/shiny/{name}Shiny.png'
+    return ride, overlay, paletteOf(im), paletteOf(art.image(shiny)) if art.has(shiny) else None
 
 
 def fromFollower(engine, folder):
@@ -144,11 +187,12 @@ def followerFolder(engine, species):
 
 
 def build(engine, art=None):
-    learners = json.load(open(os.path.join(engine, 'src', 'data', 'pokemon', 'all_learnables.json'), encoding='utf-8'))
-    constants = set(re.findall(r'\bSPECIES_(\w+)', open(os.path.join(engine, 'include', 'constants', 'species.h'), encoding='utf-8').read()))
+    learners = json.loads(readText(engine, 'src', 'data', 'pokemon', 'all_learnables.json'))
+    constants = set(re.findall(r'\bSPECIES_(\w+)', readText(engine, 'include', 'constants', 'species.h')))
     learners = {s for s, moves in learners.items() if 'MOVE_SURF' in moves}
-    order = artOrder(os.path.join(art, 'src', 'surf_mons.h')) if art else {}
-    drawn = {f[:-4] for f in os.listdir(os.path.join(art, 'graphics')) if f.endswith('.png')} if art else set()
+    art = Art(art) if art else None
+    order = artOrder(art.read(Art.HEADER).decode('utf-8')) if art else {}
+    drawn = art.drawn() if art else set()
     out = os.path.join(engine, 'graphics', 'surf_mons')
     os.makedirs(out, exist_ok=True)
     head, rows = ['// Written by engine/surfMons/buildSurfSheets.py. Do not edit by hand.'], []

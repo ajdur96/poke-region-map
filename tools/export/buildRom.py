@@ -3,7 +3,7 @@
 
 Usage:
     python tools/export/buildRom.py PACKAGE_DIR [--engine DIR] [--jobs N] [--no-build] [--report FILE]
-                                    [--quick-start [--starter SPECIES_X]]
+                                    [--quick-start [--starter SPECIES_X]] [--surf-art ZIP_OR_FOLDER]
 
 Steps:
   1. Engine. Uses --engine DIR (default ~/.cache/poke-region-map/pokeemerald-expansion). If the folder is
@@ -24,7 +24,9 @@ Steps:
                   the report
        "enginePatches": names of engine patch sets under engine/ (engine/enginePatches.py), such as
                   "regionBlock" (X7: map layouts read from a data block written after the build by
-                  tools/export/regionBlock.py)
+                  tools/export/regionBlock.py). "surfMons" draws the Pokemon you surf on; --surf-art (or $SURF_ART)
+                  is your copy of its art, which this repo doesn't hold, and without it every one is made from
+                  the engine's follower sprites
   4. Budget check (tools/export/budget.py); new problems stop the run.
      --quick-start then patches the engine so New Game starts on Route 101 with one Pokemon (default
      Mudkip, Lv 10), for trying a build by hand (tools/export/quickStart.py). Not for release ROMs.
@@ -218,7 +220,10 @@ def main():
     ap.add_argument('--quick-start', action='store_true',
                     help='New Game starts on Route 101 with one Pokemon (for trying a build by hand)')
     ap.add_argument('--starter', default=quickStart.STARTER, help='quick start Pokemon (default %(default)s)')
+    ap.add_argument('--surf-art', help='zip or folder of the surf sprites (engine/surfMons), default $SURF_ART')
     a = ap.parse_args()
+    if a.surf_art:
+        os.environ['SURF_ART'] = os.path.abspath(a.surf_art)
     packageDir, engine = os.path.abspath(a.package), os.path.abspath(a.engine)
     reportPath = a.report or os.path.join(packageDir, 'build_report.json')
     report = {'package': packageDir, 'engine': engine, 'steps': []}

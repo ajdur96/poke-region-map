@@ -2,6 +2,7 @@
 // The art and src/data/surf_mons.h are written by engine/surfMons/buildSurfSheets.py; a species without a
 // row, or a screen without a free palette, keeps Emerald's ride.
 #include "global.h"
+#include "event_data.h"
 #include "event_object_movement.h"
 #include "field_effect_helpers.h"
 #include "field_player_avatar.h"
@@ -14,8 +15,10 @@
 #include "constants/event_objects.h"
 #include "constants/moves.h"
 #include "constants/species.h"
+#include "constants/vars.h"
 
 #define OBJ_EVENT_PAL_TAG_SURF_MON 0x1140
+#define VAR_SURF_MON VAR_UNUSED_0x40F7 // the low half of the ride's personality
 
 enum SurfMonAnims
 {
@@ -69,21 +72,22 @@ static const struct SpriteTemplate name = {                 \
 
 #include "data/surf_mons.h"
 
-static EWRAM_DATA u32 sSurfMonPersonality = 0;
 static EWRAM_DATA struct Sprite *sRide = NULL;
 static EWRAM_DATA struct Sprite *sOverlay = NULL;
 
-// Remembered by personality, so the ride stays the same when the party is reordered on the water
+// Remembered by personality and in the save, so the ride stays the same when the party is reordered or the game is
+// saved and loaded on the water
 void SetSurfMon(u32 partyId)
 {
     if (partyId < PARTY_SIZE)
-        sSurfMonPersonality = GetMonData(&gParties[B_TRAINER_PLAYER][partyId], MON_DATA_PERSONALITY);
+        VarSet(VAR_SURF_MON, GetMonData(&gParties[B_TRAINER_PLAYER][partyId], MON_DATA_PERSONALITY) & 0xFFFF);
 }
 
 static struct Pokemon *GetSurfMon(void)
 {
     u32 i;
     struct Pokemon *first = NULL;
+    u32 personality = VarGet(VAR_SURF_MON);
 
     for (i = 0; i < PARTY_SIZE; i++)
     {
@@ -91,12 +95,12 @@ static struct Pokemon *GetSurfMon(void)
         enum Species species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
         if (species == SPECIES_NONE || species == SPECIES_EGG)
             continue;
-        if (sSurfMonPersonality != 0 && GetMonData(mon, MON_DATA_PERSONALITY) == sSurfMonPersonality)
+        if (personality != 0 && (GetMonData(mon, MON_DATA_PERSONALITY) & 0xFFFF) == personality)
             return mon;
         if (first == NULL && MonKnowsMove(mon, MOVE_SURF))
             first = mon;
     }
-    return first;   // after loading a save made on the water
+    return first;   // the ride has left the party
 }
 
 static const struct SurfMon *FindSurfMon(u32 species)

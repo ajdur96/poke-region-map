@@ -271,7 +271,22 @@ def setConfig(engine, name):
     return f'{sum(map(len, headers.values()))} settings'
 
 
-GENERATORS = {'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
+def surfSheets(engine):
+    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones when $SURF_ART names a copy of them. Needs Pillow."""
+    sys.path.insert(0, os.path.join(HERE, 'surfMons'))
+    try:
+        import buildSurfSheets
+    except ImportError as err:
+        raise EnginePatchError(f'surfMons needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        report = buildSurfSheets.build(engine, os.environ.get('SURF_ART'))
+    except buildSurfSheets.SurfSheetError as err:
+        raise EnginePatchError(f'surfMons: {err}')
+    return f'{len(report["art"])} surf sprites from the art, {len(report["follower"])} made from followers'
+
+
+GENERATORS = {'surfMons': surfSheets,
+              'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
               'junkyard': lambda engine: addMetatiles(engine, 'junkyard'),
