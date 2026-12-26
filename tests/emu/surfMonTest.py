@@ -40,6 +40,8 @@ LANDING = (28, 17)                                  # Mossdeep's heal location
 TEMPLATE = 0x14                                     # struct Sprite: template
 NICKNAME = 8                                        # struct BoxPokemon: nickname
 REPEL_STEPS = 250
+MOVES = 'MOVE_DIVE', 'MOVE_FLY', 'MOVE_ROCK_SMASH', 'MOVE_SURF'
+LOAD = '    gFieldCallback2 = NULL;\n    DoMapLoadLoop(&gMain.state);\n    SetFieldVBlankCallback();\n    SetMainCallback1(CB1_Overworld);\n    SetMainCallback2(CB2_Overworld);\n#if OW_USE_FAKE_RTC'
 ODDS = 'static bool8 EncounterOddsCheck(u16 encounterRate)\n{\n'
 
 
@@ -49,7 +51,6 @@ def testBuild(engine, jobs):
     if marker not in open(newGame, encoding='utf-8').read():
         x, y = quickStart.START
         give = f'        ScriptGiveMon({quickStart.STARTER}, {quickStart.STARTER_LEVEL}, ITEM_NONE);\n'
-        last = '        FlagSet(FLAG_SYS_POKENAV_GET);\n'
         walkTest.patchEngine(engine)
         walkTest.quickStart.apply(engine, [
             ('src/new_game.c', f'MAP_NUM({quickStart.START_MAP}), WARP_ID_NONE, {x}, {y});',
@@ -57,7 +58,9 @@ def testBuild(engine, jobs):
              f'    SetWarpDestination(MAP_GROUP(MAP_MOSSDEEP_CITY), MAP_NUM(MAP_MOSSDEEP_CITY), WARP_ID_NONE, {START[0]}, {START[1]});'),
             ('src/new_game.c', give, give.replace(f', {quickStart.STARTER_LEVEL},', ', 100,') + '        ScriptGiveMon(SPECIES_LAPRAS, 100, ITEM_NONE);\n'
              '        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][1], MOVE_SURF, 0);\n'),
-            ('src/new_game.c', last, last + '        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], MOVE_FLY, 1);\n        FlagSet(FLAG_BADGE06_GET);\n'),
+            # after what the other tests on this build give the starter
+            ('src/overworld.c', LOAD, ''.join(f'    SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], {move}, {slot}); // surfMonTest\n' for slot, move in enumerate(MOVES))
+             + '    FlagSet(FLAG_BADGE06_GET); // surfMonTest\n' + LOAD),
             # a wild Pokemon at the first step that may meet one, so the battle doesn't wait on luck
             ('src/wild_encounter.c', ODDS, ODDS + '    return TRUE; // surfMonTest\n')])
     r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
