@@ -38,3 +38,10 @@ D.C., Crystal City and Seven Corners, then city buildings, Rustboro's first.
 - A drawing's tiles are set in the state of a structure's cell (`laid` in `townKit`). In the plain state two flowers side by side are no legal pair, which made seams fail and be solved again.
 - A plain square diagonally across from a paved city now gets the city's tileset too (`runPair.js`, `gates.js`). The view test found three brick tiles of the wrong tileset at a corner east of Arlington; the edge rule only looked at squares side by side.
 - A city solved apart from the others needs their parks in `fx.parks`, or two of them may show the same one.
+
+## 2026-12-26: all of Arlington in one go
+
+- Solved with seed 720512 from the Forge's export with real streams: 16 towns, 5 of them larger than one square, 22 landmarks, relief and raised bridges. It takes about six minutes. The plan and the result are not in the repo.
+- Fixes: `fromPlan.js` (causeway and corners), `cityLay.js` (a way in along the line where the city's own tiles begin), `town.js` (streets back up beside a house, only for a town with no house otherwise), `cityParks.js` (one garden touched its fence). Each has a test that fails without it.
+- `solvedRegion.py` spreads maps over several map groups (`inGroups`, `testSolvedRegion.py`).
+- `regionWalkTest.py` knows a forest whose second door is on its last floor. `regionViewTest.py` knows the boulders the player's reflection shows on.

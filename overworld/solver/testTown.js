@@ -51,6 +51,8 @@ check(town.blocks.every(b => kb.tilesets.general[b & 0x3ff] === undefined || kb.
     const o = T.layTown({ x:0, y:0, ports:{ [side]:k }, junction:null, town:q.town }, N, fx.cell, KIT, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1, 5);
     if (!o.why && !looseEnds(o.road, o.buildings, { [side]:k }).length) one++; else console.log(side, o.why || looseEnds(o.road, o.buildings, {})); }
   check(one === 4, `a town with one way in has a main street that ends at a door (${one} of 4 sides)`);
+  const top = T.layTown({ x:0, y:0, ports:{ E:2, W:3, N:2 }, quiet:['E', 'W', 'N'], junction:null, town:{ buildings:['pokemonCenter', 'mart', 'house', 'house'] } }, N, fx.cell, KIT, (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !(x > 10 && x < 17 && y < 5), 5);
+  check(!top.why && top.buildings.some(b => b.id === 'house') && !looseEnds(top.road, top.buildings, {}).length, `a town whose ways in all lie along its top has houses under them (${top.why || top.buildings.map(b => b.id).join()})`);
   const full = T.layTown(fx.squares[4], N, fx.cell, KIT, (x, y) => x < 12, 1);
   check(/no place for the/.test(full.why), `a town without room is refused, not patched (${full.why})`);
 }
