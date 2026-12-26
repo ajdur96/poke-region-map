@@ -808,8 +808,9 @@ def inside(floors, maps, kb, front, far=None, through=False):
             up = floors[k + 1]
             onward(k, cur, f['ways']['on'], (up['map'], up['ways']['back'][0], up['ways']['back'][1] + bool(up.get('outdoor') or (up.get('stairs') and 'sides' not in up))))          # out of a cave mouth, a tile further
         else:
-            onward(k, cur, f['ways']['end'])
-            cur = f['ways']['end']
+            if 'end' in f['ways']:                  # a forest whose way out is on its last floor has no other end
+                onward(k, cur, f['ways']['end'])
+                cur = f['ways']['end']
             for j in range(k, 0, -1):
                 homeward(j, cur, floors[j]['ways']['back'], (floors[j - 1]['map'], *onto(j - 1)))
                 cur = onto(j - 1)
