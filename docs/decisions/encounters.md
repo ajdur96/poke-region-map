@@ -471,7 +471,7 @@ The generator answers four separate questions per table (zone × method × time 
     - The numbers behind these are Claude's, from section 3 of that handoff; which ones the owner accepted is below.
   - **Limits for the two tables (owner, 2026-12-26; not built):**
     - The limit on how many maps one family may be on (25% until now) can be relaxed before restoration. After restoration it is 35%.
-    - **How after tables stay under 35% (owner, 2026-12-27, picked on a card; settles that open item below):** a cap, only after restoration. A family over 35% of the outdoor maps keeps the maps that fit it best, and another Pokémon fills each spot it leaves. Before restoration there is no cap.
+    - **How after tables stay under 35% (owner, 2026-12-27, picked on a card):** a cap, only after restoration. A family over 35% of the outdoor maps keeps the maps that fit it best, and another Pokémon fills each spot it leaves. Before restoration there is no cap.
       - **This is an exception to "after tables keep and add":** a capped family can leave a map it was on before restoration.
       - Test and method: `docs/handoffs/2026-12-27-water-dungeon-habitats.md`.
     - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less").
@@ -499,7 +499,6 @@ The generator answers four separate questions per table (zone × method × time 
     - The 2 to 4 new Pokémon a restored map gains. Tested on Cascade and Wasatch against a flat 3 and ten other scores: solid forest gains 4 and mostly paved maps about 2, and the other checks stay about the same. The generator's richness score failed because it rewards mixed land cover, pavement included.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
   - **Open:**
-    - How after tables get under the 35% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - The tasks themselves (needs C4).
 - **All generations, first count (2026-12-10):** `build_profiles_v0.py --max-dex 1025` (writes `profiles_v0_to1025.json`; the live Gen 1–3 file is unchanged and rebuilds identically) now reads every generation's expansion species files and excludes Ultra Beasts and Paradox Pokémon. Gen 4–9: 535 species kept (93 / 143 / 66 / 61 / 84 / 88 by generation). Habitat: 284 from their own SV spawns, 90 more through their family; Gen 4+ species with no habitat now inherit their family's mean habitat (any source). Still without habitat: **155** (Gen 4: 16, 5: 71, 6: 25, 7: 12, 8: 20, 9: 11). Of the species with no SV data in their family, 131 have canon encounters in PokeAPI (inference by canon location neighbours, not built yet), 19 have only Let's Go / Sword-Shield records, and 11 have nothing (Gen 9 starters, Gimmighoul, Gholdengo). Encounter methods for Gen 4–9: canon 253, family 81, SV terrain 112, extrapolated 89. No trophic/day-night tags or organisms yet for Gen 4+.

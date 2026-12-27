@@ -54,4 +54,4 @@
 5. **Checked only on paper:** Arlington would have 8 biomes. The Forge calls the Potomac there sea; it is tidal but fresh, so it should be F1. Cascade's and Wasatch's zone files hold no dungeons.
 6. **Still open:** a salinity source (GLWD may call the fresh, tidal Potomac an estuary); finding dunes and sea cliffs for MT2. GLWD v2 is not in the Forge yet.
 7. **For Hub:** none.
-8. **Next step:** after PR 67 merges, remove "How after tables get under the 35% limit" from Stage 7's open list. It was left in place because PR 67 edits the lines beside it.
+8. **Next step:** the restoration build. Nothing here is in the generator yet.
