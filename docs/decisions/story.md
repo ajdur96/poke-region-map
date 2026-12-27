@@ -401,7 +401,8 @@ Decided by the owner except where marked; not built.
 
 - **A specialty and a strategy each, instead of a habitat.** Owner: "Keep speed, defense/hp, power, and trickery. Each elite 4 has one of those, AND a strategy, the best one that works for them and their stat specialty. I'm open to keeping the relationships as the strategies."
 - **Double battles** for the Elite Four and Champion, to "see more Pokemon interact with each other" (owner's idea).
-- **Sizes:** five each, Champion six, against the player's full party.
+- **Sizes:** "everyone gets 6 Pokemon", Elite Four and Champion, against the player's full party. *(Five each earlier the same day.)*
+- **The Champion combines both ideas:** all four strategies and a food web of the region (owner asked for both together; tested below).
 - **Redraw only after the player becomes Champion.** After a loss the same teams wait, as in the gyms.
 
 **Pairs (Claude's match, from the test below):**
@@ -422,7 +423,9 @@ Decided by the owner except where marked; not built.
 | Power | 1.15 / 1.04 | 1.13 / 1.20 | **1.18 / 1.22** | 0.82 / 0.86 |
 | Trickery | 1.25 / 1.44 | 1.09 / 1.28 | 0.93 / 0.89 | **1.29 / 1.52** |
 
-Each pair has 22 to 39 families, and no team of five had to repeat a type.
+Each pair has 22 to 39 families, and no team of six had to repeat a type.
+
+**The Champion's team (tested):** an apex ace, a predator, a mesopredator or omnivore, a herbivore, a producer, and one more. A team counts when each of the four pairs has at least one Pokémon and every eater has something it eats on the team (the profiles' prey classes). About 1 random draw in 37 passes in both regions, and 58% (Cascade) and 65% (Wasatch) of those repeat no type. 10 of 11 and 17 of 17 apex species turned up as the ace. So the package can hold a list of ready teams instead of drawing in the game (Claude's proposal).
 
 **Proposed (Claude):**
 
@@ -431,7 +434,21 @@ Each pair has 22 to 39 families, and no team of five had to repeat a type.
 - A leave-out list for abilities that break a specialty, such as Slaking's Truant.
 - A few double battles on Victory Road for practice, and two healthy Pokémon needed to enter.
 
-**Open (owner):** the Champion's team, and which Elite Four member takes which specialty.
+**Who takes which specialty (Proposed, waiting for the owner):** each member's original team was scored on the four specialties (average percentile among fully evolved Pokémon), and each generation's four people were matched one to one for the best total. The teams were entered from memory, not checked against a source.
+
+| Generation | Speed | Defense/HP | Power | Trickery |
+|---|---|---|---|---|
+| 1 | Lance | Lorelei | Bruno | Agatha |
+| 2 | Karen | Koga | Bruno | Will |
+| 3 | Drake | Glacia | Sidney | Phoebe |
+| 4 | Flint | Bertha | Aaron | Lucian |
+| 5 | Grimsley | Caitlin | Marshal | Shauntal |
+| 6 | Malva | Wikstrom | Siebold | Drasna |
+| 7 | Kahili | Olivia | Hala | Acerola |
+| 9 | Larry | Poppy | Hassel | Rika |
+
+- Near ties: Lance and Bruno could swap, Lucian and Aaron could swap, and Caitlin and Shauntal are even.
+- Generation 8 has no Elite Four. Koga, Hala, Olivia and Larry are also gym leaders, so a region that uses them as leaders skips them here (ST-14).
 
 # Missions (approved for now)
 
