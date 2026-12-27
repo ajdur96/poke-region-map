@@ -434,7 +434,7 @@ Each pair has 22 to 39 families, and no team of six had to repeat a type.
 - A leave-out list for abilities that break a specialty, such as Slaking's Truant.
 - A few double battles on Victory Road for practice, and two healthy Pokémon needed to enter.
 
-**Who takes which specialty (Proposed, waiting for the owner):** each member's original team was scored on the four specialties (average percentile among fully evolved Pokémon), and each generation's four people were matched one to one for the best total. The teams were entered from memory, not checked against a source.
+**Who takes which specialty (decided 2026-12-27, owner approved the whole table):** each member's original team was scored on the four specialties (average percentile among fully evolved Pokémon), and each generation's four people were matched one to one for the best total. The teams were entered from memory, not checked against a source.
 
 | Generation | Speed | Defense/HP | Power | Trickery |
 |---|---|---|---|---|
