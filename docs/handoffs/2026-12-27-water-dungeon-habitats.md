@@ -43,7 +43,9 @@
     | Cascade | 39% | 37% | 33% | 4 | 410 |
     | Wasatch | 29% | 24% | 24% | 0 | 481 |
 
-    - Table sizes and habitat fit barely changed. Tested with 3 new Pokémon per map, not the 2 to 4 proposed in PR 67.
+    - Table sizes and habitat fit barely changed. The table above uses a flat 3 new Pokémon per map.
+    - **Retested with PR 67's 2 to 4 new Pokémon:** the capped top shares and dropped spots are the same (35%, 33%, 24%; 16, 4, 0). Species after: 359 to 364, 410 to 414, 479 to 486. PR 67 doesn't say how natural land is scaled, so three ways were tried: lowest to highest map, 10th to 90th percentile, and equal thirds.
+    - A few maps end with fewer Pokémon in daytime grass than before restoration. With 2 to 4 it is 2 to 9 of Arlington's 105 and 3 of Cascade's 76, against 1 and 2 with a flat 3. Lowest to highest gives the fewest in Arlington (2); equal thirds the most (9).
     - Rejected: a stronger repeat factor (0.5 before, 0.4 after). It gave 552 to 653 species, over the 550 limit.
 5. **Checked only on paper:** Arlington would have 8 biomes. The Forge calls the Potomac there sea; it is tidal but fresh, so it should be F1. Cascade's and Wasatch's zone files hold no dungeons.
 6. **Still open:** a salinity source (GLWD may call the fresh, tidal Potomac an estuary); finding dunes and sea cliffs for MT2. GLWD v2 is not in the Forge yet.
