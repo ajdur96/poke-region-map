@@ -1,6 +1,6 @@
 # Story — Decisions Log
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-27_
 
 A living record of story decisions for this project. "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -252,6 +252,33 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Why (overall): makes it feel like a gym really is a place of learning and training.
 - **No release guard (decided 2026-12-22, ST-16):** "No guard, floaties only." Every Poké Mart in a town reachable only by water sells the pool floaty. Known gap: a player with no money could still be stuck; the progression checker (N7) reports it.
 - **Trade evolutions (decided 2026-12-22, ST-18):** "Use the engine's items as is." pokeemerald-expansion 1.17.2 already has the Linking Cord (Kadabra, Machoke, Graveler, Haunter) and item routes for held-item trade evolutions (Metal Coat, King's Rock, Dragon Scale, Up-Grade, Protector, Electirizer, Magmarizer). Where they are found and their prices: C3.
+
+### Gauntlet and leader Pokémon (2026-12-27)
+
+Decided by the owner on cards; not built.
+
+- **Order: climb the food chain.** Trainers go from the lowest feeding level (the trophic level in the profiles) up, and the leader has the habitat's top one. Ties go to different SV biomes.
+- **Length: two trainers at first, four by the last badge,** growing with the badge count. A late redo is longer than the first try.
+- **The leader uses one ace,** at the badge's ace level (EN-09). Tate & Liza keep two.
+- **New picks each time:** every redo draws again from the habitat, so the game holds a pool per gym, not a fixed team.
+
+**Proposed (Claude's numbers, to tune in game):** two trainers with 0 to 2 badges, three with 3 to 5, four with 6 or more; trainers about 25% below the player's expected level (one under the ace).
+
+**Tested (rough):** Cascade's dex, one Pokémon, no healing before the nurse, simplified damage, no items, experience or HM moves. Share that reach the nurse, typical Pokémon / best quarter of 50 random ones:
+
+| Player level | 3 trainers, equal level | 3 trainers, 25% lower | 4 trainers, 25% lower |
+|---|---|---|---|
+| 14 | 6% / 20% | 44% / 89% | 30% / 79% |
+| 30 | 4% / 12% | 63% / 98% | 51% / 95% |
+| 45 | 3% / 10% | 64% / 88% | 48% / 77% |
+
+Against the leader at full health, one ace is beaten 38 to 43% of the time by a typical Pokémon and 62 to 78% by the best quarter; two in a row, 13 to 25% and 27 to 63%.
+
+**Open (owner):**
+
+- Which Pokémon the ace is drawn from. At level 31, Forest, Sea and Water's edge in Cascade have one species each at the top level, so the ace would never change.
+- Whether ST-17's top-up of 6 species is enough. A late gym uses five Pokémon, and Cascade's Rough terrain has four or five families.
+- Whether a lost gym keeps its Pokémon for the next try.
 
 ### Gym leaders → habitat → HM (decided)
 
