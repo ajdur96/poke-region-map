@@ -124,7 +124,7 @@ Full wording and reasons are in the logs. This table only names each decision an
 | ME-01 | Aim at middle school | not dated | mechanics › Target age |
 | ME-02 | Custom Field Notes quest menu | 2026-11-27 | mechanics › Quest menu |
 | ME-03 | Pokémon followers are earned rewards (custom C) | not dated | mechanics › Followers |
-| **ME-04** | No Mega Evolutions or Gigantamax forms in version 1; Primal Groudon and Kyogre stay | 2026-12-27 | Owner; mechanics › Engine settings, ROM size budget |
+| **ME-04** | No Mega Evolutions, Gigantamax forms or Primal Groudon and Kyogre in version 1 | 2026-12-27 | Owner; mechanics › Engine settings, ROM size budget |
 | **CO-01** | A Champion save carries into the next region; three regions in all; no Pokémon carry over; the starter is an egg from the Hall of Fame team | 2026-12-20 | carryover › Concept, Decided |
 | **CO-02** | The egg is chosen systematically and seeded | 2026-12-21 | carryover › Decided (Hub review) |
 | **CO-03** | Compatibility is a save-format version that changes only with the save layout | 2026-12-21 | carryover › Decided (Hub review) |

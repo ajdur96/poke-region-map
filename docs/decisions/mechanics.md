@@ -77,7 +77,7 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 - **Rock Climb:** `OW_ROCK_CLIMB_FIELD_MOVE` on. The engine never locks it behind a badge; the gym unlock is C3's.
 - **Repeat pop-up:** `OW_HIDE_REPEAT_MAP_POPUP` on (overworld log).
 - **Mud:** `MB_NO_RUNNING` on the mud metatiles, no setting and no C change. The tiles themselves are still to be drawn (OW-12).
-- **Mega Evolutions and Gigantamax forms (decided 2026-12-27, owner):** left out of version 1. `P_MEGA_EVOLUTIONS` and `P_GIGANTAMAX_FORMS` off; Primal Groudon and Kyogre stay (`P_PRIMAL_REVERSIONS`). It frees 1.7 MiB (ROM size budget, below).
+- **Mega Evolutions, Gigantamax forms and Primal Groudon and Kyogre (decided 2026-12-27, owner):** left out of version 1. `P_MEGA_EVOLUTIONS`, `P_GIGANTAMAX_FORMS` and `P_PRIMAL_REVERSIONS` off. Groudon and Kyogre themselves stay (ST-13). It frees 1.7 MiB (ROM size budget, below).
 - **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump.
 
 | Measured with the engine's compiler (bytes) | SaveBlock1 (limit 15,872) | SaveBlock2 (limit 3,968) |
@@ -114,4 +114,4 @@ Surf sprites are the stand-ins here; the drawn art takes about 0.2 MiB more.
 - Field Notes design: what each page shows, how it opens (start menu? key item?), how "tell me more" works there
 - BetterBag: is it still wanted, given expansion has no extra pockets?
 - ~~Which `FREE_*` save configs to turn on (keep `FREE_MATCH_CALL` off if the VS Seeker is wanted)~~ Decided 2026-12-24: Engine settings (C1)
-- Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Z-Moves / Dynamax / Sky Battles (Mega and Gigantamax: decided 2026-12-27, not in version 1)
+- Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Z-Moves / Dynamax / Sky Battles (Mega, Primal and Gigantamax: decided 2026-12-27, not in version 1)
