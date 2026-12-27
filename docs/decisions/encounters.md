@@ -509,13 +509,10 @@ The generator answers four separate questions per table (zone × method × time 
     - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
     - The 2 to 4 new Pokémon a restored map gains. Tested on Cascade and Wasatch against a flat 3 and ten other scores: solid forest gains 4 and mostly paved maps about 2, and the other checks stay about the same. The generator's richness score failed because it rewards mixed land cover, pavement included.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
-  - **Labels, simplified (owner, 2026-12-27; not built):**
-    - The game shows players only the GET biome. The Pokémon habitat labels stay hidden, except as gym themes.
+  - **Labels, simplified (owner, 2026-12-27):**
+    - The game shows players only the GET biome (not built). The Pokémon habitat labels stay hidden, except as gym themes.
     - Kept as they are: the location quotient names maps, small biomes keep their own tasks, and all four tags get built. Rejected: naming by the largest natural cover, folding small biomes into a neighbor, starting with two tags.
-  - **Open:**
-    - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
-    - Whether open pit mines count as Rocky. Wasatch's only Rocky map is most likely the Bingham Canyon copper mine.
-    - Whether to merge the near-twin habitat labels. Tested on Cascade and Wasatch (seed 1, bundled climate, no sea temperature); share of today's picks that stay:
+    - **Sea is scored as Ocean (owner, 2026-12-27; built).** Only scoring merges them; the profiles keep Sea, which the gyms and the Safari read. Merging Town with Urban or Grassland with Prairie moved too many picks. Tested on Cascade and Wasatch (seed 1, bundled climate, no sea temperature); share of today's picks that stay:
 
       | Merge | Cascade | Wasatch |
       |---|---|---|
@@ -524,7 +521,10 @@ The generator answers four separate questions per table (zone × method × time 
       | Town into Urban | 45% | 64% |
       | Grassland into Prairie | 65% | 56% |
 
-      On water tables Ocean counts as its share of the square's water, but Sea as its share of the whole square, so Sea Pokémon score lower on the same water.
+      Before this, water tables counted Ocean as its share of the square's water, but Sea as its share of the whole square, so Sea Pokémon scored lower on the same water.
+  - **Open:**
+    - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
+    - Whether open pit mines count as Rocky. Wasatch's only Rocky map is most likely the Bingham Canyon copper mine.
     - The tasks themselves (needs C4).
 - **All generations, first count (2026-12-10):** `build_profiles_v0.py --max-dex 1025` (writes `profiles_v0_to1025.json`; the live Gen 1–3 file is unchanged and rebuilds identically) now reads every generation's expansion species files and excludes Ultra Beasts and Paradox Pokémon. Gen 4–9: 535 species kept (93 / 143 / 66 / 61 / 84 / 88 by generation). Habitat: 284 from their own SV spawns, 90 more through their family; Gen 4+ species with no habitat now inherit their family's mean habitat (any source). Still without habitat: **155** (Gen 4: 16, 5: 71, 6: 25, 7: 12, 8: 20, 9: 11). Of the species with no SV data in their family, 131 have canon encounters in PokeAPI (inference by canon location neighbours, not built yet), 19 have only Let's Go / Sword-Shield records, and 11 have nothing (Gen 9 starters, Gimmighoul, Gholdengo). Encounter methods for Gen 4–9: canon 253, family 81, SV terrain 112, extrapolated 89. No trophic/day-night tags or organisms yet for Gen 4+.
 - **Canon-neighbour habitat (built 2026-12-10, owner approved; commit 79f2aa4):** Gen 4+ species still without habitat take the mean habitat of the species they share canon encounter areas with, by method group (land = grass/Rock Smash, water = surf/rods), counting only neighbours whose habitat is their own (SV, FRLG, Pokédex), not inferred; their family's records count when they have none; swarm, Poké Radar, GBA-slot, radio and Let's Go / Sword-Shield records are left out; labels under 5% dropped; confidence low. 115 species filled this way (plus family members of those). The result is smeary (e.g. Patrat Grassland .32 / Cave .24 / Prairie .17; Tympole Rocky .42 / Riverside .21) and is for owner review. **Still without habitat: 40** — 19 Gen 8 species found only in Sword/Shield (Wooloo, Yamper, Nickit, Gossifleur, Blipbug, Sizzlipede, Clobbopus, the Galar fossils…), the Gen 9 starters, Gimmighoul/Gholdengo, the Gen 5–6 fossils (Tirtouga, Archen, Tyrunt, Amaura) and Wimpod. Output: `data/profiles/profiles_v0_to1025.json` (not yet used by the Forge).

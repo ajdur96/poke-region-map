@@ -175,7 +175,7 @@ function buildFamilies(profiles){
     // representative = the family's basic stage (babies included), so every table lists the same stage (owner, 2026-12-01)
     const rep = members.find(m => !m.evolvesFrom || !dex.has(m.evolvesFrom)) || members[0];
     fams.push({ id, group:rep.rivalFamily || id, rep:{ ...rep, methods:methodsOf(rep) }, members:members.map(m => m.dex), excluded:members.some(m => m.excluded),
-                climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
+                niche:scoredHabitat(rep.habitat), climates:members.filter(m => m.climate).map(m => m.climate), repClimate:rep.climate || null,
                 seaTemps:members.filter(m => m.seaTemp).map(m => m.seaTemp), repSea:rep.seaTemp || null,
                 proxyClimate:members.some(m => m.climate) ? null : proxyClimateOf(rep),
                 apexFamily:members.some(m => m.role === 'apex') && rep.role !== 'apex' });
@@ -189,15 +189,22 @@ function buildFamilies(profiles){
 const WATER_LABELS = new Set(['Lake', 'Ocean', 'Swamp', 'Riverside', 'Beach', "Water's-edge", 'Sea', 'Cave Water']);
 const OPEN_WATER = new Set(['Lake', 'Ocean', 'Sea', 'Cave Water']);   // land tables ignore these (no Lapras on land)
 /* Water tables judge open water within the water that is there (owner, 2026-12-17): on surf and fishing tables
-   the open-water labels (Lake, Ocean) count as their share of the square's water, not of the whole square, so a
+   the open-water labels (Lake, Ocean, and Sea through Ocean) count as their share of the square's water, not of the whole square, so a
    square that is 4% lake can still hold a lake table. Shore labels and land tables are unchanged; dungeons too. */
 function openWaterMatch(z, label){
   const v = z.habitatMatch.water[label] || 0, t = z.water && z.water.total;
   return t > 0 && !z.dungeon ? Math.min(1, v/t) : v;
 }
+/* Labels scored as another label (owner, 2026-12-27): FRLG Sea is SV Ocean, the same sea water. Only scoring merges
+   them; the profiles keep Sea, which the gyms and the Safari read. */
+const SCORED_AS = { Sea:'Ocean' };
+function scoredHabitat(habitat){
+  const out = {}; for (const [k, w] of Object.entries(habitat || {})){ const l = SCORED_AS[k] || k; out[l] = (out[l] || 0) + w; }
+  return out;
+}
 function habitatFit(p, z, water = false){
   const m = z.habitatMatch; let wb = 0, cb = 0, qf = 1, qOnly = 0, wq = 0;
-  for (const [label, w] of Object.entries(p.habitat || {})){
+  for (const [label, w] of Object.entries(scoredHabitat(p.habitat))){
     if (label === 'Rare') continue;
     if (water ? !WATER_LABELS.has(label) : OPEN_WATER.has(label)) continue;
     if (QUALIFIERS.has(label)){ const mq = m.qualifier[label] || 0; qf *= (1 - w + w*mq); qOnly += w*mq; wq += w; continue; }
@@ -379,7 +386,7 @@ function greedy(cands, n){
     let bi = -1, bv = -Infinity;
     pool.forEach((c, i) => {
       let adj = c.s;
-      for (const o of out){ const sim = cosine(c.fam.rep.habitat, o.fam.rep.habitat)*(c.fam.rep.diel === o.fam.rep.diel ? 1 : .8);
+      for (const o of out){ const sim = cosine(c.fam.niche, o.fam.niche)*(c.fam.rep.diel === o.fam.rep.diel ? 1 : .8);
         if (sim > SET.redundancyTheta) adj *= 1 - SET.redundancyRho*sim; }
       c.adj = adj; if (adj > bv){ bv = adj; bi = i; } });
     out.push(pool.splice(bi, 1)[0]);
