@@ -474,7 +474,8 @@ The generator answers four separate questions per table (zone × method × time 
     - **How after tables stay under 35% (owner, 2026-12-27, picked on a card):** a cap, only after restoration. A family over 35% of the outdoor maps keeps the maps that fit it best, and another Pokémon fills each spot it leaves. Before restoration there is no cap.
       - **This is an exception to "after tables keep and add":** a capped family can leave a map it was on before restoration.
       - Test and method: `docs/handoffs/2026-12-27-water-dungeon-habitats.md`.
-    - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less").
+    - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less"). The ones with the best fit for the area stay first.
+    - **No Pokémon disappears from the region (owner, 2026-12-27).** Every Pokémon in a before table still lives somewhere after restoration. This runs before the rule above.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
   - **Water maps and dungeons (2026-12-27; not built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.

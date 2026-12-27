@@ -46,11 +46,13 @@
     - Table sizes and habitat fit barely changed. The table above uses a flat 3 new Pokémon per map.
     - **Retested with PR 67's 2 to 4 new Pokémon:** the capped top shares and dropped spots are the same (35%, 33%, 24%; 16, 4, 0). Species after: 359 to 364, 410 to 414, 479 to 486. PR 67 doesn't say how natural land is scaled, so three ways were tried: lowest to highest map, 10th to 90th percentile, and equal thirds.
     - Rejected: a stronger repeat factor (0.5 before, 0.4 after). It gave 552 to 653 species, over the 550 limit.
-    - **No map gets less than before (owner):** after filling, compare each table (method and time of day) with its before table. If it is short, bring back pushed out Pokémon from that table until it isn't.
-        - **Why tables shrink:** nearly always suburbs Pokémon leaving paved maps, mostly at night. Without the rule, 11 of Arlington's 105 maps and 4 of Cascade's 76 have a short table; Wasatch has none.
-        - **Who stays (Claude's choice):** first any that would lose their last home in the region, then the one that fills the most short times of day, then the one on the fewest maps. Each gets a 4% share.
-        - **With the cap:** if only a capped Pokémon could fill the spot, it stays there and leaves another map instead. This happened once, with Toedscool in a Cascade Rock Smash table.
-        - **Result:** no short tables in any region. 18 Pokémon spots stay in Arlington, 4 in Cascade. The top shares don't move, and species after are 367, 414 and 486 (natural land scaled lowest to highest). Ralts (Arlington, Cascade) and Shuppet (Wasatch) still lose their last home and need the earlier safeguard.
+    - **Two safeguards (owner), run in this order after filling:**
+        1. **No Pokémon disappears from the region.** One that lost every map returns to the before map that fits it best. It happened to Ralts, Dedenne and Galarian Meowth in Arlington, Ralts in Cascade and Shuppet in Wasatch.
+        2. **No map gets less than before.** Compare each table (method and time of day) with its before table. If it is short, bring back the pushed out Pokémon that fits the map best, until it isn't.
+    - **Fit** is today's score, with pavement counted (Claude's choice). Suburbs Pokémon score near zero without it. Each one kept gets a 4% share.
+    - **Why tables shrink:** nearly always suburbs Pokémon leaving paved maps, mostly at night. Without the rules, 11 of Arlington's 105 maps and 4 of Cascade's 76 have a short table; Wasatch has none.
+    - **With the cap:** if only a capped Pokémon could fill the spot, it stays there and leaves another map instead. This happened once, with Toedscool in a Cascade Rock Smash table.
+    - **Result:** no short tables and nothing lost in any region. Spots kept: 19, 5 and 1. Species after: 371, 418 and 488 (natural land scaled lowest to highest). The top shares don't move.
 5. **Checked only on paper:** Arlington would have 8 biomes. The Forge calls the Potomac there sea; it is tidal but fresh, so it should be F1. Cascade's and Wasatch's zone files hold no dungeons.
 6. **Still open:** a salinity source (GLWD may call the fresh, tidal Potomac an estuary); finding dunes and sea cliffs for MT2. GLWD v2 is not in the Forge yet.
 7. **For Hub:** none.
