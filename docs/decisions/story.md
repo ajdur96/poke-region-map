@@ -261,6 +261,12 @@ Decided by the owner on cards; not built.
 - **Length: two trainers at first, four by the last badge,** growing with the badge count. A late redo is longer than the first try.
 - **The leader uses one ace,** at the badge's ace level (EN-09). Tate & Liza keep two.
 - **New picks each time:** every redo draws again from the habitat, so the game holds a pool per gym, not a fixed team.
+- **Redraw only after a win.** After a loss the same Pokémon wait for the next try.
+- **The ace comes only from the habitat's very top feeding level.** A habitat with one apex shows the same ace every time.
+- **Leader first, then down the chain** (owner: "Choose the leader Pokemon first then down").
+- **Types:** "as much type diversity in the gym as possible." Built as: each pick shares the fewest types with those already picked (Claude's reading).
+- **Weight:** "Weight options by BST." Read as: among equal options, a higher base stat total is likelier.
+- **Pool:** "The gym gets to choose from the restored Dex." The habitat's species in the after tables, whether or not the player has restored anything yet.
 
 **Proposed (Claude's numbers, to tune in game):** two trainers with 0 to 2 badges, three with 3 to 5, four with 6 or more; trainers about 25% below the player's expected level (one under the ace).
 
@@ -274,11 +280,12 @@ Decided by the owner on cards; not built.
 
 Against the leader at full health, one ace is beaten 38 to 43% of the time by a typical Pokémon and 62 to 78% by the best quarter; two in a row, 13 to 25% and 27 to 63%.
 
-**Open (owner):**
+**Tested draw (200 draws per gym, Cascade's current dex; the after tables aren't built):**
 
-- Which Pokémon the ace is drawn from. At level 31, Forest, Sea and Water's edge in Cascade have one species each at the top level, so the ace would never change.
-- Whether ST-17's top-up of 6 species is enough. A late gym uses five Pokémon, and Cascade's Rough terrain has four or five families.
-- Whether a lost gym keeps its Pokémon for the next try.
+- No gym but Sea has to repeat a type. Sea does with four trainers, because nearly all of its species are Water.
+- At level 46, five Pokémon per gym, Rough terrain repeats all five on every redo when topped up to 6, and about 3.3 of 5 when topped up to 10 families.
+
+**Open (owner):** whether ST-17's top-up goes from 6 species to 10 families.
 
 ### Gym leaders → habitat → HM (decided)
 
