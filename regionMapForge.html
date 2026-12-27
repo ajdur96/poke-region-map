@@ -371,7 +371,7 @@
   <p class="hint" style="text-align:center">Data: <a href="https://www.naturalearthdata.com" style="color:inherit">Natural Earth</a> (public domain) ·
     <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> (CC BY 4.0) ·
     © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap</a> contributors ·
-    elevation: <a href="https://registry.opendata.aws/terrain-tiles/" style="color:inherit">Terrain Tiles</a> · land cover: <a href="https://esa-worldcover.org" style="color:inherit">© ESA WorldCover project 2021</a> via Microsoft Planetary Computer · climate: Rubel et al. 2017 (Köppen-Geiger) · <a href="https://www.chelsa-climate.org" style="color:inherit">CHELSA v2.1</a> (Karger et al., CC0)</p>
+    elevation: <a href="https://registry.opendata.aws/terrain-tiles/" style="color:inherit">Terrain Tiles</a> · land cover: <a href="https://esa-worldcover.org" style="color:inherit">© ESA WorldCover project 2021</a> via Microsoft Planetary Computer · climate: Rubel et al. 2017 (Köppen-Geiger) · <a href="https://www.chelsa-climate.org" style="color:inherit">CHELSA v2.1</a> (Karger et al., CC0) · geology: USGS state maps via <a href="https://macrostrat.org" style="color:inherit">Macrostrat</a> (CC BY 4.0)</p>
   </section>
 </div>
 
@@ -379,11 +379,13 @@
 <script src="overworld/overworldGen.js"></script>
 <script src="encounters/zoneProfiles.js"></script>
 <script src="encounters/dungeonPlace.js"></script>
+<script src="encounters/habitatNames.js"></script>
 <script src="src/forge/townPacking.js"></script>
 <script src="src/forge/cityShapes.js"></script>
 <script src="src/forge/cyclingRoad.js"></script>
 <script src="src/forge/squareLand.js"></script>
 <script src="src/forge/squareSlope.js"></script>
+<script src="src/forge/rockyGround.js"></script>
 <script src="src/forge/waterBodies.js"></script>
 <script src="src/forge/waterways.js"></script>
 <script src="src/export/pokeemerald/slots.js"></script>
@@ -691,6 +693,9 @@ const wcCode = (r, g, b, a) => {
   return 0;
 };
 const wcItem = (lat0, lon0) => `ESA_WorldCover_10m_2021_v200_${lat0 < 0 ? 'S' : 'N'}${String(Math.abs(lat0)).padStart(2, '0')}${lon0 < 0 ? 'W' : 'E'}${String(Math.abs(lon0)).padStart(3, '0')}`;
+// one picture of the 3°×3° WorldCover tile whose south-west corner is la, lo
+const wcUrl = (la, lo, w, s, e, n, wpx, hpx) => `${WC_API}/${w.toFixed(5)},${s.toFixed(5)},${e.toFixed(5)},${n.toFixed(5)}/${wpx}x${hpx}.png`
+  + `?collection=esa-worldcover&item=${wcItem(la, lo)}&assets=map&colormap_name=esa-worldcover&dst_crs=epsg:3857`;
 async function fetchLandcover(b, tracker){
   const nw = L.latLng(b.n, b.w), se = L.latLng(b.s, b.e);
   let z = 18; while (z > 1 && map.project(se, z).x - map.project(nw, z).x > 900) z--;
@@ -705,10 +710,8 @@ async function fetchLandcover(b, tracker){
     const w = Math.max(b.w, lo), e = Math.min(b.e, lo + 3), s = Math.max(b.s, la), n = Math.min(b.n, la + 3);
     const a = map.project(L.latLng(n, w), z), c = map.project(L.latLng(s, e), z);
     const x = Math.round(a.x - p1.x), y = Math.round(a.y - p1.y), wpx = Math.max(1, Math.round(c.x - a.x)), hpx = Math.max(1, Math.round(c.y - a.y));
-    const url = `${WC_API}/${w.toFixed(5)},${s.toFixed(5)},${e.toFixed(5)},${n.toFixed(5)}/${wpx}x${hpx}.png`
-      + `?collection=esa-worldcover&item=${wcItem(la, lo)}&assets=map&colormap_name=esa-worldcover&dst_crs=epsg:3857`;
     if (tracker) tracker.total++;
-    try { const img = await loadImg(url); octx.drawImage(img, x, y, wpx, hpx); got++; }
+    try { const img = await loadImg(wcUrl(la, lo, w, s, e, n, wpx, hpx)); octx.drawImage(img, x, y, wpx, hpx); got++; }
     catch (e) {}                                      // open-ocean tiles don't exist: that's fine
     finally { if (tracker){ tracker.done++; tracker.onTick(); } }
   }));
@@ -4280,8 +4283,47 @@ async function zoneSlopes(zones){
   } };
   await Promise.all(Array.from({ length:8 }, worker));
   const res = { key, pixelM:p.pixelM, by:squares.map(q => SquareSlope.measure(q, toPx, p, tiles)) };
-  if (res.by.every(Boolean)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
+  res.rocky = await zoneRocky(zones, toPx, p, tiles);
+  if (res.by.every(Boolean) && res.rocky.every(r => r !== undefined)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
   return res;
+}
+// Rocky ground of each zone's square (src/forge/rockyGround.js), read on the same pixels as the slope: null = too little bare ground
+// to matter, undefined = something didn't load. Only squares with enough bare ground need the fine land cover and the geology.
+async function zoneRocky(zones, toPx, p, elev){
+  const N = 2 ** p.z, out = zones.map(() => null), code = new Map();
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const ctx = cv.getContext('2d', { willReadFrequently:true });
+  const loadCover = async k => {
+    const [tx, ty] = k.split('/').map(Number), nw = map.unproject([tx*256, ty*256], p.z), se = map.unproject([tx*256 + 256, ty*256 + 256], p.z), parts = [];
+    for (let la = Math.floor(se.lat/3)*3; la < nw.lat; la += 3) for (let lo = Math.floor(nw.lng/3)*3; lo < se.lng; lo += 3){
+      const w = Math.max(nw.lng, lo), e = Math.min(se.lng, lo + 3), so = Math.max(se.lat, la), n = Math.min(nw.lat, la + 3);
+      const a = map.project([n, w], p.z), c = map.project([so, e], p.z), wpx = Math.max(1, Math.round(c.x - a.x)), hpx = Math.max(1, Math.round(c.y - a.y));
+      parts.push(loadImg(wcUrl(la, lo, w, so, e, n, wpx, hpx)).then(img => [img, Math.round(a.x - tx*256), Math.round(a.y - ty*256), wpx, hpx])); }
+    const got = await Promise.all(parts); ctx.clearRect(0, 0, 256, 256); for (const g of got) ctx.drawImage(...g);
+    const d = ctx.getImageData(0, 0, 256, 256).data, c = new Uint8Array(65536);
+    for (let i = 0; i < 65536; i++) c[i] = wcCode(d[i*4], d[i*4 + 1], d[i*4 + 2], d[i*4 + 3]);
+    return c;
+  };
+  for (const [i, z] of zones.entries()){
+    if (z.kind === 'town' || z.landcover.bare < RockyGround.MIN_SHARE) continue;
+    setStatus(`Looking for exposed rock: ${z.name}…`);
+    try {
+      const keys = [...SquareSlope.tilesFor([z.square], toPx, p.z)].filter(k => !code.has(k));
+      (await Promise.all(keys.map(loadCover))).forEach((c, j) => code.set(keys[j], c));
+      const hits = []; let n = 0;
+      SquareSlope.measure(z.square, toPx, p, elev, (deg, x, y) => { n++;
+        if (deg >= RockyGround.MIN_DEG && code.get(Math.floor(x/256) + '/' + Math.floor(y/256))[(y % 256)*256 + x % 256] === 60) hits.push([x, y]); });
+      if (!n){ out[i] = undefined; continue; }
+      const slopeBare = +(hits.length/n).toFixed(3); let kinds = [];
+      if (slopeBare >= RockyGround.MIN_SHARE){
+        const pick = Array.from({ length:RockyGround.POINTS }, (_, k) => hits[Math.floor((k + .5)/RockyGround.POINTS*hits.length)]);   // spread over the square
+        kinds = await Promise.all(pick.map(async ([x, y]) => { const q = map.unproject([x + .5, y + .5], p.z), r = await fetch(RockyGround.geologyUrl(q.lat, q.lng));
+          if (!r.ok) throw new Error('geology'); return RockyGround.rockKind((await r.json()).success.data); }));
+      }
+      out[i] = RockyGround.rockyShare(slopeBare, kinds);
+    } catch (e) { out[i] = undefined; }
+  }
+  return out;
 }
 $('zonesBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
@@ -4294,11 +4336,14 @@ $('zonesBtn').onclick = async () => {
   const open = res.zones.filter(z => !z.dungeon), slopes = await zoneSlopes(open);
   if (state.terrain !== region) return;               // another region was forged or opened meanwhile
   const slopeOf = new Map(open.map((z, i) => [z.id, slopes.by[i]])), noSlope = slopes.by.filter(s => !s).length;
-  res = { ...res, slopePixelM:slopes.pixelM, zones:res.zones.map(z => slopeOf.has(z.id) ? { ...z, slope:slopeOf.get(z.id) } : z) };
+  const rockyOf = new Map(open.map((z, i) => [z.id, slopes.rocky[i]])), noRock = slopes.rocky.filter(r => r === undefined).length;
+  res = { ...res, slopePixelM:slopes.pixelM, zones:res.zones.map(z => slopeOf.has(z.id) ? { ...z, slope:slopeOf.get(z.id), rocky:rockyOf.get(z.id) } : z) };
+  const all = allSquareProfiles(), habitat = HabitatNames.nameZones(res, { coverAt:(x, y) => x >= 0 && y >= 0 && x < MW && y < MH ? all.get(y*MW + x).landcover : null });
+  res = { ...res, zones:res.zones.map(z => ({ ...z, habitat:{ ...habitat.get(z.id), name:HabitatNames.BIOMES[habitat.get(z.id).biome] } })) };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
-    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); habitatMatch 0–1 per crosswalk label' };
+    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
-  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
+  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
 $('encBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
