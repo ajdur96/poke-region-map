@@ -287,9 +287,23 @@ Against the leader at full health, one ace is beaten 38 to 43% of the time by a 
 - At level 46, five Pokémon per gym, Rough terrain repeats all five on every redo when topped up to 6, and about 3.3 of 5 when topped up to 10 families.
 
 - In the Cascade and Wasatch exports only Cave (both) and Cascade's Rough terrain have fewer than 10 families of their own. Neither export has dungeons, so Cave is understated.
-- Cascade's Cave can't reach 10 from Rough terrain alone. **Proposed:** the top-up moves on to the next nearest habitat.
+- Cascade's Cave can't reach 10 from Rough terrain alone, so the top-up moves on to the next lender (Claude's rule).
 
-**Open:** which habitats lend to which, in order.
+**Who lends to whom (2026-12-27):** the owner asked to compare the FRLG habitats by their SV biomes and choose lenders from that. The order is by similarity (cosine, 0 to 1) of the average SV biome mix of each habitat's species, corrected for biomes that are common everywhere. 199 species have both labels.
+
+| Gym | First | Second | Third |
+|---|---|---|---|
+| Water's edge | Sea 0.32 | Forest 0.17 | Grassland 0.10 |
+| Sea | Water's edge 0.32 | Urban 0.05 | Forest 0.03 |
+| Grassland | Rough terrain 0.58 | Forest 0.52 | Mountain 0.50 |
+| Urban | Grassland 0.46 | Mountain 0.35 | Forest 0.30 |
+| Rough terrain | Grassland 0.58 | Mountain 0.55 | Forest 0.39 |
+| Mountain | Rough terrain 0.55 | Forest 0.55 | Grassland 0.50 |
+| Cave | Rough terrain 0.39 | Mountain 0.31 | Urban 0.21 |
+| Forest | Mountain 0.55 | Grassland 0.52 | Rough terrain 0.39 |
+
+- Gaps under about 0.1 are close calls. Resampling the families changes the first lender often for Grassland, Rough terrain, Mountain and Forest, less for Urban, Cave and Water's edge, and never for Sea.
+- Cave rests on 13 species, and the profiles drop some SV Cave labels, so its numbers are the weakest.
 
 ### Gym leaders → habitat → HM (decided)
 
