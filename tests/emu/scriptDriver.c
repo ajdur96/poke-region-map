@@ -11,6 +11,8 @@
  *   at|NAME|X|Y|GROUP|NUM|FRAMES         wait to stand at X,Y on map GROUP.NUM, wherever that leads from
  *   tap|NAME|KEY|FRAMES                  press KEY, then let FRAMES pass
  *   mem|NAME|ADDR|SPAN|HEX|KEY|FRAMES    wait until HEX appears within SPAN bytes from ADDR (SPAN 0: exactly at ADDR)
+ *   via|NAME|PTR|OFFSET|HEX|KEY|FRAMES   the same at OFFSET from the address stored at PTR (never while that is no address)
+ *   reset|NAME                           switch the game off and on; what it saved stays
  *   flag|NAME|ID|VALUE|KEY|FRAMES        wait until save flag ID reads VALUE
  *   shot|NAME|FRAMES                     let FRAMES pass, then grab the screen
  *   setflag|NAME|ID                      set save flag ID
@@ -233,8 +235,11 @@ int main(int argc, char** argv) {
             core->busWrite8(core, at, core->busRead8(core, at) | (uint8_t) (1u << (id % 8)));
         } else if (!strcmp(f[0], "poke") && count == 4) {
             core->busWrite16(core, core->busRead32(core, saveBlockPtr) + (unsigned) strtoul(f[2], NULL, 0), (uint16_t) atoi(f[3]));
-        } else if ((!strcmp(f[0], "mem") && count == 7) || (!strcmp(f[0], "flag") && count == 6)) {
-            int isMem = f[0][0] == 'm', max = atoi(f[count - 1]), n2 = 0;
+        } else if (!strcmp(f[0], "reset") && count == 2) {
+            core->reset(core);
+            frames(60, 0);
+        } else if ((!strcmp(f[0], "mem") && count == 7) || (!strcmp(f[0], "via") && count == 7) || (!strcmp(f[0], "flag") && count == 6)) {
+            int isVia = f[0][0] == 'v', isMem = f[0][0] == 'm' || isVia, max = atoi(f[count - 1]), n2 = 0;
             unsigned mask = keyMask(f[count - 2]), address = 0;
             uint8_t want[MAX_BYTES];
             if (isMem) {
@@ -246,7 +251,9 @@ int main(int argc, char** argv) {
                 }
             }
             for (ok = 0; !ok && waited <= max; waited++) {
-                ok = isMem ? hasBytes(address, atoi(f[3]), want, n2) : hasFlag(atoi(f[2]), atoi(f[3]));
+                unsigned base = isVia ? core->busRead32(core, address) : 0;
+                ok = isVia ? base >= 0x02000000 && base < 0x04000000 && hasBytes(base + atoi(f[3]), 0, want, n2)
+                    : isMem ? hasBytes(address, atoi(f[3]), want, n2) : hasFlag(atoi(f[2]), atoi(f[3]));
                 if (!ok)
                     frames(1, waited % 20 < 2 ? mask : 0);
             }
