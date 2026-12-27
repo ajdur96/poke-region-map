@@ -94,10 +94,10 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 
 A `.gba` is always padded to 32 MiB, the most a GBA cartridge holds. The real use is the linker's `ROM:` line.
 
-| Engine with every patch set but `peakSnow` | Bytes used | Free (MiB) |
+| Engine with every patch set | Bytes used | Free (MiB) |
 |---|---|---|
-| Megas and Gigantamax in | 32,323,472 | 1.2 |
-| Left out, as decided | 30,532,620 | 2.9 |
+| All forms in (without `peakSnow`) | 32,323,472 | 1.2 |
+| Megas, Primals and Gigantamax left out, as decided | 30,488,884 | 2.9 |
 
 Surf sprites are the stand-ins here; the drawn art takes about 0.2 MiB more.
 
