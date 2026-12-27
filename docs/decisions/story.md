@@ -402,6 +402,9 @@ Decided by the owner except where marked; not built.
 - **A specialty and a strategy each, instead of a habitat.** Owner: "Keep speed, defense/hp, power, and trickery. Each elite 4 has one of those, AND a strategy, the best one that works for them and their stat specialty. I'm open to keeping the relationships as the strategies."
 - **Double battles** for the Elite Four and Champion, to "see more Pokemon interact with each other" (owner's idea).
 - **Sizes:** "everyone gets 6 Pokemon", Elite Four and Champion, against the player's full party. *(Five each earlier the same day.)*
+- **Fully evolved only (owner):** every Elite Four and Champion Pokémon is fully evolved. At level 58 every species in the Cascade and Wasatch tests already was. **Proposed (Claude):** a line that finishes later, such as Hydreigon at 64, still appears in its final form.
+- **One healthy Pokémon is enough to enter (owner).** Engine note (1.17.2): the standard double battle script turns away a player with fewer than two usable Pokémon (`HasEnoughMonsForDoubleBattle`), so the League needs its own start. Whether a double battle starts cleanly with one Pokémon still has to be tested in game.
+- **Trainer double battles (owner):** "throughout the region", and in Victory Road as well.
 - **The Champion combines both ideas:** all four strategies and a food web of the region (owner asked for both together; tested below).
 - **Redraw only after the player becomes Champion.** After a loss the same teams wait, as in the gyms.
 
@@ -432,7 +435,6 @@ Each pair has 22 to 39 families, and no team of six had to repeat a type.
 - The gym draw carries over: ace first, most type diversity, base stat total as weight, restored Dex. No family appears twice in the League.
 - Each Pokémon always carries one move that shows its relationship.
 - A leave-out list for abilities that break a specialty, such as Slaking's Truant.
-- A few double battles on Victory Road for practice, and two healthy Pokémon needed to enter.
 
 **Who takes which specialty (decided 2026-12-27, owner approved the whole table):** each member's original team was scored on the four specialties (average percentile among fully evolved Pokémon), and each generation's four people were matched one to one for the best total. The teams were entered from memory, not checked against a source.
 
