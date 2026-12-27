@@ -481,12 +481,13 @@ The generator answers four separate questions per table (zone × method × time 
   - **Who the cliff and farm tags pick (owner, 2026-12-26; not built):**
     - **Cliff:** any type that lives mostly in Mountain or Rocky habitat, plus Rock and Ground types that live mostly in Cave habitat.
     - **Farm:** Pokémon whose real animal is on a map of livestock (cattle, buffalo, horses, sheep, goats, pigs, chickens, ducks), instead of Claude's handpicked list. Candidate map: annual gridded livestock, 5 km, CC BY 4.0, Zenodo 17128483 (not opened yet).
+    - **Farm, not on that map:** the lines of Mudbray (donkey), Combee (honey bee), Yamper and Lillipup (dogs), Bunnelby and Buneary (rabbits), Numel (dromedary) and Bouffalant (bison). They get the same boost on every farm square. The farm tag still only makes Pokémon that already fit the habitat commoner.
   - **Accepted as starting values, tune later (owner, 2026-12-26):**
     - When a square gets a tag: pavement and crops on half the square together, with the larger one naming suburbs or farm; cliff at 10% of the square at 30° or steeper.
     - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
   - **Open:**
-    - Which farmed animals outside the livestock map also count, such as donkeys and honey bees.
+    - Whether after tables need a set number of new Pokémon (owner asked, 2026-12-27). 3 is the most that keeps the median grass table within the approved 5 to 9 Pokémon in Cascade and Wasatch.
     - How after tables get under the 35% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
