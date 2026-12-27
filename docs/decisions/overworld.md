@@ -911,4 +911,4 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - Review the prototype implementation choices above (proto-1 and proto-2). **Superseded by the approved architecture (2026-12-05).**
 - 80% off-path target: off-path content alone doesn't reach it (median ~71%). Options: narrower paths in open land, fewer waypoints, or count wild squares' unmarked trails as off-path. **Superseded: step 4 measured 88 to 89% off path; the approved architecture replaced the target.**
 - Verify NDVI loads on the live site (Salt Lake / Arlington).
-- ROM size budget: needs a real build to measure.
+- ROM size budget: needs a real build to measure. **Measured 2026-12-27 (mechanics › ROM size budget).**

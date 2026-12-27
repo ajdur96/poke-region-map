@@ -4,6 +4,10 @@
     "OW_ROCK_CLIMB_FIELD_MOVE": "TRUE",
     "OW_HIDE_REPEAT_MAP_POPUP": "TRUE"
   },
+  "include/config/species_enabled.h": {
+    "P_MEGA_EVOLUTIONS": "FALSE",
+    "P_GIGANTAMAX_FORMS": "FALSE"
+  },
   "include/config/save.h": {
     "FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK1": "TRUE",
     "FREE_TRAINER_HILL": "TRUE",

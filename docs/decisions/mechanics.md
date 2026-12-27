@@ -77,6 +77,7 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 - **Rock Climb:** `OW_ROCK_CLIMB_FIELD_MOVE` on. The engine never locks it behind a badge; the gym unlock is C3's.
 - **Repeat pop-up:** `OW_HIDE_REPEAT_MAP_POPUP` on (overworld log).
 - **Mud:** `MB_NO_RUNNING` on the mud metatiles, no setting and no C change. The tiles themselves are still to be drawn (OW-12).
+- **Mega Evolutions and Gigantamax forms (decided 2026-12-27, owner):** left out of version 1. `P_MEGA_EVOLUTIONS` and `P_GIGANTAMAX_FORMS` off; Primal Groudon and Kyogre stay (`P_PRIMAL_REVERSIONS`). It frees 1.7 MiB (ROM size budget, below).
 - **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump.
 
 | Measured with the engine's compiler (bytes) | SaveBlock1 (limit 15,872) | SaveBlock2 (limit 3,968) |
@@ -89,6 +90,23 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 
 ---
 
+## ROM size budget (measured 2026-12-27)
+
+A `.gba` is always padded to 32 MiB, the most a GBA cartridge holds. The real use is the linker's `ROM:` line.
+
+| Engine with every patch set but `peakSnow` | Bytes used | Free (MiB) |
+|---|---|---|
+| Megas and Gigantamax in | 32,323,472 | 1.2 |
+| Left out, as decided | 30,532,620 | 2.9 |
+
+Surf sprites are the stand-ins here; the drawn art takes about 0.2 MiB more.
+
+- **Largest parts before the cut (MiB):** cries 9.0, Pokémon pictures 5.0, the region block 4.0 (reserved, nearly empty), code 2.2, Hoenn's maps and scripts 1.7, music 1.6, surf sprites 1.2.
+- **Still to come (Claude's estimates):** in the engine about 0.8 (cast sprites 0.4, tilesets 0.15, code 0.25); in the region block about 1.8 for Arlington and 2.8 for a full 28×15 region. New music isn't counted.
+- **If space runs short:** the region block can go from 4 to 3 MiB (`REGION_BLOCK_SIZE`); after that, leave out the cries of Pokémon a region doesn't have, which needs new code.
+
+---
+
 # Open
 
 - How Terastallization is framed (e.g., as adaptation)
@@ -96,4 +114,4 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 - Field Notes design: what each page shows, how it opens (start menu? key item?), how "tell me more" works there
 - BetterBag: is it still wanted, given expansion has no extra pockets?
 - ~~Which `FREE_*` save configs to turn on (keep `FREE_MATCH_CALL` off if the VS Seeker is wanted)~~ Decided 2026-12-24: Engine settings (C1)
-- Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Mega / Z-Moves / Dynamax / Sky Battles
+- Not yet decided: day/night lighting, DexNav, HGSS-style Pokédex, level caps, double wild battles / natural enemies, berry mutations and pests, Gen 4 fog, faster battles, type indicators, move relearner, B2W2 Repel, Z-Moves / Dynamax / Sky Battles (Mega and Gigantamax: decided 2026-12-27, not in version 1)
