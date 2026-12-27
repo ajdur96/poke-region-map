@@ -404,7 +404,7 @@ Decided by the owner except where marked; not built.
 - **Sizes:** "everyone gets 6 Pokemon", Elite Four and Champion, against the player's full party. *(Five each earlier the same day.)*
 - **Fully evolved only (owner):** every Elite Four and Champion Pokémon is fully evolved. At level 58 every species in the Cascade and Wasatch tests already was. **Proposed (Claude):** a line that finishes later, such as Hydreigon at 64, still appears in its final form.
 - **Two healthy Pokémon needed for each battle (owner):** "If it means not changing code, then let's keep 2 healthy pokemon." The engine's standard double battle script (1.17.2) already turns away a player with fewer than two (`HasEnoughMonsForDoubleBattle`). *(Earlier the same day: one was enough.)*
-  - **Soft-lock to avoid:** a player who wins a League battle with one Pokémon standing and has no Revives can't start the next battle, and the League's doors shut behind them. **Proposed (Claude):** a map script offers to take that player back to the Pokémon Center, counted as a loss. No engine code.
+  - **Way out (decided 2026-12-27, owner approved):** a player who wins a League battle with one Pokémon standing and has no Revives can't start the next battle, and the League's doors shut behind them. So a map script offers to take that player back to the Pokémon Center, counted as a loss. No engine code.
 - **Trainer double battles (owner):** "throughout the region", and in Victory Road as well.
 - **The Champion combines both ideas:** all four strategies and a food web of the region (owner asked for both together; tested below).
 - **Redraw only after the player becomes Champion.** After a loss the same teams wait, as in the gyms.
