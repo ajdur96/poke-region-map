@@ -134,7 +134,7 @@ function buildZoneProfiles(inp){
     if (inp.zoneLc){ const base = (y*gridW + x)*NZ; ZLC_FIELDS.forEach((f, k) => { s[f] = inp.zoneLc.data[base + k]/255; }); }
     else ZLC_FIELDS.forEach(f => { s[f] = 0; });
     // relief, elevation, climate, NDVI from the sub-cells
-    const tc = [0, 0, 0, 0, 0], kgc = new Map(); let eSum = 0, eN = 0, eMin = Infinity, eMax = -Infinity, nSum = 0, nN = 0;
+    const tc = [0, 0, 0, 0, 0], kgc = new Map(); let dSum = 0, eSum = 0, eN = 0, eMin = Infinity, eMax = -Infinity, nSum = 0, nN = 0;
     for (let sy = 0; sy < sub; sy++) for (let sx = 0; sx < sub; sx++){
       const i = (y*sub + sy)*SW + x*sub + sx, tt = inp.terrain[i];
       tc[tt]++;
@@ -142,6 +142,7 @@ function buildZoneProfiles(inp){
         if (inp.elev){ const e = inp.elev[i]; eSum += e; eN++; if (e < eMin) eMin = e; if (e > eMax) eMax = e; }
         if (inp.climate && inp.climate[i]){ const k = inp.kgCodes[inp.climate[i]]; kgc.set(k, (kgc.get(k) || 0) + 1); }
       }
+      else if (inp.elev) dSum -= inp.elev[i];          // the elevation tiles hold the sea floor too
       if (inp.ndvi && inp.ndvi[i]){ nSum += (inp.ndvi[i] - 1)/254; nN++; }
     }
     const land = sub*sub - tc[T.SEA];
@@ -166,7 +167,8 @@ function buildZoneProfiles(inp){
     };
     Object.assign(z, {
       landcover:Object.fromEntries(WC_CODES.map(c => [WC_NAMES[c], r3(s[WC_NAMES[c]])])),
-      water:{ sea:r3(s.seaWater), lake:r3(s.lakeWater), fresh:r3(s.freshWater), total:r3(waterShare) },
+      water:{ sea:r3(s.seaWater), lake:r3(s.lakeWater), fresh:r3(s.freshWater), total:r3(waterShare),
+              depthM:inp.elev && tc[T.SEA] && s.seaWater > 0 ? Math.max(0, Math.round(dSum/tc[T.SEA])) : null },     // mean depth of the sea part
       shores:{ riverside:r3(s.riverside), beach:r3(s.beach), waterEdge:r3(s.waterEdge) },
       terrain:Object.fromEntries(Object.entries(t).map(([k, v]) => [k, r3(v)])), seaAround:r3(seaN/allN),
       elevationM:eN ? { mean:Math.round(eSum/eN), min:Math.round(eMin), max:Math.round(eMax) } : null,
