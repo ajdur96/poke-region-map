@@ -467,7 +467,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **Four tags:** suburbs (the owner's name for the city tag), farm, cliff, and haunted (ruins, cemeteries, old manors). Suburbs and farm fade after restoration, except that suburbs touching a town keep a little. Cliff and haunted stay.
     - **How tags work:** pavement and crops leave the habitat score, so suburbs Pokémon arrive only by tag. Tags together fill a fixed slice of a table. A Pokémon that fits the habitat is a native: it never leaves, and it counts toward the Dex. Tagged ones don't count. The farm tag makes herd Pokémon commoner instead of adding any.
     - **Rare types:** tag slots favor types the region is short on, and Pokémon new to a map after restoration favor them "even more" (owner). The habitat minimum still applies.
-    - **After tables keep and add:** a restored map keeps its before Pokémon and gains up to 3 new ones. The repeat factor (Familiar to Diverse) is 0.85 before and 0.75 after.
+    - **After tables keep and add:** a restored map keeps its before Pokémon and gains 2 to 4 new ones (owner, 2026-12-27; up to 3 before that). The number follows the map's share of natural land (not paved, farmed or water), scaled within the region. The repeat factor (Familiar to Diverse) is 0.85 before and 0.75 after.
     - The numbers behind these are Claude's, from section 3 of that handoff; which ones the owner accepted is below.
   - **Limits for the two tables (owner, 2026-12-26; not built):**
     - The limit on how many maps one family may be on (25% until now) can be relaxed before restoration. After restoration it is 35%.
@@ -487,9 +487,9 @@ The generator answers four separate questions per table (zone × method × time 
   - **Accepted as starting values, tune later (owner, 2026-12-26):**
     - When a square gets a tag: pavement and crops on half the square together, with the larger one naming suburbs or farm; cliff at 10% of the square at 30° or steeper.
     - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
+    - The 2 to 4 new Pokémon a restored map gains. Tested on Cascade and Wasatch against a flat 3 and ten other scores: solid forest gains 4 and mostly paved maps about 2, and the other checks stay about the same. The generator's richness score failed because it rewards mixed land cover, pavement included.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
   - **Open:**
-    - Whether after tables need a set number of new Pokémon (owner asked, 2026-12-27). 3 is the most that keeps the median grass table within the approved 5 to 9 Pokémon in Cascade and Wasatch. Letting each map's richness score set the number was tested at the owner's request (2026-12-27) and didn't beat it: the score rewards mixed land cover, pavement included, so solid forest in the Cascades gained 1 and freeway corridors gained 3. Ten other scores were tested next. The share of natural land (not paved, farmed or water) is the best candidate: solid forest gains 4, mostly paved maps 1 or 2, and the other checks stay about the same as with a flat 3.
     - How after tables get under the 35% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
