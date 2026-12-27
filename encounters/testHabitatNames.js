@@ -15,6 +15,7 @@ const forest = () => map({ tree:.9, grass:.05 });
 { const [a, b] = name([map({ tree:.6, grass:.3 }), forest(), forest(), forest()]);
   ok(a.biome === 'T4' && a.cover === 'grass' && b.biome === 'T2', 'the cover that stands out against the region names a map'); }
 ok(one(map({ tree:.6, grass:.09 }), forest(), forest()) === 'T2', 'a cover under 10% of the square never names it');
+ok(one(map({ tree:.79, grass:.15 }), forest(), forest()) === 'T2' && one(map({ tree:.6, grass:.21 }), forest(), forest()) === 'T4', 'nor does one under a third of the largest cover');
 ok(one(map({ builtUp:.8, grass:.12, tree:.08 })) === 'T4', 'a paved route is named by its unbuilt land');
 ok(one(map({ crop:.9, tree:.1 }), forest()) === 'T2', 'so is a farmed one');
 ok(one(map({ tree:.9 }, { kind:'town' })) === 'T7', 'a town square is urban, whatever grows there');

@@ -3978,7 +3978,7 @@ else root.DungeonPlace = api;
  *   water maps      at least half water: named by the kind of water that covers most of it
  *   shores          marsh or mangrove touching the sea, then maps a quarter to half salt water
  *   other land      the natural cover that stands out most against the region (location quotient), among covers on at least
- *                   10% of the square. Pavement and crops never name a map.
+ *                   10% of the square and a third as big as the largest one. Pavement and crops never name a map.
  *   dungeons        by kind (see DUNGEON); cemeteries, ruins and towers take the biome of the map they stand on
  *
  * Not told apart yet, because the Forge has no data for them: reservoirs and canals (F3), estuaries (FM1), dunes and sea cliffs (MT2).
@@ -3996,6 +3996,7 @@ const BIOMES = {
 };
 // Starting values, to tune
 const MIN_COVER = 0.1;                       // a cover names a map only from this share of the whole square (owner)
+const MIN_OF_TOP = 1/3;                      // ... and from this share of the map's largest natural cover, so a clearing doesn't name a forest (owner)
 const WATER_MAP = 0.5, SHORE_MAP = 0.25;     // share of water that makes a water map; share of sea that makes a shore map
 const DEEP_M = 200;                          // sea deeper than this is open ocean
 
@@ -4046,7 +4047,7 @@ function nameZones(res, opt = {}){
   for (const k of COVERS) mean[k] = open.reduce((a, z) => a + covers.get(z)[k], 0)/(open.length || 1);
 
   const landCover = z => {
-    const c = covers.get(z), can = COVERS.filter(k => c[k] >= MIN_COVER);
+    const c = covers.get(z), top = Math.max(...COVERS.map(k => c[k])), can = COVERS.filter(k => c[k] >= MIN_COVER && c[k] >= MIN_OF_TOP*top);
     if (can.length) return { cover:can.reduce((a, k) => c[k]/mean[k] > c[a]/mean[a] ? k : a), why:'stands out' };
     const sum = Object.fromEntries(NATURAL.map(k => [k, 0]));
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
@@ -4078,7 +4079,7 @@ function nameZones(res, opt = {}){
   }
 }
 
-const api = { BIOMES, MIN_COVER, WATER_MAP, SHORE_MAP, DEEP_M, DUNGEON, nameZones };
+const api = { BIOMES, MIN_COVER, MIN_OF_TOP, WATER_MAP, SHORE_MAP, DEEP_M, DUNGEON, nameZones };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.HabitatNames = api;
 })(typeof self !== 'undefined' ? self : this);

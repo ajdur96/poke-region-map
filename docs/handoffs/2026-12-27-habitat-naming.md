@@ -8,5 +8,5 @@
     - The zone export now holds `rocky` and `habitat`. Nothing else reads them yet.
 3. **Tested** by exporting Cascade and Wasatch from the real page, with live elevation, land cover and geology. The export takes about 20 seconds in Wasatch.
 4. **For Hub:** none.
-5. **Questions for the owner:** the location quotient floor (a third of the biggest cover), and whether open pit mines are Rocky. Both are in Stage 7's open list.
-6. **Next step:** after those answers, the owner forges and exports Cascade and Wasatch again. Then tags and the before and after tables. The tables need the Rocky measurement when a region is forged, not only when it is exported.
+5. **Questions for the owner:** whether open pit mines are Rocky (Stage 7's open list). The one-third floor for the location quotient is settled and built.
+6. **Next step:** after that answer, the owner forges and exports Cascade and Wasatch again. Then tags and the before and after tables. The tables need the Rocky measurement when a region is forged, not only when it is exported.
