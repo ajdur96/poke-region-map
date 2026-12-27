@@ -1,8 +1,8 @@
-# Cycling Road design handoff, 2026-12-27
+# Cycling Road handoff, 2026-12-27
 
-1. **Phase:** Cycling Road placement (no phase ID yet). Branch `claude/project-thread-04hyj1`, Account A. Documents only; no code and no tests run.
-2. **Decisions logged:** overworld.md › Cycling Road. The owner chose the road (straightest and most highly trafficked), the score (road class and lanes only, with a minimum number of straight squares) and the build (raised deck over a normal route). The rest there is Claude's proposal.
-3. **For Hub:** new register rows for the three decisions; a phase for the build in MASTER_PLAN §4 O.
-4. **Questions for the owner:** the proposals and the Open list in the log.
-5. **Next step:** after the owner's check, keep the `lanes` tag in the Forge and score a real region before drawing any deck.
+1. **Phase:** Cycling Road placement (no phase ID yet). Branch `claude/project-thread-04hyj1`, PR 72, Account A. Done: `src/forge/cyclingRoad.js` picks the road, the Forge shows and exports it, `tests/forge/testCyclingRoad.js` covers it.
+2. **Decisions logged:** overworld.md › Cycling Road: the road, the score, the minimum of 3 squares, and the raised deck.
+3. **For Hub:** new register rows for those decisions; a phase for the deck in MASTER_PLAN §4 O. The Forge is Account B's lane; this was built on Account A at the owner's request.
+4. **Questions for the owner:** where the player gets a bike, whether walkers may use the deck, and what is on it.
+5. **Next step:** forge a region on live OpenStreetMap roads and check the winner's lanes, then design the deck. The map solver doesn't read `cyclingRoad` yet.
 6. **Sessions so far:** 1.

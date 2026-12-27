@@ -902,7 +902,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Volcano:** the same whole mountain in Mt. Chimney's red rock with a crater of lava on its top terrace, for every lava cave. Its pairs that Emerald never shows are `volcano` in `approvedPairs.json`. **Mines** always get a pit.
 - **Pits (`pit.js`), redrawn 2026-12-23:** the owner on the first drawing: "On the sides they look one level deep but at the north they look 3 levels deep. Also when there is a bend on the north end it doesn't seem to bend at all levels." Now two or three holes lie inside each other, so every side goes down the same number of steps and every bend is in every wall. Corners and south rims are the Safari Zone's sunken grass; only the wall round the doorway's arch is a new arrangement (OA-03). Owner, from the picture: three levels where the square has room, two where it is tight.
 
-## Cycling Road (2026-12-27; design only, not built)
+## Cycling Road (2026-12-27; the road is picked in the Forge, the deck is not built)
 
 **Decided (owner):**
 
@@ -911,17 +911,19 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Build:** "Raised deck over a normal route" (picked from options). Bikes ride above and walkers explore below, as on Emerald's Route 110.
 - **Ends:** open ramps at both ends and no gatehouses (step 4 feedback, 2026-11-28).
 
-**Proposed (Claude), for the owner to check:**
+**Proposed by Claude, accepted by the owner ("Sounds great"), built in `src/forge/cyclingRoad.js`:** the minimum, class before lanes, the tie rule and no Cycling Road where nothing qualifies. The other lines are Claude's.
 
 - **The minimum is 3 straight squares,** on a land route that follows one real road. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
-- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. The Forge keeps the class. The road query already returns the `lanes` tag, but the Forge drops it. On frames 150 km wide or more only motorways are downloaded, so there lanes decide.
+- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. The Forge keeps the class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by its lowest class and its mean lanes. On frames 150 km wide or more only motorways are downloaded, so there lanes decide.
 - **Missing lanes:** a road without the tag, or a region built from the bundled Natural Earth roads, is scored by class alone.
 - **Ties:** the longer straight run, then the region's seed.
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
+- **Clear ground:** no square of the run is water or holds a town or landmark.
+- **In the Forge:** the region box names the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
 - **One per region.**
 
-**Checked on saved regions (road names only, no traffic):** Salt Lake City has I-80 Corridor (5 squares, north to south) and I-15 Corridor South (3 of its 4). Seattle has SR-18 Corridor (4, north to south) and SR-169 Corridor (4, east to west). A route takes a road's name when at least 30% of its steps follow it, so the straight squares may not all be on that road. Arlington wasn't checked.
+**Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. Not yet run on live OpenStreetMap roads.
 
 **What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
 

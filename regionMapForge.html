@@ -381,6 +381,7 @@
 <script src="encounters/dungeonPlace.js"></script>
 <script src="src/forge/townPacking.js"></script>
 <script src="src/forge/cityShapes.js"></script>
+<script src="src/forge/cyclingRoad.js"></script>
 <script src="src/forge/squareLand.js"></script>
 <script src="src/forge/squareSlope.js"></script>
 <script src="src/forge/waterBodies.js"></script>
@@ -1449,11 +1450,11 @@ function ingestRivers(ways){
 // Trace every road through the 28x15 grid, recording which square-to-square steps a real road makes.
 function ingestRoads(ways){
   const W = { motorway:3, trunk:2.5, primary:1.5, secondary:1 };
-  const roadSq = new Float32Array(MW*MH), edges = new Set(), edgeName = new Map(), lines = [];
+  const roadSq = new Float32Array(MW*MH), edges = new Set(), edgeName = new Map(), roadSteps = new Map(), lines = [];
   for (const way of ways){
     const w = W[way.tags.highway] || 1, label = way.tags.ref || way.tags.name || '';
     const addEdge = (a, b) => {                       // remember the most important named road on each step
-      const k = edgeKey(a, b); edges.add(k);
+      const k = edgeKey(a, b); edges.add(k); CyclingRoad.addWay(roadSteps, k, way.tags);
       if (label){ const cur = edgeName.get(k); if (!cur || cur.w < w) edgeName.set(k, { name:label.split(';')[0].trim(), w }); }
     };
     const pts = way.geometry.map(p => toSqF(p.lat, p.lon));
@@ -1477,7 +1478,7 @@ function ingestRoads(ways){
       }
     }
   }
-  state.roadSq = roadSq; state.roadEdges = edges; state.roadEdgeName = edgeName; state.roadLines = lines; clearPaths();
+  state.roadSq = roadSq; state.roadEdges = edges; state.roadEdgeName = edgeName; state.roadSteps = roadSteps; state.roadLines = lines; clearPaths();
 }
 
 // ===== Town picking =====
@@ -1729,6 +1730,18 @@ function routePaths(){
   }
   routePathsKey = k; routePathsVal = out;
   return out;
+}
+// Every road a Cycling Road could follow, best first (src/forge/cyclingRoad.js), each with its route's index
+function cyclingRoads(){
+  const placed = new Set(state.towns.flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
+  return CyclingRoad.rank({ routes:routePaths().map(p => p.squares), steps:state.roadSteps || new Map(), keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
+    free:q => sqKind(q.x, q.y) !== 'water' && !placed.has(q.y*MW + q.x), rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
+}
+function cyclingLine(){
+  const best = cyclingRoads()[0];
+  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}`;
+  if (state.roadEdges.size && !(state.roadSteps && state.roadSteps.size)) return 'Cycling Road: this region was saved without its road classes. Forge it again to place one.';
+  return `No Cycling Road: no route follows one road for ${CyclingRoad.MIN_SQUARES} straight squares.`;
 }
 function corners(sqs){
   if (sqs.length < 3) return sqs;
@@ -2902,7 +2915,7 @@ function showInfo(){
   const avgRoad = state.routes.length ? Math.round(routePaths().reduce((s, p) => s + p.roadFrac, 0)/state.routes.length*100) : 0;
   const load = Object.entries(state.timings || {}).map(([k, v]) => `${k} ${v.s.toFixed(1)} s (${v.mb.toFixed(1)} MB)`).join(' · ');
   const nLocked = state.towns.filter(t => t.locked).length;
-  box.innerHTML = `Region forged!<small>${nT} towns · ${state.routes.length} routes · Layout #${state.variant || 0}${state.variant ? '' : ' (best picks)'}${nLocked ? ` · ${nLocked} locked` : ''} · ${avgRoad}% of route steps follow real roads${state.dungeonReport ? `<br>${state.dungeonReport.count} dungeons${state.dungeonReport.trailheadDungeons ? ` (${state.dungeonReport.trailheadDungeons} at trailheads)` : ''} · ${state.dungeonReport.trailheads || 0} trailheads · ${state.towns.filter(t => t.kind === 'landmark').length}/${LANDMARK_SLOTS} landmark slots${state.dungeonReport.notes.length ? ' · ⚠ ' + esc(state.dungeonReport.notes.join(' ')) : ''}` : ''}${load ? '<br>Load: ' + load : ''}${state.notes.length ? '<br>⚠ ' + state.notes.join(' ') : ''}</small>`;
+  box.innerHTML = `Region forged!<small>${nT} towns · ${state.routes.length} routes · Layout #${state.variant || 0}${state.variant ? '' : ' (best picks)'}${nLocked ? ` · ${nLocked} locked` : ''} · ${avgRoad}% of route steps follow real roads${state.dungeonReport ? `<br>${state.dungeonReport.count} dungeons${state.dungeonReport.trailheadDungeons ? ` (${state.dungeonReport.trailheadDungeons} at trailheads)` : ''} · ${state.dungeonReport.trailheads || 0} trailheads · ${state.towns.filter(t => t.kind === 'landmark').length}/${LANDMARK_SLOTS} landmark slots${state.dungeonReport.notes.length ? ' · ⚠ ' + esc(state.dungeonReport.notes.join(' ')) : ''}` : ''}<br>${cyclingLine()}${load ? '<br>Load: ' + load : ''}${state.notes.length ? '<br>⚠ ' + state.notes.join(' ') : ''}</small>`;
 }
 
 // ===== Canvas interaction =====
@@ -3095,7 +3108,7 @@ function endProgress(){ $('progress').style.display = 'none'; $('progressFill').
 function clearRegion(){
   Object.assign(state, { terrain:null, cover:null, climate:null, coast:null, elev:null, lake:null, lakeShapes:[], ndvi:null, zoneLc:null, sq:null, sqElev:null, towns:[], routes:[],
     startId:null, sel:null, linkFrom:null, river:null, riverNames:new Map(),
-    roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0, habitatRoutes:0,
+    roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadSteps:new Map(), roadLines:[], names:null, notes:[], timings:{}, source:null, variant:0, habitatRoutes:0,
     regionName:'', regionNameCustom:false });
   clearPaths(); $('popup').style.display = 'none';
 }
@@ -3582,7 +3595,7 @@ function takeSnap(over = {}){
     regionName:state.regionName, regionNameCustom:state.regionNameCustom,
     flavor:over.flavor ?? $('flavorNames').checked, bendy:over.bendy ?? +$('bendy').value,
     shared:{ elev:state.elev, lakeShapes:state.lakeShapes, ndvi:state.ndvi, zoneLc:state.zoneLc, river:state.river, riverNames:state.riverNames, roadSq:state.roadSq, roadEdges:state.roadEdges,
-             roadEdgeName:state.roadEdgeName, names:state.names, gen:state.gen, notes:state.notes, timings:state.timings, source:state.source }
+             roadEdgeName:state.roadEdgeName, roadSteps:state.roadSteps, names:state.names, gen:state.gen, notes:state.notes, timings:state.timings, source:state.source }
   };
 }
 function applySnap(sn){
@@ -3662,7 +3675,7 @@ function serialize(){
     format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
-    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])],
+    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])], roadSteps:CyclingRoad.pack(state.roadSteps || new Map()),
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
     towns:state.towns, routes:state.routes.map(r => ({ a:r.a, b:r.b, name:r.name, custom:!!r.custom })),
@@ -3684,7 +3697,7 @@ function deserialize(o){
     regionName:o.regionName || '', regionNameCustom:!!o.regionNameCustom,
     flavor:!!o.ui?.flavor, bendy:o.ui?.bendy ?? 50,
     shared:{ elev:o.elev ? b64ToF32(o.elev) : null, lakeShapes:o.lakeShapes || [], ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
-      roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadLines:[],
+      roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadSteps:CyclingRoad.unpack(o.roadSteps), roadLines:[],
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
       gen:o.gen, notes:o.notes || [], timings:{},
       source:o.source ? { places:o.source.places.map(([name, lat, lon, pop, place, capital, local, rom]) => ({ name, lat, lon, pop, place, capital, local:local || undefined, romanized:!!rom })),
@@ -3714,7 +3727,7 @@ function fromLegacyExport(o){
   return {
     terrain, towns, routes:(o.routes || []).map(r => ({ a:r.from, b:r.to, name:r.name, custom:!!r.customName })),
     startId:start ? start.id : null, nextId:Math.max(0, ...towns.map(t => t.id)) + 1, seed:0, flavor:false, bendy:50, regionName:o.regionName || '',
-    shared:{ elev:null, lakeShapes:[], ndvi:null, zoneLc:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadLines:[],
+    shared:{ elev:null, lakeShapes:[], ndvi:null, zoneLc:null, river, riverNames:new Map(), roadSq:new Float32Array(MW*MH), roadEdges:new Set(), roadEdgeName:new Map(), roadSteps:new Map(), roadLines:[],
              names:null, gen, notes:['Imported from an older export: elevation, roads and feature names weren\'t saved in it.'], timings:{}, source:null }
   };
 }
@@ -4323,6 +4336,8 @@ $('jsonBtn').onclick = async () => {
       squares:paths[i].squares.length, corners:corners(paths[i].squares),
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
+  const cycling = cyclingRoads()[0];                // null = no road is straight enough
+  out.cyclingRoad = cycling ? { route:state.routes[cycling.route].name, road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
   const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc;
   out.squareLand = SquareLand.pack({ w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
