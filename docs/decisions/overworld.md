@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-20 (O4 metatile knowledge base)_
+_Last updated: 2026-12-27 (Cycling Road)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -901,6 +901,32 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Mountain (`mountain.js`):** with nothing mapped to its north it runs off the top of the region. Elsewhere it stands whole in its square, three to six terraces of General cliff, tall enough that its top is out of the frame from the door. Nobody climbs it from outside. **Down:** a pit, the mound and the brown mound in turn.
 - **Volcano:** the same whole mountain in Mt. Chimney's red rock with a crater of lava on its top terrace, for every lava cave. Its pairs that Emerald never shows are `volcano` in `approvedPairs.json`. **Mines** always get a pit.
 - **Pits (`pit.js`), redrawn 2026-12-23:** the owner on the first drawing: "On the sides they look one level deep but at the north they look 3 levels deep. Also when there is a bend on the north end it doesn't seem to bend at all levels." Now two or three holes lie inside each other, so every side goes down the same number of steps and every bend is in every wall. Corners and south rims are the Safari Zone's sunken grass; only the wall round the doorway's arch is a new arrangement (OA-03). Owner, from the picture: three levels where the square has room, two where it is tight.
+
+## Cycling Road (2026-12-27; design only, not built)
+
+**Decided (owner):**
+
+- **Where:** "Straightest and most highly trafficked road."
+- **Build:** "Raised deck over a normal route" (picked from options). Bikes ride above and walkers explore below, as on Emerald's Route 110.
+- **Ends:** open ramps at both ends and no gatehouses (step 4 feedback, 2026-11-28).
+
+**Proposed (Claude), for the owner to check:**
+
+- **Candidates:** land routes that follow one real road for at least 3 squares in a straight line. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
+- **Traffic:** the Forge has no traffic counts, and counts such as AADT are published country by country. The stand-in is OpenStreetMap's road class (motorway, trunk, primary), which the Forge keeps, then its `lanes` tag, which the road query already returns and the Forge drops. On frames 150 km wide or more only motorways are downloaded, so there `lanes` does the ranking.
+- **Score:** half straight length, half traffic, both as ranks within the region. Ties go to the region's seed.
+- **Direction:** north to south first, like Route 110. An east to west deck is the fallback and may need art that Emerald lacks (not checked).
+- **No road fits:** the longest straight run of 2 squares, then no Cycling Road, and the Forge says so.
+- **One per region.**
+
+**Checked on saved regions (road names only, no traffic):** Salt Lake City has I-80 Corridor (5 squares, north to south) and I-15 Corridor South (3 of its 4). Seattle has SR-18 Corridor (4, north to south) and SR-169 Corridor (4, east to west). A route takes a road's name when at least 30% of its steps follow it, so the straight squares may not all be on that road. Arlington wasn't checked.
+
+**What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
+
+**Open:**
+
+- Where the player gets a bike (nothing found in the story or mechanics logs), and whether walkers may use the deck.
+- Whether the deck has trainers, items or Route 110's timed ride.
 
 ## Open
 
