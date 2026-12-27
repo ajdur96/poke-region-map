@@ -23,6 +23,8 @@ const turned = frame(300, 75), pt = SS.plan(squares, turned, lat), rt = SS.measu
 ok(Math.abs(rt.mean - 32) < .2, `the same in a frame turned 75° (${rt.mean})`);
 const edge = 200000 + 150, half = SS.measure(squares[0], toPx, p, fill(p, (x, y) => Math.max(0, x - edge)*p.pixelM));
 ok(Math.abs(half.steep[40] - .5) < .02, `half cliff, half flat: ${half.steep[40]} at 40° or steeper`);
+let seen = 0, steepSeen = 0, inside = true; const hs = SS.measure(squares[0], toPx, p, fill(p, (x, y) => Math.max(0, x - edge)*p.pixelM), (deg, x, y, u, v) => { seen++; if (deg >= 40) steepSeen++; inside = inside && u >= 0 && u < 1 && v >= 0 && v < 1; });
+ok(seen > 0 && inside && Math.abs(steepSeen/seen - hs.steep[40]) < .001, 'each pixel is handed over with its own slope');
 ok(SS.measure(squares[0], toPx, p, new Map()) === null, 'no elevation: no slope, rather than flat');
 const wide = Array.from({ length:80 }, (_, i) => ({ x:i % 20, y:(i/20) | 0 })), pw = SS.plan(wide, frame(3000), lat);
 ok(pw.tiles.size <= SS.MAX_TILES && pw.pixelM > p.pixelM, `a wide region uses coarser pixels and says so (${pw.pixelM} m, ${pw.tiles.size} tiles)`);

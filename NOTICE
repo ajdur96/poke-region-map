@@ -107,6 +107,8 @@ decompilation of Pokémon Emerald, are © Nintendo / GAME FREAK. They appear in:
     only: data/profiles/gbif_niche_v1.json.
   OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL:
     map tiles and Overpass data fetched in the browser.
+  USGS State Geologic Map Compilation, read in the browser through Macrostrat
+    (https://macrostrat.org), CC BY 4.0.
   Terrarium elevation tiles, AWS Open Data; Wikidata, CC0; Wikipedia
     summaries, CC BY-SA, credited in the app where shown.
 

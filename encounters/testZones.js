@@ -36,6 +36,8 @@ const res = ZP.buildZoneProfiles(inp), res2 = ZP.buildZoneProfiles(inp);
 const z = (x, y) => res.zones.find(q => q.square.x === x && q.square.y === y);
 
 ok(JSON.stringify(res) === JSON.stringify(res2), 'deterministic');
+const deep = ZP.buildZoneProfiles({ ...inp, elev:elev.map((e, i) => terrain[i] === 0 ? -300 : e), routes:[{ id:0, name:'Sea', squares:[{ x:3, y:1 }] }] }).zones.find(q => q.square.x === 3);
+ok(deep.water.depthM === 300 && z(0, 1).water.depthM === null, `sea depth from the elevation, none on dry squares (${deep.water.depthM} m)`);
 ok(res.zones.length === 5, `5 zones (got ${res.zones.length})`);
 ok(z(2, 0).kind === 'town' && z(2, 0).name === 'Testville', 'town square belongs to the town');
 ok(z(2, 1).name === 'Route 1 – 1' && z(1, 2).name === 'Route 1 – 3', 'route squares numbered in order, town square skipped');
