@@ -471,7 +471,14 @@ The generator answers four separate questions per table (zone × method × time 
     - The numbers behind these are Claude's, from section 3 of that handoff; which ones the owner accepted is below.
   - **Limits for the two tables (owner, 2026-12-26; not built):**
     - The limit on how many maps one family may be on (25% until now) can be relaxed before restoration. After restoration it is 35%.
+    - **How after tables stay under 35% (owner, 2026-12-27, picked on a card; settles that open item below):** a cap, only after restoration. A family over 35% of the outdoor maps keeps the maps that fit it best, and another Pokémon fills each spot it leaves. Before restoration there is no cap.
+      - **This is an exception to "after tables keep and add":** a capped family can leave a map it was on before restoration.
+      - Test and method: `docs/handoffs/2026-12-27-water-dungeon-habitats.md`.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
+  - **Water maps and dungeons (2026-12-27; not built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
+    - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
+    - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
+    - **Proposed (Claude; the owner has seen the draft and raised no objection):** a map that is at least half water is named by its kind of water. The other dungeons get their own biome, such as S1 for caves and SM1 for sea caves. All cutoffs are starting values.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
