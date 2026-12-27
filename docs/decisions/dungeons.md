@@ -1,6 +1,6 @@
 # Dungeons — Decisions Log
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-27_
 
 A living record of how dungeons (caves, ruins, wrecks, built interiors, deep forests) are placed and populated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final. Related: wild encounters log (caves, point features), story log (location ladders), overworld log (cave-entrance beats, trailhead landmarks, landmarks with entrances).
 
@@ -161,6 +161,52 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **Looks:** cave = Granite Cave, sea cave = Shoal Cave at low tide (sand and pools). **Mine = the Cave of Origin's rock with gems in its walls** (the owner's idea), Emerald's unused stairs in that rock, Victory Road's bridges and Magma Hideout's machines (also the owner's). Those pairs are ours: sets `cave-mine` and `mine-machines` in `overworld/approvedPairs.json`; the machines come into the Cave tileset with `engine/caveTiles`. More looks come later (DU-04).
 - The floors sit in a map group of their own (a group holds 127 maps at most). The music is the vanilla cave's; no encounters, items or trainers yet; puzzle rooms wait for PL-10.
 - `overworld/solver/cave.js`, `interiors.js`, `gates.js` (`inside`); `tests/emu/regionWalkTest.py` walks every cave to its far end, surfs onto every lake, smashes and pushes its way to the end of every nook (`puzzles.js` keeps each solution), goes out by the second door and in again, up to the peak, and back out (`--inside`: only that).
+
+## Victory Road and the League (2026-12-27; design only, not built)
+
+**Decided (owner, picked from options):**
+
+- **Where:** "High ground far from the start town." The Forge scores wild squares by elevation and distance from the start town; flat regions fall back to distance alone.
+- **Inside:** "A climb through the region's habitats." About five floors, each a habitat the region really has. An exception to DU-01's three floors.
+- **Field moves:** "All eight, as a final exam." Each gym's field move is needed once on the way through. An exception to ST-01's badge gates only. When the League opens stays as it is (ST-15).
+
+**Proposed (Claude), for the owner to check:**
+
+- **The climb.** Each move goes with the kind of ground its gym teaches (story › Gym leaders → habitat → HM) as far as five floors allow:
+
+| Floor | Habitat | Moves | If the region has none |
+|---|---|---|---|
+| 1 Foot | Deep forest | Cut | Swamp, else open ground with a hedge to cut (a new floor kind) |
+| 2 Lake | Cave with water; a sea cave on the coast | Surf, Dive | Always possible |
+| 3 Rock | Plain cave; ice or volcanic where the region has them | Rock Smash, Strength | Plain cave |
+| 4 Slope | Open mountainside in fog | Defog, Rock Climb | Always possible |
+| 5 Peak | Open peak, with snow where it is cold enough | Fly | Always possible |
+
+- **Fly is the last leg.** Reaching the peak puts the League on the Fly map; the player flies there from the summit.
+- **The League square has no map connections,** so Surf, Rock Climb and a pool floaty can't reach it. The engine treats a map edge with no connection as a wall (overworld log).
+- **Defog needs a gate of its own,** since fog alone doesn't stop anyone. Trigger tiles across the trail turn the player back until the fog is cleared, as at the start town's exits (ST-16).
+- **Nobody gets stuck.** From every spot, the way back to the entrance needs no field move (one-way drops and ledges). The gate checks it. The League has a way down too. A shop at the entrance sells all eight single-use items, and gyms can be redone with another Pokémon (story › Gyms and HMs).
+- **Placement, in order:**
+    1. **Candidates:** pairs of neighbouring wild land squares, one for the entrance and one for the League. Neither is on a route or holds a town or landmark. The entrance is at most 3 squares from a route (`MAX_SPUR`) and gets a dead-end route.
+    2. **Score:** half elevation, half walking distance from the start town along the routes. Both are ranks within the region, so metres and squares compare. Where `highGround` finds no high ground, distance alone.
+    3. **Best pair wins;** the League takes the higher square. Ties go to the region's seed.
+    4. **Before other dungeons,** so nothing else takes the square. One route name and one landmark name are kept for it.
+    5. **No pair fits:** allow one square for both, then the farthest free land square. If that fails too, the Forge says so and the owner picks.
+- **Name:** the League and Victory Road share one of the 24 landmark names, since the 16 town names are all used (PL-15). The name is that of the nearest real mountain or hill, then "Victory Road".
+- **Looks:** its floors don't count against the one look per dungeon rule (DU-04).
+
+**What is there and what isn't:**
+
+- **There:** floors for deep forest, swamp, every cave kind and the open peak; boulder puzzles; Surf ways; dive pools.
+- **Not there:** forest and swamp are drawn as three parts, not one; Cut, Rock Smash and Strength on the way on (today the gate forbids the last two); a dive that leads onward; the open slope with Rock Climb walls; the Defog gate. `exits.js` only makes caves that are short cuts, never the only way.
+- **Tried (2026-12-27):** the cave generator drew five floors of 80 by 64 tiles from two seeds, 90 steps or more between ladders, in 6 and 16 seconds. The tile checks weren't run on them.
+- **Not checked:** whether the engine has Defog as a field move; how two maps that share a name behave on the Fly map; the placement score on a real region.
+
+**Open:**
+
+- Trainers, items and levels inside, and whether the rival waits there.
+- The League's own maps (Emerald's rooms, or new ones).
+- Which floor Pokémon tables follow: the floor's habitat (Claude's suggestion) or the square's.
 
 ## Engine fact
 
