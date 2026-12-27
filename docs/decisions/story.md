@@ -395,6 +395,44 @@ One fixed roster of eight per generation, mapped to the habitats one by one with
 - **Gen 8:** Sword's roster (Bea, Gordie); Shield's Allister and Melony are left out.
 - People who also hold other roles (Koga, Blue, Hala, Olivia, Larry and others) are leaders first and skipped for later roles (ST-14).
 
+### Elite Four and Champion teams (2026-12-27)
+
+Decided by the owner except where marked; not built.
+
+- **A specialty and a strategy each, instead of a habitat.** Owner: "Keep speed, defense/hp, power, and trickery. Each elite 4 has one of those, AND a strategy, the best one that works for them and their stat specialty. I'm open to keeping the relationships as the strategies."
+- **Double battles** for the Elite Four and Champion, to "see more Pokemon interact with each other" (owner's idea).
+- **Sizes:** five each, Champion six, against the player's full party.
+- **Redraw only after the player becomes Champion.** After a loss the same teams wait, as in the gyms.
+
+**Pairs (Claude's match, from the test below):**
+
+| Specialty | Relationship | In a double battle | Lesson |
+|---|---|---|---|
+| Speed | Competition | Tailwind, Taunt, Fake Out | Whoever gets to a resource first wins it |
+| Defense/HP | Mutualism | Follow Me, Wide Guard, Helping Hand | Partners survive what neither could alone |
+| Power | Predation | Both focus one target | Hunting costs energy, so it has to pay off |
+| Trickery | Parasitism | Leech Seed, Giga Drain, status | Living off a host without killing it at once |
+
+**Tested (Cascade and Wasatch, final stages at level 58):** a specialist is in the top third of the region for its score (Speed; HP + Defense + Special Defense; the higher attack; number of status and disruption moves). The table is how much more often specialists have each relationship than the whole region does, Cascade / Wasatch. Predation means a predator, mesopredator or apex in the profiles; the others mean a matching move learned by level 58.
+
+| | Competition | Mutualism | Predation | Parasitism |
+|---|---|---|---|---|
+| Speed | **1.30 / 1.33** | 0.96 / 1.04 | 0.96 / 0.98 | 0.94 / 0.90 |
+| Defense/HP | 0.65 / 0.87 | **1.30 / 1.16** | 1.09 / 1.01 | 1.01 / 0.86 |
+| Power | 1.15 / 1.04 | 1.13 / 1.20 | **1.18 / 1.22** | 0.82 / 0.86 |
+| Trickery | 1.25 / 1.44 | 1.09 / 1.28 | 0.93 / 0.89 | **1.29 / 1.52** |
+
+Each pair has 22 to 39 families, and no team of five had to repeat a type.
+
+**Proposed (Claude):**
+
+- The gym draw carries over: ace first, most type diversity, base stat total as weight, restored Dex. No family appears twice in the League.
+- Each Pokémon always carries one move that shows its relationship.
+- A leave-out list for abilities that break a specialty, such as Slaking's Truant.
+- A few double battles on Victory Road for practice, and two healthy Pokémon needed to enter.
+
+**Open (owner):** the Champion's team, and which Elite Four member takes which specialty.
+
 # Missions (approved for now)
 
 27 concepts merged into 17 missions. Missions unlock by badge count (any badges, since gyms are in any order). Names are placeholders.
