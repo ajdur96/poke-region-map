@@ -1,6 +1,6 @@
 # Story — Decisions Log
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-27_
 
 A living record of story decisions for this project. "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -238,7 +238,7 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Gyms don't need to be located in the habitat they specialize in (e.g., a desert town can give out the Surf HM).
 - Same gym leaders as Emerald. **Superseded 2026-12-22 by ST-14: leaders are drawn per region.**
 - Leaders don't keep their Emerald types; their Pokémon come from their habitat.
-- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28). **Trigger decided 2026-12-22 (ST-17): "Top up to 6 from nearest habitat." If the gym's habitat has fewer than 6 regional species, species from the nearest related habitat are added until there are 6; the gym keeps its own species.**
+- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28). **Trigger decided 2026-12-22 (ST-17): "Top up to 6 from nearest habitat." If the gym's habitat has fewer than 6 regional species, species from the nearest related habitat are added until there are 6; the gym keeps its own species.** **The number is superseded 2026-12-27: 10 families (Gauntlet and leader Pokémon, below).**
 - Entering a gym: the player chooses one of their Pokémon that can learn that gym's HM (habitat of origin is NOT required) and can only use that Pokémon through a gauntlet of one-on-one battles (each trainer also has only one Pokémon) until reaching the gym leader.
   - Earlier idea (dropped): the Pokémon had to be from that habitat AND able to learn the HM.
 - Tate & Liza: 2-vs-1 (their two Pokémon against the player's one).
@@ -252,6 +252,58 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Why (overall): makes it feel like a gym really is a place of learning and training.
 - **No release guard (decided 2026-12-22, ST-16):** "No guard, floaties only." Every Poké Mart in a town reachable only by water sells the pool floaty. Known gap: a player with no money could still be stuck; the progression checker (N7) reports it.
 - **Trade evolutions (decided 2026-12-22, ST-18):** "Use the engine's items as is." pokeemerald-expansion 1.17.2 already has the Linking Cord (Kadabra, Machoke, Graveler, Haunter) and item routes for held-item trade evolutions (Metal Coat, King's Rock, Dragon Scale, Up-Grade, Protector, Electirizer, Magmarizer). Where they are found and their prices: C3.
+
+### Gauntlet and leader Pokémon (2026-12-27)
+
+Decided by the owner on cards; not built.
+
+- **Order: climb the food chain.** Trainers go from the lowest feeding level (the trophic level in the profiles) up, and the leader has the habitat's top one. Ties go to different SV biomes.
+- **Length: two trainers at first, four by the last badge,** growing with the badge count. A late redo is longer than the first try.
+- **The leader uses one ace,** at the badge's ace level (EN-09). Tate & Liza keep two.
+- **New picks each time:** every redo draws again from the habitat, so the game holds a pool per gym, not a fixed team.
+- **Redraw only after a win.** After a loss the same Pokémon wait for the next try.
+- **The ace comes only from the habitat's very top feeding level.** A habitat with one apex shows the same ace every time.
+- **Leader first, then down the chain** (owner: "Choose the leader Pokemon first then down").
+- **Types:** "as much type diversity in the gym as possible." Built as: each pick shares the fewest types with those already picked (Claude's reading).
+- **Weight:** "Weight options by BST." Read as: among equal options, a higher base stat total is likelier.
+- **Pool:** "The gym gets to choose from the restored Dex." The habitat's species in the after tables, whether or not the player has restored anything yet.
+- **Top up to 10 families** from the nearest related habitat (replaces ST-17's 6 species).
+
+**Proposed (Claude's numbers, to tune in game):** two trainers with 0 to 2 badges, three with 3 to 5, four with 6 or more; trainers about 25% below the player's expected level (one under the ace).
+
+**Tested (rough):** Cascade's dex, one Pokémon, no healing before the nurse, simplified damage, no items, experience or HM moves. Share that reach the nurse, typical Pokémon / best quarter of 50 random ones:
+
+| Player level | 3 trainers, equal level | 3 trainers, 25% lower | 4 trainers, 25% lower |
+|---|---|---|---|
+| 14 | 6% / 20% | 44% / 89% | 30% / 79% |
+| 30 | 4% / 12% | 63% / 98% | 51% / 95% |
+| 45 | 3% / 10% | 64% / 88% | 48% / 77% |
+
+Against the leader at full health, one ace is beaten 38 to 43% of the time by a typical Pokémon and 62 to 78% by the best quarter; two in a row, 13 to 25% and 27 to 63%.
+
+**Tested draw (200 draws per gym, Cascade's current dex; the after tables aren't built):**
+
+- No gym but Sea has to repeat a type. Sea does with four trainers, because nearly all of its species are Water.
+- At level 46, five Pokémon per gym, Rough terrain repeats all five on every redo when topped up to 6, and about 3.3 of 5 when topped up to 10 families.
+
+- In the Cascade and Wasatch exports only Cave (both) and Cascade's Rough terrain have fewer than 10 families of their own. Neither export has dungeons, so Cave is understated.
+- Cascade's Cave can't reach 10 from Rough terrain alone, so the top-up moves on to the next lender (Claude's rule).
+
+**Who lends to whom (2026-12-27):** the owner asked to compare the FRLG habitats by their SV biomes and choose lenders from that. The order is by similarity (cosine, 0 to 1) of the average SV biome mix of each habitat's species, corrected for biomes that are common everywhere. 199 species have both labels.
+
+| Gym | First | Second | Third |
+|---|---|---|---|
+| Water's edge | Sea 0.32 | Forest 0.17 | Grassland 0.10 |
+| Sea | Water's edge 0.32 | Urban 0.05 | Forest 0.03 |
+| Grassland | Rough terrain 0.58 | Forest 0.52 | Mountain 0.50 |
+| Urban | Grassland 0.46 | Mountain 0.35 | Forest 0.30 |
+| Rough terrain | Grassland 0.58 | Mountain 0.55 | Forest 0.39 |
+| Mountain | Rough terrain 0.55 | Forest 0.55 | Grassland 0.50 |
+| Cave | Rough terrain 0.39 | Mountain 0.31 | Urban 0.21 |
+| Forest | Mountain 0.55 | Grassland 0.52 | Rough terrain 0.39 |
+
+- Gaps under about 0.1 are close calls. Resampling the families changes the first lender often for Grassland, Rough terrain, Mountain and Forest, less for Urban, Cave and Water's edge, and never for Sea.
+- Cave rests on 13 species, and the profiles drop some SV Cave labels, so its numbers are the weakest.
 
 ### Gym leaders → habitat → HM (decided)
 

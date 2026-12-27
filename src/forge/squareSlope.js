@@ -36,7 +36,8 @@ function plan(squares, toPx, lat){
 
 // One square. tiles: Map of "x/y" -> Float32Array(256×256) elevations; a missing tile leaves its samples out.
 // -> { mean, steep:{ 25:share, … } }, or null where under 90% of the square could be read
-function measure(q, toPx, p, tiles){
+// each(deg, x, y, u, v): called for every pixel measured, with its slope, its world pixel and its place in square coordinates
+function measure(q, toPx, p, tiles, each){
   const elev = (x, y) => { const t = tiles.get(Math.floor(x/TILE_PX) + '/' + Math.floor(y/TILE_PX));
     return t ? t[(y % TILE_PX)*TILE_PX + x % TILE_PX] : NaN; };
   const a = toPx(q.x, q.y, p.z), b = toPx(q.x + 1, q.y, p.z), n = Math.max(4, Math.min(400, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))));
@@ -46,6 +47,7 @@ function measure(q, toPx, p, tiles){
     const rise = Math.hypot(elev(x + 1, y) - elev(x - 1, y), elev(x, y + 1) - elev(x, y - 1))/2;
     if (Number.isNaN(rise)) continue;
     const deg = Math.atan(rise/p.pixelM)*180/Math.PI;
+    if (each) each(deg, x, y, q.x + (i + .5)/n, q.y + (j + .5)/n);
     got++; sum += deg; CUTOFFS.forEach((d, k) => { if (deg >= d) count[k]++; });
   }
   if (got < .9*n*n) return null;
