@@ -907,16 +907,18 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 **Decided (owner):**
 
 - **Where:** "Straightest and most highly trafficked road."
+- **Score:** "the score is all road class and lane count, but must meet a minimum number of straight squares." Straightness is a pass or fail test, not part of the score.
 - **Build:** "Raised deck over a normal route" (picked from options). Bikes ride above and walkers explore below, as on Emerald's Route 110.
 - **Ends:** open ramps at both ends and no gatehouses (step 4 feedback, 2026-11-28).
 
 **Proposed (Claude), for the owner to check:**
 
-- **Candidates:** land routes that follow one real road for at least 3 squares in a straight line. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
-- **Traffic:** the Forge has no traffic counts, and counts such as AADT are published country by country. The stand-in is OpenStreetMap's road class (motorway, trunk, primary), which the Forge keeps, then its `lanes` tag, which the road query already returns and the Forge drops. On frames 150 km wide or more only motorways are downloaded, so there `lanes` does the ranking.
-- **Score:** half straight length, half traffic, both as ranks within the region. Ties go to the region's seed.
-- **Direction:** north to south first, like Route 110. An east to west deck is the fallback and may need art that Emerald lacks (not checked).
-- **No road fits:** the longest straight run of 2 squares, then no Cycling Road, and the Forge says so.
+- **The minimum is 3 straight squares,** on a land route that follows one real road. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
+- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. The Forge keeps the class. The road query already returns the `lanes` tag, but the Forge drops it. On frames 150 km wide or more only motorways are downloaded, so there lanes decide.
+- **Missing lanes:** a road without the tag, or a region built from the bundled Natural Earth roads, is scored by class alone.
+- **Ties:** the longer straight run, then the region's seed.
+- **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
+- **No road meets the minimum:** no Cycling Road, and the Forge says so.
 - **One per region.**
 
 **Checked on saved regions (road names only, no traffic):** Salt Lake City has I-80 Corridor (5 squares, north to south) and I-15 Corridor South (3 of its 4). Seattle has SR-18 Corridor (4, north to south) and SR-169 Corridor (4, east to west). A route takes a road's name when at least 30% of its steps follow it, so the straight squares may not all be on that road. Arlington wasn't checked.
