@@ -1,0 +1,92 @@
+diff --git a/src/field_effect.c b/src/field_effect.c
+index 8e03db31..7ffd6c3c 100644
+--- a/src/field_effect.c
++++ b/src/field_effect.c
+@@ -28,6 +28,7 @@
+ #include "script.h"
+ #include "sound.h"
+ #include "sprite.h"
++#include "surf_mons.h"
+ #include "task.h"
+ #include "trainer.h"
+ #include "trainer_pokemon_sprites.h"
+@@ -3339,6 +3340,7 @@ u8 FldEff_UseSurf(void)
+ {
+     u8 taskId = CreateTask(Task_SurfFieldEffect, 0xff);
+     gTasks[taskId].tMonId = gFieldEffectArguments[0];
++    SetSurfMon(gFieldEffectArguments[0]);
+     Overworld_ClearSavedMusic();
+     Overworld_ChangeMusicTo(IS_FRLG ? MUS_RG_SURF : MUS_SURF);
+     return FALSE;
+@@ -3618,6 +3620,7 @@ static void FlyOutFieldEffect_JumpOnBird(struct Task *task)
+         if (task->tAvatarFlags & PLAYER_AVATAR_FLAG_SURFING)
+         {
+             DestroySprite(&gSprites[objectEvent->fieldEffectSpriteId]);
++            FreeSurfMonGraphics();
+         }
+         task->tState++;
+         task->tTimer = 0;
+diff --git a/src/field_effect_helpers.c b/src/field_effect_helpers.c
+index 7e7e6e4c..8b445214 100755
+--- a/src/field_effect_helpers.c
++++ b/src/field_effect_helpers.c
+@@ -10,6 +10,7 @@
+ #include "palette.h"
+ #include "sound.h"
+ #include "sprite.h"
++#include "surf_mons.h"
+ #include "trig.h"
+ #include "wild_encounter_ow.h"
+ #include "constants/event_objects.h"
+@@ -1201,14 +1202,21 @@ u32 FldEff_SurfBlob(void)
+     u8 spriteId;
+ 
+     SetSpritePosToOffsetMapCoords((s16 *)&gFieldEffectArguments[0], (s16 *)&gFieldEffectArguments[1], 8, 8);
+-    spriteId = CreateSpriteAtEndUnchecked(gFieldEffectObjectTemplatePointers[FLDEFFOBJ_SURF_BLOB], gFieldEffectArguments[0], gFieldEffectArguments[1], 150);
++    bool32 isSurfMon = TRUE;
++    spriteId = CreateSurfMonSprite(gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2]);
++    if (spriteId == MAX_SPRITES)
++    {
++        isSurfMon = FALSE;
++        spriteId = CreateSpriteAtEndUnchecked(gFieldEffectObjectTemplatePointers[FLDEFFOBJ_SURF_BLOB], gFieldEffectArguments[0], gFieldEffectArguments[1], 150);
++    }
+     if (spriteId != MAX_SPRITES)
+     {
+         struct Sprite *sprite = &gSprites[spriteId];
+         sprite->coordOffsetEnabled = TRUE;
+         sprite->sPlayerObjId = gFieldEffectArguments[2];
+         // Can use either gender's palette, so try to use the one that should be loaded
+-        sprite->oam.paletteNum = LoadPlayerObjectEventPalette(gSaveBlock2Ptr->playerGender);
++        if (!isSurfMon)
++            sprite->oam.paletteNum = LoadPlayerObjectEventPalette(gSaveBlock2Ptr->playerGender);
+         sprite->sVelocity = -1;
+         sprite->sPrevX = -1;
+         sprite->sPrevY = -1;
+@@ -1258,6 +1266,7 @@ void UpdateSurfBlobFieldEffect(struct Sprite *sprite)
+     SynchronizeSurfPosition(playerObj, sprite);
+     UpdateBobbingEffect(playerObj, playerSprite, sprite);
+     sprite->oam.priority = playerSprite->oam.priority;
++    SyncSurfMonOverlay(sprite, playerSprite);
+ }
+ 
+ static void SynchronizeSurfAnim(struct ObjectEvent *playerObj, struct Sprite *sprite)
+diff --git a/src/field_player_avatar.c b/src/field_player_avatar.c
+index 9eec5ebb..584a7ea4 100644
+--- a/src/field_player_avatar.c
++++ b/src/field_player_avatar.c
+@@ -23,6 +23,7 @@
+ #include "sound.h"
+ #include "sprite.h"
+ #include "strings.h"
++#include "surf_mons.h"
+ #include "task.h"
+ #include "tv.h"
+ #include "wild_encounter.h"
+@@ -2017,6 +2018,7 @@ static void Task_WaitStopSurfing(u8 taskId)
+         gPlayerAvatar.preventStep = FALSE;
+         UnlockPlayerFieldControls();
+         DestroySprite(&gSprites[playerObjEvent->fieldEffectSpriteId]);
++        FreeSurfMonGraphics();
+ #ifdef BUGFIX
+         // If this is not defined but the player steps into grass from surfing, they will appear over the grass instead of in the grass.
+         playerObjEvent->triggerGroundEffectsOnMove = TRUE;
