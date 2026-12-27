@@ -487,7 +487,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
   - **Open:**
-    - Whether after tables need a set number of new Pokémon (owner asked, 2026-12-27). 3 is the most that keeps the median grass table within the approved 5 to 9 Pokémon in Cascade and Wasatch.
+    - Whether after tables need a set number of new Pokémon (owner asked, 2026-12-27). 3 is the most that keeps the median grass table within the approved 5 to 9 Pokémon in Cascade and Wasatch. Letting each map's richness score set the number was tested at the owner's request (2026-12-27) and didn't beat it: the score rewards mixed land cover, pavement included, so solid forest in the Cascades gained 1 and freeway corridors gained 3.
     - How after tables get under the 35% limit. In tests the commonest Pokémon is still on 44% of Arlington's maps and 37% of Cascade's after restoration (24% in Wasatch).
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether "the available Dex" is exactly the species of the before tables, at every time of day and method (rods, Surf, Rock Smash).
