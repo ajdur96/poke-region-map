@@ -86,14 +86,14 @@ diff --git a/src/field_effect.c b/src/field_effect.c
 index 8e03db31..55e584bd 100644
 --- a/src/field_effect.c
 +++ b/src/field_effect.c
-@@ -29,6 +29,7 @@
- #include "sound.h"
- #include "sprite.h"
- #include "task.h"
-+#include "tilesets.h"
- #include "trainer.h"
+@@ -33,6 +33,7 @@
  #include "trainer_pokemon_sprites.h"
  #include "trig.h"
+ #include "util.h"
++#include "tilesets.h"
+ #include "constants/event_objects.h"
+ #include "constants/event_object_movement.h"
+ #include "constants/field_effects.h"
 @@ -869,8 +870,14 @@ static bool32 ShouldFieldEffectBeFogBlended(u8 *script)
  
  void FieldEffectScript_LoadFadedPalette(u8 **script)
