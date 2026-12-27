@@ -238,7 +238,7 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - Gyms don't need to be located in the habitat they specialize in (e.g., a desert town can give out the Surf HM).
 - Same gym leaders as Emerald. **Superseded 2026-12-22 by ST-14: leaders are drawn per region.**
 - Leaders don't keep their Emerald types; their Pokémon come from their habitat.
-- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28). **Trigger decided 2026-12-22 (ST-17): "Top up to 6 from nearest habitat." If the gym's habitat has fewer than 6 regional species, species from the nearest related habitat are added until there are 6; the gym keeps its own species.**
+- Leader and gauntlet Pokémon come from the regional dex first. If a gym's habitat is missing from the regional dex, fall back to the nearest related habitat in the regional dex (e.g., lake species for the sea gym) before falling back to all species (decided 2026-11-28). **Trigger decided 2026-12-22 (ST-17): "Top up to 6 from nearest habitat." If the gym's habitat has fewer than 6 regional species, species from the nearest related habitat are added until there are 6; the gym keeps its own species.** **The number is superseded 2026-12-27: 10 families (Gauntlet and leader Pokémon, below).**
 - Entering a gym: the player chooses one of their Pokémon that can learn that gym's HM (habitat of origin is NOT required) and can only use that Pokémon through a gauntlet of one-on-one battles (each trainer also has only one Pokémon) until reaching the gym leader.
   - Earlier idea (dropped): the Pokémon had to be from that habitat AND able to learn the HM.
 - Tate & Liza: 2-vs-1 (their two Pokémon against the player's one).
@@ -267,6 +267,7 @@ Decided by the owner on cards; not built.
 - **Types:** "as much type diversity in the gym as possible." Built as: each pick shares the fewest types with those already picked (Claude's reading).
 - **Weight:** "Weight options by BST." Read as: among equal options, a higher base stat total is likelier.
 - **Pool:** "The gym gets to choose from the restored Dex." The habitat's species in the after tables, whether or not the player has restored anything yet.
+- **Top up to 10 families** from the nearest related habitat (replaces ST-17's 6 species).
 
 **Proposed (Claude's numbers, to tune in game):** two trainers with 0 to 2 badges, three with 3 to 5, four with 6 or more; trainers about 25% below the player's expected level (one under the ace).
 
@@ -285,7 +286,10 @@ Against the leader at full health, one ace is beaten 38 to 43% of the time by a 
 - No gym but Sea has to repeat a type. Sea does with four trainers, because nearly all of its species are Water.
 - At level 46, five Pokémon per gym, Rough terrain repeats all five on every redo when topped up to 6, and about 3.3 of 5 when topped up to 10 families.
 
-**Open (owner):** whether ST-17's top-up goes from 6 species to 10 families.
+- In the Cascade and Wasatch exports only Cave (both) and Cascade's Rough terrain have fewer than 10 families of their own. Neither export has dungeons, so Cave is understated.
+- Cascade's Cave can't reach 10 from Rough terrain alone. **Proposed:** the top-up moves on to the next nearest habitat.
+
+**Open:** which habitats lend to which, in order.
 
 ### Gym leaders → habitat → HM (decided)
 
