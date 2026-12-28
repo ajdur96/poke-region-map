@@ -1,7 +1,7 @@
 # Victory Road design handoff, 2026-12-27
 
 1. **Phase:** Victory Road and League design (no phase ID yet). Branch `claude/project-thread-lz87fe`, Account A. Documents only; no code and no tests run.
-2. **Decisions logged:** dungeons.md › Victory Road and the League. The owner picked the place (high ground far from the start town), the inside (a climb through habitats) and the field moves (all eight). The rest there is Claude's proposal.
+2. **Decisions logged:** dungeons.md › Victory Road and the League: the owner's plan (Fly only, five floors down, a field move for each floor, the League at the bottom with the Champion on the roof). The proposals there are Claude's.
 3. **For Hub:**
     - **New register rows:** the three decisions above.
     - **ST-01** (badge gates only) and **DU-01** (three floors) each get an exception for Victory Road.

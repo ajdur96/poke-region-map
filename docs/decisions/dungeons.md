@@ -164,48 +164,60 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 
 ## Victory Road and the League (2026-12-27; design only, not built)
 
-**Decided (owner, picked from options):**
+**Decided (owner):**
 
-- **Where:** "High ground far from the start town." The Forge scores wild squares by elevation and distance from the start town; flat regions fall back to distance alone.
-- **Inside:** "A climb through the region's habitats." About five floors, each a habitat the region really has. An exception to DU-01's three floors.
-- **Field moves:** "All eight, as a final exam." Each gym's field move is needed once on the way through. An exception to ST-01's badge gates only. When the League opens stays as it is (ST-15).
+- **Where:** "High ground far from the start town" (picked on a card). The Forge scores squares by elevation and distance from the start town; flat regions fall back to distance alone.
+- **Getting there:** "there is no way to get to victory road other than to fly there. That is unlocked after the finale. It isn't connected to the rest". The League still needs 8 badges and the finale (ST-15).
+- **Many paths:** "I want it to have many paths, different ways to get to the end and many optional chambers."
+- **Five floors going down,** each a habitat the region really has. An exception to DU-01's three floors.
+
+| Floor | Owner's plan | Field move needed |
+|---|---|---|
+| Arrival | Flown to | Fly |
+| 1 | "woods or swamp" | Cut, to get in: "This signals to the player that all HMs are necessary." Defog only "makes it easier" |
+| 2 | "probably a mansion" | Rock Smash, to get in |
+| 3 | "down into some type of cave" | Strength |
+| 4 | "slope, some kind of outdoor habitat" | Rock Climb |
+| 5 | "down into another type of cave" | Surf and Dive |
+
+- **Seven moves are needed and Defog helps.** All of them "can be needed all around victory road to access the optional chambers". An exception to ST-01's badge gates only. *(Replaces the card answer of the same day, "All eight, as a final exam".)*
+- **The League stands at the bottom.** Its entrance looks like Ever Grande's "but it will be underground". The player goes up one floor's level with each battle, may see that floor through the windows, has the second to last battle at the mansion's level, and meets the Champion outdoors on the roof, above ground.
+- Trainers here fight double battles (story › League teams).
 
 **Proposed (Claude), for the owner to check:**
 
-- **The climb.** Each move goes with the kind of ground its gym teaches (story › Gym leaders → habitat → HM) as far as five floors allow:
+- **What each floor can be.** Bold kinds have a floor generator today.
 
-| Floor | Habitat | Moves | If the region has none |
-|---|---|---|---|
-| 1 Foot | Deep forest | Cut | Swamp, else open ground with a hedge to cut (a new floor kind) |
-| 2 Lake | Cave with water; a sea cave on the coast | Surf, Dive | Always possible |
-| 3 Rock | Plain cave; ice or volcanic where the region has them | Rock Smash, Strength | Plain cave |
-| 4 Slope | Open mountainside in fog | Defog, Rock Climb | Always possible |
-| 5 Peak | Open peak, with snow where it is cold enough | Fly | Always possible |
+| Floor | First choice | Others the region may call for |
+|---|---|---|
+| 1 | **Deep forest**, **swamp** (also for tidal marsh and mangrove) | A riverside grove or oasis in dry regions |
+| 2 | **Mansion** | **Ruins**, **desert ruins**, **cemetery**, **power plant** |
+| 3 | **Cave** | **Volcanic cave**, **mine**, **ice cave** |
+| 4 | Sinkhole in the region's own land cover: forest, grassland, shrubland, bare rock, desert or alpine | |
+| 5 | **Sea cave** on the coast, **ice cave** in the cold, else a flooded **cave** | Never floor 3's kind |
 
-- **Fly is the last leg.** Reaching the peak puts the League on the Fly map; the player flies there from the summit.
-- **The League square has no map connections,** so Surf, Rock Climb and a pool floaty can't reach it. The engine treats a map edge with no connection as a wall (overworld log).
-- **Defog needs a gate of its own,** since fog alone doesn't stop anyone. Trigger tiles across the trail turn the player back until the fog is cleared, as at the start town's exits (ST-16).
-- **Nobody gets stuck.** From every spot, the way back to the entrance needs no field move (one-way drops and ledges). The gate checks it. The League has a way down too. A shop at the entrance sells all eight single-use items, and gyms can be redone with another Pokémon (story › Gyms and HMs).
-- **Placement, in order:**
-    1. **Candidates:** pairs of neighbouring wild land squares, one for the entrance and one for the League. Neither is on a route or holds a town or landmark. The entrance is at most 3 squares from a route (`MAX_SPUR`) and gets a dead-end route.
-    2. **Score:** half elevation, half walking distance from the start town along the routes. Both are ranks within the region, so metres and squares compare. Where `highGround` finds no high ground, distance alone.
-    3. **Best pair wins;** the League takes the higher square. Ties go to the region's seed.
-    4. **Before other dungeons,** so nothing else takes the square. One route name and one landmark name are kept for it.
-    5. **No pair fits:** allow one square for both, then the farthest free land square. If that fails too, the Forge says so and the owner picks.
-- **Name:** the League and Victory Road share one of the 24 landmark names, since the 16 town names are all used (PL-15). The name is that of the nearest real mountain or hill, then "Victory Road".
+- **A volcanic cave can only be floor 3.** Floor 5 needs Surf and Dive, and a volcano has lava where other caves have water.
+- **Optional chambers:** **sewer**, **landfill** or **trick house** off floor 2; **dive spot** or **shipwreck** off a sea cave; **tower** off floor 4; and floor 2 or 3 kinds that weren't picked.
+- **Floor 4 is a giant sinkhole:** open sky and a slope, but below ground, so the floors still go down. Xiaozhai Tiankeng in China is a real one with forest in it.
+- **The mansion stands in a hillside:** in at the top, out through the cellar.
+- **Paths branch within a floor and meet where a needed move stands,** so no path goes round it.
+- **Five floors, five battles:** the Elite Four at the levels of floors 5, 4, 3 and 2, the Champion on the roof among floor 1's trees. The League's tower stands at the same spot on every floor, walled off. Windows are drawn tiles, not live maps.
+- **One square holds all of it.** It has no map connections, so nothing but Fly reaches it; the engine treats an edge with no connection as a wall (overworld log). No route leads there, so it takes no route name.
+- **Placement, in order:** free land squares with no route, town or landmark; score half elevation rank, half distance rank from the start town (in squares, since no route goes there); distance alone where `highGround` finds none; ties by the region's seed. It is placed before other dungeons.
+- **Name:** one of the 24 landmark names for Victory Road and the League together, since the 16 town names are all used (PL-15).
 - **Looks:** its floors don't count against the one look per dungeon rule (DU-04).
+- **Nobody gets stuck.** The arrival clearing has a shop with all eight single-use items and someone who flies the player home for free. Inside, the way back to the clearing needs no field move, and the gate checks it.
 
 **What is there and what isn't:**
 
-- **There:** floors for deep forest, swamp, every cave kind and the open peak; boulder puzzles; Surf ways; dive pools.
-- **Not there:** forest and swamp are drawn as three parts, not one; Cut, Rock Smash and Strength on the way on (today the gate forbids the last two); a dive that leads onward; the open slope with Rock Climb walls; the Defog gate. `exits.js` only makes caves that are short cuts, never the only way.
-- **Tried (2026-12-27):** the cave generator drew five floors of 80 by 64 tiles from two seeds, 90 steps or more between ladders, in 6 and 16 seconds. The tile checks weren't run on them.
-- **Not checked:** whether the engine has Defog as a field move; how two maps that share a name behave on the Fly map; the placement score on a real region.
+- **There:** the bold kinds; boulder puzzles and breakable rocks off the main way; Surf ways; a dive pool on the sea cave's last floor.
+- **Not there:** forest and swamp are drawn as three parts, not one; a needed move other than Surf on the way on (today the gate forbids Rock Smash and Strength there); a dive that leads onward; dive pools in ice and plain caves; the sinkhole with Rock Climb walls; fog in the woods for Defog to clear; the underground entrance, the tower, its windows and the roof.
+- **Tried (2026-12-27):** the cave generator drew five floors of 80 by 64 tiles from two seeds, 90 steps or more between ladders. The tile checks weren't run on them.
+- **Not checked:** whether the engine has Defog as a field move; the placement score on a real region.
 
 **Open:**
 
 - Trainers, items and levels inside, and whether the rival waits there.
-- The League's own maps (Emerald's rooms, or new ones).
 - Which floor Pokémon tables follow: the floor's habitat (Claude's suggestion) or the square's.
 
 ## Engine fact
