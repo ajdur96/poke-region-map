@@ -395,6 +395,64 @@ One fixed roster of eight per generation, mapped to the habitats one by one with
 - **Gen 8:** Sword's roster (Bea, Gordie); Shield's Allister and Melony are left out.
 - People who also hold other roles (Koga, Blue, Hala, Olivia, Larry and others) are leaders first and skipped for later roles (ST-14).
 
+### Elite Four and Champion teams (2026-12-27)
+
+Decided by the owner except where marked; not built.
+
+- **A specialty and a strategy each, instead of a habitat.** Owner: "Keep speed, defense/hp, power, and trickery. Each elite 4 has one of those, AND a strategy, the best one that works for them and their stat specialty. I'm open to keeping the relationships as the strategies."
+- **Double battles** for the Elite Four and Champion, to "see more Pokemon interact with each other" (owner's idea).
+- **Sizes:** "everyone gets 6 Pokemon", Elite Four and Champion, against the player's full party. *(Five each earlier the same day.)*
+- **Fully evolved only (owner):** every Elite Four and Champion Pokémon is fully evolved. At level 58 every species in the Cascade and Wasatch tests already was. **Proposed (Claude):** a line that finishes later, such as Hydreigon at 64, still appears in its final form.
+- **Two healthy Pokémon needed for each battle (owner):** "If it means not changing code, then let's keep 2 healthy pokemon." The engine's standard double battle script (1.17.2) already turns away a player with fewer than two (`HasEnoughMonsForDoubleBattle`). *(Earlier the same day: one was enough.)*
+  - **Way out (decided 2026-12-27, owner approved):** a player who wins a League battle with one Pokémon standing and has no Revives can't start the next battle, and the League's doors shut behind them. So a map script offers to take that player back to the Pokémon Center, counted as a loss. No engine code.
+- **Trainer double battles (owner):** "throughout the region", and in Victory Road as well.
+- **The Champion combines both ideas:** all four strategies and a food web of the region (owner asked for both together; tested below).
+- **Redraw only after the player becomes Champion.** After a loss the same teams wait, as in the gyms.
+
+**Pairs (Claude's match, from the test below):**
+
+| Specialty | Relationship | In a double battle | Lesson |
+|---|---|---|---|
+| Speed | Competition | Tailwind, Taunt, Fake Out | Whoever gets to a resource first wins it |
+| Defense/HP | Mutualism | Follow Me, Wide Guard, Helping Hand | Partners survive what neither could alone |
+| Power | Predation | Both focus one target | Hunting costs energy, so it has to pay off |
+| Trickery | Parasitism | Leech Seed, Giga Drain, status | Living off a host without killing it at once |
+
+**Tested (Cascade and Wasatch, final stages at level 58):** a specialist is in the top third of the region for its score (Speed; HP + Defense + Special Defense; the higher attack; number of status and disruption moves). The table is how much more often specialists have each relationship than the whole region does, Cascade / Wasatch. Predation means a predator, mesopredator or apex in the profiles; the others mean a matching move learned by level 58.
+
+| | Competition | Mutualism | Predation | Parasitism |
+|---|---|---|---|---|
+| Speed | **1.30 / 1.33** | 0.96 / 1.04 | 0.96 / 0.98 | 0.94 / 0.90 |
+| Defense/HP | 0.65 / 0.87 | **1.30 / 1.16** | 1.09 / 1.01 | 1.01 / 0.86 |
+| Power | 1.15 / 1.04 | 1.13 / 1.20 | **1.18 / 1.22** | 0.82 / 0.86 |
+| Trickery | 1.25 / 1.44 | 1.09 / 1.28 | 0.93 / 0.89 | **1.29 / 1.52** |
+
+Each pair has 22 to 39 families, and no team of six had to repeat a type.
+
+**The Champion's team (tested):** an apex ace, a predator, a mesopredator or omnivore, a herbivore, a producer, and one more. A team counts when each of the four pairs has at least one Pokémon and every eater has something it eats on the team (the profiles' prey classes). About 1 random draw in 37 passes in both regions, and 58% (Cascade) and 65% (Wasatch) of those repeat no type. 10 of 11 and 17 of 17 apex species turned up as the ace. So the package can hold a list of ready teams instead of drawing in the game (Claude's proposal).
+
+**Proposed (Claude):**
+
+- The gym draw carries over: ace first, most type diversity, base stat total as weight, restored Dex. No family appears twice in the League.
+- Each Pokémon always carries one move that shows its relationship.
+- A leave-out list for abilities that break a specialty, such as Slaking's Truant.
+
+**Who takes which specialty (decided 2026-12-27, owner approved the whole table):** each member's original team was scored on the four specialties (average percentile among fully evolved Pokémon), and each generation's four people were matched one to one for the best total. The teams were entered from memory, not checked against a source.
+
+| Generation | Speed | Defense/HP | Power | Trickery |
+|---|---|---|---|---|
+| 1 | Lance | Lorelei | Bruno | Agatha |
+| 2 | Karen | Koga | Bruno | Will |
+| 3 | Drake | Glacia | Sidney | Phoebe |
+| 4 | Flint | Bertha | Aaron | Lucian |
+| 5 | Grimsley | Caitlin | Marshal | Shauntal |
+| 6 | Malva | Wikstrom | Siebold | Drasna |
+| 7 | Kahili | Olivia | Hala | Acerola |
+| 9 | Larry | Poppy | Hassel | Rika |
+
+- Near ties: Lance and Bruno could swap, Lucian and Aaron could swap, and Caitlin and Shauntal are even.
+- Generation 8 has no Elite Four. Koga, Hala, Olivia and Larry are also gym leaders, so a region that uses them as leaders skips them here (ST-14).
+
 # Missions (approved for now)
 
 27 concepts merged into 17 missions. Missions unlock by badge count (any badges, since gyms are in any order). Names are placeholders.
