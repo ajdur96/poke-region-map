@@ -315,6 +315,7 @@
         <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
       <div class="row" title="Each map's wild Pokémon before and after its biome is restored. The first look measures how steep the maps are, which takes a moment. Region variety doesn't change these two.">Habitats:
         <select id="habitatStage"><option value="now">as in the game today</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
+      <div class="hint" id="habitatNeed"></div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
   </aside>
@@ -10197,6 +10198,7 @@ let encCache = null;
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
   const both = $('habitatStage').value === 'now' ? null : restorationTables();
+  showHabitatNeed(both);
   if (both){ encCache = { key:bothCache.key + '|' + $('habitatStage').value, res:both[$('habitatStage').value] }; return encCache.res; }   // the other panels redraw when this key changes
   $('habitatStage').value = 'now';                   // another region, or its climate just arrived: measure again first
   const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
@@ -10214,6 +10216,11 @@ function restorationTables(){
   if (!bothCache || bothCache.of !== measured || bothCache.key !== key) bothCache = { of:measured, key, res:RestorationTables.build(PokemonProfiles, measured.res, { seed:state.seed, excludeFamilies:dexExcluded(d.gens),
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null, coverAt:measured.coverAt }) };
   return bothCache.res;
+}
+// how many families the player has to catch before a biome can be restored: every native of its before tables
+function showHabitatNeed(both){
+  const text = both ? 'Families to catch before a biome can be restored: ' + Object.entries(both.dex).sort((a, b) => b[1].before.length - a[1].before.length).map(([b, d]) => `${HabitatNames.BIOMES[b]} ${d.before.length}`).join(', ') + '. One catch counts in every biome where that family lives.' : '';
+  if ($('habitatNeed').textContent !== text) $('habitatNeed').textContent = text;
 }
 async function measureZones(){
   const base = zoneProfiles(), region = state.terrain, open = base.zones.filter(z => !z.dungeon), slopes = await zoneSlopes(open);
