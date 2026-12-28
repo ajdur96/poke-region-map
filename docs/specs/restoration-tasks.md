@@ -1,0 +1,148 @@
+# Habitat restoration tasks
+
+_Design spec, 2026-12-28. The tasks are not built in the game. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+
+- **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
+- **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
+
+## 1. The flow
+
+1. The player fills the available Dex of a biome. The professor calls, and the biome's task opens.
+2. Finishing the task switches every map of that biome to its after tables.
+3. **Minigames (owner's idea, 2026-12-28):** "after the player fills the expanded Dex for each habitat, these tasks become available as mini games for the biomes. Maybe with some other reward each time they do it, like money or items."
+    - **Claude's readings:** the expanded Dex is every Pokémon native to the biome's after tables, counted like the first one (caught, any member of the family, in any habitat). Replaying a task never undoes the restoration.
+    - **Open:** the rewards ("maybe"), and how often a task can be replayed.
+
+## 2. How every task works
+
+- **The helper does the work.** It is the Pokémon following the player, and it visibly changes the map. The owner wants the follower "to be vital for the restoration tasks".
+- **It must be caught in that biome** and pass its role's rule.
+- **Surfing counts as following.** The player rides the helper in the lake, river and sea tasks, on surf sprites that match the Pokémon.
+- **The other Pokémon in a scene are roles, not fixed species.** The Forge picks them from the region's own Pokémon.
+- **The Rock Smash gym is a second way in** for depaving and for the cave entrance: anyone caught in the biome with the right body counts once it has been through that gym with the player.
+- **Tasks can't be failed,** and each has one main objective.
+- Where it fits, the Pokémon that comes home should be one that restoration adds, so the player can then catch it (Claude).
+
+## 3. The tasks
+
+| Biome | Task | Helper | Cast | Mechanic |
+|---|---|---|---|---|
+| T1 Tropical forests | Saplings sprout behind the helper on bare clearings | Sapling planter |  | Plant |
+| T2 Temperate and boreal forests | The helper carves hollows in fallen logs, and a newcomer moves in | Log carver | Newcomer | Build shelter |
+| T3 Shrublands and rocky ground | The helper digs up buried seeds, and you replant them on bare ground | Seed digger |  | Plant |
+| T4 Savannas and grasslands | The helper grazes the overgrowth down, or lights a controlled burn along a marked line | Grazer or Burn crew |  | Clear overgrowth |
+| T5 Deserts and semi-deserts | You pick the spots, the helper digs burrows, and nesters move in | Burrow digger | Burrow nester | Build shelter |
+| T6 Polar and alpine | The helper tracks intruders through the snow, away from the bird nests | Snow tracker | Intruder | Track and guide |
+| T7 Urban | The helper smashes up an abandoned parking lot, and you plant the soil underneath | Pavement breaker | Light show, only as an extra after dark | Haul debris, then Plant |
+| S1 Caves | The helper smashes a collapsed entrance open, and the cave flyers come home | Entrance smasher | Cave flyer | Haul debris |
+| S2 Mines | The helper pushes scrap along the tunnels into one pile, and scrap eaters eat it | Scrap hauler | Scrap eater | Haul debris |
+| TF1 Swamps and marshes | The helper pushes logs into drainage ditches until the water returns | Log pusher |  | Free the water |
+| F1 Rivers and streams | You ride the helper downstream and grab trash; the last pile is an angry troublemaker | River ride | Troublemaker | Haul debris |
+| F2 Lakes | You ride the helper around the mud stirrers and drive them into a net | Lake ride | Mud stirrer | Track and guide |
+| F3 Reservoirs and canals | You build small floating islands, and the helper plants them | Island planter |  | Plant |
+| SF1 Underground streams | The helper clears fallen rock from a spring, and the dry pools refill | Spring clearer |  | Free the water |
+| SF2 Flooded mines and pipes | The helper soaks up the murky water while you pull out the junk | Murk cleaner |  | Haul debris |
+| FM1 Estuaries | The helper digs a silted channel open, and the tide reaches the river again | Channel digger |  | Free the water |
+| MFT1 Tidal marshes and mangroves | The helper hoses marsh munchers out of their holes, and you battle the biggest | Marsh waterer | Marsh muncher | Track and guide |
+| MT1 Shorelines | You flip stranded shelled Pokémon over, and the helper digs out the buried ones | Beach digger | Stranded | Track and guide |
+| MT2 Coastal strips | The helper scatters seed over a trampled dune, and the grass holds the sand | Seed scatterer |  | Plant |
+| MT3 Built shorelines | You push rocks into rings before the tide; closed rings hold water, and settlers move in | Rock stacker | Tide pool settler | Build shelter |
+| M1 Coastal sea | You ride out and drive raiders off the coral, and reef builders fill the gaps | Reef ride | Reef raider, Reef builder | Track and guide, then Grow a reef |
+| M2 Open ocean | You ride out to a tangled swimmer and free it from old fishing nets | Open ocean ride | Tangled swimmer | Haul debris |
+| M3 Deep sea floor | You dive to search the dark for lost traps, and free the Pokémon in each | Dive partner | Tide pool settler | Haul debris |
+| M4 Built marine, shipwrecks | You ride through a flooded hold and open its hatches one by one, and settlers move in | Wreck ride | Wreck settler | Free the water, then Grow a reef |
+| SM1 Sea caves | The helper clears a sand plug, and the tide fills the cave pools | Sand plug clearer |  | Free the water |
+
+Seven shared mechanics cover all 25, so a new biome mostly needs new scenery and dialogue:
+
+| Mechanic | What the player sees | Used by |
+|---|---|---|
+| Haul debris | Piles disappear one by one | T7, S1, S2, F1, SF2, M2, M3 |
+| Plant | Bare tiles turn green | T1, T3, T7, F3, MT2 |
+| Free the water | A blockage moves and the water changes | TF1, SF1, FM1, M4, SM1 |
+| Track and guide | The helper leads you, or drives wild Pokémon | T6, F2, MFT1, MT1, M1 |
+| Build shelter | Pokémon move into something you made | T2, T5, MT3 |
+| Grow a reef | Pieces attach and fill in | M1, M4 |
+| Clear overgrowth | Tall growth opens up | T4 |
+
+**Rejected (owner):** building a dam and escorting a Pokémon for rivers, going through a gym together as a requirement, knocking on doors for the Hoothoot lights, sharing one task between MT3 and M4, posts under a pier, tar on posts.
+
+## 4. The roles
+
+Counts are Pokémon, each stage and regional form on its own, after the owner's vetoes.
+
+| Role | Needs | Pokémon |
+|---|---|---|
+| Sapling planter | Grass type and a seed move: Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain | 113 |
+| Island planter | A seed move, any type: Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain | 121 |
+| Log carver | Bug type and a cutting move: Cut, Fury Cutter, X-Scissor, Slash, Night Slash, Leaf Blade, Metal Claw, Peck, Drill Peck or Drill Run. Not a fish | 31 |
+| Seed digger | Ground type and Dig. Not a fish, not winged | 54 |
+| Channel digger | Ground type and Dig. Not a fish, not winged | 56 |
+| Beach digger | Ground type and Dig. Not a fish, not winged | 53 |
+| Grazer | Plant eater on four or two legs, or Sap Sipper, Cud Chew or Milk Drink | 117 |
+| Burn crew | Fire type, or Ember, Fire Spin, Flame Charge, Incinerate, Flamethrower or Will-O-Wisp by level | 94 |
+| Burrow digger | Ground type and Dig. Not a fish, not winged | 56 |
+| Snow tracker | Ice type, or Snow Cloak, Slush Rush, Ice Body or Snow Warning. Not a fish | 45 |
+| Pavement breaker | Fighting, Rock or Steel type and Rock Smash or Brick Break (TM too). Not a fish | 141 |
+| Entrance smasher | Rock, Ground or Fighting type and Rock Smash or Brick Break (TM too). Not a fish, not winged | 146 |
+| Scrap hauler | Steel or Rock type and Strength, Bulldoze or Rapid Spin. Not a fish | 56 |
+| Log pusher | Water, Normal or Ground type and Strength. Not a fish, not winged | 118 |
+| River ride | Surf | 233 |
+| Lake ride | Surf | 233 |
+| Reef ride | Surf | 233 |
+| Open ocean ride | Surf | 233 |
+| Wreck ride | Surf | 233 |
+| Spring clearer | Water or Ground type and Dig. Not winged | 101 |
+| Sand plug clearer | Water or Ground type and Dig. Not winged | 103 |
+| Murk cleaner | Poison or Water type, or Water Absorb, Dry Skin or Storm Drain | 233 |
+| Marsh waterer | Water or Grass type and Water Gun, Bubble, Bubble Beam, Hydro Pump, Water Sport or Rain Dance (TM too) | 149 |
+| Seed scatterer | Grass, Flying or Ground type and a seed move (Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain) or a wind move (Gust, Twister, Tailwind, Whirlwind, Defog or Cotton Spore). Not a fish | 150 |
+| Rock stacker | Rock, Fighting or Water type and Strength. Not a fish, not winged | 103 |
+| Dive partner | Dive | 130 |
+| Newcomer (cast) | Up to 1 m and 30 kg, not a fish, lives in forest or bamboo, and restoration adds it to the region | 133 |
+| Intruder (cast) | Normal or Dark type up to 0.8 m and 20 kg, on four legs or upright, not a plant eater, not from snow | 27 |
+| Light show (cast) | Illuminate, or Flash, Tail Glow or Signal Beam by level. Up to 1.5 m, lives on land | 8 |
+| Cave flyer (cast) | Winged, bug-winged or Flying type that lives in caves, or a nocturnal one from forest or mountains | 13 |
+| Scrap eater (cast) | Steel type, or Rock type in the Mineral egg group. Up to 1.5 m, from mines, caves, mountains or towns | 30 |
+| Troublemaker (cast) | Poison type, not Bug or Grass. Up to 2 m, not winged, from towns, rivers, water's edge or swamp | 10 |
+| Mud stirrer (cast) | Water type, or Ground type with a fish body. Up to 1.5 m, from lakes or rivers | 18 |
+| Burrow nester (cast) | Up to 1 m and 25 kg, winged, on four legs or upright, not Ground and without Dig, from dry or open land | 34 |
+| Marsh muncher (cast) | Hard-shelled body, from shores, swamps, rivers or lakes | 11 |
+| Stranded (cast) | Water, Rock or Bug type with a real shell (Shell Armor, Battle Armor, Withdraw or Shell Smash). Up to 1.2 m, not a fish, from the shore | 13 |
+| Reef raider (cast) | Water type with a blob or tentacled body, not a plant eater, not Rock, from beach, sea or ocean | 15 |
+| Tide pool settler (cast) | Water or Rock type with an invertebrate egg group or a soft or shelled body. Up to 1.2 m, from beach, sea or water's edge | 28 |
+| Reef builder (cast) | Water or Rock type with an invertebrate egg group or a soft or shelled body, base Speed 50 or less. Up to 1.2 m, from sea, ocean or beach | 8 |
+| Wreck settler (cast) | Water or Rock type with an invertebrate egg group or a soft or shelled body, base Speed 50 or less, from sea, ocean or beach | 10 |
+| Tangled swimmer (cast) | Water type of at least 1 m, a fish or winged, four-legged or upright, not an invertebrate, from ocean or sea | 24 |
+
+- **Who is tested:** every species and regional form in the profiles, without legendaries, mythicals, Ultra Beasts, Paradox Pokémon, Megas and Gigantamax forms.
+- **Moves come from the engine** (pokeemerald-expansion 1.17.2, `79dd436`). Cut, Surf, Strength, Rock Smash and Dive are HMs there and Dig is a TM, so they count however they are learned.
+- **Other moves count by level.** For the planting, watering and smashing helpers a TM counts too (owner, 2026-12-28). It adds Bullet Seed, Rain Dance and Brick Break.
+- **Size, body shape, egg groups and Speed** are PokeAPI's. **Homes, diet and day or night** are our own profiles.
+- **Vetoes (owner):** 201 in all. The 190 on Pokémon that still pass a rule are kept in the data beside each list.
+
+## 5. The region check
+
+The Forge runs it with the zone export: the result is in the file (`restoration`), and the status line names each shortage. From an export: `node encounters/restorationCheck.js <zones.json>`.
+
+- **Helpers:** at least 3 families that qualify live in that biome's maps.
+- **Cast:** at least 1 family that qualifies lives in the region.
+- Both numbers are Claude's starting values.
+- The **newcomer** is a Pokémon restoration adds, so it can't be counted before the after tables exist.
+- **Proposed (Claude) for a shortage:** accept a wider skill or swap in a fitting Pokémon for a helper; for the cast, a visitor that appears only in the scene. Not built.
+
+| Region | Short |
+|---|---|
+| Arlington (2026-12-24 export, default settings) | Pavement breaker, 2 of 3: Machop and Pancham |
+| Chesapeake | Beach digger, 1 of 3 (one shoreline map) |
+| Page | none |
+| Vatnajökull | none |
+
+## 6. Open
+
+- **Followers** are off in the engine's defaults and the tasks need them.
+- **Where a Pokémon was caught:** the game stores one met location per route, and some routes mix biomes. Needs custom C.
+- **Underwater:** whether a helper can stay with the player on a dive (M3).
+- **Night:** the light show needs day and night lighting (mechanics › Open).
+- **Potomac:** the Forge calls it sea; it is tidal but fresh.
+- **M4** needs rooms that flood on the shipwreck floors.
