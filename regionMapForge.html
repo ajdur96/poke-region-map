@@ -391,6 +391,8 @@
 <script src="encounters/dungeonData.js"></script>
 <script src="encounters/profilesData.js"></script>
 <script src="encounters/encounterGen.js"></script>
+<script src="encounters/restorationData.js"></script>
+<script src="encounters/restorationCheck.js"></script>
 <script src="encounters/safariGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
@@ -4327,10 +4329,12 @@ $('zonesBtn').onclick = async () => {
   res = { ...res, slopePixelM:slopes.pixelM, zones:res.zones.map(z => slopeOf.has(z.id) ? { ...z, slope:slopeOf.get(z.id), rocky:rockyOf.get(z.id) } : z) };
   const all = allSquareProfiles(), habitat = HabitatNames.nameZones(res, { coverAt:(x, y) => x >= 0 && y >= 0 && x < MW && y < MH ? all.get(y*MW + x).landcover : null });
   res = { ...res, zones:res.zones.map(z => ({ ...z, habitat:{ ...habitat.get(z.id), name:HabitatNames.BIOMES[habitat.get(z.id).biome] } })) };
-  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
+  // can each biome's restoration task be cast from the Pokémon living here? (docs/specs/restoration-tasks.md)
+  const er = encounterTables(), restoration = er ? RestorationCheck.check(PokemonProfiles, er, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData) : null;
+  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
-  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
+  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
 $('encBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
