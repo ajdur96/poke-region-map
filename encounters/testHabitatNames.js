@@ -32,9 +32,9 @@ ok(one(map({ snowIce:.4 })) === 'T6' && one(map({ wetland:.4 })) === 'TF1' && on
 const wet = (water, lc = { tree:.3 }, o) => one(map(lc, { water, ...o }));
 ok(wet({ sea:.6, depthM:50 }) === 'M1' && wet({ sea:.6, depthM:400 }) === 'M2', 'coastal sea to 200 m, then open ocean');
 ok(wet({ lake:.4, fresh:.2 }) === 'F2' && wet({ lake:.1, fresh:.5 }) === 'F1', 'lake or river by which covers more');
-ok(wet({ lake:.4 }) === 'T2', 'a map under half water keeps its land biome');
-ok(wet({ sea:.3 }) === 'MT1' && wet({ sea:.3 }, { tree:.2, builtUp:.4 }) === 'MT3', 'a quarter salt water: shoreline, or a built one');
-ok(wet({ sea:.3 }, { mangrove:.5 }) === 'MFT1', 'mangroves before shoreline');
+ok(wet({ lake:.3 }) === 'F2' && wet({ lake:.29 }) === 'T2', 'a map under 30% water keeps its land biome');
+ok(wet({ sea:.1 }) === 'MT1' && wet({ sea:.1 }, { tree:.2, builtUp:.4 }) === 'MT3' && wet({ sea:.09 }) === 'T2' && wet({ sea:.3 }) === 'M1', '10 to 30% salt water: shoreline, or a built one');
+ok(wet({ sea:.2 }, { mangrove:.5 }) === 'MFT1', 'mangroves before shoreline');
 
 // dungeons
 const dg = (kind, o = {}) => map(o.lc || { tree:.9 }, { ...o, kind:'dungeon', dungeon:kind });

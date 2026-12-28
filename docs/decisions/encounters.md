@@ -465,10 +465,10 @@ The generator answers four separate questions per table (zone × method × time 
     - Geology only filters: bedrock maps show the rock under the soil. Flat lava is missed.
     - Overtaken: slope of 35° or more, and a 25° to 40° ramp times canopy cover. Failed: the rock classes of GLC_FCS30D, which never appear here.
   - **Habitat naming built (2026-12-27):** `encounters/habitatNames.js` gives every map and dungeon its biome, and `src/forge/rockyGround.js` measures exposed rock. Both run when the zones are exported (`habitat` and `rocky` in the file). The generator doesn't use them yet.
-    - Fresh Cascade: Forest 54, Grassland 14, Town 17, Shoreline 4, Coastal sea 3, Built shoreline 1. Fresh Wasatch: Forest 26, Grassland 25, Town 17, Desert 4, Shrublands 4 (one of them Rocky), Lake 4.
+    - Fresh Cascade: Forest 54, Grassland 14, Town 17, Shoreline 4, Coastal sea 3, Built shoreline 1. Fresh Wasatch: Forest 26, Grassland 25, Town 17, Desert 4, Shrublands 4 (one of them Rocky), Lake 4. These counts are from before the 30% water cutoff (2026-12-28).
     - **One-third floor (owner, 2026-12-27):** a cover only names a map when it covers at least a third as much as the map's biggest natural cover. Without it, 23 of Cascade's 24 Grassland maps had more trees than grass, up to 79% trees and 15% grass. Rejected: a floor of one half, which left Wasatch one shrub map and no Rocky one.
     - Claude's readings: flat bare ground is desert in any climate; shrub in a dry climate (Köppen B) is semi-desert (T5); the location quotient compares with the average of the region's maps, towns included.
-    - Not told apart yet, for lack of data in the Forge: reservoirs (F3), estuaries (FM1), dunes and sea cliffs (MT2). A landmark named for its water isn't treated specially yet.
+    - Not told apart yet, for lack of data in the Forge: reservoirs (F3), estuaries (FM1), dunes and sea cliffs (MT2).
     - **Not built yet:** the global rock type map. Outside the lower 48, no bare slope is taken away.
   - **How squares are named, and tags (owner, 2026-12-25 evening; from `docs/handoffs/2026-12-25-habitat-rules.md`, PR 63; not built):**
     - **Paved and farmed routes:** the unbuilt land names the habitat, and no route is urban. The 10% minimum stays a share of the whole square. A square with nothing natural at 10% takes the commonest natural cover of the 3×3 squares around it.
@@ -487,10 +487,12 @@ The generator answers four separate questions per table (zone × method × time 
     - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less"). The ones with the best fit for the area stay first.
     - **No Pokémon disappears from the region (owner, 2026-12-27).** Every Pokémon in a before table still lives somewhere after restoration. This runs before the rule above.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
-  - **Water maps and dungeons (2026-12-27; not built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
+  - **Water maps and dungeons (2026-12-27; naming built, tables not; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
-    - **Proposed (Claude; the owner has seen the draft and raised no objection):** a map that is at least half water is named by its kind of water. The other dungeons get their own biome, such as S1 for caves and SM1 for sea caves. All cutoffs are starting values.
+    - **Decided (owner, 2026-12-28):** the other dungeons get their own biome, such as S1 for caves and SM1 for sea caves.
+    - **Decided (owner, 2026-12-28, picked on a card):** a map that is at least 30% water is named by its kind of water. A map that is 10 to 30% salt water is a shoreline. Rejected: 50% ("seems like a high threshold"), 40% and 20%. Water maps at 50, 40, 30 and 20% in the older test exports: Arlington 3, 4, 7, 8; Cascade 5, 7, 10, 16; Wasatch 4, 5, 7, 8.
+    - The rest of the water rules are Claude's; the owner reviewed them and changed only the cutoff.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **The available Dex** of a habitat is every Pokémon native to its before tables, at any time of day and by any method (grass, rods, Surf, Rock Smash). Tagged Pokémon (suburbs, cliff, haunted) don't count (owner, 2026-12-26).
   - **Caught, not seen**; any member of the evolution family counts.
