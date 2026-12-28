@@ -3,8 +3,8 @@
  *
  * Every map and dungeon gets one biome of the IUCN Global Ecosystem Typology. The player restores a region one biome at a time.
  *   town squares    T7, always; no route is urban
- *   water maps      at least half water: named by the kind of water that covers most of it
- *   shores          marsh or mangrove touching the sea, then maps a quarter to half salt water
+ *   water maps      at least 30% water: named by the kind of water that covers most of it
+ *   shores          marsh or mangrove touching the sea, then maps 10 to 30% salt water
  *   other land      the natural cover that stands out most against the region (location quotient), among covers on at least
  *                   10% of the square and a third as big as the largest one. Pavement and crops never name a map.
  *   dungeons        by kind (see DUNGEON); cemeteries, ruins and towers take the biome of the map they stand on
@@ -25,7 +25,7 @@ const BIOMES = {
 // Starting values, to tune
 const MIN_COVER = 0.1;                       // a cover names a map only from this share of the whole square (owner)
 const MIN_OF_TOP = 1/3;                      // ... and from this share of the map's largest natural cover, so a clearing doesn't name a forest (owner)
-const WATER_MAP = 0.5, SHORE_MAP = 0.25;     // share of water that makes a water map; share of sea that makes a shore map
+const WATER_MAP = 0.3, SHORE_MAP = 0.1;      // share of water that makes a water map; share of sea that makes a shore map (owner)
 const DEEP_M = 200;                          // sea deeper than this is open ocean
 
 const NATURAL = ['tree', 'shrub', 'grass', 'bare', 'snowIce', 'wetland', 'mangrove', 'mossLichen'];

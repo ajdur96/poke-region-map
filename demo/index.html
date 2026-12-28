@@ -3975,8 +3975,8 @@ else root.DungeonPlace = api;
  *
  * Every map and dungeon gets one biome of the IUCN Global Ecosystem Typology. The player restores a region one biome at a time.
  *   town squares    T7, always; no route is urban
- *   water maps      at least half water: named by the kind of water that covers most of it
- *   shores          marsh or mangrove touching the sea, then maps a quarter to half salt water
+ *   water maps      at least 30% water: named by the kind of water that covers most of it
+ *   shores          marsh or mangrove touching the sea, then maps 10 to 30% salt water
  *   other land      the natural cover that stands out most against the region (location quotient), among covers on at least
  *                   10% of the square and a third as big as the largest one. Pavement and crops never name a map.
  *   dungeons        by kind (see DUNGEON); cemeteries, ruins and towers take the biome of the map they stand on
@@ -3997,7 +3997,7 @@ const BIOMES = {
 // Starting values, to tune
 const MIN_COVER = 0.1;                       // a cover names a map only from this share of the whole square (owner)
 const MIN_OF_TOP = 1/3;                      // ... and from this share of the map's largest natural cover, so a clearing doesn't name a forest (owner)
-const WATER_MAP = 0.5, SHORE_MAP = 0.25;     // share of water that makes a water map; share of sea that makes a shore map
+const WATER_MAP = 0.3, SHORE_MAP = 0.1;      // share of water that makes a water map; share of sea that makes a shore map (owner)
 const DEEP_M = 200;                          // sea deeper than this is open ocean
 
 const NATURAL = ['tree', 'shrub', 'grass', 'bare', 'snowIce', 'wetland', 'mangrove', 'mossLichen'];
@@ -5499,6 +5499,232 @@ function tableShares(names, method){
 const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, UNLOCK, unlockBadges, zoneEvolutions, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
+ * Habitat restoration tasks and who can take part in them (docs/specs/restoration-tasks.md).
+ *
+ * BIOMES  the task of each of the 25 IUCN GET biomes. helper: the player needs one of these roles; cast: roles the scene needs;
+ *         extra: nice to have, never missed
+ * ROLES   gym = anyone else caught in the biome also counts once it has been through the Rock Smash gym with the player, if its body fits this.
+ *         needs = the rule in words. The rule was tested on every species and regional form, stage by stage, with the engine's own move
+ *         lists (pokeemerald-expansion 1.17.2). pokemon = who passed; vetoed = who passed and the owner turned down.
+ *         Numbers are dex in profilesData.js (a regional form has its PokeAPI form id). To veto one, move its number to vetoed.
+ *
+ * Only data: runs in the browser (window.RestorationData) and in Node.
+ */
+(function (root){
+'use strict';
+
+const BIOMES = {
+  T1:{ name:'Tropical forests', helper:['sapling-planter'], cast:[], mechanics:['Plant'],
+    task:'saplings sprout behind the helper on bare clearings' },
+  T2:{ name:'Temperate and boreal forests', helper:['log-carver'], cast:['newcomer'], mechanics:['Build shelter'],
+    task:'the helper carves hollows in fallen logs, and a newcomer moves in' },
+  T3:{ name:'Shrublands and rocky ground', helper:['seed-digger'], cast:[], mechanics:['Plant'],
+    task:'the helper digs up buried seeds, and you replant them on bare ground' },
+  T4:{ name:'Savannas and grasslands', helper:['grazer', 'burn-crew'], cast:[], mechanics:['Clear overgrowth'],
+    task:'the helper grazes the overgrowth down, or lights a controlled burn along a marked line' },
+  T5:{ name:'Deserts and semi-deserts', helper:['burrow-digger'], cast:['burrow-nester'], mechanics:['Build shelter'],
+    task:'you pick the spots, the helper digs burrows, and nesters move in' },
+  T6:{ name:'Polar and alpine', helper:['snow-tracker'], cast:['intruder'], mechanics:['Track and guide'],
+    task:'the helper tracks intruders through the snow, away from the bird nests' },
+  T7:{ name:'Urban', helper:['pavement-breaker'], cast:[], extra:['light-show'], mechanics:['Haul debris', 'Plant'],
+    task:'the helper smashes up an abandoned parking lot, and you plant the soil underneath' },
+  S1:{ name:'Caves', helper:['entrance-smasher'], cast:['cave-flyer'], mechanics:['Haul debris'],
+    task:'the helper smashes a collapsed entrance open, and the cave flyers come home' },
+  S2:{ name:'Mines', helper:['scrap-hauler'], cast:['scrap-eater'], mechanics:['Haul debris'],
+    task:'the helper pushes scrap along the tunnels into one pile, and scrap eaters eat it' },
+  TF1:{ name:'Swamps and marshes', helper:['log-pusher'], cast:[], mechanics:['Free the water'],
+    task:'the helper pushes logs into drainage ditches until the water returns' },
+  F1:{ name:'Rivers and streams', helper:['river-ride'], cast:['troublemaker'], mechanics:['Haul debris'],
+    task:'you ride the helper downstream and grab trash; the last pile is an angry troublemaker' },
+  F2:{ name:'Lakes', helper:['lake-ride'], cast:['mud-stirrer'], mechanics:['Track and guide'],
+    task:'you ride the helper around the mud stirrers and drive them into a net' },
+  F3:{ name:'Reservoirs and canals', helper:['island-planter'], cast:[], mechanics:['Plant'],
+    task:'you build small floating islands, and the helper plants them' },
+  SF1:{ name:'Underground streams', helper:['spring-clearer'], cast:[], mechanics:['Free the water'],
+    task:'the helper clears fallen rock from a spring, and the dry pools refill' },
+  SF2:{ name:'Flooded mines and pipes', helper:['murk-cleaner'], cast:[], mechanics:['Haul debris'],
+    task:'the helper soaks up the murky water while you pull out the junk' },
+  FM1:{ name:'Estuaries', helper:['channel-digger'], cast:[], mechanics:['Free the water'],
+    task:'the helper digs a silted channel open, and the tide reaches the river again' },
+  MFT1:{ name:'Tidal marshes and mangroves', helper:['marsh-waterer'], cast:['marsh-muncher'], mechanics:['Track and guide'],
+    task:'the helper hoses marsh munchers out of their holes, and you battle the biggest' },
+  MT1:{ name:'Shorelines', helper:['beach-digger'], cast:['stranded'], mechanics:['Track and guide'],
+    task:'you flip stranded shelled Pokémon over, and the helper digs out the buried ones' },
+  MT2:{ name:'Coastal strips', helper:['seed-scatterer'], cast:[], mechanics:['Plant'],
+    task:'the helper scatters seed over a trampled dune, and the grass holds the sand' },
+  MT3:{ name:'Built shorelines', helper:['rock-stacker'], cast:['tide-pool-settler'], mechanics:['Build shelter'],
+    task:'you push rocks into rings before the tide; closed rings hold water, and settlers move in' },
+  M1:{ name:'Coastal sea', helper:['reef-ride'], cast:['reef-raider', 'reef-builder'], mechanics:['Track and guide', 'Grow a reef'],
+    task:'you ride out and drive raiders off the coral, and reef builders fill the gaps' },
+  M2:{ name:'Open ocean', helper:['open-ocean-ride'], cast:['tangled-swimmer'], mechanics:['Haul debris'],
+    task:'you ride out to a tangled swimmer and free it from old fishing nets' },
+  M3:{ name:'Deep sea floor', helper:['dive-partner'], cast:['tide-pool-settler'], mechanics:['Haul debris'],
+    task:'you dive to search the dark for lost traps, and free the Pokémon in each' },
+  M4:{ name:'Built marine, shipwrecks', helper:['wreck-ride'], cast:['wreck-settler'], mechanics:['Free the water', 'Grow a reef'],
+    task:'you ride through a flooded hold and open its hatches one by one, and settlers move in' },
+  SM1:{ name:'Sea caves', helper:['sand-plug-clearer'], cast:[], mechanics:['Free the water'],
+    task:'the helper clears a sand plug, and the tide fills the cave pools' },
+};
+
+// everyone who can learn Surf; the five rides share this list
+const SURF = [7,8,9,25,26,31,34,54,55,60,61,62,72,73,79,80,86,87,90,91,98,99,108,112,115,116,117,118,119,120,121,128,130,131,134,138,139,140,141,143,147,148,149,158,159,160,161,162,170,171,172,183,184,186,194,195,199,211,215,222,223,224,226,230,241,248,258,259,260,263,264,270,271,272,278,279,283,284,295,296,297,298,306,318,319,320,321,335,339,340,341,342,349,350,363,364,365,366,367,368,369,370,393,394,395,400,409,418,419,422,423,445,446,456,457,458,461,463,464,501,502,503,507,508,515,516,531,535,536,537,550,564,565,580,581,592,593,594,610,611,612,613,614,618,621,626,635,656,657,658,659,660,672,673,674,675,676,684,685,688,689,690,691,692,693,694,695,704,705,706,712,713,728,729,730,746,747,748,751,752,767,768,779,780,781,816,817,818,833,834,845,846,847,853,862,864,871,875,881,882,883,886,887,902,904,912,913,914,960,961,963,964,976,977,978,980,10100,10164,10165,10172,10173,10174,10175,10180,10234,10236,10241,10242,10243,10247,10250,10252,10253];
+
+const ROLES = {
+  'sapling-planter':{ name:'Sapling planter', kind:'helper', needs:'Grass type and a seed move: Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain',
+    pokemon:[1,2,3,43,44,45,46,47,69,70,71,102,103,114,152,153,154,182,187,188,189,191,192,252,253,254,270,271,272,273,274,275,285,286,315,331,332,345,346,357,387,388,389,406,407,413,420,421,455,459,460,465,470,495,496,497,511,512,542,546,547,548,549,556,585,586,590,591,597,598,650,651,652,672,673,708,709,710,711,722,723,724,753,754,761,762,763,810,811,812,829,830,841,842,906,907,908,928,929,930,946,947,948,949,951,952,1011,1019,10114,10231,10232,10237,10244], vetoed:[] },
+  'island-planter':{ name:'Island planter', kind:'helper', needs:'A seed move, any type: Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain',
+    pokemon:[1,2,3,43,44,45,46,47,69,70,71,102,103,114,152,153,154,182,187,188,189,191,192,214,223,224,226,252,253,254,270,271,272,273,274,275,315,345,346,357,387,388,389,406,407,413,420,421,455,459,460,465,470,495,496,497,511,512,542,546,547,548,549,556,585,586,590,591,597,598,650,651,652,669,670,671,672,673,708,709,710,711,722,723,724,753,754,761,762,763,764,810,811,812,819,820,829,830,841,842,906,907,908,917,918,928,929,930,946,947,948,949,951,952,1011,1019,10114,10231,10232,10237,10244], vetoed:[285,286,316,317,331,332,504,505,568,569,572,573,731,732,733,877,915,916,924,925] },
+  'log-carver':{ name:'Log carver', kind:'helper', needs:'Bug type and a cutting move: Cut, Fury Cutter, X-Scissor, Slash, Night Slash, Leaf Blade, Metal Claw, Peck, Drill Peck or Drill Run. Not a fish',
+    pokemon:[15,46,47,123,127,212,214,290,291,292,347,348,402,416,451,469,540,541,542,545,557,558,588,589,595,596,632,736,737,768,900], vetoed:[] },
+  'seed-digger':{ name:'Seed digger', kind:'helper', needs:'Ground type and Dig. Not a fish, not winged',
+    pokemon:[27,28,31,34,50,51,74,75,76,95,104,105,111,112,194,195,208,220,221,231,232,246,247,259,260,290,322,323,328,329,423,443,444,445,449,450,464,473,529,530,537,551,552,553,622,623,660,843,844,901,980,10105,10106,10253], vetoed:[343,344] },
+  'channel-digger':{ name:'Channel digger', kind:'helper', needs:'Ground type and Dig. Not a fish, not winged',
+    pokemon:[27,28,31,34,50,51,74,75,76,95,104,105,111,112,194,195,208,220,221,231,232,246,247,259,260,290,322,323,328,329,343,344,423,443,444,445,449,450,464,473,529,530,537,551,552,553,622,623,660,843,844,901,980,10105,10106,10253], vetoed:[] },
+  'beach-digger':{ name:'Beach digger', kind:'helper', needs:'Ground type and Dig. Not a fish, not winged',
+    pokemon:[27,28,31,34,50,51,95,104,105,111,112,194,195,208,220,221,231,232,246,247,259,260,290,322,323,328,329,343,344,423,443,444,445,449,450,464,473,529,530,537,551,552,553,622,623,660,843,844,901,980,10105,10106,10253], vetoed:[74,75,76] },
+  'grazer':{ name:'Grazer', kind:'helper', needs:'Plant eater on four or two legs, or Sap Sipper, Cud Chew or Milk Drink',
+    pokemon:[29,39,40,77,78,111,112,115,128,161,172,174,179,180,181,183,184,185,203,214,231,232,234,241,271,272,286,287,289,298,307,308,313,314,322,323,326,327,357,399,400,401,410,411,417,424,427,428,449,450,464,504,505,511,512,513,514,515,516,522,523,542,585,586,587,610,611,626,650,651,652,653,659,660,672,673,674,675,684,685,698,699,704,705,706,713,750,765,766,775,780,810,811,812,813,814,815,816,819,820,831,832,877,880,899,935,974,975,981,10162,10163,10241,10242,10243,10250,10251,10252], vetoed:[35,36,113,173,175,176,242,360,433,440,531,654,955] },
+  'burn-crew':{ name:'Burn crew', kind:'helper', needs:'Fire type, or Ember, Fire Spin, Flame Charge, Incinerate, Flamethrower or Will-O-Wisp by level',
+    pokemon:[4,5,6,37,38,58,59,77,78,126,136,155,156,157,218,219,228,229,240,255,256,257,322,323,324,338,351,353,354,355,356,371,372,373,390,391,392,435,467,477,498,499,500,513,514,522,523,554,555,562,563,607,608,609,631,636,637,653,654,655,661,662,663,667,668,708,709,725,726,727,741,757,758,776,813,814,815,837,838,839,850,851,909,910,911,935,936,937,952,10115,10229,10230,10233,10251], vetoed:[] },
+  'burrow-digger':{ name:'Burrow digger', kind:'helper', needs:'Ground type and Dig. Not a fish, not winged',
+    pokemon:[27,28,31,34,50,51,74,75,76,95,104,105,111,112,194,195,208,220,221,231,232,246,247,259,260,290,322,323,328,329,343,344,423,443,444,445,449,450,464,473,529,530,537,551,552,553,622,623,660,843,844,901,980,10105,10106,10253], vetoed:[] },
+  'snow-tracker':{ name:'Snow tracker', kind:'helper', needs:'Ice type, or Snow Cloak, Slush Rush, Ice Body or Snow Warning. Not a fish',
+    pokemon:[91,124,215,220,221,225,238,361,362,365,459,460,461,471,473,478,582,583,584,613,614,615,698,699,712,713,740,866,872,873,875,881,974,975,996,997,998,10101,10102,10103,10104,10168,10176,10177,10243], vetoed:[] },
+  'pavement-breaker':{ name:'Pavement breaker', kind:'helper', gym:'Not a fish', needs:'Fighting, Rock or Steel type and Rock Smash or Brick Break (TM too). Not a fish',
+    pokemon:[56,57,62,66,67,68,74,75,76,95,106,107,111,112,185,205,208,212,213,214,219,227,236,237,246,247,248,256,257,286,296,297,299,303,304,305,306,307,308,346,347,348,375,376,391,392,395,408,409,410,411,437,447,448,453,454,464,475,476,499,500,524,525,526,530,532,533,534,538,539,557,558,559,560,564,565,566,567,589,597,598,599,600,601,619,620,624,625,632,652,674,675,679,680,681,688,689,696,697,698,699,701,739,740,745,759,760,766,783,784,823,852,853,863,865,870,878,879,884,900,903,923,934,950,957,958,959,979,1018,10101,10102,10109,10110,10111,10161,10166,10235,10237,10242,10243,10244], vetoed:[138,139,140,141,142,222,438,914,983,10229,10230] },
+  'entrance-smasher':{ name:'Entrance smasher', kind:'helper', gym:'Not a fish, not winged', needs:'Rock, Ground or Fighting type and Rock Smash or Brick Break (TM too). Not a fish, not winged',
+    pokemon:[27,28,31,34,50,51,56,57,62,66,67,68,74,75,76,95,104,105,106,107,111,112,138,139,140,141,185,194,195,208,213,214,219,220,221,231,232,236,237,246,247,248,256,257,259,260,286,296,297,299,304,305,306,307,308,322,323,328,329,344,346,347,348,389,391,392,408,409,410,411,423,443,444,445,447,448,449,450,453,454,464,473,475,476,499,500,524,525,526,529,530,532,533,534,536,537,538,539,551,552,553,557,558,559,560,564,565,619,620,622,623,652,660,674,675,688,689,696,697,698,699,701,739,740,745,759,760,766,783,784,852,853,870,901,903,934,950,979,10109,10110,10111,10229,10230,10235,10237,10243], vetoed:[222,438,749,750,900,914,923] },
+  'scrap-hauler':{ name:'Scrap hauler', kind:'helper', needs:'Steel or Rock type and Strength, Bulldoze or Rapid Spin. Not a fish',
+    pokemon:[74,75,76,95,111,112,142,185,205,208,212,213,219,222,248,299,303,304,305,306,346,348,375,376,395,408,409,410,411,437,448,464,476,524,525,526,530,557,558,564,565,598,632,688,689,696,697,837,838,839,878,879,968,10101,10105,10106], vetoed:[] },
+  'log-pusher':{ name:'Log pusher', kind:'helper', needs:'Water, Normal or Ground type and Strength. Not a fish, not winged',
+    pokemon:[7,8,9,20,27,28,39,40,54,55,61,62,74,75,76,79,80,95,98,99,104,105,108,111,112,113,115,128,130,134,143,159,160,162,183,184,186,190,195,199,203,206,208,216,217,220,221,222,231,232,241,242,258,259,260,264,271,272,287,288,289,294,295,322,323,327,328,329,335,341,342,352,365,389,394,395,400,418,419,423,424,428,443,444,445,446,449,450,463,464,473,503,505,507,508,529,530,537,552,553,564,565,622,623,626,656,657,658,659,660,667,668,688,689,749,750,759,760], vetoed:[31,34,301,344] },
+  'river-ride':{ name:'River ride', kind:'helper', needs:'Surf',
+    pokemon:SURF, vetoed:[] },
+  'lake-ride':{ name:'Lake ride', kind:'helper', needs:'Surf',
+    pokemon:SURF, vetoed:[] },
+  'reef-ride':{ name:'Reef ride', kind:'helper', needs:'Surf',
+    pokemon:SURF, vetoed:[] },
+  'open-ocean-ride':{ name:'Open ocean ride', kind:'helper', needs:'Surf',
+    pokemon:SURF, vetoed:[] },
+  'wreck-ride':{ name:'Wreck ride', kind:'helper', needs:'Surf',
+    pokemon:SURF, vetoed:[] },
+  'spring-clearer':{ name:'Spring clearer', kind:'helper', needs:'Water or Ground type and Dig. Not winged',
+    pokemon:[7,8,9,27,28,50,51,54,55,60,61,62,74,75,76,79,80,98,99,104,105,111,112,134,140,141,158,159,160,183,184,186,194,195,199,220,221,222,231,232,246,247,258,259,260,290,322,323,328,329,341,342,343,344,393,394,395,400,418,419,423,443,444,445,449,450,464,473,501,502,503,515,516,529,530,537,551,552,553,564,565,618,622,623,656,657,658,660,688,689,834,901,960,961,980,10105,10106,10180,10236,10252,10253], vetoed:[31,34,95,208,843,844] },
+  'sand-plug-clearer':{ name:'Sand plug clearer', kind:'helper', needs:'Water or Ground type and Dig. Not winged',
+    pokemon:[7,8,9,27,28,50,51,54,55,60,61,62,74,75,76,79,80,95,98,99,104,105,111,112,134,140,141,158,159,160,183,184,186,194,195,199,208,220,221,222,231,232,246,247,258,259,260,322,323,328,329,341,342,343,344,393,394,395,400,418,419,423,443,444,445,449,450,464,473,501,502,503,515,516,529,530,537,551,552,553,564,565,618,622,623,656,657,658,660,688,689,834,843,844,901,960,961,980,10105,10106,10180,10236,10253], vetoed:[31,34,290,10252] },
+  'murk-cleaner':{ name:'Murk cleaner', kind:'helper', needs:'Poison or Water type, or Water Absorb, Dry Skin or Storm Drain',
+    pokemon:[1,2,3,7,8,9,13,14,15,23,24,29,30,31,32,33,34,41,42,43,44,45,46,47,48,49,54,55,60,61,62,69,70,71,72,73,79,80,86,87,88,89,90,91,92,93,94,98,99,109,110,116,117,118,119,120,121,124,129,130,131,134,138,139,140,141,158,159,160,167,168,169,170,171,183,184,186,194,195,199,211,222,223,224,226,230,258,259,260,269,270,271,272,278,279,283,315,316,317,318,319,320,321,331,332,336,339,340,341,342,345,346,349,350,363,364,365,366,367,368,369,370,393,394,395,400,406,407,418,419,422,423,434,435,451,452,453,454,456,457,458,501,502,503,515,516,535,536,537,543,544,545,550,556,564,565,568,569,580,581,590,591,592,593,594,656,657,658,688,689,690,691,692,693,694,695,728,729,730,746,747,748,751,752,757,758,767,768,771,779,816,817,818,833,834,845,846,847,848,849,882,883,902,903,904,912,913,914,944,945,960,961,963,964,965,966,969,970,976,977,978,980,10112,10113,10165,10167,10172,10234,10235,10236,10247,10252,10253], vetoed:[] },
+  'marsh-waterer':{ name:'Marsh waterer', kind:'helper', needs:'Water or Grass type and Water Gun, Bubble, Bubble Beam, Hydro Pump, Water Sport or Rain Dance (TM too)',
+    pokemon:[7,8,9,54,55,60,61,62,72,73,79,80,86,87,90,91,98,99,116,117,118,119,120,121,130,131,134,138,139,140,141,158,159,160,170,171,183,184,186,194,195,199,211,222,223,224,226,230,258,259,260,270,271,272,278,279,283,318,319,320,321,339,340,341,342,349,350,363,364,365,366,367,368,369,370,393,394,395,400,406,418,419,422,423,456,457,458,501,502,503,515,516,535,536,537,550,564,565,580,581,592,593,594,656,657,658,688,689,690,692,693,728,729,730,746,747,748,751,752,767,768,771,779,781,816,817,818,833,834,845,846,847,882,883,902,912,913,914,948,949,960,961,963,964,976,977,978,10236,10247], vetoed:[187,188,189,191,192,273,274,275,285,286,315,331,332,357,407,413,459,460,470,540,541,542,556,585,586,590,591,650,651,652,672,673,708,709,722,723,724,754,756,842,1019,10231,10232,10237,10244,10252] },
+  'seed-scatterer':{ name:'Seed scatterer', kind:'helper', needs:'Grass, Flying or Ground type and a seed move (Leech Seed, Bullet Seed (TM too), Seed Bomb, Worry Seed or Grassy Terrain) or a wind move (Gust, Twister, Tailwind, Whirlwind, Defog or Cotton Spore). Not a fish',
+    pokemon:[1,2,3,12,16,17,18,43,44,45,46,47,69,70,71,102,103,114,152,153,154,182,187,188,189,191,192,252,253,254,267,270,271,272,273,274,275,284,285,286,315,331,332,345,346,357,387,388,389,396,397,398,406,407,413,414,415,416,420,421,425,426,455,459,460,465,470,495,496,497,511,512,519,520,521,527,528,542,546,547,548,549,556,561,580,581,585,586,590,591,597,598,627,628,629,630,650,651,652,661,662,663,666,672,673,708,709,710,711,714,715,722,723,724,731,732,733,753,754,761,762,763,810,811,812,829,830,841,842,906,907,908,928,929,930,946,947,948,949,951,952,962,1011,1019,10114,10231,10232,10237,10240,10244], vetoed:[226] },
+  'rock-stacker':{ name:'Rock stacker', kind:'helper', needs:'Rock, Fighting or Water type and Strength. Not a fish, not winged',
+    pokemon:[7,8,9,54,55,56,57,61,62,66,67,68,79,80,98,99,106,107,111,112,130,134,159,160,183,184,185,186,195,199,213,214,222,236,237,248,258,259,260,271,272,286,296,297,299,304,305,306,307,308,341,342,346,348,365,394,395,400,408,409,410,411,418,419,423,447,448,453,454,464,475,476,503,524,525,526,532,533,534,537,538,539,557,558,559,560,564,565,619,620,652,656,657,658,674,675,688,689,696,697,701,759,760], vetoed:[74,75,76,95,219,256,257,391,392,499,500] },
+  'dive-partner':{ name:'Dive partner', kind:'helper', needs:'Dive',
+    pokemon:[7,8,9,54,55,60,61,62,72,73,79,80,86,87,90,91,98,99,116,117,118,119,120,121,130,131,134,138,139,141,149,158,159,160,170,171,183,184,186,194,195,199,211,223,224,226,230,258,259,260,271,272,318,319,320,321,339,340,342,349,350,363,364,365,366,367,368,369,370,393,394,395,400,418,419,422,423,456,457,458,501,502,503,515,516,537,550,564,565,580,581,592,593,594,614,656,657,658,689,690,691,692,693,728,729,730,746,752,768,816,817,818,833,834,845,846,847,852,853,875,882,883,886,887,963,964,977,10164,10165,10172], vetoed:[] },
+  'newcomer':{ name:'Newcomer', kind:'cast', needs:'Up to 1 m and 30 kg, not a fish, lives in forest or bamboo, and restoration adds it to the region',
+    pokemon:[13,14,15,16,25,26,37,46,47,48,102,135,163,165,167,172,177,190,198,204,215,216,252,253,265,266,267,268,273,274,285,287,290,291,292,300,313,314,333,352,355,399,402,412,413,417,420,421,427,430,438,441,447,470,496,504,506,507,509,511,515,516,517,520,522,527,528,541,543,548,566,570,585,587,588,590,591,595,596,616,650,651,659,674,682,683,684,685,694,695,708,710,711,731,736,754,755,756,759,761,762,775,777,778,816,817,819,820,827,840,841,842,850,859,860,906,907,915,917,918,920,935,944,945,996,1011,1012,1013,10100,10162,10174,10231,10238], vetoed:[10,11,69,70,175,176,680] },
+  'intruder':{ name:'Intruder', kind:'cast', needs:'Normal or Dark type up to 0.8 m and 20 kg, on four legs or upright, not a plant eater, not from snow',
+    pokemon:[19,20,52,190,216,228,261,263,300,431,434,506,509,551,559,570,633,667,734,735,827,915,942,944,10091,10107,10174], vetoed:[133,293] },
+  'light-show':{ name:'Light show', kind:'cast', needs:'Illuminate, or Flash, Tail Glow or Signal Beam by level. Up to 1.5 m, lives on land',
+    pokemon:[170,171,313,474,595,596,755,756], vetoed:[505] },
+  'cave-flyer':{ name:'Cave flyer', kind:'cast', needs:'Winged, bug-winged or Flying type that lives in caves, or a nocturnal one from forest or mountains',
+    pokemon:[41,42,49,163,164,169,269,414,430,472,527,528,714], vetoed:[166,402,587,10244] },
+  'scrap-eater':{ name:'Scrap eater', kind:'cast', needs:'Steel type, or Rock type in the Mineral egg group. Up to 1.5 m, from mines, caves, mountains or towns',
+    pokemon:[74,75,76,82,299,303,304,305,476,524,525,530,597,598,599,600,601,632,703,707,837,838,878,965,969,970,10105,10106,10109,10110], vetoed:[337,338,448,777,863,10101,10102,10161,10243] },
+  'troublemaker':{ name:'Troublemaker', kind:'cast', needs:"Poison type, not Bug or Grass. Up to 2 m, not winged, from towns, rivers, water's edge or swamp",
+    pokemon:[88,89,109,110,316,568,569,965,10112,10113], vetoed:[453,454,980,10165,10172,10253] },
+  'mud-stirrer':{ name:'Mud stirrer', kind:'cast', needs:'Water type, or Ground type with a fish body. Up to 1.5 m, from lakes or rivers',
+    pokemon:[129,170,171,194,195,339,340,535,536,537,550,594,618,746,846,847,978,10247], vetoed:[86] },
+  'burrow-nester':{ name:'Burrow nester', kind:'cast', needs:'Up to 1 m and 25 kg, winged, on four legs or upright, not Ground and without Dig, from dry or open land',
+    pokemon:[21,163,198,228,240,287,333,396,397,403,441,509,519,520,580,627,629,653,661,662,677,714,722,723,725,726,731,732,757,759,821,841,842,848], vetoed:[654,810,811,822] },
+  'marsh-muncher':{ name:'Marsh muncher', kind:'cast', needs:'Hard-shelled body, from shores, swamps, rivers or lakes',
+    pokemon:[98,99,140,270,283,341,342,347,692,739,752], vetoed:[222,595,10173] },
+  'stranded':{ name:'Stranded', kind:'cast', needs:'Water, Rock or Bug type with a real shell (Shell Armor, Battle Armor, Withdraw or Shell Smash). Up to 1.2 m, not a fish, from the shore',
+    pokemon:[7,8,90,98,138,139,140,341,342,347,366,564,565], vetoed:[501,502] },
+  'reef-raider':{ name:'Reef raider', kind:'cast', needs:'Water type with a blob or tentacled body, not a plant eater, not Rock, from beach, sea or ocean',
+    pokemon:[72,73,116,117,120,121,224,230,592,690,747,748,767,960,961], vetoed:[] },
+  'tide-pool-settler':{ name:'Tide pool settler', kind:'cast', needs:"Water or Rock type with an invertebrate egg group or a soft or shelled body. Up to 1.2 m, from beach, sea or water's edge",
+    pokemon:[72,90,98,116,117,120,121,138,139,140,222,224,341,342,345,347,366,422,423,564,565,592,747,748,767,771,960,961], vetoed:[270,283,932] },
+  'reef-builder':{ name:'Reef builder', kind:'cast', needs:'Water or Rock type with an invertebrate egg group or a soft or shelled body, base Speed 50 or less. Up to 1.2 m, from sea, ocean or beach',
+    pokemon:[90,138,222,345,366,422,423,771], vetoed:[224,564,565,592,690,692,747,748,932] },
+  'wreck-settler':{ name:'Wreck settler', kind:'cast', needs:'Water or Rock type with an invertebrate egg group or a soft or shelled body, base Speed 50 or less, from sea, ocean or beach',
+    pokemon:[90,138,222,345,346,366,422,423,768,771], vetoed:[224,564,565,592,690,692,747,748,932] },
+  'tangled-swimmer':{ name:'Tangled swimmer', kind:'cast', needs:'Water type of at least 1 m, a fish or winged, four-legged or upright, not an invertebrate, from ocean or sea',
+    pokemon:[86,87,131,171,226,319,320,321,364,365,369,395,419,457,458,503,594,730,847,883,963,964,976,10236], vetoed:[279,10247] },
+};
+
+const api = { BIOMES, ROLES };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.RestorationData = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
+ * Can this region host its restoration tasks? (docs/specs/restoration-tasks.md)
+ *
+ * Every biome the region has comes with one task (restorationData.js). For each one this counts, by evolution family:
+ *   helper  who can be caught in that biome's own maps, by any method at any time of day; the player needs MIN_HELPERS to choose from
+ *   cast    who lives anywhere in the region; MIN_CAST is enough, because the Forge picks them
+ * Any stage of a family counts, since the player can evolve what they catch.
+ * The newcomer (T2) is one of the Pokémon restoration adds, so it can't be counted until the after tables are built.
+ *
+ * Pure functions, no DOM: runs in the browser (window.RestorationCheck) and in Node.
+ * From a zone export of the Forge: node encounters/restorationCheck.js <zones.json> [--seed 1]
+ */
+(function (root){
+'use strict';
+
+const MIN_HELPERS = 3, MIN_CAST = 1;         // starting values, to tune
+const LATER = new Set(['newcomer']);
+
+/* tables: EncounterGen.generate's result; biomeOf: zone id -> biome code (HabitatNames); data: restorationData.js
+   -> { biomes:[{ biome, name, maps, task, helper, cast, extra }], short:[{ biome, name, roles, found, need, gym }] }
+   helper, cast and extra list { role, name, families } (as named in the tables, basic stages; null = can't be told yet) */
+function check(profiles, tables, biomeOf, data){
+  const famOf = new Map(profiles.species.map(s => [s.dex, s.family])), byName = new Map(profiles.species.map(s => [s.name, s.family]));
+  const here = new Map(), region = new Map(), maps = new Map();       // family -> its name in the tables
+  for (const z of tables.zones){
+    const b = biomeOf(z.id); if (!b) continue;
+    if (!here.has(b)){ here.set(b, new Map()); maps.set(b, 0); }
+    maps.set(b, maps.get(b) + 1);
+    for (const times of Object.values(z.tables)) for (const list of Object.values(times)) for (const n of list){ const f = byName.get(n); here.get(b).set(f, n); region.set(f, n); }
+  }
+  const fits = (role, pool) => [...new Set(data.ROLES[role].pokemon.map(d => famOf.get(d)))].filter(f => pool.has(f));
+  const row = (role, pool) => ({ role, name:data.ROLES[role].name, families:LATER.has(role) ? null : fits(role, pool).map(f => pool.get(f)) });
+  const biomes = [], short = [];
+  for (const [b, t] of Object.entries(data.BIOMES)){
+    if (!here.has(b)) continue;
+    const helper = t.helper.map(r => row(r, here.get(b))), cast = t.cast.map(r => row(r, region)), extra = (t.extra || []).map(r => row(r, region));
+    biomes.push({ biome:b, name:t.name, maps:maps.get(b), task:t.task, helper, cast, extra });
+    const found = new Set(helper.flatMap(h => h.families)).size;          // two kinds of helper (T4) are two ways to do one task
+    if (found < MIN_HELPERS) short.push({ biome:b, name:t.name, roles:helper.map(h => h.name), found, need:MIN_HELPERS, gym:t.helper.some(r => !!data.ROLES[r].gym) });
+    for (const c of cast) if (c.families && c.families.length < MIN_CAST) short.push({ biome:b, name:t.name, roles:[c.name], found:c.families.length, need:MIN_CAST });
+  }
+  return { biomes, short };
+}
+const say = s => `${s.name} (${s.biome}): ${s.roles.join(' or ')} has ${s.found} of ${s.need}${s.gym ? ', plus any that went through the Rock Smash gym' : ''}`;
+
+const api = { MIN_HELPERS, MIN_CAST, check, say };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.RestorationCheck = api;
+
+if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module){
+  const args = process.argv.slice(2), at = args.indexOf('--seed'), seed = at < 0 ? null : args.splice(at, 2)[1];
+  if (!args[0]){ console.log('Usage: node encounters/restorationCheck.js <zones.json> [--seed 1]'); process.exitCode = 1; return; }
+  const res = JSON.parse(require('fs').readFileSync(args[0], 'utf8')), P = require('./profilesData.js'), HN = require('./habitatNames.js');
+  const named = res.zones.every(z => z.habitat) ? new Map(res.zones.map(z => [z.id, z.habitat])) : HN.nameZones(res);
+  const g = require('./encounterGen.js').generate(P, res, { seed:seed ?? res.seed ?? 1, dungeonAffinity:require('./dungeonData.js') });
+  const r = check(P, g, id => named.get(id).biome, require('./restorationData.js')), list = l => l.map(x => `${x.name} ${x.families ? x.families.length : '(needs the after tables)'}`).join(', ');
+  for (const b of r.biomes) console.log(`${b.biome} ${b.name}, ${b.maps} map${b.maps === 1 ? '' : 's'}: ${list([...b.helper, ...b.cast, ...b.extra])}`);
+  console.log(r.short.length ? '\nShort:\n' + r.short.map(s => '  ' + say(s)).join('\n') : '\nEvery task can be cast.');
+}
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
@@ -9944,10 +10170,12 @@ $('zonesBtn').onclick = async () => {
   res = { ...res, slopePixelM:slopes.pixelM, zones:res.zones.map(z => slopeOf.has(z.id) ? { ...z, slope:slopeOf.get(z.id), rocky:rockyOf.get(z.id) } : z) };
   const all = allSquareProfiles(), habitat = HabitatNames.nameZones(res, { coverAt:(x, y) => x >= 0 && y >= 0 && x < MW && y < MH ? all.get(y*MW + x).landcover : null });
   res = { ...res, zones:res.zones.map(z => ({ ...z, habitat:{ ...habitat.get(z.id), name:HabitatNames.BIOMES[habitat.get(z.id).biome] } })) };
-  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res,
+  // can each biome's restoration task be cast from the Pokémon living here? (docs/specs/restoration-tasks.md)
+  const er = encounterTables(), restoration = er ? RestorationCheck.check(PokemonProfiles, er, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData) : null;
+  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
-  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
+  setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
 $('encBtn').onclick = () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
