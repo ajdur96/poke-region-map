@@ -434,8 +434,9 @@ function generate(profiles, zoneRes, opt = {}){
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
   const q = (outdoor.reduce((a, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, outdoor.reduce((a, i) => a + grassN[i], 0));
   const appear = new Map(), appearD = new Map();   // dungeons keep their own tally: no penalty against the map they sit in (decided)
-  const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
-    return Math.pow(dg ? Math.pow(repeatR, DUNGEON.repeatPower) : repeatR, a/exp); };
+  const repeatAt = zi => opt.restore && opt.restore.repeat ? opt.restore.repeat[zones[zi].id] : repeatR;      // per map after habitat restoration's rules
+  const repeatFactor = (j, dg, zi) => { const R = repeatAt(zi), exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
+    return Math.pow(dg ? Math.pow(R, DUNGEON.repeatPower) : R, a/exp); };
   /* Habitat restoration (restorationTables.js; opt.restore is absent for the normal tables and nothing below then applies).
      tags       zone id -> { suburbs, haunted, cliff: share of the grass table; farm: true }, tagWeight(tag, profile) >= 0.5 picks who a tag brings
      rare       profile -> how much likelier a type the region is short on (tag slots); newRare: the same for Pokémon new to a restored map
@@ -451,7 +452,7 @@ function generate(profiles, zoneRes, opt = {}){
     // a Pokémon that fits the habitat is a native, never tagged; cave specialists stay in caves
     if (!f.rep.methods.grass || caveOnly[j] || fit[zi][j] >= SET.minFit || needsPrey(f.rep) || !underCap(zi, f.rep.name)) return null;
     const w = RS.tagWeight(tag, f.rep); if (w < 0.5) return null;
-    const H = w*clim[zi][j], R = Math.pow(repeatR, tagTally.get(f.id) || 0), s = RS.rare(f.rep)*H*R*TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length;
+    const H = w*clim[zi][j], R = Math.pow(repeatAt(zi), tagTally.get(f.id) || 0), s = RS.rare(f.rep)*H*R*TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length;
     return s >= SET.minScore ? { key:f.id, j, fam:f, H, D:1, R, B:1, s:has(RS.from, zones[zi].id, f.rep.name) ? s*100 : s, tag } : null;
   }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
   /* One cast per dungeon (owner, 2026-12-13: a cave should feel like one place). Each floor's species count comes from
@@ -467,7 +468,7 @@ function generate(profiles, zoneRes, opt = {}){
     const wantN = Math.round(need[0] + (1 - DUNGEON.overlap)*need.slice(1).reduce((a, b) => a + b, 0));
     const pool = fams.map((f, j) => { const best = Math.max(0, ...floors.map(i => Math.max(fit[i][j], fitW[i][j])));
       if (best < SET.minFit) return null;
-      const s = best*repeatFactor(j, true)*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
+      const s = best*repeatFactor(j, true, floors[0])*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
       return s >= SET.minScore ? { key:f.id, j, fam:f, s } : null; }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     let cast = new Set(greedy(pool, Math.min(wantN, pool.length)).map(c => c.key));
     if (RS && RS.keep){                          // restored: everyone who lived on any floor, then a few new ones for the whole dungeon
@@ -498,7 +499,7 @@ function generate(profiles, zoneRes, opt = {}){
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
       if (!ok || (cast && !cast.set.has(f.id)) || !underCap(zi, p.name)) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
-      const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
+      const D = dielMean(p), R = repeatFactor(j, dg, zi), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
       if (s < SET.minScore && !(RS && RS.keep && has(RS.keep[z.id], method, p.name))) return null;      // whoever stays on a restored map stays, however common it is
       return { key:f.id, j, fam:f, H, D, R, B, s:RS && RS.keep && !has(RS.before, z.id, p.name) ? s*RS.newRare(p) : s };
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);

@@ -66,6 +66,7 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
 
 /* res: { zones } from ZoneProfiles, with z.slope and z.rocky where they were measured. opt: { seed, excludeFamilies, dungeonAffinity } as for
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
+   repeatFor(base, maps of the biome, maps of every biome) -> repeat factor, to test a different one per biome; without it every map uses the rules' own.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
         dex: biome -> { before, after }: the natives, which are what the player has to catch; tagged: zone id -> { before, after } names that don't count;
         info: { added, moved, held, saved } } */
@@ -80,8 +81,10 @@ function build(profiles, res, opt = {}){
     if (t.cliff) o.cliff = RULES.cliff;
     return [z.id, o]; }));
   const basic = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.rep]));
+  const maps = {}; for (const b of biome.values()) maps[b.biome] = (maps[b.biome] || 0) + 1;
+  const repeatOf = base => Object.fromEntries([...biome].map(([id, b]) => [id, opt.repeatFor ? opt.repeatFor(base, maps[b.biome], maps) : base]));
   const run = (repeatR, restore) => EG.generate(profiles, land, { seed:opt.seed, excludeFamilies:opt.excludeFamilies, dungeonAffinity:opt.dungeonAffinity, repeatR,
-    restore:{ tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
+    restore:{ repeat:repeatOf(repeatR), tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
   // how much likelier a Pokémon should be for the types this region is short on, from the routes' grass
   const rareIn = gen => { const mass = {}; let all = 0;
     for (const z of gen.zones) if (kind.get(z.id) === 'route') for (const list of Object.values(z.tables.grass || {})) list.forEach((n, i) => {
