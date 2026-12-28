@@ -65,7 +65,7 @@ const namesOf = z => new Set(Object.values(z.tables).flatMap(byT => Object.value
 const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]));
 
 /* res: { zones } from ZoneProfiles, with z.slope and z.rocky where they were measured. opt: { seed, excludeFamilies, dungeonAffinity } as for
-   EncounterGen.generate, coverAt as for HabitatNames.nameZones, repeatBefore and repeatAfter to override the rules.
+   EncounterGen.generate, coverAt as for HabitatNames.nameZones.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
         dex: biome -> { before, after }: the natives, which are what the player has to catch; tagged: zone id -> { before, after } names that don't count;
         info: { added, moved, held, saved } } */
@@ -89,7 +89,7 @@ function build(profiles, res, opt = {}){
     return p => p.types.reduce((a, t) => a + Math.min(RULES.rareMax, Math.max(1/RULES.rareMax, Math.pow((1/18)/Math.max(0.002, (mass[t] || 0)/(all || 1)), RULES.rarePower))), 0)/p.types.length; };
 
   // ----- before -----
-  const rB = opt.repeatBefore ?? RULES.repeatBefore, rA = opt.repeatAfter ?? RULES.repeatAfter;
+  const rB = RULES.repeatBefore, rA = RULES.repeatAfter;
   const before = run(rB, { tags:tagShares('before'), rare:rareIn(run(rB, { tags:{} })) });
   const had = byZone(before), table = new Map(before.zones.map(z => [z.id, z.tables])), F = before.fit;
   const nativeAt = (id, m, n) => m !== 'grass' || kind.get(id) === 'dungeon' || F.land[F.zone.get(id)][F.family.get(n)] >= EG.SET.minFit;

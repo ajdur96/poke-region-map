@@ -308,6 +308,8 @@
       </details>
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
         <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
+      <div class="row" title="Each map's wild Pokémon before and after its biome is restored. The first look measures how steep the maps are, which takes a moment. Region variety doesn't change these two.">Habitats:
+        <select id="habitatStage"><option value="now">as in the game today</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
   </aside>
@@ -393,6 +395,7 @@
 <script src="encounters/encounterGen.js"></script>
 <script src="encounters/restorationData.js"></script>
 <script src="encounters/restorationCheck.js"></script>
+<script src="encounters/restorationTables.js"></script>
 <script src="encounters/safariGen.js"></script>
 <script src="overworld/tileModel.js"></script>
 <script src="overworld/templateAtlas.js"></script>
@@ -4211,11 +4214,43 @@ const outdoorZones = () => { const zr = zoneProfiles(); return { ...zr, zones:zr
 let encCache = null;
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
+  const both = $('habitatStage').value === 'now' ? null : restorationTables();
+  if (both){ encCache = { key:bothCache.key + '|' + $('habitatStage').value, res:both[$('habitatStage').value] }; return encCache.res; }   // the other panels redraw when this key changes
+  $('habitatStage').value = 'now';                   // another region, or its climate just arrived: measure again first
   const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
   if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200,
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null }) };
   return encCache.res;
 }
+// The tables before and after habitat restoration (encounters/restorationTables.js). They need the steepness and exposed rock of every
+// map, which measureZones downloads; null until this region has them. Their variety
+// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables of the game today.
+let measured = null, bothCache = null;
+function restorationTables(){
+  if (!measured || measured.of !== zoneProfiles()) return null;
+  const d = dexOpts(), key = 'restoration|' + zoneCache.key + '|' + state.seed + '|' + d.gens.join('');
+  if (!bothCache || bothCache.of !== measured || bothCache.key !== key) bothCache = { of:measured, key, res:RestorationTables.build(PokemonProfiles, measured.res, { seed:state.seed, excludeFamilies:dexExcluded(d.gens),
+    dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null, coverAt:measured.coverAt }) };
+  return bothCache.res;
+}
+async function measureZones(){
+  const base = zoneProfiles(), region = state.terrain, open = base.zones.filter(z => !z.dungeon), slopes = await zoneSlopes(open);
+  if (state.terrain !== region) return null;          // another region was forged or opened meanwhile
+  const at = new Map(open.map((z, i) => [z.id, i])), all = allSquareProfiles(), coverAt = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH ? all.get(y*MW + x).landcover : null;
+  const res = { ...base, slopePixelM:slopes.pixelM, zones:base.zones.map(z => at.has(z.id) ? { ...z, slope:slopes.by[at.get(z.id)], rocky:slopes.rocky[at.get(z.id)] } : z) };
+  return measured = { of:base, res, coverAt, noSlope:slopes.by.filter(s => !s).length, noRock:slopes.rocky.filter(r => r === undefined).length };
+}
+$('habitatStage').onchange = async e => {
+  const v = e.target.value; if (!state.terrain){ e.target.value = 'now'; setStatus('Forge a region first.'); return; }
+  if (v !== 'now' && !(measured && measured.of === zoneProfiles())){
+    e.target.value = 'now'; e.target.disabled = true;
+    try { if (!await measureZones()) return; } finally { e.target.disabled = false; }
+    e.target.value = v;
+  }
+  if (v === 'now') encCache = null;
+  spawnCache = null; planCache = null; safariCache = null; dexChanged(); render();
+  setStatus(v === 'now' ? 'Showing the wild Pokémon of the game today.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
+};
 // regional forms: dex = PokeAPI form id (sprite), natDex = national number (2026-12-14)
 const natOf = d => { const p = typeof PokemonProfiles !== 'undefined' && PokemonProfiles.species.find(s => s.dex === d); return p && p.natDex || d; };
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
@@ -4316,23 +4351,19 @@ async function zoneRocky(zones, toPx, p, elev){
 }
 $('zonesBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
-  const region = state.terrain; let res = zoneProfiles();
   if (state.zoneLc && state.zoneLc.source === 'cover') setStatus('This region was forged before land cover shares were saved, so they are estimated from the map\'s cover classes. Forge again for full WorldCover shares.');
   // each square's centre and a 3×3 sample grid (lat/lng), so tools/zones/add_climate.py can read WorldClim locally
   const g = state.gen, ll = (u, v) => { const q = map.unproject(gridToPx(g, u, v), g.z); return [+q.lat.toFixed(5), +q.lng.toFixed(5)]; };
-  res = { ...res, zones:res.zones.map(z => ({ ...z, geo:{ center:ll(z.square.x + .5, z.square.y + .5),
+  const m = await measureZones(); if (!m) return;
+  const { noSlope, noRock } = m, both = restorationTables(), habitat = both.biome;
+  const res = { ...m.res, zones:m.res.zones.map(z => ({ ...z, habitat:{ ...habitat.get(z.id), name:HabitatNames.BIOMES[habitat.get(z.id).biome] }, geo:{ center:ll(z.square.x + .5, z.square.y + .5),
     pts:[1, 3, 5].flatMap(j => [1, 3, 5].map(i => ll(z.square.x + i/6, z.square.y + j/6))) } })) };
-  const open = res.zones.filter(z => !z.dungeon), slopes = await zoneSlopes(open);
-  if (state.terrain !== region) return;               // another region was forged or opened meanwhile
-  const slopeOf = new Map(open.map((z, i) => [z.id, slopes.by[i]])), noSlope = slopes.by.filter(s => !s).length;
-  const rockyOf = new Map(open.map((z, i) => [z.id, slopes.rocky[i]])), noRock = slopes.rocky.filter(r => r === undefined).length;
-  res = { ...res, slopePixelM:slopes.pixelM, zones:res.zones.map(z => slopeOf.has(z.id) ? { ...z, slope:slopeOf.get(z.id), rocky:rockyOf.get(z.id) } : z) };
-  const all = allSquareProfiles(), habitat = HabitatNames.nameZones(res, { coverAt:(x, y) => x >= 0 && y >= 0 && x < MW && y < MH ? all.get(y*MW + x).landcover : null });
-  res = { ...res, zones:res.zones.map(z => ({ ...z, habitat:{ ...habitat.get(z.id), name:HabitatNames.BIOMES[habitat.get(z.id).biome] } })) };
-  // can each biome's restoration task be cast from the Pokémon living here? (docs/specs/restoration-tasks.md)
-  const er = encounterTables(), restoration = er ? RestorationCheck.check(PokemonProfiles, er, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData) : null;
-  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration,
-    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; habitatMatch 0–1 per crosswalk label' };
+  // can each biome's restoration task be cast from the Pokémon living here before it? (docs/specs/restoration-tasks.md)
+  const restoration = RestorationCheck.check(PokemonProfiles, both.before, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData, both.after);
+  const tablesOf = g => Object.fromEntries(g.zones.map(z => [z.id, z.tables]));
+  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex };
+  const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration, restorationTables:restorationTablesOut,
+    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families to catch per biome, tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
