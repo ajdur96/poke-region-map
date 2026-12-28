@@ -511,8 +511,8 @@ The generator answers four separate questions per table (zone × method × time 
   - **The 25 tasks are decided (owner, 2026-12-26 to 2026-12-28; lists and region check built, tasks not):** one per GET biome on seven shared mechanics, done with a Pokémon caught in that biome. Tasks, role rules and what was rejected: `docs/specs/restoration-tasks.md`. The Pokémon for each role, after 201 vetoes by the owner: `encounters/restorationData.js`.
     - **The Forge checks each region** when the zones are exported: 3 families per helper, 1 per cast role (Claude's starting values).
     - **TMs count (owner, 2026-12-28, picked on a card)** for the planting, watering and smashing helpers. Rejected: only the moves learned by level.
-  - **Tasks return as minigames (owner's idea, 2026-12-28; not built):** once the player "fills the expanded Dex for each habitat", its task can be played again, "maybe with some other reward each time they do it, like money or items". How often is open.
-    - **Rewards (owner, 2026-12-28):** items that fit the biome. One paid run per biome per day is Claude's starting value.
+  - **Tasks return as minigames (owner's idea, 2026-12-28; not built):** once the player "fills the expanded Dex for each habitat", its task can be played again, "maybe with some other reward each time they do it, like money or items".
+    - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day. Rejected: one paid run per biome per day (Claude's).
   - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
   - **Who the cliff and farm tags pick (owner, 2026-12-26; built 2026-12-28, except the livestock map):**

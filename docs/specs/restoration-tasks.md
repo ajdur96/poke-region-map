@@ -11,8 +11,7 @@ _Design spec, 2026-12-28. The tasks are not built in the game. The lists and the
 2. Finishing the task switches every map of that biome to its after tables.
 3. **Minigames (owner's idea, 2026-12-28):** "after the player fills the expanded Dex for each habitat, these tasks become available as mini games for the biomes. Maybe with some other reward each time they do it, like money or items."
     - **Claude's readings:** the expanded Dex is every Pokémon native to the biome's after tables, counted like the first one (caught, any member of the family, in any habitat). Replaying a task never undoes the restoration.
-    - **Rewards (owner, 2026-12-28):** items that fit the biome.
-    - **Open:** how often a task can be replayed. Claude's starting value is one paid run per biome per day.
+    - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day.
 
 ## 2. How every task works
 
