@@ -116,6 +116,10 @@ This is a living record of how wild Pokémon encounters are generated for this p
 - **Displayed odds:** the sum of a family's slot rates in one table, times its stage share when evolved forms are split out (see "How the Forge's odds relate to the slots" under Q3).
 - **Eligibility / suitability:** hard constraints / weighted environmental fit. Suitability is never copied directly into encounter percentages.
 - **Niche profile (Hutchinson):** a species' preferred range across environmental dimensions. Zones are described on the same dimensions.
+- **Cover, habitat, biome (owner, 2026-12-27):** one meaning each, for new writing. Older entries, code names and the name "habitat restoration" stay as they are.
+  - **Cover:** what is on the ground (ESA WorldCover).
+  - **Habitat:** where a Pokémon lives, the Scarlet/Violet and FireRed/LeafGreen labels together.
+  - **Biome:** the one GET name a map or dungeon has.
 - **SV biomes:** Pokémon Scarlet/Violet's spawn system. Each species spawns only in specific biomes, with per-biome spawn weights. There are 23 biomes across Paldea, Kitakami and the Terarium.
 - **Köppen:** categorical climate classes.
 - **WorldClim:** continuous gridded climate (monthly temperature and precipitation, 19 bioclimatic variables).
@@ -505,6 +509,19 @@ The generator answers four separate questions per table (zone × method × time 
     - **MUST be tuned (owner: "DEFINITELY flag this"):** how much of a grass table tags fill. Suburbs a third before and a tenth after, only beside a town; cliff and haunted a sixth each; all tags together at most a third.
     - The 2 to 4 new Pokémon a restored map gains. Tested on Cascade and Wasatch against a flat 3 and ten other scores: solid forest gains 4 and mostly paved maps about 2, and the other checks stay about the same. The generator's richness score failed because it rewards mixed land cover, pavement included.
     - **MUST be tuned (owner: same as above):** types the region is short on are picked up to 3 times more often.
+  - **Labels, simplified (owner, 2026-12-27):**
+    - The game shows players only the GET biome (not built). The Pokémon habitat labels stay hidden, except as gym themes.
+    - Kept as they are: the location quotient names maps, small biomes keep their own tasks, and all four tags get built. Rejected: naming by the largest natural cover, folding small biomes into a neighbor, starting with two tags.
+    - **Sea is scored as Ocean (owner, 2026-12-27; built).** Only scoring merges them; the profiles keep Sea, which the gyms and the Safari read. Merging Town with Urban or Grassland with Prairie moved too many picks. Tested on Cascade and Wasatch (seed 1, bundled climate, no sea temperature); share of today's picks that stay:
+
+      | Merge | Cascade | Wasatch |
+      |---|---|---|
+      | Sea into Ocean | 92% (grass 100%) | 100% |
+      | Urban into Town | 44% | 59% |
+      | Town into Urban | 45% | 64% |
+      | Grassland into Prairie | 65% | 56% |
+
+      Before this, water tables counted Ocean as its share of the square's water, but Sea as its share of the whole square, so Sea Pokémon scored lower on the same water.
   - **Open:**
     - Location quotient, agreed as a trial by the owner 2026-12-25, picks among the land biomes; the cutoffs are Claude's.
     - Whether open pit mines count as Rocky. Wasatch's only Rocky map is most likely the Bingham Canyon copper mine.
