@@ -3,11 +3,11 @@
 1. **Phase:** Victory Road and League design (no phase ID yet). Branch `claude/project-thread-lz87fe`, Account A. Documents only; no code and no tests run.
 2. **Decisions logged:** dungeons.md › Victory Road and the League: the owner's plan (Fly only, five floors down, a field move for each floor, the League at the bottom with the Champion on the roof). The proposals there are Claude's.
 3. **For Hub:**
-    - **New register rows:** the three decisions above.
+    - **New register rows:** the owner's decisions above.
     - **ST-01** (badge gates only) and **DU-01** (three floors) each get an exception for Victory Road.
     - **story.md › Concept** says "No HM gates to the story, only badge gates." It needs a pointer to the exception.
     - **Lanes:** dungeons belong to Account B. This design was started on Account A at the owner's request; who builds it is open.
     - **Plan:** a phase for it in MASTER_PLAN §4 D. It needs N7's progression checker.
 4. **Questions for the owner:** the proposals and the Open list in the log.
-5. **Next step:** after the owner's check, score the placement on a real region before any floors are built.
+5. **Next step:** after the owner's check, add the two squares to the Forge, then the first floor.
 6. **Sessions so far:** 1.

@@ -166,7 +166,7 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 
 **Decided (owner):**
 
-- **Where:** "High ground far from the start town" (picked on a card). The Forge scores squares by elevation and distance from the start town; flat regions fall back to distance alone.
+- **Where:** "We just need 2 squares that aren't touching any others." No score is needed, because "it's not a peak and it's naturally separated from the region". *(Replaces the card answer of the same day, "High ground far from the start town".)*
 - **Getting there:** "there is no way to get to victory road other than to fly there. That is unlocked after the finale. It isn't connected to the rest". The League still needs 8 badges and the finale (ST-15).
 - **Many paths:** "I want it to have many paths, different ways to get to the end and many optional chambers."
 - **Five floors going down,** each a habitat the region really has. An exception to DU-01's three floors.
@@ -180,6 +180,7 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 | 4 | "slope, some kind of outdoor habitat" | Rock Climb |
 | 5 | "down into another type of cave" | Surf and Dive |
 
+- **Floor 4 is a giant sinkhole** (Claude's idea; owner: "Sink hole/pit is good."): open sky and a slope, but below ground, so the floors still go down. Xiaozhai Tiankeng in China is a real one with forest in it.
 - **Seven moves are needed and Defog helps.** All of them "can be needed all around victory road to access the optional chambers". An exception to ST-01's badge gates only. *(Replaces the card answer of the same day, "All eight, as a final exam".)*
 - **The League stands at the bottom.** Its entrance looks like Ever Grande's "but it will be underground". The player goes up one floor's level with each battle, may see that floor through the windows, has the second to last battle at the mansion's level, and meets the Champion outdoors on the roof, above ground.
 - Trainers here fight double battles (story › League teams).
@@ -198,12 +199,11 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 
 - **A volcanic cave can only be floor 3.** Floor 5 needs Surf and Dive, and a volcano has lava where other caves have water.
 - **Optional chambers:** **sewer**, **landfill** or **trick house** off floor 2; **dive spot** or **shipwreck** off a sea cave; **tower** off floor 4; and floor 2 or 3 kinds that weren't picked.
-- **Floor 4 is a giant sinkhole:** open sky and a slope, but below ground, so the floors still go down. Xiaozhai Tiankeng in China is a real one with forest in it.
 - **The mansion stands in a hillside:** in at the top, out through the cellar.
 - **Paths branch within a floor and meet where a needed move stands,** so no path goes round it.
 - **Five floors, five battles:** the Elite Four at the levels of floors 5, 4, 3 and 2, the Champion on the roof among floor 1's trees. The League's tower stands at the same spot on every floor, walled off. Windows are drawn tiles, not live maps.
-- **One square holds all of it.** It has no map connections, so nothing but Fly reaches it; the engine treats an edge with no connection as a wall (overworld log). No route leads there, so it takes no route name.
-- **Placement, in order:** free land squares with no route, town or landmark; score half elevation rank, half distance rank from the start town (in squares, since no route goes there); distance alone where `highGround` finds none; ties by the region's seed. It is placed before other dungeons.
+- **The two squares lie side by side** and touch no square that has a map, corners included. One holds the arrival clearing, the other the League's tower and roof. They have no map connections, so nothing but Fly reaches them; the engine treats an edge with no connection as a wall (overworld log). No route leads there, so they take no route name.
+- **Placement:** after towns, routes and dungeons, the region's seed draws one pair out of all that fit, land first. One landmark name is kept for it beforehand. Room is plentiful on the 28 by 15 grid: 299 pairs fit around the 93 mapped squares of a Cascade zone file and 336 around the 80 of a Wasatch one (land and water together).
 - **Name:** one of the 24 landmark names for Victory Road and the League together, since the 16 town names are all used (PL-15).
 - **Looks:** its floors don't count against the one look per dungeon rule (DU-04).
 - **Nobody gets stuck.** The arrival clearing has a shop with all eight single-use items and someone who flies the player home for free. Inside, the way back to the clearing needs no field move, and the gate checks it.
@@ -213,7 +213,7 @@ A living record of how dungeons (caves, ruins, wrecks, built interiors, deep for
 - **There:** the bold kinds; boulder puzzles and breakable rocks off the main way; Surf ways; a dive pool on the sea cave's last floor.
 - **Not there:** forest and swamp are drawn as three parts, not one; a needed move other than Surf on the way on (today the gate forbids Rock Smash and Strength there); a dive that leads onward; dive pools in ice and plain caves; the sinkhole with Rock Climb walls; fog in the woods for Defog to clear; the underground entrance, the tower, its windows and the roof.
 - **Tried (2026-12-27):** the cave generator drew five floors of 80 by 64 tiles from two seeds, 90 steps or more between ladders. The tile checks weren't run on them.
-- **Not checked:** whether the engine has Defog as a field move; the placement score on a real region.
+- **Not checked:** whether the engine has Defog as a field move.
 
 **Open:**
 
