@@ -1,0 +1,66 @@
+// Tests for encounters/restorationTables.js. Usage: node encounters/testRestorationTables.js [zone export to test instead]
+'use strict';
+const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8'));
+const RT = require('./restorationTables.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js');
+let fails = 0;
+const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
+const rep = new Map(EG.buildFamilies(P).map(f => [f.rep.name, f.rep]));
+const names = z => new Set(Object.values(z.tables).flatMap(t => Object.values(t).flat())), mean = a => a.reduce((x, y) => x + y, 0)/(a.length || 1);
+
+// who the tags bring
+const w = (t, n) => RT.tagWeight(t, rep.get(n)) >= 0.5;
+ok(w('cliff', 'onix') && w('cliff', 'skiddo') && w('cliff', 'numel') && !w('cliff', 'zubat') && !w('cliff', 'rattata'), 'cliffs: any type of mountain or rock, and Rock and Ground from caves');
+ok(w('haunted', 'gastly') && !w('haunted', 'pidgey') && w('suburbs', 'pidove') && !w('suburbs', 'miltank'), 'haunted places bring ghosts, suburbs bring town Pokémon');
+ok([...RT.HERD].every(n => rep.has(n)), 'every farm Pokémon is a basic stage the tables can use: ' + [...RT.HERD].filter(n => !rep.has(n)));
+
+// climate and slope for the two regions in the repo, and one dungeon of each sort
+const env = read('tools/experiments/habitatTags/squareEnv.json').regions;
+function region(name, file){
+  const res = read(file); res.regionName = name;
+  for (const z of res.zones){ const e = env[name][z.id]; z.climateWC = { annualMeanTempC:e.tempC, annualPrecipMm:e.rainMm }; z.slope = { mean:e.slopeMean, steep:e.steep }; }
+  const routes = res.zones.filter(z => z.kind === 'route');
+  [['cave', 'cave'], ['cemetery', 'haunted'], ['deep-forest', 'deep-forest']].forEach(([kind, archetype], i) => {
+    const at = routes[7 + 20*i]; DP.dungeonZones(at, { kind, archetype }, { id:900 + i, name:'Test ' + kind }).forEach(z => { z.index = res.zones.length; res.zones.push(z); }); });
+  return res;
+}
+const given = process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f, 'utf8')));
+const regions = given.length ? given : [region('Cascade', 'data/profiles/Cascade_zones.json'), region('Wasatch', 'pyramid/data/wasatch_zones.json')];
+
+for (const res of regions) for (const seed of [1, 2]){
+  console.log(`\n${res.regionName}, seed ${seed}`);
+  const copy = JSON.stringify(res), t0 = Date.now(), r = RT.build(P, res, { seed, dungeonAffinity:DA }), ms = Date.now() - t0;
+  const kind = new Map(res.zones.map(z => [z.id, z.kind])), B = new Map(r.before.zones.map(z => [z.id, z])), A = new Map(r.after.zones.map(z => [z.id, z])), open = r.after.zones.filter(z => kind.get(z.id) !== 'dungeon');
+  ok(JSON.stringify(res) === copy, 'the zones are left alone');
+  if (seed === 1) ok(JSON.stringify(RT.build(P, res, { seed, dungeonAffinity:DA }).after.zones) === JSON.stringify(r.after.zones), 'the same seed gives the same tables');
+
+  const less = []; for (const [id, b] of B) for (const m in b.tables) for (const t in b.tables[m]) if (new Set((A.get(id).tables[m] || {})[t]).size < new Set(b.tables[m][t]).size) less.push(`${b.name} ${m} ${t}`);
+  ok(!less.length, 'no table has fewer Pokémon than before ' + less.slice(0, 3));
+  const all = new Set([...B.values()].flatMap(z => [...names(z)])), lost = [...all].filter(n => ![...B.keys()].some(id => names(B.get(id)).has(n) && names(A.get(id)).has(n)));
+  ok(!lost.length, 'every Pokémon keeps at least one of its own maps ' + lost);
+  const on = s => { const c = {}; for (const z of s) if (kind.get(z.id) !== 'dungeon') names(z).forEach(n => { c[n] = (c[n] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+  const top = on(r.after.zones); ok(top[1] <= Math.floor(0.35*open.length), `no family on more than 35% of the outdoor maps: ${on(r.before.zones).join(' ')} before, ${top.join(' ')} after, of ${open.length}`);
+
+  const strayed = [], reason = (id, n) => (r.info.moved[id] || []).includes(n) || r.tagged[id].before.includes(n);
+  for (const [id, b] of B) for (const n of names(b)) if (!names(A.get(id)).has(n) && !reason(id, n)) strayed.push(`${n} at ${b.name}`);
+  ok(!strayed.length, 'a Pokémon only leaves a map because of the cap or a faded tag ' + strayed.slice(0, 4));
+  const day = (s, id) => new Set((s.get(id).tables.grass || {}).Day).size, routes = [...B.keys()].filter(id => kind.get(id) === 'route' && day(B, id));
+  const gain = routes.map(id => { const old = names(B.get(id)); return new Set(Object.values(A.get(id).tables.grass).flat().filter(n => !old.has(n))).size - (r.info.moved[id] || []).length; });
+  ok(Math.max(...gain) <= 4 && mean(gain) >= 2, `new Pokémon in a route's grass: ${mean(gain).toFixed(1)} on average, ${Math.min(...gain)} to ${Math.max(...gain)}`);
+  const slots = [...A.values()].flatMap(z => Object.entries(z.tables).flatMap(([m, t]) => Object.values(t).map(l => l.length === (m === 'grass' ? 12 : m === 'fish' ? 10 : 5) && l.every(Boolean))));
+  ok(slots.every(Boolean), 'every table fills the engine\'s slots');
+
+  // tags
+  const share = (s, id, tag) => { const z = s.get(id), out = Object.entries(z.tables.grass || {}).map(([t]) => z.log.tables['grass ' + t].chosen.filter(c => r.tagged[id][s === B ? 'before' : 'after'].includes(c.name) && (!tag || w(tag, c.name))).reduce((a, c) => a + c.share, 0)); return Math.max(0, ...out); };
+  const tagged = routes.filter(id => ['suburbs', 'haunted', 'cliff'].some(t => r.tags[id][t])), plain = routes.filter(id => !tagged.includes(id));
+  ok(plain.every(id => !r.tagged[id].before.length && !r.tagged[id].after.length), 'a map without tags holds only natives');
+  const over = tagged.filter(id => share(B, id) > 1/3 + 1e-3 && r.before.zones.find(z => z.id === id).log.tables['grass Day']?.chosen.some(c => !r.tagged[id].before.includes(c.name)) && Object.keys(B.get(id).tables.grass).every(t => B.get(id).log.tables['grass ' + t].chosen.some(c => !r.tagged[id].before.includes(c.name))));
+  ok(!over.length, 'tags fill at most a third of a grass table before ' + over);
+  const count = {}; for (const t of Object.values(r.tags)) for (const k in t) count[k] = (count[k] || 0) + 1;
+  const far = tagged.filter(id => r.tags[id].suburbs && !r.tags[id].haunted && !r.tags[id].cliff && share(A, id) > 0.11 && !r.info.held[id]);
+  ok(!far.length, `suburbs fade (${JSON.stringify(count)})`);
+  ok(r.info.added && Object.entries(r.dex).every(([, d]) => d.before.every(n => d.after.includes(n) || Object.values(r.info.moved).some(m => m.includes(n)))), 'a biome\'s after Dex holds its before Dex, apart from the cap');
+  ok(r.before.summary.regionalDexSpecies <= 500 && r.after.summary.regionalDexSpecies <= 550, `species: ${r.before.summary.regionalDexSpecies} before (at most 500), ${r.after.summary.regionalDexSpecies} after (at most 550)`);
+  const g = s => mean(routes.map(id => day(s, id))).toFixed(1); console.log(`     day grass ${g(B)} -> ${g(A)} Pokémon per route; held ${JSON.stringify(Object.values(r.info.held).flatMap(h => Object.values(h).flat()))}; saved ${r.info.saved.length}; ${r.info.tries + 1} rounds, ${ms} ms`);
+}
+console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+process.exit(fails ? 1 : 0);
