@@ -61,6 +61,9 @@ check('axis fit never drops below the floor', EG.axisFit(80, [5, 8, 10, 12, 15],
   const lakeOnly = { habitat:{ Lake:1 } };
   check('a 4% lake square is a full lake for water tables', Math.abs(EG.habitatFit(lakeOnly, pond, true) - 1) < 1e-9);
   check('dungeon water is not rescaled', Math.abs(EG.habitatFit(lakeOnly, { ...pond, dungeon:{} }, true) - 0.04) < 1e-9);
+  const harbour = { ...pond, water:{ total:0.28 }, habitatMatch:{ cover:{}, water:{ Ocean:0.28 }, qualifier:{}, frlg:{ Sea:0.28 } } };
+  check('Sea scores like Ocean on water tables', EG.habitatFit({ habitat:{ Sea:1 } }, harbour, true) === 1 && EG.habitatFit({ habitat:{ Ocean:1 } }, harbour, true) === 1);
+  check('Sea stays off land tables', EG.habitatFit({ habitat:{ Sea:1 } }, harbour) === 0);
 }
 { // C3 gate and D1 climate support (owner, 2026-12-17)
   const strong = fams.find(f => f.repClimate && (f.repClimate.ev || 0) >= EG.SET.gateMinEvidence);
