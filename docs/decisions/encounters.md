@@ -454,7 +454,7 @@ The generator answers four separate questions per table (zone × method × time 
   - **Open (owner):** how many species are open before the first badge. Built with half (`UNLOCK.start` in `encounterGen.js`).
   - The clock decides which branch a form takes, also in caves that only have night tables.
   - Match Call and the Pokédex area map show only what can be met now, evolved forms included. DexNav is off and not covered.
-- **Habitat restoration replaces the badge unlocks (decided 2026-12-24 to 12-26, owner; not built).** Diversity grows by restoring habitats, not by badges. Levels and evolution stay on badges (EN-09).
+- **Habitat restoration replaces the badge unlocks (decided 2026-12-24 to 12-26, owner; the tables and the switch are in the game since 2026-12-29, the tasks and the professor's call are not).** Diversity grows by restoring habitats, not by badges. Levels and evolution stay on badges (EN-09).
   - Each habitat has **before** and **after** encounter tables (familiar before, diverse after).
   - When the player fills the available Dex for a habitat, the professor calls and says they know enough about it to help restore it. Completing that task gives the habitat its after tables.
   - **Habitats are IUCN Global Ecosystem Typology biomes (owner, 2026-12-26).** Functional groups are matched to the SV biomes and FRLG habitats for accuracy. Every square and every dungeon gets one biome.
@@ -487,13 +487,13 @@ The generator answers four separate questions per table (zone × method × time 
     - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less"). The ones with the best fit for the area stay first.
     - **No Pokémon disappears from the region (owner, 2026-12-27).** Every Pokémon in a before table still lives somewhere after restoration. This runs before the rule above.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
-  - **Before and after tables built in the Forge (2026-12-28; not in the game yet):** `encounters/restorationTables.js` follows the two items above and the cliff and farm lists below. The zone export holds both tables, and the Dex page can show either one. The ROM still uses today's tables, which didn't change.
+  - **Before and after tables built in the Forge (2026-12-28; in the game since 2026-12-29):** `encounters/restorationTables.js` follows the two items above and the cliff and farm lists below. The zone export holds both tables, and the Dex page can show either one.
     - Species before and after: Arlington 443 and 523, Cascade 376 and 462, Wasatch 428 and 510, Chesapeake 414 and 495, Page 296 and 395, Vatnajökull 378 and 485. No table shrinks, nobody disappears, and no family is over 35%.
     - **Claude's choices, open to change:**
       - A town map is restored too: it keeps its Pokémon and gains 2 to 4, scored with its pavement because towns are urban.
       - Each dungeon floor gains up to 2 new Pokémon and the whole dungeon up to 4, because a cave has no natural land to measure.
       - "Nobody disappears" means every Pokémon keeps one of the maps it had before. That way it also holds while only some biomes are restored.
-      - The Region variety slider only changes today's tables. These two use 0.85 and 0.75.
+      - The Region variety slider only changes the tables without restoration. These two use 0.85 and 0.75.
       - Until the livestock map is in the Forge, livestock Pokémon get the farm boost on every farm square.
       - Farm herds are 1.5 times likelier to be picked and twice as common once picked.
     - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
@@ -501,6 +501,10 @@ The generator answers four separate questions per table (zone × method × time 
       - Newcomers get 23% of Arlington's daytime encounters. Species counts don't change.
       - Rejected: residents always first (newcomers get 11%), fair slots only (newcomers still lead on 45 maps). Also tested: a fixed third for newcomers (they lead on 27).
       - The tables before restoration, and the game's today, still use the old way of filling slots.
+  - **In game (built 2026-12-29):** the Forge's ENCOUNTER TABLES button now writes both sets, and the region block holds two entries for every map: before and after. One flag per biome, `FLAG_RESTORED_T1` to `FLAG_RESTORED_SM1`, tells the game which entry counts. A task ends with `setflag FLAG_RESTORED_T2`, and every map of that biome switches from the next encounter on. Other biomes keep their tables, and the save keeps the flag.
+    - Badges no longer hold any species back: every Pokémon in a table can be met from the start. Levels and evolution still follow badges.
+    - Grass, Surf, rods, Rock Smash, Match Call and the Pokédex area map all go by the entry in use.
+    - **Claude's choices, open to change:** the flags take the place of 25 unused ones (`0x021` to `0x039`). The button always writes these two sets, whatever the Habitats menu shows, so the Region variety slider no longer reaches the game.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
@@ -523,7 +527,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **TMs count (owner, 2026-12-28, picked on a card)** for the planting, watering and smashing helpers. Rejected: only the moves learned by level.
   - **Tasks return as minigames (owner's idea, 2026-12-28; not built):** once the player "fills the expanded Dex for each habitat", its task can be played again, "maybe with some other reward each time they do it, like money or items".
     - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day. Rejected: one paid run per biome per day (Claude's).
-  - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
+  - Replaces: EN-10's unlock by badges, rarest last (built in PR 54; the engine still reads them from older table files).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
   - **Who the cliff and farm tags pick (owner, 2026-12-26; built 2026-12-28, except the livestock map):**
     - **Cliff:** any type that lives mostly in Mountain or Rocky habitat, plus Rock and Ground types that live mostly in Cave habitat.

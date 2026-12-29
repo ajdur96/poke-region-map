@@ -11,7 +11,7 @@
  * time of day) has fewer Pokémon than before. A map that isn't restored yet keeps its before table, so both hold at every step on the way.
  *
  * Pure functions, no DOM: runs in the browser (window.RestorationTables) and in Node.
- * From a zone export of the Forge: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"]
+ * From a zone export of the Forge: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"] [--game wild_encounters.json]
  */
 (function (root){
 'use strict';
@@ -157,16 +157,26 @@ function build(profiles, res, opt = {}){
   return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
-const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build };
+/* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
+   ones before; "restoration" has each map's biome and the ones after. Restoring a biome replaces the badges a species waited for, so
+   there are no unlocks: every Pokémon in a table can be met from the start. */
+function gameFile(r){
+  const tablesOf = gen => gen.json.wild_encounter_groups[0].encounters, zonesOf = gen => Object.fromEntries(Object.entries(gen.json.zone_progression).map(([map, { unlocks, ...z }]) => [map, z]));
+  return { wild_encounter_groups:r.before.json.wild_encounter_groups, zone_progression:zonesOf(r.before),
+    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
+}
+
+const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile };
 if (node) module.exports = api; else root.RestorationTables = api;
 
 if (node && typeof require !== 'undefined' && require.main === module){
-  const args = process.argv.slice(2), take = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, seed = take('--seed'), map = take('--map');
-  if (!args[0]){ console.log('Usage: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"]'); process.exitCode = 1; return; }
+  const args = process.argv.slice(2), take = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, seed = take('--seed'), map = take('--map'), game = take('--game');
+  if (!args[0]){ console.log('Usage: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"] [--game wild_encounters.json]'); process.exitCode = 1; return; }
   const res = JSON.parse(require('fs').readFileSync(args[0], 'utf8')), P = require('./profilesData.js'), r = build(P, res, { seed:seed ?? res.seed ?? 1, dungeonAffinity:require('./dungeonData.js') });
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
   for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
+  if (game) require('fs').writeFileSync(game, JSON.stringify(gameFile(r), null, 2) + '\n');
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
     for (const m in a.tables) for (const t in a.tables[m]) console.log(`  ${m} ${t}\n    before ${z.tables[m] && z.tables[m][t] ? list(z, m, t) : 'none'}\n    after  ${list(a, m, t)}`); }

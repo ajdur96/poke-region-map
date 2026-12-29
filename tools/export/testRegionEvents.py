@@ -24,6 +24,7 @@ import regionEvents as re_  # noqa: E402
 
 ENGINE = os.environ.get('ENGINE_DIR')
 REGION = os.path.join(REPO, 'tests', 'fixtures', 'region-events', 'route101Events.json')
+RESTORATION_TABLES = os.path.join(REPO, 'tests', 'fixtures', 'restoration', 'wild_encounters.json')
 FORGE_TABLES = os.path.join(REPO, 'tests', 'fixtures', 'encounter-slice-package', 'encounters', 'wild_encounters.json')
 NEW_MAPS = os.path.join(REPO, 'tests', 'fixtures', 'grass3x3-package', 'maps')
 CAPACITY, BLOCK_AT = 0x10000, 0x20000
@@ -326,6 +327,37 @@ class RegionEventsTest(unittest.TestCase):
                     self.write(bad, manifest)
         with self.subTest('unknown species'), self.assertRaises(enc.EncounterError):
             self.write(spec, self.manifest, [])
+
+    def testRestoration(self):
+        """A map with a biome gets two entries, before and after restoration, each with its own tables and zone."""
+        forge = mf.readJson(RESTORATION_TABLES)
+        rest, name = forge['restoration'], 'MAP_ROUTE_1_2'
+        sets = [enc.mapsGroup(forge, '')['encounters'], rest['encounters']], [forge['zone_progression'], rest['zone_progression']]
+        species = sorted({m['species'] for tables in sets[0] for t in tables for k in enc.MON_TYPES if k in t for m in t[k]['mons']}
+                         | {e[k] for zones in sets[1] for z in zones.values() for e in z['evolutions'] for k in ('from', 'to')})
+        self.assertEqual(rest['biomes'][name], 'T4')
+        constants = dict(self.manifest['constants'], FLAG_RESTORED_T1=0x21, FLAG_RESTORED_T4=0x24, **{s: 1000 + i for i, s in enumerate(species)})
+        manifest = dict(self.manifest, constants=constants)
+        spec = {'format': re_.FORMAT, 'encounters': {'tables': RESTORATION_TABLES, 'maps': {name: 'MAP_ROUTE101'}}}
+        _, rom = self.write(spec, manifest)
+        reader = re_.Rom(rom)
+        slots = {f['type']: len(f['encounter_rates']) for f in enc.mapsGroup(forge, '')['fields']}
+        headers = ren.compiledHeaders(reader, rb.ROM_BASE + BLOCK_AT + struct.unpack_from('<I', rom, BLOCK_AT + 0x38)[0])
+        self.assertEqual([tuple(h[:4]) for h in headers[1:]], [(*self.route101, 4, 0), (*self.route101, 4, 1)])
+        for header, tables, zones in zip(headers[1:], *sets, strict=True):
+            labels = {t['base_label']: t for t in tables}
+            want = {i: {k: (labels['gRoute_1_2_' + t][k]['encounter_rate'], ren.monBytes(labels['gRoute_1_2_' + t][k], constants))
+                        for k in enc.MON_TYPES if k in labels['gRoute_1_2_' + t]} for i, t in enumerate(enc.TIMES)}
+            self.assertEqual(ren.decodeHeader(reader, header, slots)[1], want)
+            zone, unlocks = struct.unpack('<II', reader.read(struct.unpack_from('<I', header, 4)[0] + 8, 8))
+            self.assertEqual((struct.unpack('<BbH', reader.read(zone, 4))[2], unlocks), (len(zones[name]['evolutions']), 0))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'tables.json')
+            for what, change in {'unknown biome': {'biomes': {name: 'T99'}}, 'no biome': {'biomes': {}},
+                                 'no night after': {'encounters': [t for t in rest['encounters'] if t['base_label'] != 'gRoute_1_2_Night']}}.items():
+                mf.writeJson(path, dict(forge, restoration=dict(rest, **change)))
+                with self.subTest(what), self.assertRaises(enc.EncounterError):
+                    self.write({'format': re_.FORMAT, 'encounters': {'tables': path, 'maps': {name: 'MAP_ROUTE101'}}}, manifest)
 
     def testManifestOfAnotherRomRefused(self):
         with self.assertRaises(rb.RegionBlockError):
