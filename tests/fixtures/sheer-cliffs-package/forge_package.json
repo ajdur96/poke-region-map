@@ -1,0 +1,170 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "projectConfig",
+    "sheerCliffs"
+  ],
+  "maps": [
+    {
+      "file": "maps/SheerCliffs_0_0.json",
+      "group": "gMapGroup_SheerCliffs"
+    },
+    {
+      "file": "maps/SheerCliffs_1_0.json",
+      "group": "gMapGroup_SheerCliffs"
+    },
+    {
+      "file": "maps/SheerCliffs_0_1.json",
+      "group": "gMapGroup_SheerCliffs"
+    },
+    {
+      "file": "maps/SheerCliffs_1_1.json",
+      "group": "gMapGroup_SheerCliffs"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_SHEERCLIFFS_0_0",
+    "x": 17,
+    "y": 21,
+    "climb": true
+  },
+  "region": {
+    "name": "SheerCliffs",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_SHEERCLIFFS_0_0",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        },
+        "sheer": {
+          "foot": [
+            20,
+            21
+          ],
+          "ledge": [
+            20,
+            17
+          ],
+          "up": [
+            24,
+            13
+          ],
+          "reward": [
+            19,
+            9
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_SHEERCLIFFS_1_0",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_SHEERCLIFFS_0_1",
+        "openings": {
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_SHEERCLIFFS_1_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "sheer": {
+          "foot": [
+            24,
+            24
+          ],
+          "ledge": [
+            24,
+            20
+          ],
+          "up": [
+            20,
+            16
+          ],
+          "reward": [
+            23,
+            11
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

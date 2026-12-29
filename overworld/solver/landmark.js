@@ -128,7 +128,7 @@ function approach(at, reserved, N, clear, wide = 2){
   return false;
 }
 
-const api = { placeLandmark, placeAtSea, approach, hash };
+const api = { placeLandmark, placeAtSea, reroute, approach, hash };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldLandmark = api;
 })(typeof self !== 'undefined' ? self : this);

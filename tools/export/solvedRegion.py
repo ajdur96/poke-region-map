@@ -37,6 +37,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'lavaridge': ('gTileset_General', 'gTileset_Lavaridge'), 'fallarbor': ('gTileset_General', 'gTileset_Fallarbor'),
             'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
+            'sheercliffs': ('gTileset_General', 'gTileset_SheerCliffs'),       # engine/sheerCliffs
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
 INSIDE = {'landfill': ('gTileset_General', 'gTileset_Landfill'), 'wastehall': ('gTileset_General', 'gTileset_WasteHall'), 'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
@@ -262,10 +263,13 @@ REWARD_FLAGS = ['ROUTE_102_POTION', 'ROUTE_116_X_SPECIAL', 'ROUTE_104_PP_UP', 'R
                 'ROUTE_111_HP_UP', 'ROUTE_112_NUGGET', 'ROUTE_113_MAX_ETHER', 'ROUTE_113_SUPER_REPEL', 'ROUTE_114_RARE_CANDY', 'ROUTE_114_PROTEIN', 'ROUTE_115_SUPER_POTION', 'ROUTE_115_TM_FOCUS_PUNCH', 'ROUTE_115_IRON', 'ROUTE_116_ETHER']
 
 
-def itemBall(item, spot, n):
+CLIFF_ITEMS = ['ITEM_STAR_PIECE', 'ITEM_RARE_CANDY', 'ITEM_NUGGET', 'ITEM_PP_UP']         # what lies on top of a sheer cliff, in turn: the way up asks for Rock Climb
+
+
+def itemBall(item, spot, n, elevation=3):
     if n >= len(REWARD_FLAGS):
         raise RegionError(f'more than {len(REWARD_FLAGS)} rewards; tools/export/solvedRegion.py has a flag for each')
-    return {'graphics_id': 'OBJ_EVENT_GFX_ITEM_BALL', 'x': spot[0], 'y': spot[1], 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 1, 'movement_range_y': 1,
+    return {'graphics_id': 'OBJ_EVENT_GFX_ITEM_BALL', 'x': spot[0], 'y': spot[1], 'elevation': elevation, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 1, 'movement_range_y': 1,
             'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': item, 'script': 'Common_EventScript_FindItem', 'flag': f'FLAG_ITEM_{REWARD_FLAGS[n]}'}
 
 
@@ -370,6 +374,11 @@ def build(solved, name, start=None):
     drawn = squares + [{**s, 'secondary': tilesets[s['square']]} for s in scenery]
     inside, floorsOf, doors = insideMaps(solved, names, name)
     below, diveOf, lying = diveMaps(solved, names)
+    taken = len(solved.get('dives', [])) + sum('puzzle' in d['floors'][0] for d in solved.get('interiors', []))
+    cliffs = [i for i in real if squares[i].get('sheer')]
+    for k, i in enumerate(cliffs):
+        s = squares[i]['sheer']
+        lying[i] = itemBall(CLIFF_ITEMS[k % len(CLIFF_ITEMS)], s['reward'], taken + k, squares[i]['blocks'][s['reward'][1]*squares[i]['w'] + s['reward'][0]] >> 12)
     inside += below
     for i in diveOf:
         conns[i].append({'map': diveOf[i]['map'], 'offset': 0, 'direction': 'dive'})
@@ -409,11 +418,11 @@ def build(solved, name, start=None):
         'maps': [{'file': f'maps/{n}.json', 'group': g} for n, g in
                  inGroups(group, [n[0] for n in names[:len(real)]], [n[0] for n in names[len(real):] + look]) +
                  inGroups(f'{group}Inside', [m['map']['name'] for m in inside])],
-        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy},
+        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {})},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
              **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks', 'up') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {}), **({'dive': diveOf[i]} if i in diveOf else {})}} if q.get('landmark') else {}),
-             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
+             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

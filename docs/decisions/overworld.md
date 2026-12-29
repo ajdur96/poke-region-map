@@ -902,6 +902,14 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Volcano:** the same whole mountain in Mt. Chimney's red rock with a crater of lava on its top terrace, for every lava cave. Its pairs that Emerald never shows are `volcano` in `approvedPairs.json`. **Mines** always get a pit.
 - **Pits (`pit.js`), redrawn 2026-12-23:** the owner on the first drawing: "On the sides they look one level deep but at the north they look 3 levels deep. Also when there is a bend on the north end it doesn't seem to bend at all levels." Now two or three holes lie inside each other, so every side goes down the same number of steps and every bend is in every wall. Corners and south rims are the Safari Zone's sunken grass; only the wall round the doorway's arch is a new arrangement (OA-03). Owner, from the picture: three levels where the square has room, two where it is tight.
 
+### Sheer cliffs (built 2026-12-29)
+
+- **Where (owner, 2026-12-29: "Only on the steepest real ground"):** a square whose steepest 2% of land is at least 20 degrees and in the top class of the region's natural breaks (`src/forge/sheerGround.js`; the numbers are Claude's), where that land doesn't mostly look north. In Arlington that is (10, 1) Potomac River Walk and (11, 1) Georgetown Reservoir; the owner picked those two over turning north facing bluffs round.
+- **Look (owner approved the drawing 2026-12-29):** after Route 47 of HeartGold and SoulSilver. A wall that stands straight up, three tiles tall, a walkway two tiles deep, a second wall, and ground on top. The cliff's top row, ground and north rim are Emerald's; plain wall, holds, walkway and waterline are drawn for this project in Emerald's cliff colours (`engine/sheerCliffs`, "as many official tiles as much as we can"). The set also has Emerald's cave mouth on the plain wall, not placed yet: no cave leads out there.
+- **Rules (owner):** no stairs, only Rock Climb. They face east, west or south, never north. A square with one has no other cliffs, and no regular hill or mountain range stands in the eight squares round it; one-way ledges are fine.
+- **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
+- **Still open:** the Forge doesn't export the marks. `fromPlan.js` takes them as `plan.sheer`.
+
 ## Cycling Road (2026-12-27; the road is picked in the Forge, the deck is not built)
 
 **Decided (owner):**
