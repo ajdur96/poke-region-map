@@ -5029,9 +5029,8 @@ function generate(profiles, zoneRes, opt = {}){
   const grassN = zones.map((z, i) => fams.filter((f, j) => f.rep.methods.grass && fit[i][j] >= SET.minFit).length);
   const q = (outdoor.reduce((a, i) => a + Math.min(sTarget('grass', prs[i].P), grassN[i]), 0)) / Math.max(1, outdoor.reduce((a, i) => a + grassN[i], 0));
   const appear = new Map(), appearD = new Map();   // dungeons keep their own tally: no penalty against the map they sit in (decided)
-  const repeatAt = zi => opt.restore && opt.restore.repeat ? opt.restore.repeat[zones[zi].id] : repeatR;      // per map after habitat restoration's rules
-  const repeatFactor = (j, dg, zi) => { const R = repeatAt(zi), exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
-    return Math.pow(dg ? Math.pow(R, DUNGEON.repeatPower) : R, a/exp); };
+  const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
+    return Math.pow(dg ? Math.pow(repeatR, DUNGEON.repeatPower) : repeatR, a/exp); };
   /* Habitat restoration (restorationTables.js; opt.restore is absent for the normal tables and nothing below then applies).
      tags       zone id -> { suburbs, haunted, cliff: share of the grass table; farm: true }, tagWeight(tag, profile) >= 0.5 picks who a tag brings
      rare       profile -> how much likelier a type the region is short on (tag slots); newRare: the same for Pokémon new to a restored map
@@ -5047,7 +5046,7 @@ function generate(profiles, zoneRes, opt = {}){
     // a Pokémon that fits the habitat is a native, never tagged; cave specialists stay in caves
     if (!f.rep.methods.grass || caveOnly[j] || fit[zi][j] >= SET.minFit || needsPrey(f.rep) || !underCap(zi, f.rep.name)) return null;
     const w = RS.tagWeight(tag, f.rep); if (w < 0.5) return null;
-    const H = w*clim[zi][j], R = Math.pow(repeatAt(zi), tagTally.get(f.id) || 0), s = RS.rare(f.rep)*H*R*TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length;
+    const H = w*clim[zi][j], R = Math.pow(repeatR, tagTally.get(f.id) || 0), s = RS.rare(f.rep)*H*R*TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length;
     return s >= SET.minScore ? { key:f.id, j, fam:f, H, D:1, R, B:1, s:has(RS.from, zones[zi].id, f.rep.name) ? s*100 : s, tag } : null;
   }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
   /* One cast per dungeon (owner, 2026-12-13: a cave should feel like one place). Each floor's species count comes from
@@ -5063,7 +5062,7 @@ function generate(profiles, zoneRes, opt = {}){
     const wantN = Math.round(need[0] + (1 - DUNGEON.overlap)*need.slice(1).reduce((a, b) => a + b, 0));
     const pool = fams.map((f, j) => { const best = Math.max(0, ...floors.map(i => Math.max(fit[i][j], fitW[i][j])));
       if (best < SET.minFit) return null;
-      const s = best*repeatFactor(j, true, floors[0])*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
+      const s = best*repeatFactor(j, true)*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
       return s >= SET.minScore ? { key:f.id, j, fam:f, s } : null; }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     let cast = new Set(greedy(pool, Math.min(wantN, pool.length)).map(c => c.key));
     if (RS && RS.keep){                          // restored: everyone who lived on any floor, then a few new ones for the whole dungeon
@@ -5094,7 +5093,7 @@ function generate(profiles, zoneRes, opt = {}){
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
       if (!ok || (cast && !cast.set.has(f.id)) || !underCap(zi, p.name)) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
-      const D = dielMean(p), R = repeatFactor(j, dg, zi), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
+      const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
       if (s < SET.minScore && !(RS && RS.keep && has(RS.keep[z.id], method, p.name))) return null;      // whoever stays on a restored map stays, however common it is
       return { key:f.id, j, fam:f, H, D, R, B, s:RS && RS.keep && !has(RS.before, z.id, p.name) ? s*RS.newRare(p) : s };
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
@@ -5784,9 +5783,8 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
 
 /* res: { zones } from ZoneProfiles, with z.slope and z.rocky where they were measured. opt: { seed, excludeFamilies, dungeonAffinity } as for
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
-   repeatFor(base, maps of the biome, maps of every biome) -> repeat factor, to test a different one per biome; without it every map uses the rules' own.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
-        dex: biome -> { before, after }: the natives, which are what the player has to catch; tagged: zone id -> { before, after } names that don't count;
+        dex: biome -> { before, after }: every native; locals: the same, only those the player has to catch; tagged: zone id -> { before, after } names a tag brought;
         info: { added, moved, held, saved } } */
 function build(profiles, res, opt = {}){
   const biome = HN.nameZones(res, { coverAt:opt.coverAt }), towns = res.zones.filter(z => z.kind === 'town'), routes = res.zones.filter(z => z.kind === 'route'), open = res.zones.filter(z => z.kind !== 'dungeon');
@@ -5799,10 +5797,8 @@ function build(profiles, res, opt = {}){
     if (t.cliff) o.cliff = RULES.cliff;
     return [z.id, o]; }));
   const basic = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.rep]));
-  const maps = {}; for (const b of biome.values()) maps[b.biome] = (maps[b.biome] || 0) + 1;
-  const repeatOf = base => Object.fromEntries([...biome].map(([id, b]) => [id, opt.repeatFor ? opt.repeatFor(base, maps[b.biome], maps) : base]));
   const run = (repeatR, restore) => EG.generate(profiles, land, { seed:opt.seed, excludeFamilies:opt.excludeFamilies, dungeonAffinity:opt.dungeonAffinity, repeatR,
-    restore:{ repeat:repeatOf(repeatR), tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
+    restore:{ tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
   // how much likelier a Pokémon should be for the types this region is short on, from the routes' grass
   const rareIn = gen => { const mass = {}; let all = 0;
     for (const z of gen.zones) if (kind.get(z.id) === 'route') for (const list of Object.values(z.tables.grass || {})) list.forEach((n, i) => {
@@ -5860,16 +5856,20 @@ function build(profiles, res, opt = {}){
   } while (changed && ++tries < 12);
 
   // ----- who counts -----
-  const dex = {}, tagged = {};
+  // A native is a local where it lives on at least as large a share of the biome's maps as of the whole region's (location quotient of 1 or more).
+  // Elsewhere it is a visitor, a bonus. Everybody is a local somewhere, because the biomes' shares average out to the region's.
+  const dex = {}, locals = {}, tagged = {}, mapsWith = { before:{}, after:{} }, inBiome = { before:{}, after:{} }, count = (o, k) => { o[k] = (o[k] || 0) + 1; };
   for (const [stage, gen] of [['before', before], ['after', after]]) for (const z of gen.zones){
     const b = biome.get(z.id).biome, d = dex[b] = dex[b] || { before:new Set(), after:new Set() }, own = new Set();
     for (const [m, byT] of Object.entries(z.tables)) for (const n of Object.values(byT).flat()) if (nativeAt(z.id, m, n)) own.add(n);
-    own.forEach(n => d[stage].add(n));
+    count(inBiome[stage], b); own.forEach(n => { d[stage].add(n); count(mapsWith[stage], n); count(inBiome[stage], b + '|' + n); });
     (tagged[z.id] = tagged[z.id] || {})[stage] = [...namesOf(z)].filter(n => !own.has(n));
   }
-  for (const d of Object.values(dex)) for (const k in d) d[k] = [...d[k]];
+  for (const [b, d] of Object.entries(dex)){ locals[b] = {};
+    for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
+      locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build };
@@ -5881,7 +5881,7 @@ if (node && typeof require !== 'undefined' && require.main === module){
   const res = JSON.parse(require('fs').readFileSync(args[0], 'utf8')), P = require('./profilesData.js'), r = build(P, res, { seed:seed ?? res.seed ?? 1, dungeonAffinity:require('./dungeonData.js') });
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
-  for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${d.before.length} families to catch, ${d.after.length} after`);
+  for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
     for (const m in a.tables) for (const t in a.tables[m]) console.log(`  ${m} ${t}\n    before ${z.tables[m] && z.tables[m][t] ? list(z, m, t) : 'none'}\n    after  ${list(a, m, t)}`); }
@@ -10221,9 +10221,9 @@ function restorationTables(){
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null, coverAt:measured.coverAt }) };
   return bothCache.res;
 }
-// how many families the player has to catch before a biome can be restored: every native of its before tables
+// how many families the player has to catch before a biome can be restored: the locals of its before tables
 function showHabitatNeed(both){
-  const text = both ? 'Families to catch before a biome can be restored: ' + Object.entries(both.dex).sort((a, b) => b[1].before.length - a[1].before.length).map(([b, d]) => `${HabitatNames.BIOMES[b]} ${d.before.length}`).join(', ') + '. One catch counts in every biome where that family lives.' : '';
+  const text = both ? 'Families to catch before a biome can be restored: ' + Object.entries(both.locals).sort((a, b) => b[1].before.length - a[1].before.length).map(([b, d]) => `${HabitatNames.BIOMES[b]} ${d.before.length}`).join(', ') + '. Only locals count: families at least as common there as in the whole region.' : '';
   if ($('habitatNeed').textContent !== text) $('habitatNeed').textContent = text;
 }
 async function measureZones(){
@@ -10354,9 +10354,9 @@ $('zonesBtn').onclick = async () => {
   // can each biome's restoration task be cast from the Pokémon living here before it? (docs/specs/restoration-tasks.md)
   const restoration = RestorationCheck.check(PokemonProfiles, both.before, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData, both.after);
   const tablesOf = g => Object.fromEntries(g.zones.map(z => [z.id, z.tables]));
-  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex };
+  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration, restorationTables:restorationTablesOut,
-    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families to catch per biome, tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
+    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families that live in each biome, locals = the ones to catch there (at least as common as in the whole region), tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };

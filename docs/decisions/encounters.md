@@ -505,6 +505,12 @@ The generator answers four separate questions per table (zone × method × time 
     - The rest of the water rules are Claude's; the owner reviewed them and changed only the cutoff.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **The available Dex** of a habitat is every Pokémon native to its before tables, at any time of day and by any method (grass, rods, Surf, Rock Smash). Tagged Pokémon (suburbs, cliff, haunted) don't count (owner, 2026-12-26).
+    - **Only locals are required (owner, 2026-12-28: "Go with locals only"; built).** This narrows the line above. A family is a local when it lives on at least as large a share of the biome's maps as of the whole region's maps, which is a location quotient of 1 or more. Anyone else there is a visitor and a bonus.
+      - Why (owner): "Large biomes certainly ask too much." The owner suggested a limit of about 80 families.
+      - Longest list, every family then locals: Arlington 100 and 65, Chesapeake 84 and 60, Cascade 94 and 55, Wasatch 90 and 63, Page 72 and 61, Vatnajökull 103 and 79. Every family is a local in at least one biome. Any member of a family counts.
+      - Rejected: moving the repeat factor toward familiar in large biomes ("too bland, too many squares the same"), and moving it until no list passes 80. Also not taken: skipping families found on one map, and a flat limit of 50.
+      - A new region could still pass 80. The game has to show who is a local and who is a visitor.
+      - The Dex that opens a biome's minigame uses the same rule on the after tables (Claude's reading).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
   - The tasks can be completed before becoming Champion.

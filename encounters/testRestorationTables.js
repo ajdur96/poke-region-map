@@ -59,6 +59,13 @@ for (const res of regions) for (const seed of [1, 2]){
   const far = tagged.filter(id => r.tags[id].suburbs && !r.tags[id].haunted && !r.tags[id].cliff && share(A, id) > 0.11 && !r.info.held[id]);
   ok(!far.length, `suburbs fade (${JSON.stringify(count)})`);
   ok(r.info.added && Object.entries(r.dex).every(([, d]) => d.before.every(n => d.after.includes(n) || Object.values(r.info.moved).some(m => m.includes(n)))), 'a biome\'s after Dex holds its before Dex, apart from the cap');
+  for (const [s, gen] of [['before', r.before], ['after', r.after]]){
+    const all = new Set(Object.values(r.dex).flatMap(d => d[s])), need = new Set(Object.values(r.locals).flatMap(d => d[s])), most = Math.max(...Object.values(r.locals).map(d => d[s].length));
+    ok(all.size === need.size && Object.entries(r.locals).every(([b, d]) => d[s].length && d[s].every(n => r.dex[b][s].includes(n))), `everybody is a local somewhere ${s} restoration: ${need.size} families`);
+    if (s === 'before') ok(most <= 80, `the longest list to catch is ${most} (at most 80)`);
+    const lone = Object.keys(r.locals).find(b => gen.zones.filter(z => r.biome.get(z.id).biome === b).length === 1);
+    if (lone) ok(r.locals[lone][s].length === r.dex[lone][s].length, 'on a biome\'s only map, everybody is a local');
+  }
   ok(r.before.summary.regionalDexSpecies <= 500 && r.after.summary.regionalDexSpecies <= 550, `species: ${r.before.summary.regionalDexSpecies} before (at most 500), ${r.after.summary.regionalDexSpecies} after (at most 550)`);
   const g = s => mean(routes.map(id => day(s, id))).toFixed(1); console.log(`     day grass ${g(B)} -> ${g(A)} Pokémon per route; held ${JSON.stringify(Object.values(r.info.held).flatMap(h => Object.values(h).flat()))}; saved ${r.info.saved.length}; ${r.info.tries + 1} rounds, ${ms} ms`);
 }

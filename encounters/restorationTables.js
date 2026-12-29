@@ -66,9 +66,8 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
 
 /* res: { zones } from ZoneProfiles, with z.slope and z.rocky where they were measured. opt: { seed, excludeFamilies, dungeonAffinity } as for
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
-   repeatFor(base, maps of the biome, maps of every biome) -> repeat factor, to test a different one per biome; without it every map uses the rules' own.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
-        dex: biome -> { before, after }: the natives, which are what the player has to catch; tagged: zone id -> { before, after } names that don't count;
+        dex: biome -> { before, after }: every native; locals: the same, only those the player has to catch; tagged: zone id -> { before, after } names a tag brought;
         info: { added, moved, held, saved } } */
 function build(profiles, res, opt = {}){
   const biome = HN.nameZones(res, { coverAt:opt.coverAt }), towns = res.zones.filter(z => z.kind === 'town'), routes = res.zones.filter(z => z.kind === 'route'), open = res.zones.filter(z => z.kind !== 'dungeon');
@@ -81,10 +80,8 @@ function build(profiles, res, opt = {}){
     if (t.cliff) o.cliff = RULES.cliff;
     return [z.id, o]; }));
   const basic = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.rep]));
-  const maps = {}; for (const b of biome.values()) maps[b.biome] = (maps[b.biome] || 0) + 1;
-  const repeatOf = base => Object.fromEntries([...biome].map(([id, b]) => [id, opt.repeatFor ? opt.repeatFor(base, maps[b.biome], maps) : base]));
   const run = (repeatR, restore) => EG.generate(profiles, land, { seed:opt.seed, excludeFamilies:opt.excludeFamilies, dungeonAffinity:opt.dungeonAffinity, repeatR,
-    restore:{ repeat:repeatOf(repeatR), tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
+    restore:{ tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
   // how much likelier a Pokémon should be for the types this region is short on, from the routes' grass
   const rareIn = gen => { const mass = {}; let all = 0;
     for (const z of gen.zones) if (kind.get(z.id) === 'route') for (const list of Object.values(z.tables.grass || {})) list.forEach((n, i) => {
@@ -142,16 +139,20 @@ function build(profiles, res, opt = {}){
   } while (changed && ++tries < 12);
 
   // ----- who counts -----
-  const dex = {}, tagged = {};
+  // A native is a local where it lives on at least as large a share of the biome's maps as of the whole region's (location quotient of 1 or more).
+  // Elsewhere it is a visitor, a bonus. Everybody is a local somewhere, because the biomes' shares average out to the region's.
+  const dex = {}, locals = {}, tagged = {}, mapsWith = { before:{}, after:{} }, inBiome = { before:{}, after:{} }, count = (o, k) => { o[k] = (o[k] || 0) + 1; };
   for (const [stage, gen] of [['before', before], ['after', after]]) for (const z of gen.zones){
     const b = biome.get(z.id).biome, d = dex[b] = dex[b] || { before:new Set(), after:new Set() }, own = new Set();
     for (const [m, byT] of Object.entries(z.tables)) for (const n of Object.values(byT).flat()) if (nativeAt(z.id, m, n)) own.add(n);
-    own.forEach(n => d[stage].add(n));
+    count(inBiome[stage], b); own.forEach(n => { d[stage].add(n); count(mapsWith[stage], n); count(inBiome[stage], b + '|' + n); });
     (tagged[z.id] = tagged[z.id] || {})[stage] = [...namesOf(z)].filter(n => !own.has(n));
   }
-  for (const d of Object.values(dex)) for (const k in d) d[k] = [...d[k]];
+  for (const [b, d] of Object.entries(dex)){ locals[b] = {};
+    for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
+      locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build };
@@ -163,7 +164,7 @@ if (node && typeof require !== 'undefined' && require.main === module){
   const res = JSON.parse(require('fs').readFileSync(args[0], 'utf8')), P = require('./profilesData.js'), r = build(P, res, { seed:seed ?? res.seed ?? 1, dungeonAffinity:require('./dungeonData.js') });
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
-  for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${d.before.length} families to catch, ${d.after.length} after`);
+  for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
     for (const m in a.tables) for (const t in a.tables[m]) console.log(`  ${m} ${t}\n    before ${z.tables[m] && z.tables[m][t] ? list(z, m, t) : 'none'}\n    after  ${list(a, m, t)}`); }
