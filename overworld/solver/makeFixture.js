@@ -199,6 +199,9 @@ const REGIONS = {
     const { pastRocky, joins } = require('./fromPlan.js'), none = { role:'beyond', look:true, rocky:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:'1'.repeat(81), water:'0'.repeat(81) };
     for (const k of pastRocky(fx.squares)){ const [x, y] = k.split(',').map(Number); fx.squares.push({ x, y, ...none }); }
     Object.assign(fx, joins(fx.squares, 9)); return fx; },
+  // O8a cyclingRoad: two squares side by side with the Cycling Road's deck over them (deck.js)
+  cyclingRoad:() => ({ format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js cyclingRoad (written by hand, seed 9611)', N:36, per:9, cell:4, seed:9611, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, gridW:2, gridH:1,
+    squares:[0, 1].map(x => ({ x, y:0, role:'corridor', ports:{ W:x ? 7 : 5, E:x ? 5 : 7 }, path:[], trail:[], junction:null, crossings:[], mass:'0'.repeat(81), water:'0'.repeat(81), flat:true, deck:true })), seams:[{ a:0, b:1, side:'E' }] }),
   sheerCliffs:() => { const fx = makeWoodsFixture('sheerCliffs', 9522, CLIFFS); for (const q of fx.squares){ q.flat = true; if (q.x === q.y) q.sheer = true; } return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   gorge:() => makeHarborFixture('gorge', 9404, { steep:[[2, 1], [3, 1]] }).fixture,

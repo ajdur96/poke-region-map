@@ -323,6 +323,13 @@ def sheerCells(kb):
     return {**out, **{m['name']: (f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation'], 'landmark') for m in added['metatiles']}}
 
 
+def deckCells():
+    """The Cycling Road's tiles by name (deck.js): all of engine/cyclingRoad, and General's shaded grass."""
+    with open(os.path.join(ROOT, 'engine', 'cyclingRoad', 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    return {'28': (28, 0, 3, 'landmark'), **{m['name']: (f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation'], 'landmark') for m in added['metatiles']}}
+
+
 def waterCells(kb, sec):
     """{(key, collision, elevation): class} of the water, bank and bridge states; each must occur in vanilla or be one of our own ends."""
     out = {(m, 0, 1): 'W' for m in [*WATER_SHAPES.values(), *OCEAN_SHAPES.values()]}
@@ -396,9 +403,10 @@ def build(engine, sec):
     red = volcanoCells(kb) if wet else {}
     raised = raisedCells(kb) if wet else {}
     sheer = sheerCells(kb) if wet else {}
+    deck = deckCells() if wet else {}
     marks = {c for b in [*looks.values(), *(p for t in cities.values() for p in t['pieces'].values())] for c in b['cells'] if c} | {c for t in cities.values() for c in [t['street']['fill'], *t['street']['corners'].values()]} | ({*relief['cliff'].values(), *relief['stairs'], *relief['ledge'], *relief['rock'].values(), *(c for r in relief['rims'] for c in r.values()),
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
-                                                                           *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside'], *sheer.values()} if relief else set())
+                                                                           *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside'], *sheer.values(), *deck.values()} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
     index = {c: i for i, c in enumerate(keys)}
 
@@ -422,6 +430,7 @@ def build(engine, sec):
         if wet:      # a raised bridge's hill stands right at the bank; every other hill keeps off the water
             legal[''] |= {p for p in approvedFor(RAISED_SECONDARY, d) if max(p) < NUM_PRIMARY}
             legal[''] |= {p for p in approvedFor('sheercliffs', d) if max(p) < NUM_PRIMARY}      # General's rim at a sheer cliff's water
+            legal[''] |= {p for p in approvedFor('cyclingroad', d) if max(p) < NUM_PRIMARY}      # the shaded grass beside the Cycling Road
         ids = [(c, numericId(keyOf(c)), secOf(c)) for c in keys]
         out[d] = [[index[a], index[b], pairCount[d].get((a, b), 0)] for a, i, s in ids for b, j, t in ids
                   if (i, j) in legal[s or t] and (s == t or min(i, j) < NUM_PRIMARY)]
@@ -496,6 +505,7 @@ def build(engine, sec):
         out['raised'] = {'secondary': RAISED_SECONDARY, 'deck': [[index[c] for c in row] for row in raised['deck']],
                          'shadow': [index[c] for c in raised['shadow']], 'beside': index[raised['beside']]}
         out['sheer'] = {'secondary': 'sheercliffs', 'tiles': {k: index[c] for k, c in sheer.items()}}
+        out['deck'] = {'secondary': 'cyclingroad', 'tiles': {k: index[c] for k, c in deck.items()}}
     out['templates'] = [{'id': f['id'], 'w': f['w'], 'h': f['h'], 'classes': f['classes'], 'count': f['count']}
                         for f in atlas['features'] if f['type'] == 'softTemplate'
                         and (not f['secondaries'] or sec in f['secondaries'])]
