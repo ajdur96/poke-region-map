@@ -509,6 +509,10 @@ The generator answers four separate questions per table (zone × method × time 
     - **Claude's choices, open to change:** each switch shows how many families the player has to catch first, and there are All and None buttons. The switches only change what the Forge shows; the exports always hold both sets, and the game starts with nothing restored.
     - The Forge measures the maps by itself, in a few seconds. Until then the maps show a first guess.
     - Starters and the Safari Zone stay clear of every family the player can meet in the wild, before or after restoration, so no switch changes them (Claude). Before, they compared only with the tables of the moment.
+  - **Depaving in the game (T7; owner, 2026-12-29: "You can start the depaving too"; built on a test map, `engine/restorationTasks`):** a gardener on an abandoned parking lot asks for help. With A at a cracked slab the helper steps up and smashes it, and with A at the soil the player plants it. The eighth planted slab restores the urban biome.
+    - **Claude's choices, open to change:** eight slabs; the lot's look; every line of dialogue; no yes or no at each slab; the gardener opens the task until the professor's call exists; the helper is the first able Pokémon in the party that fits, and it leaves once the lot is done.
+    - **Caught in that biome** is now something a Pokémon remembers. It covers wild Pokémon on maps with the Forge's tables; gifts, eggs and Pokémon from older saves count for no biome.
+    - Followers stay an earned reward (ME-03): outside a task under way nothing follows.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.

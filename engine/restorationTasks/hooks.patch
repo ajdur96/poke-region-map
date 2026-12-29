@@ -1,0 +1,212 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index bc9688b..17cbddb 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -60,6 +60,7 @@
+ #include "constants/roulette.h"
+ #include "constants/script_menu.h"
+ #include "constants/seagallop.h"
++#include "constants/restoration_tasks.h"
+ #include "constants/secret_bases.h"
+ #include "constants/siirtc.h"
+ #include "constants/songs.h"
+@@ -1732,6 +1733,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/scripts/trainer_hill.inc"
+ 	.include "data/scripts/test_signpost.inc"
+ 	.include "data/scripts/follower.inc"
++	.include "data/scripts/restoration_tasks.inc"
+ 	.include "data/text/save.inc"
+ 	.include "data/text/birch_speech.inc"
+ 	.include "data/scripts/dexnav.inc"
+diff --git a/include/config/overworld.h b/include/config/overworld.h
+index 08d0fc3..9661f54 100644
+--- a/include/config/overworld.h
++++ b/include/config/overworld.h
+@@ -58,7 +58,7 @@
+                                                   // 16x32, 32x32, 64x64 etc are fine
+ #define OW_MON_WANDER_WALK             TRUE       // If true, OW Pokémon with MOVEMENT_TYPE_WANDER will walk-in-place in between steps.
+ // Follower Pokémon
+-#define OW_FOLLOWERS_ENABLED           FALSE      // Enables follower Pokémon, HGSS style. Requires OW_POKEMON_OBJECT_EVENTS. Note that additional scripting may be required for them to be fully supported!
++#define OW_FOLLOWERS_ENABLED           TRUE       // Enables follower Pokémon, HGSS style. Requires OW_POKEMON_OBJECT_EVENTS. Note that additional scripting may be required for them to be fully supported!
+ #define OW_FOLLOWERS_BOBBING           TRUE       // If TRUE, follower Pokémon will bob up and down during their idle & walking animations
+ #define OW_FOLLOWERS_POKEBALLS         TRUE       // If TRUE, follower Pokémon will emerge from the Poké Ball they are stored in, instead of a normal Poké Ball
+ #define OW_FOLLOWERS_WEATHER_FORMS     FALSE      // If TRUE, Castform and Cherrim gain FORM_CHANGE_OVERWORLD_WEATHER, which will make them transform in the overworld based on the weather.
+diff --git a/include/pokemon.h b/include/pokemon.h
+index 09ddeaf..1b40065 100644
+--- a/include/pokemon.h
++++ b/include/pokemon.h
+@@ -125,6 +125,7 @@ enum MonData {
+     MON_DATA_GIGANTAMAX_FACTOR,
+     MON_DATA_TERA_TYPE,
+     MON_DATA_EVOLUTION_TRACKER,
++    MON_DATA_BIOME_CAUGHT, // the biome it was met in, as the wild tables number them; 0 for one that was not wild
+ };
+ 
+ #define BLOCK_AI_DYNAMAX 15 // Used as dynamax level value by the AI to indicate this mon shouldn't dynamax
+@@ -152,7 +153,7 @@ struct PokemonSubstruct1
+     enum Move move2:11; // 2047 moves.
+     u16 evolutionTracker2:5;
+     enum Move move3:11; // 2047 moves.
+-    u16 unused_04:5;
++    u16 biomeCaught:5;
+     enum Move move4:11; // 2047 moves.
+     u16 unused_06:3;
+     u16 hyperTrainedHP:1;
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..79062d1 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -683,6 +683,28 @@ const u16 gTilesetPalettes_Facility[][16] =
+     INCGFX_U16("data/tilesets/secondary/facility/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_ParkingLot[] = INCGFX_U32("data/tilesets/secondary/parking_lot/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_ParkingLot[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/parking_lot/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_BikeShop[] = INCGFX_U32("data/tilesets/secondary/bike_shop/tiles.png", ".4bpp.fastSmol");
+ 
+ const u16 gTilesetPalettes_BikeShop[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..55ee84a 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -360,6 +360,17 @@ const struct Tileset gTileset_Facility =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_ParkingLot =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_ParkingLot,
++    .palettes = gTilesetPalettes_ParkingLot,
++    .metatiles = gMetatiles_ParkingLot,
++    .metatileAttributes = gMetatileAttributes_ParkingLot,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_BikeShop =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..96f07d0 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -96,6 +96,9 @@ const u16 gMetatileAttributes_PokemonDayCare[] = INCBIN_U16("data/tilesets/secon
+ const u16 gMetatiles_Facility[] = INCBIN_U16("data/tilesets/secondary/facility/metatiles.bin");
+ const u16 gMetatileAttributes_Facility[] = INCBIN_U16("data/tilesets/secondary/facility/metatile_attributes.bin");
+ 
++const u16 gMetatiles_ParkingLot[] = INCBIN_U16("data/tilesets/secondary/parking_lot/metatiles.bin");
++const u16 gMetatileAttributes_ParkingLot[] = INCBIN_U16("data/tilesets/secondary/parking_lot/metatile_attributes.bin");
++
+ const u16 gMetatiles_BikeShop[] = INCBIN_U16("data/tilesets/secondary/bike_shop/metatiles.bin");
+ const u16 gMetatileAttributes_BikeShop[] = INCBIN_U16("data/tilesets/secondary/bike_shop/metatile_attributes.bin");
+ 
+diff --git a/src/event_object_movement.c b/src/event_object_movement.c
+index 04c7234..a39e907 100644
+--- a/src/event_object_movement.c
++++ b/src/event_object_movement.c
+@@ -30,6 +30,7 @@
+ #include "party_menu.h"
+ #include "pokemon.h"
+ #include "pokeball.h"
++#include "restoration_tasks.h"
+ #include "random.h"
+ #include "region_map.h"
+ #include "rtc.h"
+@@ -2102,6 +2103,10 @@ u8 CreateVirtualObject(u16 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevati
+ struct Pokemon *GetFirstLiveMon(void)
+ {
+     u32 i;
++    struct Pokemon *helper = RestorationTask_GetFollower();
++
++    if (helper != NULL)
++        return helper;
+     for (i = 0; i < PARTY_SIZE; i++)
+     {
+         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+@@ -2335,7 +2340,7 @@ static bool8 GetMonInfo(struct Pokemon *mon, enum Species *species, bool32 *shin
+ // Retrieve graphic information about the following Pokémon, if any
+ bool8 GetFollowerInfo(enum Species *species, bool32 *shiny, bool32 *female)
+ {
+-    return GetMonInfo(GetFirstLiveMon(), species, shiny, female);
++    return GetMonInfo(RestorationTask_GetFollower(), species, shiny, female); // nothing follows outside a task
+ }
+ 
+ // Update following Pokémon if any
+diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
+index 0ca2993..63798ac 100644
+--- a/src/field_control_avatar.c
++++ b/src/field_control_avatar.c
+@@ -27,6 +27,7 @@
+ #include "metatile_behavior.h"
+ #include "overworld.h"
+ #include "pokemon.h"
++#include "restoration_tasks.h"
+ #include "safari_zone.h"
+ #include "script.h"
+ #include "secret_base.h"
+@@ -477,6 +478,10 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
+ static const u8 *GetInteractedMetatileScript(struct MapPosition *position, u8 metatileBehavior, enum Direction direction)
+ {
+     s8 elevation;
++    const u8 *script = Depaving_GetScriptAt(position->x, position->y);
++
++    if (script != NULL)
++        return script;
+ 
+     if (MetatileBehavior_IsPlayerFacingTVScreen(metatileBehavior, direction) == TRUE)
+     {
+diff --git a/src/pokemon.c b/src/pokemon.c
+index 542929c..bf5a1d0 100644
+--- a/src/pokemon.c
++++ b/src/pokemon.c
+@@ -2417,6 +2417,9 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
+                 }
+             }
+             break;
++        case MON_DATA_BIOME_CAUGHT:
++            retVal = GetSubstruct1(boxMon)->biomeCaught;
++            break;
+         case MON_DATA_EVOLUTION_TRACKER:
+             {
+                 struct PokemonSubstruct1 *substruct1 = GetSubstruct1(boxMon);
+@@ -2849,6 +2852,9 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
+         case MON_DATA_TERA_TYPE:
+             SET8(GetSubstruct0(boxMon)->teraType);
+             break;
++        case MON_DATA_BIOME_CAUGHT:
++            SET8(GetSubstruct1(boxMon)->biomeCaught);
++            break;
+         case MON_DATA_EVOLUTION_TRACKER:
+         {
+             union EvolutionTracker evoTracker;
+diff --git a/src/wild_encounter.c b/src/wild_encounter.c
+index e51d214..0b57b9e 100644
+--- a/src/wild_encounter.c
++++ b/src/wild_encounter.c
+@@ -524,2 +524,5 @@ void CreateWildMon(enum Species species, u8 level)
+     CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], species, level, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
++    u16 headerId = GetCurrentMapWildMonHeaderId();
++    u8 biome = headerId == HEADER_NONE ? 0 : gWildMonHeaders[headerId].biome;
++    SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_BIOME_CAUGHT, &biome);
+     GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);

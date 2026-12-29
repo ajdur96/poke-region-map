@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Depaving check (engine/restorationTasks): the task that restores the urban biome, played from start to end.
+
+Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/parking-lot-package into ENGINE):
+    python3 tests/emu/depavingTest.py ENGINE [--tables WILD_ENCOUNTERS_JSON] [--out DIR] [--timeout 300]
+
+1. Test build: a new game also has a Machop that was not caught in any biome. Once the test asks for it, the player
+   catches one on the lot the next time the saved game is loaded (the engine's own wild Pokemon and catching code, without the battle).
+2. tools/export/regionBlock.py gives the lot wild tables of tests/fixtures/restoration, before and after, as an urban (T7) map.
+3. One playthrough in headless mGBA (scriptDriver.c):
+     the first Machop doesn't count: the gardener says so and the pavement won't budge
+     with the one caught on the lot the task starts, and that Machop follows the player
+     it smashes a slab and the player plants the soil; saved, switched off and on, both are still done
+     the other seven, from above, below and the side, with FLAG_RESTORED_T7 set only by the last
+     saved and loaded once more, the planted patches can be walked on and the gardener is happy
+Exit code 0 when every step held.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, 'tools', 'export'))
+import engineManifest  # noqa: E402
+import mapFormat as mf  # noqa: E402
+import quickStart  # noqa: E402
+import regionBlock  # noqa: E402
+import regionEvents  # noqa: E402
+import walkTest  # noqa: E402
+from regionEventTest import STRING_VAR_4, steps  # noqa: E402
+from regionNewMapTest import compileDriver  # noqa: E402
+
+PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'parking-lot-package')
+TABLES = os.path.join(REPO, 'tests', 'fixtures', 'restoration', 'wild_encounters.json')
+FORGE_MAP = 'MAP_ROUTE_1_1'             # the map of TABLES whose wild Pokemon the lot gets, as urban ones
+ASK_VAR = 'VAR_UNUSED_0x40FF'           # the test's own: 1 asks for the catch
+START = 9, 12
+PATCHES = 8
+OBJ_EVENT_MON = 1 << 14             # include/constants/event_objects.h
+MARKER = '// depavingTest'
+CONTINUE = '    gExitStairsMovementDisabled = TRUE;\n    InitMatchCallCounters();\n'      # in CB2_ContinueSavedGame
+ON_SCRIPT = os.path.join('data', 'scripts', 'restoration_tasks.inc')
+
+
+def testBuild(engine, jobs):
+    give = f'        ScriptGiveMon({quickStart.STARTER}, {quickStart.STARTER_LEVEL}, ITEM_NONE);\n'
+    if MARKER not in open(os.path.join(engine, 'src', 'new_game.c'), encoding='utf-8').read():
+        walkTest.quickStart.apply(engine, [
+            ('src/new_game.c', give, give + '        ScriptGiveMon(SPECIES_MACHOP, 20, ITEM_NONE); // depavingTest\n'),
+            ('src/overworld.c', CONTINUE, f'    if (VarGet({ASK_VAR}) == 1) // depavingTest\n    {{\n        VarSet({ASK_VAR}, 2);\n'
+             '        do\n            CreateWildMon(SPECIES_MACHOP, 20);\n        while (GetMonGender(&gParties[B_TRAINER_OPPONENT_A][0]) != MON_MALE);\n        GiveCapturedMonToPlayer(&gParties[B_TRAINER_OPPONENT_A][0]);\n    }\n' + CONTINUE),
+            ('src/overworld.c', '#include "wild_encounter.h"\n', '#include "wild_encounter.h"\n#include "pokemon.h" // depavingTest\n')],
+            start=mf.readJson(os.path.join(PACKAGE, 'forge_package.json'))['quickStart'])
+    r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
+    if r.returncode:
+        walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('engine')
+    ap.add_argument('--tables', default=TABLES)
+    ap.add_argument('--timeout', type=int, default=300)
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
+    a = ap.parse_args()
+    engine = os.path.abspath(a.engine)
+    out = os.path.abspath(a.out or os.path.join(engine, 'depaving-test'))
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    testBuild(engine, a.jobs)
+    manifest = engineManifest.make(engine)
+    constants, charmap = manifest['constants'], regionEvents.loadCharmap(engine)
+
+    region, rom = os.path.join(out, 'region.json'), os.path.join(out, 'depaving.gba')
+    tables = mf.readJson(a.tables)
+    tables['restoration']['biomes'][FORGE_MAP] = 'T7'
+    mf.writeJson(os.path.join(out, 'tables.json'), tables)
+    mf.writeJson(region, {'format': 'poke-region-map-region/1', 'maps': [], 'encounters': {'tables': os.path.join(out, 'tables.json'), 'maps': {FORGE_MAP: 'MAP_PARKING_LOT'}}})
+    regionBlock.writeRom(os.path.join(engine, 'pokeemerald.gba'), rom, [], engine, region, manifest)
+
+    lot, saveBlock = walkTest.mapId(engine, 'ParkingLot'), walkTest.symbolAddress(engine, 'gSaveBlock1Ptr')
+    vars_, flags = walkTest.saveOffset(engine, 'vars'), walkTest.saveOffset(engine, 'flags')
+    textAt, objects = walkTest.symbolAddress(engine, STRING_VAR_4), walkTest.symbolAddress(engine, 'gObjectEvents')
+    source = open(os.path.join(engine, ON_SCRIPT), encoding='utf-8').read()
+
+    def varAt(name):
+        return vars_ + 2 * (constants[name] - 0x4000)
+
+    def says(what, label, boxes):
+        """Press A, expect the script's text with the helper's name in it, read it to the end."""
+        text = ''.join(re.findall(r'"(.*)"', re.search(rf'^{label}:\n((?:\t\.string ".*"\n)+)', source, re.M).group(1))).rstrip('$')
+        text = text.replace('{STR_VAR_1}', 'Machop').replace('\\n', '\n').replace('\\p', '\f').replace('\\l', '\v')
+        first = re.split('[\f\v]', text)[0]
+        return [f'tap|A: {what}|A|4', f'mem|{what}|{textAt}|0|{regionEvents.encodeText(first, charmap, label).removesuffix(bytes([255])).hex()}|-|300',
+                *[f'tap|read on {i}|B|200' for i in range(boxes)]]      # B, so one press too many does nothing
+
+    main, overworld = walkTest.symbolAddress(engine, 'gMain'), (walkTest.symbolAddress(engine, 'CB2_Overworld') | 1).to_bytes(4, 'little').hex()
+    smashed = planted = 0
+
+    def bits(name, value):
+        return f'via|{name}|{saveBlock}|{varAt("VAR_UNUSED_0x40F9" if "smashed" in name else "VAR_UNUSED_0x40FA")}|{value.to_bytes(2, "little").hex()}|-|400'
+
+    def patch(n):
+        """Facing patch n: the helper smashes it, then the player, back in place, plants it."""
+        nonlocal smashed, planted
+        smashed, planted = smashed | 1 << n, planted | 1 << n
+        return [f'tap|A on slab {n}|A|4', bits(f'slab {n} smashed', smashed), 'tap|the helper steps back|-|160',
+                f'tap|A on soil {n}|A|4', bits(f'soil {n} planted', planted), 'tap|settle|-|60']
+
+    def save(x, y):
+        """Start menu, SAVE, off and on."""
+        return ['tap|Start menu|START|40', *['tap|to SAVE|DOWN|12'] * toSave, 'tap|SAVE|A|200', 'tap|yes|A|400', 'tap|over the old one|A|900', 'tap|on|A|120', 'reset|off and on',
+                f'mem|back in the game|{main + 4}|0|{overworld}|A|5000', *['tap|settle|B|100'] * 3, f'at|where it was saved|{x}|{y}|{lot[0]}|{lot[1]}|3000', 'tap|settle|-|240']
+    toSave = 5                          # POKEDEX, POKEMON, BAG, POKENAV, PLAYER, SAVE
+    follower = (OBJ_EVENT_MON + constants['SPECIES_MACHOP']).to_bytes(2, 'little').hex()
+    actions = [
+        *steps(('UP', 9, 11), ('UP', 9, 10), ('UP', 9, 9), ('RIGHT', 9, 9)),
+        *says('no helper from the city', 'Depaving_Text_NoHelper', 6),
+        *steps(('LEFT', 8, 9), ('DOWN', 8, 9)), *says('it won\'t budge', 'Depaving_Text_WontBudge', 2),
+        f'poke|ask for a catch|{varAt(ASK_VAR)}|1', *save(8, 9),
+        *steps(('RIGHT', 9, 9), ('RIGHT', 9, 9)), *says('will you help', 'Depaving_Text_WillYouHelp', 3), 'shot|the question|1', 'tap|yes|A|200', *['tap|read on|B|150'] * 3, 'shot|the task starts|10',
+        *steps(('LEFT', 8, 9)), f'mem|the Machop follows|{objects}|576|{follower}|-|60', 'shot|the helper|40', *steps(('DOWN', 8, 9)),
+        'tap|A|A|50', 'shot|smashing|1', bits('slab 5 smashed', 1 << 5), 'tap|the helper steps back|-|160', 'shot|soil|1',
+        'tap|A on soil|A|4', bits('soil 5 planted', 1 << 5), 'tap|settle|-|60', 'shot|planted|1', *save(8, 9),
+        bits('still smashed', 1 << 5), bits('still planted', 1 << 5), 'shot|after the save|1']
+    smashed = planted = 1 << 5
+    unrestored = f'flag|not restored yet|{constants["FLAG_RESTORED_T7"]}|0|-|10'
+    actions += [
+        *steps(('LEFT', 7, 9), ('LEFT', 6, 9), ('LEFT', 5, 9), ('DOWN', 5, 9)), *patch(4),
+        *steps(('UP', 5, 8), ('UP', 5, 7), ('UP', 5, 7)), *patch(0),
+        *steps(('RIGHT', 6, 7), ('RIGHT', 7, 7), ('UP', 7, 7)), *patch(1),
+        *steps(*[('RIGHT', x, 7) for x in range(8, 12)], ('UP', 11, 7)), *patch(2),
+        *steps(*[('RIGHT', x, 7) for x in range(12, 15)], ('UP', 14, 7)), *patch(3),
+        *steps(('DOWN', 14, 8), ('DOWN', 14, 9), ('DOWN', 14, 9)), *patch(7), unrestored, 'shot|one to go|1',
+        *steps(('LEFT', 13, 9), ('DOWN', 13, 10), ('LEFT', 13, 10)), *patch(6)[:-1],
+        f'flag|the city is restored|{constants["FLAG_RESTORED_T7"]}|1|-|300', 'shot|restored|120', 'tap|read|A|300', 'tap|close|A|100',
+        *save(13, 10), 'shot|the meadow|1',
+        *steps(('LEFT', 12, 10), ('LEFT', 11, 10), ('UP', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4)]
+    assert smashed == planted == (1 << PATCHES) - 1
+
+    path = os.path.join(out, 'actions.txt')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(actions) + '\n')
+    try:
+        subprocess.run([compileDriver('scriptDriver', out), rom, out, f'0x{saveBlock:08X}', str(flags), *map(str, lot), *map(str, START), path], timeout=a.timeout)
+    except subprocess.TimeoutExpired:
+        print(f'driver stopped after {a.timeout}s')
+    try:
+        with open(os.path.join(out, 'scriptResult.json'), encoding='utf-8') as f:
+            result = json.load(f)
+    except (OSError, ValueError):
+        result = {}
+    done = result.get('actions', [])
+    for n, action in enumerate(done, 1):
+        if not action['ok']:
+            print(f'FAIL  {n} {action["name"]:<28} at {action["at"]}')
+    ok = bool(result.get('ok')) and len(done) == len(actions)
+    print(f'depaving test {"passed" if ok else "FAILED"}: {sum(d["ok"] for d in done)} of {len(actions)} actions')
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()

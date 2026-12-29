@@ -171,7 +171,7 @@ _Now: region map, editor and Town Map export are mature. R1 done Dec 22 (PR 20):
 **Draws on:** Arnis's per-element OSM processing (R3).
 
 ### C. Custom C and engine config
-_Now: C1 done (PR 49); C2 done (PR 54), its badge unlocks replaced by habitat restoration (encounters › Stage 7; every map's before and after tables are in the game, with one flag per biome that switches them; the 25 restoration tasks that set those flags are designed in `docs/specs/restoration-tasks.md`, not built); C3 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts, wild tables, the Town Map, Fly and heal locations all load from data._
+_Now: C1 done (PR 49); C2 done (PR 54), its badge unlocks replaced by habitat restoration (encounters › Stage 7; every map's before and after tables are in the game, with one flag per biome that switches them; the 25 restoration tasks that set those flags are designed in `docs/specs/restoration-tasks.md`; the first, depaving, plays from start to end on a test map, not yet placed in a region); C3 to C5 not started; the designs live in the story, mechanics and encounters logs. Engine C is on X8 (section X): scripts, events, warps, headers, connections, new maps and layouts, wild tables, the Town Map, Fly and heal locations all load from data._
 
 | Phase | Size | Needs | Done when |
 |---|---|---|---|
