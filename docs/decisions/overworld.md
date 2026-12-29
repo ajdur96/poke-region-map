@@ -927,7 +927,8 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Ties:** the longer straight run, then the region's seed.
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck has all its art in Emerald (checked 2026-12-29: Route 110's deck has stretches both ways).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
-- **Clear ground:** no square of the run is water or holds a town or landmark.
+- **Clear ground:** no square of the run holds a town or landmark. Water squares count since 2026-12-29 (owner: "Yes, if both ends are on land", picked from options); water at either end of a run is cut off. Before that no square could be water.
+- **Checked over water (2026-12-29, Chrome, real elevation, bundled roads):** around San Francisco SR-92 over the bay now qualifies (3 squares, 1 of them water); SR-4 still wins there. Tampa Bay and Hampton Roads have no qualifying run over water.
 - **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
 - **One per region.**
 
@@ -960,6 +961,14 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **North to south:** 741, 766, 742, with a post on both sides (816, 824, 832, 840 and 817, 825, 833, 841).
 - **Corners, copied from Route 110's layout (rows, columns):** east to south 76 to 82, 24 to 30; north to east 74 to 80, 13 to 19; east to north 28 to 33, 25 to 31; south to east 29 to 34, 8 to 14.
 - **New metatiles:** only the longer posts. They use Emerald's own 8x8 tiles: 709 and 710 for the middle, 725 and 726 for the foot, 723 and 724 for posts seen from the side.
+
+**Over water (2026-12-29).** The owner asked for "small streams, bays, rivers, etc". Which squares it may cross is under Clear ground above. Below a deck over water squares the route is surfed.
+
+Proposed by Claude, not approved by eye yet: [the deck over a stream, a river and a bay](../cycling-road/deck-over-water.png).
+
+- **Art:** Emerald's own water, banks and posts. Shaded river water is tile 270, the dark edge of Emerald's ponds; shaded sea is 456 and 457. The sample needs about 42 metatiles beyond the dry deck's, and 6 of them need new 8x8 tiles where a bank meets a post or the girder.
+- **Posts** may stand in water, as on Route 110, 6 tiles apart. A surfer passes between them.
+- **Rivers below the deck:** walkers need a low bridge, but the wooden bridge is in Rustboro and the deck in Mauville, and a square holds one secondary. Proposal: a combined tileset with the planks added to the deck's (OW-11 allows combined secondaries). Whether they fit isn't checked.
 
 **For the build, from the engine's code:** `FLAG_SYS_CYCLING_ROAD` keeps the player on the bike. The timed ride's code is there, but Emerald starts it in the gatehouses, so ours starts and ends on the ramps.
 

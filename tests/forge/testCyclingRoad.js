@@ -24,7 +24,11 @@ check(world([[line(1, 1, 0, 1, 3), M('I 1')], [line(5, 1, 0, 1, 3), M('I 2', 2)]
 { const sq = line(1, 1, 1, 0, 6), steps = new Map(); for (let i = 1; i < 6; i++) addWay(steps, keyOf(sq[i-1], sq[i]), M(i < 3 ? 'I 1' : 'I 2', 4));
   const got = rank({ routes:[sq], steps, free:() => true, keyOf, rand:() => 0 });
   check(got.length === 2 && got[0].road === 'I 2' && got[0].squares.length === 4 && got[1].squares.length === 3, 'one straight route on two roads is two runs'); }
-check(world([[line(1, 1, 1, 0, 5), M('I 1', 4)]], { free:s => s.x !== 3 }).length === 0, 'a town or water in the middle breaks a run');
+check(world([[line(1, 1, 1, 0, 5), M('I 1', 4)]], { free:s => s.x !== 3 }).length === 0, 'a town in the middle breaks a run');
+{ const sea = (n, ...wet) => world([[line(1, 1, 1, 0, n), M('I 1', 4)]], { wet:s => wet.includes(s.x) });
+  check(sea(5, 2, 3, 4)[0].squares.length === 5, 'a run may cross water between two land squares');
+  const cut = sea(5, 1, 5); check(cut.length === 1 && cut[0].squares.map(s => s.x).join() === '2,3,4', 'water at an end is cut off');
+  check(sea(4, 1, 4).length === 0 && sea(4, 1, 2, 3, 4).length === 0, 'a run too short without its water ends is out, and so is one all on water'); }
 check(world([[line(5, 1, -1, 0, 4), M('I 1', 4)]]).length === 1, 'a route walked the other way round counts too');
 { const r = world([[line(1, 1, 0, 1, 3), M('I 1', 3), M('I 1', 4)]])[0];
   check(r.lanes === 7 && goes(r) === 'north to south' && describe(r) === 'I 1 (motorway, about 7 lanes), 3 squares north to south', 'two carriageways are averaged'); }

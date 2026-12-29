@@ -1748,7 +1748,7 @@ function cyclingRoads(){
   if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed && m.info === state.gen.roadInfo) return m.roads;
   const placed = new Set(state.towns.flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
   const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), info:state.gen.roadInfo, keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
-    free:q => sqKind(q.x, q.y) !== 'water' && !placed.has(q.y*MW + q.x), rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
+    free:q => !placed.has(q.y*MW + q.x), wet:q => sqKind(q.x, q.y) === 'water', rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
   cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, info:state.gen.roadInfo, roads };
   return roads;
 }
