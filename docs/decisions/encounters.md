@@ -434,7 +434,7 @@ The generator answers four separate questions per table (zone × method × time 
 - Time-of-day tables and multiple slots count as one appearance.
 - Regional forms may share tables. No penalty between a dungeon and its containing map.
 - Most constrained zones are filled first.
-- Region-wide repeat factor: Familiar ↔ Diverse slider ×0.5–×1.0, default ×0.75. Why: the user chooses consistency vs variety; halving was too harsh.
+- Region-wide repeat factor: Familiar ↔ Diverse slider ×0.5–×1.0, default ×0.75. (The slider was removed 2026-12-29: 0.85 before restoration, 0.75 after; Stage 7.) Why: the user chooses consistency vs variety; halving was too harsh.
 - **Opportunity-adjusted repeat penalty (decided 2026-11-24).** The penalty depends on how many zones a species is suitable for: R_i = r^(appearances_i ÷ expected_i), where r is the Familiar ↔ Diverse slider value and expected_i grows with the share of zones the species is suitable for. Widespread species stay widespread; specialists are penalized after a few appearances. The slider remains the overall control. Test against the flat factor on Arlington.
   - Earlier version (changed): flat factor, same penalty per repeat for every species.
 
@@ -493,7 +493,7 @@ The generator answers four separate questions per table (zone × method × time 
       - A town map is restored too: it keeps its Pokémon and gains 2 to 4, scored with its pavement because towns are urban.
       - Each dungeon floor gains up to 2 new Pokémon and the whole dungeon up to 4, because a cave has no natural land to measure.
       - "Nobody disappears" means every Pokémon keeps one of the maps it had before. That way it also holds while only some biomes are restored.
-      - The Region variety slider only changes the tables without restoration. These two use 0.85 and 0.75.
+      - The two sets use a repeat factor of 0.85 and 0.75.
       - Until the livestock map is in the Forge, livestock Pokémon get the farm boost on every farm square.
       - Farm herds are 1.5 times likelier to be picked and twice as common once picked.
     - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
@@ -504,7 +504,11 @@ The generator answers four separate questions per table (zone × method × time 
   - **In game (built 2026-12-29):** the Forge's ENCOUNTER TABLES button now writes both sets, and the region block holds two entries for every map: before and after. One flag per biome, `FLAG_RESTORED_T1` to `FLAG_RESTORED_SM1`, tells the game which entry counts. A task ends with `setflag FLAG_RESTORED_T2`, and every map of that biome switches from the next encounter on. Other biomes keep their tables, and the save keeps the flag.
     - Badges no longer hold any species back: every Pokémon in a table can be met from the start. Levels and evolution still follow badges.
     - Grass, Surf, rods, Rock Smash, Match Call and the Pokédex area map all go by the entry in use.
-    - **Claude's choices, open to change:** the flags take the place of 25 unused ones (`0x021` to `0x039`). The button always writes these two sets, whatever the Habitats menu shows, so the Region variety slider no longer reaches the game.
+    - **Claude's choices, open to change:** the flags take the place of 25 unused ones (`0x021` to `0x039`). The button always writes these two sets, whatever the Forge shows.
+  - **A switch per biome in the Forge (owner, 2026-12-29: "get rid of the slider and just create a restoration switch for each biome found in the region"; built):** the Dex page has one switch for every biome of the region, and shows its maps before or after restoration. The Region variety slider and the Habitats menu are gone.
+    - **Claude's choices, open to change:** each switch shows how many families the player has to catch first, and there are All and None buttons. The switches only change what the Forge shows; the exports always hold both sets, and the game starts with nothing restored.
+    - The Forge measures the maps by itself, in a few seconds. Until then the maps show a first guess.
+    - Starters and the Safari Zone stay clear of every family the player can meet in the wild, before or after restoration, so no switch changes them (Claude). Before, they compared only with the tables of the moment.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
