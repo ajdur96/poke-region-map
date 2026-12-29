@@ -1,3 +1,64 @@
+diff --git a/include/constants/flags.h b/include/constants/flags.h
+index d7a0231..5c4dadd 100644
+--- a/include/constants/flags.h
++++ b/include/constants/flags.h
+@@ -52,31 +52,31 @@
+ #else
+ 
+ #define FLAG_UNUSED_0x020    0x20 // Unused Flag
+-#define FLAG_UNUSED_0x021    0x21 // Unused Flag
+-#define FLAG_UNUSED_0x022    0x22 // Unused Flag
+-#define FLAG_UNUSED_0x023    0x23 // Unused Flag
+-#define FLAG_UNUSED_0x024    0x24 // Unused Flag
+-#define FLAG_UNUSED_0x025    0x25 // Unused Flag
+-#define FLAG_UNUSED_0x026    0x26 // Unused Flag
+-#define FLAG_UNUSED_0x027    0x27 // Unused Flag
+-#define FLAG_UNUSED_0x028    0x28 // Unused Flag
+-#define FLAG_UNUSED_0x029    0x29 // Unused Flag
+-#define FLAG_UNUSED_0x02A    0x2A // Unused Flag
+-#define FLAG_UNUSED_0x02B    0x2B // Unused Flag
+-#define FLAG_UNUSED_0x02C    0x2C // Unused Flag
+-#define FLAG_UNUSED_0x02D    0x2D // Unused Flag
+-#define FLAG_UNUSED_0x02E    0x2E // Unused Flag
+-#define FLAG_UNUSED_0x02F    0x2F // Unused Flag
+-#define FLAG_UNUSED_0x030    0x30 // Unused Flag
+-#define FLAG_UNUSED_0x031    0x31 // Unused Flag
+-#define FLAG_UNUSED_0x032    0x32 // Unused Flag
+-#define FLAG_UNUSED_0x033    0x33 // Unused Flag
+-#define FLAG_UNUSED_0x034    0x34 // Unused Flag
+-#define FLAG_UNUSED_0x035    0x35 // Unused Flag
+-#define FLAG_UNUSED_0x036    0x36 // Unused Flag
+-#define FLAG_UNUSED_0x037    0x37 // Unused Flag
+-#define FLAG_UNUSED_0x038    0x38 // Unused Flag
+-#define FLAG_UNUSED_0x039    0x39 // Unused Flag
++#define FLAG_RESTORED_T1     0x21 // poke-region-map: set once a biome is restored, which gives its maps their second wild tables (wild_zone.h)
++#define FLAG_RESTORED_T2     0x22 // IUCN GET biome T2
++#define FLAG_RESTORED_T3     0x23 // IUCN GET biome T3
++#define FLAG_RESTORED_T4     0x24 // IUCN GET biome T4
++#define FLAG_RESTORED_T5     0x25 // IUCN GET biome T5
++#define FLAG_RESTORED_T6     0x26 // IUCN GET biome T6
++#define FLAG_RESTORED_T7     0x27 // IUCN GET biome T7
++#define FLAG_RESTORED_S1     0x28 // IUCN GET biome S1
++#define FLAG_RESTORED_S2     0x29 // IUCN GET biome S2
++#define FLAG_RESTORED_TF1    0x2A // IUCN GET biome TF1
++#define FLAG_RESTORED_F1     0x2B // IUCN GET biome F1
++#define FLAG_RESTORED_F2     0x2C // IUCN GET biome F2
++#define FLAG_RESTORED_F3     0x2D // IUCN GET biome F3
++#define FLAG_RESTORED_SF1    0x2E // IUCN GET biome SF1
++#define FLAG_RESTORED_SF2    0x2F // IUCN GET biome SF2
++#define FLAG_RESTORED_FM1    0x30 // IUCN GET biome FM1
++#define FLAG_RESTORED_MFT1   0x31 // IUCN GET biome MFT1
++#define FLAG_RESTORED_MT1    0x32 // IUCN GET biome MT1
++#define FLAG_RESTORED_MT2    0x33 // IUCN GET biome MT2
++#define FLAG_RESTORED_MT3    0x34 // IUCN GET biome MT3
++#define FLAG_RESTORED_M1     0x35 // IUCN GET biome M1
++#define FLAG_RESTORED_M2     0x36 // IUCN GET biome M2
++#define FLAG_RESTORED_M3     0x37 // IUCN GET biome M3
++#define FLAG_RESTORED_M4     0x38 // IUCN GET biome M4
++#define FLAG_RESTORED_SM1    0x39 // IUCN GET biome SM1
+ #define FLAG_UNUSED_0x03A    0x3A // Unused Flag
+ #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
+ #define FLAG_UNUSED_0x03C    0x3C // Unused Flag
 diff --git a/include/data.h b/include/data.h
 index 40aefb6..ad31560 100644
 --- a/include/data.h
@@ -60,7 +121,7 @@ index bfe680f..4fa8b60 100644
      return REGION_HOENN;
  }
 diff --git a/include/wild_encounter.h b/include/wild_encounter.h
-index f1e0b6a..79f507b 100644
+index f1e0b6a..8db4856 100644
 --- a/include/wild_encounter.h
 +++ b/include/wild_encounter.h
 @@ -1,6 +1,7 @@
@@ -82,7 +143,15 @@ index f1e0b6a..79f507b 100644
  };
  
  struct WildEncounterTypes
-@@ -45,7 +50,9 @@ struct WildPokemonHeader
+@@ -41,11 +46,17 @@ struct WildPokemonHeader
+ {
+     u8 mapGroup;
+     u8 mapNum;
++    // poke-region-map, set only in the region block: a map in a biome has two entries, before and after its restoration, and
++    // WildZone_IsInUse tells which one counts. 0: the map's only entry.
++    u8 biome;    // 1 + its FLAG_RESTORED_* from FLAG_RESTORED_T1
++    u8 restored; // whether the entry is the one after
+     const struct WildEncounterTypes encounterTypes[TIMES_OF_DAY_COUNT];
  };
  
  
@@ -349,7 +418,7 @@ index c26e61f..7aaba79 100644
          return NULL;
  
 diff --git a/src/match_call.c b/src/match_call.c
-index 6728f9b..222d43c 100644
+index 6728f9b..ebed2a8 100644
 --- a/src/match_call.c
 +++ b/src/match_call.c
 @@ -26,6 +26,7 @@
@@ -360,7 +429,17 @@ index 6728f9b..222d43c 100644
  #include "window.h"
  #include "field_name_box.h"
  #include "constants/abilities.h"
-@@ -1757,16 +1758,20 @@ static void PopulateSpeciesFromTrainerLocation(int matchCallId, u8 *destStr)
+@@ -1745,7 +1746,8 @@ static void PopulateSpeciesFromTrainerLocation(int matchCallId, u8 *destStr)
+         while (gWildMonHeaders[i].mapGroup != MAP_GROUP(MAP_UNDEFINED))
+         {
+             if (gWildMonHeaders[i].mapGroup == gRematchTable[matchCallId].mapGroup
+-             && gWildMonHeaders[i].mapNum == gRematchTable[matchCallId].mapNum)
++             && gWildMonHeaders[i].mapNum == gRematchTable[matchCallId].mapNum
++             && WildZone_IsInUse(&gWildMonHeaders[i]))
+                 break;
+ 
+             i++;
+@@ -1757,16 +1759,20 @@ static void PopulateSpeciesFromTrainerLocation(int matchCallId, u8 *destStr)
              numSpecies = 0;
              if (gWildMonHeaders[i].encounterTypes[timeOfDay].landMonsInfo)
              {
@@ -420,7 +499,7 @@ index 4d01b45..0011fbd 100644
  }
  
 diff --git a/src/pokedex_area_screen.c b/src/pokedex_area_screen.c
-index 79201e9..0506451 100644
+index 79201e9..3540d1d 100644
 --- a/src/pokedex_area_screen.c
 +++ b/src/pokedex_area_screen.c
 @@ -23,6 +23,7 @@
@@ -431,6 +510,15 @@ index 79201e9..0506451 100644
  #include "window.h"
  #include "constants/region_map_sections.h"
  #include "constants/rgb.h"
+@@ -337,7 +338,7 @@ static void FindMapsWithMon(enum Species species)
+     {
+         u32 headerSectionId = Overworld_GetMapHeaderByGroupAndId(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum)->regionMapSectionId;
+ 
+-        if (GetRegionMapType(headerSectionId) != currentRegionMapType)
++        if (GetRegionMapType(headerSectionId) != currentRegionMapType || !WildZone_IsInUse(&gWildMonHeaders[i]))
+             continue;
+ 
+         if (MapHasSpecies(&gWildMonHeaders[i].encounterTypes[gAreaTimeOfDay], headerSectionId, species))
 @@ -458,16 +459,7 @@ static bool8 MapHasSpecies(const struct WildEncounterTypes *info, u32 headerSect
  
  static bool8 MonListHasSpecies(const struct WildPokemonInfo *info, enum Species species, u16 size)
@@ -562,7 +650,7 @@ index e6e9175..709fd59 100644
              dimensionScale = 1;
          y = yOnMap / dimensionScale;
 diff --git a/src/wild_encounter.c b/src/wild_encounter.c
-index dd6a0c8..80b0632 100644
+index dd6a0c8..e51d214 100644
 --- a/src/wild_encounter.c
 +++ b/src/wild_encounter.c
 @@ -22,6 +22,7 @@
@@ -597,7 +685,7 @@ index dd6a0c8..80b0632 100644
  
  const struct WildPokemon gWildFeebas = {20, 25, SPECIES_FEEBAS};
  
-@@ -420,16 +425,17 @@ u8 ChooseWildMonLevel(const struct WildPokemon *wildPokemon, u8 wildMonIndex, en
+@@ -420,16 +425,18 @@ u8 ChooseWildMonLevel(const struct WildPokemon *wildPokemon, u8 wildMonIndex, en
  
  u16 GetCurrentMapWildMonHeaderId(void)
  {
@@ -614,11 +702,12 @@ index dd6a0c8..80b0632 100644
 -        if (gWildMonHeaders[i].mapGroup == gSaveBlock1Ptr->location.mapGroup &&
 -            gWildMonHeaders[i].mapNum == gSaveBlock1Ptr->location.mapNum)
 +        if (wildHeader->mapGroup == gSaveBlock1Ptr->location.mapGroup &&
-+            wildHeader->mapNum == gSaveBlock1Ptr->location.mapNum)
++            wildHeader->mapNum == gSaveBlock1Ptr->location.mapNum &&
++            WildZone_IsInUse(wildHeader))
          {
              if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_ALTERING_CAVE) &&
                  gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_ALTERING_CAVE))
-@@ -518,10 +524,21 @@ void CreateWildMon(enum Species species, u8 level)
+@@ -518,10 +525,21 @@ void CreateWildMon(enum Species species, u8 level)
      GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);
  }
  
@@ -642,7 +731,7 @@ index dd6a0c8..80b0632 100644
  #endif
  
  bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPokemonArea area, u8 flags)
-@@ -532,39 +549,39 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
+@@ -532,39 +550,39 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
      switch (area)
      {
      case WILD_AREA_LAND:
@@ -697,7 +786,7 @@ index dd6a0c8..80b0632 100644
          break;
      default:
      case WILD_AREA_FISHING:
-@@ -572,21 +589,26 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
+@@ -572,21 +590,26 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
          break;
      }
  
@@ -729,7 +818,7 @@ index dd6a0c8..80b0632 100644
  
      UpdateChainFishingStreak();
      CreateWildMon(wildMonSpecies, level);
-@@ -994,22 +1016,22 @@ u16 GetLocalWildMon(bool8 *isWaterMon)
+@@ -994,22 +1017,22 @@ u16 GetLocalWildMon(bool8 *isWaterMon)
          return SPECIES_NONE;
      // Land Pokémon
      else if (landMonsInfo != NULL && waterMonsInfo == NULL)
@@ -756,7 +845,7 @@ index dd6a0c8..80b0632 100644
      }
  }
  
-@@ -1025,7 +1047,7 @@ u16 GetLocalWaterMon(void)
+@@ -1025,7 +1048,7 @@ u16 GetLocalWaterMon(void)
          const struct WildPokemonInfo *waterMonsInfo = gWildMonHeaders[headerId].encounterTypes[timeOfDay].waterMonsInfo;
  
          if (waterMonsInfo)
@@ -765,7 +854,7 @@ index dd6a0c8..80b0632 100644
      }
      return SPECIES_NONE;
  }
-@@ -1104,7 +1126,7 @@ bool8 IsAbilityAllowingEncounter(u8 level)
+@@ -1104,7 +1127,7 @@ bool8 IsAbilityAllowingEncounter(u8 level)
      return TRUE;
  }
  
@@ -774,7 +863,7 @@ index dd6a0c8..80b0632 100644
  {
      u8 validIndexes[numMon]; // variable length array, an interesting feature
      u8 i, validMonCount;
-@@ -1114,7 +1136,9 @@ static bool8 TryGetRandomWildMonIndexByType(const struct WildPokemon *wildMon, e
+@@ -1114,7 +1137,9 @@ static bool8 TryGetRandomWildMonIndexByType(const struct WildPokemon *wildMon, e
  
      for (validMonCount = 0, i = 0; i < numMon; i++)
      {
@@ -785,7 +874,7 @@ index dd6a0c8..80b0632 100644
              validIndexes[validMonCount++] = i;
      }
  
-@@ -1158,9 +1182,9 @@ static u8 GetMaxLevelOfSpeciesInWildTable(const struct WildPokemon *wildMon, enu
+@@ -1158,9 +1183,9 @@ static u8 GetMaxLevelOfSpeciesInWildTable(const struct WildPokemon *wildMon, enu
  }
  
  #ifdef BUGFIX
@@ -797,7 +886,7 @@ index dd6a0c8..80b0632 100644
  #endif
  {
      if (GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_SANITY_IS_EGG))
-@@ -1171,9 +1195,9 @@ static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildM
+@@ -1171,9 +1196,9 @@ static bool8 TryGetAbilityInfluencedWildMonIndex(const struct WildPokemon *wildM
          return FALSE;
  
  #ifdef BUGFIX

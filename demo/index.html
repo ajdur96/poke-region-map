@@ -286,7 +286,7 @@
       <button id="pngRawBtn" title="Just the map, 4× size, for game assets">MAP-ONLY PNG</button>
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
-      <button id="encBtn" title="Wild encounters, step 4 (first pass): wild_encounters.json in pokeemerald-expansion format (Morning/Day/Evening/Night) plus a debug log of how each table was built">ENCOUNTER TABLES</button>
+      <button id="encBtn" title="wild_encounters.json for the game: every map's wild Pokémon by time of day, before and after its biome is restored, plus a debug log of how each table was built">ENCOUNTER TABLES</button>
       <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
       </div>
     <div class="actions">
@@ -314,7 +314,7 @@
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
         <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
       <div class="row" title="Each map's wild Pokémon before and after its biome is restored. The first look measures how steep the maps are, which takes a moment. Region variety doesn't change these two.">Habitats:
-        <select id="habitatStage"><option value="now">as in the game today</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
+        <select id="habitatStage"><option value="now">without restoration</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
       <div class="hint" id="habitatNeed"></div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
@@ -5742,7 +5742,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
  * time of day) has fewer Pokémon than before. A map that isn't restored yet keeps its before table, so both hold at every step on the way.
  *
  * Pure functions, no DOM: runs in the browser (window.RestorationTables) and in Node.
- * From a zone export of the Forge: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"]
+ * From a zone export of the Forge: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"] [--game wild_encounters.json]
  */
 (function (root){
 'use strict';
@@ -5888,16 +5888,26 @@ function build(profiles, res, opt = {}){
   return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
-const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build };
+/* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
+   ones before; "restoration" has each map's biome and the ones after. Restoring a biome replaces the badges a species waited for, so
+   there are no unlocks: every Pokémon in a table can be met from the start. */
+function gameFile(r){
+  const tablesOf = gen => gen.json.wild_encounter_groups[0].encounters, zonesOf = gen => Object.fromEntries(Object.entries(gen.json.zone_progression).map(([map, { unlocks, ...z }]) => [map, z]));
+  return { wild_encounter_groups:r.before.json.wild_encounter_groups, zone_progression:zonesOf(r.before),
+    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
+}
+
+const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile };
 if (node) module.exports = api; else root.RestorationTables = api;
 
 if (node && typeof require !== 'undefined' && require.main === module){
-  const args = process.argv.slice(2), take = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, seed = take('--seed'), map = take('--map');
-  if (!args[0]){ console.log('Usage: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"]'); process.exitCode = 1; return; }
+  const args = process.argv.slice(2), take = k => { const i = args.indexOf(k); return i < 0 ? null : args.splice(i, 2)[1]; }, seed = take('--seed'), map = take('--map'), game = take('--game');
+  if (!args[0]){ console.log('Usage: node encounters/restorationTables.js <zones.json> [--seed 1] [--map "part of a name"] [--game wild_encounters.json]'); process.exitCode = 1; return; }
   const res = JSON.parse(require('fs').readFileSync(args[0], 'utf8')), P = require('./profilesData.js'), r = build(P, res, { seed:seed ?? res.seed ?? 1, dungeonAffinity:require('./dungeonData.js') });
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
   for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
+  if (game) require('fs').writeFileSync(game, JSON.stringify(gameFile(r), null, 2) + '\n');
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
     for (const m in a.tables) for (const t in a.tables[m]) console.log(`  ${m} ${t}\n    before ${z.tables[m] && z.tables[m][t] ? list(z, m, t) : 'none'}\n    after  ${list(a, m, t)}`); }
@@ -10228,7 +10238,7 @@ function encounterTables(){
 }
 // The tables before and after habitat restoration (encounters/restorationTables.js). They need the steepness and exposed rock of every
 // map, which measureZones downloads; null until this region has them. Their variety
-// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables of the game today.
+// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables without restoration, which the game no longer uses.
 let measured = null, bothCache = null;
 function restorationTables(){
   if (!measured || measured.of !== zoneProfiles()) return null;
@@ -10258,7 +10268,7 @@ $('habitatStage').onchange = async e => {
   }
   if (v === 'now') encCache = null;
   spawnCache = null; planCache = null; safariCache = null; dexChanged(); render();
-  setStatus(v === 'now' ? 'Showing the wild Pokémon of the game today.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
+  setStatus(v === 'now' ? 'Showing the wild Pokémon without restoration, which the game no longer uses.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
 };
 // regional forms: dex = PokeAPI form id (sprite), natDex = national number (2026-12-14)
 const natOf = d => { const p = typeof PokemonProfiles !== 'undefined' && PokemonProfiles.species.find(s => s.dex === d); return p && p.natDex || d; };
@@ -10376,14 +10386,15 @@ $('zonesBtn').onclick = async () => {
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
-$('encBtn').onclick = () => {
+$('encBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
-  const er = encounterTables(); if (!er){ setStatus('Encounter generator not loaded.'); return; }
+  const m = await measureZones(); if (!m) return;     // the tables after restoration need the steepness and exposed rock of every map
+  const both = restorationTables(), { before, after } = both, { noSlope, noRock } = m;
   const base = (state.regionName || 'region').replace(/[^\w-]+/g, '_');
-  download('wild_encounters.json', new Blob([JSON.stringify(er.json, null, 2)], { type:'application/json' }));
+  download('wild_encounters.json', new Blob([JSON.stringify(RestorationTables.gameFile(both), null, 2)], { type:'application/json' }));
   setTimeout(() => download(`${base}_encounters_log.json`, new Blob([JSON.stringify({ regionName:state.regionName || 'Region', seed:state.seed,
-    exportedAt:new Date().toISOString(), summary:er.summary, zones:er.zones }, null, 1)], { type:'application/json' })), 400);
-  setStatus(`${er.summary.zones} zones · ${er.summary.tables} tables · ${er.summary.familiesUsed} species families used`);
+    exportedAt:new Date().toISOString(), summary:before.summary, zones:before.zones, restoration:{ summary:after.summary, zones:after.zones } }, null, 1)], { type:'application/json' })), 400);
+  setStatus(`${before.summary.zones} zones · ${before.summary.tables} tables before restoration and ${after.summary.tables} after · ${before.summary.regionalDexSpecies} species, then ${after.summary.regionalDexSpecies}${noSlope || noRock ? ' · some squares had no slope or rock data; export again for exact tables' : ''}`);
 };
 $('jsonBtn').onclick = async () => {
   if (!state.terrain) return;

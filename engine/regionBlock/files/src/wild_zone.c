@@ -1,4 +1,4 @@
-// Badge levels, species unlocks and evolved wild Pokemon (poke-region-map C2). The numbers per zone come from the
+// Badge levels, habitat restoration and evolved wild Pokemon (poke-region-map C2). The numbers per zone come from the
 // Forge (encounters/encounterGen.js, zone_progression) through tools/export/regionEncounters.py; the rules here are
 // the same as its levelPlan, which the Forge's previews show.
 #include "global.h"
@@ -27,6 +27,11 @@ static u32 CountBadges(void)
             count++;
     }
     return count;
+}
+
+bool32 WildZone_IsInUse(const struct WildPokemonHeader *header)
+{
+    return header->biome == 0 || FlagGet(FLAG_RESTORED_T1 + header->biome - 1) == header->restored;
 }
 
 void WildZone_GetLevelRange(const struct WildZone *zone, u8 *min, u8 *max)

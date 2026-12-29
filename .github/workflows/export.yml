@@ -169,8 +169,8 @@ jobs:
         run: python3 tests/emu/regionFlyTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package tests/fixtures/region-events/newMaps.json tests/fixtures/encounter-slice-package/townMap --out "$RUNNER_TEMP/regionFly"
       - name: Project settings (C1), Rock Climb up and down a wall and no running on mud (rebuilds with ROCK CLIMB on the starter)
         run: python3 tests/emu/projectConfigTest.py "$RUNNER_TEMP/engine" tests/fixtures/route101-package/maps/Route101.json --out "$RUNNER_TEMP/projectConfig"
-      - name: Forge encounter tables as data (X8), rolled on a new map and on Route 101 (it rebuilds with a roll log)
-        run: python3 tests/emu/regionEncounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package tests/fixtures/region-events/newMaps.json tests/fixtures/encounter-slice-package/encounters/wild_encounters.json --out "$RUNNER_TEMP/regionEncounters"
+      - name: Forge encounter tables as data (X8), rolled on a new map and on Route 101, before and after restoring a biome (it rebuilds with a roll log)
+        run: python3 tests/emu/regionEncounterTest.py "$RUNNER_TEMP/engine" tests/fixtures/grass3x3-package tests/fixtures/region-events/newMaps.json tests/fixtures/encounter-slice-package/encounters/wild_encounters.json tests/fixtures/restoration/wild_encounters.json --out "$RUNNER_TEMP/regionEncounters"
       - name: Surf sprites, their sheets, then on the water (over a map edge, a save, a battle, Dive and Fly; rebuilds starting in Mossdeep)
         run: |
           python3 -m unittest -v tools/export/testSurfSheets.py
