@@ -496,7 +496,11 @@ The generator answers four separate questions per table (zone × method × time 
       - The Region variety slider only changes today's tables. These two use 0.85 and 0.75.
       - Until the livestock map is in the Forge, livestock Pokémon get the farm boost on every farm square.
       - Farm herds are 1.5 times likelier to be picked and twice as common once picked.
-    - **Still to look at:** a new Pokémon can become the most common one on its map; by day it does on 45 of Arlington's 133 maps with grass. New and old are ranked together by habitat fit, time of day and how often the family already appears, so a fresh family with a good fit can rank first. The engine's fixed slots add to it: on Four Mile Run Walk 1, Komala should lead with 22% to Galarian Ponyta's 17%, but the slots give them 20% and 30%. The boost for rare types is not the cause; without it, it happens on 60 maps.
+    - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
+      - Before this, restoration marked residents down a second time at 0.75, and the leftover big slot could lift second place over first. A newcomer led by day on 45 of Arlington's 133 maps with grass; now on 18. The slots missed the scores by 16% of encounters; now by 7%.
+      - Newcomers get 23% of Arlington's daytime encounters. Species counts don't change.
+      - Rejected: residents always first (newcomers get 11%), fair slots only (newcomers still lead on 45 maps). Also tested: a fixed third for newcomers (they lead on 27).
+      - The tables before restoration, and the game's today, still use the old way of filling slots.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.

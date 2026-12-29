@@ -4,6 +4,7 @@
  * before   what a map has until its biome is restored. Pavement and crops leave the habitat score outside the urban biome (T7);
  *          suburbs, haunted and cliff Pokémon come only by tag, and farms only make herds commoner.
  * after    the same Pokémon plus 2 to 4 new ones, more on maps with more natural land. New ones favor types the region is short on.
+ *          New and old are ranked together, but the old ones keep the repeat penalty they had, so a newcomer only leads where it fits better.
  *          Suburbs and farm tags fade, haunted and cliff ones stay. No family is on more than 35% of the outdoor maps.
  *
  * Two safeguards, in this order: every Pokémon of a before table keeps at least one of the maps it had, and no table (method and
@@ -102,6 +103,7 @@ function build(profiles, res, opt = {}){
   const gain = z => high > low ? Math.round(few + (many - few)*Math.min(1, Math.max(0, (natural(z) - low)/(high - low)))) : few;
   const rare = rareIn(before), capN = Math.floor(RULES.capShare*open.length + 1e-9), homes = {}, held = {}, mustStay = new Set(), saved = [];
   for (const z of open) for (const n of had[z.id] || []) (homes[n] = homes[n] || []).push(z.id);
+  const paid = Object.fromEntries(before.zones.map(z => [z.id, Object.fromEntries(Object.values(z.log.tables).flatMap(l => l.chosen.map(c => [c.name, c.repeat])))]));
   let after, gone, tries = 0, changed;
   do {
     // a family over the cap keeps the maps that fit it best, and leaves the others
@@ -116,7 +118,7 @@ function build(profiles, res, opt = {}){
       keep[id] = Object.fromEntries(Object.entries(t).map(([m, byT]) => [m, new Set(Object.values(byT).flat().filter(n => !left(id, n) && nativeAt(id, m, n)))]));
       from[id] = new Set(Object.values(t.grass || {}).flat().filter(n => !left(id, n) && !nativeAt(id, 'grass', n)));
     }
-    after = run(rA, { tags:tagShares('after'), rare, newRare:rare, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
+    after = run(rA, { tags:tagShares('after'), rare, newRare:rare, paid, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
     changed = false;
     const now = new Map(after.zones.map(z => [z.id, z.tables])), has = byZone(after), hold = (id, m, n) => { const h = held[id] = held[id] || {}; (h[m] = h[m] || []).push(n); changed = true; };
     const isHeld = (id, m, n) => !!(held[id] && held[id][m] && held[id][m].includes(n));

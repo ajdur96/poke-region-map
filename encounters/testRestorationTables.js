@@ -49,6 +49,15 @@ for (const res of regions) for (const seed of [1, 2]){
   const slots = [...A.values()].flatMap(z => Object.entries(z.tables).flatMap(([m, t]) => Object.values(t).map(l => l.length === (m === 'grass' ? 12 : m === 'fish' ? 10 : 5) && l.every(Boolean))));
   ok(slots.every(Boolean), 'every table fills the engine\'s slots');
 
+  // fair ranking: residents keep their penalty, and the slots follow the shares
+  const log = (s, id) => (s.get(id).log.tables['grass Day'] || { chosen:[] }).chosen, days = [...A.keys()].filter(id => log(A, id).length && log(B, id).length), marked = [];
+  for (const id of days) for (const c of log(A, id)){ const b = log(B, id).find(x => x.name === c.name); if (b && !r.tagged[id].before.includes(c.name) && !(r.info.held[id] || {}).grass && b.repeat !== c.repeat) marked.push(`${c.name} at ${A.get(id).name}`); }
+  ok(!marked.length, 'nobody is marked down again for a map it already had ' + marked.slice(0, 3));
+  const off = mean(days.map(id => { const got = new Map(EG.tableShares(A.get(id).tables.grass.Day, 'grass')); return log(A, id).reduce((a, c) => a + Math.abs(c.share - got.get(c.name)), 0)/2; }));
+  ok(off < 0.1, `the slots miss the shares by ${(100*off).toFixed(1)}% on average`);
+  const lead = days.filter(id => r.info.added[id].includes(EG.tableShares(A.get(id).tables.grass.Day, 'grass')[0][0])).length;
+  ok(lead < 0.2*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
+
   // tags
   const share = (s, id, tag) => { const z = s.get(id), out = Object.entries(z.tables.grass || {}).map(([t]) => z.log.tables['grass ' + t].chosen.filter(c => r.tagged[id][s === B ? 'before' : 'after'].includes(c.name) && (!tag || w(tag, c.name))).reduce((a, c) => a + c.share, 0)); return Math.max(0, ...out); };
   const tagged = routes.filter(id => ['suburbs', 'haunted', 'cliff'].some(t => r.tags[id][t])), plain = routes.filter(id => !tagged.includes(id));

@@ -373,6 +373,19 @@ function fitSlots(sel, rates, rnd){
   return { slots, realized:Object.fromEntries([...got].map(([k, v]) => [k, v])) };
 }
 
+/* The same for restored maps (owner, 2026-12-28): each slot, biggest first, goes to whoever is furthest below its share, and
+   everyone still gets one. fitSlots hands out the smallest slots first, so a leftover big slot can lift second place over first. */
+function fairSlots(sel, rates){
+  const order = rates.map((r, i) => i).sort((a, b) => rates[b] - rates[a] || a - b), slots = new Array(rates.length).fill(null);
+  const got = new Map(sel.map(c => [c.key, 0])), count = new Map(got), short = c => c.share*100 - got.get(c.key);
+  order.forEach((si, k) => {
+    const without = sel.filter(c => !count.get(c.key)), open = without.length >= order.length - k ? without : sel;
+    const may = open.filter(c => !c.apex || (rates[si] <= 5 && count.get(c.key) < 2)), best = (may.length ? may : open).reduce((a, c) => short(c) > short(a) + 1e-9 ? c : a);
+    slots[si] = best; got.set(best.key, got.get(best.key) + rates[si]); count.set(best.key, count.get(best.key) + 1);
+  });
+  return { slots, realized:Object.fromEntries(got) };
+}
+
 function cosine(a, b){
   let d = 0, na = 0, nb = 0;
   for (const k in a){ na += a[k]*a[k]; if (k in b) d += a[k]*b[k]; }
@@ -440,6 +453,7 @@ function generate(profiles, zoneRes, opt = {}){
      tags       zone id -> { suburbs, haunted, cliff: share of the grass table; farm: true }, tagWeight(tag, profile) >= 0.5 picks who a tag brings
      rare       profile -> how much likelier a type the region is short on (tag slots); newRare: the same for Pokémon new to a restored map
      keep       zone id -> { method: Set of names } that stay, add: zone id -> how many new ones join; before: zone id -> Set of names it had
+     paid       zone id -> { name: repeat penalty it had before }: who was there first isn't marked down again
      from       zone id -> tagged names it had, drawn first when the tag still brings some; held: zone id -> { method: [names] } brought back
      capN       most outdoor maps a family may be on; claims: zone id -> Set of names that hold their place on that map */
   const RS = opt.restore || null, has = (o, id, n) => !!(o && o[id] && o[id].has(n));
@@ -542,7 +556,7 @@ function generate(profiles, zoneRes, opt = {}){
         const stay = RS && RS.keep && ((RS.keep[z.id] || {})[m] || new Set());
         if (stay){                                // restored map: everyone who stays, then a few new ones
           const old = cand.filter(c => stay.has(c.fam.rep.name)), room = Math.max(0, S_CAP[methodKey] - old.length - tagged.length);
-          old.forEach(c => { c.adj = c.s; });
+          old.forEach(c => { const R = (RS.paid[z.id] || {})[c.fam.rep.name]; if (R != null){ c.s *= R/c.R; c.R = R; } c.adj = c.s; });
           picked = [...old, ...greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1))];
         }
         const held = (RS && RS.held && (RS.held[z.id] || {})[m] || []).map(n => famOfName.get(n));   // brought back so the table is no smaller than before
@@ -568,7 +582,7 @@ function generate(profiles, zoneRes, opt = {}){
           const late = back.filter(c => !sel.some(x => x.key === c.key));
           if (late.length) slice(late.map(c => ({ ...c, share:1/late.length })), SET.floorShare*late.length);
           if (!sel.length) continue;
-          const fitted = fitSlots(sel, SLOTS[m], rnd);
+          const fitted = (stay ? fairSlots : fitSlots)(sel, SLOTS[m], rnd);
           (tables[m] = tables[m] || {})[t] = fitted.slots.map(c => c.fam);
           zoneLog.tables[`${m} ${t}`] = logTable(sel, fitted, St, cand, rejected, SLOTS[m]);
           sel.forEach(c => { if (!c.tag) zoneFams.add(c.key); });
@@ -586,7 +600,7 @@ function generate(profiles, zoneRes, opt = {}){
             const members = [...prev, ...pool.filter(c => !prev.includes(c))].slice(0, Math.max(prev.length, rod === 'superRod' ? S_CAP[rod] : n));
             prev = members;
             const sel = fin(members, SET.otherAlpha, null);
-            const fitted = fitSlots(sel, SLOTS[rod], rnd);
+            const fitted = (stay ? fairSlots : fitSlots)(sel, SLOTS[rod], rnd);
             rods[rod] = fitted.slots.map(c => c.fam);
             zoneLog.tables[`${rod} ${t}`] = logTable(sel, fitted, n, cand, rejected, SLOTS[rod]);
           }
