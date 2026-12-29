@@ -910,7 +910,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge, the deck is not built)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, not built)
 
 **Decided (owner):**
 
@@ -925,7 +925,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by the middle value of its ways, so a short stretch of turn lanes doesn't count for the whole road.
 - **Where class and lanes come from:** routes are laid on the bundled Natural Earth roads, which have no lanes. Once the map is up, the Forge asks OpenStreetMap for the tags and middle point of every numbered main road, without shapes, and matches them by road number and square. The route network never changes for it. If OpenStreetMap doesn't answer, the bundled class alone ranks the roads and the info box says so.
 - **Ties:** the longer straight run, then the region's seed.
-- **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
+- **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck has all its art in Emerald (checked 2026-12-29: Route 110's deck has stretches both ways).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
 - **Clear ground:** no square of the run is water or holds a town or landmark.
 - **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
@@ -935,10 +935,37 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 **What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
 
-**Open:**
+### The raised deck (designed 2026-12-29, not built)
 
-- Where the player gets a bike (nothing found in the story or mechanics logs), and whether walkers may use the deck.
-- Whether the deck has trainers, items or Route 110's timed ride.
+**Decided (owner):**
+
+- **Who rides:** "Bikes only" (picked from options). Walkers are turned back on the ramps, and the bike can't be put away on the deck.
+- **What is on it:** "Trainers and a timed ride" (picked from options).
+- **The bike:** "Bike shop near the Cycling Road" (picked from options). It is free, in the town closest to a ramp, or in the largest city where a region has no Cycling Road.
+- **Shape:** "some bends like route 110".
+- **Height:** higher than Emerald's. Why: "so that the player and large follow pokemon don't look strange going under."
+- **Sandy path:** it needs new tiles or "a rule so that no path like that goes under".
+
+**Proposed by Claude, accepted by the owner from the pictures ("this looks good!"):** [the deck with bends](../cycling-road/deck-with-bends.png) and [the two heights](../cycling-road/deck-low-and-high.png).
+
+- **Two tiles higher than Emerald's.** The girder is followed by three shaded rows instead of one, and each ramp is two tiles longer. A Steelix (a 64x64 sprite) then fits whole below the girder; at Emerald's height little more than its tail shows.
+- **The path rule:** a dirt path stops in the grass before the deck's shadow and starts again on the far side. Walkers cross on the grass, and no shaded dirt tiles are drawn.
+- **Bends:** Route 110's own four corners. The walkway is 2 tiles wide going east or west and 3 going north or south.
+- **Ramps** come down to the south, as both do on Route 110. The deck turns if the road runs another way.
+
+**How it is drawn** (metatiles of the Mauville secondary, unless they are below 512):
+
+- **On grass:** Route 110's corners stand over water. Put the grass tiles 2 and 3 in place of the water tiles 454 and 455, and the shaded grass tiles 402 and 386 in place of the shaded water 456 and 457.
+- **East to west, top to bottom:** rail 754, walkway 762 and 770, rail 778, girder 786 with a post (781) every 6 tiles, then shaded grass 28.
+- **North to south:** 741, 766, 742, with a post on both sides (816, 824, 832, 840 and 817, 825, 833, 841).
+- **Corners, copied from Route 110's layout (rows, columns):** east to south 76 to 82, 24 to 30; north to east 74 to 80, 13 to 19; east to north 28 to 33, 25 to 31; south to east 29 to 34, 8 to 14.
+- **New metatiles:** only the longer posts. They use Emerald's own 8x8 tiles: 709 and 710 for the middle, 725 and 726 for the foot, 723 and 724 for posts seen from the side.
+
+**For the build, from the engine's code:** `FLAG_SYS_CYCLING_ROAD` keeps the player on the bike. The timed ride's code is there, but Emerald starts it in the gatehouses, so ours starts and ends on the ramps.
+
+**Checked:** pictures only, not in the game. Walking under the deck, and riding across the edge between two maps on it, still need a test. Follower Pokémon are off in the engine; the owner said "no need to test followers right now".
+
+**Open (for the build):** where the trainers stand, what the timed ride gives, and how the deck's rows meet at the edge of two squares.
 
 ## Open
 
