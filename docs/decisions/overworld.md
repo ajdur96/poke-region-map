@@ -940,7 +940,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 ### The first deck in the map solver (built 2026-12-29)
 
-The owner's go: "Add that, and I think we can start building", for one deck across two squares, ridden in the game. [The solved pair](../cycling-road/first-built-deck.png), not approved by eye yet. The rest is Claude's.
+The owner's go: "Add that, and I think we can start building", for one deck across two squares, ridden in the game. [The solved pair](../cycling-road/first-built-deck.png), and [the ride in the game](../cycling-road/ride-in-the-game.png). The rest is Claude's.
 
 - **Shape (`overworld/solver/deck.js`):** three straight runs and two bends, west to east, with a ramp down to the south at each end. It lies over the seam in its middle run. Where runs, bends and ramps lie is drawn from the seed, 972 ways.
 - **Tiles (`engine/cyclingRoad`, 123 metatiles):** every pixel is Emerald's, put together by `buildKantoSets.py`. They keep 8 tiles off the pair's outer edges, so neighbours may have another tileset. The pairs are written by `approveCyclingRoad.js`.
@@ -948,7 +948,8 @@ The owner's go: "Add that, and I think we can start building", for one deck acro
 - **Trees under the deck (owner, 2026-12-29: "It should be able to pass above trees"):** the first version ended the trees at the seam in trunks just above the rail, because the only trees allowed there were ones Emerald puts above grass, so the row looked broken. Now their tops run right up to the rail, and the sliver above the rail shows treetops too.
 - **The way below:** trees at the seam and south of both ends of the deck send it round the north, under the deck, along its south side, and under it again. Clumps of trees are added first where they make the way longer, then anywhere, as long as nothing is cut off and no way is one tile wide.
 - **The gates (`gates.js`):** the deck is ridden from ramp to ramp, runs on over the seam and is left nowhere but at the ramps, and the way below is at least 1.5 times the ride in steps. The plan asks itself for 1.65, since a few trees can give way to the tiles.
-- **Bikes only:** triggers on both ramps turn walkers back and say why. On a bike they set `FLAG_SYS_CYCLING_ROAD`, so it can't be put away up there; at the foot it is cleared (`solvedRegion.py`).
+- **Bikes only:** triggers on both ramps turn walkers back and say why. On a bike they set `FLAG_SYS_CYCLING_ROAD`, so it can't be put away up there; on the ground at the foot it is cleared (`solvedRegion.py`). A trigger must change its own variable: one that changes nothing runs again every frame, and the bike stood still on the ramp's first tile until it did.
+- **Checked in the game (2026-12-29):** turned back on foot, up on the bike, over the seam, down, bike away, and back underneath, 342 of 342 steps.
 - **Not built:** a road that runs north to south, more than two squares, towns, water and road blocks below, trainers, the timed ride, the bike shop, and reading `cyclingRoad` from the Forge's export.
 
 ### The raised deck (designed 2026-12-29)
