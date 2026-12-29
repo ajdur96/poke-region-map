@@ -34,6 +34,7 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
   if (r.ok){
     const maps = () => r.squares.map(q => ({ ...q, blocks:q.blocks.slice(), ports:q.openings, sec:q.secondary, planned:true })), rules = ms => G.gameplay(kb, fx.secondary, ms, fx.seams).issues.map(i => i.rule), at = ([x, y]) => y*N + x, set = (b, coll, elev) => (b & 0x3ff) | (coll << 10) | (elev << 12);
     check(r.squares.every(q => q.secondary === 'cyclingroad'), 'both squares have its tileset'); check(rules(maps()).length === 0, 'the gates pass it as it is');
+    { const id = (q, x, y) => r.squares[q].blocks[y*N + x] & 0x3ff, row = r.squares[0].deck.seam[0] - 2, trees = y => [[0, N - 2], [0, N - 1], [1, 0], [1, 1]].every(([q, x]) => [198, 199].includes(id(q, x, y))); check(trees(row) && trees(row + 6), 'the hedge at the seam runs under the deck: treetops right up to the rail, and out again below the girder'); }
     const { ride, walk } = r.gates.gameplay.decks[0]; check(walk >= 1.5*ride, `ride ${ride} steps, walk ${walk}`);
     // each gate can fail
     let ms = maps(); const y = ms[0].deck.seam[0]; for (const k of ms[0].deck.seam) ms[0].blocks[k*N + 30] = set(ms[0].blocks[k*N + 30], 1, 0); check(rules(ms).includes('a deck nobody can ride from end to end'), 'a deck shut half way fails');

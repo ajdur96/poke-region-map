@@ -59,6 +59,7 @@ function build(p){
   for (const [q, { m }] of at){ const x = q % W, y = (q/W) | 0, open = beneath(x, y) && !offRamp(x, y);
     if (m === LANDING) cells.set(q, { m, coll:0, elev:0 });
     else if (FLOOR.has(m)) cells.set(q, { m, open, coll:0, elev:open ? BOTH : HIGH });
+    else if (m === RAIL && y === b - 1 && x >= HEDGE[0] && x <= HEDGE[1]) cells.set(q, { m, woods:true, coll:1, elev:0 });      // the hedge runs on beneath
     else cells.set(q, open && (m === RAIL || m === LOWER_RAIL || m === 786) ? { m, open, coll:0, elev:GROUND } : { m, coll:1, elev:0 }); }
   // one sun: the floor's shadow falls up to 3 tiles east and 3 + TALL south, less down a ramp
   const dark = new Set(), cast = (x, y, f) => { for (let j = 0; j <= Math.round((3 + TALL)*f); j++) for (let i = 0; i < (f < 1 ? 2 + Math.round(2*f) : 4); i++) if ((i || j) && y + j < H && x + i < W) dark.add(k(x + i, y + j)); };
@@ -72,8 +73,9 @@ function build(p){
   // the trees that part the ground: at the seam from the north down to the deck and from the deck a little on, and south of the deck at both its ends
   return { ...p, cells, dark, poles, seam:[b, b + 1], ramps:[rampA, rampC].map((x, i) => { const y = [a, c][i] + 5 + 2 + TALL; return { foot:[x, y + 1], landing:[[x, y], [x + 1, y]], top:[[x, y - 1], [x + 1, y - 1]] }; }) };
 }
-// The name of a tile: the metatile it comes from (28: shaded grass), s where the deck's shadow falls on it, u where the player passes beneath, and the posts on it
-const tileName = (v, dark, poles) => `${v.m}${dark ? 's' : ''}${v.open ? 'u' : ''}${poles ? `-${[...poles].sort().join('')}` : ''}`;
+// The name of a tile: the metatile it comes from (28: shaded grass), s where the deck's shadow falls on it, u where the player passes beneath,
+// t where trees run on under it, and the posts on it
+const tileName = (v, dark, poles) => `${v.m}${dark ? 's' : ''}${v.open ? 'u' : ''}${v.woods ? 't' : ''}${poles ? `-${[...poles].sort().join('')}` : ''}`;
 
 // every place a deck of two squares may lie
 const RANGE = { a:[9, 10], b:[20, 21], c:[9, 10, 11], west:[21, 22, 23], east:[43, 44, 45], rampA:[13, 14, 15], rampC:[54, 55, 56] };

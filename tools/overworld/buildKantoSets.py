@@ -74,6 +74,19 @@ class Cutter:
             self.tiles.append({'palette': k, 'parts': [key[0]]})
         return FIRST_TILE + self.at[key] | k << 12
 
+    def over(self, pictures):
+        """One 8x8 tile out of several of a palette, (folder, tile, palette) from the top one down, each seen where those above it are empty."""
+        parts, seen = [], 0
+        for folder, t, p in pictures:
+            sheet = self.half(folder).sheet
+            across = len(sheet[0])//8
+            mask = sum(1 << (8*y + x) for y in range(8) for x in range(8) if sheet[t//across*8 + y][t % across*8 + x]) & ~seen
+            seen |= mask
+            parts.append(f'{self.sources.index(folder)}:{t}:0:{self.sources.index(folder)}:{p}:{mask:x}')
+        k = self.palette(*pictures[0][::2])
+        self.tiles.append({'palette': k, 'parts': parts})
+        return FIRST_TILE + len(self.tiles) - 1 | k << 12
+
     def entries(self, primary, secondary, m, keep=None):
         """A metatile's eight entries and its layers, out of a pair of tilesets."""
         count, tiles, palettes = (640, 640, 7) if primary.endswith('frlg') else (512, 512, 6)
@@ -766,15 +779,17 @@ LIT, SHADED = {454: 2, 455: 3, 2: 2, 3: 3}, {456: 402, 457: 386, 402: 402, 386: 
 GRASS = {False: (2, 3, 3, 2), True: (402, 386, 386, 402)}
 POST = {'T': 852, 'M': (709, 710, 709, 710), 'F': (709, 710, 725, 726)}          # under the girder, Emerald's top end; then the lattice, down to its foot
 SHAFT, SHAFT_FOOT, POST_PALETTE = 723, 724, 3
+TREETOP = 4          # General's column of trees (metatiles 198 and 199)
 
 
 def cyclingRoad(engine):
     cut, out = Cutter(engine), []
     at = lambda t, p: 0 if not t else t | p << 12 if t < 512 and p < 6 else cut.tile(DECK[t >= 512], t % 512, p, DECK[p >= 6])          # noqa: E731
     seat = cut.half(DECK[1])
+    crown = cut.over([(DECK[0], TREETOP, 2), (DECK[0], GRASS[False][0], 2)])
     names = json.loads(subprocess.run(['node', os.path.join(ROOT, 'overworld', 'solver', 'deck.js'), '--names'], check=True, capture_output=True).stdout)
     for v in names:
-        m, dark, _, posts = re.fullmatch(r'(\d+)(s?)(u?)(?:-(\w+))?', v['name']).groups()
+        m, dark, _, woods, posts = re.fullmatch(r'(\d+)(s?)(u?)(t?)(?:-(\w+))?', v['name']).groups()
         m, posts = int(m), re.findall(r'[A-Z]e?', posts or '')
         dark = bool(dark) or m == 28
         half = cut.half(DECK[m >= 512])
@@ -796,11 +811,13 @@ def cyclingRoad(engine):
                     if entries[q][0] in (0, SHAFT_FOOT):
                         entries[q] = (0, 0, 0) if post[1:] and q > 5 else (SHAFT_FOOT if post[1:] else SHAFT, POST_PALETTE, 0)
         built = [at(t, p) for t, p, _ in entries]
+        if woods:          # above the rail, the tops of the trees behind it in place of bare grass
+            built[:2] = [crown, crown]
         out.append((v['name'], [b and b | turned for b, (_, _, turned) in zip(built, entries)], layers, 'NORMAL', v['coll'], v['elev']))
     write('cyclingRoad', cut, out, {
         'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29",
         'note': "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or "
-                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, and the posts on it.",
+                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, and the posts on it.",
         'tileset': 'gTileset_CyclingRoad', 'secondary': 'cyclingroad', 'folder': 'data/tilesets/secondary/cycling_road'})
 
 

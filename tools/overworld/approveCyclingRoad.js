@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const Deck = require(path.join(ROOT, 'overworld', 'solver', 'deck.js')), { kbIndex } = require(path.join(ROOT, 'overworld', 'solver', 'gates.js')), { loadKb } = require(path.join(ROOT, 'overworld', 'solver', 'loadKb.js')), FILE = path.join(ROOT, 'overworld', 'approvedPairs.json');
 const load = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
-const WOOD = [198, 199];        // Emerald's column of trees: under a girder it comes out from behind the deck, however tall it is
+const WOOD = [198, 199];        // Emerald's column of trees: it runs under the deck at the seam, in at the rail and out below the girder
 const ids = new Map(load('engine/cyclingRoad/metatiles.json').metatiles.map(m => [m.name, m.id])), id = v => ids.get(v.name) ?? +v.name;
 
 function pairs(){
@@ -20,7 +20,7 @@ function pairs(){
         // beside the deck, and instead of its shadow, there may be trees
         const next = x + dx < W && y + dy < H ? t.get(q + dy*W + dx) : null, last = x >= dx && y >= dy ? t.get(q - dy*W - dx) : null, soft = o => !o || o.name === '28';
         if (dy && soft(next) && v.name !== '28' && x >= HEDGE[0] && x <= HEDGE[1]) for (const b of behind) set[dir].add(a*1024 + b);
-        if (next) set[dir].add(a*1024 + id(next)); if (soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (soft(last)) for (const b of grass[dir][0]) set[dir].add(b*1024 + a); } } }
+        if (next) set[dir].add(a*1024 + id(next)); if (soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (soft(last)) for (const b of dy && v.name === '754t' ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
   const vanilla = kbIndex(loadKb(), 'cyclingroad').pairs, list = d => [...set[d]].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }
 const make = () => ({ id:'cycling-road', secondary:'cyclingroad', status:'pictures approved by the owner 2026-12-29', why:"The Cycling Road's raised deck after Emerald's Route 110, on grass and with longer posts (engine/cyclingRoad, overworld/solver/deck.js). Written by tools/overworld/approveCyclingRoad.js.", ...pairs() });
