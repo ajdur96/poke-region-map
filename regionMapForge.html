@@ -281,7 +281,7 @@
       <button id="pngRawBtn" title="Just the map, 4× size, for game assets">MAP-ONLY PNG</button>
       <button id="jsonBtn">EXPORT JSON</button>
       <button id="emeraldBtn" title="ZIP with the region map files and a script that installs them into a pokeemerald checkout">EXPORT TO POKEEMERALD</button>
-      <button id="encBtn" title="Wild encounters, step 4 (first pass): wild_encounters.json in pokeemerald-expansion format (Morning/Day/Evening/Night) plus a debug log of how each table was built">ENCOUNTER TABLES</button>
+      <button id="encBtn" title="wild_encounters.json for the game: every map's wild Pokémon by time of day, before and after its biome is restored, plus a debug log of how each table was built">ENCOUNTER TABLES</button>
       <button id="zonesBtn" title="Wild encounters, step 3: one environmental profile per route/town square (land cover, water, shores, relief, climate, habitat matches) as JSON">ENCOUNTER ZONES</button>
       </div>
     <div class="actions">
@@ -309,7 +309,7 @@
       <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
         <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
       <div class="row" title="Each map's wild Pokémon before and after its biome is restored. The first look measures how steep the maps are, which takes a moment. Region variety doesn't change these two.">Habitats:
-        <select id="habitatStage"><option value="now">as in the game today</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
+        <select id="habitatStage"><option value="now">without restoration</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
       <div class="hint" id="habitatNeed"></div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
@@ -4239,7 +4239,7 @@ function encounterTables(){
 }
 // The tables before and after habitat restoration (encounters/restorationTables.js). They need the steepness and exposed rock of every
 // map, which measureZones downloads; null until this region has them. Their variety
-// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables of the game today.
+// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables without restoration, which the game no longer uses.
 let measured = null, bothCache = null;
 function restorationTables(){
   if (!measured || measured.of !== zoneProfiles()) return null;
@@ -4269,7 +4269,7 @@ $('habitatStage').onchange = async e => {
   }
   if (v === 'now') encCache = null;
   spawnCache = null; planCache = null; safariCache = null; dexChanged(); render();
-  setStatus(v === 'now' ? 'Showing the wild Pokémon of the game today.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
+  setStatus(v === 'now' ? 'Showing the wild Pokémon without restoration, which the game no longer uses.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
 };
 // regional forms: dex = PokeAPI form id (sprite), natDex = national number (2026-12-14)
 const natOf = d => { const p = typeof PokemonProfiles !== 'undefined' && PokemonProfiles.species.find(s => s.dex === d); return p && p.natDex || d; };
@@ -4387,14 +4387,15 @@ $('zonesBtn').onclick = async () => {
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
-$('encBtn').onclick = () => {
+$('encBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
-  const er = encounterTables(); if (!er){ setStatus('Encounter generator not loaded.'); return; }
+  const m = await measureZones(); if (!m) return;     // the tables after restoration need the steepness and exposed rock of every map
+  const both = restorationTables(), { before, after } = both, { noSlope, noRock } = m;
   const base = (state.regionName || 'region').replace(/[^\w-]+/g, '_');
-  download('wild_encounters.json', new Blob([JSON.stringify(er.json, null, 2)], { type:'application/json' }));
+  download('wild_encounters.json', new Blob([JSON.stringify(RestorationTables.gameFile(both), null, 2)], { type:'application/json' }));
   setTimeout(() => download(`${base}_encounters_log.json`, new Blob([JSON.stringify({ regionName:state.regionName || 'Region', seed:state.seed,
-    exportedAt:new Date().toISOString(), summary:er.summary, zones:er.zones }, null, 1)], { type:'application/json' })), 400);
-  setStatus(`${er.summary.zones} zones · ${er.summary.tables} tables · ${er.summary.familiesUsed} species families used`);
+    exportedAt:new Date().toISOString(), summary:before.summary, zones:before.zones, restoration:{ summary:after.summary, zones:after.zones } }, null, 1)], { type:'application/json' })), 400);
+  setStatus(`${before.summary.zones} zones · ${before.summary.tables} tables before restoration and ${after.summary.tables} after · ${before.summary.regionalDexSpecies} species, then ${after.summary.regionalDexSpecies}${noSlope || noRock ? ' · some squares had no slope or rock data; export again for exact tables' : ''}`);
 };
 $('jsonBtn').onclick = async () => {
   if (!state.terrain) return;

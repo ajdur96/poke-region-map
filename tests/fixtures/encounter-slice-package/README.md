@@ -5,8 +5,8 @@ with the tables of its map `MAP_ROUTE_1_2` installed on vanilla Route 101 (`forg
 That table differs by time of day: Hoppip, Sewaddle, Budew and Happiny are missing from the Night
 table, and Trapinch is only in it.
 
-- `encounters/wild_encounters.json`: exactly what `EncounterGen.generate` returns as `json`, the
-  file the Forge's ENCOUNTER TABLES button downloads.
+- `encounters/wild_encounters.json`: exactly what `EncounterGen.generate` returns as `json`, as the
+  Forge exported it before habitat restoration (now: `tests/fixtures/restoration`).
 - `encounters/encounters_log.json`: the log's header only (region, seed, export time, summary); the
   per-zone log is left out to keep the fixture small. The harness reads only these fields.
 

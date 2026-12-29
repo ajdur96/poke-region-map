@@ -1,7 +1,7 @@
 #ifndef GUARD_WILD_ZONE_H
 #define GUARD_WILD_ZONE_H
 
-// Badge levels, species unlocks and evolved wild Pokemon (poke-region-map C2; EN-09, EN-10, PL-09).
+// Badge levels, habitat restoration and evolved wild Pokemon (poke-region-map C2; EN-09, PL-09; encounters, Stage 7).
 // A wild table with a zone (WildPokemonInfo.zone, only in the region block) goes by these rules. One without, such as
 // every compiled table, plays as the engine's own.
 
@@ -23,6 +23,11 @@ struct WildZone
     u16 evolutionCount;
     const struct WildEvolution *evolutions;
 };
+
+// Whether a map's entry in the wild tables is the one to use now. A map in a biome has one for before and one for after the
+// biome is restored. A script restores a biome with setflag FLAG_RESTORED_T2 (the code of its IUCN GET biome): every map of
+// the biome goes by its second tables from the next encounter on.
+bool32 WildZone_IsInUse(const struct WildPokemonHeader *header);
 
 void WildZone_GetLevelRange(const struct WildZone *zone, u8 *min, u8 *max);
 bool32 WildZone_IsSlotOpen(const struct WildPokemonInfo *info, u32 slot);

@@ -1,7 +1,7 @@
 // Tests for encounters/restorationTables.js. Usage: node encounters/testRestorationTables.js [zone export to test instead]
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8'));
-const RT = require('./restorationTables.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js');
+const RT = require('./restorationTables.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js');
 let fails = 0;
 const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const rep = new Map(EG.buildFamilies(P).map(f => [f.rep.name, f.rep]));
@@ -76,6 +76,11 @@ for (const res of regions) for (const seed of [1, 2]){
     if (lone) ok(r.locals[lone][s].length === r.dex[lone][s].length, 'on a biome\'s only map, everybody is a local');
   }
   ok(r.before.summary.regionalDexSpecies <= 500 && r.after.summary.regionalDexSpecies <= 550, `species: ${r.before.summary.regionalDexSpecies} before (at most 500), ${r.after.summary.regionalDexSpecies} after (at most 550)`);
+  // the file for the game: both sets under the same maps, a biome for each, and nobody waits for a badge
+  const file = RT.gameFile(r), rest = file.restoration, tablesOf = l => new Map(l.map(e => [e.base_label, e])), b4 = tablesOf(file.wild_encounter_groups[0].encounters), later = tablesOf(rest.encounters);
+  ok([...b4].every(([l, e]) => later.has(l) && Object.keys(e).every(k => k in later.get(l))), 'every table for the game has one for after restoration');
+  ok([...b4.values()].every(e => r.biome.get(r.before.zones.find(z => z.map === e.map).id).biome === rest.biomes[e.map] && rest.biomes[e.map] in RD.BIOMES), 'every map with tables has a biome with a task');
+  ok([file, rest].every(f => Object.values(f.zone_progression).every(z => !('unlocks' in z) && z.evolutions)) && Object.entries(file.zone_progression).every(([m, z]) => rest.zone_progression[m].floor === z.floor && rest.zone_progression[m].top_offset === z.top_offset), 'the same levels before and after, and no Pokémon waits for a badge');
   const g = s => mean(routes.map(id => day(s, id))).toFixed(1); console.log(`     day grass ${g(B)} -> ${g(A)} Pokémon per route; held ${JSON.stringify(Object.values(r.info.held).flatMap(h => Object.values(h).flat()))}; saved ${r.info.saved.length}; ${r.info.tries + 1} rounds, ${ms} ms`);
 }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
