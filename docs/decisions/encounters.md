@@ -464,13 +464,13 @@ The generator answers four separate questions per table (zone × method × time 
     - Tested on 5 km squares in a 320 km box around each region: Rocky is 4.3% of squares near Cascade and 4.6% near Wasatch (6.5% without geology). The Cascade region itself gets none; it is lowland.
     - Geology only filters: bedrock maps show the rock under the soil. Flat lava is missed.
     - Overtaken: slope of 35° or more, and a 25° to 40° ramp times canopy cover. Failed: the rock classes of GLC_FCS30D, which never appear here.
-  - **Habitat naming built (2026-12-27):** `encounters/habitatNames.js` gives every map and dungeon its biome, and `src/forge/rockyGround.js` measures exposed rock. Both run when the zones are exported (`habitat` and `rocky` in the file). The generator doesn't use them yet.
+  - **Habitat naming built (2026-12-27):** `encounters/habitatNames.js` gives every map and dungeon its biome, and `src/forge/rockyGround.js` measures exposed rock. Both run when the zones are exported (`habitat` and `rocky` in the file). The before and after tables use them (2026-12-28).
     - Fresh Cascade: Forest 54, Grassland 14, Town 17, Shoreline 4, Coastal sea 3, Built shoreline 1. Fresh Wasatch: Forest 26, Grassland 25, Town 17, Desert 4, Shrublands 4 (one of them Rocky), Lake 4. These counts are from before the 30% water cutoff (2026-12-28).
     - **One-third floor (owner, 2026-12-27):** a cover only names a map when it covers at least a third as much as the map's biggest natural cover. Without it, 23 of Cascade's 24 Grassland maps had more trees than grass, up to 79% trees and 15% grass. Rejected: a floor of one half, which left Wasatch one shrub map and no Rocky one.
     - Claude's readings: flat bare ground is desert in any climate; shrub in a dry climate (Köppen B) is semi-desert (T5); the location quotient compares with the average of the region's maps, towns included.
     - Not told apart yet, for lack of data in the Forge: reservoirs (F3), estuaries (FM1), dunes and sea cliffs (MT2).
     - **Not built yet:** the global rock type map. Outside the lower 48, no bare slope is taken away.
-  - **How squares are named, and tags (owner, 2026-12-25 evening; from `docs/handoffs/2026-12-25-habitat-rules.md`, PR 63; not built):**
+  - **How squares are named, and tags (owner, 2026-12-25 evening; from `docs/handoffs/2026-12-25-habitat-rules.md`, PR 63; built 2026-12-28):**
     - **Paved and farmed routes:** the unbuilt land names the habitat, and no route is urban. The 10% minimum stays a share of the whole square. A square with nothing natural at 10% takes the commonest natural cover of the 3×3 squares around it.
     - **Slope alone never sets a habitat.** It only sets a cliff tag. (Rocky, above, needs bare ground as well as slope.)
     - **The location quotient keeps comparing with the drawn region,** not the ecoregion.
@@ -479,7 +479,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **Rare types:** tag slots favor types the region is short on, and Pokémon new to a map after restoration favor them "even more" (owner). The habitat minimum still applies.
     - **After tables keep and add:** a restored map keeps its before Pokémon and gains 2 to 4 new ones (owner, 2026-12-27; up to 3 before that). The number follows the map's share of natural land (not paved, farmed or water), scaled within the region. The repeat factor (Familiar to Diverse) is 0.85 before and 0.75 after.
     - The numbers behind these are Claude's, from section 3 of that handoff; which ones the owner accepted is below.
-  - **Limits for the two tables (owner, 2026-12-26; not built):**
+  - **Limits for the two tables (owner, 2026-12-26; built 2026-12-28):**
     - The limit on how many maps one family may be on (25% until now) can be relaxed before restoration. After restoration it is 35%.
     - **How after tables stay under 35% (owner, 2026-12-27, picked on a card):** a cap, only after restoration. A family over 35% of the outdoor maps keeps the maps that fit it best, and another Pokémon fills each spot it leaves. Before restoration there is no cap.
       - **This is an exception to "after tables keep and add":** a capped family can leave a map it was on before restoration.
@@ -487,7 +487,21 @@ The generator answers four separate questions per table (zone × method × time 
     - **No map gets less than it had before restoration (owner, 2026-12-27).** If a table would shrink, it "keeps some of the Pokemon that would have been pushed out" (owner). Checked for every encounter method and time of day (Claude's reading of "less"). The ones with the best fit for the area stay first.
     - **No Pokémon disappears from the region (owner, 2026-12-27).** Every Pokémon in a before table still lives somewhere after restoration. This runs before the rule above.
     - The regional dex may reach 550 species after restoration. Before, the maximum stays 500.
-  - **Water maps and dungeons (2026-12-27; naming built, tables not; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
+  - **Before and after tables built in the Forge (2026-12-28; not in the game yet):** `encounters/restorationTables.js` follows the two items above and the cliff and farm lists below. The zone export holds both tables, and the Dex page can show either one. The ROM still uses today's tables, which didn't change.
+    - Species before and after: Arlington 443 and 523, Cascade 376 and 462, Wasatch 428 and 510, Chesapeake 414 and 495, Page 296 and 395, Vatnajökull 378 and 485. No table shrinks, nobody disappears, and no family is over 35%.
+    - **Claude's choices, open to change:**
+      - A town map is restored too: it keeps its Pokémon and gains 2 to 4, scored with its pavement because towns are urban.
+      - Each dungeon floor gains up to 2 new Pokémon and the whole dungeon up to 4, because a cave has no natural land to measure.
+      - "Nobody disappears" means every Pokémon keeps one of the maps it had before. That way it also holds while only some biomes are restored.
+      - The Region variety slider only changes today's tables. These two use 0.85 and 0.75.
+      - Until the livestock map is in the Forge, livestock Pokémon get the farm boost on every farm square.
+      - Farm herds are 1.5 times likelier to be picked and twice as common once picked.
+    - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
+      - Before this, restoration marked residents down a second time at 0.75, and the leftover big slot could lift second place over first. A newcomer led by day on 45 of Arlington's 133 maps with grass; now on 18. The slots missed the scores by 16% of encounters; now by 7%.
+      - Newcomers get 23% of Arlington's daytime encounters. Species counts don't change.
+      - Rejected: residents always first (newcomers get 11%), fair slots only (newcomers still lead on 45 maps). Also tested: a fixed third for newcomers (they lead on 27).
+      - The tables before restoration, and the game's today, still use the old way of filling slots.
+  - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
     - **Decided (owner, 2026-12-28):** the other dungeons get their own biome, such as S1 for caves and SM1 for sea caves.
@@ -495,16 +509,23 @@ The generator answers four separate questions per table (zone × method × time 
     - The rest of the water rules are Claude's; the owner reviewed them and changed only the cutoff.
   - **The professor calls about one biome at a time** (owner, 2026-12-26).
   - **The available Dex** of a habitat is every Pokémon native to its before tables, at any time of day and by any method (grass, rods, Surf, Rock Smash). Tagged Pokémon (suburbs, cliff, haunted) don't count (owner, 2026-12-26).
+    - **Only locals are required (owner, 2026-12-28: "Go with locals only"; built).** This narrows the line above. A family is a local when it lives on at least as large a share of the biome's maps as of the whole region's maps, which is a location quotient of 1 or more. Anyone else there is a visitor and a bonus.
+      - Why (owner): "Large biomes certainly ask too much." The owner suggested a limit of about 80 families.
+      - Longest list, every family then locals: Arlington 100 and 65, Chesapeake 84 and 60, Cascade 94 and 55, Wasatch 90 and 63, Page 72 and 61, Vatnajökull 103 and 79. Every family is a local in at least one biome. Any member of a family counts.
+      - Rejected: moving the repeat factor toward familiar in large biomes ("too bland, too many squares the same"), and moving it until no list passes 80. Also not taken: skipping families found on one map, and a flat limit of 50.
+      - A new region could still pass 80. The game has to show who is a local and who is a visitor.
+      - The Dex that opens a biome's minigame uses the same rule on the after tables (Claude's reading).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
   - The tasks can be completed before becoming Champion.
   - **The 25 tasks are decided (owner, 2026-12-26 to 2026-12-28; lists and region check built, tasks not):** one per GET biome on seven shared mechanics, done with a Pokémon caught in that biome. Tasks, role rules and what was rejected: `docs/specs/restoration-tasks.md`. The Pokémon for each role, after 201 vetoes by the owner: `encounters/restorationData.js`.
     - **The Forge checks each region** when the zones are exported: 3 families per helper, 1 per cast role (Claude's starting values).
     - **TMs count (owner, 2026-12-28, picked on a card)** for the planting, watering and smashing helpers. Rejected: only the moves learned by level.
-  - **Tasks return as minigames (owner's idea, 2026-12-28; not built):** once the player "fills the expanded Dex for each habitat", its task can be played again, "maybe with some other reward each time they do it, like money or items". Rewards and how often are open.
+  - **Tasks return as minigames (owner's idea, 2026-12-28; not built):** once the player "fills the expanded Dex for each habitat", its task can be played again, "maybe with some other reward each time they do it, like money or items".
+    - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day. Rejected: one paid run per biome per day (Claude's).
   - Replaces: EN-10's unlock by badges, rarest last (built in PR 54).
   - Rejected (owner): healing by species rather than by square, and healing the biggest habitat in stages; six habitat groups; tasks by the 20-odd SV labels (replaced by GET biomes); a separate checklist where a catch only counts in the habitat it was made in.
-  - **Who the cliff and farm tags pick (owner, 2026-12-26; not built):**
+  - **Who the cliff and farm tags pick (owner, 2026-12-26; built 2026-12-28, except the livestock map):**
     - **Cliff:** any type that lives mostly in Mountain or Rocky habitat, plus Rock and Ground types that live mostly in Cave habitat.
     - **Farm:** Pokémon whose real animal is on a map of livestock (cattle, buffalo, horses, sheep, goats, pigs, chickens, ducks), instead of Claude's handpicked list. Candidate map: annual gridded livestock, 5 km, CC BY 4.0, Zenodo 17128483 (not opened yet).
     - **Farm, crops:** the lines of Applin (apple), Smoliv (olive), Capsakid (chili), Pumpkaboo (pumpkin), Cottonee and Gossifleur (cotton), Sunkern (sunflower) and Cherubi (cherry).
