@@ -4387,7 +4387,8 @@ else root.CyclingRoad = api;
 </script>
 <script>
 // What a region export says about the land of each square, for the overworld maps (overworld/solver/fromPlan.js): yearly mean
-// temperature, which decides where a peak has snow, and the built-up share, which keeps raised bridges out of cities.
+// temperature, which decides where a peak has snow, and the built-up share, which keeps raised bridges out of cities,
+// and how steep its land is, with the squares that get sheer cliffs.
 // Loadable in the browser (SquareLand) and in Node.
 (function (root){
 'use strict';
@@ -4395,19 +4396,24 @@ else root.CyclingRoad = api;
 const NONE = v => v === null || v === undefined || !Number.isFinite(v);
 const round = (list, digits) => Array.from(list, v => (NONE(v) ? null : +v.toFixed(digits)));
 
-// g: { w, h, kmPerSquare, temp (°C by square, NaN where unknown) or null, tempSource, zoneLc (Uint8, nFields to a square, 255 = all of it) or null, nFields, builtUp: its field, estimated: from coarser land cover than WorldCover's own 10 m }
+const bySquare = (g, k) => { const out = Array(g.w*g.h).fill(null); for (const q of g.steep.by) out[q.y*g.w + q.x] = q[k]; return out; };
+
+// g: { w, h, kmPerSquare, temp (°C by square, NaN where unknown) or null, tempSource, zoneLc (Uint8, nFields to a square, 255 = all of it) or null, nFields, builtUp: its field, estimated: from coarser land cover than WorldCover's own 10 m,
+//      steep: what sheerGround.js survey() returns, or left out }
 // -> the export's "squareLand": lists by square, row by row, null where a value is unknown
 function pack(g){
   const n = g.w*g.h, built = g.zoneLc ? Array.from({ length:n }, (_, i) => g.zoneLc[i*g.nFields + g.builtUp]/255) : null;
-  return { width:g.w, height:g.h, kmPerSquare:g.kmPerSquare, temp:g.temp ? round(g.temp, 2) : null, ...(g.temp ? { tempSource:g.tempSource } : {}), builtUp:built && round(built, 3), ...(built && g.estimated ? { builtUpEstimated:true } : {}) };
+  return { width:g.w, height:g.h, kmPerSquare:g.kmPerSquare, temp:g.temp ? round(g.temp, 2) : null, ...(g.temp ? { tempSource:g.tempSource } : {}), builtUp:built && round(built, 3), ...(built && g.estimated ? { builtUpEstimated:true } : {}),
+    ...(g.steep ? { slopePixelM:g.steep.pixelM, steepest:bySquare(g, 'deg'), facingNorth:bySquare(g, 'north'), sheer:g.steep.sheer } : {}) };
 }
 
-// An export -> { temp, builtUp, kmPerSquare, elev, sub }, as fromPlan reads them; what an export does not hold is left out.
+// An export -> { temp, builtUp, kmPerSquare, elev, sub, sheer }, as fromPlan reads them; what an export does not hold is left out.
 // Exports from before "squareLand" still give the built-up share, by the land cover saved with them, but no temperature.
 function read(out, fields){
   const e = out.editorState || {}, own = out.squareLand, w = own ? own.width : out.emerald.width, h = own ? own.height : out.emerald.height, res = {};
   const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   if (own && own.temp) res.temp = own.temp;
+  if (own && own.sheer) res.sheer = own.sheer;
   if (own && own.builtUp) res.builtUp = own.builtUp;
   else if (e.zoneLc) res.builtUp = pack({ w, h, zoneLc:bytes(e.zoneLc.data), nFields:fields.length, builtUp:fields.indexOf('builtUp') }).builtUp;
   const km = own ? own.kmPerSquare : (out.sourceBounds || {}).kmPerSquare; if (!NONE(km)) res.kmPerSquare = km;
@@ -4522,6 +4528,53 @@ function rockyShare(slopeBare, kinds){
 const api = { MIN_DEG, MIN_SHARE, POINTS, geologyUrl, rockKind, rockyShare };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.RockyGround = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+// Which squares get sheer cliffs (overworld/solver/sheer.js): the region's steepest land, where it doesn't mostly look north
+// (owner, 2026-12-29: "Only on the steepest real ground"; "North facing cliffs would be hard to see").
+// How steep a square is: the slope that the steepest 2% of its land reaches, on the pixels of src/forge/squareSlope.js. Water is left out:
+// the elevation tiles are noise there. The squares that get one reach MIN_DEG and are among the steepest SHARE of the region's.
+// Loadable in the browser (SheerGround) and in Node.
+(function (root){
+'use strict';
+
+const S = typeof module !== 'undefined' && module.exports ? require('./squareSlope.js') : root.SquareSlope;
+const TOP = 0.02, MIN_DEG = 20;                 // share of the land; degrees. MIN_DEG is also what counts as steep land when its facing is asked
+const SHARE = 0.05;                             // of the region's squares, rounded up. Each cliff keeps hills out of nine squares, so mountains get few. Natural breaks were
+                                                // tried first: for Arlington their top class came and went with three squares more or less
+const MIN_LAND = 20, SHORE_M = 0.5;             // pixels of land a square must have; ground no higher than this is water
+
+// One square on the grid's frame. toPx, p, tiles: as in squareSlope.js. -> { deg, north: share of its steep land that looks north on the map }, or null
+function measure(q, toPx, p, tiles){
+  const at = (x, y) => { const t = tiles.get(Math.floor(x/256) + '/' + Math.floor(y/256)); return t ? t[(y % 256)*256 + x % 256] : NaN; };
+  const o = toPx(q.x, q.y, p.z), ex = toPx(q.x + 1, q.y, p.z), ey = toPx(q.x, q.y + 1, p.z), right = [ex.x - o.x, ex.y - o.y], down = [ey.x - o.x, ey.y - o.y], land = [];
+  const whole = S.measure(q, toPx, p, tiles, (deg, x, y) => {
+    const e = at(x + 1, y), w = at(x - 1, y), s = at(x, y + 1), n = at(x, y - 1); if (!(Math.min(at(x, y), e, w, s, n) >= SHORE_M)) return;
+    const gx = w - e, gy = n - s;                // downhill, in pixels; then along the map's own right and down
+    const r = gx*right[0] + gy*right[1], d = gx*down[0] + gy*down[1]; land.push([deg, d < 0 && -d >= Math.abs(r)]);
+  });
+  if (!whole || land.length < MIN_LAND) return null;          // too much of it didn't load, or it is water
+  land.sort((a, b) => b[0] - a[0]); const steep = land.filter(l => l[0] >= MIN_DEG);
+  return { deg:+land[Math.floor(TOP*(land.length - 1))][0].toFixed(1), north:steep.length ? +(steep.filter(l => l[1]).length/steep.length).toFixed(2) : 0 };
+}
+
+// list: [{ x, y, deg, north }] of a region's squares -> the squares that get a sheer cliff
+function pick(list){
+  const degs = list.map(q => q.deg).sort((a, b) => b - a), least = Math.max(MIN_DEG, degs[Math.ceil(SHARE*degs.length) - 1] || 0);
+  return list.filter(q => q.deg >= least && q.north < 0.5).map(q => ({ x:q.x, y:q.y }));
+}
+
+// All squares of a region -> { pixelM, by:[{ x, y, deg, north }], sheer:[{ x, y }] }, for the region's export (squareLand.js)
+function survey(squares, toPx, p, tiles){
+  const by = squares.map(q => ({ x:q.x, y:q.y, ...measure(q, toPx, p, tiles) })).filter(q => q.deg !== undefined);
+  return { pixelM:p.pixelM, by, sheer:pick(by) };
+}
+
+const api = { TOP, MIN_DEG, SHARE, measure, pick, survey };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.SheerGround = api;
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
@@ -10494,7 +10547,15 @@ async function zoneSlopes(zones){
   const g = state.gen, key = [g.z, g.o.x, g.o.y, g.ex.x, g.ex.y].join() + '|' + zones.map(z => `${z.square.x},${z.square.y}`).join(';');
   if (slopeCache && slopeCache.key === key) return slopeCache;
   const toPx = (u, v, z) => { const p = gridToPx(g, u, v), f = 2 ** (z - g.z); return { x:p.x*f, y:p.y*f }; };
-  const squares = zones.map(z => z.square), p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = new Map(), N = 2 ** p.z;
+  const squares = zones.map(z => z.square), p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = await elevTiles(p);
+  const res = { key, pixelM:p.pixelM, by:squares.map(q => SquareSlope.measure(q, toPx, p, tiles)) };
+  res.rocky = await zoneRocky(zones, toPx, p, tiles);
+  if (res.by.every(Boolean) && res.rocky.every(r => r !== undefined)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
+  return res;
+}
+// The elevation tiles of a SquareSlope plan: "x/y" -> heights. One that doesn't load is left out
+async function elevTiles(p){
+  const tiles = new Map(), N = 2 ** p.z;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256;
   const ctx = cv.getContext('2d', { willReadFrequently:true }), queue = [...p.tiles]; let done = 0;
   const worker = async () => { while (queue.length){
@@ -10504,13 +10565,23 @@ async function zoneSlopes(zones){
       ctx.drawImage(img, 0, 0); const d = ctx.getImageData(0, 0, 256, 256).data, e = new Float32Array(65536);
       for (let i = 0; i < 65536; i++) e[i] = SquareSlope.elevOf(d[i*4], d[i*4 + 1], d[i*4 + 2]);
       tiles.set(k, e);
-    } catch (e) {}                                    // a missing tile leaves its squares without a slope
+    } catch (e) {}
     setStatus(`Measuring slope: ${++done}/${p.tiles.size} elevation tiles…`);
   } };
   await Promise.all(Array.from({ length:8 }, worker));
-  const res = { key, pixelM:p.pixelM, by:squares.map(q => SquareSlope.measure(q, toPx, p, tiles)) };
-  res.rocky = await zoneRocky(zones, toPx, p, tiles);
-  if (res.by.every(Boolean) && res.rocky.every(r => r !== undefined)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
+  return tiles;
+}
+// How steep every route and town square's land is and which get sheer cliffs (src/forge/sheerGround.js), for the region's export.
+// missing: elevation tiles that didn't load
+let sheerCache = null;
+async function sheerSquares(){
+  const g = state.gen, squares = [...new Map(zoneProfiles().zones.filter(z => !z.dungeon).map(z => [z.square.x + ',' + z.square.y, z.square])).values()];
+  const key = [g.z, g.o.x, g.o.y, g.ex.x, g.ex.y].join() + '|' + squares.map(q => `${q.x},${q.y}`).join(';');
+  if (sheerCache && sheerCache.key === key) return sheerCache;
+  const toPx = (u, v, z) => { const p = gridToPx(g, u, v), f = 2 ** (z - g.z); return { x:p.x*f, y:p.y*f }; };
+  const p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = await elevTiles(p);
+  const res = { key, ...SheerGround.survey(squares, toPx, p, tiles), missing:p.tiles.size - tiles.size };
+  if (!res.missing) sheerCache = res;
   return res;
 }
 // Rocky ground of each zone's square (src/forge/rockyGround.js), read on the same pixels as the slope: null = too little bare ground
@@ -10609,9 +10680,11 @@ $('jsonBtn').onclick = async () => {
   const cycling = cyclingRoads()[0];                // null = no road is straight enough
   out.cyclingRoad = cycling ? { route:state.routes[cycling.route].name, road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
-  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc;
-  out.squareLand = SquareLand.pack({ w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
-  setStatus(state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.');
+  // and how steep its land is, for sheer cliffs
+  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc, steep = await sheerSquares(); if (state.terrain !== region) return;
+  out.squareLand = SquareLand.pack({ steep, w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
+  setStatus((state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.')
+    + (steep.missing ? ` ${steep.missing} elevation tiles didn't load, so some steep squares may be missing their sheer cliffs; export again.` : steep.sheer.length ? ` ${steep.sheer.length} steep ${steep.sheer.length === 1 ? 'square gets' : 'squares get'} sheer cliffs.` : ''));
   out.editorState = serialize();                   // lets IMPORT JSON restore the region exactly
   download('regionMap.json', new Blob([JSON.stringify(out, null, 2)], { type:'application/json' }));
 };

@@ -2,7 +2,7 @@
 
 **Done.** Walls that stand straight up, after Route 47 of HeartGold and SoulSilver, on a region's steepest real ground. Only Rock Climb gets up them.
 
-- `src/forge/sheerGround.js` picks the squares: steepest 2% of land in the top class of the region's natural breaks, at least 20 degrees, not mostly north facing.
+- `src/forge/sheerGround.js` picks the squares: steepest 2% of land at 20 degrees or more, among the steepest 5% of the region's squares, not mostly north facing. The Forge runs it on EXPORT JSON and writes the marks into `squareLand`, which `squareLand.js` hands to `fromPlan.js` as `plan.sheer`.
 - `overworld/solver/fromPlan.js` marks them (`plan.sheer` gives `sheer`, and `flat` for the eight squares round each: no hills or ranges there).
 - `overworld/solver/sheer.js` draws the cliff, finds its place, and leads the square's ways round it. `water.js` lets it stand in water with no bank.
 - `engine/sheerCliffs` is its tileset (59 metatiles), made by `tools/overworld/buildKantoSets.py`. It needs `projectConfig`, which switches Rock Climb on.
@@ -13,5 +13,4 @@
 **Checked.** Fixture `sheerCliffs` climbed in the emulator, up and down, items picked up, 310 of 310 steps. All of Arlington solves with cliffs in (10, 1) and (11, 1), region checker 0 fails. Every older fixture's maps come out unchanged.
 
 **Next.**
-1. The Forge should measure the squares and put them in its export; until then the caller passes `plan.sheer`.
-2. The set has Emerald's cave mouth on the plain wall (`mouth`, `door`), not placed: it needs a cave that leads out there.
+1. The set has Emerald's cave mouth on the plain wall (`mouth`, `door`), not placed: it needs a cave that leads out there.

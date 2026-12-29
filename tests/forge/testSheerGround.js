@@ -22,9 +22,15 @@ ok(turned.north === 0, 'on a map turned upside down the same slope looks south')
 ok(of((x, y) => x < X0 + size/2 ? (Math.round(x*7 + y*13) % 9) - 100 : 90).deg === 0, 'noise in the water is no cliff');
 ok(of(() => 0) === null, 'a square of nothing but water is not measured');
 
-const low = SG.topClass([1, 1, 2, 5, 5, 6, 12, 12, 13, 27, 28, 30]); ok(low === 27, `the top class of natural breaks starts at 27 (${low})`);
-ok(SG.topClass([5, 5, 5, 5, 5]) === Infinity && SG.topClass([5]) === Infinity, 'land that is all alike has no top class');
-const list = (degs, n = {}) => degs.map((deg, x) => ({ x, y:0, deg, north:n[x] || 0 })), xs = l => SG.pick(l).map(q => q.x).join();
-ok(xs(list([1, 1, 2, 5, 5, 6, 12, 12, 13, 27, 28, 30], { 10:0.8 })) === '9,11', 'the steepest squares are picked, but for the one that looks north');
-ok(xs(list([1, 1, 2, 3, 3, 4, 7, 7, 8, 15, 16, 17])) === '', `flat country gets none: nothing reaches ${SG.MIN_DEG} degrees`);
+const list = (degs, n = {}) => degs.map((deg, x) => ({ x, y:0, deg, north:n[x] || 0 })), xs = l => SG.pick(l).map(q => q.x).join(), low = Array(54).fill(8);
+ok(xs(list([30, 28, 27, 26, ...low])) === '0,1,2', 'the steepest 5% of the squares are picked, rounded up');
+ok(xs(list([30, 28, 27, 26, ...low], { 1:0.8 })) === '0,2', 'but for one that looks north, whose place nobody takes');
+ok(xs(list([19, 18, 17, ...low])) === '' && xs([]) === '', `flat country gets none: nothing reaches ${SG.MIN_DEG} degrees`);
+const potomac = list([36.4, 36, 28.8, 25.3, 24.1, 22.4, 18.7, ...Array(116).fill(12)], { 1:0.96, 2:0.84, 3:0.66, 4:0.72 });
+ok([0, 3, 10, 16].every(n => xs(potomac.slice(0, potomac.length - n)) === '0,5'), 'the bluffs of the Potomac keep their two cliffs with a few squares more or less in the region');
+ok(SG.measure(sq, toPx, p, new Map()) === null, 'ground whose elevation did not load is not called flat');
+const row = Array.from({ length:12 }, (_, x) => ({ x, y:0 })), pr = SS.plan(row, toPx, 40), degs = [1, 1, 2, 5, 5, 6, 12, 12, 13, 27, 28, 30], kr = 2**(pr.z - 12);
+const climb = x => { let h = 50; for (let k = 0; k < 12; k++) h += Math.min(Math.max(0, x - (200000 + (k + .5)*100)*kr), 6)*pr.pixelM*Math.tan(degs[k]*Math.PI/180); return h; };
+const sv = SG.survey([...row, { x:500, y:0 }], toPx, pr, fill(pr, climb));
+ok(sv.by.length === 12 && sv.by.every((q, k) => Math.abs(q.deg - degs[k]) < 1) && sv.pixelM === pr.pixelM && sv.sheer.map(q => q.x).join() === '11', `a region's squares are measured and the steepest marked, the one that did not load left out (${sv.by.map(q => q.deg).join(' ')})`);
 console.log(fails ? `\n${fails} failed` : '\nall passed'); process.exit(fails ? 1 : 0);
