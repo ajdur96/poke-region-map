@@ -920,7 +920,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
 - **Clear ground:** no square of the run is water or holds a town or landmark.
-- **In the Forge:** the region box names the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
+- **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
 - **One per region.**
 
 **Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. Not yet run on live OpenStreetMap roads.
