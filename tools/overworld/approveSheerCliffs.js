@@ -3,7 +3,7 @@
 // Usage: node tools/overworld/approveSheerCliffs.js [--check]     (--check only compares)
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
-const Sheer = require(path.join(ROOT, 'overworld', 'solver', 'sheer.js')), FILE = path.join(ROOT, 'overworld', 'approvedPairs.json');
+const Sheer = require(path.join(ROOT, 'overworld', 'solver', 'sheer.js')), { kbIndex } = require(path.join(ROOT, 'overworld', 'solver', 'gates.js')), { loadKb } = require(path.join(ROOT, 'overworld', 'solver', 'loadKb.js')), FILE = path.join(ROOT, 'overworld', 'approvedPairs.json');
 const names = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'engine', 'sheerCliffs', 'metatiles.json'), 'utf8')).metatiles.map(m => [m.name, m.id]));
 const id = k => Sheer.GENERAL[k] ?? names.get(k);
 
@@ -30,7 +30,7 @@ function pairs(){
       for (const [, v] of ways(x + 1, y)) add(east, m, v);
       for (const v of s === null ? GROUND : [...ways(x, y + 1).map(([, v]) => v), held.get(i + w)]) add(south, m, v); });
   }
-  const list = set => [...set].sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list(east), south:list(south) };
+  const vanilla = kbIndex(loadKb(), 'sheercliffs').pairs, list = d => [...(d === 'east' ? east : south)].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };      // Emerald's own pairs need no approval
 }
 const set = { id:'sheer-cliffs', secondary:'sheercliffs', status:'pictures approved by the owner 2026-12-29', why:"Sheer cliffs after Route 47 of HeartGold and SoulSilver, on grass and in fresh and salt water (engine/sheerCliffs, overworld/solver/sheer.js). No Emerald map has these tiles. Written by tools/overworld/approveSheerCliffs.js.", ...pairs() };
 const text = fs.readFileSync(FILE, 'utf8'), line = `  ${JSON.stringify(set)}`;
