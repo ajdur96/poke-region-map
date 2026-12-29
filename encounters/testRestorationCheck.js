@@ -32,7 +32,10 @@ const run = zones => RC.check(P, { zones }, id => zones.find(z => z.id === id).b
 { const r = run([zone('a', 'T4', 'tauros', 'mareep', 'vulpix')]);
   ok(!r.short.length && r.biomes[0].helper.length === 2, 'grazers and burners together make the grassland helpers'); }
 { const r = run([zone('a', 'T2', 'pinsir')]);
-  ok(r.biomes[0].cast[0].families === null && !r.short.some(s => s.roles[0] === 'Newcomer'), 'the newcomer waits for the after tables'); }
+  ok(r.biomes[0].cast[0].families === null && !r.short.some(s => s.roles[0] === 'Newcomer'), 'the newcomer can\'t be told without the after tables'); }
+{ const b = [zone('a', 'T2', 'pinsir'), zone('b', 'T4', 'pichu')], a = [zone('a', 'T2', 'pinsir', 'pichu', 'teddiursa'), zone('b', 'T4', 'pichu', 'sentret')];
+  const n = RC.check(P, { zones:b }, id => b.find(z => z.id === id).biome, D, { zones:a }).biomes.find(x => x.biome === 'T2').cast[0].families;
+  ok(n.join() === 'teddiursa', 'the newcomer is new to the region and moves into that biome: ' + n); }
 { const r = run([zone('a', null, 'geodude')]); ok(!r.biomes.length && !r.short.length, 'a map without a biome is left out'); }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

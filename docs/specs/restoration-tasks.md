@@ -11,7 +11,7 @@ _Design spec, 2026-12-28. The tasks are not built in the game. The lists and the
 2. Finishing the task switches every map of that biome to its after tables.
 3. **Minigames (owner's idea, 2026-12-28):** "after the player fills the expanded Dex for each habitat, these tasks become available as mini games for the biomes. Maybe with some other reward each time they do it, like money or items."
     - **Claude's readings:** the expanded Dex is every Pokémon native to the biome's after tables, counted like the first one (caught, any member of the family, in any habitat). Replaying a task never undoes the restoration.
-    - **Open:** the rewards ("maybe"), and how often a task can be replayed.
+    - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day.
 
 ## 2. How every task works
 
@@ -128,7 +128,7 @@ The Forge runs it with the zone export: the result is in the file (`restoration`
 - **Helpers:** at least 3 families that qualify live in that biome's maps.
 - **Cast:** at least 1 family that qualifies lives in the region.
 - Both numbers are Claude's starting values.
-- The **newcomer** is a Pokémon restoration adds, so it can't be counted before the after tables exist.
+- The **newcomer** is counted from the after tables: it lives on that biome's maps after restoration, and nowhere in the region before.
 - **Proposed (Claude) for a shortage:** accept a wider skill or swap in a fitting Pokémon for a helper; for the cast, a visitor that appears only in the scene. Not built.
 
 | Region | Short |

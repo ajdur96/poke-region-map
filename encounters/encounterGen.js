@@ -334,7 +334,7 @@ function pressures(z, support = null){
 const sTarget = (m, P) => Math.round(S_MIN[m] + (S_CAP[m] - S_MIN[m])*(1 - P));
 
 /* Q3 shares from a ranked list: geometric series, modifiers, renormalize, 4% floor, top cap. */
-function shares(list, alpha, cap){
+function shares(list, alpha, cap, lift = false){      // lift: raise small shares to the floor instead of dropping them (restored maps)
   let L = list.slice();
   for (;;){
     let w = L.map((c, r) => alpha*Math.pow(1 - alpha, r)*c.mod);
@@ -346,7 +346,8 @@ function shares(list, alpha, cap){
         w = w.map(v => v > cap ? cap : v + ex*v/rest); }
     }
     let low = 0; w.forEach((v, i) => { if (v < w[low]) low = i; });
-    if (w[low] < SET.floorShare && L.length > 1){ L = L.filter((_, i) => i !== low); continue; }   // drop the smallest and redo (decided floor)
+    if (lift){ w = w.map(v => Math.max(v, SET.floorShare)); tot = w.reduce((a, b) => a + b, 0); w = w.map(v => v/tot); }
+    else if (w[low] < SET.floorShare && L.length > 1){ L = L.filter((_, i) => i !== low); continue; }   // drop the smallest and redo (decided floor)
     return L.map((c, i) => ({ ...c, share:w[i] }));
   }
 }
@@ -370,6 +371,19 @@ function fitSlots(sel, rates, rnd){
     slots[si] = best; got.set(best.key, got.get(best.key) + rates[si]);
   }
   return { slots, realized:Object.fromEntries([...got].map(([k, v]) => [k, v])) };
+}
+
+/* The same for restored maps (owner, 2026-12-28): each slot, biggest first, goes to whoever is furthest below its share, and
+   everyone still gets one. fitSlots hands out the smallest slots first, so a leftover big slot can lift second place over first. */
+function fairSlots(sel, rates){
+  const order = rates.map((r, i) => i).sort((a, b) => rates[b] - rates[a] || a - b), slots = new Array(rates.length).fill(null);
+  const got = new Map(sel.map(c => [c.key, 0])), count = new Map(got), short = c => c.share*100 - got.get(c.key);
+  order.forEach((si, k) => {
+    const without = sel.filter(c => !count.get(c.key)), open = without.length >= order.length - k ? without : sel;
+    const may = open.filter(c => !c.apex || (rates[si] <= 5 && count.get(c.key) < 2)), best = (may.length ? may : open).reduce((a, c) => short(c) > short(a) + 1e-9 ? c : a);
+    slots[si] = best; got.set(best.key, got.get(best.key) + rates[si]); count.set(best.key, count.get(best.key) + 1);
+  });
+  return { slots, realized:Object.fromEntries(got) };
 }
 
 function cosine(a, b){
@@ -435,6 +449,25 @@ function generate(profiles, zoneRes, opt = {}){
   const appear = new Map(), appearD = new Map();   // dungeons keep their own tally: no penalty against the map they sit in (decided)
   const repeatFactor = (j, dg) => { const exp = Math.max(1, (dg ? suitD[j] : suitZ[j])*q), a = (dg ? appearD : appear).get(fams[j].id) || 0;
     return Math.pow(dg ? Math.pow(repeatR, DUNGEON.repeatPower) : repeatR, a/exp); };
+  /* Habitat restoration (restorationTables.js; opt.restore is absent for the normal tables and nothing below then applies).
+     tags       zone id -> { suburbs, haunted, cliff: share of the grass table; farm: true }, tagWeight(tag, profile) >= 0.5 picks who a tag brings
+     rare       profile -> how much likelier a type the region is short on (tag slots); newRare: the same for Pokémon new to a restored map
+     keep       zone id -> { method: Set of names } that stay, add: zone id -> how many new ones join; before: zone id -> Set of names it had
+     paid       zone id -> { name: repeat penalty it had before }: who was there first isn't marked down again
+     from       zone id -> tagged names it had, drawn first when the tag still brings some; held: zone id -> { method: [names] } brought back
+     capN       most outdoor maps a family may be on; claims: zone id -> Set of names that hold their place on that map */
+  const RS = opt.restore || null, has = (o, id, n) => !!(o && o[id] && o[id].has(n));
+  const onMaps = new Map(), claimed = new Map(), famOfName = new Map(fams.map((f, j) => [f.rep.name, j]));
+  if (RS && RS.claims) for (const i of outdoor) for (const n of RS.claims[zones[i].id] || []) claimed.set(n, (claimed.get(n) || 0) + 1);
+  const underCap = (zi, n) => !RS || !RS.capN || isDg[zi] || has(RS.claims, zones[zi].id, n) || (onMaps.get(n) || 0) + (claimed.get(n) || 0) < RS.capN;
+  const tagTally = new Map();
+  const tagCands = (zi, tag) => fams.map((f, j) => {
+    // a Pokémon that fits the habitat is a native, never tagged; cave specialists stay in caves
+    if (!f.rep.methods.grass || caveOnly[j] || fit[zi][j] >= SET.minFit || needsPrey(f.rep) || !underCap(zi, f.rep.name)) return null;
+    const w = RS.tagWeight(tag, f.rep); if (w < 0.5) return null;
+    const H = w*clim[zi][j], R = Math.pow(repeatR, tagTally.get(f.id) || 0), s = RS.rare(f.rep)*H*R*TIMES.reduce((a, t) => a + dielFactor(f.rep, t), 0)/TIMES.length;
+    return s >= SET.minScore ? { key:f.id, j, fam:f, H, D:1, R, B:1, s:has(RS.from, zones[zi].id, f.rep.name) ? s*100 : s, tag } : null;
+  }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
   /* One cast per dungeon (owner, 2026-12-13: a cave should feel like one place). Each floor's species count comes from
      the richness rule (pressures + darkness); the cast is what the three floors need together when neighbouring floors
      share DUNGEON.overlap of their species, capped by the families that qualify anywhere in the dungeon. The cast is
@@ -450,7 +483,11 @@ function generate(profiles, zoneRes, opt = {}){
       if (best < SET.minFit) return null;
       const s = best*repeatFactor(j, true)*(f.apexFamily ? APEX_FAMILY_BOOST : 1);
       return s >= SET.minScore ? { key:f.id, j, fam:f, s } : null; }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
-    const cast = new Set(greedy(pool, Math.min(wantN, pool.length)).map(c => c.key));
+    let cast = new Set(greedy(pool, Math.min(wantN, pool.length)).map(c => c.key));
+    if (RS && RS.keep){                          // restored: everyone who lived on any floor, then a few new ones for the whole dungeon
+      const had = new Set(floors.flatMap(i => [...RS.before[zones[i].id] || []])), fresh = pool.filter(c => !had.has(c.fam.rep.name)).map(c => ({ ...c, s:c.s*RS.newRare(c.fam.rep) }));
+      cast = new Set([...[...had].map(n => fams[famOfName.get(n)].id), ...greedy(fresh, Math.min(RS.addDungeon, fresh.length)).map(c => c.key)]);
+    }
     castOf.set(owner, { set:cast, wanted:wantN, eligible:pool.length });
     return castOf.get(owner);
   };
@@ -473,10 +510,11 @@ function generate(profiles, zoneRes, opt = {}){
     const cast = dg ? castFor(z.ownerId) : null;
     const candidates = (method) => fams.map((f, j) => {
       const p = f.rep, ok = method === 'fish' ? (p.methods.oldRod || p.methods.goodRod || p.methods.superRod) : p.methods[method];
-      if (!ok || (cast && !cast.set.has(f.id))) return null;
+      if (!ok || (cast && !cast.set.has(f.id)) || !underCap(zi, p.name)) return null;
       const H = (method === 'surf' || method === 'fish') ? fitW[zi][j] : fit[zi][j]; if (H < SET.minFit) return null;
       const D = dielMean(p), R = repeatFactor(j, dg), B = f.apexFamily ? APEX_FAMILY_BOOST : 1, s = H*D*R*B;
-      return s >= SET.minScore ? { key:f.id, j, fam:f, H, D, R, B, s } : null;
+      if (s < SET.minScore && !(RS && RS.keep && has(RS.keep[z.id], method, p.name))) return null;      // whoever stays on a restored map stays, however common it is
+      return { key:f.id, j, fam:f, H, D, R, B, s:RS && RS.keep && !has(RS.before, z.id, p.name) ? s*RS.newRare(p) : s };
     }).filter(Boolean).sort((a, b) => b.s - a.s || a.key - b.key);
     // pass 1: base of the food chain (species that need no prey) → preliminary shares → prey available on this map
     const prelimByTable = [];
@@ -507,7 +545,21 @@ function generate(profiles, zoneRes, opt = {}){
         let pool = ok;
         // apex: only on large tables (S ≥ 8), at most one per table (decided)
         if (St < 8) pool = pool.filter(c => { if (c.fam.rep.role === 'apex'){ rejected.push(`${c.fam.rep.name}: apex needs a table of 8+ species`); return false; } return true; });
-        let picked = greedy(pool, Math.min(St, pool.length));
+        // tags bring their own Pokémon into a fixed slice of the grass table; the farm tag only makes herds likelier
+        const tg = RS && m === 'grass' && RS.tags[z.id] || {}, tagNames = Object.keys(tg).filter(k => k !== 'farm' && tg[k] > 0), tagged = [];
+        const tagShare = Math.min(RS ? RS.tagsMax : 0, tagNames.reduce((a, k) => a + tg[k], 0)), nTag = tagNames.length ? Math.max(tagNames.length, Math.round(St*tagShare)) : 0;
+        tagNames.forEach((k, i) => tagged.push(...greedy(tagCands(zi, k).filter(c => !tagged.some(x => x.key === c.key)), Math.floor(nTag/tagNames.length) + (i < nTag % tagNames.length ? 1 : 0))));
+        tagged.forEach(c => tagTally.set(c.key, (tagTally.get(c.key) || 0) + 1));
+        const herd = c => tg.farm && RS.herd.has(c.fam.rep.name);
+        for (const c of pool) if (herd(c)) c.s *= RS.herdPick;
+        let picked = greedy(pool, Math.min(tagged.length ? Math.max(S_MIN.grass, St - tagged.length) : St, pool.length));
+        const stay = RS && RS.keep && ((RS.keep[z.id] || {})[m] || new Set());
+        if (stay){                                // restored map: everyone who stays, then a few new ones
+          const old = cand.filter(c => stay.has(c.fam.rep.name)), room = Math.max(0, S_CAP[methodKey] - old.length - tagged.length);
+          old.forEach(c => { const R = (RS.paid[z.id] || {})[c.fam.rep.name]; if (R != null){ c.s *= R/c.R; c.R = R; } c.adj = c.s; });
+          picked = [...old, ...greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1))];
+        }
+        const held = (RS && RS.held && (RS.held[z.id] || {})[m] || []).map(n => famOfName.get(n));   // brought back so the table is no smaller than before
         let apexSeen = false;
         picked = picked.filter(c => { if (c.fam.rep.role !== 'apex') return true; if (apexSeen) return false; apexSeen = true; return true; });
         picked.sort((a, b) => b.adj - a.adj);
@@ -517,18 +569,26 @@ function generate(profiles, zoneRes, opt = {}){
           .map(c => ({ ...c, D:dFac(c.fam.rep, t), apex:c.fam.rep.role === 'apex', mod:Math.pow(SET.T, c.fam.rep.level || 0)*(c.mPrey || 1)*dFac(c.fam.rep, t) }));
         // re-rank after the food-chain modifiers so shares follow rank
         const fin = (list, alpha, cap) => {
-          const sh = shares(list, alpha, cap);
+          const sh = shares(list, stay ? Math.min(alpha, RS.keepAlpha) : alpha, cap, !!stay);
           return sh.sort((a, b) => b.share - a.share);
         };
+        if (tg.farm) withMod.forEach(c => { if (herd(c)) c.mod *= RS.herdShare; });
+        const back = held.filter(j => dFac(fams[j].rep, t) >= SET.offTime && !withMod.some(c => c.j === j)).map(j => ({ key:fams[j].id, j, fam:fams[j], H:Math.max(fit[zi][j], fitW[zi][j]), D:dFac(fams[j].rep, t), R:1, B:1, s:0, adj:0, mod:1e-6 }));
         if (m !== 'fish'){
-          const sel = fin(withMod, m === 'grass' ? alphaGrass : SET.otherAlpha, m === 'grass' ? SET.grassTopCap : null);
+          let sel = withMod.length ? fin(withMod, m === 'grass' ? alphaGrass : SET.otherAlpha, m === 'grass' ? SET.grassTopCap : null) : [];
+          const tagNow = tagged.filter(c => dFac(c.fam.rep, t) >= SET.offTime).map(c => ({ ...c, D:dFac(c.fam.rep, t), mod:Math.pow(SET.T, c.fam.rep.level || 0)*dFac(c.fam.rep, t) }));
+          const slice = (part, share) => { const k = sel.length ? share : 1; sel = [...sel.map(c => ({ ...c, share:c.share*(1 - k) })), ...part.map(c => ({ ...c, share:c.share*k }))]; };
+          if (tagNow.length) slice(shares(tagNow, SET.otherAlpha, null), tagShare);
+          const late = back.filter(c => !sel.some(x => x.key === c.key));
+          if (late.length) slice(late.map(c => ({ ...c, share:1/late.length })), SET.floorShare*late.length);
           if (!sel.length) continue;
-          const fitted = fitSlots(sel, SLOTS[m], rnd);
+          const fitted = (stay ? fairSlots : fitSlots)(sel, SLOTS[m], rnd);
           (tables[m] = tables[m] || {})[t] = fitted.slots.map(c => c.fam);
           zoneLog.tables[`${m} ${t}`] = logTable(sel, fitted, St, cand, rejected, SLOTS[m]);
-          sel.forEach(c => zoneFams.add(c.key));
+          sel.forEach(c => { if (!c.tag) zoneFams.add(c.key); });
         } else {
           // nested rods (decided): fish pool ordered by pioneer–mature; Old ⊂ Good ⊂ Super
+          withMod.push(...back);
           if (!withMod.length) continue;
           const byPm = withMod.slice().sort((a, b) => a.fam.rep.pm - b.fam.rep.pm || a.key - b.key);
           const rods = {};
@@ -540,7 +600,7 @@ function generate(profiles, zoneRes, opt = {}){
             const members = [...prev, ...pool.filter(c => !prev.includes(c))].slice(0, Math.max(prev.length, rod === 'superRod' ? S_CAP[rod] : n));
             prev = members;
             const sel = fin(members, SET.otherAlpha, null);
-            const fitted = fitSlots(sel, SLOTS[rod], rnd);
+            const fitted = (stay ? fairSlots : fitSlots)(sel, SLOTS[rod], rnd);
             rods[rod] = fitted.slots.map(c => c.fam);
             zoneLog.tables[`${rod} ${t}`] = logTable(sel, fitted, n, cand, rejected, SLOTS[rod]);
           }
@@ -557,9 +617,15 @@ function generate(profiles, zoneRes, opt = {}){
       const next = order[order.indexOf(zi) + 1];
       if (next == null || zones[next].ownerId !== k){ dgFams.get(k).forEach(f => appearD.set(f, (appearD.get(f) || 0) + 1)); }
     } else zoneFams.forEach(k => appear.set(k, (appear.get(k) || 0) + 1));
+    if (RS && !dg){
+      new Set(Object.values(tables).flatMap(byT => Object.values(byT).flat().map(f => f.rep.name))).forEach(n => onMaps.set(n, (onMaps.get(n) || 0) + 1));
+      for (const n of (RS.claims || {})[z.id] || []) claimed.set(n, claimed.get(n) - 1);
+    }
     out[zi] = { zone:z, tables, log:zoneLog };
   }
-  return finish(out, fams, profiles, zoneRes);
+  const done = finish(out, fams, profiles, zoneRes);
+  if (RS) done.fit = { land:fit, water:fitW, zone:new Map(zones.map((z, i) => [z.id, i])), family:famOfName };
+  return done;
 }
 
 function logTable(sel, fitted, St, cand, rejected, rates){

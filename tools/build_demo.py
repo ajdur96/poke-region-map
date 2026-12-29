@@ -72,10 +72,12 @@ rep('<script src="encounters/safariGen.js"></script>', '<script>\n' + _sg + '\n<
 rep('<script src="encounters/zoneProfiles.js"></script>', '<script>\n' + _zp + '\n</script>')
 _dp = open(os.path.join(ROOT, 'encounters', 'dungeonPlace.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonPlace.js"></script>', '<script>\n' + _dp + '\n</script>')
-for _f in ('src/forge/townPacking.js', 'src/forge/cityShapes.js', 'src/forge/cyclingRoad.js', 'src/forge/squareLand.js', 'src/forge/squareSlope.js', 'src/forge/rockyGround.js', 'encounters/habitatNames.js', 'encounters/restorationData.js', 'encounters/restorationCheck.js', 'src/forge/waterBodies.js', 'src/forge/waterways.js', 'src/export/pokeemerald/slots.js'):
+for _f in ('src/forge/townPacking.js', 'src/forge/cityShapes.js', 'src/forge/squareLand.js', 'src/forge/squareSlope.js', 'src/forge/rockyGround.js', 'encounters/habitatNames.js', 'encounters/restorationData.js', 'encounters/restorationCheck.js', 'encounters/restorationTables.js', 'src/forge/waterBodies.js', 'src/forge/waterways.js', 'src/export/pokeemerald/slots.js'):
     rep(f'<script src="{_f}"></script>', '<script>\n' + open(os.path.join(ROOT, *_f.split('/')), encoding='utf-8').read() + '\n</script>')
 _dd = open(os.path.join(ROOT, 'encounters', 'dungeonData.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonData.js"></script>', '<script>\n' + _dd + '\n</script>')
+_cr = open(os.path.join(ROOT, 'src', 'forge', 'cyclingRoad.js'), encoding='utf-8').read()
+rep('<script src="src/forge/cyclingRoad.js"></script>', '<script>\n' + _cr + '\n</script>')
 _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').read()
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
 _ta = open(os.path.join(ROOT, 'overworld', 'templateAtlas.js'), encoding='utf-8').read()
