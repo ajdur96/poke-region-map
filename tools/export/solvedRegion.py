@@ -340,16 +340,21 @@ def drawnOf(q):
     return {'drawn': boxes} if boxes else {}
 
 
+ON_RAMP = 'VAR_TEMP_2'          # 1: the bike is on a ramp of the Cycling Road, 2: off it
+
+
 def rampScripts(folder, ramp):
     """A ramp of the Cycling Road (overworld/solver/deck.js), open to bikes only (owner, 2026-12-29), as Emerald's gatehouses do it: whoever comes on foot is
-    turned back, and on a bike the flag of the Cycling Road is set, so the bike can't be put away up there. It is cleared at the foot. Returns scripts and triggers."""
-    script = f'{folder}_EventScript_CyclingRoad'
-    text = f'\t.byte 0\n\n{script}Ramp::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tend\n\n' \
-        f'{script}Foot::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tend\n\n' \
+    turned back from its first tile, and on a bike the flag of the Cycling Road is set there, so the bike can't be put away up there. The ground at its foot
+    clears it. Each line marks itself in ON_RAMP and speaks up again only after the other: a trigger that changes nothing runs again every frame and the
+    bike stands still. The game empties ON_RAMP (0) with every map, so both lines answer to 0 too. Returns scripts and triggers."""
+    script, off = f'{folder}_EventScript_CyclingRoadRamp', f'{folder}_EventScript_OffTheRamp'
+    text = f'\t.byte 0\n\n{script}::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tsetvar {ON_RAMP}, 1\n\tend\n\n' \
+        f'{off}::\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tsetvar {ON_RAMP}, 2\n\tend\n\n' \
         f'{script}OnFoot::\n\tlockall\n\tmsgbox {folder}_Text_BikesOnly, MSGBOX_DEFAULT\n\tclosemessage\n\tapplymovement LOCALID_PLAYER, {folder}_Movement_BackDown\n\twaitmovement 0\n\treleaseall\n\tend\n\n' \
         f'{folder}_Movement_BackDown:\n\twalk_down\n\tstep_end\n\n{folder}_Text_BikesOnly:\n\t.string "The CYCLING ROAD is for BIKES only.$"\n'
-    return text, [{'type': 'trigger', 'x': x, 'y': y, 'elevation': 0, 'var': 'VAR_TEMP_1', 'var_value': '0', 'script': script + part}          # always 0 here
-                  for part, cells in (('Foot', ramp['landing']), ('Ramp', ramp['top'])) for x, y in cells]
+    return text, [{'type': 'trigger', 'x': x, 'y': y + down, 'elevation': 0, 'var': ON_RAMP, 'var_value': was, 'script': name}
+                  for name, down, before in ((script, 0, '02'), (off, 1, '01')) for x, y in ramp['landing'] for was in before]
 
 
 def build(solved, name, start=None):

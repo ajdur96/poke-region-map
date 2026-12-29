@@ -1,6 +1,6 @@
 {
   "format": "poke-region-map-map/1",
-  "scripts": "\t.byte 0\n\nCyclingRoad_0_0_EventScript_CyclingRoadRamp::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, CyclingRoad_0_0_EventScript_CyclingRoadOnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tend\n\nCyclingRoad_0_0_EventScript_CyclingRoadFoot::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, CyclingRoad_0_0_EventScript_CyclingRoadOnFoot\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tend\n\nCyclingRoad_0_0_EventScript_CyclingRoadOnFoot::\n\tlockall\n\tmsgbox CyclingRoad_0_0_Text_BikesOnly, MSGBOX_DEFAULT\n\tclosemessage\n\tapplymovement LOCALID_PLAYER, CyclingRoad_0_0_Movement_BackDown\n\twaitmovement 0\n\treleaseall\n\tend\n\nCyclingRoad_0_0_Movement_BackDown:\n\twalk_down\n\tstep_end\n\nCyclingRoad_0_0_Text_BikesOnly:\n\t.string \"The CYCLING ROAD is for BIKES only.$\"\n",
+  "scripts": "\t.byte 0\n\nCyclingRoad_0_0_EventScript_CyclingRoadRamp::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, CyclingRoad_0_0_EventScript_CyclingRoadRampOnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tsetvar VAR_TEMP_2, 1\n\tend\n\nCyclingRoad_0_0_EventScript_OffTheRamp::\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tsetvar VAR_TEMP_2, 2\n\tend\n\nCyclingRoad_0_0_EventScript_CyclingRoadRampOnFoot::\n\tlockall\n\tmsgbox CyclingRoad_0_0_Text_BikesOnly, MSGBOX_DEFAULT\n\tclosemessage\n\tapplymovement LOCALID_PLAYER, CyclingRoad_0_0_Movement_BackDown\n\twaitmovement 0\n\treleaseall\n\tend\n\nCyclingRoad_0_0_Movement_BackDown:\n\twalk_down\n\tstep_end\n\nCyclingRoad_0_0_Text_BikesOnly:\n\t.string \"The CYCLING ROAD is for BIKES only.$\"\n",
   "map": {
     "id": "MAP_CYCLINGROAD_0_0",
     "name": "CyclingRoad_0_0",
@@ -31,36 +31,72 @@
         "x": 14,
         "y": 19,
         "elevation": 0,
-        "var": "VAR_TEMP_1",
+        "var": "VAR_TEMP_2",
         "var_value": "0",
-        "script": "CyclingRoad_0_0_EventScript_CyclingRoadFoot"
+        "script": "CyclingRoad_0_0_EventScript_CyclingRoadRamp"
+      },
+      {
+        "type": "trigger",
+        "x": 14,
+        "y": 19,
+        "elevation": 0,
+        "var": "VAR_TEMP_2",
+        "var_value": "2",
+        "script": "CyclingRoad_0_0_EventScript_CyclingRoadRamp"
       },
       {
         "type": "trigger",
         "x": 15,
         "y": 19,
         "elevation": 0,
-        "var": "VAR_TEMP_1",
-        "var_value": "0",
-        "script": "CyclingRoad_0_0_EventScript_CyclingRoadFoot"
-      },
-      {
-        "type": "trigger",
-        "x": 14,
-        "y": 18,
-        "elevation": 0,
-        "var": "VAR_TEMP_1",
+        "var": "VAR_TEMP_2",
         "var_value": "0",
         "script": "CyclingRoad_0_0_EventScript_CyclingRoadRamp"
       },
       {
         "type": "trigger",
         "x": 15,
-        "y": 18,
+        "y": 19,
         "elevation": 0,
-        "var": "VAR_TEMP_1",
-        "var_value": "0",
+        "var": "VAR_TEMP_2",
+        "var_value": "2",
         "script": "CyclingRoad_0_0_EventScript_CyclingRoadRamp"
+      },
+      {
+        "type": "trigger",
+        "x": 14,
+        "y": 20,
+        "elevation": 0,
+        "var": "VAR_TEMP_2",
+        "var_value": "0",
+        "script": "CyclingRoad_0_0_EventScript_OffTheRamp"
+      },
+      {
+        "type": "trigger",
+        "x": 14,
+        "y": 20,
+        "elevation": 0,
+        "var": "VAR_TEMP_2",
+        "var_value": "1",
+        "script": "CyclingRoad_0_0_EventScript_OffTheRamp"
+      },
+      {
+        "type": "trigger",
+        "x": 15,
+        "y": 20,
+        "elevation": 0,
+        "var": "VAR_TEMP_2",
+        "var_value": "0",
+        "script": "CyclingRoad_0_0_EventScript_OffTheRamp"
+      },
+      {
+        "type": "trigger",
+        "x": 15,
+        "y": 20,
+        "elevation": 0,
+        "var": "VAR_TEMP_2",
+        "var_value": "1",
+        "script": "CyclingRoad_0_0_EventScript_OffTheRamp"
       }
     ],
     "bg_events": []
