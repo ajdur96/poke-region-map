@@ -974,6 +974,14 @@ Proposed by Claude, not approved by eye yet: [the deck over a stream, a river an
 - **Posts** may stand in water, as on Route 110, 6 tiles apart. A surfer passes between them.
 - **Rivers below the deck:** walkers need a low bridge, but the wooden bridge is in Rustboro and the deck in Mauville, and a square holds one secondary. Proposal: a combined tileset with the planks added to the deck's (OW-11 allows combined secondaries). Whether they fit isn't checked.
 
+**The way below (2026-12-29).** The owner: "ideally the cycling road should be easier to traverse than the path below it", by "water, road blocks, or windy rough areas". Proposed by Claude, accepted by the owner ("Add that"):
+
+- **Winding, rough ground under the whole deck:** the path goes the long way round between trees, ledges, hills and tall grass.
+- **Water only where it is real.** The way below gets no bridge there: it goes round, or over by Surf.
+- **Road blocks only on shortcuts** (Cut, Rock Smash, Strength). Nobody needs one to get through.
+- **On foot all the way,** except where the road crosses all-water squares.
+- **Gate:** the shortest way below is at least 1.5 times as long as the deck. The number is a starting guess, to tune by eye.
+
 **For the build, from the engine's code:** `FLAG_SYS_CYCLING_ROAD` keeps the player on the bike. The timed ride's code is there, but Emerald starts it in the gatehouses, so ours starts and ends on the ramps.
 
 **Checked:** pictures only, not in the game. Walking under the deck, and riding across the edge between two maps on it, still need a test. Follower Pokémon are off in the engine; the owner said "no need to test followers right now".
