@@ -8,7 +8,7 @@ const id = s => s.y*28 + s.x, keyOf = (a, b) => Math.min(id(a), id(b))*1000 + Ma
 const line = (x, y, dx, dy, n) => Array.from({ length:n }, (_, i) => ({ x:x + dx*i, y:y + dy*i }));
 const world = (list, more = {}) => {      // list: [squares, tags, tags of a second carriageway...]
   const steps = new Map(); for (const [sq, ...ways] of list) for (const tags of ways) for (let i = 1; i < sq.length; i++) addWay(steps, keyOf(sq[i-1], sq[i]), tags);
-  return rank({ routes:list.map(l => l[0]), steps, free:() => true, keyOf, rand:r => r.route, ...more });
+  return rank({ routes:list.map(l => l[0]), steps, free:() => true, keyOf, rand:r => r.routes[0], ...more });
 };
 const M = (ref, lanes) => ({ highway:'motorway', ref, ...(lanes ? { lanes:String(lanes) } : {}) }), P = (ref, lanes) => ({ highway:'primary', ref, lanes:String(lanes) });
 
@@ -24,7 +24,13 @@ check(world([[line(1, 1, 0, 1, 3), M('I 1')], [line(5, 1, 0, 1, 3), M('I 2', 2)]
 { const sq = line(1, 1, 1, 0, 6), steps = new Map(); for (let i = 1; i < 6; i++) addWay(steps, keyOf(sq[i-1], sq[i]), M(i < 3 ? 'I 1' : 'I 2', 4));
   const got = rank({ routes:[sq], steps, free:() => true, keyOf, rand:() => 0 });
   check(got.length === 2 && got[0].road === 'I 2' && got[0].squares.length === 4 && got[1].squares.length === 3, 'one straight route on two roads is two runs'); }
-check(world([[line(1, 1, 1, 0, 5), M('I 1', 4)]], { free:s => s.x !== 3 }).length === 0, 'a town in the middle breaks a run');
+check(world([[line(1, 1, 1, 0, 5), M('I 1', 4)]], { free:s => s.x !== 3 }).length === 0, 'a landmark in the middle breaks a run');
+{ const all = line(1, 1, 1, 0, 6), steps = new Map(); for (let i = 1; i < 6; i++) addWay(steps, keyOf(all[i-1], all[i]), M('I 1', 4));
+  const go = (routes, towns) => rank({ routes, towns, steps, free:() => true, keyOf, rand:() => 0 }), a = all.slice(0, 2), b = all.slice(3).reverse();
+  const got = go([a, b], [all.slice(1, 4)]);
+  check(got.length === 1 && got[0].squares.length === 6 && got[0].routes.join() === '1,0', 'a run passes through a town, from one route into the next');
+  check(go([a, b], []).length === 1 && go([a, b], [])[0].squares.length === 3, 'without the town the routes stay apart');
+  check(go([], [all]).length === 0, 'a road that never leaves its town is no Cycling Road'); }
 { const sea = (n, ...wet) => world([[line(1, 1, 1, 0, n), M('I 1', 4)]], { wet:s => wet.includes(s.x) });
   check(sea(5, 2, 3, 4)[0].squares.length === 5, 'a run may cross water between two land squares');
   const cut = sea(5, 1, 5); check(cut.length === 1 && cut[0].squares.map(s => s.x).join() === '2,3,4', 'water at an end is cut off');

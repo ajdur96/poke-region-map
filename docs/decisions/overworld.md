@@ -921,15 +921,16 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 **Proposed by Claude, accepted by the owner ("Sounds great"), built in `src/forge/cyclingRoad.js`:** the minimum, class before lanes, the tie rule and no Cycling Road where nothing qualifies. The other lines are Claude's.
 
-- **The minimum is 3 straight squares,** on a land route that follows one real road. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
+- **The minimum is 3 straight squares,** along one real road that routes follow. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
 - **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by the middle value of its ways, so a short stretch of turn lanes doesn't count for the whole road.
 - **Where class and lanes come from:** routes are laid on the bundled Natural Earth roads, which have no lanes. Once the map is up, the Forge asks OpenStreetMap for the tags and middle point of every numbered main road, without shapes, and matches them by road number and square. The route network never changes for it. If OpenStreetMap doesn't answer, the bundled class alone ranks the roads and the info box says so.
 - **Ties:** the longer straight run, then the region's seed.
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck has all its art in Emerald (checked 2026-12-29: Route 110's deck has stretches both ways).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
-- **Clear ground:** no square of the run holds a town or landmark. Water squares count since 2026-12-29 (owner: "Yes, if both ends are on land", picked from options); water at either end of a run is cut off. Before that no square could be water.
-- **Checked over water (2026-12-29, Chrome, real elevation, bundled roads):** around San Francisco SR-92 over the bay now qualifies (3 squares, 1 of them water); SR-4 still wins there. Tampa Bay and Hampton Roads have no qualifying run over water.
-- **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
+- **Towns (owner, 2026-12-29):** "the bike route should be free to start, end, and simply pass through cities and towns." So a run is a straight line over the whole route network, from one route through a town into the next. Before that it stayed on one route, clear of towns. A road that never leaves its town doesn't count.
+- **Clear ground:** no square of the run holds a landmark. Water squares count since 2026-12-29 (owner: "Yes, if both ends are on land", picked from options); water at either end of a run is cut off. Before that no square could be water.
+- **Checked with towns and water (2026-12-29, Chrome, real elevation, bundled roads, no lanes):** Arlington I-95 (6 squares, 1 of them water, by way of Alexandria and Temple Hills), ahead of SR-28 (6); Wasatch I-15 (5, by way of Elwood and Willard); Cascade I-5 (4, by way of Portland); San Francisco I-680 (5, by way of Concord); Tampa Bay I-4 (5); Hampton Roads I-264 (3). Live lanes can change them.
+- **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its routes' boxes and the region box name the winner, and the export carries it as `cyclingRoad`, with every route it lies on. A region saved before this has no road classes, so it must be forged again.
 - **One per region.**
 
 **Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. **Live (owner's Arlington, 2026-12-29):** I-66, 6 lanes, with OpenStreetMap's classes and lanes.
@@ -966,13 +967,17 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 Proposed by Claude, not approved by eye yet: [the deck over a stream, a river and a bay](../cycling-road/deck-over-water.png).
 
-- **Art:** Emerald's own water, banks and posts. Shaded river water is tile 270, the dark edge of Emerald's ponds; shaded sea is 456 and 457. The sample needs about 42 metatiles beyond the dry deck's, and 6 of them need new 8x8 tiles where a bank meets a post or the girder.
+- **Art:** Emerald's own water, banks and posts. Shaded river water is tile 270, the dark edge of Emerald's ponds; shaded sea is 456 and 457. The sample needs about 32 metatiles beyond the dry deck's, and 9 of them need new 8x8 tiles where a bank meets a post or the girder. A bank's grass in the shade needs new 8x8 tiles too.
+- **Shores:** plain ones, as on Route 110's islets: grass 1 beside the water, 2 south of it, 176 to 194 for rivers, 376, 377 and 392 to 410 for the sea. The owner found the first draft's bank "off": it had Route 110's white wall.
+- **Shadow:** one shape for the whole deck, in place of a strip per part (the owner: "Some of the shadows don't look right"). It is the deck's floor moved up to 3 tiles east and 5 south, less down a ramp. It holds over grass too, so it replaces the shading in the deck with bends.
 - **Posts** may stand in water, as on Route 110, 6 tiles apart. A surfer passes between them.
 - **Rivers below the deck:** walkers need a low bridge, but the wooden bridge is in Rustboro and the deck in Mauville, and a square holds one secondary. Proposal: a combined tileset with the planks added to the deck's (OW-11 allows combined secondaries). Whether they fit isn't checked.
 
 **For the build, from the engine's code:** `FLAG_SYS_CYCLING_ROAD` keeps the player on the bike. The timed ride's code is there, but Emerald starts it in the gatehouses, so ours starts and ends on the ramps.
 
 **Checked:** pictures only, not in the game. Walking under the deck, and riding across the edge between two maps on it, still need a test. Follower Pokémon are off in the engine; the owner said "no need to test followers right now".
+
+**Towns the deck runs through:** a town square has a secondary of its own, and the deck needs Mauville's. Such a town needs a combined tileset, or Mauville's look. How the deck and its ramps fit between the houses isn't designed.
 
 **Open (for the build):** where the trainers stand, what the timed ride gives, and how the deck's rows meet at the edge of two squares.
 
