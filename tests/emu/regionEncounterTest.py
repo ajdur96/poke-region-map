@@ -2,10 +2,11 @@
 """X8 and C2 wild encounters check: Forge tables written into a built ROM, rolled in game, with no recompiling.
 
 Usage (after tools/export/buildRom.py has built tests/fixtures/region-block-package into ENGINE):
-    python3 tests/emu/regionEncounterTest.py ENGINE PACKAGE REGION_JSON FORGE_TABLES [--want 24] [--out DIR]
+    python3 tests/emu/regionEncounterTest.py ENGINE PACKAGE REGION_JSON FORGE_TABLES RESTORATION_TABLES [--want 24] [--out DIR]
 
 PACKAGE and REGION_JSON are regionNewMapTest.py's; FORGE_TABLES is the Forge's wild_encounters.json
-(tests/fixtures/encounter-slice-package/encounters).
+(tests/fixtures/encounter-slice-package/encounters); RESTORATION_TABLES is one with tables before and after habitat
+restoration (tests/fixtures/restoration).
 
 1. Test build: encounterTest.py's patches, which log each encounter the game rolls and skip the battle.
 2. Every wild table of the build is compared with src/data/wild_encounters.json as regionEncounters.py encodes it,
@@ -21,6 +22,9 @@ PACKAGE and REGION_JSON are regionNewMapTest.py's; FORGE_TABLES is the Forge's w
    Without a badge, only the species open from the start may appear, at the zone's lowest levels; as Champion the
    locked species, high levels and evolved forms must turn up too. No form may appear below the level it can evolve
    at. The new map's tables must switch with the clock. testWildZone.py checks the odds.
+5. A second ROM with RESTORATION_TABLES, by day, without a badge: grassland (T4) on the new map, forest (T2) on Route 101.
+   With no biome restored, both maps give only their Pokemon from before. With the flag of T4 set, the new map must give
+   newcomers, and Route 101 still none; with the flag of T2, Route 101 must.
 Exit code 0 when everything holds.
 """
 import argparse
@@ -46,6 +50,7 @@ from encounterTest import ENCOUNTER_PATCH, GLOBALS_PATCH, HOURS, LOG_MAX  # noqa
 from regionNewMapTest import TO_NORTH_EDGE, compileDriver, openRegion  # noqa: E402
 
 FORGE_FOR_NEW_MAP, FORGE_FOR_ROUTE101 = 'MAP_ROUTE_1_2', 'MAP_ROUTE_1_1'  # both differ between day and night
+RESTORED_FOR_ROUTE101 = 'MAP_ROUTE_2'  # of another biome than the new map's
 TALL_GRASS = 0x00D
 GRASS_RUN = 4  # metatiles in a row
 CAPS = [15, 19, 24, 29, 31, 33, 42, 46, 58, 68]  # by badges; 9: Champion
@@ -110,6 +115,7 @@ def main():
     ap.add_argument('package')
     ap.add_argument('region')
     ap.add_argument('tables')
+    ap.add_argument('restoration')
     ap.add_argument('--want', type=int, default=24, help='encounters per run')
     ap.add_argument('--timeout', type=int, default=300)
     ap.add_argument('--out', default=None)
@@ -123,7 +129,7 @@ def main():
     r = subprocess.run(['make', f'-j{a.jobs}'], cwd=engine, capture_output=True, text=True)
     if r.returncode:
         walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))
-    base, romPath = os.path.join(engine, 'pokeemerald.gba'), os.path.join(out, 'encounters.gba')
+    base, romPath, restoredPath = os.path.join(engine, 'pokeemerald.gba'), os.path.join(out, 'encounters.gba'), os.path.join(out, 'restoration.gba')
     manifest = engineManifest.make(engine)
     constants = dict(manifest['constants'])
 
@@ -145,6 +151,10 @@ def main():
     regionPath = os.path.join(out, 'region.json')
     mf.writeJson(regionPath, region)
     info = regionBlock.writeRom(base, romPath, paths, engine, regionPath, manifest)
+    region['encounters'] = {'tables': os.path.abspath(a.restoration),
+                            'maps': {FORGE_FOR_NEW_MAP: entryMap, RESTORED_FOR_ROUTE101: 'MAP_ROUTE101'}}
+    mf.writeJson(regionPath, region)
+    regionBlock.writeRom(base, restoredPath, paths, engine, regionPath, manifest)
     with open(romPath, 'rb') as f:
         written = regionEvents.Rom(f.read())
     route = walkTest.mapId(engine, 'Route101')
@@ -190,6 +200,27 @@ def main():
     runs['new map, Champion'] = (romPath, 'Night', forgeRun(FORGE_FOR_NEW_MAP, 'Night', CHAMPION),
                                  [path, str(west), str(east), champion], [*newMap, *grass])
     runs['Route 101, Night'] = romPath, 'Night', forgeRun(FORGE_FOR_ROUTE101, 'Night'), [*toGrass, none], None
+
+    # before and after restoration
+    both = mf.readJson(a.restoration)
+    biomes = both['restoration']['biomes']
+    stages = {'before': (encounters.mapsGroup(both, a.restoration)['encounters'], both['zone_progression']),
+              'after': (both['restoration']['encounters'], both['restoration']['zone_progression'])}
+
+    def dayRun(name, stage):
+        table, zone = next(t for t in stages[stage][0] if t['map'] == name and t['base_label'].endswith('_Day')), stages[stage][1][name]
+        mons = table['land_mons']['mons']
+        return meetable(mons, [0] * len(mons), zone, 0, constants), (zone['floor'], max(zone['floor'], CAPS[0] + zone['top_offset'])), a.want
+    newBiome, routeBiome = biomes[FORGE_FOR_NEW_MAP], biomes[RESTORED_FOR_ROUTE101]
+    restored = {b: f'{none},{flagsAt + constants["FLAG_RESTORED_" + b] // 8}:{1 << constants["FLAG_RESTORED_" + b] % 8}' for b in (newBiome, routeBiome)}
+    newcomers = {}  # by run: species only the tables after restoration have
+    for where, name, biome, stage in (('new map', FORGE_FOR_NEW_MAP, None, 'before'), ('new map', FORGE_FOR_NEW_MAP, newBiome, 'after'),
+                                      ('Route 101', RESTORED_FOR_ROUTE101, newBiome, 'before'), ('Route 101', RESTORED_FOR_ROUTE101, routeBiome, 'after')):
+        run = f'{where} ({biomes[name]}), Day, {biome or "nothing"} restored'
+        walk = ([path, str(west), str(east)], [*newMap, *grass]) if where == 'new map' else (toGrass, None)
+        runs[run] = restoredPath, 'Day', dayRun(name, stage), [*walk[0], restored.get(biome, none)], walk[1]
+        if stage == 'after':
+            newcomers[run] = set(dayRun(name, 'after')[0]) - set(dayRun(name, 'before')[0])
     runs['untouched ROM, Route 101, Night'] = base, 'Night', vanillaRun, [], None
 
     driver = compileDriver('encounterDriver', out)
@@ -222,6 +253,8 @@ def main():
         rolled[name] = [e['species'] for e in rolls]
         seen = sorted({names.get(s, str(s)) for s in rolled[name]})
         problems = [result['error']] if result.get('error') else []
+        if name in newcomers and not newcomers[name] & set(rolled[name]):
+            problems.append('no newcomer after restoration')
         if len(rolls) < want:
             problems.append(f'{len(rolls)} encounters, wanted {want}')
         if at and result.get('arrived') != at:
@@ -266,6 +299,7 @@ def main():
     print(f'{"PASS" if healed else "FAIL"}  as Champion, of {len(champion)}: ' + ', '.join(f'{n} {what}' for what, n in signs.items()))
     ok = ok and healed
     os.remove(romPath)
+    os.remove(restoredPath)
     with open(os.path.join(out, 'regionEncounterResult.json'), 'w') as f:
         json.dump({'ok': ok, 'compiledTables': {'right': right, 'wrong': wrong}, 'runs': results}, f, indent=1)
     print('region encounter test', 'passed' if ok else 'FAILED')

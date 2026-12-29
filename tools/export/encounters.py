@@ -150,11 +150,12 @@ def switchOnTimeOfDay(engine):
         writeText(configPath, new)
 
 
-def pickTables(packageDir, spec, engineFields, species, maps):
-    """The Forge tables that spec asks for, checked, each under its engine map: [table], {engine map: {Forge maps}}."""
+def pickTables(packageDir, spec, engineFields, species, maps, forge=None):
+    """The Forge tables that spec asks for, checked, each under its engine map: [table], {engine map: {Forge maps}}.
+    forge: the file's data, when the caller has it already."""
     if not spec.get('tables'):
         raise EncounterError('"encounters" needs "tables" (the Forge\'s wild_encounters.json)')
-    forge = readJson(os.path.join(packageDir, spec['tables']))
+    forge = forge or readJson(os.path.join(packageDir, spec['tables']))
     forgeGroup = mapsGroup(forge, spec['tables'])
     if forgeGroup.get('fields') != engineFields:
         raise EncounterError(f'{spec["tables"]}: slot layout ("fields") differs from the engine\'s; '

@@ -31,7 +31,8 @@
 //         trainers   id = trainer ID                    -> struct Trainer
 //         heal locations  id = HEAL_LOCATION_*          -> struct RegionBlockHealLocation
 //   one array of struct WildPokemonHeader, closed by MAP_UNDEFINED as the engine's own is; the tables of a map with
-//   badge levels point at its struct WildZone and at their slots' unlock badges (wild_zone.c)
+//   badge levels point at its struct WildZone and, if it has them, at their slots' unlock badges (wild_zone.c). A map in
+//   a biome has two entries, before and after its restoration
 //   and one struct RegionBlockTownMap, whose arrays are as long as the engine's own
 #include "global.h"
 #include "battle.h"
@@ -44,13 +45,14 @@
 #include "wild_zone.h"
 #include "constants/event_bg.h"
 #include "constants/event_objects.h"
+#include "constants/flags.h"
 #include "constants/map_scripts.h"
 #include "constants/region_map_sections.h"
 #include "constants/script_commands.h"
 
 // A 36x36 map takes about 2.7 KB, so this holds over a thousand squares. The build without it ends near 25.6 MB of 32.
 #define REGION_BLOCK_SIZE    0x400000
-#define REGION_BLOCK_VERSION 7
+#define REGION_BLOCK_VERSION 8
 #define REGION_BLOCK_HEADER  0x60
 
 // Every tileset header in src/data/tilesets/headers.h, in file order (generated when the patch is applied).
@@ -217,7 +219,10 @@ CHECK_OFFSET(struct WildEncounterTypes, waterMonsInfo, 4);
 CHECK_OFFSET(struct WildEncounterTypes, rockSmashMonsInfo, 8);
 CHECK_OFFSET(struct WildEncounterTypes, fishingMonsInfo, 12);
 CHECK_VALUE(sizeof(struct WildPokemonHeader), 84);
+CHECK_OFFSET(struct WildPokemonHeader, biome, 2);
+CHECK_OFFSET(struct WildPokemonHeader, restored, 3);
 CHECK_OFFSET(struct WildPokemonHeader, encounterTypes, 4);
+CHECK_VALUE(FLAG_RESTORED_SM1 - FLAG_RESTORED_T1, 24); // the 25 biomes, one after another
 CHECK_VALUE(TIME_MORNING, 0);
 CHECK_VALUE(TIME_NIGHT, 3);
 CHECK_VALUE(MAP_GROUP(MAP_UNDEFINED), 0xFF);

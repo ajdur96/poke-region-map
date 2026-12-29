@@ -30,6 +30,7 @@ typedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef uint32_t u3
 #define NUM_BADGES 8
 #define FLAG_BADGE01_GET 1
 #define FLAG_SYS_GAME_CLEAR 9
+#define FLAG_RESTORED_T1 100
 #define TIMES_OF_DAY_COUNT 4
 #define LURE_STEP_COUNT gLure
 enum TimeOfDay { TIME_MORNING, TIME_DAY, TIME_EVENING, TIME_NIGHT };
@@ -37,6 +38,7 @@ enum WildPokemonArea { WILD_AREA_LAND };
 struct WildPokemon { u8 minLevel, maxLevel; u16 species; };
 struct WildZone;
 struct WildPokemonInfo { u8 encounterRate; const struct WildPokemon *wildPokemon; const struct WildZone *zone; const u8 *unlockBadges; };
+struct WildPokemonHeader { u8 mapGroup, mapNum, biome, restored; };
 extern u32 gLure;
 u32 FlagGet(u32), Random(void);
 enum TimeOfDay GetTimeOfDay(void);
@@ -45,8 +47,8 @@ u8 ChooseWildMonLevel(const struct WildPokemon *, u8, enum WildPokemonArea);
 MAIN = '''
 #include "global.h"
 #include "wild_zone.h"
-u32 gLure, gBadges, gTime, gSeed = 1;
-u32 FlagGet(u32 flag) { return flag <= gBadges; }
+u32 gLure, gBadges, gTime, gRestored, gSeed = 1;
+u32 FlagGet(u32 flag) { return flag <= gBadges || (gRestored && flag == gRestored); }
 u32 Random(void) { gSeed = gSeed * 1103515245 + 24691; return gSeed >> 16; }
 enum TimeOfDay GetTimeOfDay(void) { return gTime; }
 u8 ChooseWildMonLevel(const struct WildPokemon *mons, u8 slot, enum WildPokemonArea area)
@@ -147,6 +149,17 @@ class WildZoneTest(unittest.TestCase):
                                                    msg=f'{name} {rep} {TIMES[time]} badges {badges} species {number}')
                         compared += len(want)
         self.assertGreater(compared, 1000)
+
+    def testRestoredBiome(self):
+        """Of a map's two entries one is in use, whichever biomes are restored; a map without a biome has only the one."""
+        restored = ctypes.c_uint32.in_dll(self.game, 'gRestored')
+        inUse = lambda biome, after: bool(self.game.WildZone_IsInUse(bytes([0, 16, biome, after])))  # noqa: E731
+        self.setState(0)
+        for flag, want in ((0, (True, False)), (101, (False, True)), (100, (True, False)), (102, (True, False))):  # biome 2 is flag 101
+            restored.value = flag
+            self.assertEqual((inUse(2, 0), inUse(2, 1)), want, flag)
+            self.assertTrue(inUse(0, 0))
+        restored.value = 0
 
     def testSlotsAndCanMeet(self):
         zone = {'floor': 2, 'top_offset': -6, 'evolutions': [
