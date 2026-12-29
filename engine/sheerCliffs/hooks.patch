@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..7af0412 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -1075,6 +1075,28 @@ const u16 gTilesetPalettes_DewfordGym[][16] =
+     INCGFX_U16("data/tilesets/secondary/dewford_gym/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_SheerCliffs[] = INCGFX_U32("data/tilesets/secondary/sheer_cliffs/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_SheerCliffs[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/sheer_cliffs/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_MauvilleGym[] = INCGFX_U32("data/tilesets/secondary/mauville_gym/tiles.png", ".4bpp.fastSmol");
+ 
+ const u16 gTilesetPalettes_MauvilleGym[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..681339a 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -580,6 +580,17 @@ const struct Tileset gTileset_DewfordGym =
+     .callback = NULL,
+ };
+ 
++const struct Tileset gTileset_SheerCliffs =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_SheerCliffs,
++    .palettes = gTilesetPalettes_SheerCliffs,
++    .metatiles = gMetatiles_SheerCliffs,
++    .metatileAttributes = gMetatileAttributes_SheerCliffs,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_MauvilleGym =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..e3c7acf 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -135,6 +135,9 @@ const u16 gMetatileAttributes_RustboroGym[] = INCBIN_U16("data/tilesets/secondar
+ const u16 gMetatiles_DewfordGym[] = INCBIN_U16("data/tilesets/secondary/dewford_gym/metatiles.bin");
+ const u16 gMetatileAttributes_DewfordGym[] = INCBIN_U16("data/tilesets/secondary/dewford_gym/metatile_attributes.bin");
+ 
++const u16 gMetatiles_SheerCliffs[] = INCBIN_U16("data/tilesets/secondary/sheer_cliffs/metatiles.bin");
++const u16 gMetatileAttributes_SheerCliffs[] = INCBIN_U16("data/tilesets/secondary/sheer_cliffs/metatile_attributes.bin");
++
+ const u16 gMetatiles_MauvilleGym[] = INCBIN_U16("data/tilesets/secondary/mauville_gym/metatiles.bin");
+ const u16 gMetatileAttributes_MauvilleGym[] = INCBIN_U16("data/tilesets/secondary/mauville_gym/metatile_attributes.bin");
+ 

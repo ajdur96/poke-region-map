@@ -41,6 +41,7 @@ const Mountain = typeof module !== 'undefined' && module.exports ? require('./mo
 const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
 const Range = typeof module !== 'undefined' && module.exports ? require('./range.js') : root.OverworldRange;
 const Relief = typeof module !== 'undefined' && module.exports ? require('./relief.js') : root.OverworldRelief;
+const Sheer = typeof module !== 'undefined' && module.exports ? require('./sheer.js') : root.OverworldSheer;
 const Gorge = typeof module !== 'undefined' && module.exports ? require('./gorge.js') : root.OverworldGorge;
 const Beyond = typeof module !== 'undefined' && module.exports ? require('./sceneryMaps.js') : root.OverworldSceneryMaps;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];         // east, south, west, north
@@ -109,7 +110,7 @@ function loadRules(json){
     plain:mask(s => s.free && 'GTP'.includes(s.cls)),
     pathArt:mask(s => (json.pathArt || []).includes(s.id) || s.cls === 'P'),
     road:json.road ? { fillState:json.road.fillState, corners:json.road.corners } : null,
-    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, volcano:json.volcano || null, water:json.water || null, bridge:json.bridge || null, raised:json.raised || null, paved:json.paved || null, cityLooks:json.cityLooks || {},
+    buildings:json.buildings || null, looks:json.landmarks || null, relief:json.relief || null, volcano:json.volcano || null, water:json.water || null, bridge:json.bridge || null, raised:json.raised || null, sheer:json.sheer || null, paved:json.paved || null, cityLooks:json.cityLooks || {},
     clsOf:json.states.map(s => s.cls),
     micro:new Map((json.micro || []).map(([a, b, c, d, n]) => [((a*nS + b)*nS + c)*nS + d, n])),
   };
@@ -861,6 +862,15 @@ function hillTopo(R, fx, sq, seed, water, edge){
   topo.hill = { x:at.x, y:at.y, w:at.look.w, h:at.look.h, tiers:at.look.tiers, stairs:[at.x + at.look.door[0], at.y + at.look.door[1]], top:[at.x + at.look.top[0], at.y + at.look.top[1]] };
   return topo;
 }
+// a square with a sheer cliff (sheer.js): its ways go round it, and a trail leads to the foot of its holds
+function sheerTopo(R, fx, sq, seed, water, at){
+  const N = fx.N, body = new Map([...at.body].map(([c, k]) => [c, R.sheer.tiles[k]])), topo = chisel({ ...sq, path:at.path, trail:at.trail, ...(at.landings ? { landings:at.landings } : {}) }, fx, seed, water);
+  for (const c of body.keys()) if (topo.reserved[c] || topo.road.has(c)) return { why:`square (${sq.x}, ${sq.y}): its route runs into its cliff` };
+  if (!Landmark.approach({ start:at.start, body, hold:at.hold }, topo.reserved, N, (x, y) => !(water && water.any && water.wet(x, y)))) return { why:`square (${sq.x}, ${sq.y}): no way to the foot of its cliff` };
+  for (const c of at.ring) topo.reserved[c] = topo.reserved[c] || 2;
+  topo.walls = body; topo.hold = at.hold; topo.sheer = { ...at.about, secondary:R.sheer.secondary };
+  return topo;
+}
 // Rock over the closed ground of the rocky squares, drawn as one field so it runs on over the seams (range.js), before any other tile is chosen
 function layRange(R, fx, topo, edges, water, avoid = []){
   const N = fx.N, xs = fx.squares.map(q => q.x), ys = fx.squares.map(q => q.y), x0 = Math.min(...xs), y0 = Math.min(...ys), W = (Math.max(...xs) - x0 + 1)*N, H = (Math.max(...ys) - y0 + 1)*N;
@@ -937,7 +947,10 @@ function solveRegion(R, fx, opts = {}){
 }
 function solveOnce(R, fx, opts){
   const nW = R.words, log = [];
-  const land = Water.layWater(R, fx);
+  // sheer cliffs first: they stand in the water, and the ways go round them
+  const sheer = new Map(); fx.squares.forEach((sq, i) => { if (!sq.sheer || !R.sheer) return; const at = Sheer.place(fx, sq, hash32(fx.seed, i, 0x5E3)); if (at) sheer.set(i, at);
+    log.push(`square (${sq.x}, ${sq.y}): ${at ? `a sheer cliff ${at.look.w} wide and ${at.look.h} deep` : 'no room for a sheer cliff'}`); });
+  const land = Water.layWater(R, fx, new Map([...sheer].map(([i, at]) => [i, at.body])));
   if (land.why) return { ok:false, log, reject:land.why };
   const water = fx.squares.map(sq => Water.squareWater(land, fx, sq, R));
   const rivers = Beyond.openRivers(fx, water), cannot = Beyond.refuse(fx, rivers);
@@ -950,16 +963,16 @@ function solveOnce(R, fx, opts){
     const turn = Relief.order(fx, 0x4E1), want = Math.max(1, Math.round(Relief.HILLS*turn.length)), full = [];
     // some run on over an edge first
     const legal = (d, a, b) => ((R.compat[d][a][b >>> 5] >>> (b & 31)) & 1) === 1, plainSquare = new Map();
-    const crossed = Relief.crossHills(R.relief, fx, Math.round(Relief.CROSS*want), i => { const q = fx.squares[i]; if (raised.has(i) || q.town || q.look || q.sea || q.swim || q.landmark || !q.mass) return null;
+    const crossed = Relief.crossHills(R.relief, fx, Math.round(Relief.CROSS*want), i => { const q = fx.squares[i]; if (raised.has(i) || q.flat || q.town || q.look || q.sea || q.swim || q.landmark || !q.mass) return null;
       if (!plainSquare.has(i)) plainSquare.set(i, chisel(q, fx, hash32(fx.seed, i, 0x70), water[i])); return plainSquare.get(i); },
       i => { const shut = nearScenery(edges[i].patch, fx.N); return (x, y) => !shut(y*fx.N + x) && !(water[i] && water[i].any && water[i].near(x, y, 1)); }, legal, R.states.findIndex(s => s.free && s.id === 1));
     for (const [i, t] of crossed) hills.set(i, t);
-    for (const i of turn) if (hills.size < want && !hills.has(i) && !raised.has(i) && !fx.squares[i].landmark){ const t = hillTopo(R, fx, fx.squares[i], hash32(fx.seed, i, 0x70), water[i], edges[i]); if (t) hills.set(i, t); else full.push(i); }
+    for (const i of turn) if (hills.size < want && !hills.has(i) && !raised.has(i) && !fx.squares[i].flat && !fx.squares[i].landmark){ const t = hillTopo(R, fx, fx.squares[i], hash32(fx.seed, i, 0x70), water[i], edges[i]); if (t) hills.set(i, t); else full.push(i); }
     log.push(`relief: ${hills.size} hills of ${want} wanted, ${crossed.size/2} of them over an edge${full.length ? `; no room in ${full.map(i => `(${fx.squares[i].x}, ${fx.squares[i].y})`).join(' ')}` : ''}`);
   }
   const cities = cityTopos(R, fx, water, edges); if (cities.why) return { ok:false, log, reject:cities.why };
   for (const [i, sq] of fx.squares.entries()){
-    const seed = hash32(fx.seed, i, 0x70), t = cities.has(i) ? cities.get(i) : sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : hills.get(i) || raised.get(i) || chisel(sq, fx, seed, water[i]);
+    const seed = hash32(fx.seed, i, 0x70), t = cities.has(i) ? cities.get(i) : sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : sheer.has(i) ? sheerTopo(R, fx, sq, seed, water[i], sheer.get(i)) : hills.get(i) || raised.get(i) || chisel(sq, fx, seed, water[i]);
     if (t.why) return { ok:false, log, reject:t.why };
     if (t.doorless) log.push(`square (${sq.x}, ${sq.y}): no place in town for the second door of the dungeon at (${sq.landmark.exitOf}), which keeps one`);
     topo.push(t);
@@ -1061,7 +1074,7 @@ function solveOnce(R, fx, opts){
     }
     if (stop) continue;
     for (const d of done) log.push(`${ladder[top].name}: ${d}`);
-    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, shut:shutWater(water[i], fx.N), ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].parks ? { parks:topo[i].parks } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}), ...(topo[i].hill ? { hill:topo[i].hill } : {}), ...(topo[i].raised ? { raised:topo[i].raised } : {}), ...(topo[i].over ? { over:topo[i].over } : {}), ...(topo[i].ledges ? { ledges:topo[i].ledges } : {}) })) };
+    return { ok:true, step:ladder[top].name, log, scenery:beyond, squares:out.map((o, i) => ({ ...o, openings:topo[i].openings, reserved:topo[i].reserved, shut:shutWater(water[i], fx.N), ...(topo[i].buildings ? { buildings:topo[i].buildings } : {}), ...(topo[i].parks ? { parks:topo[i].parks } : {}), ...(topo[i].landmark ? { landmark:topo[i].landmark } : {}), ...(topo[i].hill ? { hill:topo[i].hill } : {}), ...(topo[i].raised ? { raised:topo[i].raised } : {}), ...(topo[i].sheer ? { sheer:topo[i].sheer } : {}), ...(topo[i].over ? { over:topo[i].over } : {}), ...(topo[i].ledges ? { ledges:topo[i].ledges } : {}) })) };
   }
   return { ok:false, spent:true, log, reject:`every rung of the retry ladder failed; last: ${lastWhy}` };
 }

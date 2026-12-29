@@ -285,6 +285,9 @@ function switched(f, cells, K, bad){
 }
 const SIDEWAYS = { E:'UP_RIGHT_STAIR_WARP', W:'DOWN_LEFT_STAIR_WARP' };
 
+// one of a sheer cliff's own tiles, or General's rock within its frame
+const CLIFF_ROCK = new Set([104, 105, 106, 113, 124]);
+const cliffTile = (m, i) => { const x = i % m.w, y = (i/m.w) | 0, s = m.sheer, id = m.blocks[i] & 0x3ff; return x >= s.x && y >= s.y && x < s.x + s.w && y < s.y + s.h && (id >= NUM_PRIMARY || CLIFF_ROCK.has(id)); };
 // hills: how many squares must have a hill the player can climb (relief.js least)
 function gameplay(kb, sec, maps, seams, hills = 0){
   const index = new Map(), of = s => { if (!index.has(s)) index.set(s, kbIndex(kb, s)); return index.get(s); }, issues = [];
@@ -304,7 +307,8 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
   // a raised bridge (gorge.js) is ground at the height of its hills, and whoever surfs passes under it
   const surfable = t => t !== null && t.coll === 0 && t.elev === 1 && /WATER|POND/.test(t.beh), under = t => t !== null && t.coll === 0 && t.elev === 15 && BRIDGE.test(t.beh);
-  const reach = (start, surf = false, back = null) => {
+  // climb: Rock Climb too, straight up or down a line of holds from one side of a wall to the other
+  const reach = (start, surf = false, back = null, climb = false) => {
     const seen = new Set(), q = []; let from = -1;
     const enter = (c, e) => { const k = c*16 + e; if (back && from >= 0){ if (!back.has(k)) back.set(k, []); back.get(k).push(from); } if (!seen.has(k)){ seen.add(k); q.push([c, e]); } };
     const t0 = world[start]; if (!passable(t0)) return new Set();
@@ -314,6 +318,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       for (const [side, [dx, dy]] of Object.entries(DIRS)){
         let X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         let t = world[Y*W + X];
+        if (climb && dy && t && t.beh === 'ROCK_CLIMB' && !surfable(world[c])){ while (t && t.beh === 'ROCK_CLIMB'){ Y += dy; t = Y < 0 || Y >= H ? null : world[Y*W + X]; } if (passable(t)) enter(Y*W + X, t.elev); continue; }
         if (surf && ((surfable(t) && (e === 3 || e === 1)) || (e === 1 && under(t)))){ enter(Y*W + X, 1); continue; }
         if (e === 1 && (surfable(world[c]) || under(world[c]))){ if (passable(t) && t.elev === 3) enter(Y*W + X, 3); continue; }
         if (t && JUMP[t.beh] === side){ X += dx; Y += dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; t = world[Y*W + X]; }
@@ -339,7 +344,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   }
   // an invisible wall (owner, 2026-12-24: "I want nowhere for the player to be able to run into an invisible wall"): from anywhere the player gets
   // to, on foot or with Surf, a blocked tile that looks open. A building or a landmark is drawn solid, its roof too
-  const anywhere = openings.length ? reach(openings[0].cell, true) : new Set(), GROUND = new Set([1, 2, 13, 211, 212]), CROWN = 29;      // a tree's crown at a bank, blocked 30 times in Emerald's 71
+  const walked = openings.length ? reach(openings[0].cell, true) : new Set(), anywhere = maps.some(m => m.sheer) && openings.length ? reach(openings[0].cell, true, null, true) : walked, GROUND = new Set([1, 2, 13, 211, 212]), CROWN = 29;      // a tree's crown at a bank, blocked 30 times in Emerald's 71
   const within = (l, x, y) => x >= l.x && y >= l.y && x < l.x + l.w && y < l.y + l.h, met = new Set();
   for (const c of anywhere) for (const [dx, dy] of Object.values(DIRS)){ const X = c % W + dx, Y = ((c/W) | 0) + dy, d = Y*W + X, t = X < 0 || Y < 0 || X >= W || Y >= H ? null : world[d];
     if (!t || !t.coll || met.has(d)) continue;
@@ -400,8 +405,16 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
       if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
       if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
-      g.land++; if (passable(t)) g.walkable++; if (got.has(c)) g.reached++;
+      const cliff = m.sheer && cliffTile(m, i); if (cliff && t.coll) continue;                // a sheer wall isn't ground; its walkway and its top are, for whoever climbs
+      g.land++; if (passable(t)) g.walkable++; if (got.has(c) || (cliff && anywhere.has(c))) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c) || anywhere.has(c)) g.tallReached++; } }
+    if (m.sheer){                                            // a sheer cliff (sheer.js): its foot is walked to, its walkway and top only climbed to, and it stands alone
+      const at = ([x, y]) => cellOf(mi, y*m.w + x), foot = at(m.sheer.foot), high = [m.sheer.ledge, m.sheer.up, m.sheer.reward].map(at);
+      if (!(overWater[mi] ? sailed || onFoot : onFoot).has(foot)) issues.push({ rule:"a sheer cliff's holds out of reach", map:mi });
+      if (high.some(c => !anywhere.has(c))) issues.push({ rule:"a sheer cliff's top out of reach", map:mi }); else climbed++;      // it counts as ground that rises
+      if (high.some(c => walked.has(c))) issues.push({ rule:'a sheer cliff that needs no Rock Climb', map:mi });
+      maps.forEach((o, k) => { if (m.x !== undefined && Math.abs(o.x - m.x) < 2 && Math.abs(o.y - m.y) < 2 && (o.hill || o.raised)) issues.push({ rule:'a hill beside a sheer cliff', map:k }); });
+    }
     if (m.landmark && m.landmark.offTop) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.oneWay){                    // a door that only lets the player out: never reached from town, and the town is reached from it, over the ledge
       const [x, y] = m.landmark.door, front = cellOf(mi, (y + 1)*m.w + x), out = reach(front);
