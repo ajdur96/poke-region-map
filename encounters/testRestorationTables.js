@@ -81,6 +81,10 @@ for (const res of regions) for (const seed of [1, 2]){
   ok([...b4].every(([l, e]) => later.has(l) && Object.keys(e).every(k => k in later.get(l))), 'every table for the game has one for after restoration');
   ok([...b4.values()].every(e => r.biome.get(r.before.zones.find(z => z.map === e.map).id).biome === rest.biomes[e.map] && rest.biomes[e.map] in RD.BIOMES), 'every map with tables has a biome with a task');
   ok([file, rest].every(f => Object.values(f.zone_progression).every(z => !('unlocks' in z) && z.evolutions)) && Object.entries(file.zone_progression).every(([m, z]) => rest.zone_progression[m].floor === z.floor && rest.zone_progression[m].top_offset === z.top_offset), 'the same levels before and after, and no Pokémon waits for a badge');
+  // some biomes restored, others not
+  const some = Object.keys(r.locals)[0], mix = c => RT.mixed(r, new Set(c), P), one = mix([some]), species = [mix([]), one, mix(Object.keys(r.locals))].map(m => m.summary.regionalDexSpecies);
+  ok(one.zones.every(z => z === (r.biome.get(z.id).biome === some ? A : B).get(z.id)), 'restoring one biome changes that biome\'s maps and no others');
+  ok(species[0] === r.before.summary.regionalDexSpecies && species[2] === r.after.summary.regionalDexSpecies && species[1] >= species[0], `species with no, one and every biome restored: ${species.join(', ')}`);
   const g = s => mean(routes.map(id => day(s, id))).toFixed(1); console.log(`     day grass ${g(B)} -> ${g(A)} Pokémon per route; held ${JSON.stringify(Object.values(r.info.held).flatMap(h => Object.values(h).flat()))}; saved ${r.info.saved.length}; ${r.info.tries + 1} rounds, ${ms} ms`);
 }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

@@ -306,11 +306,10 @@
         <div class="row">Deep wilderness at <input type="range" id="dzKm" min="1" max="60" step="1"> <span id="dzKmV"></span></div>
         <button id="dzReset" type="button">Reset</button>
       </details>
-      <div class="row" title="How much each route's wild Pokémon differ from its neighbours'">Region variety: familiar
-        <input type="range" id="dexVariety" min="0" max="100" value="50"> diverse</div>
-      <div class="row" title="Each map's wild Pokémon before and after its biome is restored. The first look measures how steep the maps are, which takes a moment. Region variety doesn't change these two.">Habitats:
-        <select id="habitatStage"><option value="now">without restoration</option><option value="before">before restoration</option><option value="after">after restoration</option></select></div>
-      <div class="hint" id="habitatNeed"></div>
+      <div class="row" title="Show a biome's maps with the wild Pokémon they have once it is restored. This only changes what the Forge shows: the game starts with nothing restored.">Restored biomes
+        <button id="biomesAll" type="button">All</button> <button id="biomesNone" type="button">None</button></div>
+      <div id="biomeSwitches"></div>
+      <div class="hint" id="biomeHint"></div>
     </details>
     <details class="list" id="listPanel"><summary class="pixel" id="listSummary">TOWNS &amp; ROUTES</summary><div id="listBody"></div></details>
   </aside>
@@ -3547,7 +3546,7 @@ function shareUrl(){
     lm:$('landmarks').checked ? '1' : '0', bendy:$('bendy').value, style:$('flavorNames').checked ? '1' : '0', theme:$('theme').value });
   if ((state.grid || 'emerald') !== 'emerald') q.set('grid', state.grid);
   if (state.regionNameCustom) q.set('name', state.regionName);
-  { const d = dexOpts(); if (d.gens.join('') !== '123456789') q.set('gens', d.gens.join('')); if (d.starterGens.join('') !== '123456789') q.set('sgens', d.starterGens.join('')); if (d.variety !== 50) q.set('var', d.variety); }
+  { const d = dexOpts(); if (d.gens.join('') !== '123456789') q.set('gens', d.gens.join('')); if (d.starterGens.join('') !== '123456789') q.set('sgens', d.starterGens.join('')); }
   return location.href.split('#')[0] + '#' + q.toString();
 }
 $('shareBtn').onclick = async () => {
@@ -3570,7 +3569,7 @@ function openShareLink(){
   if (q.has('style')) $('flavorNames').checked = q.get('style') === '1';
   if (q.has('theme') && [...$('theme').options].some(o => o.value === q.get('theme'))){ $('theme').value = q.get('theme'); refreshTheme(); }
   setFrameGrid(q.get('grid') || 'emerald');
-  if (q.has('gens') || q.has('sgens') || q.has('var')) setDexUI({ gens:(q.get('gens') || '123456789').split('').map(Number), starterGens:(q.get('sgens') || '123456789').split('').map(Number), variety:q.has('var') ? +q.get('var') : 50 });
+  if (q.has('gens') || q.has('sgens')) setDexUI({ gens:(q.get('gens') || '123456789').split('').map(Number), starterGens:(q.get('sgens') || '123456789').split('').map(Number) });
   rot = ((num('rot', 0) % 360) + 360) % 360; $('rotOut').textContent = rot + '°'; placeFrame();
   map.setView([num('lat', 0), num('lng', 0)], map.getZoom(), { animate:false });
   setKps(num('kps', 5));
@@ -4212,22 +4211,25 @@ function zoneProfiles(){
 }
 function zoneAt(x, y){ return zoneProfiles().zones.find(z => !z.dungeon && z.square.x === x && z.square.y === y) || null; }
 const outdoorZones = () => { const zr = zoneProfiles(); return { ...zr, zones:zr.zones.filter(z => !z.dungeon) }; };
-let encCache = null;
+// Every map's wild Pokémon as in the game: a biome that is switched to restored has its tables after restoration, the others theirs before
+// (encounters/restorationTables.js). Those need the steepness and exposed rock of every map, so until these are measured the maps show a first guess.
+let encCache = null, measured = null, measuring = null, bothCache = null;
+const restoredBiomes = new Set();
 function encounterTables(){
   if (typeof EncounterGen === 'undefined' || typeof PokemonProfiles === 'undefined') return null;
-  const both = $('habitatStage').value === 'now' ? null : restorationTables();
-  showHabitatNeed(both);
-  if (both){ encCache = { key:bothCache.key + '|' + $('habitatStage').value, res:both[$('habitatStage').value] }; return encCache.res; }   // the other panels redraw when this key changes
-  $('habitatStage').value = 'now';                   // another region, or its climate just arrived: measure again first
-  const zr = zoneProfiles(), d = dexOpts(), key = zoneCache.key + '|' + state.seed + '|' + d.gens.join('') + '|' + d.variety;
-  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:1 - d.variety/200,
+  const both = restorationTables();
+  drawBiomeSwitches(both);
+  if (both){
+    const key = bothCache.key + '|' + [...restoredBiomes].sort().join();
+    if (!encCache || encCache.of !== both || encCache.key !== key) encCache = { of:both, key, res:RestorationTables.mixed(both, restoredBiomes, PokemonProfiles) };   // the other panels redraw when this key changes
+    return encCache.res;
+  }
+  measureSoon();
+  const zr = zoneProfiles(), d = dexOpts(), key = 'guess|' + zoneCache.key + '|' + state.seed + '|' + d.gens.join('');
+  if (!encCache || encCache.key !== key) encCache = { key, res:EncounterGen.generate(PokemonProfiles, zr, { seed:state.seed, excludeFamilies:dexExcluded(d.gens), repeatR:RestorationTables.RULES.repeatBefore,
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null }) };
   return encCache.res;
 }
-// The tables before and after habitat restoration (encounters/restorationTables.js). They need the steepness and exposed rock of every
-// map, which measureZones downloads; null until this region has them. Their variety
-// is the owner's (0.85 before, 0.75 after), so the variety slider only changes the tables without restoration, which the game no longer uses.
-let measured = null, bothCache = null;
 function restorationTables(){
   if (!measured || measured.of !== zoneProfiles()) return null;
   const d = dexOpts(), key = 'restoration|' + zoneCache.key + '|' + state.seed + '|' + d.gens.join('');
@@ -4235,11 +4237,39 @@ function restorationTables(){
     dungeonAffinity:typeof DungeonAffinity !== 'undefined' ? DungeonAffinity : null, coverAt:measured.coverAt }) };
   return bothCache.res;
 }
-// how many families the player has to catch before a biome can be restored: the locals of its before tables
-function showHabitatNeed(both){
-  const text = both ? 'Families to catch before a biome can be restored: ' + Object.entries(both.locals).sort((a, b) => b[1].before.length - a[1].before.length).map(([b, d]) => `${HabitatNames.BIOMES[b]} ${d.before.length}`).join(', ') + '. Only locals count: families at least as common there as in the whole region.' : '';
-  if ($('habitatNeed').textContent !== text) $('habitatNeed').textContent = text;
+// measures the maps in the background, once for each state of the region, then shows the real tables
+function measureSoon(){
+  const zones = zoneProfiles(); if (measuring === zones || state.forging) return;
+  measuring = zones;
+  const said = $('status').textContent;
+  measureZones().then(() => { if (!state.terrain || state.forging) return;
+    if (/^(Measuring slope|Looking for exposed rock)/.test($('status').textContent)) setStatus(said);
+    if (measured && measured.of === zoneProfiles()) tablesChanged(); else encounterTables();      // edited meanwhile: measure again
+  }).catch(() => { $('biomeHint').textContent = 'The maps could not be measured, so these wild Pokémon are a first guess. Forge or open the region again to retry.'; });
 }
+function tablesChanged(){ spawnCache = null; planCache = null; safariCache = null; showInfo(); pyrKey = ''; pyramidSync(); dexSync(); render(); }
+// a switch for every biome of the region, the largest first, with how many families the player has to catch before it can be restored:
+// the locals of its tables before restoration
+let switchesOf;
+function drawBiomeSwitches(both){
+  if (switchesOf !== both){ switchesOf = both;
+    const maps = {}; if (both) for (const { biome } of both.biome.values()) maps[biome] = (maps[biome] || 0) + 1;
+    $('biomeSwitches').innerHTML = Object.keys(maps).filter(b => both.locals[b]).sort((a, b) => maps[b] - maps[a]).map(b =>
+      `<label class="row" title="${maps[b]} ${maps[b] === 1 ? 'map' : 'maps'}, dungeon floors included"><input type="checkbox" data-b="${b}"> ${HabitatNames.BIOMES[b]}<span class="hint" style="margin:0">${both.locals[b].before.length} to catch</span></label>`).join('');
+    $('biomesAll').disabled = $('biomesNone').disabled = !both;
+    $('biomeHint').textContent = both ? '“To catch” counts the families the player needs before a biome can be restored: those at least as common there as in the whole region.' : 'Measuring the maps…';
+  }
+  for (const i of $('biomeSwitches').querySelectorAll('input')) i.checked = restoredBiomes.has(i.dataset.b);
+}
+function setRestored(codes, on){
+  codes.forEach(b => on ? restoredBiomes.add(b) : restoredBiomes.delete(b));
+  tablesChanged();
+  setStatus(`${codes.length === 1 ? HabitatNames.BIOMES[codes[0]] : 'Every biome'} ${on ? 'restored' : 'back to before restoration'}: ${encounterTables().summary.regionalDexSpecies} species in the region.`);
+}
+$('biomeSwitches').onchange = e => { if (e.target.dataset.b) setRestored([e.target.dataset.b], e.target.checked); };
+const everyBiome = () => [...$('biomeSwitches').querySelectorAll('input')].map(i => i.dataset.b);
+$('biomesAll').onclick = () => setRestored(everyBiome(), true);
+$('biomesNone').onclick = () => setRestored(everyBiome(), false);
 async function measureZones(){
   const base = zoneProfiles(), region = state.terrain, open = base.zones.filter(z => !z.dungeon), slopes = await zoneSlopes(open);
   if (state.terrain !== region) return null;          // another region was forged or opened meanwhile
@@ -4247,17 +4277,6 @@ async function measureZones(){
   const res = { ...base, slopePixelM:slopes.pixelM, zones:base.zones.map(z => at.has(z.id) ? { ...z, slope:slopes.by[at.get(z.id)], rocky:slopes.rocky[at.get(z.id)] } : z) };
   return measured = { of:base, res, coverAt, noSlope:slopes.by.filter(s => !s).length, noRock:slopes.rocky.filter(r => r === undefined).length };
 }
-$('habitatStage').onchange = async e => {
-  const v = e.target.value; if (!state.terrain){ e.target.value = 'now'; setStatus('Forge a region first.'); return; }
-  if (v !== 'now' && !(measured && measured.of === zoneProfiles())){
-    e.target.value = 'now'; e.target.disabled = true;
-    try { if (!await measureZones()) return; } finally { e.target.disabled = false; }
-    e.target.value = v;
-  }
-  if (v === 'now') encCache = null;
-  spawnCache = null; planCache = null; safariCache = null; dexChanged(); render();
-  setStatus(v === 'now' ? 'Showing the wild Pokémon without restoration, which the game no longer uses.' : `Showing the wild Pokémon ${v} restoration: ${encounterTables().summary.regionalDexSpecies} species in the region.${measured.noSlope ? ` ${measured.noSlope} maps could not be checked for cliffs.` : ''}`);
-};
 // regional forms: dex = PokeAPI form id (sprite), natDex = national number (2026-12-14)
 const natOf = d => { const p = typeof PokemonProfiles !== 'undefined' && PokemonProfiles.species.find(s => s.dex === d); return p && p.natDex || d; };
 const pokeName = n => n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/ F$/, '♀').replace(/ M$/, '♂');
@@ -4674,13 +4693,13 @@ function pyramidSync(){
 }
 window.onPyramidReady = () => { pyrKey = ''; pyramidSync(); };
 // ===== Pokédex settings (rail) and the Dex layout =====
-// Generations and region variety are shared: the wild encounters use them (all generations and regional forms), and the starter generator
+// Generations are shared: the wild encounters use them (all generations and regional forms), and the starter generator
 // (starters/index.html, embedded) takes the region's wild species as its regional Pokédex and picks starters outside it.
 function genOfDex(n){ return n <= 151 ? 1 : n <= 251 ? 2 : n <= 386 ? 3 : n <= 493 ? 4 : n <= 649 ? 5 : n <= 721 ? 6 : n <= 809 ? 7 : n <= 905 ? 8 : 9; }
 function dexOpts(){
   const gens = [...document.querySelectorAll('#dexGens input:checked')].map(i => +i.value);
   const sg = [...document.querySelectorAll('#dexStarterGens input:checked')].map(i => +i.value);
-  return { gens:gens.length ? gens : [1, 2, 3], starterGens:sg.length ? sg : [1, 2, 3, 4, 5, 6, 7, 8, 9], variety:+(($('dexVariety') || {}).value ?? 50) };
+  return { gens:gens.length ? gens : [1, 2, 3], starterGens:sg.length ? sg : [1, 2, 3, 4, 5, 6, 7, 8, 9] };
 }
 function dexExcluded(gens){                                   // profile families whose base species is from an unchecked generation
   if (typeof PokemonProfiles === 'undefined') return [];
@@ -4732,7 +4751,7 @@ function dexSync(){
     .map(p => ({ id:p.dex, nat:p.natDex, name:p.name, types:p.types.map(x => x.toLowerCase()), wild:wd.includes(p.dex) }));
   // evolutions that come only from a form (Perrserker …) stay out unless that form's family is here
   const hideDex = PokemonProfiles.species.filter(p => !p.form && p.evolvesFrom > 10000 && !wildFams.has(p.family)).map(p => p.dex);
-  w.setRegion({ wildDex:wd, forms, hideDex, poolGens:d.gens, starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
+  w.setRegion({ wildDex:wd, takenDex:takenDex(er), forms, hideDex, poolGens:d.gens, starterGens:d.starterGens, seed:state.seed, squares:squareCounts(er) });
   if (w.selectSpecies) w.selectSpecies(dexPick);
   if (w.setView) w.setView($('pDex').dataset.v === 'starters' ? 'starters' : 'dex');
   safariSync();
@@ -4745,12 +4764,17 @@ var safariStarters = null, safariCache = null, safariStage = 0;
 var safariOpts = { perArea:5, stages:5, zones:6 };
 try { const o = JSON.parse(localStorage.getItem('rmfSafari')); if (o) safariOpts = { perArea:+o.perArea || 5, stages:+o.stages || 5, zones:+o.zones || 6 }; } catch (e) {}
 window.onStartersPicked = ids => { const k = (ids || []).join(); if (safariStarters && safariStarters.join() === k) return; safariStarters = ids || []; safariCache = null; safariSync(); };
+// The region with every biome restored: nearly everything the player can ever meet in the wild. The Safari Zone and the starters come from outside it, whatever is switched on now.
+const EVERY = { has:() => true };
+function everRes(er){ const both = restorationTables(); return both ? RestorationTables.mixed(both, EVERY, PokemonProfiles) : er; }
+function takenDex(er){ const byName = new Map(PokemonProfiles.species.map(p => [p.name, p.dex])), both = restorationTables();
+  return [...new Set((both ? [both.before, both.after] : [er]).flatMap(g => g.zones.flatMap(z => Object.values(z.tables || {}).flatMap(t => Object.values(t || {}).flat()))).map(n => byName.get(n)).filter(Boolean))].sort((a, b) => a - b); }
 function safariPlan(){
   if (typeof SafariGen === 'undefined') return null;
   const er = encounterTables(); if (!er) return null;
   const key = encCache.key + '|' + (safariStarters || []).join() + '|' + safariOpts.perArea + '|' + safariOpts.stages + '|' + safariOpts.zones;
   if (!safariCache || safariCache.key !== key)
-    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, outdoorZones(), er,
+    safariCache = { key, plan:SafariGen.plan(EncounterGen, PokemonProfiles, outdoorZones(), everRes(er),
       { excludeFamilies:dexExcluded(dexOpts().gens), starterDex:safariStarters || [], perArea:safariOpts.perArea, stages:safariOpts.stages, zones:safariOpts.zones }) };
   return safariCache.plan;
 }
@@ -4803,7 +4827,6 @@ function setDexUI(d){                                         // apply saved Pok
   if (!d) return;
   if (Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
   if (Array.isArray(d.starterGens)) for (const i of document.querySelectorAll('#dexStarterGens input')) i.checked = d.starterGens.includes(+i.value);
-  if (Number.isFinite(+d.variety) && $('dexVariety')) $('dexVariety').value = +d.variety;
   try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {}
 }
 // One Pokémon choice shared by the pyramid (Ecology) and the regional Pokédex (Dex), by national dex number
@@ -5006,11 +5029,9 @@ function dexChanged(){
 }
 (() => { let d = null; try { d = JSON.parse(localStorage.getItem('rmfDex')); } catch (e) {}
   if (d && Array.isArray(d.gens)) for (const i of document.querySelectorAll('#dexGens input')) i.checked = d.gens.includes(+i.value);
-  if (d && Array.isArray(d.starterGens)) for (const i of document.querySelectorAll('#dexStarterGens input')) i.checked = d.starterGens.includes(+i.value);
-  if (d && Number.isFinite(d.variety)) $('dexVariety').value = d.variety; })();
+  if (d && Array.isArray(d.starterGens)) for (const i of document.querySelectorAll('#dexStarterGens input')) i.checked = d.starterGens.includes(+i.value); })();
 for (const i of document.querySelectorAll('#dexGens input')) i.onchange = dexChanged;
 for (const i of document.querySelectorAll('#dexStarterGens input')) i.onchange = () => { try { localStorage.setItem('rmfDex', JSON.stringify(dexOpts())); } catch (e) {} dexSync(); };   // starters only
-$('dexVariety').onchange = dexChanged;
 window.onPyramidPick = (x, y) => moveCursor(x, y);             // a square picked in the pyramid's list moves the cursor there
 var layout = 'map', view = 'earth', mini = 'town', owPan = { x:0, y:0 }, owZoom = 0, owTimer = null, owLastKey = '', lastKps = null;
 map.on('zoomend', () => { if (frameSizePx().fw > 0) lastKps = currentKps(); });

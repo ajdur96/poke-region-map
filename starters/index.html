@@ -144,19 +144,20 @@ loadData().then(()=>{if(!EMBED||!db)return;
   /* Embedded: the Forge sends this region's wild species (national dex numbers), the generations its wild encounters cover
      (poolGens) and the generations starters may come from (starterGens). The families of the wild species are the regional
      Pokédex; starters come from outside it, of the type least represented in it. */
-  let last='';
+  let last='',lastStarters='';
   window.STARTERS={setRegion(o){const key=JSON.stringify(o);if(key===last)return;last=key;
-    const fams=[...new Set(o.wildDex.filter(id=>db.speciesMap.has(id)).map(rootOf))];
+    const taken=o.takenDex||o.wildDex,fams=[...new Set(taken.filter(id=>db.speciesMap.has(id)).map(rootOf))];
     squareCount=o.squares||{};formList=o.forms||[];hideSet=new Set(o.hideDex||[]);
-    region={target:o.wildDex.length,seed:o.seed,generations:o.starterGens,poolGens:o.poolGens,excluded:fams,excludedCount:o.wildDex.length,eligibleFamilyIds:fams};
+    region={target:taken.length,seed:o.seed,generations:o.starterGens,poolGens:o.poolGens,excluded:fams,excludedCount:taken.length,eligibleFamilyIds:fams};
     [...$('starterGenerationChecks').querySelectorAll('input')].forEach(x=>x.checked=o.starterGens.includes(num(x.value)));
     $('starterSeed').value=String(o.seed);
     document.querySelector('#secStarters h2').textContent='Starters';
     document.querySelector('#secTypes h2').textContent='Type representation in the wild';
     document.querySelector('#secTypes p').textContent='Share of each type\'s species (in the wild encounters\' generations) that live wild in this region. The starters\' type is the least represented one that has a valid trio.';
     document.querySelector('#secFamilies h2').textContent='Regional Pokédex: families found in the wild';
-    $('status').textContent=`This region's wild encounters: ${o.wildDex.length} species in ${fams.length} families. Starters come from families not found in the wild.`;
+    $('status').textContent=`This region's wild encounters: ${o.wildDex.length} species. Starters come from outside the ${fams.length} families found in the wild, before or after restoration.`;
     wildSet=new Set(o.wildDex);renderDexGrid();
+    const same=JSON.stringify([taken,o.seed,o.poolGens,o.starterGens]);if(same===lastStarters)return;lastStarters=same;   // a restored biome changes the grid, never the starters
     rerollCount=0;renderTypes();renderFamilies();findStarters()},
     setView(v){document.documentElement.dataset.view=v},
     setSafari(ids){ids=(ids||[]).filter(id=>db.speciesMap.has(id));if(ids.join()===safariIds.join())return;safariIds=ids;if(region)renderDexGrid()},
