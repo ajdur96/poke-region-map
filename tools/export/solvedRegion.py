@@ -38,6 +38,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'slateport': ('gTileset_General', 'gTileset_Slateport'), 'dewford': ('gTileset_General', 'gTileset_Dewford'),
             'pacifidlog': ('gTileset_General', 'gTileset_Pacifidlog'), 'lilycove': ('gTileset_General', 'gTileset_Lilycove'),
             'sheercliffs': ('gTileset_General', 'gTileset_SheerCliffs'),       # engine/sheerCliffs
+            'cyclingroad': ('gTileset_General', 'gTileset_CyclingRoad'),       # engine/cyclingRoad
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
 INSIDE = {'landfill': ('gTileset_General', 'gTileset_Landfill'), 'wastehall': ('gTileset_General', 'gTileset_WasteHall'), 'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
@@ -339,6 +340,18 @@ def drawnOf(q):
     return {'drawn': boxes} if boxes else {}
 
 
+def rampScripts(folder, ramp):
+    """A ramp of the Cycling Road (overworld/solver/deck.js), open to bikes only (owner, 2026-12-29), as Emerald's gatehouses do it: whoever comes on foot is
+    turned back, and on a bike the flag of the Cycling Road is set, so the bike can't be put away up there. It is cleared at the foot. Returns scripts and triggers."""
+    script = f'{folder}_EventScript_CyclingRoad'
+    text = f'\t.byte 0\n\n{script}Ramp::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tend\n\n' \
+        f'{script}Foot::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tend\n\n' \
+        f'{script}OnFoot::\n\tlockall\n\tmsgbox {folder}_Text_BikesOnly, MSGBOX_DEFAULT\n\tclosemessage\n\tapplymovement LOCALID_PLAYER, {folder}_Movement_BackDown\n\twaitmovement 0\n\treleaseall\n\tend\n\n' \
+        f'{folder}_Movement_BackDown:\n\twalk_down\n\tstep_end\n\n{folder}_Text_BikesOnly:\n\t.string "The CYCLING ROAD is for BIKES only.$"\n'
+    return text, [{'type': 'trigger', 'x': x, 'y': y, 'elevation': 0, 'var': 'VAR_TEMP_1', 'var_value': '0', 'script': script + part}          # always 0 here
+                  for part, cells in (('Foot', ramp['landing']), ('Ramp', ramp['top'])) for x, y in cells]
+
+
 def build(solved, name, start=None):
     if not solved.get('ok'):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
@@ -385,8 +398,9 @@ def build(solved, name, start=None):
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
+        scripts, triggers = rampScripts(folder, q['deck']['ramp']) if q.get('deck') else (None, [])
         maps.append({
-            'format': mf.MAP_FORMAT,
+            'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
                 'id': mapId, 'name': folder, 'layout': layoutId,
                 'music': 'MUS_ROUTE101', 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
@@ -394,7 +408,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': [], 'bg_events': [],
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': triggers, 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -418,11 +432,11 @@ def build(solved, name, start=None):
         'maps': [{'file': f'maps/{n}.json', 'group': g} for n, g in
                  inGroups(group, [n[0] for n in names[:len(real)]], [n[0] for n in names[len(real):] + look]) +
                  inGroups(f'{group}Inside', [m['map']['name'] for m in inside])],
-        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {})},
+        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {}), **({'bike': True} if any(q.get('deck') for q in squares) else {})},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
              **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks', 'up') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {}), **({'dive': diveOf[i]} if i in diveOf else {})}} if q.get('landmark') else {}),
-             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
+             **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'deck': q['deck']} if q.get('deck') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
             **({'scenery': beyond} if beyond else {})},

@@ -1,0 +1,66 @@
+{
+ "format": "poke-region-map-solver-fixture/1",
+ "source": "overworld/solver/makeFixture.js cyclingRoad (written by hand, seed 9611)",
+ "N": 36,
+ "per": 9,
+ "cell": 4,
+ "seed": 9611,
+ "secondary": "rustboro",
+ "pathWidth": 3,
+ "trailWidth": 2,
+ "border": [
+  [
+   198,
+   199
+  ],
+  [
+   199,
+   198
+  ]
+ ],
+ "gridW": 2,
+ "gridH": 1,
+ "squares": [
+  {
+   "x": 0,
+   "y": 0,
+   "role": "corridor",
+   "ports": {
+    "W": 5,
+    "E": 7
+   },
+   "path": [],
+   "trail": [],
+   "junction": null,
+   "crossings": [],
+   "mass": "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "water": "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "flat": true,
+   "deck": true
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "role": "corridor",
+   "ports": {
+    "W": 7,
+    "E": 5
+   },
+   "path": [],
+   "trail": [],
+   "junction": null,
+   "crossings": [],
+   "mass": "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "water": "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "flat": true,
+   "deck": true
+  }
+ ],
+ "seams": [
+  {
+   "a": 0,
+   "b": 1,
+   "side": "E"
+  }
+ ]
+}

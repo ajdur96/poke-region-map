@@ -86,6 +86,7 @@ const shutShore = (K, id, m, x, y) => /WATER|POND/.test(K.behaviour(id)) && Math
 const SEAM_BAND = 8;
 // the cells of a map's corner that the square diagonally across may draw
 const corner = (m, side) => Array.from({ length:SEAM_BAND*SEAM_BAND }, (_, k) => { const i = k % SEAM_BAND, j = (k/SEAM_BAND) | 0; return (side[0] === 'S' ? m.h - 1 - j : j)*m.w + (side[1] === 'E' ? m.w - 1 - i : i); });
+const DECK = 4, LONGER = 1.5;       // the Cycling Road's floor (deck.js), and how much longer the way below it is than the ride
 const MIN_REACHED = 0.36;       // share of a square's land: Petalburg Woods, Emerald's densest forest, on foot
 // scenery: look-only strips past a free edge, [{ square, side, w, h, blocks }] (sceneryMaps.js). The square's own tileset draws them,
 // General tiles only; every tile must block, and every pair, the edge's included, must be attested. Their collision isn't looked up:
@@ -300,8 +301,10 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   const cellOf = (mi, i) => ((pos[mi][1] - minY)*H0 + ((i/N) | 0))*W + (pos[mi][0] - minX)*N + i % N;
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, map:mi, beh:of(m.sec || sec).behaviour(u.id) }; }));
+  // the Cycling Road's ramps (deck.js) turn walkers back, so for whoever is on foot they are shut
+  maps.forEach((m, mi) => { if (m.deck) for (const [x, y] of m.deck.ramp.landing) world[cellOf(mi, y*m.w + x)].bikes = true; });
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
-  const passable = t => t !== null && t.coll === 0 && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || BRIDGE.test(t.beh) || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
+  const passable = t => t !== null && t.coll === 0 && !t.bikes && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || BRIDGE.test(t.beh) || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
   // state = cell + elevation the mover carries
   // surf: from field ground (elevation 3) onto open water beside it, over water, and back onto field ground
@@ -361,6 +364,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       const pa = passable(a), pb = passable(b), at = `${s.a}${east ? '|' : '/'}${s.b}`;
       if (open.has(k) && !(pa && pb && fits(a.elev, b) && fits(b.elev, a))) issues.push({ rule:'seam opening blocked', seam:at, k });
       // off the openings an edge is closed: both sides block. By the water they may stay open: nothing solid stands right under a bank, so the player walks on along it
+      if (A.deck && maps[s.b].deck && A.deck.seam.includes(k)){ if (!(pa && pb && a.elev === DECK && b.elev === DECK)) issues.push({ rule:'a deck that stops at the seam', seam:at, k }); continue; }
       if (over.has(k) && pa === pb){ if (pa && fits(a.elev, b) && fits(b.elev, a)) onward++; continue; }
       if (!open.has(k) && (pa || pb) && !byWater(cellOf(s.a, east ? k*N + N - 1 : (H0 - 1)*N + k))) issues.push({ rule:'seam open outside the agreed openings', seam:at, k });
     }
@@ -405,6 +409,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (L && L.sea && i % m.w >= L.x && i % m.w < L.x + L.w && i >= L.y*m.w && i < (L.y + L.h)*m.w) continue;       // rocks and a wreck aren't ground
       if (/WATER|POND/.test(t.beh)){ if (m.sea && got.has(c)) g.sailed = (g.sailed || 0) + 1; continue; }
       if (t.coll && (WATER_ROCKS.has(t.id) || (m.sea && ROCK_MIDDLE.has(t.id)))) continue;
+      if (m.deck && t.id >= NUM_PRIMARY && (t.coll || t.elev === DECK || t.elev === 0)) continue;      // nor is a deck
       const cliff = m.sheer && cliffTile(m, i); if (cliff && t.coll) continue;                // a sheer wall isn't ground; its walkway and its top are, for whoever climbs
       g.land++; if (passable(t)) g.walkable++; if (got.has(c) || (cliff && anywhere.has(c))) g.reached++;
       if (t.beh === 'TALL_GRASS'){ g.tall++; if (got.has(c) || anywhere.has(c)) g.tallReached++; } }
@@ -431,8 +436,19 @@ function gameplay(kb, sec, maps, seams, hills = 0){
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });
     return g;
   });
+  // the Cycling Road: ridden from ramp to ramp and left nowhere else, and quicker than the way below
+  const decks = seams.filter(s => maps[s.a].deck && maps[s.b].deck).map(s => {
+    const at = (mi, [x, y]) => cellOf(mi, y*maps[mi].w + x), ends = [s.a, s.b].map(mi => ({ mi, ...maps[mi].deck.ramp })), landings = new Set(ends.flatMap(e => e.landing.map(p => at(e.mi, p))));
+    const far = (from, e0, step) => { const d = new Map([[from*16 + e0, 0]]), q = [from*16 + e0]; for (const k of q){ const c = (k/16) | 0, e = k % 16; for (const [dx, dy] of Object.values(DIRS)){ const X = c % W + dx, Y = ((c/W) | 0) + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const t = world[Y*W + X]; if (!t || t.coll || !fits(e, t) || !step(Y*W + X, t)) continue; const n = (Y*W + X)*16 + (t.elev === 15 ? e : t.elev); if (!d.has(n)){ d.set(n, d.get(k) + 1); q.push(n); } } } return c => Math.min(...Array.from({ length:16 }, (_, e) => d.get(c*16 + e) ?? Infinity)); };
+    const [a, b] = ends.map(e => at(e.mi, e.foot)), top = far(at(ends[0].mi, ends[0].top[0]), DECK, c => !landings.has(c)), onTop = c => top(c) < Infinity;
+    const ride = far(a, world[a].elev, (c, t) => c === b || t.bikes || world[c].id >= NUM_PRIMARY)(b), walk = far(a, world[a].elev, (c, t) => passable(t))(b), name = `${s.a}|${s.b}`;
+    if (!ends[1].top.every(p => onTop(at(ends[1].mi, p)))) issues.push({ rule:'a deck nobody can ride from end to end', seam:name });
+    for (let c = 0; c < W*H; c++) if (onTop(c) && world[c].id < NUM_PRIMARY){ issues.push({ rule:'a deck the rider gets off beside a ramp', seam:name, x:c % W, y:(c/W) | 0 }); break; }
+    if (walk < Infinity ? walk < LONGER*ride : true) issues.push({ rule:walk < Infinity ? 'a way below the Cycling Road that is too short' : 'no way below the Cycling Road', seam:name, walk, ride });
+    return { seam:name, ride, walk }; });
   if (climbed < hills) issues.push({ rule:'too little of the region rises', hills:climbed, least:hills });
-  return { pass:!issues.length, ground, hills:climbed, openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
+  return { pass:!issues.length, ground, hills:climbed, ...(decks.length ? { decks } : {}), openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }
 
 // visual stats against the six grassland routes' 2×2 windows (featureAtlas micro) and pairs (solver rule counts)

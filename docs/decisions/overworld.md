@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-27 (Cycling Road)_
+_Last updated: 2026-12-29 (Cycling Road)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -910,7 +910,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, not built)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day)
 
 **Decided (owner):**
 
@@ -938,7 +938,19 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 **What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
 
-### The raised deck (designed 2026-12-29, not built)
+### The first deck in the map solver (built 2026-12-29)
+
+The owner's go: "Add that, and I think we can start building", for one deck across two squares, ridden in the game. [The solved pair](../cycling-road/first-built-deck.png), not approved by eye yet. The rest is Claude's.
+
+- **Shape (`overworld/solver/deck.js`):** three straight runs and two bends, west to east, with a ramp down to the south at each end. It lies over the seam in its middle run. Where runs, bends and ramps lie is drawn from the seed, 972 ways.
+- **Tiles (`engine/cyclingRoad`, 123 metatiles):** every pixel is Emerald's, put together by `buildKantoSets.py`. They keep 8 tiles off the pair's outer edges, so neighbours may have another tileset. The pairs are written by `approveCyclingRoad.js`.
+- **Passing under:** between the posts of the straight runs. Not under the bends, whose sides are railed, and not at the seam, where trees stand against the deck on both sides.
+- **The way below:** trees at the seam and south of both ends of the deck send it round the north, under the deck, along its south side, and under it again. Clumps of trees are added first where they make the way longer, then anywhere, as long as nothing is cut off and no way is one tile wide.
+- **The gates (`gates.js`):** the deck is ridden from ramp to ramp, runs on over the seam and is left nowhere but at the ramps, and the way below is at least 1.5 times the ride in steps. The plan asks itself for 1.65, since a few trees can give way to the tiles.
+- **Bikes only:** triggers on both ramps turn walkers back and say why. On a bike they set `FLAG_SYS_CYCLING_ROAD`, so it can't be put away up there; at the foot it is cleared (`solvedRegion.py`).
+- **Not built:** a road that runs north to south, more than two squares, towns, water and road blocks below, trainers, the timed ride, the bike shop, and reading `cyclingRoad` from the Forge's export.
+
+### The raised deck (designed 2026-12-29)
 
 **Decided (owner):**
 

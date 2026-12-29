@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dc..536b614 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -132,6 +132,28 @@ const u16 gTilesetPalettes_Slateport[][16] =
+     INCGFX_U16("data/tilesets/secondary/slateport/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_CyclingRoad[] = INCGFX_U32("data/tilesets/secondary/cycling_road/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_CyclingRoad[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/cycling_road/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_Mauville[] = INCGFX_U32("data/tilesets/secondary/mauville/tiles.png", ".4bpp.fastSmol", "-num_tiles 503 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_Mauville[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c2..0835fc5 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -85,6 +85,17 @@ const struct Tileset gTileset_Slateport =
+     .callback = InitTilesetAnim_Slateport,
+ };
+ 
++const struct Tileset gTileset_CyclingRoad =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_CyclingRoad,
++    .palettes = gTilesetPalettes_CyclingRoad,
++    .metatiles = gMetatiles_CyclingRoad,
++    .metatileAttributes = gMetatileAttributes_CyclingRoad,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_Mauville =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00..0e17e9a 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -21,6 +21,9 @@ const u16 gMetatileAttributes_Dewford[] = INCBIN_U16("data/tilesets/secondary/de
+ const u16 gMetatiles_Slateport[] = INCBIN_U16("data/tilesets/secondary/slateport/metatiles.bin");
+ const u16 gMetatileAttributes_Slateport[] = INCBIN_U16("data/tilesets/secondary/slateport/metatile_attributes.bin");
+ 
++const u16 gMetatiles_CyclingRoad[] = INCBIN_U16("data/tilesets/secondary/cycling_road/metatiles.bin");
++const u16 gMetatileAttributes_CyclingRoad[] = INCBIN_U16("data/tilesets/secondary/cycling_road/metatile_attributes.bin");
++
+ const u16 gMetatiles_Mauville[] = INCBIN_U16("data/tilesets/secondary/mauville/metatiles.bin");
+ const u16 gMetatileAttributes_Mauville[] = INCBIN_U16("data/tilesets/secondary/mauville/metatile_attributes.bin");
+ 

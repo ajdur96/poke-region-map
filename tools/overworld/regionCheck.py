@@ -95,6 +95,11 @@ def cut(a, b, direction):
     return (need is not None and b not in need) or (back is not None and a not in back)
 
 
+def bikesOnly(maps):
+    """Cells whose trigger turns walkers back: the ramps of the Cycling Road (tools/export/solvedRegion.py rampScripts)."""
+    return {(m, e['x'], e['y']) for m, d in maps.items() for e in d['map'].get('coord_events') or [] if 'EventScript_CyclingRoad' in e.get('script', '')}
+
+
 class Region:
     """Maps in the package format, joined by their connections. maps: {MAP_ID: package map}."""
 
@@ -102,6 +107,7 @@ class Region:
         self.maps, self.kb, self.lookOnly = maps, kb, set(lookOnly)     # lookOnly: scenery maps nobody can enter
         self.drawn = drawn or {}                    # {map: [(x, y, w, h), ..]}, its buildings and landmarks
         self.open_ = {}
+        self.bikesOnly = bikesOnly(maps)            # the Cycling Road's ramps, shut to whoever is on foot
         self.size = {m: (d['layout']['width'], d['layout']['height']) for m, d in maps.items()}
         self.conns = {m: [c for c in (d['map'].get('connections') or []) if c['direction'] in STEP] for m, d in maps.items()}
         self.cells = {}
@@ -177,7 +183,12 @@ class Region:
 
     def walkable(self, c):
         _, coll, _, beh = self.cell(c)
-        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+        return coll == 0 and c not in self.bikesOnly and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+
+    def deck(self, c):
+        """The floor of the Cycling Road (overworld/solver/deck.js), which is only ridden on."""
+        mid, _, elev, _ = self.cell(c)
+        return mid >= NUM_PRIMARY and elev in (0, 4) and self.maps[c[0]]['layout']['secondary_tileset'] == 'gTileset_CyclingRoad'
 
     def under(self, c):
         """A raised bridge, which whoever surfs passes under."""
@@ -294,7 +305,7 @@ def checkFinish(region, stand, seen, home, ports, climbed=()):
     for m in region.maps:
         shown = seenFrom(stand[m])
         w, h = region.size[m]
-        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and (m, x, y) not in climbed and region.walkable((m, x, y))}
+        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and (m, x, y) not in climbed and region.walkable((m, x, y)) and not region.deck((m, x, y))}
         for g in groups(rest):
             if any(c in shown for c in g):
                 out.append(flag('finish', 'flag', 'ground the player sees and never reaches', m, *box(g), cells=len(g)))
