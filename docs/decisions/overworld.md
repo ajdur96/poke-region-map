@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-20 (O4 metatile knowledge base)_
+_Last updated: 2026-12-27 (Cycling Road)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -909,6 +909,36 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Rules (owner):** no stairs, only Rock Climb. They face east, west or south, never north. A square with one has no other cliffs, and no regular hill or mountain range stands in the eight squares round it; one-way ledges are fine.
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
+
+## Cycling Road (2026-12-27; the road is picked in the Forge, the deck is not built)
+
+**Decided (owner):**
+
+- **Where:** "Straightest and most highly trafficked road."
+- **Score:** "the score is all road class and lane count, but must meet a minimum number of straight squares." Straightness is a pass or fail test, not part of the score.
+- **Build:** "Raised deck over a normal route" (picked from options). Bikes ride above and walkers explore below, as on Emerald's Route 110.
+- **Ends:** open ramps at both ends and no gatehouses (step 4 feedback, 2026-11-28).
+
+**Proposed by Claude, accepted by the owner ("Sounds great"), built in `src/forge/cyclingRoad.js`:** the minimum, class before lanes, the tie rule and no Cycling Road where nothing qualifies. The other lines are Claude's.
+
+- **The minimum is 3 straight squares,** on a land route that follows one real road. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
+- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by the middle value of its ways, so a short stretch of turn lanes doesn't count for the whole road.
+- **Where class and lanes come from:** routes are laid on the bundled Natural Earth roads, which have no lanes. Once the map is up, the Forge asks OpenStreetMap for the tags and middle point of every numbered main road, without shapes, and matches them by road number and square. The route network never changes for it. If OpenStreetMap doesn't answer, the bundled class alone ranks the roads and the info box says so.
+- **Ties:** the longer straight run, then the region's seed.
+- **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
+- **No road meets the minimum:** no Cycling Road, and the Forge says so.
+- **Clear ground:** no square of the run is water or holds a town or landmark.
+- **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
+- **One per region.**
+
+**Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. **Live (owner's Arlington, 2026-12-29):** I-66, 6 lanes, with OpenStreetMap's classes and lanes.
+
+**What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
+
+**Open:**
+
+- Where the player gets a bike (nothing found in the story or mechanics logs), and whether walkers may use the deck.
+- Whether the deck has trainers, items or Route 110's timed ride.
 
 ## Open
 
