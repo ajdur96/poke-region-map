@@ -387,6 +387,7 @@
 <script src="src/forge/squareLand.js"></script>
 <script src="src/forge/squareSlope.js"></script>
 <script src="src/forge/rockyGround.js"></script>
+<script src="src/forge/sheerGround.js"></script>
 <script src="src/forge/waterBodies.js"></script>
 <script src="src/forge/waterways.js"></script>
 <script src="src/export/pokeemerald/slots.js"></script>
@@ -4318,7 +4319,15 @@ async function zoneSlopes(zones){
   const g = state.gen, key = [g.z, g.o.x, g.o.y, g.ex.x, g.ex.y].join() + '|' + zones.map(z => `${z.square.x},${z.square.y}`).join(';');
   if (slopeCache && slopeCache.key === key) return slopeCache;
   const toPx = (u, v, z) => { const p = gridToPx(g, u, v), f = 2 ** (z - g.z); return { x:p.x*f, y:p.y*f }; };
-  const squares = zones.map(z => z.square), p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = new Map(), N = 2 ** p.z;
+  const squares = zones.map(z => z.square), p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = await elevTiles(p);
+  const res = { key, pixelM:p.pixelM, by:squares.map(q => SquareSlope.measure(q, toPx, p, tiles)) };
+  res.rocky = await zoneRocky(zones, toPx, p, tiles);
+  if (res.by.every(Boolean) && res.rocky.every(r => r !== undefined)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
+  return res;
+}
+// The elevation tiles of a SquareSlope plan: "x/y" -> heights. One that doesn't load is left out
+async function elevTiles(p){
+  const tiles = new Map(), N = 2 ** p.z;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256;
   const ctx = cv.getContext('2d', { willReadFrequently:true }), queue = [...p.tiles]; let done = 0;
   const worker = async () => { while (queue.length){
@@ -4328,13 +4337,23 @@ async function zoneSlopes(zones){
       ctx.drawImage(img, 0, 0); const d = ctx.getImageData(0, 0, 256, 256).data, e = new Float32Array(65536);
       for (let i = 0; i < 65536; i++) e[i] = SquareSlope.elevOf(d[i*4], d[i*4 + 1], d[i*4 + 2]);
       tiles.set(k, e);
-    } catch (e) {}                                    // a missing tile leaves its squares without a slope
+    } catch (e) {}
     setStatus(`Measuring slope: ${++done}/${p.tiles.size} elevation tiles…`);
   } };
   await Promise.all(Array.from({ length:8 }, worker));
-  const res = { key, pixelM:p.pixelM, by:squares.map(q => SquareSlope.measure(q, toPx, p, tiles)) };
-  res.rocky = await zoneRocky(zones, toPx, p, tiles);
-  if (res.by.every(Boolean) && res.rocky.every(r => r !== undefined)) slopeCache = res;        // keep only a complete answer, so a failed download is tried again
+  return tiles;
+}
+// How steep every route and town square's land is and which get sheer cliffs (src/forge/sheerGround.js), for the region's export.
+// missing: elevation tiles that didn't load
+let sheerCache = null;
+async function sheerSquares(){
+  const g = state.gen, squares = [...new Map(zoneProfiles().zones.filter(z => !z.dungeon).map(z => [z.square.x + ',' + z.square.y, z.square])).values()];
+  const key = [g.z, g.o.x, g.o.y, g.ex.x, g.ex.y].join() + '|' + squares.map(q => `${q.x},${q.y}`).join(';');
+  if (sheerCache && sheerCache.key === key) return sheerCache;
+  const toPx = (u, v, z) => { const p = gridToPx(g, u, v), f = 2 ** (z - g.z); return { x:p.x*f, y:p.y*f }; };
+  const p = SquareSlope.plan(squares, toPx, g.b.center.lat), tiles = await elevTiles(p);
+  const res = { key, ...SheerGround.survey(squares, toPx, p, tiles), missing:p.tiles.size - tiles.size };
+  if (!res.missing) sheerCache = res;
   return res;
 }
 // Rocky ground of each zone's square (src/forge/rockyGround.js), read on the same pixels as the slope: null = too little bare ground
@@ -4431,9 +4450,11 @@ $('jsonBtn').onclick = async () => {
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
-  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc;
-  out.squareLand = SquareLand.pack({ w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
-  setStatus(state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.');
+  // and how steep its land is, for sheer cliffs
+  const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc, steep = await sheerSquares(); if (state.terrain !== region) return;
+  out.squareLand = SquareLand.pack({ steep, w:MW, h:MH, kmPerSquare:kmPerSquare(), temp:state.chelsa ? state.chelsa.T : null, tempSource:CHELSA_VER, zoneLc:zlc && zlc.data, estimated:!!(zlc && zlc.coarse), nFields:NZ, builtUp:ZLC_FIELDS.indexOf('builtUp') });
+  setStatus((state.chelsa ? 'Exported the region.' : 'Exported the region without temperatures: the climate data did not load, so no peak will have snow.')
+    + (steep.missing ? ` ${steep.missing} elevation tiles didn't load, so some steep squares may be missing their sheer cliffs; export again.` : steep.sheer.length ? ` ${steep.sheer.length} steep ${steep.sheer.length === 1 ? 'square gets' : 'squares get'} sheer cliffs.` : ''));
   out.editorState = serialize();                   // lets IMPORT JSON restore the region exactly
   download('regionMap.json', new Blob([JSON.stringify(out, null, 2)], { type:'application/json' }));
 };
