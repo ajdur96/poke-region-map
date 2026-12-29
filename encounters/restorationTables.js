@@ -28,6 +28,7 @@ const RULES = {
   add:[2, 4], addFloor:2, addDungeon:4,       // new Pokémon per map; per dungeon floor and per whole dungeon (Claude's: a cave has no natural land to measure)
   keepAlpha:0.2,                              // flatter tables after, so everyone fits
   capShare:0.35,                              // of outdoor maps, only after
+  dexMax:550,                                 // species in the region once everything is restored (owner)
   herdPick:1.5, herdShare:2,                  // a farm's herd Pokémon: likelier to be picked, and commoner once picked
 };
 const HAUNTED = new Set(['ruins', 'cemetery', 'mansion']);
@@ -166,7 +167,14 @@ function gameFile(r){
     restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
 }
 
-const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile };
+/* r: build's result; restored: a Set of biome codes -> the tables while just those biomes are restored, as generate's zones and summary. */
+function mixed(r, restored, profiles){
+  const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => restored.has(r.biome.get(z.id).biome) && after.get(z.id) || z);
+  const members = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.members])), names = new Set(zones.flatMap(z => [...namesOf(z)])), species = new Set([...names].flatMap(n => members.get(n)));
+  return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 && species.size <= RULES.dexMax ? `ok (150–${RULES.dexMax})` : `outside 150–${RULES.dexMax} (${species.size})` } };
+}
+
+const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile, mixed };
 if (node) module.exports = api; else root.RestorationTables = api;
 
 if (node && typeof require !== 'undefined' && require.main === module){
