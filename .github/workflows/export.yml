@@ -285,6 +285,15 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/cycling-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/cyclingRoad_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/cycling-road-package --no-build --out "$RUNNER_TEMP/cyclingRoad"
+      - name: Print a few of its screens
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 -c "
+          import base64, glob, io, os
+          from PIL import Image
+          for p in sorted(glob.glob(os.environ['RUNNER_TEMP'] + '/cyclingRoad/*.ppm')):
+              b = io.BytesIO(); Image.open(p).quantize(64).save(b, 'PNG', optimize=True); print('SCREEN', os.path.basename(p), base64.b64encode(b.getvalue()).decode())"
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

@@ -789,7 +789,7 @@ def cyclingRoad(engine):
     crown = cut.over([(DECK[0], TREETOP, 2), (DECK[0], GRASS[False][0], 2)])
     names = json.loads(subprocess.run(['node', os.path.join(ROOT, 'overworld', 'solver', 'deck.js'), '--names'], check=True, capture_output=True).stdout)
     for v in names:
-        m, dark, _, woods, posts = re.fullmatch(r'(\d+)(s?)(u?)(t?)(?:-(\w+))?', v['name']).groups()
+        m, dark, _, woods, top, posts = re.fullmatch(r'(\d+)(s?)(u?)(t?)(r?)(?:-(\w+))?', v['name']).groups()
         m, posts = int(m), re.findall(r'[A-Z]e?', posts or '')
         dark = bool(dark) or m == 28
         half = cut.half(DECK[m >= 512])
@@ -811,13 +811,15 @@ def cyclingRoad(engine):
                     if entries[q][0] in (0, SHAFT_FOOT):
                         entries[q] = (0, 0, 0) if post[1:] and q > 5 else (SHAFT_FOOT if post[1:] else SHAFT, POST_PALETTE, 0)
         built = [at(t, p) for t, p, _ in entries]
+        if top:            # whoever comes up still has the ground's height on the tile below, and this one would hide their head: it lies under everyone
+            layers = 1
         if woods:          # above the rail, the tops of the trees behind it in place of bare grass
             built[:2] = [crown, crown]
         out.append((v['name'], [b and b | turned for b, (_, _, turned) in zip(built, entries)], layers, 'NORMAL', v['coll'], v['elev']))
     write('cyclingRoad', cut, out, {
         'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29",
         'note': "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or "
-                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, and the posts on it.",
+                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, r at the top of a ramp, and the posts on it.",
         'tileset': 'gTileset_CyclingRoad', 'secondary': 'cyclingroad', 'folder': 'data/tilesets/secondary/cycling_road'})
 
 
