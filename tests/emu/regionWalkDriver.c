@@ -9,6 +9,8 @@
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
  * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands, or (smash) an item ball lies.
  *
+ * A step whose NAME starts with "climb" goes up or down a wall by Rock Climb, over all its holds at once.
+ *
  * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/statueSwitches).
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
@@ -236,7 +238,7 @@ int main(int argc, char** argv) {
             }
             frames(SETTLE, 0);
         }
-        if (!strncmp(s->name, "slide", 5)) {          // over slick ice, until it lets the player stand
+        if (!strncmp(s->name, "slide", 5) || !strncmp(s->name, "climb", 5)) {          // over slick ice or up a wall, until the player stands
             for (int still = 0, t = 0; still < SETTLE && t < WARP_MAX; t++) {
                 struct State last = now;
                 frames(1, 0);

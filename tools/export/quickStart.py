@@ -7,7 +7,7 @@ patches the engine's C after the package is applied, so the harness's next run r
     Birch-rescue triggers
   - the player is named PLAYER (boy); one Pokémon (STARTER at STARTER_LEVEL) is in the party
   - the party's Pokémon knows Strength, Rock Smash and Surf in its last three move slots and the player has the badges for them, so
-    sea routes and the caves' puzzles can be tried
+    sea routes and the caves' puzzles can be tried. Where the start says "climb" (a region with sheer cliffs), a second Pokémon knows Rock Climb
   - the PokéNav is in the Start menu, so the region map (the Forge's Town Map) can be looked at
   - the opening story is marked done (Birch rescued, starter, Pokédex, running shoes), so Route 101's
     and Littleroot's intro triggers stay quiet. Later story (rival, Route 103) is untouched; the
@@ -52,7 +52,7 @@ FIELD_MOVES = [('MOVE_DIVE', 4, 'FLAG_BADGE07_GET'), ('MOVE_STRENGTH', 3, 'FLAG_
 
 def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
     """(file, exact text, replacement): each target must appear exactly once on the pinned engine.
-    start: {"map": "MAP_...", "x": .., "y": ..}, default Route 101 at START (a package's "quickStart", X4)."""
+    start: {"map": "MAP_...", "x": .., "y": .., "climb": true where Rock Climb is needed}, default Route 101 at START (a package's "quickStart", X4)."""
     start = start or {'map': START_MAP, 'x': START[0], 'y': START[1]}
     m, sx, sy = start['map'], int(start['x']), int(start['y'])
     if not m.startswith('MAP_') or not m[4:].replace('_', '').isalnum():
@@ -81,6 +81,7 @@ def patches(starter=STARTER, level=STARTER_LEVEL, start=None):
          '        gSaveBlock2Ptr->playerGender = MALE;\n'
          f'        ScriptGiveMon({starter}, {level}, ITEM_NONE);\n'
          + ''.join(f'        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][0], {move}, MAX_MON_MOVES - {slot});\n        FlagSet({badge});\n' for move, slot, badge in FIELD_MOVES)
+         + (f'        ScriptGiveMon({starter}, {level}, ITEM_NONE);\n        SetMonMoveSlot(&gParties[B_TRAINER_PLAYER][1], MOVE_ROCK_CLIMB, 0);\n' if start.get('climb') else '')
          + ''.join(f'        FlagSet({f});\n' for f in STORY_FLAGS)
          + ''.join(f'        VarSet({v}, {n});\n' for v, n in STORY_VARS)
          + '    }\n}\n'),

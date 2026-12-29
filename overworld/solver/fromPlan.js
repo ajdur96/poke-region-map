@@ -15,6 +15,8 @@
 //             one as a river or pond. A body with a bridge stays a river: Emerald has no bridge over the sea
 //   landmarks a square's dungeon entrance or trailhead marker, by kind (overworld/landmarks.json); lakes are the water itself
 //   exits     some caves and forests come out again in another square (exits.js), behind a door of their own
+//   sheer     the squares of plan.sheer get a sheer cliff (sheer.js) where no town, landmark or sea route has them, and nothing else that rises. Around them no hill
+//             or range stands either, only ledges (owner, 2026-12-29: "no regular hill squares should border these")
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
 //   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
 //             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
@@ -42,6 +44,7 @@ const key = (x, y) => `${x},${y}`;
 //         routes:[{ squares:[{ x, y }] from end to end, roadShare }], landmarks:[{ x, y, kind, cell?, goes? }], ocean:[{ x, y }],
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
 //         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
+//         sheer:[{ x, y }] the squares whose real ground is steep enough for a sheer cliff (src/forge/sheerGround.js),
 //         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
 // src/forge/squareLand.js reads elev, sub, temp, kmPerSquare and builtUp from a region the Forge exported
 // opts: { keep(q) → bool, seed, secondary, border }
@@ -104,6 +107,7 @@ function fromPlan(plan, opts){
     if (e.to.town) notes.push(`town (${e.to.x}, ${e.to.y}): the way out ${e.to.landmark.look === 'townRock' ? 'stands in a mountain, for the land round it is hilly' : { townLedge:'is shut in by a ledge, one way only', townSmash:'stands behind a breakable rock', townSurf:'stands behind a pond' }[e.to.landmark.look]}`);
     notes.push(`square (${e.from.x}, ${e.from.y}): its ${e.from.landmark.kind} comes out again in square (${e.to.x}, ${e.to.y}), ${e.walk} squares' walk for ${e.straight} straight across`);
   }
+  markSheer(plan, squares, notes);
   markRocky(plan, squares, per, notes);
   if (plan.routes) layDirt(squares, plan.routes, per, near);
   // ---- bodies of water never touch only at a corner: of the four cells there, the one whose change leaves the fewest
@@ -169,11 +173,12 @@ function fromPlan(plan, opts){
     for (const q of squares) q.mass = massOf(q.x, q.y, q.town);
     ports = slidePorts(squares, per);
     squares.forEach((q, i) => {
-      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}) };
+      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}), ...(q.sheer ? { sheer:true } : {}), ...(q.flat ? { flat:true } : {}) };
       if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings, ...(q.town.district ? { district:q.town.district, city:q.town.city, built:q.town.built, ...(q.town.look ? { look:q.town.look } : {}), ...(q.town.pond ? { pond:q.town.pond } : {}) } : {}) } }); return; }
       // a map has room for one tileset beside General, and the bridge is Rustboro's: a marker by it takes a look of General's, and by any other look the player surfs
       for (const swim of [false, true, 'only']) try {
         const way = crossWater(q, q.mass, per, ports[i], swim), own = q.landmark && SHAPES[q.landmark.look] || {};
+        if (way.crossings.length && q.sheer) continue;
         if (way.crossings.length && own.secondary && own.secondary !== 'rustboro'){ if (own.door) continue; base.landmark = { ...q.landmark, look:MARKER }; }
         out.push({ ...base, ...way }); return; } catch (e){ if (swim === 'only') bad.push([q, e.message]); }
     });
@@ -202,7 +207,7 @@ function landOf(plan, per){
 const AROUND = [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => [dx, dy])).filter(([x, y]) => x || y);
 function pastRocky(squares){
   const real = new Set(squares.map(q => key(q.x, q.y))), out = new Set();
-  for (const q of squares) if (q.rocky) for (const [dx, dy] of AROUND) if (!real.has(key(q.x + dx, q.y + dy))) out.add(key(q.x + dx, q.y + dy));
+  for (const q of squares) if (q.rocky) for (const [dx, dy] of AROUND) if (!real.has(key(q.x + dx, q.y + dy)) && !squares.some(s => s.sheer && Math.abs(s.x - q.x - dx) < 2 && Math.abs(s.y - q.y - dy) < 2)) out.add(key(q.x + dx, q.y + dy));
   return [...out];
 }
 // Which squares touch along an edge, and which are to see each other past a corner. wet(x, y): a coarse cell of water
@@ -248,13 +253,19 @@ function steepness(plan, squares, per){
   return q => { const mine = area.get(q); return mine > 0 && squares.filter(o => area.get(o) > mine).length < HILLS*squares.length; };
 }
 const hilly = (plan, squares, town, per) => steepness(plan, squares, per)(town);
+// Squares with a sheer cliff, and the ones round them, which stay without hills
+function markSheer(plan, squares, notes){
+  const steep = squares.filter(q => (plan.sheer || []).some(s => s.x === q.x && s.y === q.y) && !q.town && !q.landmark && !q.sea && q.role !== 'sea route');
+  for (const q of steep){ q.sheer = true; for (const o of squares) if (Math.abs(o.x - q.x) < 2 && Math.abs(o.y - q.y) < 2) o.flat = true; }
+  if (steep.length) notes.push(`${steep.map(q => `(${q.x}, ${q.y})`).join(' ')}: ground steep enough for a sheer cliff`);
+}
 // Squares whose closed ground is a mountain range (range.js) instead of woods. Owner, 2026-12-23: "The whole area between the two entrances
 // should seem mountainous, or rocky and terraced": every square from a mountain cave to its door in a mountainy town, and hilly squares that touch another
 function markRocky(plan, squares, per, notes){
   const steep = steepness(plan, squares, per), dry = q => q.role !== 'sea route', up = squares.filter(q => dry(q) && steep(q)), rocky = new Set(up.filter(q => up.some(o => Math.abs(o.x - q.x) + Math.abs(o.y - q.y) === 1)));
   for (const a of squares) if (a.landmark && a.landmark.exit && UP.includes(a.landmark.look)){ const [x, y] = a.landmark.exit, b = squares.find(q => q.x === x && q.y === y); if (!b || b.landmark.look !== 'townRock') continue;
     for (const q of squares) if (dry(q) && (q.x - a.x)*(q.x - x) <= 0 && (q.y - a.y)*(q.y - y) <= 0) rocky.add(q); }
-  for (const q of rocky) q.rocky = true;
+  for (const q of rocky) if (q.flat) rocky.delete(q); else q.rocky = true;
   if (rocky.size) notes.push(`${rocky.size} of ${squares.length} squares are rocky`);
 }
 // Is there open sea for the square's look? Plain sea starts one tile off the shore; banks only ever widen the water.

@@ -9,7 +9,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
    square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
-   not walked on yet, over the top of every hill that runs on over an edge (and back) and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
+   not walked on yet, over the top of every hill that runs on over an edge (and back), up every sheer cliff to the item on top (and back) and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -238,6 +238,27 @@ def plan(pkg, maps, kb, doorsOnly=False):
             for d in path:
                 cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
                 moves.append((d, owner[cur]))
+    # up every sheer cliff by Rock Climb, over its walkway to the holds of its upper wall, to the item on top, and back down
+    for s in sq.values() if not doorsOnly else ():
+        if 'sheer' not in s:
+            continue
+        foot, ledge, up, ball = (at(s, s['sheer'][k]) for k in ('foot', 'ledge', 'up', 'reward'))
+        low, y = [ledge, foot], up[1] + 1
+        while not grid[up[0], y][0]:
+            y += 1
+        high = [up, (up[0], y)]
+        unpicked = {**grid, ball: (False, 0)}
+        beside = next(((ball[0] - dx, ball[1] - dy), d) for d, (dx, dy) in STEP.items() if grid.get((ball[0] - dx, ball[1] - dy), (False,))[0])
+        for goal, then in ((foot, ('U', ledge, 'climb')), (high[1], ('U', high[0], 'climb')), (beside[0], (beside[1], ball, 'smash')), (high[0], ('D', high[1], 'climb')), (low[0], ('D', low[1], 'climb'))):
+            path, _, elev = way(unpicked if goal == beside[0] else grid, cur, elev, {goal})
+            if path is None:
+                fail(f'no way on the sheer cliff of {s["map"]} from {owner[cur]} to {owner[goal]}')
+            for d in path:
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+                moves.append((d, owner[cur]))
+            cur = then[1]
+            moves.append((then[0].lower(), owner[cur], then[2]))
+            elev = grid[cur][1]
     # over the edge on top of every hill that runs on into the next square, and back
     def topped(m, c):
         return maps[m]['blocks']['metatile'][c // N][c % N] == HILLTOP
