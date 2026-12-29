@@ -637,8 +637,8 @@ function makeGen(b, z){
   return { z, o, ex, ey, det:ex.x*ey.y - ex.y*ey.x, b };
 }
 const gridToPx = (g, u, v) => ({ x:g.o.x + u*g.ex.x + v*g.ey.x, y:g.o.y + u*g.ex.y + v*g.ey.y });
-function toSqF(lat, lng){            // fractional square coords
-  const g = state.gen, p = map.project([lat, lng], g.z), dx = p.x - g.o.x, dy = p.y - g.o.y;
+function toSqF(lat, lng, g = state.gen){            // fractional square coords
+  const p = map.project([lat, lng], g.z), dx = p.x - g.o.x, dy = p.y - g.o.y;
   return { x:(dx*g.ey.y - dy*g.ey.x)/g.det, y:(g.ex.x*dy - g.ex.y*dx)/g.det };
 }
 function toLatLng(x, y){              // square centre → lat/lng
@@ -1288,12 +1288,12 @@ function staticToApp(st, b){
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Overpass is now only an optional extra, so it gets a hard deadline instead of minutes of retries.
-async function overpass(q, onBytes, deadline = Date.now() + 15000){
+async function overpass(q, onBytes, deadline = Date.now() + 15000, each = 12000){      // each: the longest wait for one mirror
   for (const url of OVERPASS){
     const left = deadline - Date.now();
     if (left < 1500) break;
     try {
-      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), Math.min(12000, left));
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), Math.min(each, left));
       const res = await fetch(url, { method:'POST', signal:ctrl.signal,
         headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(q) });
       clearTimeout(t);
@@ -1744,16 +1744,33 @@ function routePaths(){
 let cyclingMemo = null;                               // the map asks every frame
 function cyclingRoads(){
   const paths = routePaths(), m = cyclingMemo;
-  if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed) return m.roads;
+  if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed && m.info === state.gen.roadInfo) return m.roads;
   const placed = new Set(state.towns.flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
-  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
+  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), info:state.gen.roadInfo, keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
     free:q => sqKind(q.x, q.y) !== 'water' && !placed.has(q.y*MW + q.x), rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
-  cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, roads };
+  cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, info:state.gen.roadInfo, roads };
   return roads;
 }
+// The bundled roads have no lanes, so OpenStreetMap is asked once the map is up: each way's tags and middle point, no shapes. The answer belongs
+// to the frame (state.gen), so rerolls, undo and saves keep it. Without an answer the roads are ranked by the bundled class alone.
+async function askLanes(){
+  const g = state.gen; if (!g || g.lanesAsked || g.roadInfo || state.forging || !state.roadSteps || !state.roadSteps.size) return;
+  g.lanesAsked = 'waiting';
+  try {
+    const wanted = new Set([...state.roadSteps.values()].flat().map(e => CyclingRoad.numberOf(e.road)).filter(Boolean));
+    const cls = frameKm(g.b).w >= 150 ? 'motorway|trunk' : 'motorway|trunk|primary';
+    const got = await overpass(`[out:json][timeout:60];way["highway"~"^(${cls})$"]["ref"](${bboxStr(g.b)});out tags center;`, null, Date.now() + 90000, 45000);
+    const ways = got.elements.filter(e => e.center && e.tags).map(e => { const q = toSqF(e.center.lat, e.center.lon, g); return { x:Math.floor(q.x), y:Math.floor(q.y), tags:e.tags }; });
+    if (!ways.length) throw new Error('no roads');
+    g.roadInfo = CyclingRoad.survey(ways, wanted); g.lanesAsked = 'done';
+  } catch (e) { g.lanesAsked = 'failed'; }
+  if (state.gen === g && !state.forging){ render(); showInfo(); }
+}
+const lanesNote = () => state.gen.lanesAsked === 'waiting' ? ' · asking OpenStreetMap for lanes…'
+  : state.gen.lanesAsked === 'failed' ? ' · OpenStreetMap was busy, so lanes don\'t count yet. Reload the page to ask again.' : '';
 function cyclingLine(){
   const best = cyclingRoads()[0];
-  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}`;
+  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}${lanesNote()}`;
   if (state.roadEdges.size && !(state.roadSteps && state.roadSteps.size)) return 'Cycling Road: this region was saved without its road classes. Forge it again to place one.';
   return `No Cycling Road: no route follows one road for ${CyclingRoad.MIN_SQUARES} straight squares.`;
 }
@@ -2879,7 +2896,7 @@ function actionBtn(label, fn){
 }
 const elevText = (x, y) => state.elev ? ` · ${Math.round(state.sqElev[y*MW+x])} m` : '';
 function showInfo(){
-  queueOwRedraw();
+  queueOwRedraw(); askLanes();
   scheduleSave(); updateUndoButtons(); updateTitle(); renderList();
   const box = $('infoBox'); $('infoActions').innerHTML = '';
   updatePopup();
@@ -3697,7 +3714,7 @@ function serialize(){
     format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
-    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])], roadSteps:CyclingRoad.pack(state.roadSteps || new Map()),
+    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])], roadSteps:CyclingRoad.pack(state.roadSteps || new Map()), roadInfo:g.roadInfo ? [...g.roadInfo] : null,
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
     towns:state.towns, routes:state.routes.map(r => ({ a:r.a, b:r.b, name:r.name, custom:!!r.custom })),
@@ -3721,7 +3738,7 @@ function deserialize(o){
     shared:{ elev:o.elev ? b64ToF32(o.elev) : null, lakeShapes:o.lakeShapes || [], ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
       roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadSteps:CyclingRoad.unpack(o.roadSteps), roadLines:[],
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
-      gen:o.gen, notes:o.notes || [], timings:{},
+      gen:o.roadInfo ? { ...o.gen, roadInfo:new Map(o.roadInfo) } : o.gen, notes:o.notes || [], timings:{},
       source:o.source ? { places:o.source.places.map(([name, lat, lon, pop, place, capital, local, rom]) => ({ name, lat, lon, pop, place, capital, local:local || undefined, romanized:!!rom })),
                           landmarks:o.source.landmarks.map(([name, lat, lon, score, natural, kind, local, rom]) => ({ name, lat, lon, score, natural:!!natural, kind, local:local || undefined, romanized:!!rom })),
                           nearby:(o.source.nearby || []).map(([name, lat, lon, pop, local, rom]) => ({ name, lat, lon, pop, local:local || undefined, romanized:!!rom })) } : null }

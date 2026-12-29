@@ -4278,6 +4278,8 @@ if (typeof window !== 'undefined') window.CityShapes = CityShapes;
 //
 //   roads   every step between two squares keeps the real roads that cross it: their class and their lanes, both directions together
 //   runs    a route's squares in one straight line along one road, on land, clear of towns and landmarks
+//   survey  the bundled roads know neither lanes nor OpenStreetMap's class, so those are asked for on their own, without shapes, and
+//           matched to a run by road number and square
 //   winner  the highest road class, then the most lanes, then the longest run, then the region's seed
 //
 // Loadable in the browser (CyclingRoad) and in Node.
@@ -4327,11 +4329,49 @@ function runsOf(squares, steps, free, keyOf){
   return out;
 }
 
-// g: { routes: lists of squares, steps, free(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
+// One key for a road number however it is written: "I-66" and "I 66"; "SR-28", "VA 28" and "Hwy 28" (a state's or province's road)
+function numberOf(ref){
+  const m = ref.toUpperCase().replace(/[\s.-]/g, '').match(/^([A-Z]*)(\d.*)$/);
+  return m ? (m[1].length === 1 || m[1] === 'US' ? m[1] : '#') + m[2] : '';
+}
+// OpenStreetMap ways without shapes, [{ x, y, tags }], x,y the square of their middle -> Map of "x,y|number" -> { cls:{ class: ways }, lanes:{ lanes: ways } }.
+// wanted: the numbers the region's own roads have, so nothing else is kept
+function survey(ways, wanted){
+  const out = new Map();
+  for (const { x, y, tags } of ways){
+    const cls = CLASS[tags.highway]; if (!cls) continue; const lanes = lanesOf(tags);
+    for (const no of new Set([tags.ref, tags.int_ref].filter(Boolean).flatMap(r => r.split(';')).map(numberOf))){
+      if (!no || !wanted.has(no)) continue;
+      const k = `${x},${y}|${no}`, e = out.get(k) || { cls:{}, lanes:{} }; out.set(k, e);
+      e.cls[cls] = (e.cls[cls] || 0) + 1; if (lanes !== null) e.lanes[lanes] = (e.lanes[lanes] || 0) + 1;
+    }
+  }
+  return out;
+}
+// The middle one of a tally { value: count }, so a short stretch of turn lanes doesn't count for the whole road. null = nothing in it
+function middle(tally){
+  const e = Object.entries(tally).map(([v, n]) => [+v, n]).sort((a, b) => a[0] - b[0]); let left = e.reduce((s, [, n]) => s + n, 0)/2;
+  for (const [v, n] of e){ left -= n; if (left <= 0) return v; }
+  return null;
+}
+// A run with the surveyed class and lanes; its squares first, their neighbours only if the road isn't in them (the bundled lines are about 1 km off).
+// A road the survey doesn't have keeps what it had
+function surveyed(run, info){
+  const no = numberOf(run.road); if (!info || !no) return run;
+  const sum = around => { const seen = new Set(), t = { cls:{}, lanes:{} };
+    for (const s of run.squares) for (let dy = -around; dy <= around; dy++) for (let dx = -around; dx <= around; dx++){
+      const k = `${s.x + dx},${s.y + dy}|${no}`, e = info.get(k); if (!e || seen.has(k)) continue; seen.add(k);
+      for (const f of ['cls', 'lanes']) for (const [v, n] of Object.entries(e[f])) t[f][v] = (t[f][v] || 0) + n;
+    } return t; };
+  let t = sum(0); if (middle(t.cls) === null) t = sum(1); if (middle(t.cls) === null) return run;
+  const lanes = middle(t.lanes); return { ...run, cls:middle(t.cls), lanes:lanes === null ? run.lanes : lanes };
+}
+
+// g: { routes: lists of squares, steps, info: a survey or nothing, free(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
 // -> every run that is long enough, best first, each with its route's index
 function rank(g){
   const min = g.min || MIN_SQUARES;
-  return g.routes.flatMap((sq, route) => runsOf(sq, g.steps, g.free, g.keyOf).filter(r => r.squares.length >= min).map(r => ({ route, ...r })))
+  return g.routes.flatMap((sq, route) => runsOf(sq, g.steps, g.free, g.keyOf).filter(r => r.squares.length >= min).map(r => ({ route, ...surveyed(r, g.info) })))
     .map(r => ({ r, t:g.rand(r) }))
     .sort((a, b) => b.r.cls - a.r.cls || (b.r.lanes || 0) - (a.r.lanes || 0) || b.r.squares.length - a.r.squares.length || a.t - b.t).map(o => o.r);
 }
@@ -4339,7 +4379,7 @@ function rank(g){
 const goes = run => run.squares[0].x === run.squares[1].x ? 'north to south' : 'east to west';
 const describe = run => `${run.road || 'an unnamed road'} (${WORD[run.cls]}${run.lanes === null ? ', lanes unknown' : `, about ${Math.round(run.lanes)} lanes`}), ${run.squares.length} squares ${goes(run)}`;
 
-const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, runsOf, rank, goes, describe };
+const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, numberOf, survey, surveyed, runsOf, rank, goes, describe };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.CyclingRoad = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -6729,8 +6769,8 @@ function makeGen(b, z){
   return { z, o, ex, ey, det:ex.x*ey.y - ex.y*ey.x, b };
 }
 const gridToPx = (g, u, v) => ({ x:g.o.x + u*g.ex.x + v*g.ey.x, y:g.o.y + u*g.ex.y + v*g.ey.y });
-function toSqF(lat, lng){            // fractional square coords
-  const g = state.gen, p = map.project([lat, lng], g.z), dx = p.x - g.o.x, dy = p.y - g.o.y;
+function toSqF(lat, lng, g = state.gen){            // fractional square coords
+  const p = map.project([lat, lng], g.z), dx = p.x - g.o.x, dy = p.y - g.o.y;
   return { x:(dx*g.ey.y - dy*g.ey.x)/g.det, y:(g.ex.x*dy - g.ex.y*dx)/g.det };
 }
 function toLatLng(x, y){              // square centre → lat/lng
@@ -7380,12 +7420,12 @@ function staticToApp(st, b){
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Overpass is now only an optional extra, so it gets a hard deadline instead of minutes of retries.
-async function overpass(q, onBytes, deadline = Date.now() + 15000){
+async function overpass(q, onBytes, deadline = Date.now() + 15000, each = 12000){      // each: the longest wait for one mirror
   for (const url of OVERPASS){
     const left = deadline - Date.now();
     if (left < 1500) break;
     try {
-      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), Math.min(12000, left));
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), Math.min(each, left));
       const res = await fetch(url, { method:'POST', signal:ctrl.signal,
         headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(q) });
       clearTimeout(t);
@@ -7836,16 +7876,33 @@ function routePaths(){
 let cyclingMemo = null;                               // the map asks every frame
 function cyclingRoads(){
   const paths = routePaths(), m = cyclingMemo;
-  if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed) return m.roads;
+  if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed && m.info === state.gen.roadInfo) return m.roads;
   const placed = new Set(state.towns.flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
-  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
+  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), info:state.gen.roadInfo, keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
     free:q => sqKind(q.x, q.y) !== 'water' && !placed.has(q.y*MW + q.x), rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
-  cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, roads };
+  cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, info:state.gen.roadInfo, roads };
   return roads;
 }
+// The bundled roads have no lanes, so OpenStreetMap is asked once the map is up: each way's tags and middle point, no shapes. The answer belongs
+// to the frame (state.gen), so rerolls, undo and saves keep it. Without an answer the roads are ranked by the bundled class alone.
+async function askLanes(){
+  const g = state.gen; if (!g || g.lanesAsked || g.roadInfo || state.forging || !state.roadSteps || !state.roadSteps.size) return;
+  g.lanesAsked = 'waiting';
+  try {
+    const wanted = new Set([...state.roadSteps.values()].flat().map(e => CyclingRoad.numberOf(e.road)).filter(Boolean));
+    const cls = frameKm(g.b).w >= 150 ? 'motorway|trunk' : 'motorway|trunk|primary';
+    const got = await overpass(`[out:json][timeout:60];way["highway"~"^(${cls})$"]["ref"](${bboxStr(g.b)});out tags center;`, null, Date.now() + 90000, 45000);
+    const ways = got.elements.filter(e => e.center && e.tags).map(e => { const q = toSqF(e.center.lat, e.center.lon, g); return { x:Math.floor(q.x), y:Math.floor(q.y), tags:e.tags }; });
+    if (!ways.length) throw new Error('no roads');
+    g.roadInfo = CyclingRoad.survey(ways, wanted); g.lanesAsked = 'done';
+  } catch (e) { g.lanesAsked = 'failed'; }
+  if (state.gen === g && !state.forging){ render(); showInfo(); }
+}
+const lanesNote = () => state.gen.lanesAsked === 'waiting' ? ' · asking OpenStreetMap for lanes…'
+  : state.gen.lanesAsked === 'failed' ? ' · OpenStreetMap was busy, so lanes don\'t count yet. Reload the page to ask again.' : '';
 function cyclingLine(){
   const best = cyclingRoads()[0];
-  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}`;
+  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}${lanesNote()}`;
   if (state.roadEdges.size && !(state.roadSteps && state.roadSteps.size)) return 'Cycling Road: this region was saved without its road classes. Forge it again to place one.';
   return `No Cycling Road: no route follows one road for ${CyclingRoad.MIN_SQUARES} straight squares.`;
 }
@@ -8971,7 +9028,7 @@ function actionBtn(label, fn){
 }
 const elevText = (x, y) => state.elev ? ` · ${Math.round(state.sqElev[y*MW+x])} m` : '';
 function showInfo(){
-  queueOwRedraw();
+  queueOwRedraw(); askLanes();
   scheduleSave(); updateUndoButtons(); updateTitle(); renderList();
   const box = $('infoBox'); $('infoActions').innerHTML = '';
   updatePopup();
@@ -9789,7 +9846,7 @@ function serialize(){
     format:'regionMapForge-editor/1', savedAt:new Date().toISOString(), grid:state.grid || 'emerald', dex:dexOpts(),
     terrain:toB64(state.terrain), cover:state.cover ? toB64(state.cover) : null, coverPaint:state.coverPaint ? toB64(state.coverPaint) : null, climate:state.climate ? toB64(state.climate) : null, coast:state.coast ? packCoast(state.coast) : null, elev:state.elev ? f32ToB64(state.elev) : null, river:state.river ? toB64(state.river) : null, ndvi:state.ndvi ? toB64(state.ndvi) : null,
     zoneLc:state.zoneLc ? { v:state.zoneLc.v, S:state.zoneLc.S, spacingM:state.zoneLc.spacingM, coarse:state.zoneLc.coarse, data:toB64(state.zoneLc.data) } : null,
-    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])], roadSteps:CyclingRoad.pack(state.roadSteps || new Map()),
+    lakeShapes:state.lakeShapes || [], riverNames:[...state.riverNames], roadSq:f32ToB64(state.roadSq), roadEdges:[...state.roadEdges], roadEdgeName:[...(state.roadEdgeName || [])], roadSteps:CyclingRoad.pack(state.roadSteps || new Map()), roadInfo:g.roadInfo ? [...g.roadInfo] : null,
     names:n ? { lake:[...n.lake], sea:[...n.sea], range:[...n.range], land:[...n.land].map(([k, v]) => [k, { name:v.name, kind:v.kind }]), peaks:n.peaks } : null,
     gen:{ z:g.z, o:g.o, ex:g.ex, ey:g.ey, det:g.det, b:{ ...g.b, corners:{ tl:ll(c.tl), tr:ll(c.tr), bl:ll(c.bl), br:ll(c.br) } } },
     towns:state.towns, routes:state.routes.map(r => ({ a:r.a, b:r.b, name:r.name, custom:!!r.custom })),
@@ -9813,7 +9870,7 @@ function deserialize(o){
     shared:{ elev:o.elev ? b64ToF32(o.elev) : null, lakeShapes:o.lakeShapes || [], ndvi:o.ndvi ? fromB64(o.ndvi) : null, zoneLc:o.zoneLc ? { ...o.zoneLc, data:fromB64(o.zoneLc.data) } : null, river:o.river ? fromB64(o.river) : null, riverNames:new Map(o.riverNames || []),
       roadSq:o.roadSq ? b64ToF32(o.roadSq) : new Float32Array(G.w*G.h), roadEdges:new Set(o.roadEdges || []), roadEdgeName:new Map(o.roadEdgeName || []), roadSteps:CyclingRoad.unpack(o.roadSteps), roadLines:[],
       names:n ? { lake:new Map(n.lake), sea:new Map(n.sea), range:new Map(n.range), land:new Map(n.land), peaks:n.peaks } : null,
-      gen:o.gen, notes:o.notes || [], timings:{},
+      gen:o.roadInfo ? { ...o.gen, roadInfo:new Map(o.roadInfo) } : o.gen, notes:o.notes || [], timings:{},
       source:o.source ? { places:o.source.places.map(([name, lat, lon, pop, place, capital, local, rom]) => ({ name, lat, lon, pop, place, capital, local:local || undefined, romanized:!!rom })),
                           landmarks:o.source.landmarks.map(([name, lat, lon, score, natural, kind, local, rom]) => ({ name, lat, lon, score, natural:!!natural, kind, local:local || undefined, romanized:!!rom })),
                           nearby:(o.source.nearby || []).map(([name, lat, lon, pop, local, rom]) => ({ name, lat, lon, pop, local:local || undefined, romanized:!!rom })) } : null }
@@ -11275,6 +11332,7 @@ function askText(label, def){                      // in-page replacement for pr
     setTimeout(() => $('dlgInput').focus(), 50);
   });
 }
+askLanes = () => {};                               // a made-up region has no real lanes
 showWiki = () => {};                               // the hosted demo can't reach Wikipedia
 
 const DEMO_KPS = 5;                                // km per grid square for fictional regions

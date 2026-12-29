@@ -922,8 +922,8 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 **Proposed by Claude, accepted by the owner ("Sounds great"), built in `src/forge/cyclingRoad.js`:** the minimum, class before lanes, the tie rule and no Cycling Road where nothing qualifies. The other lines are Claude's.
 
 - **The minimum is 3 straight squares,** on a land route that follows one real road. Route 110 is 100 tiles long, about 3 of our 36-tile squares.
-- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. The Forge keeps the class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by its lowest class and its mean lanes. On frames 150 km wide or more only motorways are downloaded, so there lanes decide.
-- **Missing lanes:** a road without the tag, or a region built from the bundled Natural Earth roads, is scored by class alone.
+- **Order of the score:** OpenStreetMap's road class first (motorway, trunk, primary), then lanes within a class. Lanes count both directions: OpenStreetMap tags one carriageway of a motorway, so its number is doubled. A run counts by the middle value of its ways, so a short stretch of turn lanes doesn't count for the whole road.
+- **Where class and lanes come from:** routes are laid on the bundled Natural Earth roads, which have no lanes. Once the map is up, the Forge asks OpenStreetMap for the tags and middle point of every numbered main road, without shapes, and matches them by road number and square. The route network never changes for it. If OpenStreetMap doesn't answer, the bundled class alone ranks the roads and the info box says so.
 - **Ties:** the longer straight run, then the region's seed.
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck may need art that Emerald lacks (not checked).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
@@ -931,7 +931,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its route's box and the region box name the winner, and the export carries it as `cyclingRoad`. A region saved before this has no road classes, so it must be forged again.
 - **One per region.**
 
-**Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. Not yet run on live OpenStreetMap roads.
+**Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. The owner's Arlington on 2026-12-29 gave I-66, also without lanes. The lane request is tested against made-up answers only, since the cloud machine can't reach OpenStreetMap's server.
 
 **What is there and what isn't:** the raised bridges (`gorge.js`) stay inside one square and span at most 8 tiles of water. A deck across several squares is new. Route 110 is drawn with the Mauville secondary, so the deck's squares would share it, since a neighbour's edge is drawn with the tileset of the map the player is in.
 

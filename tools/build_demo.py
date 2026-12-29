@@ -141,6 +141,7 @@ function askText(label, def){                      // in-page replacement for pr
     setTimeout(() => $('dlgInput').focus(), 50);
   });
 }
+askLanes = () => {};                               // a made-up region has no real lanes
 showWiki = () => {};                               // the hosted demo can't reach Wikipedia
 
 const DEMO_KPS = 5;                                // km per grid square for fictional regions

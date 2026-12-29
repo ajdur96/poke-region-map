@@ -1,7 +1,7 @@
 // Which road the Cycling Road follows (src/forge/cyclingRoad.js): straight enough or out, then road class, then lanes.
 // Usage: node tests/forge/testCyclingRoad.js
 'use strict';
-const { refsOf, lanesOf, addWay, pack, unpack, rank, goes, describe } = require('../../src/forge/cyclingRoad.js');
+const { refsOf, lanesOf, numberOf, survey, addWay, pack, unpack, rank, goes, describe } = require('../../src/forge/cyclingRoad.js');
 let failed = 0;
 const check = (cond, msg) => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 const id = s => s.y*28 + s.x, keyOf = (a, b) => Math.min(id(a), id(b))*1000 + Math.max(id(a), id(b));
@@ -31,5 +31,15 @@ check(world([[line(5, 1, -1, 0, 4), M('I 1', 4)]]).length === 1, 'a route walked
 { const sq = line(1, 1, 0, 1, 4), steps = new Map(); for (let i = 1; i < 4; i++) addWay(steps, keyOf(sq[i-1], sq[i]), M('I 1', 3));
   const again = unpack(JSON.parse(JSON.stringify(pack(steps)))), ask = s => JSON.stringify(rank({ routes:[sq], steps:s, free:() => true, keyOf, rand:() => 0 }));
   check(ask(steps) === ask(again) && unpack(undefined).size === 0, 'a saved region ranks the same'); }
+
+check(numberOf('I-66') === numberOf('I 66') && numberOf('SR-28') === numberOf('VA 28') && numberOf('US-28') !== numberOf('SR-28') && numberOf('Hwy 99') === numberOf('99') && numberOf('King Road') === '', 'a road number matches however it is written');
+{ const a = line(1, 1, 0, 1, 4), b = line(6, 1, 0, 1, 3), way = (x, y, highway, ref, lanes) => ({ x, y, tags:{ highway, ref, ...(lanes ? { lanes } : {}) } });
+  const list = [[a, M('SR-28')], [b, M('I-66')]], wanted = new Set(['#28', 'I66']);
+  check(world(list)[0].road === 'SR-28', 'without a survey the longer run wins');
+  const info = survey([way(1, 2, 'trunk', 'VA 28', '6'), way(6, 1, 'motorway', 'I 66', '4'), way(6, 2, 'motorway', 'I 66;US 29', '4'), way(6, 3, 'motorway', 'I 66', '7'), way(9, 9, 'motorway', 'I 95', '4')], wanted), got = world(list, { info });
+  check(got[0].road === 'I-66' && got[0].lanes === 8 && got[1].cls === 2 && got[1].lanes === 6, 'the survey sets class and lanes, and one wide stretch does not count for the whole road');
+  check([...info.keys()].every(k => !k.includes('I95')), 'roads the region does not have are left out');
+  check(world(list, { info:survey([way(7, 2, 'motorway', 'I 66', '5')], wanted) })[0].lanes === 10, 'a road mapped one square over is still found');
+  check(world(list, { info:new Map(JSON.parse(JSON.stringify([...info]))) })[0].lanes === 8, 'a saved survey ranks the same'); }
 
 if (failed){ console.log(failed + ' failed'); process.exit(1); }

@@ -3,6 +3,8 @@
 //
 //   roads   every step between two squares keeps the real roads that cross it: their class and their lanes, both directions together
 //   runs    a route's squares in one straight line along one road, on land, clear of towns and landmarks
+//   survey  the bundled roads know neither lanes nor OpenStreetMap's class, so those are asked for on their own, without shapes, and
+//           matched to a run by road number and square
 //   winner  the highest road class, then the most lanes, then the longest run, then the region's seed
 //
 // Loadable in the browser (CyclingRoad) and in Node.
@@ -52,11 +54,49 @@ function runsOf(squares, steps, free, keyOf){
   return out;
 }
 
-// g: { routes: lists of squares, steps, free(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
+// One key for a road number however it is written: "I-66" and "I 66"; "SR-28", "VA 28" and "Hwy 28" (a state's or province's road)
+function numberOf(ref){
+  const m = ref.toUpperCase().replace(/[\s.-]/g, '').match(/^([A-Z]*)(\d.*)$/);
+  return m ? (m[1].length === 1 || m[1] === 'US' ? m[1] : '#') + m[2] : '';
+}
+// OpenStreetMap ways without shapes, [{ x, y, tags }], x,y the square of their middle -> Map of "x,y|number" -> { cls:{ class: ways }, lanes:{ lanes: ways } }.
+// wanted: the numbers the region's own roads have, so nothing else is kept
+function survey(ways, wanted){
+  const out = new Map();
+  for (const { x, y, tags } of ways){
+    const cls = CLASS[tags.highway]; if (!cls) continue; const lanes = lanesOf(tags);
+    for (const no of new Set([tags.ref, tags.int_ref].filter(Boolean).flatMap(r => r.split(';')).map(numberOf))){
+      if (!no || !wanted.has(no)) continue;
+      const k = `${x},${y}|${no}`, e = out.get(k) || { cls:{}, lanes:{} }; out.set(k, e);
+      e.cls[cls] = (e.cls[cls] || 0) + 1; if (lanes !== null) e.lanes[lanes] = (e.lanes[lanes] || 0) + 1;
+    }
+  }
+  return out;
+}
+// The middle one of a tally { value: count }, so a short stretch of turn lanes doesn't count for the whole road. null = nothing in it
+function middle(tally){
+  const e = Object.entries(tally).map(([v, n]) => [+v, n]).sort((a, b) => a[0] - b[0]); let left = e.reduce((s, [, n]) => s + n, 0)/2;
+  for (const [v, n] of e){ left -= n; if (left <= 0) return v; }
+  return null;
+}
+// A run with the surveyed class and lanes; its squares first, their neighbours only if the road isn't in them (the bundled lines are about 1 km off).
+// A road the survey doesn't have keeps what it had
+function surveyed(run, info){
+  const no = numberOf(run.road); if (!info || !no) return run;
+  const sum = around => { const seen = new Set(), t = { cls:{}, lanes:{} };
+    for (const s of run.squares) for (let dy = -around; dy <= around; dy++) for (let dx = -around; dx <= around; dx++){
+      const k = `${s.x + dx},${s.y + dy}|${no}`, e = info.get(k); if (!e || seen.has(k)) continue; seen.add(k);
+      for (const f of ['cls', 'lanes']) for (const [v, n] of Object.entries(e[f])) t[f][v] = (t[f][v] || 0) + n;
+    } return t; };
+  let t = sum(0); if (middle(t.cls) === null) t = sum(1); if (middle(t.cls) === null) return run;
+  const lanes = middle(t.lanes); return { ...run, cls:middle(t.cls), lanes:lanes === null ? run.lanes : lanes };
+}
+
+// g: { routes: lists of squares, steps, info: a survey or nothing, free(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
 // -> every run that is long enough, best first, each with its route's index
 function rank(g){
   const min = g.min || MIN_SQUARES;
-  return g.routes.flatMap((sq, route) => runsOf(sq, g.steps, g.free, g.keyOf).filter(r => r.squares.length >= min).map(r => ({ route, ...r })))
+  return g.routes.flatMap((sq, route) => runsOf(sq, g.steps, g.free, g.keyOf).filter(r => r.squares.length >= min).map(r => ({ route, ...surveyed(r, g.info) })))
     .map(r => ({ r, t:g.rand(r) }))
     .sort((a, b) => b.r.cls - a.r.cls || (b.r.lanes || 0) - (a.r.lanes || 0) || b.r.squares.length - a.r.squares.length || a.t - b.t).map(o => o.r);
 }
@@ -64,7 +104,7 @@ function rank(g){
 const goes = run => run.squares[0].x === run.squares[1].x ? 'north to south' : 'east to west';
 const describe = run => `${run.road || 'an unnamed road'} (${WORD[run.cls]}${run.lanes === null ? ', lanes unknown' : `, about ${Math.round(run.lanes)} lanes`}), ${run.squares.length} squares ${goes(run)}`;
 
-const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, runsOf, rank, goes, describe };
+const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, numberOf, survey, surveyed, runsOf, rank, goes, describe };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.CyclingRoad = api;
 })(typeof self !== 'undefined' ? self : this);
