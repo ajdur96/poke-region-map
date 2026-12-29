@@ -46,7 +46,7 @@ const key = (x, y) => `${x},${y}`;
 //         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
 //         sheer:[{ x, y }] the squares whose real ground is steep enough for a sheer cliff (src/forge/sheerGround.js),
 //         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
-// src/forge/squareLand.js reads elev, sub, temp, kmPerSquare and builtUp from a region the Forge exported
+// src/forge/squareLand.js reads elev, sub, temp, kmPerSquare, builtUp and sheer from a region the Forge exported
 // opts: { keep(q) → bool, seed, secondary, border }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [], links = unloop(cells, cw);
