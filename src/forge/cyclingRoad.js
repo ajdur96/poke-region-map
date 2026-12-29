@@ -2,7 +2,8 @@
 // lane count, but must meet a minimum number of straight squares."
 //
 //   roads   every step between two squares keeps the real roads that cross it: their class and their lanes, both directions together
-//   runs    a route's squares in one straight line along one road, on land, clear of towns and landmarks
+//   runs    squares in one straight line along one road, clear of landmarks. A run may start, end and pass through in towns, and may cross
+//           water, but both ends stand on land (owner, 2026-12-29), so water squares at either end are cut off
 //   survey  the bundled roads know neither lanes nor OpenStreetMap's class, so those are asked for on their own, without shapes, and
 //           matched to a run by road number and square
 //   winner  the highest road class, then the most lanes, then the longest run, then the region's seed
@@ -37,19 +38,30 @@ function addWay(steps, key, tags){
 const pack = steps => [...steps].map(([k, list]) => [k, list.map(e => [e.road, e.cls, e.lanes === null ? null : +e.lanes.toFixed(2)])]);
 const unpack = list => new Map((list || []).map(([k, l]) => [k, l.map(([road, cls, lanes]) => ({ road, cls, lanes, n:lanes === null ? 0 : 1 }))]));
 
-// The straight runs of one route: squares in order -> [{ road, squares, cls, lanes }], each as long as it goes.
+// The straight runs of the region: every step the routes take, and every step inside a town, joined into lines of squares along one road
+// -> [{ road, squares, routes, cls, lanes }], each as long as it goes, west to east or north to south. A run may start, end and pass through
+// in towns, so it can lie on several routes: routes has their indexes, the one with most of it first.
 // A run counts by its weakest step's class, and by its mean lanes over the steps that have them
-function runsOf(squares, steps, free, keyOf){
-  const out = [], n = squares.length;
-  const at = i => i < 1 || i >= n || !free(squares[i-1]) || !free(squares[i]) ? [] : steps.get(keyOf(squares[i-1], squares[i])) || [];
-  const dir = i => (squares[i].x - squares[i-1].x) + ',' + (squares[i].y - squares[i-1].y);
-  const goesOn = (i, road) => i > 1 && i < n && dir(i) === dir(i-1) && at(i).some(e => e.road === road);
-  for (let i = 1; i < n; i++) for (const { road } of at(i)){
-    if (goesOn(i, road) && at(i-1).some(e => e.road === road)) continue;           // already inside a run
-    let j = i; while (goesOn(j + 1, road)) j++;
-    const es = []; for (let k = i; k <= j; k++) es.push(at(k).find(e => e.road === road));
-    const ln = es.filter(e => e.lanes !== null).map(e => e.lanes);
-    out.push({ road, squares:squares.slice(i - 1, j + 1), cls:Math.min(...es.map(e => e.cls)), lanes:ln.length ? ln.reduce((a, b) => a + b, 0)/ln.length : null });
+function runsOf({ routes, towns = [], steps, free, keyOf, wet = () => false }){
+  const out = [], links = new Map(), id = s => s.x + ',' + s.y;                 // "x,y|E" or "x,y|S" -> the step from there: { a, b, route, on }
+  const link = (p, q, route) => {
+    const [a, b] = p.x < q.x || p.y < q.y ? [p, q] : [q, p], k = id(a) + (a.y === b.y ? '|E' : '|S'); if (links.has(k) || !free(a) || !free(b)) return;
+    const on = steps.get(keyOf(a, b)); if (on) links.set(k, { a, b, route, on });
+  };
+  routes.forEach((sq, r) => { for (let i = 1; i < sq.length; i++) link(sq[i-1], sq[i], r); });
+  for (const sq of towns) for (const p of sq) for (const q of sq) if (q.x - p.x + q.y - p.y === 1 && (q.x === p.x || q.y === p.y)) link(p, q, null);
+  const via = (x, y, d, road) => { const l = links.get(`${x},${y}|${d}`), e = l && l.on.find(o => o.road === road); return e ? { ...l, e } : null; };
+  for (const [k, l] of links) for (const { road } of l.on){
+    const d = k.slice(-1), dx = d === 'E' ? 1 : 0, dy = 1 - dx;
+    if (via(l.a.x - dx, l.a.y - dy, d, road)) continue;                          // already inside a run
+    const run = []; for (let x = l.a.x, y = l.a.y, s; (s = via(x, y, d, road)); x += dx, y += dy) run.push(s);
+    while (run.length && wet(run[0].a)) run.shift();
+    while (run.length && wet(run[run.length - 1].b)) run.pop();
+    const count = new Map(); for (const s of run) if (s.route !== null) count.set(s.route, (count.get(s.route) || 0) + 1);
+    if (!count.size) continue;                                                   // nothing left, or all of it inside one town
+    const ln = run.filter(s => s.e.lanes !== null).map(s => s.e.lanes);
+    out.push({ road, squares:[run[0].a, ...run.map(s => s.b)].map(({ x, y }) => ({ x, y })), routes:[...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(c => c[0]),
+      cls:Math.min(...run.map(s => s.e.cls)), lanes:ln.length ? ln.reduce((a, b) => a + b, 0)/ln.length : null });
   }
   return out;
 }
@@ -92,11 +104,11 @@ function surveyed(run, info){
   const lanes = middle(t.lanes); return { ...run, cls:middle(t.cls), lanes:lanes === null ? run.lanes : lanes };
 }
 
-// g: { routes: lists of squares, steps, info: a survey or nothing, free(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
-// -> every run that is long enough, best first, each with its route's index
+// g: { routes: lists of squares, towns: lists of squares, steps, info: a survey or nothing, free(square), wet(square), keyOf(a, b), rand(run): a seeded number for the last tie, min }
+// -> every run that is long enough, best first
 function rank(g){
   const min = g.min || MIN_SQUARES;
-  return g.routes.flatMap((sq, route) => runsOf(sq, g.steps, g.free, g.keyOf).filter(r => r.squares.length >= min).map(r => ({ route, ...surveyed(r, g.info) })))
+  return runsOf(g).filter(r => r.squares.length >= min).map(r => surveyed(r, g.info))
     .map(r => ({ r, t:g.rand(r) }))
     .sort((a, b) => b.r.cls - a.r.cls || (b.r.lanes || 0) - (a.r.lanes || 0) || b.r.squares.length - a.r.squares.length || a.t - b.t).map(o => o.r);
 }

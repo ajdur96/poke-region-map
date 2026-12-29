@@ -1746,9 +1746,9 @@ let cyclingMemo = null;                               // the map asks every fram
 function cyclingRoads(){
   const paths = routePaths(), m = cyclingMemo;
   if (m && m.paths === paths && m.steps === state.roadSteps && m.ver === state.ver && m.seed === state.seed && m.info === state.gen.roadInfo) return m.roads;
-  const placed = new Set(state.towns.flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
-  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), steps:state.roadSteps || new Map(), info:state.gen.roadInfo, keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
-    free:q => sqKind(q.x, q.y) !== 'water' && !placed.has(q.y*MW + q.x), rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
+  const isLm = t => t.kind === 'landmark', placed = new Set(state.towns.filter(isLm).flatMap(t => footprint(t).map(f => f.y*MW + f.x)));
+  const roads = CyclingRoad.rank({ routes:paths.map(p => p.squares), towns:state.towns.filter(t => !isLm(t)).map(footprint), steps:state.roadSteps || new Map(), info:state.gen.roadInfo, keyOf:(a, b) => edgeKey(a.y*MW + a.x, b.y*MW + b.x),
+    free:q => !placed.has(q.y*MW + q.x), wet:q => sqKind(q.x, q.y) === 'water', rand:run => hash(state.seed + run.squares[0].x*31 + 7, run.squares[0].y*17 + 3) });
   cyclingMemo = { paths, steps:state.roadSteps, ver:state.ver, seed:state.seed, info:state.gen.roadInfo, roads };
   return roads;
 }
@@ -1769,9 +1769,10 @@ async function askLanes(){
 }
 const lanesNote = () => state.gen.lanesAsked === 'waiting' ? ' · asking OpenStreetMap for lanes…'
   : state.gen.lanesAsked === 'failed' ? ' · OpenStreetMap was busy, so lanes don\'t count yet. Reload the page to ask again.' : '';
+const throughTowns = run => { const on = state.towns.filter(t => t.kind !== 'landmark' && footprint(t).some(f => run.squares.some(q => q.x === f.x && q.y === f.y))).map(t => esc(t.name)); return on.length ? `, by way of ${on.join(', ')}` : ''; };
 function cyclingLine(){
   const best = cyclingRoads()[0];
-  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${esc(state.routes[best.route].name || 'a route')}${lanesNote()}`;
+  if (best) return `Cycling Road: ${esc(CyclingRoad.describe(best))}, on ${best.routes.map(i => esc(state.routes[i].name || 'a route')).join(', ')}${throughTowns(best)}${lanesNote()}`;
   if (state.roadEdges.size && !(state.roadSteps && state.roadSteps.size)) return 'Cycling Road: this region was saved without its road classes. Forge it again to place one.';
   return `No Cycling Road: no route follows one road for ${CyclingRoad.MIN_SQUARES} straight squares.`;
 }
@@ -2932,7 +2933,7 @@ function showInfo(){
   if (sel && sel.type === 'route' && state.routes[sel.idx]){
     const r = state.routes[sel.idx], p = routePaths()[sel.idx];
     const pr = routeProfile(p.squares);
-    box.innerHTML = `${esc(r.name || 'Route')}<small>${esc(townById(r.a).name)} ↔ ${esc(townById(r.b).name)} · ${fmtKm(pr.km)} (${p.squares.length} squares)<br>Follows real roads: ${Math.round(p.roadFrac*100)}%${p.waterFrac > 0.5 ? ' · Sea route (Surf)' : ''}${r.custom ? ' · your name' : ''}${(cyclingRoads()[0] || {}).route === sel.idx ? '<br>' + cyclingLine() : ''}${(() => { const c = state.cursor, q = c && p.squares.some(s => s.x === c.x && s.y === c.y) ? c : p.squares[0]; return zoneLine(q.x, q.y); })()}</small>${profileSvg(pr)}`;
+    box.innerHTML = `${esc(r.name || 'Route')}<small>${esc(townById(r.a).name)} ↔ ${esc(townById(r.b).name)} · ${fmtKm(pr.km)} (${p.squares.length} squares)<br>Follows real roads: ${Math.round(p.roadFrac*100)}%${p.waterFrac > 0.5 ? ' · Sea route (Surf)' : ''}${r.custom ? ' · your name' : ''}${(cyclingRoads()[0] || { routes:[] }).routes.includes(sel.idx) ? '<br>' + cyclingLine() : ''}${(() => { const c = state.cursor, q = c && p.squares.some(s => s.x === c.x && s.y === c.y) ? c : p.squares[0]; return zoneLine(q.x, q.y); })()}</small>${profileSvg(pr)}`;
     actionBtn('RENAME', () => { const v = prompt('Name this route:', r.name); if (v && v.trim()){ r.name = v.trim(); r.custom = true; } });
     if (r.custom) actionBtn('AUTO NAME', () => { r.custom = false; });
     return;
@@ -4494,7 +4495,7 @@ $('jsonBtn').onclick = async () => {
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
   const cycling = cyclingRoads()[0];                // null = no road is straight enough
-  out.cyclingRoad = cycling ? { route:state.routes[cycling.route].name, road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
+  out.cyclingRoad = cycling ? { route:state.routes[cycling.routes[0]].name, routes:cycling.routes.map(i => state.routes[i].name), road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
   // and how steep its land is, for sheer cliffs
   const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc, steep = await sheerSquares(); if (state.terrain !== region) return;
