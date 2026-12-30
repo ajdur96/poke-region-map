@@ -1,0 +1,319 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "boulders",
+    "cyclingRoad"
+  ],
+  "maps": [
+    {
+      "file": "maps/DeckSouth_1_0.json",
+      "group": "gMapGroup_DeckSouth"
+    },
+    {
+      "file": "maps/DeckSouth_1_1.json",
+      "group": "gMapGroup_DeckSouth"
+    },
+    {
+      "file": "maps/DeckSouth_1_2.json",
+      "group": "gMapGroup_DeckSouth"
+    },
+    {
+      "file": "maps/DeckSouth_1_3.json",
+      "group": "gMapGroup_DeckSouth"
+    },
+    {
+      "file": "maps/DeckSouth_0_1.json",
+      "group": "gMapGroup_DeckSouth"
+    },
+    {
+      "file": "maps/DeckSouth_2_1.json",
+      "group": "gMapGroup_DeckSouth"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_DECKSOUTH_1_0",
+    "x": 17,
+    "y": 13,
+    "bike": true
+  },
+  "region": {
+    "name": "DeckSouth",
+    "source": "",
+    "squares": [
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_DECKSOUTH_1_0",
+        "openings": {
+          "S": [
+            1263,
+            1264,
+            1265,
+            1266,
+            1267
+          ]
+        },
+        "drawn": [
+          [
+            9,
+            7,
+            4,
+            4
+          ],
+          [
+            15,
+            4,
+            4,
+            4
+          ],
+          [
+            25,
+            6,
+            4,
+            4
+          ]
+        ],
+        "deck": {
+          "down": true,
+          "seam": [
+            11,
+            12,
+            13
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              21,
+              28
+            ],
+            "landing": [
+              [
+                21,
+                27
+              ],
+              [
+                22,
+                27
+              ]
+            ],
+            "top": [
+              [
+                21,
+                26
+              ],
+              [
+                22,
+                26
+              ]
+            ]
+          },
+          "rider": {
+            "x": 11,
+            "y": 27,
+            "face": "S",
+            "sight": 3
+          },
+          "host": {
+            "x": 23,
+            "y": 28,
+            "face": "W"
+          },
+          "end": "W",
+          "ride": 133
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_DECKSOUTH_1_1",
+        "openings": {
+          "N": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "S": [
+            1263,
+            1264,
+            1265,
+            1266,
+            1267
+          ]
+        },
+        "swim": [
+          [
+            "N"
+          ],
+          [
+            "S"
+          ]
+        ],
+        "deck": {
+          "down": true,
+          "seam": [
+            11,
+            12,
+            13
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 13,
+            "y": 15,
+            "face": "S",
+            "sight": 3
+          }
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "map": "MAP_DECKSOUTH_1_2",
+        "openings": {
+          "N": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "S": [
+            1287,
+            1288,
+            1289,
+            1290,
+            1291
+          ]
+        },
+        "deck": {
+          "down": true,
+          "seam": [
+            11,
+            12,
+            13
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 11,
+            "y": 9,
+            "face": "S",
+            "sight": 3
+          }
+        }
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "map": "MAP_DECKSOUTH_1_3",
+        "openings": {
+          "N": [
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "drawn": [
+          [
+            22,
+            24,
+            4,
+            4
+          ],
+          [
+            10,
+            22,
+            4,
+            4
+          ],
+          [
+            4,
+            23,
+            4,
+            4
+          ]
+        ],
+        "deck": {
+          "down": true,
+          "seam": [
+            11,
+            12,
+            13
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              17,
+              23
+            ],
+            "landing": [
+              [
+                17,
+                22
+              ],
+              [
+                18,
+                22
+              ]
+            ],
+            "top": [
+              [
+                17,
+                21
+              ],
+              [
+                18,
+                21
+              ]
+            ]
+          },
+          "rider": {
+            "x": 13,
+            "y": 6,
+            "face": "N",
+            "sight": 3
+          },
+          "host": {
+            "x": 19,
+            "y": 23,
+            "face": "W"
+          },
+          "end": "E",
+          "ride": 133
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "S"
+      }
+    ],
+    "scenery": [
+      {
+        "map": "MAP_DECKSOUTH_0_1"
+      },
+      {
+        "map": "MAP_DECKSOUTH_2_1"
+      }
+    ]
+  }
+}

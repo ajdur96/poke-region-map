@@ -910,7 +910,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride built 2026-12-30)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30)
 
 **Decided (owner):**
 
@@ -969,7 +969,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 **Decided (owner, in words 2026-12-30):** "Start it", to a road over three or more open squares in a row, with winding ground below.
 
-**Proposed by Claude, told to the owner earlier, no answer yet:** towns stay easy to walk, and only the open land winds. So the way below has to be 1.5 times the ride on open squares, and only as long as the ride in towns. A crossing that needs Surf stays exempt.
+**Proposed by Claude, accepted by the owner on the merge card (2026-12-30):** towns stay easy to walk, and only the open land winds. So the way below has to be 1.5 times the ride on open squares, and only as long as the ride in towns. A crossing that needs Surf stays exempt.
 
 **How it works:**
 
@@ -982,6 +982,23 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 **Checked:** 107 of 110 maps at the first try, over seven layouts from two to six squares, and the other three on a second drawing. Four open squares: ride 150 steps, walk 284. Town, two open squares, town: ride 149, walk 223. [Four squares](../cycling-road/built-four-open-squares.png), [between two towns](../cycling-road/built-town-open-open-town.png), [in the game](../cycling-road/open-land-in-the-game.png), where the walk test matched 970 of 970 steps.
 
 **Limits:** the ways between squares have to leave the deck room. Where one opening lies in the north of its seam, the next in the middle and another in the south, no straight middle run fits, and the solver says so. That matters once the map builder reads the Forge's own pick.
+
+### From north to south (built 2026-12-30)
+
+**Decided (owner, picked from a card 2026-12-30):** "North to south roads" as the next piece.
+
+**How it works** (Claude's design after Route 110, shown to the owner as pictures before the pull request):
+
+- **The shape:** one straight stretch down all the squares, with a short run to the side in the first square and in the last. The ramp comes down from that run. It uses the four bends the deck already had (`shapesDown` in `deck.js`).
+- **Passing beneath:** walkers cross under the straight stretch anywhere between its posts. A pair of posts stands every 12 rows or a little more. None stands on a bank, or with its top or foot in a row of trees.
+- **Open land:** the rows of trees run from under the deck to the edge, so the way below winds as it does under a road from west to east, at least 1.5 times the ride.
+- **Rivers:** the straight stretch crosses a river that runs from west to east, both its banks included. The river's shade and banks are new tiles, cut from Emerald's own. Runs, ramps and posts keep off the banks.
+- **Towns:** the ramp stands close to the way on to the next square, so the rest of the town is free for houses. In a town with one way in, the street runs on past the ramp to reach them.
+- **Trainers** look north or south there, one to a square, and change lanes from one to the next. The timed ride, the score and the prizes are the same.
+
+**Checked:** 22 of 22 maps from north to south over two layouts, one of them on a second drawing. Four open squares: ride 136 steps, walk 252. Town, river, open land, town: ride 133, the way below 157 by Surf. In the game the walk test matched 584 of 584 steps, and the timed ride 190 of 190 actions. [Over a river](../cycling-road/north-south-river.png), [over open land](../cycling-road/north-south-open.png), [in the game](../cycling-road/north-south-in-the-game.png).
+
+**Limits:** a town at either end needs its way on in the west or the east part of its edge. With the street in the middle, neither side has room for the run and its ramp. Open land is freer, but a way that changes sides near the middle of the map leaves no room either. The solver says so in both cases. The bends stay on dry land, so a river that runs from north to south can't lie under the straight stretch.
 
 ### Trainers and the timed ride (built 2026-12-30)
 

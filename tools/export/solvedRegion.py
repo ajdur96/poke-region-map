@@ -383,7 +383,7 @@ CYCLISTS = [('JACOB', 'M', 'You came all this way without a bump?\\nLet me fix t
             ('ANTHONY', 'M', 'My legs need a rest.\\nMy POKéMON do not!', 'Now we all need a rest!', 'The timekeepers want us all beaten\\nbefore they start a clock.'),
             ('BENJAMIN_1', 'M', 'I ride this road every single day.\\nToday I battle on it too!', 'I should have kept riding!', 'Whoever takes a bend slowly comes\\nout of it fast.'),
             ('ABIGAIL_1', 'F', 'Hey! Racers have to battle me!', 'Fine, you may pass!', 'You can turn round up here. It just\\ndoesn\'t count as a timed ride.')]
-FACING = {'W': 'LEFT', 'E': 'RIGHT'}
+FACING = {'W': 'LEFT', 'E': 'RIGHT', 'N': 'UP', 'S': 'DOWN'}
 
 
 def cyclist(sex, x, y, elevation, face, sight, script):
