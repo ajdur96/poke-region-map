@@ -107,7 +107,7 @@ index 0ca2993..63798ac 100644
  static const u8 *GetInteractedMetatileScript(struct MapPosition *position, u8 metatileBehavior, enum Direction direction)
  {
      s8 elevation;
-+    const u8 *script = Depaving_GetScriptAt(position->x, position->y);
++    const u8 *script = RestorationTask_GetScriptAt(position->x, position->y);
 +
 +    if (script != NULL)
 +        return script;

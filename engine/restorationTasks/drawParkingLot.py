@@ -13,7 +13,7 @@ def near(rgb):
     best=min(((sum((a-b)**2*w for a,b,w in zip(c,rgb,(3,4,2))),s,p,i) for s,P in enumerate(pals) for p in (range(0,6) if s==0 else range(6,13)) for i,c in enumerate(P[p]) if i))
     return f'{best[1]}:{best[2]}:{best[3]}',pals[best[1]][best[2]][best[3]]
 # one palette for all of it, since a town's tileset has a single one free (12); upper case: the soil's browns
-WANT=[dict(d=(88,90,104),m=(112,114,126),a=(128,130,142),l=(148,150,160),h=(176,178,186),w=(224,226,232),g=(112,192,120),G=(72,152,96),c=(196,196,200),D=(96,64,48),M=(128,88,64),L=(160,116,80),H=(188,146,104))]
+WANT=[dict(d=(88,90,104),m=(112,114,126),a=(128,130,142),l=(148,150,160),h=(176,178,186),w=(224,226,232),g=(112,192,120),G=(72,152,96),c=(196,196,200),D=(96,64,48),M=(128,88,64),L=(160,116,80),H=(188,146,104),K=(40,28,32),W=(232,204,152))]
 K=[];refs=[];cols=[]
 for w in WANT:
     ref,col={},{}
@@ -96,9 +96,48 @@ cut('broken asphalt',slab(),0,'NW NE SW SE')
 for n,a in dict(N=(1,0,0,0),E=(0,1,0,0),S=(0,0,1,0),W=(0,0,0,1),NW=(1,0,0,1),NE=(1,1,0,0),SE=(0,1,1,0),SW=(0,0,1,1)).items(): meta(f'asphalt edge {n}',grassEdge(*a),0,0,True)
 for n,a in dict(NW=(0,0),NE=(0,1),SE=(1,1),SW=(1,0)).items(): meta(f'asphalt, grass at {n}',grassCorner(*a),0,0,True)
 cut('soil',soil(),0,'NW N NE W middle E SW S SE')
+# the fallen logs of the forest task (T2), only where forests are drawn. The front of a hollow one goes over whoever sits in it
+LOGS=['petalburg','rustboro']; lotTiles,lotMetas=len(tiles),len(metas)
+def log(hollow):
+    r=random.Random(4); W,H=48,16; g=[[None]*W for _ in range(H)]
+    def body(x):                       # top and bottom of the trunk at a column
+        if x<6: d=int(((6-x)/6)**2*8); return d,15-d
+        if x>42: d=[0,1,1,2,4][min(x-43,4)]; return d,15-d
+        return 0,15
+    shade='DHHLLLLMMMMMMDDD'
+    for x in range(W):
+        t,b=body(x)
+        for y in range(t,b+1): g[y][x]='D' if y in(t,b) else shade[y]
+    for _ in range(26):                # bark
+        x,y,n=r.randrange(9,40),r.randrange(2,14),r.randrange(3,8)
+        for i in range(n):
+            if x+i<44: g[y][x+i]='D' if shade[y] in 'LM' and i%4 else 'M'
+    # the sawn end, left: rings
+    for y in range(1,15):
+        for x in range(0,10):
+            d=((x-4.6)/4.6)**2+((y-7.5)/7)**2
+            if d<=1: g[y][x]='D' if d>.82 else 'W' if d>.5 else 'H' if d>.34 else 'W' if d>.1 else 'L'
+            elif x<5: g[y][x]=None
+    for x,y,n in((31,0,6),(12,0,5),(38,1,5)):   # moss
+        for i in range(n):
+            for k in range(1+(i%3>0)+(0<i<n-2)): g[y+k][x+i]='G' if k or i in(0,n-1) else 'g'
+    rim=[[None]*W for _ in range(H)]
+    if hollow:
+        for y in range(H):
+            for x in range(16,32):
+                d=((x-23.5)/7.6)**2+((y-6.5)/6.6)**2
+                if d<=1: g[y][x]='K' if d<.68 else 'W' if y>5 else 'H'
+        for y in range(10,16):
+            for x in range(16,32): g[y][x]=rim[y][x]=('W' if abs(x-23.5)<6 else 'H') if y==10 and abs(x-23.5)<7 else ('D' if y==15 or (x*3+y*5)%11==0 else shade[y])
+    return g,rim
+
+def logMeta(name,at,hollow=0):
+    g,rim=([r[at*16:at*16+16] for r in G] for G in log(hollow)); q=lambda G:[tile([r[x:x+8] for r in G[y:y+8]],0) for y in (0,8) for x in (0,8)]
+    metas.append(dict(id=0x3C0+len(metas),name=name,like=1,entries=q(g)+q(rim) if hollow else [8194,8195,8195,8194]+q(g),attributes=8192 if hollow else 4096,collision=1,elevation=0))
+logMeta('log, left end',0); logMeta('log, middle',1); logMeta('log, right end',2); logMeta('log, middle, hollow',1,1)
 doc=dict(format='poke-region-map-added-metatiles/1',status='drawn by Claude 2026-12-30; the owner approved the look on 2026-12-29, then in two palettes',
  note='The abandoned parking lot of the urban restoration task: asphalt with a curb towards the grass, and the soil under it (src/restoration_tasks.c steps from one to the next). The build puts them in every tileset a town is drawn in, under the same numbers. An entry\'s 8x8 tile from 512 on counts in "tiles" here; each tileset gives them numbers it has free, but for those its animations write to. Every pixel is this project\'s own drawing; the colours come from the engine\'s palettes.',
- folders={f'data/tilesets/secondary/{k}':v for k,v in dict(petalburg=[],rustboro=[[128,160],[448,452]],lilycove=[],slateport=[[224,228]]).items()},palette=12,sources=SRC,colours=refs[0],drawnTiles=tiles,metatiles=metas)
+ folders={f'data/tilesets/secondary/{k}':v for k,v in dict(petalburg=[],rustboro=[[128,160],[448,452]],lilycove=[],slateport=[[224,228]]).items()},palette=12,logs=dict(folders=[f'data/tilesets/secondary/{k}' for k in LOGS],tiles=lotTiles,metatiles=lotMetas),sources=SRC,colours=refs[0],drawnTiles=tiles,metatiles=metas)
 def dump(d,f):
     out=[]
     for k,v in d.items():

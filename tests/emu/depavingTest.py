@@ -47,15 +47,16 @@ CONTINUE = '    gExitStairsMovementDisabled = TRUE;\n    InitMatchCallCounters()
 ON_SCRIPT = os.path.join('data', 'scripts', 'restoration_tasks.inc')
 
 
-def testBuild(engine, jobs):
+def testBuild(engine, jobs, package=playDepaving.PACKAGE, caught='SPECIES_MACHOP'):
+    """Also for hollowLogsTest.py. caught: who the player catches when the test asks."""
     give = f'        ScriptGiveMon({quickStart.STARTER}, {quickStart.STARTER_LEVEL}, ITEM_NONE);\n'
     if MARKER not in open(os.path.join(engine, 'src', 'new_game.c'), encoding='utf-8').read():
         walkTest.quickStart.apply(engine, [
             ('src/new_game.c', give, give + '        ScriptGiveMon(SPECIES_MACHOP, 20, ITEM_NONE); // depavingTest\n'),
             ('src/overworld.c', CONTINUE, f'    if (VarGet({ASK_VAR}) == 1) // depavingTest\n    {{\n        VarSet({ASK_VAR}, 2);\n'
-             '        do\n            CreateWildMon(SPECIES_MACHOP, 20);\n        while (GetMonGender(&gParties[B_TRAINER_OPPONENT_A][0]) != MON_MALE);\n        GiveCapturedMonToPlayer(&gParties[B_TRAINER_OPPONENT_A][0]);\n    }\n' + CONTINUE),
+             '        do\n            CreateWildMon(' + caught + ', 20);\n        while (GetMonGender(&gParties[B_TRAINER_OPPONENT_A][0]) != MON_MALE);\n        GiveCapturedMonToPlayer(&gParties[B_TRAINER_OPPONENT_A][0]);\n    }\n' + CONTINUE),
             ('src/overworld.c', '#include "wild_encounter.h"\n', '#include "wild_encounter.h"\n#include "pokemon.h" // depavingTest\n')],
-            start=mf.readJson(os.path.join(playDepaving.PACKAGE, 'forge_package.json'))['quickStart'])
+            start=mf.readJson(os.path.join(package, 'forge_package.json'))['quickStart'])
     r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
     if r.returncode:
         walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))

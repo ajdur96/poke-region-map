@@ -110,14 +110,16 @@ def addMetatiles(engine, name):
 
 def addLots(engine, name):
     """Put <name>/lotTiles.json's metatiles in each of its "folders", tilesets that have the palette free: under the same metatile
-    numbers in all of them, past the tileset's own, and their 8x8 tiles where no metatile and no animation uses one."""
+    numbers in all of them, past the tileset's own (the forest's logs only in "logs"), and their 8x8 tiles where no metatile and no animation uses one."""
     with open(os.path.join(HERE, name, 'lotTiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     drawn = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']]
     first, out = added['metatiles'][0]['id'] - NUM_PRIMARY, []
     sources = [cutTileset.readPalettes(os.path.join(engine, 'data', 'tilesets', s)) for s in added['sources']]
     colours = [(0, 0, 0)] + [sources[s][p][i] for s, p, i in (map(int, r.split(':')) for r in added['colours'])]
+    whole, logs = (drawn, added['metatiles']), added['logs']
     for path, animated in added['folders'].items():
+        drawn, metas = whole if path in logs['folders'] else (whole[0][:logs['tiles']], whole[1][:logs['metatiles']])
         folder = os.path.join(engine, path)
         with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
             metatiles = f.read()
@@ -139,11 +141,11 @@ def addLots(engine, name):
         cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
         writePalette(os.path.join(folder, 'palettes', f'{added["palette"]:02d}.pal'), colours + [(0, 0, 0)]*(16 - len(colours)))
         with open(os.path.join(folder, 'metatiles.bin'), 'wb') as f:
-            f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *map(place, m['entries'])) for m in added['metatiles']))
+            f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *map(place, m['entries'])) for m in metas))
         with open(os.path.join(folder, 'metatile_attributes.bin'), 'wb') as f:
-            f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', m['attributes']) for m in added['metatiles']))
+            f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', m['attributes']) for m in metas))
         out.append(os.path.basename(path))
-    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
+    return f'{len(whole[0])} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
 
 
 def turned(png, ids):

@@ -337,6 +337,20 @@ def gardener(lot):
             'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': 'Depaving_EventScript_Gardener', 'flag': '0'}
 
 
+def logScripts():
+    """The scripts of a forest map with fallen logs (overworld/solver/logs.js), for engine/restorationTasks to close the ones that aren't carved yet."""
+    return '\tmap_script MAP_SCRIPT_ON_TRANSITION, HollowLogs_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, HollowLogs_OnLoad\n\t.byte 0\n'
+
+
+def logPeople(logs):
+    """Whoever asks for help, and a newcomer in the middle of every log: who it is, and whether it has moved in, the game decides."""
+    person = lambda gfx, x, y, movement, script, flag: {
+        'graphics_id': gfx, 'x': x, 'y': y, 'elevation': 3, 'movement_type': movement, 'movement_range_x': 0, 'movement_range_y': 0,
+        'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': script, 'flag': flag}
+    return [person('OBJ_EVENT_GFX_BUG_CATCHER', *logs['catcher'], 'MOVEMENT_TYPE_LOOK_AROUND', 'HollowLogs_EventScript_Catcher', '0')] + \
+           [person(f'OBJ_EVENT_GFX_VAR_{i}', x + 1, y, 'MOVEMENT_TYPE_FACE_DOWN', 'HollowLogs_EventScript_Newcomer', f'FLAG_TEMP_{0x1C + i:X}') for i, (x, y) in enumerate(logs['at'])]
+
+
 def startSpot(square, w):
     """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
     a square with grass trails only gives a trail cell."""
@@ -457,6 +471,8 @@ def build(solved, name, start=None):
         scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
+        if q.get('logs'):
+            scripts, people = logScripts(), logPeople(q['logs'])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -484,7 +500,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') for q in squares):
+    if any(q.get('lot') or q.get('logs') for q in squares):
         patches += LOT_PATCHES
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,

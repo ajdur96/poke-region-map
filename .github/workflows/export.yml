@@ -67,6 +67,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/town3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
+          python tools/overworld/regionCheck.py tests/fixtures/hollow-logs-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
           python tools/overworld/regionCheck.py tests/fixtures/wide-river-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
@@ -314,6 +315,10 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/parking-lot-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/tasks_report.json"
           python3 tests/emu/depavingTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/depaving"
+      - name: Carve every fallen log hollow with a Pokémon caught in those woods, saving halfway, until that part of the forest is restored (C2)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/hollow-logs-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/logs_report.json"
+          python3 tests/emu/hollowLogsTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/hollowLogs"
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

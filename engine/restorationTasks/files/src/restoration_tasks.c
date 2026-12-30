@@ -1,10 +1,14 @@
-// Depaving, the task that restores the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
+// The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
+//
+// Hollow logs (T2), for temperate forests: at the end of the file.
+//
+// Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
 //
 // A lot is a rectangle of a town whose layout holds the park it becomes. The map's load script sets VAR_LOT_CORNER and VAR_LOT_SIZE and
 // calls Depaving_DrawLot, which paves the park over until the lot is done; the park itself is there from the next visit on. The
 // map needs wild tables: its spot there (wild_zone.h) is what the lot restores and how a finished one is known, and a tileset
-// that has the lot's metatiles (engine/enginePatches.py, addLots). One lot is under way at a time.
+// that has the lot's metatiles (engine/enginePatches.py, addLots).
 #include "global.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -14,7 +18,9 @@
 #include "pokemon_storage_system.h"
 #include "restoration_tasks.h"
 #include "string_util.h"
+#include "wild_encounter.h"
 #include "wild_zone.h"
+#include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
@@ -61,6 +67,7 @@ static const u8 sPavement[SQUARE_SIZE][2 * SQUARE_SIZE] =
 
 extern const u8 Depaving_EventScript_Pavement[];
 extern const u8 Depaving_EventScript_Soil[];
+extern const u8 HollowLogs_EventScript_Log[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -69,10 +76,15 @@ static bool32 IsParkingLot(void)
     return VarGet(VAR_LOT_SIZE) != 0;
 }
 
-// The lot of the current map is the one under way
-static bool32 IsLotStarted(void)
+static bool32 HasLogs(void)
 {
-    return VarGet(VAR_DEPAVING_STARTED) == WildZone_GetSpot() + 1;
+    return VarGet(VAR_LOG_COUNT) != 0;
+}
+
+// The task of the current map is the one under way
+static bool32 IsTaskStarted(void)
+{
+    return VarGet(VAR_TASK_STARTED) == WildZone_GetSpot() + 1;
 }
 
 static bool32 IsAble(struct Pokemon *mon)
@@ -96,8 +108,11 @@ static u32 CheckHelper(struct Pokemon *mon, u32 biome, const u16 *role, u32 coun
     return GetMonData(mon, MON_DATA_BIOME_CAUGHT) == biome ? HELPER_FITS : HELPER_NOT_LOCAL;
 }
 
-static u32 CheckPavementBreaker(struct Pokemon *mon)
+// For the task of the current map
+static u32 CheckForTask(struct Pokemon *mon)
 {
+    if (HasLogs())
+        return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     return CheckHelper(mon, BIOME_T7, sPavementBreakers, ARRAY_COUNT(sPavementBreakers));
 }
 
@@ -136,7 +151,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !IsParkingLot() || !IsLotStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -195,7 +210,7 @@ static u32 SquareState(s32 square)
 {
     if (square >= 0 && WildZone_IsMapRestored())
         return SQUARE_PLANTED;
-    if (square < 0 || !IsLotStarted())
+    if (square < 0 || !IsTaskStarted())
         return SQUARE_PAVED;
     if ((VarGet(VAR_DEPAVING_PLANTED) >> square) & 1)
         return SQUARE_PLANTED;
@@ -288,7 +303,7 @@ static u32 DrawLot(void)
     return left;
 }
 
-const u8 *Depaving_GetScriptAt(s32 x, s32 y)
+static const u8 *GetLotScriptAt(s32 x, s32 y)
 {
     struct Lot lot;
     s32 square;
@@ -320,20 +335,20 @@ static void BufferNickname(struct Pokemon *mon)
 }
 
 // VAR_RESULT: whether anyone in the party could be picked
-void Depaving_CanAnyoneHelp(void)
+void RestorationTask_CanAnyoneHelp(void)
 {
     u32 i;
 
     gSpecialVar_Result = FALSE;
     for (i = 0; i < PARTY_SIZE; i++)
     {
-        if (CheckPavementBreaker(&gParties[B_TRAINER_PLAYER][i]) == HELPER_FITS)
+        if (CheckForTask(&gParties[B_TRAINER_PLAYER][i]) == HELPER_FITS)
             gSpecialVar_Result = TRUE;
     }
 }
 
 // Before ChoosePartyMon: its screen says who is able
-void Depaving_StartPicking(void)
+void RestorationTask_StartPicking(void)
 {
     sPickingHelper = TRUE;
 }
@@ -345,11 +360,11 @@ bool32 RestorationTask_IsPickingHelper(void)
 
 bool32 RestorationTask_CanHelp(struct Pokemon *mon)
 {
-    return CheckPavementBreaker(mon) == HELPER_FITS;
+    return CheckForTask(mon) == HELPER_FITS;
 }
 
 // After ChoosePartyMon. VAR_RESULT: a HELPER_ value; one that fits is the helper, and the task is under way
-void Depaving_PickHelper(void)
+void RestorationTask_PickHelper(void)
 {
     struct Pokemon *mon;
 
@@ -361,13 +376,13 @@ void Depaving_PickHelper(void)
     }
     mon = &gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004];
     BufferNickname(mon);
-    gSpecialVar_Result = CheckPavementBreaker(mon);
+    gSpecialVar_Result = CheckForTask(mon);
     if (gSpecialVar_Result == HELPER_FITS)
     {
         SetPickedHelper(mon);
-        if (!IsLotStarted())
+        if (!IsTaskStarted())
         {
-            VarSet(VAR_DEPAVING_STARTED, WildZone_GetSpot() + 1);
+            VarSet(VAR_TASK_STARTED, WildZone_GetSpot() + 1);
             VarSet(VAR_DEPAVING_SMASHED, 0);
             VarSet(VAR_DEPAVING_PLANTED, 0);
         }
@@ -376,27 +391,27 @@ void Depaving_PickHelper(void)
 }
 
 // VAR_RESULT: a LOT_ value
-void Depaving_GetLotState(void)
+void RestorationTask_GetState(void)
 {
     if (WildZone_IsMapRestored())
-        gSpecialVar_Result = LOT_DONE;
-    else if (IsLotStarted())
-        gSpecialVar_Result = LOT_STARTED;
+        gSpecialVar_Result = TASK_DONE;
+    else if (IsTaskStarted())
+        gSpecialVar_Result = TASK_STARTED;
     else
-        gSpecialVar_Result = VarGet(VAR_DEPAVING_STARTED) ? LOT_BUSY_ELSEWHERE : LOT_NEW;
+        gSpecialVar_Result = VarGet(VAR_TASK_STARTED) ? TASK_BUSY_ELSEWHERE : TASK_NEW;
 }
 
 // The lot is planted: its part of the biome is restored, and the next lot can start. VAR_RESULT and STR_VAR_2: the lots left
-void Depaving_FinishLot(void)
+void RestorationTask_Finish(void)
 {
     gSpecialVar_Result = WildZone_FinishSpot();
     ConvertIntToDecimalStringN(gStringVar2, gSpecialVar_Result, STR_CONV_MODE_LEFT_ALIGN, 2);
-    VarSet(VAR_DEPAVING_STARTED, 0);
+    VarSet(VAR_TASK_STARTED, 0);
     VarSet(VAR_LOT_JUST_DONE, TRUE);
 }
 
 // VAR_RESULT: whether the helper is here; its nickname in STR_VAR_1
-void Depaving_FindHelper(void)
+void RestorationTask_FindHelper(void)
 {
     struct Pokemon *mon = RestorationTask_GetHelper();
 
@@ -406,12 +421,12 @@ void Depaving_FindHelper(void)
 }
 
 // The end of a task, before its lot is finished: its helper may follow from now on. VAR_RESULT and STR_VAR_1 as above
-void Depaving_RewardHelper(void)
+void RestorationTask_RewardHelper(void)
 {
     struct Pokemon *mon = RestorationTask_GetHelper();
     u32 yes = TRUE;
 
-    Depaving_FindHelper();
+    RestorationTask_FindHelper();
     if (mon != NULL)
         SetMonData(mon, MON_DATA_MAY_FOLLOW, &yes);
     SetPickedHelper(NULL);
@@ -430,4 +445,210 @@ void Depaving_PlantSquare(void)
     VarSet(VAR_DEPAVING_PLANTED, VarGet(VAR_DEPAVING_PLANTED) | (1 << gSpecialVar_0x8008));
     gSpecialVar_Result = DrawLot();
     DrawWholeMapView();
+}
+
+// Hollow logs (T2): fallen logs of three tiles in a forest map. The layout holds them hollow, and the map's load script draws the closed
+// ones over it until the helper has carved them. A newcomer lives in each hollow one, a Pokemon that restoration brings to this map.
+#define LOG_FIRST  0x3DD // its left end; the middle and the right end follow
+#define LOG_MIDDLE (LOG_FIRST + 1)
+#define LOG_HOLLOW (LOG_FIRST + 3)
+#define SOLID (1 << MAPGRID_COLLISION_SHIFT)
+
+static bool32 IsCarved(u32 log)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_LOGS_CARVED) >> log) & 1);
+}
+
+// Where the middle of a log is in the layout; the logs are counted from the top, then from the left
+static bool32 FindLog(u32 log, s32 *atX, s32 *atY)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 i;
+
+    for (i = 0; i < layout->width * layout->height; i++)
+    {
+        if ((layout->map[i] & MAPGRID_METATILE_ID_MASK) == LOG_HOLLOW && log-- == 0)
+        {
+            *atX = i % layout->width;
+            *atY = i / layout->width;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static u32 CountLogs(void)
+{
+    u32 count = 0;
+    s32 x, y;
+
+    while (count < MAX_LOGS && FindLog(count, &x, &y))
+        count++;
+    return count;
+}
+
+static const u8 *GetLogScriptAt(s32 x, s32 y)
+{
+    s32 logX, logY;
+    u32 i, count = VarGet(VAR_LOG_COUNT);
+
+    for (i = 0; i < count; i++)
+    {
+        if (FindLog(i, &logX, &logY) && y - MAP_OFFSET == logY && x - MAP_OFFSET >= logX - 1 && x - MAP_OFFSET <= logX + 1 && !IsCarved(i))
+        {
+            gSpecialVar_0x8008 = i;
+            return HollowLogs_EventScript_Log;
+        }
+    }
+    return NULL;
+}
+
+const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
+{
+    if (IsParkingLot())
+        return GetLotScriptAt(x, y);
+    return HasLogs() ? GetLogScriptAt(x, y) : NULL;
+}
+
+static bool32 LivesHere(const struct WildPokemonHeader *header, u32 species)
+{
+    u32 time, slot;
+
+    for (time = 0; time < TIMES_OF_DAY_COUNT; time++)
+    {
+        const struct WildPokemonInfo *land = header->encounterTypes[time].landMonsInfo;
+
+        for (slot = 0; land != NULL && slot < NUM_LAND_MONS_ENCOUNTER_SLOTS; slot++)
+        {
+            if (land->wildPokemon[slot].species == species)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static bool32 IsNewcomer(u32 species)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sNewcomers) && sNewcomers[i] != species; i++)
+        ;
+    return i < ARRAY_COUNT(sNewcomers);
+}
+
+// Who moves into the logs, from the map's wild tables: first the ones restoration adds that are small enough for a log, then its other
+// small ones, then anybody. Fewer than there are logs, and they start over
+static void ChooseNewcomers(u16 *chosen, u32 count)
+{
+    const struct WildPokemonHeader *header, *before = NULL, *after = NULL;
+    u32 round, time, slot, i, found = 0;
+
+    for (header = gWildMonHeaders; header->mapGroup != MAP_GROUP(MAP_UNDEFINED); header++)
+    {
+        if (header->mapGroup == gSaveBlock1Ptr->location.mapGroup && header->mapNum == gSaveBlock1Ptr->location.mapNum)
+        {
+            if (header->restored)
+                after = header;
+            else
+                before = header;
+        }
+    }
+    for (round = 0; round < 3 && after != NULL; round++)
+    {
+        for (time = 0; time < TIMES_OF_DAY_COUNT; time++)
+        {
+            const struct WildPokemonInfo *land = after->encounterTypes[time].landMonsInfo;
+
+            for (slot = 0; land != NULL && slot < NUM_LAND_MONS_ENCOUNTER_SLOTS && found < count; slot++)
+            {
+                u32 species = land->wildPokemon[slot].species;
+
+                if ((round < 2 && !IsNewcomer(species)) || (round == 0 && before != NULL && LivesHere(before, species)))
+                    continue;
+                for (i = 0; i < found && chosen[i] != species; i++)
+                    ;
+                if (i == found)
+                    chosen[found++] = species;
+            }
+        }
+    }
+    for (i = found; i < count; i++)
+        chosen[i] = found == 0 ? SPECIES_HOOTHOOT : chosen[i % found];
+}
+
+// The scripts' own
+
+// When the player comes to the map: who lives in the logs, and who has moved in already
+void HollowLogs_SetNewcomers(void)
+{
+    u16 chosen[MAX_LOGS];
+    u32 i, count = CountLogs();
+
+    VarSet(VAR_LOG_COUNT, count);
+    ChooseNewcomers(chosen, count);
+    for (i = 0; i < count; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (IsCarved(i))
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+    }
+}
+
+// When the map is loaded
+void HollowLogs_DrawLogs(void)
+{
+    s32 x, y;
+    u32 i, count = CountLogs();
+
+    VarSet(VAR_LOG_COUNT, count);
+    for (i = 0; i < count; i++)
+    {
+        if (FindLog(i, &x, &y))
+            MapGridSetMetatileIdAt(x + MAP_OFFSET, y + MAP_OFFSET, (IsCarved(i) ? LOG_HOLLOW : LOG_MIDDLE) | SOLID);
+    }
+}
+
+// VAR_0x8008: the log. VAR_RESULT: the logs left to carve; VAR_0x8009: its newcomer among the map's people, 0 for none
+void HollowLogs_CarveLog(void)
+{
+    u32 i, log = gSpecialVar_0x8008, count = VarGet(VAR_LOG_COUNT);
+
+    VarSet(VAR_LOGS_CARVED, VarGet(VAR_LOGS_CARVED) | (1 << log));
+    HollowLogs_DrawLogs();
+    DrawWholeMapView();
+    FlagClear(FLAG_HIDE_NEWCOMER_1 + log);
+    gSpecialVar_0x8009 = 0;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        if (gSaveBlock1Ptr->objectEventTemplates[i].graphicsId == OBJ_EVENT_GFX_VAR_0 + log)
+            gSpecialVar_0x8009 = gSaveBlock1Ptr->objectEventTemplates[i].localId;
+    }
+    gSpecialVar_Result = 0;
+    for (i = 0; i < count; i++)
+        gSpecialVar_Result += !IsCarved(i);
+}
+
+// VAR_0x8008: the log. VAR_0x800A and STR_VAR_2: the species in it
+void HollowLogs_BufferNewcomer(void)
+{
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + gSpecialVar_0x8008) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// The same for the one the player talks to
+void HollowLogs_BufferSpokenTo(void)
+{
+    u32 i;
+
+    gSpecialVar_0x8008 = 0;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *person = &gSaveBlock1Ptr->objectEventTemplates[i];
+
+        if (person->localId == gSpecialVar_LastTalked && person->graphicsId >= OBJ_EVENT_GFX_VAR_0 && person->graphicsId < OBJ_EVENT_GFX_VAR_0 + MAX_LOGS)
+            gSpecialVar_0x8008 = person->graphicsId - OBJ_EVENT_GFX_VAR_0;
+    }
+    HollowLogs_BufferNewcomer();
 }

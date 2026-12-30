@@ -2,17 +2,25 @@
 #define GUARD_CONSTANTS_RESTORATION_TASKS_H
 
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
+#define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
 // Unused in the engine; don't give them to anything else
-#define VAR_DEPAVING_STARTED VAR_UNUSED_0x40F8 // 1 + the spot of the lot under way
+#define VAR_TASK_STARTED VAR_UNUSED_0x40F8 // 1 + the spot of the task under way; the next two are that task's
 #define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each square
 #define VAR_DEPAVING_PLANTED VAR_UNUSED_0x40FA
+#define VAR_LOGS_CARVED      VAR_UNUSED_0x40F9 // a bit for each log
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
 #define VAR_LOT_CORNER VAR_TEMP_C // left + top * 256
 #define VAR_LOT_SIZE   VAR_TEMP_D // width + height * 256
 #define VAR_LOT_JUST_DONE VAR_TEMP_E // the lot was finished on this visit
+
+// The hollow logs' load script sets this to how many fallen logs the map has. Each has a newcomer, a person with OBJ_EVENT_GFX_VAR_0 on
+// and the flags below, in the order of the logs: from the top, then from the left
+#define VAR_LOG_COUNT VAR_TEMP_F
+#define MAX_LOGS 4
+#define FLAG_HIDE_NEWCOMER_1 FLAG_TEMP_1C // to FLAG_TEMP_1F
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0
@@ -21,10 +29,10 @@
 #define HELPER_WRONG_KIND 3 // not on the role's list
 #define HELPER_NOT_LOCAL  4 // not caught in the biome
 
-// A parking lot, as its gardener sees it
-#define LOT_NEW            0
-#define LOT_STARTED        1
-#define LOT_BUSY_ELSEWHERE 2 // another lot is under way
-#define LOT_DONE           3
+// A task, as whoever asks for help sees it
+#define TASK_NEW            0
+#define TASK_STARTED        1
+#define TASK_BUSY_ELSEWHERE 2 // another task is under way
+#define TASK_DONE           3
 
 #endif // GUARD_CONSTANTS_RESTORATION_TASKS_H

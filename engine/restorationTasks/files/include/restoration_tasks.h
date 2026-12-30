@@ -15,7 +15,7 @@ struct Pokemon *RestorationTask_GetFollower(void);
 bool32 RestorationTask_IsPickingHelper(void);
 bool32 RestorationTask_CanHelp(struct Pokemon *mon);
 
-// T7, depaving: the script for what stands at these coordinates, or NULL
-const u8 *Depaving_GetScriptAt(s32 x, s32 y);
+// The script for a task's own ground at these coordinates, or NULL
+const u8 *RestorationTask_GetScriptAt(s32 x, s32 y);
 
 #endif // GUARD_RESTORATION_TASKS_H

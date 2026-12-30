@@ -8,22 +8,22 @@ Depaving_OnLoad::
 Depaving_EventScript_Gardener::
 	lock
 	faceplayer
-	callnative Depaving_GetLotState
-	goto_if_eq VAR_RESULT, LOT_DONE, Depaving_EventScript_GardenerDone
-	goto_if_eq VAR_RESULT, LOT_BUSY_ELSEWHERE, Depaving_EventScript_GardenerBusy
-	callnative Depaving_FindHelper
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Depaving_EventScript_GardenerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Depaving_EventScript_GardenerBusy
+	callnative RestorationTask_FindHelper
 	goto_if_eq VAR_RESULT, TRUE, Depaving_EventScript_GardenerStarted
-	callnative Depaving_CanAnyoneHelp
+	callnative RestorationTask_CanAnyoneHelp
 	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_GardenerNoHelper
-	goto_if_ne VAR_DEPAVING_STARTED, 0, Depaving_EventScript_GardenerHelperGone
+	goto_if_ne VAR_TASK_STARTED, 0, Depaving_EventScript_GardenerHelperGone
 	msgbox Depaving_Text_WillYouHelp, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Depaving_EventScript_GardenerLater
 Depaving_EventScript_GardenerPick:
 	msgbox Depaving_Text_WhoWillHelp, MSGBOX_DEFAULT
-	callnative Depaving_StartPicking
+	callnative RestorationTask_StartPicking
 	special ChoosePartyMon
 	waitstate
-	callnative Depaving_PickHelper
+	callnative RestorationTask_PickHelper
 	switch VAR_RESULT
 	case HELPER_NOT_PICKED, Depaving_EventScript_GardenerLater
 	case HELPER_NOT_ABLE, Depaving_EventScript_GardenerNotAble
@@ -74,7 +74,7 @@ Depaving_EventScript_GardenerDone:
 @ A on pavement: the helper steps up beside the player's place, smashes it and steps back
 Depaving_EventScript_Pavement::
 	lockall
-	callnative Depaving_FindHelper
+	callnative RestorationTask_FindHelper
 	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_WontBudge
 	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
 	call EventScript_FollowerFieldMove
@@ -163,15 +163,16 @@ Depaving_EventScript_Soil::
 	callnative Depaving_PlantSquare
 	waitse
 	goto_if_ne VAR_RESULT, 0, Depaving_EventScript_PavementEnd
-	callnative Depaving_RewardHelper
+	callnative RestorationTask_RewardHelper
 	copyvar VAR_0x8009, VAR_RESULT
-	callnative Depaving_FinishLot
+	callnative RestorationTask_Finish
 	message Depaving_Text_Restored
 	waitmessage
 	waitbuttonpress
 	call_if_eq VAR_RESULT, 0, Depaving_EventScript_LastLot
 	call_if_ne VAR_RESULT, 0, Depaving_EventScript_LotsLeft
 	goto_if_eq VAR_0x8009, FALSE, Depaving_EventScript_PavementEndClose
+RestorationTask_EventScript_MayFollow:
 	playfanfare MUS_OBTAIN_ITEM
 	message Depaving_Text_MayFollow
 	waitmessage
@@ -262,8 +263,8 @@ Depaving_Text_LastLot:
 	.string "the region is home to them again!$"
 
 Depaving_Text_BusyElsewhere:
-	.string "I heard you're helping with another\n"
-	.string "lot. Come see me when it's planted!$"
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
 
 Depaving_Text_MayFollow:
 	.string "You and {STR_VAR_1} did this together!\n"
@@ -272,3 +273,252 @@ Depaving_Text_MayFollow:
 Depaving_Text_HowToFollow:
 	.string "Put it first in your party, and it\n"
 	.string "will walk with you anywhere.$"
+
+
+@ T2, hollow logs. The map of a forest spot goes to HollowLogs_OnTransition and HollowLogs_OnLoad, and has one person with
+@ HollowLogs_EventScript_Catcher and one with HollowLogs_EventScript_Newcomer for each log.
+@ The words are Claude's draft.
+HollowLogs_OnTransition::
+	callnative HollowLogs_SetNewcomers
+	end
+
+HollowLogs_OnLoad::
+	callnative HollowLogs_DrawLogs
+	end
+
+HollowLogs_EventScript_Catcher::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, HollowLogs_EventScript_CatcherDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, HollowLogs_EventScript_CatcherBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, HollowLogs_EventScript_CatcherStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, HollowLogs_EventScript_CatcherNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, HollowLogs_EventScript_CatcherHelperGone
+	msgbox HollowLogs_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, HollowLogs_EventScript_CatcherLater
+HollowLogs_EventScript_CatcherPick:
+	msgbox HollowLogs_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, HollowLogs_EventScript_CatcherLater
+	case HELPER_NOT_ABLE, HollowLogs_EventScript_CatcherNotAble
+	case HELPER_WRONG_KIND, HollowLogs_EventScript_CatcherWrongKind
+	case HELPER_NOT_LOCAL, HollowLogs_EventScript_CatcherNotLocal
+HollowLogs_EventScript_CatcherStarted:
+	msgbox HollowLogs_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+HollowLogs_EventScript_CatcherHelperGone:
+	msgbox HollowLogs_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, HollowLogs_EventScript_CatcherLater
+	goto HollowLogs_EventScript_CatcherPick
+
+HollowLogs_EventScript_CatcherNotAble:
+	msgbox HollowLogs_Text_NotAble, MSGBOX_DEFAULT
+	goto HollowLogs_EventScript_CatcherPick
+
+HollowLogs_EventScript_CatcherWrongKind:
+	msgbox HollowLogs_Text_WrongKind, MSGBOX_DEFAULT
+	goto HollowLogs_EventScript_CatcherPick
+
+HollowLogs_EventScript_CatcherNotLocal:
+	msgbox HollowLogs_Text_NotLocal, MSGBOX_DEFAULT
+	goto HollowLogs_EventScript_CatcherPick
+
+HollowLogs_EventScript_CatcherNoHelper:
+	msgbox HollowLogs_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+HollowLogs_EventScript_CatcherBusy:
+	msgbox HollowLogs_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+HollowLogs_EventScript_CatcherLater:
+	msgbox HollowLogs_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+HollowLogs_EventScript_CatcherDone:
+	msgbox HollowLogs_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a closed log: the helper steps up beside the player's place, carves it and steps back, and somebody moves in
+HollowLogs_EventScript_Log::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, HollowLogs_EventScript_JustALog
+	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
+	call EventScript_FollowerFieldMove
+	playse SE_M_CUT
+	delay 16
+	playse SE_M_CUT
+	delay 16
+	playse SE_M_RAZOR_WIND2
+	copyvar VAR_0x800B, VAR_0x8006
+	callnative HollowLogs_CarveLog
+	copyvar VAR_0x8007, VAR_RESULT
+	waitse
+	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
+	call Depaving_EventScript_SwapBack
+	switch VAR_0x800B
+	case DIR_NORTH, HollowLogs_EventScript_FaceUp
+	case DIR_SOUTH, HollowLogs_EventScript_FaceDown
+	case DIR_WEST, HollowLogs_EventScript_FaceLeft
+	case DIR_EAST, HollowLogs_EventScript_FaceRight
+HollowLogs_EventScript_MovesIn:
+	delay 30
+	callnative HollowLogs_BufferNewcomer
+	goto_if_eq VAR_0x8009, 0, HollowLogs_EventScript_Moved
+	addobject VAR_0x8009
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message HollowLogs_Text_MovedIn
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+HollowLogs_EventScript_Moved:
+	goto_if_ne VAR_0x8007, 0, HollowLogs_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	message HollowLogs_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_RESULT, 0, HollowLogs_EventScript_LastSpot
+	call_if_ne VAR_RESULT, 0, HollowLogs_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, HollowLogs_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+HollowLogs_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+HollowLogs_EventScript_FaceUp:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceUp
+	waitmovement 0
+	goto HollowLogs_EventScript_MovesIn
+
+HollowLogs_EventScript_FaceDown:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceDown
+	waitmovement 0
+	goto HollowLogs_EventScript_MovesIn
+
+HollowLogs_EventScript_FaceLeft:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	waitmovement 0
+	goto HollowLogs_EventScript_MovesIn
+
+HollowLogs_EventScript_FaceRight:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceRight
+	waitmovement 0
+	goto HollowLogs_EventScript_MovesIn
+
+HollowLogs_EventScript_LastSpot:
+	message HollowLogs_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+HollowLogs_EventScript_SpotsLeft:
+	message HollowLogs_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+HollowLogs_EventScript_JustALog:
+	msgbox HollowLogs_Text_JustALog, MSGBOX_DEFAULT
+	releaseall
+	end
+
+HollowLogs_EventScript_Newcomer::
+	lock
+	callnative HollowLogs_BufferSpokenTo
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message HollowLogs_Text_AtHome
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	release
+	end
+
+HollowLogs_Text_NoHelper:
+	.string "These logs have been lying here for\n"
+	.string "years, and nobody can live in them.\p"
+	.string "A BUG Pokémon with a good blade could\n"
+	.string "carve them hollow, but it has to be\l"
+	.string "one that was caught in the forest.\p"
+	.string "Forest Pokémon know their wood.$"
+
+HollowLogs_Text_WillYouHelp:
+	.string "These logs have been lying here for\n"
+	.string "years, and nobody can live in them.\p"
+	.string "You have a forest BUG Pokémon that\n"
+	.string "can carve wood!\p"
+	.string "Will you help me turn these logs into\n"
+	.string "homes?$"
+
+HollowLogs_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+HollowLogs_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+HollowLogs_Text_NotAble:
+	.string "That one can't work right now.$"
+
+HollowLogs_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to carve\n"
+	.string "wood.$"
+
+HollowLogs_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in the forest.\n"
+	.string "It doesn't know this wood.$"
+
+HollowLogs_Text_HowTo:
+	.string "Have {STR_VAR_1} carve a hollow in\n"
+	.string "every log. Somebody will move in!$"
+
+HollowLogs_Text_Later:
+	.string "I'll be here, looking under bark.$"
+
+HollowLogs_Text_Done:
+	.string "Every log has somebody living in it!\p"
+	.string "And there's more rustling in the\n"
+	.string "bushes than I've ever heard.$"
+
+HollowLogs_Text_JustALog:
+	.string "It's a fallen log. The wood is much\n"
+	.string "too hard to live in.$"
+
+HollowLogs_Text_MovedIn:
+	.string "A wild {STR_VAR_2} moved in!$"
+
+HollowLogs_Text_AtHome:
+	.string "{STR_VAR_2} looks right at home.$"
+
+HollowLogs_Text_Restored:
+	.string "Every log is a home now! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+HollowLogs_Text_SpotsLeft:
+	.string "Forests still waiting for new homes\n"
+	.string "in this region: {STR_VAR_2}$"
+
+HollowLogs_Text_LastSpot:
+	.string "That was the last one. Every forest in\n"
+	.string "the region is full of life again!$"
+
+HollowLogs_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
