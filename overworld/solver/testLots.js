@@ -17,6 +17,7 @@ for (const q of lots){ const { x, y, w, h, gardener:[gx, gy], park } = q.lot, wa
 const [q] = r.squares; check(q.lot.x + q.lot.w <= N - 7, 'the lot keeps out of sight of the next map');
 check(towns(region(town(0, 0), town(1, 0), town(1, 1), town(3, 3))).length === 2, 'squares side by side are one town');
 check(chooseLots(region(town(0, 0, (i, j) => (i % 6 === 0 && i ? WALL : null)))).length === 1, 'a town without room is named');
+{ const deck = region({ ...town(0, 0), deck:{} }); check(chooseLots(deck).length === 1 && !deck.squares[0].lot, 'no lot under the Cycling Road'); }
 const spot = room(N, (x, y) => x > 8 && x < 24 && y > 8 && y < 20, 0.5); check(spot && spot.x > 8 && spot.y > 8 && spot.x + spot.w <= 24 && spot.y + spot.h <= 20 && spot.w === 14, 'room for a lot is found before a town is solved');
 check(room(N, (x, y) => x > 9 && x < 19 && y > 9 && y < 16, 0.5) === null && room(N, (x, y) => x > 9 && x < 19 && y > 9 && y < 16, 0.5, () => true) !== null, 'a street may run right along it');
 check(room(N, (x, y) => x % 9 !== 0, 0.5) === null, 'none where nothing fits');

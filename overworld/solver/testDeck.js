@@ -43,6 +43,8 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     ms = maps(); ms[0].blocks[y*N + N - 1] = set(ms[0].blocks[y*N + N - 1], 1, 0); check(rules(ms).includes('a deck that stops at the seam'), 'a deck shut at the seam fails');
     ms = maps(); ms[0].blocks[(y - 1)*N + 31] = set(ms[0].blocks[(y - 1)*N + 31], 0, 0); check(rules(ms).includes('a deck the rider gets off beside a ramp'), 'a gap in the rail fails');
     ms = maps(); for (const [m, xs] of [[0, [34, 35]], [1, [0, 1]]]) for (const x of xs) for (const k of [y - 1, y, y + 1]) ms[m].blocks[k*N + x] = set(ms[m].blocks[k*N + x], 0, k === y - 1 ? 3 : 15); check(rules(ms).some(i => /too short|stops at the seam/.test(i)), 'a short cut under the deck fails');
+    ms = maps(); { const t = ms[0].deck.rider; for (const [x] of Deck.seenBy(t)) for (const r of ms[0].deck.seam) if (r !== t.y) ms[0].blocks[r*N + x] = set(ms[0].blocks[r*N + x], 1, 0); } check(rules(ms).includes('a trainer nobody can ride past'), 'a trainer in the only free lane fails');
+    ms = maps(); ms[1].deck = { ...ms[1].deck, host:null }; check(rules(ms).includes('no room for who offers the timed ride'), 'a ramp without its timekeeper fails');
     ms = maps(); ms[0].blocks[at([ms[0].deck.ramp.foot[0], ms[0].deck.ramp.foot[1] + 1])] = set(1, 1, 0); check(rules(ms).length > 0, 'an invisible wall before the ramp fails');
   }
 }
@@ -54,6 +56,18 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
       if (!foot.has(o) && !(floor(u) || (u && (u.coll || u.elev === Deck.GROUND || u.elev === Deck.WATER)))) rails = false;
       if (v.elev === BOTH && u && u.elev === BOTH && !!d.lies(q % V, (q/V) | 0) !== !!d.lies(o % V, (o/V) | 0)) dry = false; } }
   check(n > 300 && known, `${n} longer shapes over a river use tiles the tileset has`); check(rails, 'their floor is railed in'); check(dry, 'the floor over a bank is shut to whoever is below it');
+}
+{ // the trainers on a deck, and who offers the timed ride
+  let n = 0, most = 0, past = true, straight = true, own = true, lanes = true;
+  for (const d of Deck.samples()){ const all = Deck.riders(d, 7), V = d.wide; n++; most = Math.max(most, all.length); own = own && new Set(all.map(t => t.n)).size === all.length;
+    all.forEach((t, i) => { const seen = Deck.seenBy(t).map(([x, y]) => (y*V) + t.n*N + x), other = d.runs.includes(t.y) ? V : -V; if (Deck.seenBy(t).some(([x]) => x < 0 || x >= N)) own = false;
+      for (const q of seen){ if (![HIGH, BOTH].includes((d.cells.get(q) || {}).elev)) straight = false; const o = d.cells.get(q + other); if (!o || o.coll || all.some(u => u !== t && Deck.seenBy(u).some(([x, y]) => y*V + u.n*N + x === q + other))) past = false; }
+      if (d.ramps.some(r => seen.some(q => Math.abs(q % V - r.foot[0]) < 3 && Math.abs(((q/V) | 0) - r.top[0][1]) < 3))) straight = false;
+      if (i && d.runs.includes(t.y) === d.runs.includes(all[i - 1].y)) lanes = false; }); }
+  check(own, `on ${n} shapes no square has more than one trainer, who sees nothing beyond it (at most ${most} on three squares)`); check(straight, 'they stand on straight stretches, away from the ramps'); check(past, 'the other lane is free of them'); check(lanes, 'and they change lanes');
+  const field = (...shut) => { const b = Array(N*N).fill(1 | 3 << 12); for (const [x, y] of shut) b[y*N + x] |= 1 << 10; return b; };
+  check(JSON.stringify(Deck.host(field(), N, [14, 20])) === '{"x":16,"y":20,"face":"W"}', 'the timekeeper stands beside the ramp and faces who comes to it');
+  check(Deck.host(field(...[0, 1, 2].flatMap(k => [12, 13, 16, 17].map(x => [x, 20 + k]))), N, [14, 20]) === null, 'and nowhere where trees stand');
 }
 { // town, river, town
   const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', 'deckTowns.json')), r = runPair(fx, { kb });

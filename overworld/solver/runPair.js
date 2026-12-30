@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
-const Relief = require('./relief.js');
+const Relief = require('./relief.js'), Deck = require('./deck.js');
 const { interiors } = require('./interiors.js'), { dives } = require('./diveSpot.js');
 const { loadKb } = require('./loadKb.js');
 
@@ -45,8 +45,11 @@ function runPair(fx, opts = {}){
   for (const s of fx.diagonals || []) for (const [m, o] of [[s.a, s.b], [s.b, s.a]]) if (maps[o].sec === 'petalburg' && own[m] !== 'petalburg' && G.corner(maps[m], m === s.a ? s.side : { SE:'NW', SW:'NE' }[s.side]).some(c => (maps[m].blocks[c] & 0x3ff) >= 512)) maps[o].sec = own[m];
   // scenery maps: every tile blocks, so the river can't be surfed out of the region
   const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
+  // the Cycling Road: who offers the timed ride at each ramp, on the ground as it was solved, and how long the ride is
+  for (const m of maps) if (m.deck && m.deck.ramp) m.deck.host = Deck.host(m.blocks, m.w, m.deck.ramp.foot);
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery, fx.diagonals);
   const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
+  for (const d of gameplay.decks || []) d.seam.split('|').forEach((i, k) => { if (maps[i].deck.ramp) Object.assign(maps[i].deck, { end:k ? 'E' : 'W', ride:d.ride }); });
   const visual = G.visual(atlas, fx.secondary, maps);
   const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));
   const inside = interiors(placed, caveRules, styles, fx.seed), indoors = G.inside(kb, inside, approved);

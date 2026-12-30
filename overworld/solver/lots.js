@@ -46,6 +46,7 @@ function chooseLots(solved){
   for (const town of towns(solved)){
     let best = null;
     for (const q of town){
+      if (q.deck) continue;                       // the Cycling Road's own tileset has no pavement of the lots
       const N = q.w, B = q.blocks, near = (dx, dy, d) => at.has(`${q.x + dx},${q.y + dy}`) ? d : RING, lo = [near(-1, 0, SEEN.x), near(0, -1, SEEN.y)], hi = [N - near(1, 0, SEEN.x), N - near(0, 1, SEEN.y)];
       const fits = p => p.w >= SIDE.min && p.h >= SIDE.min && p.w <= SIDE.max && p.h <= SIDE.max, inside = (x, y, p) => x >= lo[0] && y >= lo[1] && x + p.w <= hi[0] && y + p.h <= hi[1];
       const score = p => -Math.abs(p.w - LIKE[0]) - Math.abs(p.h - LIKE[1]);
