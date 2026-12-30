@@ -398,6 +398,7 @@
 <script src="encounters/encounterGen.js"></script>
 <script src="encounters/restorationData.js"></script>
 <script src="encounters/restorationCheck.js"></script>
+<script src="encounters/restorationSpots.js"></script>
 <script src="encounters/restorationTables.js"></script>
 <script src="encounters/safariGen.js"></script>
 <script src="overworld/tileModel.js"></script>
@@ -4451,7 +4452,7 @@ $('zonesBtn').onclick = async () => {
   // can each biome's restoration task be cast from the Pokémon living here before it? (docs/specs/restoration-tasks.md)
   const restoration = RestorationCheck.check(PokemonProfiles, both.before, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData, both.after);
   const tablesOf = g => Object.fromEntries(g.zones.map(z => [z.id, z.tables]));
-  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals };
+  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals, spots:both.spots.list };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration, restorationTables:restorationTablesOut,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families that live in each biome, locals = the ones to catch there (at least as common as in the whole region), tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));

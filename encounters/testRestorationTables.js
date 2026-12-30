@@ -1,7 +1,7 @@
 // Tests for encounters/restorationTables.js. Usage: node encounters/testRestorationTables.js [zone export to test instead]
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8'));
-const RT = require('./restorationTables.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js');
+const RT = require('./restorationTables.js'), RS = require('./restorationSpots.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js');
 let fails = 0;
 const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const rep = new Map(EG.buildFamilies(P).map(f => [f.rep.name, f.rep]));
@@ -85,6 +85,22 @@ for (const res of regions) for (const seed of [1, 2]){
   const some = Object.keys(r.locals)[0], mix = c => RT.mixed(r, new Set(c), P), one = mix([some]), species = [mix([]), one, mix(Object.keys(r.locals))].map(m => m.summary.regionalDexSpecies);
   ok(one.zones.every(z => z === (r.biome.get(z.id).biome === some ? A : B).get(z.id)), 'restoring one biome changes that biome\'s maps and no others');
   ok(species[0] === r.before.summary.regionalDexSpecies && species[2] === r.after.summary.regionalDexSpecies && species[1] >= species[0], `species with no, one and every biome restored: ${species.join(', ')}`);
+  // a biome comes back in portions (restorationSpots.js)
+  const list = r.spots.list, biomeOf = id => r.biome.get(id).biome, squareOf = new Map(res.zones.map(z => [z.id, z.square]));
+  ok(res.zones.every(z => list.filter(q => q.zones.includes(z.id)).length === 1 && list[r.spots.of[z.id] - 1].biome === biomeOf(z.id)) && list.every((q, i) => q.number === i + 1 && q.zones.length), 'every map belongs to one spot, of its own biome');
+  ok(list.every(q => q.zones.some(id => squareOf.get(id).x === q.at.x && squareOf.get(id).y === q.at.y)), 'a spot lies on one of its own maps');
+  const towns = new Set(res.zones.filter(z => z.kind === 'town').map(z => z.ownerId)), wide = Object.keys(r.dex).filter(b => b !== 'T7' && !/^S/.test(b));
+  ok(list.filter(q => q.biome === 'T7').length === towns.size && res.zones.filter(z => z.kind === 'town').every(z => res.zones.every(o => o.kind !== 'town' || o.ownerId !== z.ownerId || r.spots.of[o.id] === r.spots.of[z.id])), `one spot for each of ${towns.size} towns`);
+  ok(res.zones.filter(z => z.kind === 'dungeon').every(z => res.zones.every(o => o.kind !== 'dungeon' || o.ownerId !== z.ownerId || r.spots.of[o.id] === r.spots.of[z.id])), 'a dungeon comes back whole');
+  const sizes = wide.map(b => ({ maps:new Set(res.zones.filter(z => biomeOf(z.id) === b && z.kind !== 'dungeon').map(z => `${z.square.x},${z.square.y}`)).size || 1, families:new Set(r.after.zones.filter(z => biomeOf(z.id) === b).flatMap(z => [...names(z)])).size }));
+  const counts = wide.map(b => list.filter(q => q.biome === b).length), most = list.length - counts.reduce((a, n) => a + n, 0) + sizes.reduce((a, h) => a + h.maps, 0);
+  ok(counts.every((n, i) => n === RS.spotsAt(sizes[i], r.spots.rate)), `open habitats have a spot for every ${r.spots.rate.toFixed(1)} families, and never more than maps: ${wide.map((b, i) => `${b} ${counts[i]}`).join(', ')}`);
+  ok(Math.abs(list.length - Math.min(RS.SPOTS, most)) <= 1, `${list.length} spots in the region, for ${RS.SPOTS} wanted`);
+  let gone = [], less2 = 0; for (let t = 0; t < 60; t++){ const some = new Set(list.map(q => q.number).filter(n => (Math.imul(n*31 + t*17 + 7, 2654435761) >>> 16) % 60 < t)), half = RT.mixed(r, some, P), here = new Set(half.zones.flatMap(z => [...names(z)]));
+    gone.push(...[...all].filter(n => !here.has(n))); less2 += half.zones.filter(z => z !== (some.has(r.spots.of[z.id]) ? A : B).get(z.id)).length; }
+  ok(!gone.length && !less2, 'with any mix of spots finished no Pokémon is missing from the region ' + [...new Set(gone)].slice(0, 4));
+  const shuffled = { ...res, zones:res.zones.slice().reverse() }, again = RS.choose(shuffled.zones, biomeOf, r.after.zones);
+  ok(JSON.stringify(again.list.filter(q => wide.includes(q.biome)).map(q => q.at).sort((a, b) => a.y - b.y || a.x - b.x)) === JSON.stringify(list.filter(q => wide.includes(q.biome)).map(q => q.at).sort((a, b) => a.y - b.y || a.x - b.x)), 'the spots don\'t depend on the order of the maps');
   const g = s => mean(routes.map(id => day(s, id))).toFixed(1); console.log(`     day grass ${g(B)} -> ${g(A)} Pokémon per route; held ${JSON.stringify(Object.values(r.info.held).flatMap(h => Object.values(h).flat()))}; saved ${r.info.saved.length}; ${r.info.tries + 1} rounds, ${ms} ms`);
 }
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

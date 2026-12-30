@@ -5908,6 +5908,82 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
 </script>
 <script>
 /*
+ * Where a region's habitats are restored, a portion at a time (docs/decisions/encounters.md > Stage 7).
+ *
+ * A spot is one place with a restoration task. Finishing it gives the maps of its portion their tables after restoration; the last one completes the habitat.
+ *   towns                       one spot each, for the whole town; an urban dungeon belongs to the nearest town
+ *   caves, mines, sewers, ...   one spot each, for every floor
+ *   open habitats               one for every so many families that live there after restoration, but never more than there are maps. The
+ *                               region sets that number for itself, the same for all its habitats, so that it has about SPOTS spots in all.
+ *                               Each covers the maps nearest to it; a cemetery, ruins or tower goes with the map it stands on
+ *
+ * Pure functions, no DOM: runs in the browser (window.RestorationSpots) and in Node.
+ */
+(function (root){
+'use strict';
+
+const SPOTS = 55;                            // in a region (owner, 2026-12-29)
+const EVEN = 1.5;                            // a portion is at most this many times the average one (Claude's)
+const MAX = 93;                              // flags the game has for them (engine/regionBlock, FLAG_RESTORED_SPOT_1)
+const PLACES = new Set(['S1', 'S2', 'SF1', 'SF2', 'SM1', 'M4']);     // biomes that are all indoors
+const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), key = s => `${s.x},${s.y}`;
+
+/* k of the squares, spread out, each with the squares nearest to it: [{ at, squares }]. The squares are the same for the same list, whatever its order. */
+function portions(list, k){
+  const squares = list.slice().sort((a, b) => a.y - b.y || a.x - b.x), sum = (s, all) => all.reduce((n, o) => n + apart(s, o), 0);
+  const middle = all => all.reduce((best, s) => { const d = sum(s, all); return !best || d < best.d - 1e-9 ? { s, d } : best; }, null).s;
+  let at = [middle(squares)], own;
+  while (at.length < k) at.push(squares.reduce((best, s) => { const d = Math.min(...at.map(a => apart(a, s))); return !best || d > best.d + 1e-9 ? { s, d } : best; }, null).s);
+  const room = Math.ceil(EVEN*squares.length/k);
+  const share = () => { const out = at.map(() => []), left = new Set(squares), pairs = squares.flatMap((s, n) => at.map((a, i) => [apart(a, s), i, n])).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    for (const [, i, n] of pairs) if (left.has(squares[n]) && out[i].length < room){ out[i].push(squares[n]); left.delete(squares[n]); } return out; };
+  for (let t = 0; t < 30; t++){ own = share(); const next = own.map(middle); if (next.every((s, i) => s === at[i])) break; at = next; }
+  own = share();
+  return at.map((s, i) => ({ at:s, squares:own[i] })).sort((a, b) => a.at.y - b.at.y || a.at.x - b.at.x);
+}
+
+/* habitats: [{ families, maps }], each to get a spot for every `rate` families; want: spots for all of them together
+   -> the rate that comes nearest to that, the larger one of two. */
+const spotsAt = (h, rate) => Math.min(h.maps, Math.max(1, Math.ceil(h.families/rate - 1e-9)));
+function rateFor(habitats, want){
+  const rates = [...new Set(habitats.flatMap(h => Array.from({ length:h.maps }, (_, n) => h.families/(n + 1))))].filter(q => q > 0).sort((a, b) => b - a); let best = null;
+  for (const rate of rates){ const off = Math.abs(habitats.reduce((n, h) => n + spotsAt(h, rate), 0) - want); if (!best || off < best.off) best = { rate, off }; }
+  return best ? best.rate : 1;
+}
+
+/* zones: ZoneProfiles' zones; biomeOf: zone id -> biome code; after: generate's zones after restoration
+   -> { list:[{ number, biome, at:{ x, y }, zones:[ids] }], of:{ zone id: number }, rate }, numbered from 1 */
+function choose(zones, biomeOf, after){
+  const families = {}, groups = [], byBiome = {};
+  for (const z of after){ const s = families[biomeOf(z.id)] = families[biomeOf(z.id)] || new Set(); for (const byT of Object.values(z.tables)) for (const l of Object.values(byT)) l.forEach(n => s.add(n)); }
+  for (const z of zones){ const b = biomeOf(z.id); if (b) (byBiome[b] = byBiome[b] || []).push(z); }
+  const byOwner = list => { const o = new Map(); for (const z of list){ const k = z.kind + z.ownerId; if (!o.has(k)) o.set(k, []); o.get(k).push(z); } return [...o.values()]; };
+  const nearest = (from, z) => from.reduce((a, g) => { const d = Math.min(...g.zones.map(q => apart(q.square, z.square))); return !a || d < a.d - 1e-9 ? { g, d } : a; }, null).g;
+  const mapsOf = list => { const maps = list.some(z => z.kind !== 'dungeon') ? list.filter(z => z.kind !== 'dungeon') : list; return [...new Map(maps.map(z => [key(z.square), z.square])).values()]; };
+  const single = biome => biome === 'T7' || PLACES.has(biome), open = Object.keys(byBiome).filter(b => !single(b)).map(biome => ({ biome, squares:mapsOf(byBiome[biome]), families:(families[biome] || new Set()).size }));
+  const placed = {}; for (const [biome, list] of Object.entries(byBiome)) if (single(biome)){
+    const towns = list.filter(z => z.kind === 'town'), rest = list.filter(z => z.kind !== 'town'), own = placed[biome] = byOwner(towns.length ? towns : list).map(g => ({ biome, at:g[0].square, zones:g }));
+    if (towns.length){ const homes = own.map(o => ({ o, zones:o.zones.slice() })); for (const z of rest) nearest(homes, z).o.zones.push(z); }
+  }
+  const sizes = open.map(o => ({ families:o.families, maps:o.squares.length })), rate = rateFor(sizes, SPOTS - Object.values(placed).reduce((n, l) => n + l.length, 0));
+  open.forEach(({ biome, squares }, n) => {
+    const spots = portions(squares, spotsAt(sizes[n], rate)), at = new Map(spots.flatMap((s, i) => s.squares.map(q => [key(q), i]))), own = placed[biome] = spots.map(s => ({ biome, at:s.at, zones:[] }));
+    const homes = own.map((o, i) => ({ o, zones:spots[i].squares.map(square => ({ square })) }));
+    for (const z of byBiome[biome]) (at.has(key(z.square)) ? own[at.get(key(z.square))] : nearest(homes, z).o).zones.push(z);
+  });
+  for (const biome of Object.keys(byBiome)) groups.push(...placed[biome]);
+  const list = groups.map((g, i) => ({ number:i + 1, biome:g.biome, at:{ x:g.at.x, y:g.at.y }, zones:g.zones.map(z => z.id) }));
+  if (list.length > MAX) throw new Error(`${list.length} restoration spots, and the game has room for ${MAX}`);
+  return { list, of:Object.fromEntries(list.flatMap(s => s.zones.map(id => [id, s.number]))), rate };
+}
+
+const api = { SPOTS, MAX, choose, portions, rateFor, spotsAt };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RestorationSpots = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+/*
  * The wild tables before and after habitat restoration (docs/decisions/encounters.md > Stage 7).
  *
  * before   what a map has until its biome is restored. Pavement and crops leave the habitat score outside the urban biome (T7);
@@ -5925,7 +6001,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
 (function (root){
 'use strict';
 const node = typeof module !== 'undefined' && module.exports;
-const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames;
+const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames, RS = node ? require('./restorationSpots.js') : root.RestorationSpots;
 
 /* Starting values. The tag shares MUST be tuned (owner, 2026-12-26). */
 const RULES = {
@@ -5979,7 +6055,7 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
         dex: biome -> { before, after }: every native; locals: the same, only those the player has to catch; tagged: zone id -> { before, after } names a tag brought;
-        info: { added, moved, held, saved } } */
+        spots: the places to restore it from and the maps each one covers (restorationSpots.js); info: { added, moved, held, saved } } */
 function build(profiles, res, opt = {}){
   const biome = HN.nameZones(res, { coverAt:opt.coverAt }), towns = res.zones.filter(z => z.kind === 'town'), routes = res.zones.filter(z => z.kind === 'route'), open = res.zones.filter(z => z.kind !== 'dungeon');
   const tags = Object.fromEntries(routes.map(z => [z.id, tagsOf(z, res)])), kind = new Map(res.zones.map(z => [z.id, z.kind]));
@@ -6064,21 +6140,21 @@ function build(profiles, res, opt = {}){
     for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
       locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, locals, tagged, spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 /* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
-   ones before; "restoration" has each map's biome and the ones after. Restoring a biome replaces the badges a species waited for, so
+   ones before; "restoration" has each map's biome, the number of the spot that restores it, and the ones after. Restoring replaces the badges a species waited for, so
    there are no unlocks: every Pokémon in a table can be met from the start. */
 function gameFile(r){
   const tablesOf = gen => gen.json.wild_encounter_groups[0].encounters, zonesOf = gen => Object.fromEntries(Object.entries(gen.json.zone_progression).map(([map, { unlocks, ...z }]) => [map, z]));
   return { wild_encounter_groups:r.before.json.wild_encounter_groups, zone_progression:zonesOf(r.before),
-    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
+    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), spots:Object.fromEntries(r.before.zones.map(z => [z.map, r.spots.of[z.id]])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
 }
 
-/* r: build's result; restored: a Set of biome codes -> the tables while just those biomes are restored, as generate's zones and summary. */
+/* r: build's result; restored: a Set of biome codes and spot numbers -> the tables while just those are restored, as generate's zones and summary. */
 function mixed(r, restored, profiles){
-  const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => restored.has(r.biome.get(z.id).biome) && after.get(z.id) || z);
+  const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => (restored.has(r.biome.get(z.id).biome) || restored.has(r.spots.of[z.id])) && after.get(z.id) || z);
   const members = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.members])), names = new Set(zones.flatMap(z => [...namesOf(z)])), species = new Set([...names].flatMap(n => members.get(n)));
   return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 && species.size <= RULES.dexMax ? `ok (150–${RULES.dexMax})` : `outside 150–${RULES.dexMax} (${species.size})` } };
 }
@@ -6093,6 +6169,7 @@ if (node && typeof require !== 'undefined' && require.main === module){
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
   for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
+  for (const b of Object.keys(r.dex)){ const l = r.spots.list.filter(s => s.biome === b); console.log(`${b}: ${l.length} restoration spots for ${l.map(s => s.zones.length).join(', ')} maps`); }
   if (game) require('fs').writeFileSync(game, JSON.stringify(gameFile(r), null, 2) + '\n');
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
@@ -10647,7 +10724,7 @@ $('zonesBtn').onclick = async () => {
   // can each biome's restoration task be cast from the Pokémon living here before it? (docs/specs/restoration-tasks.md)
   const restoration = RestorationCheck.check(PokemonProfiles, both.before, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData, both.after);
   const tablesOf = g => Object.fromEntries(g.zones.map(z => [z.id, z.tables]));
-  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals };
+  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals, spots:both.spots.list };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration, restorationTables:restorationTablesOut,
     fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families that live in each biome, locals = the ones to catch there (at least as common as in the whole region), tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));

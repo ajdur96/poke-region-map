@@ -7,7 +7,9 @@ Depaving_OnLoad::
 Depaving_EventScript_Gardener::
 	lock
 	faceplayer
-	goto_if_set FLAG_RESTORED_T7, Depaving_EventScript_GardenerDone
+	callnative Depaving_GetLotState
+	goto_if_eq VAR_RESULT, LOT_DONE, Depaving_EventScript_GardenerDone
+	goto_if_eq VAR_RESULT, LOT_BUSY_ELSEWHERE, Depaving_EventScript_GardenerBusy
 	callnative Depaving_FindHelper
 	goto_if_eq VAR_RESULT, TRUE, Depaving_EventScript_GardenerStarted
 	callnative Depaving_CanAnyoneHelp
@@ -50,6 +52,11 @@ Depaving_EventScript_GardenerNotLocal:
 
 Depaving_EventScript_GardenerNoHelper:
 	msgbox Depaving_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Depaving_EventScript_GardenerBusy:
+	msgbox Depaving_Text_BusyElsewhere, MSGBOX_DEFAULT
 	release
 	end
 
@@ -148,7 +155,7 @@ Depaving_EventScript_WontBudge:
 	releaseall
 	end
 
-@ A on the soil: the player plants it. The last square restores the biome
+@ A on the soil: the player plants it. The last square finishes the lot, which restores its part of the biome
 Depaving_EventScript_Soil::
 	lockall
 	playse SE_M_DIG
@@ -156,9 +163,14 @@ Depaving_EventScript_Soil::
 	waitse
 	goto_if_ne VAR_RESULT, 0, Depaving_EventScript_PavementEnd
 	callnative Depaving_RewardHelper
-	setflag FLAG_RESTORED_T7
-	msgbox Depaving_Text_Restored, MSGBOX_DEFAULT
-	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_PavementEnd
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative Depaving_FinishLot
+	message Depaving_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_RESULT, 0, Depaving_EventScript_LastLot
+	call_if_ne VAR_RESULT, 0, Depaving_EventScript_LotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Depaving_EventScript_PavementEndClose
 	playfanfare MUS_OBTAIN_ITEM
 	message Depaving_Text_MayFollow
 	waitmessage
@@ -170,6 +182,22 @@ Depaving_EventScript_Soil::
 	closemessage
 	releaseall
 	end
+
+Depaving_EventScript_LastLot:
+	message Depaving_Text_LastLot
+	waitmessage
+	waitbuttonpress
+	return
+
+Depaving_EventScript_LotsLeft:
+	message Depaving_Text_LotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Depaving_EventScript_PavementEndClose:
+	closemessage
+	goto Depaving_EventScript_PavementEnd
 
 Depaving_Text_NoHelper:
 	.string "Nobody has parked here in years.\n"
@@ -223,7 +251,18 @@ Depaving_Text_WontBudge:
 
 Depaving_Text_Restored:
 	.string "The whole lot is planted!\n"
-	.string "Wild Pokémon are returning to the city!$"
+	.string "Wild Pokémon are coming back here.$"
+
+Depaving_Text_LotsLeft:
+	.string "Lots still to plant in this region: {STR_VAR_2}$"
+
+Depaving_Text_LastLot:
+	.string "That was the last lot. Every city in\n"
+	.string "the region is home to them again!$"
+
+Depaving_Text_BusyElsewhere:
+	.string "I heard you're helping with another\n"
+	.string "lot. Come see me when it's planted!$"
 
 Depaving_Text_MayFollow:
 	.string "You and {STR_VAR_1} did this together!\n"

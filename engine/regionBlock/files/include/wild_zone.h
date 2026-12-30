@@ -25,9 +25,17 @@ struct WildZone
 };
 
 // Whether a map's entry in the wild tables is the one to use now. A map in a biome has one for before and one for after the
-// biome is restored. A script restores a biome with setflag FLAG_RESTORED_T2 (the code of its IUCN GET biome): every map of
-// the biome goes by its second tables from the next encounter on.
+// map is restored, and goes by the second from the next encounter on. A biome is restored in portions: every map has the number
+// of the spot whose task restores it (encounters/restorationSpots.js), with a flag for each, from FLAG_RESTORED_SPOT_1. The last
+// spot of a biome sets the biome's own flag too, FLAG_RESTORED_T2 for example (the code of its IUCN GET biome). A script can also
+// set that one by itself, which restores all of the biome.
 bool32 WildZone_IsInUse(const struct WildPokemonHeader *header);
+
+// The current map: the number of its spot, 0 without one; whether it is restored.
+u32 WildZone_GetSpot(void);
+bool32 WildZone_IsMapRestored(void);
+// The task of the current map's spot is done. Returns how many spots of the biome are left; at 0 the biome is restored.
+u32 WildZone_FinishSpot(void);
 
 void WildZone_GetLevelRange(const struct WildZone *zone, u8 *min, u8 *max);
 bool32 WildZone_IsSlotOpen(const struct WildPokemonInfo *info, u32 slot);

@@ -12,7 +12,7 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/par
      with the other in the party the gardener lets the player pick; Mudkip and the first Machop are turned down, each with the reason
      the one caught on the lot starts the task and follows the player
      it smashes a square of pavement and the player plants the soil; saved, switched off and on, both are still done
-     the other eight, walking over pavement, soil and grass, with FLAG_RESTORED_T7 set only by the last
+     the other eight, walking over pavement, soil and grass, and only the last restores the lot's maps; the region's other spot stays as it was
      saved and loaded once more, the gardener is happy
      nobody follows with Mudkip first in the party; with the helper first it does, on the lot and in Oldale Town
 Exit code 0 when every step held.
@@ -140,7 +140,7 @@ def main():
         *steps(('LEFT', 8, 9)), f'mem|the Machop follows|{objects}|576|{follower}|-|60', 'shot|the helper|40', *turn('DOWN'),
         'tap|A|A|50', 'shot|smashing|1', *smash(4)[1:], 'shot|soil|1', *plant(4), 'shot|planted|1', *save(8, 9),
         bits('still smashed', 1 << 4), bits('still planted', 1 << 4), 'shot|after the save|1']
-    unrestored = f'flag|not restored yet|{constants["FLAG_RESTORED_T7"]}|0|-|10'
+    unrestored = f'flag|not restored yet|{constants["FLAG_RESTORED_SPOT_1"]}|0|-|10'
     actions += [
         *turn('LEFT'), *square(3),
         *steps(('UP', 8, 8), ('UP', 8, 7)), *square(1),
@@ -150,7 +150,8 @@ def main():
         *steps(('RIGHT', 9, 10), ('RIGHT', 10, 10), ('RIGHT', 11, 10)), *square(5),
         *steps(('DOWN', 11, 11)), *turn('RIGHT'), *smash(8), *steps(('RIGHT', 12, 11)), 'shot|on the soil|1', *plant(8), unrestored, 'shot|one to go|1',
         *steps(*[('UP', 12, y) for y in range(10, 6, -1)]), *square(2)[:-1],
-        f'flag|the city is restored|{constants["FLAG_RESTORED_T7"]}|1|-|300', 'shot|restored|120', 'tap|read|A|400', 'shot|it may follow|1', 'tap|read|A|200', 'shot|how|1', *['tap|close|B|150'] * 2,
+        f'flag|the lot\'s maps are restored|{constants["FLAG_RESTORED_SPOT_1"]}|1|-|300', f'flag|the other spot is not|{constants["FLAG_RESTORED_SPOT_1"] + 1}|0|-|10', f'flag|nor the whole biome|{constants["FLAG_RESTORED_T7"]}|0|-|10',
+        'shot|restored|120', 'tap|read|A|300', 'shot|lots left|1', 'tap|read|A|400', 'shot|it may follow|1', 'tap|read|A|200', 'shot|how|1', *['tap|close|B|150'] * 2,
         *save(12, 7), 'shot|the meadow|1',
         *steps(('LEFT', 11, 7), ('DOWN', 11, 8), ('DOWN', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4),
         # the helper to the front of the party: POKEMON is the second entry of the menu
