@@ -71,6 +71,7 @@ function withAdded(kb, added){
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }
 
+const { seenBy } = require('./deck.js');
 const unpack = b => ({ id:b & 0x3ff, coll:(b >> 10) & 3, elev:b >> 12 });
 
 // maps: [{ blocks:[...N*N], w, h, ports:{side:[cell indices on that edge]}, x, y }], seams: [{ a, b, side:'E' | 'S' }]
@@ -450,6 +451,10 @@ function gameplay(kb, sec, maps, seams, hills = 0){
     const swims = (c, t, e, was) => e === 1 && (surfable(was) || under(was)) ? surfable(t) || under(t) ? 1 : passable(t) && t.elev === 3 ? 3 : null : e === 3 && surfable(t) ? 1 : walks(c, t, e);
     const [a, b] = ends.map(e => at(e.mi, e.foot)), top = far(at(ends[0].mi, ends[0].top[0]), DECK, onTo(c => !landings.has(c))), onTop = c => top(c) < Infinity;
     const ride = far(a, world[a].elev, onTo((c, t) => c === b || t.bikes || world[c].id >= NUM_PRIMARY))(b), walk = far(a, world[a].elev, walks)(b), swim = walk === Infinity ? far(a, world[a].elev, swims)(b) : null;
+    // trainers can be got round: a rider reaches the other ramp without being seen by any. And somebody offers the timed ride at both ramps
+    const seen = new Set(row.flatMap(mi => maps[mi].deck.rider ? seenBy(maps[mi].deck.rider).map(p => at(mi, p)) : []));
+    if (ride < Infinity && far(a, world[a].elev, onTo((c, t) => !seen.has(c) && (c === b || t.bikes || world[c].id >= NUM_PRIMARY)))(b) === Infinity) issues.push({ rule:'a trainer nobody can ride past', seam:name });
+    if (ends.some(e => maps[e.mi].deck.host === null)) issues.push({ rule:'no room for who offers the timed ride', seam:name });
     if (!ends[1].top.every(p => onTop(at(ends[1].mi, p)))) issues.push({ rule:'a deck nobody can ride from end to end', seam:name });
     for (let c = 0; c < W*H; c++) if (onTop(c) && world[c].id < NUM_PRIMARY){ issues.push({ rule:'a deck the rider gets off beside a ramp', seam:name, x:c % W, y:(c/W) | 0 }); break; }
     if (walk < Infinity && walk < LONGER*ride) issues.push({ rule:'a way below the Cycling Road that is too short', seam:name, walk, ride });

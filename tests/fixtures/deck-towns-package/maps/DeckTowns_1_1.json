@@ -1,5 +1,6 @@
 {
   "format": "poke-region-map-map/1",
+  "scripts": "\t.byte 0\n\nDeckTowns_1_1_EventScript_Cyclist::\n\ttrainerbattle_single TRAINER_JASMINE, DeckTowns_1_1_Text_CyclistIntro, DeckTowns_1_1_Text_CyclistDefeat\n\tmsgbox DeckTowns_1_1_Text_CyclistAfter, MSGBOX_AUTOCLOSE\n\tend\n\nDeckTowns_1_1_Text_CyclistIntro:\n\t.string \"No drafting behind me, please.\\nBattle me instead!$\"\n\nDeckTowns_1_1_Text_CyclistDefeat:\n\t.string \"You blew right past me!$\"\n\nDeckTowns_1_1_Text_CyclistAfter:\n\t.string \"The other lane is free, you know.\\nI only look straight ahead.$\"\n",
   "map": {
     "id": "MAP_DECKTOWNS_1_1",
     "name": "DeckTowns_1_1",
@@ -37,7 +38,21 @@
         "direction": "right"
       }
     ],
-    "object_events": [],
+    "object_events": [
+      {
+        "graphics_id": "OBJ_EVENT_GFX_CYCLING_TRIATHLETE_F",
+        "x": 25,
+        "y": 16,
+        "elevation": 4,
+        "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NORMAL",
+        "trainer_sight_or_berry_tree_id": "3",
+        "script": "DeckTowns_1_1_EventScript_Cyclist",
+        "flag": "0"
+      }
+    ],
     "warp_events": [],
     "coord_events": [],
     "bg_events": []

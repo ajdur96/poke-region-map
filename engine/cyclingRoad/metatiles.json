@@ -1,6 +1,6 @@
 {
  "format": "poke-region-map-added-metatiles/1",
- "status": "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29, over a river asked 2026-12-30",
+ "status": "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29, over a river 2026-12-30",
  "note": "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, r at the top of a ramp, the posts on it, and after a ~ the river beneath: open water (f), or its west or east bank.",
  "tileset": "gTileset_CyclingRoad",
  "secondary": "cyclingroad",

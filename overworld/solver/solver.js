@@ -908,11 +908,11 @@ function longDeck(R, fx, row, water, edges, log){
   const lies = (x, y) => { const n = (x/N) | 0, w = x < 0 || y < 0 || x >= wide || y >= N ? null : water[row[n]]; if (!w || !w.any) return null; const X = x % N; return w.wet(X, y) || w.rock(X, y) ? w.rock(X, y) || w.span(X, y) || w.shut(X, y) ? '?' : names.get(w.state(X, y)) || '?' : null; };
   // its tiles keep off the edges other tilesets draw; where the region ends only the trees that close it are left
   const near = dy => sq.some(q => fx.squares.some(o => !o.look && o.y === q.y + dy && Math.abs(o.x - q.x) < 2)), top = near(-1) ? Deck.SEAM : Open.EDGE + 1, foot = N - 1 - (near(1) ? Deck.SEAM : Open.EDGE + 1);
-  let tried = 0, why = 'no shape fits', best = null; const houses = sq.reduce((n, q) => n + (q.town ? q.town.buildings.length : 0), 0);
-  for (const d of Deck.shapes(hash32(fx.seed, row[0], 0xDEC), { count, top, foot, quay:row.some(i => water[i].any) ? QUAY : 0, lies, shut:(x, y) => held[y*wide + x] === 1, known:k => R.deck.tiles[k] !== undefined })){
+  let tried = 0, why = 'no shape fits', best = null; const houses = sq.reduce((n, q) => n + (q.town ? q.town.buildings.length : 0), 0), shapes = hash32(fx.seed, row[0], 0xDEC);
+  for (const d of Deck.shapes(shapes, { count, top, foot, quay:row.some(i => water[i].any) ? QUAY : 0, lies, shut:(x, y) => held[y*wide + x] === 1, known:k => R.deck.tiles[k] !== undefined })){
     if (tried++ >= (best ? ROOMY : DECKS)) break;
-    const tiles = Deck.tiles(d), under = (x, y) => tiles.has(y*wide + x), out = new Map(); why = null;
-    for (const [n, i] of row.entries()){ const t = roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], { d, tiles, n, under }); if (t.why){ why = t.why; break; } out.set(i, t); }
+    const tiles = Deck.tiles(d), under = (x, y) => tiles.has(y*wide + x), people = Deck.riders(d, shapes), out = new Map(); why = null;
+    for (const [n, i] of row.entries()){ const t = roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], { d, tiles, n, under, people }); if (t.why){ why = t.why; break; } out.set(i, t); }
     if (why) continue;
     const kept = [...out.values()].reduce((n, t) => n + (t.buildings ? t.buildings.length : 0), 0); if (!best || kept > best.kept) best = { d, out, kept }; if (kept === houses) break;
   }
@@ -920,7 +920,7 @@ function longDeck(R, fx, row, water, edges, log){
   return { why:`${name}: no place for the Cycling Road (${why})` };
 }
 // one square of a long deck: its own streets, houses, paths and shores, with the deck's tiles over them and a way from the ramp to the rest
-function roundDeck(R, fx, sq, seed, water, edge, { d, tiles, n, under }){
+function roundDeck(R, fx, sq, seed, water, edge, { d, tiles, n, under, people }){
   const N = fx.N, wide = d.wide, own = new Map(), body = new Set(), near = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (under(n*N + x + i, y + j)) return true; return false; };
   const topo = sq.town ? townTopo(R, fx, sq, seed, water, edge, (x, y) => !near(x, y)) : chisel(sq, fx, seed, water); if (topo.why) return topo;
   for (const [q, v] of tiles) if (((q % wide)/N | 0) === n){ const c = ((q/wide) | 0)*N + q % wide - n*N; own.set(c, v); if (v.coll || v.elev === Deck.HIGH || v.elev === 0) body.add(c); }
@@ -943,7 +943,7 @@ function roundDeck(R, fx, sq, seed, water, edge, { d, tiles, n, under }){
     else return { why:'ground under the deck that nobody gets to' };
   }
   topo.beneath = new Set([...own.keys()].filter(c => topo.reserved[c] && !body.has(c)));      // clearings grow on from it
-  topo.deck = { seam:[d.runs[1], d.runs[1] + 1], secondary:R.deck.secondary, ...(ramp ? { ramp } : {}) };
+  topo.deck = { seam:[d.runs[1], d.runs[1] + 1], secondary:R.deck.secondary, ...(ramp ? { ramp } : {}), ...Deck.riderOf(people, n) };
   return topo;
 }
 // Rock over the closed ground of the rocky squares, drawn as one field so it runs on over the seams (range.js), before any other tile is chosen
