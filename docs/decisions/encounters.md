@@ -510,9 +510,10 @@ The generator answers four separate questions per table (zone × method × time 
     - The Forge measures the maps by itself, in a few seconds. Until then the maps show a first guess.
     - Starters and the Safari Zone stay clear of every family the player can meet in the wild, before or after restoration, so no switch changes them (Claude). Before, they compared only with the tables of the moment.
   - **A biome is restored in portions (owner, 2026-12-29: "each time you do one of the tasks in that location a portion of that biome is restored until all of it is ... Instead of a single switch for the whole region"; built):** a biome has several task spots. Finishing one restores the maps nearest it, and finishing the last one restores the biome.
-    - **How many (owner, 2026-12-29, card "One spot per 10 families"):** one spot per 10 families living in the biome after restoration, never more than it has maps. Towns get one each. Caves, mines, sewers, sea caves and shipwrecks get one each, "not one per floor".
-    - Arlington has 51: 14 forest, 10 grassland, 4 coastal sea, 3 lake, 16 towns and 4 underground. Five regions tested have 50 to 66.
-    - **Being decided:** a rate that each region sets for itself ("what if we made that rate number dynamic per region?").
+    - **How many (owner, 2026-12-29, card "Yes, about 55 spots per region"):** every region has about 55 spots. Towns get one each. Caves, mines, sewers, sea caves and shipwrecks get one each, "not one per floor". The rest go to the open habitats by how many families live there after restoration, never more than a habitat has maps.
+      - The region sets the rate for itself: one spot per 9 families in Arlington, per 7 in Page, per 14 in Vatnajökull. A small region with too few maps has fewer spots.
+      - Arlington has 55: 16 forest, 12 grassland, 4 coastal sea, 3 lake, 16 towns and 4 underground.
+      - This replaces one spot per 10 families everywhere (owner, the same evening), which gave the five regions tested 50 to 66. Not taken: a rate from the largest habitat (54 to 82 spots), from the smallest (26 to 46), or from the families before or after restoration.
     - **Nobody goes missing halfway:** every Pokémon still lives somewhere with any mix of spots finished (tested with random mixes in five regions).
     - **In game:** one flag per spot (`FLAG_RESTORED_SPOT_1` on, 93 of them, `0x493` to `0x4EF`). `setflag FLAG_RESTORED_T2` still restores a whole biome.
     - **Claude's choices, open to change:** spots are the maps that best sit in the middle of their portion, and no portion is more than 1.5 times the average. In the Forge, the switches still turn a whole biome at once.

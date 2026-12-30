@@ -92,8 +92,10 @@ for (const res of regions) for (const seed of [1, 2]){
   const towns = new Set(res.zones.filter(z => z.kind === 'town').map(z => z.ownerId)), wide = Object.keys(r.dex).filter(b => b !== 'T7' && !/^S/.test(b));
   ok(list.filter(q => q.biome === 'T7').length === towns.size && res.zones.filter(z => z.kind === 'town').every(z => res.zones.every(o => o.kind !== 'town' || o.ownerId !== z.ownerId || r.spots.of[o.id] === r.spots.of[z.id])), `one spot for each of ${towns.size} towns`);
   ok(res.zones.filter(z => z.kind === 'dungeon').every(z => res.zones.every(o => o.kind !== 'dungeon' || o.ownerId !== z.ownerId || r.spots.of[o.id] === r.spots.of[z.id])), 'a dungeon comes back whole');
-  ok(wide.every(b => { const own = list.filter(q => q.biome === b), maps = new Set(res.zones.filter(z => biomeOf(z.id) === b && z.kind !== 'dungeon').map(z => `${z.square.x},${z.square.y}`)).size, fam = new Set(r.after.zones.filter(z => biomeOf(z.id) === b).flatMap(z => [...names(z)])).size;
-    return own.length === Math.min(maps, Math.ceil(fam/10)); }), 'open habitats have a spot for every 10 families, and never more than maps: ' + wide.map(b => `${b} ${list.filter(q => q.biome === b).length}`).join(', '));
+  const sizes = wide.map(b => ({ maps:new Set(res.zones.filter(z => biomeOf(z.id) === b && z.kind !== 'dungeon').map(z => `${z.square.x},${z.square.y}`)).size || 1, families:new Set(r.after.zones.filter(z => biomeOf(z.id) === b).flatMap(z => [...names(z)])).size }));
+  const counts = wide.map(b => list.filter(q => q.biome === b).length), most = list.length - counts.reduce((a, n) => a + n, 0) + sizes.reduce((a, h) => a + h.maps, 0);
+  ok(counts.every((n, i) => n === RS.spotsAt(sizes[i], r.spots.rate)), `open habitats have a spot for every ${r.spots.rate.toFixed(1)} families, and never more than maps: ${wide.map((b, i) => `${b} ${counts[i]}`).join(', ')}`);
+  ok(Math.abs(list.length - Math.min(RS.SPOTS, most)) <= 1, `${list.length} spots in the region, for ${RS.SPOTS} wanted`);
   let gone = [], less2 = 0; for (let t = 0; t < 60; t++){ const some = new Set(list.map(q => q.number).filter(n => (Math.imul(n*31 + t*17 + 7, 2654435761) >>> 16) % 60 < t)), half = RT.mixed(r, some, P), here = new Set(half.zones.flatMap(z => [...names(z)]));
     gone.push(...[...all].filter(n => !here.has(n))); less2 += half.zones.filter(z => z !== (some.has(r.spots.of[z.id]) ? A : B).get(z.id)).length; }
   ok(!gone.length && !less2, 'with any mix of spots finished no Pokémon is missing from the region ' + [...new Set(gone)].slice(0, 4));
