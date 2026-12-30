@@ -4,19 +4,21 @@
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/deck-towns-package into ENGINE):
     python3 tests/emu/cyclingRoadTest.py ENGINE PACKAGE [--out DIR] [--timeout 300]
 
-One playthrough over a road from west to east, with the trainer of its first square:
-  1. a ride nobody asked for isn't timed
-  2. the west timekeeper is asked, but the player rides back down the same ramp: nothing is timed
-  3. asked again, the whole road is ridden at full speed past the trainers: the clock agrees with the frames that went by, it runs on over the seams,
-     and score and fastest time are what they should be
-  4. the east timekeeper tells the fastest time; on the way back the first trainer battles, which costs no time
-  5. the clock is set to a short ride without bumps just before the far ramp: 10 points, and both prizes come, once each
+One playthrough over a road from west to east, with a battle against the trainer of its first square:
+  1. the timekeeper times nobody yet; the road is ridden past all the trainers unseen, and nothing is timed
+  2. on the way back the first trainer battles and is beaten; the timekeeper still wants the others
+  3. with all beaten (the test sets the others' flags) the timekeeper offers the ride: declined, then accepted, but the player rides back down the
+     same ramp and nothing is timed
+  4. asked again, the whole road is ridden at full speed: the clock agrees with the frames that went by, over the seams too
+  5. the east timekeeper tells the fastest time; on the way back the clock is set to a short ride without bumps just before the far ramp: 10 points,
+     and both prizes come
   6. bumps into the rail are counted, and kept over the seams; another ride of 10 points brings no prize again
 Exit code 0 when every step held.
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -85,6 +87,8 @@ def main():
 
     def route(name, cells, goal, elev=3):
         nonlocal at
+        if at == goal:
+            return 0
         keys = path(cells, goal, elev)
         at = goal
         m, x, y = owner[goal]
@@ -116,15 +120,37 @@ def main():
         closed('the timekeeper is done')
         is_('asked' if yes else 'not asked', 'sAskedFrom', side if yes else 0)
 
-    # where the clock starts and stops: up the first tile of a ramp, and at the foot of the other
-    ask(west, 1, yes=False)
+    # nobody is timed before all the trainers are beaten
+    def refused():
+        toward = 1 if west['face'] == 'E' else -1
+        route('to the timekeeper', grid, (west['host'][0] + toward, west['host'][1]))
+        do(f'tap|face the timekeeper|{"LEFT" if toward > 0 else "RIGHT"}|20', 'tap|talk|A|300', "tap|read on|A|300", 'shot|the trainers first|1')
+        closed('the timekeeper is done')
+        is_('not asked', 'sAskedFrom', 0)
+    refused()
     do('tap|on the bike|SELECT|60')
     route('to the west ramp', grid, west['foot'])
     route('over, untimed', road, east['foot'])
     is_('nobody timed it', 'sRidingFrom', 0)
     flag('no prize', GOOD, 0)
-    route('back, untimed', road, west['foot'])
 
+    # back into the first trainer's lane
+    sight = {(trainer[0] + ahead*k, trainer[1]): (True, 4) for k in range(1, first['sight'] + 1)}
+    route('towards the first trainer', road | sight, (trainer[0] + ahead*(first['sight'] + 1), trainer[1]))
+    do(f'tap|into sight|{"LEFT" if ahead > 0 else "RIGHT"}|1', 'shot|seen|30')
+    at = (trainer[0] + ahead*first['sight'], trainer[1])
+    do(f'mem|the battle|{symbol["gMain"] + 4}|0|{battle}|A|3000', 'shot|the battle|300', *['tap|on|A|300'] * 4)
+    do(f'write|a stronger Mudkip|{symbol["gBattleMons"] + 2}|{"e703" * 5}')          # its attack, defense, speed and both special stats
+    do(f'mem|the battle is over|{symbol["gMain"] + 4}|0|{overworld}|A|30000')
+    closed('the trainer is done')
+    beaten = [constants['TRAINER_FLAGS_START'] + constants[t] for t in re.findall(r'goto_if_not_defeated (\w+)', maps[west['map']]['scripts'])]
+    assert len(beaten) == sum('rider' in s.get('deck', {}) for s in squares.values()) > 1
+    do(f'flag|the first trainer is beaten|{beaten[0]}|1|-|5')
+    route('down the west ramp', road | sight, west['foot'], 4)          # past it by the other lane
+    refused()
+    do(*[f'setflag|the others are beaten|{f}' for f in beaten[1:]])
+
+    ask(west, 1, yes=False)
     ask(west, 1)
     route('to the ramp', grid, west['foot'])
     up = (west['foot'][0], west['foot'][1] - 5)
@@ -144,23 +170,7 @@ def main():
 
     ask(east, 2, yes='best')
     route('to the east ramp', grid, east['foot'])
-    lane = {**road, **{(trainer[0] + ahead*k, trainer[1]): (True, 4) for k in range(1, first['sight'] + 1)}}
-    route('towards the first trainer', lane, (trainer[0] + ahead*(first['sight'] + 1), trainer[1]))
-    read('before the battle', 'sRideFrames', 4)
-    do(f'tap|into sight|{"LEFT" if ahead > 0 else "RIGHT"}|1', 'shot|seen|30')
-    at = (trainer[0] + ahead*first['sight'], trainer[1])
-    do(f'mem|the battle|{symbol["gMain"] + 4}|0|{battle}|A|3000', 'shot|the battle|300')
-    read('in the battle', 'sRideFrames', 4)
-    do(*['tap|on|A|300'] * 4)
-    read('later in the battle', 'sRideFrames', 4)
-    do(f'write|a stronger Mudkip|{symbol["gBattleMons"] + 2}|{"e703" * 5}')          # its attack, defense, speed and both special stats
-    do(f'mem|the battle is over|{symbol["gMain"] + 4}|0|{overworld}|A|30000')
-    closed('the trainer is done')
-    read('after the battle', 'sRideFrames', 4)
-    is_('still timed', 'sRidingFrom', 2)
-    do(f'flag|the trainer is beaten|{constants["TRAINER_FLAGS_START"] + constants["TRAINER_JACOB"]}|1|-|5', 'shot|after the battle|1')
-    # past it by the other lane, down the ramp
-    route('to the top of the west ramp', road | {(trainer[0] + ahead*k, trainer[1]): (True, 4) for k in range(1, first['sight'] + 1)}, up, 4)
+    route('back to the west ramp', road, up)
     for prizes in (0, 1):
         do(f'write|a short ride|{symbol["sRideFrames"]}|{(300).to_bytes(4, "little").hex()}', f'write|without bumps|{symbol["sRideBumps"]}|0000')
         route('down the west ramp', road, west['foot'], 4)
@@ -199,12 +209,9 @@ def main():
             notes[d['name']] = int.from_bytes(bytes.fromhex(d['bytes']), 'little')
         if d['name'] == 'the timed ride':
             notes['frames held'] = d['frames']
-    SETTLE = 240                    # the driver lets this many frames pass after a 'mem', twice before the clock is read again
-    if notes:
+    if len(done) == len(actions):
         for what, held in (('the clock agrees with the frames ridden', abs(notes['timed frames'] - notes['frames held']) <= 20),
-                           ('it stands still in a battle', notes['in the battle'] == notes['later in the battle'] and notes['in the battle'] - notes['before the battle'] < 10),
-                           ('bumps are counted and kept over the seams', 0 < notes['bumps on the first map'] <= notes['bumps at the end']),
-                           ('and goes on after it', 0 < notes['after the battle'] - notes['in the battle'] <= 2*SETTLE)):
+                           ('bumps are counted and kept over the seams', 0 < notes['bumps on the first map'] <= notes['bumps at the end'])):
             print('PASS' if held else 'FAIL', what)
             result['ok'] = result['ok'] and held
     print(notes, 'ridden', ridden, 'score', score(notes.get('timed frames', 0), notes.get('timed bumps', 0), steps))

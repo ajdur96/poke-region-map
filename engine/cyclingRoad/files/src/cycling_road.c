@@ -1,6 +1,6 @@
 // The timed ride over a region's Cycling Road (docs/decisions/overworld.md > Cycling Road). Emerald's own timed ride (src/field_specials.c) starts and
 // ends in the gatehouses of Route 110 and is made for that one road. This one runs from ramp to ramp over a road of any length:
-// - the clock counts only while the player is free to move, so a battle, a trainer walking up and a menu cost no time
+// - the clock counts only while the player is free to move, so text and menus cost no time
 // - it runs on from one map into the next, where the engine forgets Emerald's own ride
 // - the times that score points grow with the road. Route 110 takes as many steps as ROUTE_110_STEPS, and there they are Emerald's own
 // Nothing of a ride under way is saved: whoever saves on the road and comes back has to start again. The best time is, in Emerald's own variables.

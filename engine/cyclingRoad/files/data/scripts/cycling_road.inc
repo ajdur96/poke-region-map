@@ -1,7 +1,7 @@
 @ The timed ride over a region's Cycling Road (src/cycling_road.c). The maps' own scripts (tools/export/solvedRegion.py) set the variables first:
 @ VAR_0x8004 the road's length in steps, VAR_0x8005 the ramp (1 west, 2 east).
 
-@ Beside each ramp: offers the ride
+@ Beside each ramp: offers the ride, once every trainer on the road is beaten (the maps' scripts check that)
 CyclingRoad_EventScript_Timekeeper::
 	lock
 	faceplayer
@@ -11,6 +11,14 @@ CyclingRoad_EventScript_Timekeeper::
 	goto_if_eq VAR_RESULT, NO, CyclingRoad_EventScript_NoRide
 	special AskForCyclingRoadRide
 	msgbox CyclingRoad_Text_Ready, MSGBOX_DEFAULT
+	release
+	end
+
+@ Before the last trainer on the road is beaten
+CyclingRoad_EventScript_TrainersFirst::
+	lock
+	faceplayer
+	msgbox CyclingRoad_Text_TrainersFirst, MSGBOX_DEFAULT
 	release
 	end
 
@@ -69,6 +77,12 @@ CyclingRoad_EventScript_BagIsFull::
 CyclingRoad_EventScript_Return::
 	return
 
+CyclingRoad_Text_TrainersFirst:
+	.string "I time rides over the CYCLING ROAD.\p"
+	.string "But there are TRAINERS up there who\n"
+	.string "would stop you half way.\p"
+	.string "Beat them all, then come back!$"
+
 CyclingRoad_Text_Best:
 	.string "Your fastest ride so far:\n"
 	.string "{STR_VAR_2} seconds, bumps: {STR_VAR_1}.$"
@@ -76,8 +90,7 @@ CyclingRoad_Text_Best:
 CyclingRoad_Text_Offer:
 	.string "I time rides over the CYCLING ROAD,\n"
 	.string "from this ramp to the far one.\p"
-	.string "Bumping into things costs you points.\n"
-	.string "Battles don't cost you any time.\p"
+	.string "Bumping into things costs you points.\p"
 	.string "Shall I time your next ride?$"
 
 CyclingRoad_Text_Ready:

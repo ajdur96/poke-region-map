@@ -969,13 +969,13 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 **Decided (owner, picked from options 2026-12-30):** "Trainers and the timed ride" come next, and a good ride earns "A score and one-time prizes": Emerald's score out of 10, the best time, and a prize for the first good score and for the first perfect one.
 
-**Asked, not answered yet:** whether the clock pauses during battles. Built that way, since Claude recommends it.
+**Decided (owner, picked from options 2026-12-30):** "Beat every trainer first". The timekeepers turn everyone away until all the trainers on the road are beaten, so no battle can stop a timed ride. This replaced a clock that paused during battles, which Claude had recommended.
 
 **Proposed by Claude, told to the owner before the build:**
 
-- **Asking for a ride:** a timekeeper on a bike stands in the grass beside each ramp. Only who asks is timed, from the first tile of that ramp to the foot of the other. Coming back down the same ramp ends it without a result.
+- **Asking for a ride:** a timekeeper on a bike stands in the grass beside each ramp. Only who has beaten the trainers and asks is timed, from the first tile of that ramp to the foot of the other. Coming back down the same ramp ends it without a result.
 - **Target times grow with the road.** Route 110 is 115 steps from end to end, and there the times are Emerald's: 5 points up to 10 seconds, 4 up to 15, 3 up to 20, 2 up to 40, 1 below 60. A road twice as long gives twice the time. The points for bumps are Emerald's too.
-- **Trainers:** at most one to a square, on a straight stretch, away from bends and ramps. Each stands in one of the two lanes and looks 3 tiles along it, so whoever takes the other lane gets past without a battle, and they change lanes from one to the next.
+- **Trainers:** at most one to a square, on a straight stretch, away from bends and ramps. Each stands in one of the two lanes and looks 3 tiles along it, so whoever takes the other lane gets past without a battle, and they change lanes from one to the next. Once beaten they stay where they are, so a timed ride still steers round them.
 
 **Claude's, not ruled on:**
 
@@ -984,10 +984,10 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 **How it works:**
 
-- **The clock (`engine/cyclingRoad`, `src/cycling_road.c`)** counts the frames in which the player is free to move. A battle, the trainer walking up, text and menus all lock the player, so none of them costs time. Emerald's own clock counts everything, and the engine forgets Emerald's ride on every new map, so ours keeps its own time and bumps over the seams.
+- **The clock (`engine/cyclingRoad`, `src/cycling_road.c`)** counts the frames in which the player is free to move. Text and menus lock the player, so they cost no time. Emerald's own clock counts everything, and the engine forgets Emerald's ride on every new map, so ours keeps its own time and bumps over the seams.
 - **Saving on the road** ends a ride under way once the game is loaded again. Fainting or leaving the road ends it too. The fastest ride is saved, in Emerald's own variables.
 - **Where people stand:** `deck.js` places the trainers with the deck (`riders`) and the timekeepers on the solved ground (`host`), where they block nobody's way. `gates.js` rides the whole road past the trainers unseen, and refuses a map where that can't be done.
-- **Checked:** 48 of 48 seeds on both fixtures. In 17 of the 48 rows of towns the first square has no straight stretch long enough for a trainer. [In the game](../cycling-road/timed-ride-in-the-game.png) (`tests/emu/cyclingRoadTest.py`): untimed, turned back, timed, a battle on the way, a perfect score, both prizes, and no prize twice. On the Acro Bike the whole road took 11.8 seconds without a bump, 9 points.
+- **Checked:** 48 of 48 seeds on both fixtures. In 17 of the 48 rows of towns the first square has no straight stretch long enough for a trainer. [In the game](../cycling-road/timed-ride-in-the-game.png) (`tests/emu/cyclingRoadTest.py`): turned away, a battle, turned away again while others are unbeaten, then timed, turned back, a perfect score (the test sets the clock), both prizes, and no prize twice. On the Acro Bike the whole road took 11.8 seconds without a bump, 9 points.
 - **Not built:** the bike shop, trainers of our own beyond Emerald's five, levels that fit when the player gets there.
 
 ### The raised deck (designed 2026-12-29)

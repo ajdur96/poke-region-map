@@ -343,18 +343,19 @@ def drawnOf(q):
 ON_RAMP = 'VAR_TEMP_2'          # 1: the bike is on a ramp of the Cycling Road, 2: off it
 
 
-def rampScripts(folder, ramp, side, ride):
+def rampScripts(folder, ramp, side, ride, trainers):
     """A ramp of the Cycling Road (overworld/solver/deck.js), open to bikes only (owner, 2026-12-29), as Emerald's gatehouses do it: whoever comes on foot is
     turned back from its first tile, and on a bike the flag of the Cycling Road is set there, so the bike can't be put away up there. The ground at its foot
     clears it. Each line marks itself in ON_RAMP and speaks up again only after the other: a trigger that changes nothing runs again every frame and the
     bike stands still. The game empties ON_RAMP (0) with every map, so both lines answer to 0 too. The timed ride (engine/cyclingRoad) starts and ends on
-    the same two lines. side: 1 the west ramp, 2 the east one; ride: the road's length in steps. Returns scripts and triggers."""
+    the same two lines. side: 1 the west ramp, 2 the east one; ride: the road's length in steps; trainers: all of the road's, who
+    have to be beaten before anyone is timed (owner, 2026-12-30). Returns scripts and triggers."""
     script, off, keeper = f'{folder}_EventScript_CyclingRoadRamp', f'{folder}_EventScript_OffTheRamp', f'{folder}_EventScript_Timekeeper'
     text = f'\t.byte 0\n\n{script}::\n\tspecialvar VAR_RESULT, GetPlayerAvatarBike\n\tgoto_if_eq VAR_RESULT, 0, {script}OnFoot\n\tsetflag FLAG_SYS_CYCLING_ROAD\n\tsetvar {ON_RAMP}, 1\n' \
         f'\tsetvar VAR_0x8005, {side}\n\tspecial StartCyclingRoadRide\n\tend\n\n' \
         f'{off}::\n\tsetvar VAR_0x8004, {ride}\n\tsetvar VAR_0x8005, {side}\n\tspecialvar VAR_RESULT, FinishCyclingRoadRide\n\tclearflag FLAG_SYS_CYCLING_ROAD\n\tsetvar {ON_RAMP}, 2\n' \
         f'\tgoto_if_eq VAR_RESULT, TRUE, CyclingRoad_EventScript_Result\n\tend\n\n' \
-        f'{keeper}::\n\tsetvar VAR_0x8005, {side}\n\tgoto CyclingRoad_EventScript_Timekeeper\n\n' \
+        f'{keeper}::\n' + ''.join(f'\tgoto_if_not_defeated TRAINER_{t}, CyclingRoad_EventScript_TrainersFirst\n' for t in trainers) + f'\tsetvar VAR_0x8005, {side}\n\tgoto CyclingRoad_EventScript_Timekeeper\n\n' \
         f'{script}OnFoot::\n\tlockall\n\tmsgbox {folder}_Text_BikesOnly, MSGBOX_DEFAULT\n\tclosemessage\n\tapplymovement LOCALID_PLAYER, {folder}_Movement_BackDown\n\twaitmovement 0\n\treleaseall\n\tend\n\n' \
         f'{folder}_Movement_BackDown:\n\twalk_down\n\tstep_end\n\n{folder}_Text_BikesOnly:\n\t.string "The CYCLING ROAD is for BIKES only.$"\n'
     return text, [{'type': 'trigger', 'x': x, 'y': y + down, 'elevation': 0, 'var': ON_RAMP, 'var_value': was, 'script': name}
@@ -364,7 +365,7 @@ def rampScripts(folder, ramp, side, ride):
 # Emerald's own five trainers of the Cycling Road, with the parties they have there: trainer, on which bike, and what they say before, at the end of and after the battle
 CYCLISTS = [('JACOB', 'M', 'You came all this way without a bump?\\nLet me fix that!', 'I went down like a flat tire!', 'My VOLTORB rolls faster than my BIKE.'),
             ('JASMINE', 'F', 'No drafting behind me, please.\\nBattle me instead!', 'You blew right past me!', 'The other lane is free, you know.\\nI only look straight ahead.'),
-            ('ANTHONY', 'M', 'My legs need a rest.\\nMy POKéMON do not!', 'Now we all need a rest!', 'The clock stops while we battle, so\\nno hard feelings about your time?'),
+            ('ANTHONY', 'M', 'My legs need a rest.\\nMy POKéMON do not!', 'Now we all need a rest!', 'The timekeepers want us all beaten\\nbefore they start a clock.'),
             ('BENJAMIN_1', 'M', 'I ride this road every single day.\\nToday I battle on it too!', 'I should have kept riding!', 'Whoever takes a bend slowly comes\\nout of it fast.'),
             ('ABIGAIL_1', 'F', 'Hey! Racers have to battle me!', 'Fine, you may pass!', 'You can turn round up here. It just\\ndoesn\'t count as a timed ride.')]
 FACING = {'W': 'LEFT', 'E': 'RIGHT'}
@@ -375,12 +376,12 @@ def cyclist(sex, x, y, elevation, face, sight, script):
             'movement_range_x': 0, 'movement_range_y': 0, 'trainer_type': 'TRAINER_TYPE_NORMAL' if sight else 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': str(sight), 'script': script, 'flag': '0'}
 
 
-def deckScripts(folder, deck, trainer):
-    """What the Cycling Road brings to one square: scripts, triggers and people. trainer: the square's own of CYCLISTS, None once all of them stand on it."""
+def deckScripts(folder, deck, trainer, trainers):
+    """What the Cycling Road brings to one square: scripts, triggers and people. trainer: the square's own of CYCLISTS, None once all of them stand on it; trainers: the names of all on the road."""
     text, triggers, people = '', [], []
     if deck.get('ramp'):
         side = 1 if deck['end'] == 'W' else 2
-        text, triggers = rampScripts(folder, deck['ramp'], side, deck['ride'])
+        text, triggers = rampScripts(folder, deck['ramp'], side, deck['ride'], trainers)
         people.append(cyclist('MF'[side - 1], deck['host']['x'], deck['host']['y'], 3, deck['host']['face'], 0, f'{folder}_EventScript_Timekeeper'))
     if deck.get('rider') and trainer:
         name, sex, *said = trainer
@@ -438,7 +439,7 @@ def build(solved, name, start=None):
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
-        scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i)) if q.get('deck') else (None, [], [])
+        scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
