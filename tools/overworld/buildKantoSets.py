@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE, 'ROCK_CLIMB': 239}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'POND_WATER': 16, 'BRIDGE_OVER_OCEAN': 0x70, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE, 'ROCK_CLIMB': 239}
 FULL = (1 << 64) - 1
 
 
@@ -74,8 +74,8 @@ class Cutter:
             self.tiles.append({'palette': k, 'parts': [key[0]]})
         return FIRST_TILE + self.at[key] | k << 12
 
-    def over(self, pictures):
-        """One 8x8 tile out of several of a palette, (folder, tile, palette) from the top one down, each seen where those above it are empty."""
+    def over(self, pictures, into=None):
+        """One 8x8 tile out of several of a palette, (folder, tile, palette) from the top one down, each seen where those above it are empty; 'into' is a mixed palette that has the colours of all."""
         parts, seen = [], 0
         for folder, t, p in pictures:
             sheet = self.half(folder).sheet
@@ -83,7 +83,7 @@ class Cutter:
             mask = sum(1 << (8*y + x) for y in range(8) for x in range(8) if sheet[t//across*8 + y][t % across*8 + x]) & ~seen
             seen |= mask
             parts.append(f'{self.sources.index(folder)}:{t}:0:{self.sources.index(folder)}:{p}:{mask:x}')
-        k = self.palette(*pictures[0][::2])
+        k = into or self.palette(*pictures[0][::2])
         self.tiles.append({'palette': k, 'parts': parts})
         return FIRST_TILE + len(self.tiles) - 1 | k << 12
 
@@ -779,6 +779,8 @@ LIT, SHADED = {454: 2, 455: 3, 2: 2, 3: 3}, {456: 402, 457: 386, 402: 402, 386: 
 GRASS = {False: (2, 3, 3, 2), True: (402, 386, 386, 402)}
 POST = {'T': 852, 'M': (709, 710, 709, 710), 'F': (709, 710, 725, 726)}          # under the girder, Emerald's top end; then the lattice, down to its foot
 SHAFT, SHAFT_FOOT, POST_PALETTE = 723, 724, 3
+RIVER = {False: 286 | 1 << 12, True: 270}          # General's river, in light and in shade
+BANKS = {'f': {}, 'w': {0: 124, 2: 140}, 'e': {1: 127, 3: 143}}          # what stands on it: the bank of its west or east side, by quarter, in General's palette 3
 TREETOP = 4          # General's column of trees (metatiles 198 and 199)
 
 
@@ -787,9 +789,10 @@ def cyclingRoad(engine):
     at = lambda t, p: 0 if not t else t | p << 12 if t < 512 and p < 6 else cut.tile(DECK[t >= 512], t % 512, p, DECK[p >= 6])          # noqa: E731
     seat = cut.half(DECK[1])
     crown = cut.over([(DECK[0], TREETOP, 2), (DECK[0], GRASS[False][0], 2)])
+    mixes, damp = {}, []
     names = json.loads(subprocess.run(['node', os.path.join(ROOT, 'overworld', 'solver', 'deck.js'), '--names'], check=True, capture_output=True).stdout)
     for v in names:
-        m, dark, _, woods, top, posts = re.fullmatch(r'(\d+)(s?)(u?)(t?)(r?)(?:-(\w+))?', v['name']).groups()
+        m, dark, _, woods, top, posts, water = re.fullmatch(r'(\d+)(s?)(u?)(t?)(r?)(?:-(\w+))?(?:~([fwe]))?', v['name']).groups()
         m, posts = int(m), re.findall(r'[A-Z]e?', posts or '')
         dark = bool(dark) or m == 28
         half = cut.half(DECK[m >= 512])
@@ -810,16 +813,37 @@ def cyclingRoad(engine):
                 for q in ((4, 6) if post[0] == 'L' else (5, 7)):
                     if entries[q][0] in (0, SHAFT_FOOT):
                         entries[q] = (0, 0, 0) if post[1:] and q > 5 else (SHAFT_FOOT if post[1:] else SHAFT, POST_PALETTE, 0)
+        wet = [q for q in range(4) if entries[q][0] in GRASS[dark]] if water else []          # the river shows here
         built = [at(t, p) for t, p, _ in entries]
+        for q in wet:
+            bank, over = BANKS[water].get(q), entries[4 + q][0]
+            built[q], entries[q] = RIVER[dark or bool(bank)], (0, 0, 0)          # Emerald's banks stand on dark water
+            if bank and not over:
+                built[4 + q] = bank | 3 << 12
+            elif bank:          # the bank behind a rail or a girder: one tile of both, in a palette of both
+                damp.append((len(out), q, (DECK[over >= 512], over % 512, entries[4 + q][1]), (DECK[0], bank, 3)))
+        if water and m in (1, 28) and not posts:
+            layers = 1          # as Emerald's own water: whoever surfs is drawn over it
         if top:            # whoever comes up still has the ground's height on the tile below, and this one would hide their head: it lies under everyone
             layers = 1
         if woods:          # above the rail, the tops of the trees behind it in place of bare grass
             built[:2] = [crown, crown]
-        out.append((v['name'], [b and b | turned for b, (_, _, turned) in zip(built, entries)], layers, 'NORMAL', v['coll'], v['elev']))
+        behaviour = 'NORMAL' if not water or v['coll'] else 'BRIDGE_OVER_OCEAN' if v['elev'] == 15 else 'POND_WATER'          # Route 110's floor over the sea, and water to surf on
+        out.append((v['name'], [b and b | turned for b, (_, _, turned) in zip(built, entries)], layers, behaviour, v['coll'], v['elev']))
+    seen = {}
+    for _, _, *pictures in damp:
+        for folder, t, p in pictures:
+            sheet = cut.half(folder).sheet
+            seen.setdefault((folder, p), set()).update({sheet[t//16*8 + y][t % 16*8 + x] for y in range(8) for x in range(8)} - {0})
+    both = cut.mix(*[(f, p, sorted(ids)) for (f, p), ids in seen.items()])
+    for i, q, *pictures in damp:
+        if tuple(pictures) not in mixes:
+            mixes[tuple(pictures)] = cut.over(pictures, both)
+        out[i][1][4 + q] = mixes[tuple(pictures)]
     write('cyclingRoad', cut, out, {
-        'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29",
+        'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29, over a river asked 2026-12-30",
         'note': "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or "
-                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, r at the top of a ramp, and the posts on it.",
+                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, r at the top of a ramp, the posts on it, and after a ~ the river beneath: open water (f), or its west or east bank.",
         'tileset': 'gTileset_CyclingRoad', 'secondary': 'cyclingroad', 'folder': 'data/tilesets/secondary/cycling_road'})
 
 
