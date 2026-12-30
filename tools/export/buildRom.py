@@ -25,7 +25,7 @@ Steps:
        "enginePatches": names of engine patch sets under engine/ (engine/enginePatches.py), such as
                   "regionBlock" (X7: map layouts read from a data block written after the build by
                   tools/export/regionBlock.py). "surfMons" draws the Pokemon you surf on, with art
-                  downloaded from Team Aqua's Asset Repo (engine/surfMons/surfArt.py; credits in NOTICE);
+                  downloaded from Team Aqua's Asset Repo (engine/teamAqua.py; credits in NOTICE);
                   --surf-art (or $SURF_ART) is your own copy of that repo, or "none" to make every one from
                   the engine's follower sprites
   4. Budget check (tools/export/budget.py); new problems stop the run.

@@ -89,7 +89,7 @@ Surf sprites: a ROM built with the "surfMons" patch set draws the Pokémon you
 surf on with art from Team Aqua's Asset Repo
 (https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo, maintained by
 Pawkkie, PCG06 and Archie), whose readme makes its assets free to use and edit,
-with credit. The build downloads it (engine/surfMons/surfArt.py); none of it is
+with credit. The build downloads it (engine/teamAqua.py); none of it is
 kept in this repository. A ROM shared with these sprites should carry this list.
   Avara: Tentacool, Tentacruel, Wartortle
   EduarPokeN: Corphish, Crawdaunt, Whiscash; improved the raft that several
