@@ -1,0 +1,22 @@
+{
+  "note": "Gym leaders the engine has no sprites for (ST-20), from Team Aqua's Asset Repo. walk: 9 or 3 frames, 16 or 32 pixels wide; battle: 64x64. First tag: the first of a run of free overworld palette tags.",
+  "firstPaletteTag": "0x1140",
+  "leaders": [
+    {"name": "Falkner", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/falkner.png", "battle": "Trainer Front Sprites/Black Fragrant/falkner.png"},
+    {"name": "Bugsy", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/bugsy.png", "battle": "Trainer Front Sprites/Black Fragrant/bugsy.png"},
+    {"name": "Whitney", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/whitney.png", "battle": "Trainer Front Sprites/Black Fragrant/whitney.png"},
+    {"name": "Morty", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/morty.png", "battle": "Trainer Front Sprites/Black Fragrant/morty.png"},
+    {"name": "Chuck", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/chuck.png", "battle": "Trainer Front Sprites/Black Fragrant/chuck.png"},
+    {"name": "Jasmine", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/jasmine.png", "battle": "Trainer Front Sprites/Black Fragrant/jasmine.png"},
+    {"name": "Pryce", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/pryce.png", "battle": "Trainer Front Sprites/Black Fragrant/pryce.png"},
+    {"name": "Clair", "gen": 2, "walk": "Overworld Trainer Sprites/Black Fragrant/clair.png", "battle": "Trainer Front Sprites/Black Fragrant/clair.png"},
+    {"name": "Roark", "gen": 4, "walk": "Overworld Trainer Sprites/PurrfectDoodle/RSE/roark.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Roark.png"},
+    {"name": "Gardenia", "gen": 4, "walk": "Overworld Trainer Sprites/PurrfectDoodle/RSE/gardenia.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Gardenia.png"},
+    {"name": "Maylene", "gen": 4, "walk": "Overworld Trainer Sprites/spilledpizza/graphics/object_events/pics/people/DP_maylene.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Maylene.png"},
+    {"name": "Wake", "gen": 4, "walk": "Overworld Trainer Sprites/spilledpizza/graphics/object_events/pics/people/DP_crasher_wake.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Crasher_Wake.png"},
+    {"name": "Fantina", "gen": 4, "walk": "Overworld Trainer Sprites/spilledpizza/graphics/object_events/pics/people/DP_fantina.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Fantina.png"},
+    {"name": "Byron", "gen": 4, "walk": "Overworld Trainer Sprites/spilledpizza/graphics/object_events/pics/people/DP_byron.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Byron.png"},
+    {"name": "Candice", "gen": 4, "walk": "Overworld Trainer Sprites/PurrfectDoodle/RSE/candice.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Candice.png"},
+    {"name": "Volkner", "gen": 4, "walk": "Overworld Trainer Sprites/spilledpizza/graphics/object_events/pics/people/DP_volkner.png", "battle": "Overworld Trainer Sprites/spilledpizza/graphics/trainers/front_pics/DP_Volkner.png"}
+  ]
+}

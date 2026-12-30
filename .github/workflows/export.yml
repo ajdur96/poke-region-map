@@ -57,7 +57,7 @@ jobs:
           git sparse-checkout set --no-cone /data/layouts/ '/data/maps/*/map.json' /data/maps/map_groups.json \
             '/data/tilesets/**/metatiles.bin' /data/event_scripts.s /src/data/tilesets/ /src/data/region_map/ /src/data/wild_encounters.json /include/ /charmap.txt
       - name: Unit tests and vanilla round trip
-        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py tools/export/testPeakSnow.py tools/export/testProjectConfig.py tools/export/testSolvedRegion.py tools/export/testWildZone.py
+        run: ENGINE_DIR="$RUNNER_TEMP/engine" python -m unittest -v tools/export/testMapFormat.py tools/export/testEncounters.py tools/export/testRegionBlock.py tools/export/testRegionEvents.py tools/export/testRegionTownMap.py tools/export/testRegionHealing.py tools/export/testPeakSnow.py tools/export/testProjectConfig.py tools/export/testSolvedRegion.py tools/export/testWildZone.py tools/export/testRegionWild.py
       - name: Region checkers on the 3x3 (O7)
         run: |
           python -m unittest -v tools/overworld/testRegionCheck.py tools/overworld/testCaveRules.py
@@ -82,6 +82,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/sheer-cliffs-package
           python tools/overworld/regionCheck.py tests/fixtures/cycling-road-package
           python tools/overworld/regionCheck.py tests/fixtures/deck-towns-package
+          python tools/overworld/regionCheck.py tests/fixtures/deck-route-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -178,6 +179,10 @@ jobs:
         run: |
           python3 -m unittest -v tools/export/testSurfSheets.py
           python3 tests/emu/surfMonTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/surfMons"
+      - name: Gym leaders of Johto and Sinnoh, each met and challenged (rebuilds with a yard they stand in)
+        run: |
+          python3 -m unittest -v tools/export/testGymLeaders.py
+          python3 tests/emu/gymLeaderTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/gymLeaders"
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -205,6 +210,8 @@ jobs:
             ${{ runner.temp }}/regionEncounters/regionEncounterResult.json
             ${{ runner.temp }}/surfMons/surfMonResult.json
             ${{ runner.temp }}/surfMons/*/*.ppm
+            ${{ runner.temp }}/gymLeaders/gymLeaderResult.json
+            ${{ runner.temp }}/gymLeaders/*/*.png
           if-no-files-found: ignore
       - name: Upload the build report
         if: always()
@@ -291,6 +298,10 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/deck-towns-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckTowns_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --no-build --out "$RUNNER_TEMP/deckTowns"
           python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --out "$RUNNER_TEMP/timedRide"
+      - name: Build four squares of open land under the Cycling Road, ride over all of them and walk the winding way back below (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/deck-route-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckRoute_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-route-package --no-build --out "$RUNNER_TEMP/deckRoute"
 
   build-tasks:
     # The tasks that restore a biome, each on a small map of its own, played from start to end.

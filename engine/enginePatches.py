@@ -96,14 +96,54 @@ def addMetatiles(engine, name):
         raise EnginePatchError(f'{name}: metatile ids do not follow the tileset\'s own')
     data = {'metatiles.bin': (16, [struct.pack('<8H', *m['entries']) for m in added['metatiles']]),
             'metatile_attributes.bin': (2, [struct.pack('<H', m['attributes']) for m in added['metatiles']])}
-    for table, (size, _) in data.items():        # check both files before changing either
-        path = os.path.join(engine, added['folder'], table)
-        if os.path.getsize(path) != count*size:
+    for table, (size, rows) in data.items():        # check both files before changing either
+        with open(os.path.join(engine, added['folder'], table), 'rb') as f:
+            own = f.read()
+        if len(own) < count*size or any(own[count*size:(count + len(rows))*size]):        # room addLots left blank is free
             raise EnginePatchError(f'{added["folder"]}/{table} is not the {count} metatiles this patch knows (applied twice?)')
-    for table, (_, rows) in data.items():
-        with open(os.path.join(engine, added['folder'], table), 'ab') as f:
+    for table, (size, rows) in data.items():
+        with open(os.path.join(engine, added['folder'], table), 'r+b') as f:
+            f.seek(count*size)
             f.write(b''.join(rows))
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
+
+
+def addLots(engine, name):
+    """Put <name>/lotTiles.json's metatiles in each of its "folders", tilesets that have the palette free: under the same metatile
+    numbers in all of them, past the tileset's own, and their 8x8 tiles where no metatile and no animation uses one."""
+    with open(os.path.join(HERE, name, 'lotTiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    drawn = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']]
+    first, out = added['metatiles'][0]['id'] - NUM_PRIMARY, []
+    sources = [cutTileset.readPalettes(os.path.join(engine, 'data', 'tilesets', s)) for s in added['sources']]
+    colours = [(0, 0, 0)] + [sources[s][p][i] for s, p, i in (map(int, r.split(':')) for r in added['colours'])]
+    for path, animated in added['folders'].items():
+        folder = os.path.join(engine, path)
+        with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
+            metatiles = f.read()
+        with open(os.path.join(folder, 'metatile_attributes.bin'), 'rb') as f:
+            attributes = f.read()
+        entries = struct.unpack(f'<{len(metatiles)//2}H', metatiles)
+        used = {(e & 1023) - FIRST_SECONDARY_TILE for e in entries} | {k for a, b in animated for k in range(a, b)}
+        free = [k for k in range(1, NUM_SECONDARY_TILES) if k not in used]
+        if len(metatiles) > first*16 or len(free) < len(drawn) or any(e >> 12 == added['palette'] for e in entries):
+            raise EnginePatchError(f'{name}: no room for its metatiles, tiles or palette in {path} (applied twice?)')
+        sheet = cutTileset.readPng(os.path.join(folder, 'tiles.png'))
+        wide, at = len(sheet[0])//8, dict(enumerate(free[:len(drawn)]))
+        sheet += [[0]*8*wide for _ in range(max(0, (max(at.values())//wide + 1)*8 - len(sheet)))]
+        for k, to in at.items():
+            for y in range(8):
+                sheet[to//wide*8 + y][to % wide*8:to % wide*8 + 8] = drawn[k][y]
+        place = lambda e: e if e & 1023 < FIRST_SECONDARY_TILE else e & ~1023 | FIRST_SECONDARY_TILE + at[(e & 1023) - FIRST_SECONDARY_TILE]      # noqa: E731
+        own = cutTileset.readPalettes(folder)
+        cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
+        writePalette(os.path.join(folder, 'palettes', f'{added["palette"]:02d}.pal'), colours + [(0, 0, 0)]*(16 - len(colours)))
+        with open(os.path.join(folder, 'metatiles.bin'), 'wb') as f:
+            f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *map(place, m['entries'])) for m in added['metatiles']))
+        with open(os.path.join(folder, 'metatile_attributes.bin'), 'wb') as f:
+            f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', m['attributes']) for m in added['metatiles']))
+        out.append(os.path.basename(path))
+    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
 
 
 def turned(png, ids):
@@ -272,20 +312,34 @@ def setConfig(engine, name):
 
 
 def surfSheets(engine):
-    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones when $SURF_ART names a copy of them. Needs Pillow."""
+    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones from surfArt.py unless $SURF_ART is "none". Needs Pillow and git."""
     sys.path.insert(0, os.path.join(HERE, 'surfMons'))
     try:
         import buildSurfSheets
     except ImportError as err:
         raise EnginePatchError(f'surfMons needs Pillow (Ubuntu: python3-pil): {err}')
     try:
-        report = buildSurfSheets.build(engine, os.environ.get('SURF_ART'))
-    except buildSurfSheets.SurfSheetError as err:
+        report = buildSurfSheets.build(engine, buildSurfSheets.surfArt.find(os.environ.get('SURF_ART')))
+    except (buildSurfSheets.SurfSheetError, buildSurfSheets.surfArt.SurfArtError) as err:
         raise EnginePatchError(f'surfMons: {err}')
     return f'{len(report["art"])} surf sprites from the art, {len(report["follower"])} made from followers'
 
 
+def gymLeaders(engine):
+    """Walking and battle sprites for the leaders the engine lacks (engine/gymLeaders/addGymLeaders.py), downloaded. Needs Pillow."""
+    sys.path.insert(0, os.path.join(HERE, 'gymLeaders'))
+    try:
+        import addGymLeaders
+    except ImportError as err:
+        raise EnginePatchError(f'gymLeaders needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        return f'{len(addGymLeaders.build(engine))} gym leaders added'
+    except (addGymLeaders.GymLeaderError, addGymLeaders.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'gymLeaders: {err}')
+
+
 GENERATORS = {'surfMons': surfSheets,
+              'gymLeaders': gymLeaders,
               'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
@@ -296,7 +350,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: newTileset(engine, 'restorationTasks'),
+              'restorationTasks': lambda engine: addLots(engine, 'restorationTasks'),
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

@@ -23,7 +23,7 @@ const SEAM = 8, HIGH = 4, BOTH = 15, GROUND = 3, WATER = 1, BANK = /[we]/;
 const LONGER = 1.5, AIM = 1.65;                  // the gate's least, and what the plan asks of itself: a few trees may still give way
 const TALL = 2;                                  // how many tiles higher than Route 110's the deck stands
 const HEDGE = [N - 2, N + 1];                    // the trees at the seam
-const TRIES = 120, LONG = 600;                   // plans tried for one pair of squares; longer shapes that name the tiles
+const TRIES = 120, LONG = 600, ROWED = 300;                   // plans tried for one pair of squares; longer shapes that name the tiles, over a river and over rows of trees
 const EDGE = 2;                                  // tiles along the outer edges that stay with the trees
 const CLUMPS = 500, WOODED = 0.4;                // clumps tried, and the share of the open ground they may take
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
@@ -49,7 +49,8 @@ function build(p){
   const { wide, runs, bends, ramps, left:x0, right:x1, phase = 2, hedges = [], lies = () => null } = p;
   const at = new Map(), k = (x, y) => y*wide + x, put = (x, y, m) => { if (m !== null) at.set(k(x, y), { m }); }, row = (x, y, l) => l.forEach((m, i) => put(x + i, y, m));
   const bend = (b, x, y) => BENDS[b].cells.forEach((l, j) => row(x, y - BENDS[b].row + j, l));
-  const run = (y, x0, x1) => { for (let x = x0; x <= x1; x++) [RAIL, 762, 770, LOWER_RAIL, x % 6 === phase ? 781 : 786].forEach((m, j) => put(x, y - 1 + j, m)); };
+  const hedged = x => hedges.some(h => x >= h && x < h + 4);      // no post comes down in a row of trees
+  const run = (y, x0, x1) => { for (let x = x0; x <= x1; x++) [RAIL, 762, 770, LOWER_RAIL, x % 6 === phase && !hedged(x) ? 781 : 786].forEach((m, j) => put(x, y - 1 + j, m)); };
   const link = (x, y0, y1) => { for (let y = y0; y <= y1; y++) row(x - 1, y, [808, 741, 766, 742, 809]); [[816, 817], [824, 825], [832, 833], [840, 841]].forEach(([l, r], j) => { put(x - 1, y0 + 1 + j, l); put(x + 3, y0 + 1 + j, r); }); };
   const ramp = (x, y) => { row(x - 1, y + 2, [820, 766, 766, 821]); row(x - 1, y + 3, [828, LANDING, LANDING, 831]); row(x - 1, y + 4, [873, LANDING, LANDING, 874]); for (let j = 0; j < 3 + TALL; j++) row(x - 1, y + 5 + j, [861, LANDING, LANDING, 862]); };
   WEST_END.forEach((l, j) => row(x0, runs[0] - 1 + j, l));
@@ -60,7 +61,7 @@ function build(p){
     else { bend('eastNorth', x, y - 1); link(x + 1, z + 5, y - 3); bend('northEast', x - 2, z - 1); spans.push([y, from, x + 4, 5]); from = x + 5; spans.push([z, x, from, 3], [z, from, from, 5]); } });
   const last = runs[bends.length]; run(last, from, x1 - 2); spans.push([last, from, x1 - 2, 5]); EAST_END.forEach((l, j) => row(x1 - 1, last - 1 + j, l));
   const tops = [runs[0], last]; ramps.forEach((x, i) => ramp(x, tops[i]));
-  const hedged = x => hedges.some(h => x >= h && x < h + 4), beneath = (x, y) => !hedged(x) && spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b);
+  const beneath = (x, y) => !hedged(x) && spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b);
   // the ramp's own floor has no height (0), as every stairway: whoever comes off it takes the height of the next tile, which therefore has to be the deck's
   const cells = new Map(), offRamp = (x, y) => ramps.some((r, i) => y === tops[i] + 2 && x >= r && x <= r + 1);
   for (const [q, { m }] of at){ const x = q % wide, y = (q/wide) | 0, under = lies(x, y), open = beneath(x, y) && !offRamp(x, y);
@@ -102,11 +103,11 @@ function tiles(d, shut = () => false){
 const FAR = 9;                                   // rows between two runs that a bend joins, at the least
 const ONWARD = 1500;                             // shapes looked at
 // view: { count: squares, top, foot: the rows its tiles may take, lies(x, y): as build has it, '?' where no deck may stand over the water,
-//   quay: how many rows further in the middle run stays (a river ends in a line of rocks), shut(x, y): held by something else, known(name): is there such a tile }, all in tiles of the squares laid side by side. Yields shapes that fit
+//   quay: how many rows further in the middle run stays (a river ends in a line of rocks), shut(x, y): held by something else, known(name): is there such a tile, middle: [from, to], the rows the middle run is wanted in }, all in tiles of the squares laid side by side. Yields shapes that fit
 function* shapes(seed, view){
-  const { count, top, foot, quay = 0, lies, shut, known } = view, wide = count*N, last = wide - N, low = 7 + TALL + 2, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2);
+  const { count, top, foot, quay = 0, lies, shut, known, middle } = view, wide = count*N, last = wide - N, low = 7 + TALL + 2, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2);
   for (let n = 0; n < ONWARD; n++){
-    const pick = (i, a, b) => a + hash(seed, n, i, 0x10D) % (b - a + 1), b = pick(1, top + 1 + quay, foot - 6 - quay), ends = Array.from({ length:foot - low - top }, (_, i) => top + 1 + i).filter(y => Math.abs(y - b) >= FAR); if (!ends.length) continue;
+    const pick = (i, a, b) => a + hash(seed, n, i, 0x10D) % (b - a + 1), b = middle ? pick(1, ...middle) : pick(1, top + 1 + quay, foot - 6 - quay), ends = Array.from({ length:foot - low - top }, (_, i) => top + 1 + i).filter(y => Math.abs(y - b) >= FAR); if (!ends.length) continue;
     // each end close to its ramp, and the ramp close to its bend, so the rest of the square is free for houses
     const rows = [ends[pick(2, 0, ends.length - 1)], b, ends[pick(3, 0, ends.length - 1)]], bends = [pick(6, SEAM + 11, N - 11), pick(7, last + 6, last + 11)], ramps = [pick(8, Math.max(SEAM + 5, bends[0] - 9), bends[0] - 6), pick(9, bends[1] + 9, Math.min(bends[1] + 12, wide - 8 - SEAM))];
     const left = pick(4, Math.max(SEAM, ramps[0] - 8), ramps[0] - 5), right = pick(5, ramps[1] + 7, Math.min(ramps[1] + 10, wide - 1 - SEAM));
@@ -121,6 +122,61 @@ function* shapes(seed, view){
     if (ok) yield d;
   }
 }
+// A shape with the rows of trees of its open stretches (wind) running beneath it. ground: a stretch's cells, null elsewhere
+function wooded(d, stretches){
+  const at = build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...stretches.flatMap(s => s.hedges)] }), shut = q => stretches.some(s => q % d.wide >= s.from && q % d.wide <= s.to && s.ground[q] === Open.CLOSED);
+  for (const q of at.poles.keys()) if (!at.cells.has(q) && shut(q)) at.poles.delete(q);
+  return { d:at, tiles:tiles(at, shut) };
+}
+// The ground below a stretch of open squares of a longer deck. d: a shape (shapes), first .. last: the squares; ports: per square of the row, the rows of
+// its openings W and E and the columns of N and S. Rows of trees from the deck's far side to the edge, each with a gap at one end, send the way below
+// back and forth under the deck until it is long enough; then clumps grow. Returns { from, to: its columns, hedges: under the deck, ground: for the whole row, walk, ride, short: how
+// many steps the way below lacks }, or null where something would be cut off. shut(x, y): trees stand there anyway. more: steps it has to be longer than it would else
+const ENOUGH = 1.55;                            // the way below against the ride: a little over LONGER
+const MIDDLE = [10, 21];                        // where the middle run goes over open land, so rows of trees fit on both sides of it
+const GAP = [4, 6], APART = 4, ROWS = 16;       // how wide a gap is, the tiles between two rows of trees, and the places tried for each
+// may a row of trees stand in columns x to x + 3? Off the ramps, the seams and the other rows, and right beside a bend or well off it
+const room = (d, x, rows) => !d.ramps.some(({ foot:[r] }) => x <= r + 4 + APART && x + 3 >= r - 3 - APART) && ![...d.hedges, ...rows].some(h => Math.abs(h - x) < 4 + APART) && x > APART + 1 && x < d.wide - 5 - APART
+  && !d.bends.some(b => { const off = Math.max(b - x - 4, x - b - 7); return off !== 0 && off < APART; });
+function wind(d, seed, first, last, ports, shut = () => false, more = 0){
+  const W = d.wide, k = (x, y) => y*W + x, from = first*N, to = last*N + N - 1, [, b] = d.runs, rows = [], ramps = d.ramps.map(r => r.foot[0]), p = { ...d, ramps };
+  const has = [first === 0, (last + 1)*N === W];      // which ramps stand in it
+  const rim = []; for (let y = 0; y < H; y++) for (let x = from; x <= to; x++) if (shut(x, y)) rim.push([x, y]);
+  const lay = rows => {
+    const at = build({ ...p, hedges:[...d.hedges, ...rows.map(r => r.x)] }), ground = new Uint8Array(W*H).fill(Open.OPEN), set = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = Math.max(from, x0); x <= Math.min(to, x1); x++) if (v === Open.OPEN || !at.cells.has(k(x, y))) ground[k(x, y)] = v; };
+    set(from, 0, to, EDGE - 1, Open.CLOSED); set(from, H - EDGE, to, H - 1, Open.CLOSED);
+    for (let n = first; n <= last + 1; n++) set(n*N - EDGE, 0, n*N + EDGE - 1, H - 1, Open.CLOSED);
+    for (const r of rows) set(r.x, r.y0, r.x + 3, r.y1, Open.CLOSED);
+    for (const [x, y] of rim) set(x, y, x, y, Open.CLOSED);
+    for (let n = first; n <= last; n++){ const o = ports[n], x = n*N; for (const y of o.W || []) set(x, y, x + EDGE - 1, y, Open.OPEN); for (const y of o.E || []) set(x + N - EDGE, y, x + N - 1, y, Open.OPEN);
+      for (const c of o.N || []) set(x + c, 0, x + c, EDGE - 1, Open.OPEN); for (const c of o.S || []) set(x + c, H - EDGE, x + c, H - 1, Open.OPEN); }
+    for (const q of at.poles.keys()) if (!at.cells.has(q) && ground[q] === Open.CLOSED) at.poles.delete(q);
+    return { at, ground, wall:tiles(at) };
+  };
+  const keep = new Set(), near = keeper(keep, W);
+  d.ramps.forEach((r, i) => { if (has[i]) near(r.foot[0] - 2, r.foot[1] - 1, r.foot[0] + 3, r.foot[1] + 3); });
+  for (let n = first; n <= last; n++){ const o = ports[n], x = n*N; if (o.W) near(x, o.W[0], x + EDGE + 2, o.W[4]); if (o.E) near(x + N - EDGE - 3, o.E[0], x + N - 1, o.E[4]);
+    if (o.N) near(x + o.N[0], 0, x + o.N[4], EDGE + 2); if (o.S) near(x + o.S[0], H - EDGE - 3, x + o.S[4], H - 1); }
+  // the way to each ramp from the edge its road comes in by
+  if (has[0] && ports[first].W) near(0, ports[first].W[0], ramps[0] + 2, ports[first].W[4]);
+  if (has[1] && ports[last].E) near(ramps[1] - 1, ports[last].E[0], W - 1, ports[last].E[4]);
+  const start = has[0] ? k(...d.ramps[0].foot) : k(from, ports[first].W[2]), goal = has[1] ? k(...d.ramps[1].foot) : k(to, ports[last].E[2]);
+  const floor = steps([has[0] ? start : k(from, b)], q => q === goal || (q % W >= from && q % W <= to && onDeck(d, q)), W), ride = floor[has[1] ? goal : k(to, b)], least = AIM*ride + more;
+  const measure = l => { const under = beneathOf(l.at, l.wall, l.ground), own = q => q % W >= from && q % W <= to && under(q), far = steps([start], own, W); for (let q = 0; q < W*H; q++) if (far[q] < 0 && own(q)) return -1; return far[goal]; };
+  let laid = lay(rows), walk = measure(laid); if (walk < 0) return null;
+  for (let turn = 0; walk < least && turn < 3*(last - first + 1); turn++){
+    let best = null;
+    for (let n = 0; n < ROWS*(last - first + 1); n++){
+      const x = 2*(((from + hash(seed, turn, n, 1) % (to - from - 2))/2) | 0), north = hash(seed, turn, n, 2) % 2, gap = GAP[0] + hash(seed, turn, n, 3) % (GAP[1] - GAP[0] + 1), y0 = north ? EDGE + gap : 0, y1 = north ? H - 1 : H - 1 - EDGE - gap;
+      if (x < from || x + 3 > to || (north ? y0 > b - 1 : y1 < b + 3) || !room(d, x, rows.map(r => r.x))) continue;
+      let ok = true; for (let y = y0; y <= y1 && ok; y++) for (let i = 0; i < 4; i++) if (keep.has(k(x + i, y))) ok = false; if (!ok) continue;
+      const l = lay([...rows, { x, y0, y1 }]), w = measure(l); if (w > (best ? best.w : walk)) best = { w, l, row:{ x, y0, y1 } };
+    }
+    if (!best) break; rows.push(best.row); laid = best.l; walk = best.w;
+  }
+  const grown = clumps({ d:laid.at, wall:laid.wall, ground:laid.ground, keep, seed, W, from, to, start, goal, least });
+  return { short:Math.max(0, ENOUGH*ride + more - grown.walk), from, to, hedges:rows.map(r => r.x), ground:laid.ground, walk:grown.walk, ride, taken:grown.taken };
+}
 // all tiles any deck needs, by name: the tileset's metatiles
 function names(){
   const all = new Map(); for (const d of samples()) for (const v of tiles(d).values()) if (v.name !== '28') all.set(v.name, v);
@@ -134,10 +190,14 @@ function* samples(){
   for (let n = 0; n < LONG; n++){
     const from = N + 4 + hash(n, 1) % 10, to = 2*N - 5 - hash(n, 2) % 10, lies = (x, y) => x < from || x > to ? null : x === from ? 'w' : x === to ? 'e' : 'f';
     for (const d of shapes(hash(n, 0x5A), { count:3, top:3, foot:N - 4, lies, shut:() => false, known:() => true })){ yield d; break; } }
+  // and over open land, with rows of trees beneath wherever wind may put them
+  for (let n = 0; n < ROWED; n++) for (const d of shapes(hash(n, 0x3A), { count:3, top:3, foot:N - 4, lies:() => null, shut:() => false, known:() => true, middle:MIDDLE })){
+    const rows = []; for (let k = 0; k < 60; k++){ const x = 2*(hash(n, k, 0x0A) % (d.wide/2)); if (room(d, x, rows)) rows.push(x); }
+    yield build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...rows] }); break; }
 }
 
 // Steps from a start over both squares. ride: on the deck, else on the ground, where the ramps are shut to walkers
-function steps(from, open){
+function steps(from, open, W = 2*N){
   const far = new Int32Array(W*H).fill(-1), q = [...from]; for (const c of from) far[c] = 0;
   for (const c of q) for (const [dx, dy] of DIRS){ const x = c % W + dx, y = ((c/W) | 0) + dy, o = y*W + x; if (x < 0 || y < 0 || x >= W || y >= H || far[o] >= 0 || !open(o)) continue; far[o] = far[c] + 1; q.push(o); }
   return far;
@@ -152,26 +212,34 @@ function below(d, seed, ports){
   for (const y of ports.W) for (let x = 0; x < EDGE; x++) ground[k(x, y)] = Open.OPEN;
   for (const y of ports.E) for (let x = W - EDGE; x < W; x++) ground[k(x, y)] = Open.OPEN;
   for (const q of d.poles.keys()) if (!d.cells.has(q) && ground[q] === Open.CLOSED) d.poles.delete(q);
-  // trees grow in clumps as long as all the open ground stays joined, two tiles wide at least
-  const under = q => { const v = d.cells.get(q); return v ? v.open : !(wall.has(q) && wall.get(q).coll) && ground[q] === Open.OPEN; };
-  const feet = d.ramps.map(r => k(...r.foot)), keep = new Set(), near = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) keep.add(k(x, y)); };
+  const feet = d.ramps.map(r => k(...r.foot)), keep = new Set(), near = keeper(keep, W);
   for (const r of d.ramps) near(r.foot[0] - 2, r.foot[1] - 1, r.foot[0] + 3, r.foot[1] + 3);
   near(0, ports.W[0], d.ramps[0].foot[0] + 2, ports.W[4]); near(d.ramps[1].foot[0] - 1, ports.E[0], W - 1, ports.E[4]); near(HEDGE[0] - 3, seam[0], HEDGE[1] + 3, seam[4]);
-  const free = q => ground[q] === Open.OPEN && !wall.has(q) && !keep.has(q), all = Array.from({ length:W*H }, (_, q) => q).filter(free).length; let taken = 0;
-  const wide = q => { const x = q % W, y = (q/W) | 0; for (const [ox, oy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if ([0, 1].every(j => [0, 1].every(i => under(k(x + ox + i, y + oy + j))))) return true; return false; };
-  // until the way is long enough only those that make it longer, then any
-  const ride = steps([feet[0]], q => q === feet[1] || (d.cells.has(q) && (FLOOR.has(d.cells.get(q).m) || d.cells.get(q).m === LANDING)))[feet[1]]; let walk = steps([feet[0]], under)[feet[1]];
-  for (let n = 0; n < CLUMPS && taken < WOODED*all; n++){
-    const long = 3 + hash(seed, n, 1) % 6, short = 3 + hash(seed, n, 2) % 2, flat = hash(seed, n, 3) % 2, w = flat ? long : short, h = flat ? short : long, x0 = EDGE + hash(seed, n, 4) % (W - 2*EDGE - w), y0 = EDGE + hash(seed, n, 5) % (H - 2*EDGE - h), add = [];
+  const ride = steps([feet[0]], q => q === feet[1] || onDeck(d, q))[feet[1]], at = clumps({ d, wall, ground, keep, seed, W, from:0, to:W - 1, start:feet[0], goal:feet[1], least:AIM*ride });
+  return at.walk < AIM*ride ? null : { ground, walk:at.walk, ride, taken:at.taken };
+}
+const keeper = (keep, W) => (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) keep.add(y*W + x); };
+const onDeck = (d, q) => d.cells.has(q) && (FLOOR.has(d.cells.get(q).m) || d.cells.get(q).m === LANDING);
+// may whoever walks below stand here? wall: the deck's tiles (tiles)
+const beneathOf = (d, wall, ground) => q => { const v = d.cells.get(q); return v ? v.open : !(wall.has(q) && wall.get(q).coll) && ground[q] === Open.OPEN; };
+// Trees grow in clumps in the columns from .. to, as long as all the open ground stays joined, two tiles wide at least. They change ground.
+// start, goal: the way below runs between them, and until it takes the least steps only clumps that make it longer are let in, then any
+function clumps({ d, wall, ground, keep, seed, W, from, to, start, goal, least }){
+  const k = (x, y) => y*W + x, under = beneathOf(d, wall, ground), span = to - from + 1, inside = q => q % W >= from && q % W <= to, own = q => inside(q) && under(q);
+  const free = q => ground[q] === Open.OPEN && !wall.has(q) && !keep.has(q), all = Array.from({ length:W*H }, (_, q) => q).filter(q => inside(q) && free(q)).length; let taken = 0;
+  const wide = q => { const x = q % W, y = (q/W) | 0; for (const [ox, oy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if ([0, 1].every(j => [0, 1].every(i => own(k(x + ox + i, y + oy + j))))) return true; return false; };
+  let walk = steps([start], own, W)[goal];
+  for (let n = 0; n < CLUMPS*span/(2*N) && taken < WOODED*all; n++){
+    const long = 3 + hash(seed, n, 1) % 6, short = 3 + hash(seed, n, 2) % 2, flat = hash(seed, n, 3) % 2, w = flat ? long : short, h = flat ? short : long, x0 = from + EDGE + hash(seed, n, 4) % (span - 2*EDGE - w), y0 = EDGE + hash(seed, n, 5) % (H - 2*EDGE - h), add = [];
     let ok = true; for (let y = y0; y < y0 + h && ok; y++) for (let x = x0; x < x0 + w && ok; x++){ const q = k(x, y); if (ground[q] === Open.CLOSED && !d.cells.has(q)) continue; if (!free(q)) ok = false; else add.push(q); }
     if (!ok || add.length < 6) continue;
     for (const q of add) ground[q] = Open.CLOSED;
     // nothing is cut off, and no way pinches to a single tile beside the clump
-    const far = steps([feet[0]], under), round = []; for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (x >= 0 && y >= 0 && x < W && y < H && ground[k(x, y)] === Open.OPEN && under(k(x, y))) round.push(k(x, y));
-    let lost = false; for (let q = 0; q < W*H && !lost; q++) if (far[q] < 0 && under(q)) lost = true;
-    if (lost || (walk < AIM*ride && far[feet[1]] <= walk) || !round.every(wide)) for (const q of add) ground[q] = Open.OPEN; else { taken += add.length; walk = far[feet[1]]; }
+    const far = steps([start], own, W), round = []; for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (x >= from && y >= 0 && x <= to && y < H && ground[k(x, y)] === Open.OPEN && under(k(x, y))) round.push(k(x, y));
+    let lost = false; for (let q = 0; q < W*H && !lost; q++) if (far[q] < 0 && own(q)) lost = true;
+    if (lost || (walk < least && far[goal] <= walk) || !round.every(wide)) for (const q of add) ground[q] = Open.OPEN; else { taken += add.length; walk = far[goal]; }
   }
-  return walk < AIM*ride ? null : { ground, walk, ride, taken:taken/all };
+  return { walk, taken:taken/all };
 }
 
 // The deck over squares west and east of a seam, for the solver: what lies in each square, in its own cells. null: no place found
@@ -226,7 +294,7 @@ function rideOf(d){
   return far.get(b);
 }
 
-const api = { place, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
+const api = { MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
 if (node) module.exports = api; else root.OverworldDeck = api;
 if (node && require.main === module && process.argv.includes('--names')) console.log(JSON.stringify(names()));
 })(typeof self !== 'undefined' ? self : this);

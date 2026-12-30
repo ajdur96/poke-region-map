@@ -322,6 +322,21 @@ def diveMaps(solved, names):
     return maps, diveOf, lying
 
 
+LOT_PATCHES = ['restorationTasks', 'regionBlock', 'projectConfig']      # in this order, after every set with a tileset: the task needs the wild tables the block brings
+
+
+def lotScripts(folder, lot):
+    """The load script of a town with an abandoned parking lot (overworld/solver/lots.js), for engine/restorationTasks to pave its park over."""
+    return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {lot["x"]} + {lot["y"]} * 256\n'
+            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tgoto Depaving_OnLoad\n')
+
+
+def gardener(lot):
+    x, y = lot['gardener']
+    return {'graphics_id': 'OBJ_EVENT_GFX_EXPERT_F', 'x': x, 'y': y, 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 0, 'movement_range_y': 0,
+            'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': 'Depaving_EventScript_Gardener', 'flag': '0'}
+
+
 def startSpot(square, w):
     """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
     a square with grass trails only gives a trail cell."""
@@ -440,6 +455,8 @@ def build(solved, name, start=None):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
+        if q.get('lot'):
+            scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -467,6 +484,8 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
+    if any(q.get('lot') for q in squares):
+        patches += LOT_PATCHES
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
