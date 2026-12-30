@@ -59,6 +59,17 @@ index d7a0231..5c4dadd 100644
  #define FLAG_UNUSED_0x03A    0x3A // Unused Flag
  #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
  #define FLAG_UNUSED_0x03C    0x3C // Unused Flag
+@@ -1222,6 +1222,10 @@
+ #define FLAG_ITEM_SAFARI_ZONE_NORTH_EAST_NUGGET                     0x491
+ #define FLAG_ITEM_SAFARI_ZONE_SOUTH_EAST_BIG_PEARL                  0x492
+ 
++// poke-region-map: a flag for each spot a biome is restored from, which gives its maps their second wild tables (wild_zone.h). They take 0x493 to 0x4EF
++#define FLAG_RESTORED_SPOT_1                                        0x493
++#define RESTORED_SPOTS_MAX                                          93
++
+ #define FLAG_UNUSED_0x493                                           0x493 // Unused Flag
+ #define FLAG_UNUSED_0x494                                           0x494 // Unused Flag
+ #define FLAG_UNUSED_0x495                                           0x495 // Unused Flag
 diff --git a/include/data.h b/include/data.h
 index 40aefb6..ad31560 100644
 --- a/include/data.h
@@ -143,14 +154,15 @@ index f1e0b6a..8db4856 100644
  };
  
  struct WildEncounterTypes
-@@ -41,11 +46,17 @@ struct WildPokemonHeader
+@@ -41,11 +46,18 @@ struct WildPokemonHeader
  {
      u8 mapGroup;
      u8 mapNum;
 +    // poke-region-map, set only in the region block: a map in a biome has two entries, before and after its restoration, and
 +    // WildZone_IsInUse tells which one counts. 0: the map's only entry.
 +    u8 biome;    // 1 + its FLAG_RESTORED_* from FLAG_RESTORED_T1
-+    u8 restored; // whether the entry is the one after
++    u8 restored:1; // whether the entry is the one after
++    u8 spot:7;     // whose task restores the map, from 1; 0: only the biome's flag does
      const struct WildEncounterTypes encounterTypes[TIMES_OF_DAY_COUNT];
  };
  

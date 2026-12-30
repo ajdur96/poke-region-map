@@ -62,6 +62,7 @@ function layWater(R, fx, cliffs = new Map()){
     for (const [dx, dy] of Object.values(SIDES)) if (endsAt(fx, q, dx, dy)) for (let c = 0; c < per*per; c++)      // straight banks for the rocks to meet
       if ((dx ? dx < 0 ? c % per : per - 1 - c % per : dy < 0 ? (c/per) | 0 : per - 1 - ((c/per) | 0)) < 3) kept[at(c)] = 1;
     for (const c of [...q.path, ...q.trail]) kept[at(c)] = 1;
+    if (q.deck) for (let c = 0; c < per*per; c++) kept[at(c)] = 1;            // and straight under the Cycling Road, whose tiles know no other (deck.js)
     for (const x of q.crossings || []) for (const c of x.cells) for (const d of [-per - 1, -per, -per + 1, -1, 0, 1, per - 1, per, per + 1])
       if (c % per + ((d + per + 1) % per) - 1 >= 0 && c % per + ((d + per + 1) % per) - 1 < per && c + d >= 0 && c + d < per*per) kept[at(c + d)] = 1;
   }

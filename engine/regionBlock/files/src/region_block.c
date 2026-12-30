@@ -52,7 +52,7 @@
 
 // A 36x36 map takes about 2.7 KB, so this holds over a thousand squares. The build without it ends near 25.6 MB of 32.
 #define REGION_BLOCK_SIZE    0x400000
-#define REGION_BLOCK_VERSION 8
+#define REGION_BLOCK_VERSION 9
 #define REGION_BLOCK_HEADER  0x60
 
 // Every tileset header in src/data/tilesets/headers.h, in file order (generated when the patch is applied).
@@ -220,9 +220,9 @@ CHECK_OFFSET(struct WildEncounterTypes, rockSmashMonsInfo, 8);
 CHECK_OFFSET(struct WildEncounterTypes, fishingMonsInfo, 12);
 CHECK_VALUE(sizeof(struct WildPokemonHeader), 84);
 CHECK_OFFSET(struct WildPokemonHeader, biome, 2);
-CHECK_OFFSET(struct WildPokemonHeader, restored, 3);
 CHECK_OFFSET(struct WildPokemonHeader, encounterTypes, 4);
 CHECK_VALUE(FLAG_RESTORED_SM1 - FLAG_RESTORED_T1, 24); // the 25 biomes, one after another
+CHECK_VALUE(RESTORED_SPOTS_MAX, 93); // a spot has the seven bits above WildPokemonHeader.restored
 CHECK_VALUE(TIME_MORNING, 0);
 CHECK_VALUE(TIME_NIGHT, 3);
 CHECK_VALUE(MAP_GROUP(MAP_UNDEFINED), 0xFF);

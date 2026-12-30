@@ -712,10 +712,10 @@ function townKit(R){
     laid:id => { const k = R.states.findIndex(s => s.id === id && s.cls === 'M' && s.elev === 3); return k >= 0 ? k : R.states.findIndex(s => s.id === id && (s.id !== CityLay.TALL || s.free)); }, top:{ left:c.AAAB, mid:c.AABB, right:c.AABA }, under:(a, b) => !!((R.compat[1][a][b >>> 5] >>> (b & 31)) & 1) };
 }
 // a town square: the openings of any square, but its streets and buildings come from town.js
-function townTopo(R, fx, sq, seed, water, edge){
+function townTopo(R, fx, sq, seed, water, edge, free = () => true){      // free(x, y): what else its houses and streets keep off
   const N = fx.N, topo = chisel({ ...sq, path:[], trail:[], crossings:[] }, fx, seed, water), shut = nearScenery(edge.patch, N);
   if (!R.buildings) return { why:`the ${R.json.secondary} rule set has no buildings` };
-  const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
+  const clear = (x, y) => x >= 1 && y >= 1 && x < N - 1 && y < N - 1 && free(x, y) && !shut(y*N + x) && !(water && water.any && water.near(x, y, 1));
   const lay = (clear, from = 0, to = TOWN_TRIES) => { let t = null; for (let k = from; k < to && (!t || t.why); k++) t = Town.layTown(sq, N, fx.cell, townKit(R), clear, k ? hash32(seed, 0x7043, k) : hash32(seed, 0x7043)); return t; };
   let t = null, cave = null;
   if (sq.landmark){                                         // a dungeon's second door finds its place first, then the town is laid round it, with as many buildings as it can keep
@@ -872,19 +872,79 @@ function sheerTopo(R, fx, sq, seed, water, at){
   topo.walls = body; topo.hold = at.hold; topo.sheer = { ...at.about, secondary:R.sheer.secondary };
   return topo;
 }
-// The Cycling Road's deck over two squares joined west to east (deck.js), which plans both squares whole: Map square -> topology
-function deckTopos(R, fx, log){
-  const N = fx.N, out = new Map();
-  for (const sm of fx.seams){ const A = fx.squares[sm.a], B = fx.squares[sm.b]; if (sm.side !== 'E' || !A.deck || !B.deck || !R.deck) continue;
-    const rows = t => Array.from({ length:fx.pathWidth + 2 }, (_, k) => t*fx.cell - 1 + k);      // as chisel opens a port
-    const at = Deck.place(hash32(fx.seed, sm.a, 0xDEC), { W:rows(A.ports.W), E:rows(B.ports.E), seam:rows(A.ports.E) }); if (!at) return { why:`square (${A.x}, ${A.y}): no place for the Cycling Road` };
-    at.squares.forEach((t, i) => { const walls = new Map([...t.walls].map(([c, v]) => [c, R.deck.tiles[v.name]])), reserved = new Uint8Array(N*N), road = new Set(), under = new Set([...t.walls.keys()]);
-      for (const side of ['W', 'E']) for (const c of t.openings[side]){ const inward = side === 'W' ? 1 : -1; for (let d = 0; d < 3; d++) reserved[c + inward*d] = 2; }
-      // the dirt road runs from the square's outer side and stops in the grass before the ramp
-      const out0 = t.openings[i ? 'E' : 'W'].slice(1, -1), foot = t.deck.ramp.foot[0]; for (const c of out0) for (let x = i ? N - 1 : 0; i ? x > foot + 3 : x < foot - 2; x += i ? -1 : 1){ const k = c - c % N + x; if (under.has(k)) break; road.add(k); reserved[k] = 1; }
-      out.set(i ? sm.b : sm.a, { reserved, openings:t.openings, road, walls, hold:new Set(), ground:t.ground, laid:true, deck:{ ...t.deck, secondary:R.deck.secondary, walk:at.walk, ride:at.ride } }); });
-    log.push(`square (${A.x}, ${A.y}): the Cycling Road over the seam to (${B.x}, ${B.y}), ${at.ride} steps long; the way below ${at.walk}`); }
+// The Cycling Road's deck over squares joined west to east (deck.js): Map square -> topology
+function deckTopos(R, fx, log, water, edges){
+  const N = fx.N, out = new Map(), next = new Map(R.deck ? fx.seams.filter(s => s.side === 'E' && fx.squares[s.a].deck && fx.squares[s.b].deck).map(s => [s.a, s.b]) : []), later = new Set(next.values());
+  for (const first of next.keys()){ if (later.has(first)) continue;
+    const row = [first]; while (next.has(row[row.length - 1])) row.push(next.get(row[row.length - 1]));
+    const long = row.length > 2 || row.some(i => fx.squares[i].town || water[i].any), t = long ? longDeck(R, fx, row, water, edges, log) : pairDeck(R, fx, row, log); if (t.why) return t;
+    for (const [i, o] of t) out.set(i, o); }
   return out;
+}
+// over two squares of open land, which deck.js plans whole: the way below winds
+function pairDeck(R, fx, [a, b], log){
+  const N = fx.N, out = new Map(), A = fx.squares[a], B = fx.squares[b];
+  const rows = t => Array.from({ length:fx.pathWidth + 2 }, (_, k) => t*fx.cell - 1 + k);      // as chisel opens a port
+  const at = Deck.place(hash32(fx.seed, a, 0xDEC), { W:rows(A.ports.W), E:rows(B.ports.E), seam:rows(A.ports.E) }); if (!at) return { why:`square (${A.x}, ${A.y}): no place for the Cycling Road` };
+  at.squares.forEach((t, i) => { const walls = new Map([...t.walls].map(([c, v]) => [c, R.deck.tiles[v.name]])), reserved = new Uint8Array(N*N), road = new Set(), under = new Set([...t.walls.keys()]);
+    for (const side of ['W', 'E']) for (const c of t.openings[side]){ const inward = side === 'W' ? 1 : -1; for (let d = 0; d < 3; d++) reserved[c + inward*d] = 2; }
+    // the dirt road runs from the square's outer side and stops in the grass before the ramp
+    const out0 = t.openings[i ? 'E' : 'W'].slice(1, -1), foot = t.deck.ramp.foot[0]; for (const c of out0) for (let x = i ? N - 1 : 0; i ? x > foot + 3 : x < foot - 2; x += i ? -1 : 1){ const k = c - c % N + x; if (under.has(k)) break; road.add(k); reserved[k] = 1; }
+    out.set(i ? b : a, { reserved, openings:t.openings, road, walls, hold:new Set(), ground:t.ground, laid:true, deck:{ ...t.deck, secondary:R.deck.secondary } }); });
+  log.push(`square (${A.x}, ${A.y}): the Cycling Road over the seam to (${B.x}, ${B.y}), ${at.ride} steps long; the way below ${at.walk}`);
+  return out;
+}
+// over any row of squares, some of them towns, some with a river: a shape that keeps off the streets and the water's corners, then each square laid out round it
+const DECKS = 40, ROOMY = 8, QUAY = 6;                      // shapes tried, and how many of them for one that leaves the towns all their houses; rows between the rocks a river ends in and the deck
+function longDeck(R, fx, row, water, edges, log){
+  const N = fx.N, sq = row.map(i => fx.squares[i]), name = `square (${sq[0].x}, ${sq[0].y})`, count = row.length, wide = count*N;
+  if (sq.some(q => q.landmark || (q.town && q.town.city !== undefined))) return { why:`${name}: the Cycling Road can't cross a landmark or a city yet` };
+  const seeds = row.map(i => hash32(fx.seed, i, 0x70)), plain = sq.map((q, n) => chisel(q.town ? { ...q, path:[], trail:[], crossings:[] } : q, fx, seeds[n], water[row[n]])), held = new Uint8Array(wide*N);
+  // streets and roads with a tile of grass round them, the openings, and the border's own trees
+  sq.forEach((q, n) => { const main = q.town ? new Set(Town.mainStreet(q, N, fx.cell).flatMap(([x0, y0, x1, y1]) => { const l = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) l.push(y*N + x); return l; })) : plain[n].road, patch = edges[row[n]].patch;
+    const hold = (c, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++){ const x = n*N + c % N + i, y = ((c/N) | 0) + j; if (x >= 0 && y >= 0 && x < wide && y < N) held[y*wide + x] = 1; } };
+    for (const c of main) hold(c, 1); for (const c of Object.values(plain[n].openings).flat()) hold(c, 1); for (const c of patch.keys()) hold(c, 1); });
+  const names = R.water ? new Map(Object.entries(R.water.shapes).map(([k, s]) => [s, { fill:'f', w:'w', e:'e' }[k] || '?'])) : new Map();
+  const lies = (x, y) => { const n = (x/N) | 0, w = x < 0 || y < 0 || x >= wide || y >= N ? null : water[row[n]]; if (!w || !w.any) return null; const X = x % N; return w.wet(X, y) || w.rock(X, y) ? w.rock(X, y) || w.span(X, y) || w.shut(X, y) ? '?' : names.get(w.state(X, y)) || '?' : null; };
+  // its tiles keep off the edges other tilesets draw; where the region ends only the trees that close it are left
+  const near = dy => sq.some(q => fx.squares.some(o => !o.look && o.y === q.y + dy && Math.abs(o.x - q.x) < 2)), top = near(-1) ? Deck.SEAM : Open.EDGE + 1, foot = N - 1 - (near(1) ? Deck.SEAM : Open.EDGE + 1);
+  let tried = 0, why = 'no shape fits', best = null; const houses = sq.reduce((n, q) => n + (q.town ? q.town.buildings.length : 0), 0);
+  for (const d of Deck.shapes(hash32(fx.seed, row[0], 0xDEC), { count, top, foot, quay:row.some(i => water[i].any) ? QUAY : 0, lies, shut:(x, y) => held[y*wide + x] === 1, known:k => R.deck.tiles[k] !== undefined })){
+    if (tried++ >= (best ? ROOMY : DECKS)) break;
+    const tiles = Deck.tiles(d), under = (x, y) => tiles.has(y*wide + x), out = new Map(); why = null;
+    for (const [n, i] of row.entries()){ const t = roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], { d, tiles, n, under }); if (t.why){ why = t.why; break; } out.set(i, t); }
+    if (why) continue;
+    const kept = [...out.values()].reduce((n, t) => n + (t.buildings ? t.buildings.length : 0), 0); if (!best || kept > best.kept) best = { d, out, kept }; if (kept === houses) break;
+  }
+  if (best){ log.push(`${name}: the Cycling Road over ${count} squares, ${Deck.rideOf(best.d)} steps long, with ${best.kept} of ${houses} buildings beside it`); return best.out; }
+  return { why:`${name}: no place for the Cycling Road (${why})` };
+}
+// one square of a long deck: its own streets, houses, paths and shores, with the deck's tiles over them and a way from the ramp to the rest
+function roundDeck(R, fx, sq, seed, water, edge, { d, tiles, n, under }){
+  const N = fx.N, wide = d.wide, own = new Map(), body = new Set(), near = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (under(n*N + x + i, y + j)) return true; return false; };
+  const topo = sq.town ? townTopo(R, fx, sq, seed, water, edge, (x, y) => !near(x, y)) : chisel(sq, fx, seed, water); if (topo.why) return topo;
+  for (const [q, v] of tiles) if (((q % wide)/N | 0) === n){ const c = ((q/wide) | 0)*N + q % wide - n*N; own.set(c, v); if (v.coll || v.elev === Deck.HIGH || v.elev === 0) body.add(c); }
+  topo.walls = topo.walls || new Map(); topo.hold = new Set([...(topo.hold || []), ...body]);
+  const shut = nearScenery(edge.patch, N), clear = (x, y) => !shut(y*N + x) && !(water.any && water.wet(x, y)), solid = { body:new Set([...topo.walls.keys(), ...body]), hold:new Set() }, end = n === 0 ? 0 : (n + 1)*N === wide ? 1 : -1, spot = ([x, y]) => [x - n*N, y];
+  const ramp = end < 0 ? null : { foot:spot(d.ramps[end].foot), landing:d.ramps[end].landing.map(spot), top:d.ramps[end].top.map(spot) };
+  if (ramp && !Landmark.approach({ ...solid, start:ramp.foot }, topo.reserved, N, clear)) return { why:'a ramp nobody gets to' };
+  // the ground beneath, and in its shadow, is open, but for the trees that close the edges
+  const mine = new Set(); for (const [c, v] of own){ const x = c % N, dry = !(water.any && water.wet(x, (c/N) | 0));
+    if (v.name === '28' && (x === 0 || x === N - 1)) continue;
+    topo.walls.set(c, R.deck.tiles[v.name]); if (!body.has(c) && dry && !topo.reserved[c]) mine.add(c); }
+  // each part of it that no way comes to gets one; shade that none can come to is left to the trees
+  const beside = c => [c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1, c - N, c + N].filter(k => k >= 0 && k < N*N);
+  while (mine.size){
+    const part = [mine.values().next().value]; mine.delete(part[0]); let joined = false;
+    for (const c of part) for (const k of beside(c)){ if (mine.delete(k)) part.push(k); else if (topo.reserved[k] && !body.has(k)) joined = true; }
+    if (!joined) joined = part.some(c => Landmark.approach({ ...solid, start:[c % N, (c/N) | 0] }, topo.reserved, N, clear));
+    if (joined) for (const c of part) topo.reserved[c] = topo.reserved[c] || 2;
+    else if (part.every(c => own.get(c).name === '28')) for (const c of part) topo.walls.delete(c);
+    else return { why:'ground under the deck that nobody gets to' };
+  }
+  topo.beneath = new Set([...own.keys()].filter(c => topo.reserved[c] && !body.has(c)));      // clearings grow on from it
+  topo.deck = { seam:[d.runs[1], d.runs[1] + 1], secondary:R.deck.secondary, ...(ramp ? { ramp } : {}) };
+  return topo;
 }
 // Rock over the closed ground of the rocky squares, drawn as one field so it runs on over the seams (range.js), before any other tile is chosen
 function layRange(R, fx, topo, edges, water, avoid = []){
@@ -985,7 +1045,7 @@ function solveOnce(R, fx, opts){
     for (const i of turn) if (hills.size < want && !hills.has(i) && !raised.has(i) && !fx.squares[i].flat && !fx.squares[i].landmark){ const t = hillTopo(R, fx, fx.squares[i], hash32(fx.seed, i, 0x70), water[i], edges[i]); if (t) hills.set(i, t); else full.push(i); }
     log.push(`relief: ${hills.size} hills of ${want} wanted, ${crossed.size/2} of them over an edge${full.length ? `; no room in ${full.map(i => `(${fx.squares[i].x}, ${fx.squares[i].y})`).join(' ')}` : ''}`);
   }
-  const decks = deckTopos(R, fx, log); if (decks.why) return { ok:false, log, reject:decks.why };
+  const decks = deckTopos(R, fx, log, water, edges); if (decks.why) return { ok:false, log, reject:decks.why };
   const cities = cityTopos(R, fx, water, edges); if (cities.why) return { ok:false, log, reject:cities.why };
   for (const [i, sq] of fx.squares.entries()){
     const seed = hash32(fx.seed, i, 0x70), t = decks.has(i) ? decks.get(i) : cities.has(i) ? cities.get(i) : sq.town ? townTopo(R, fx, sq, seed, water[i], edges[i]) : sq.landmark ? landmarkTopo(R, fx, sq, seed, water[i], edges[i]) : sheer.has(i) ? sheerTopo(R, fx, sq, seed, water[i], sheer.get(i)) : hills.get(i) || raised.get(i) || chisel(sq, fx, seed, water[i]);
@@ -997,7 +1057,7 @@ function solveOnce(R, fx, opts){
   if (!disagree) agreeRoads(fx, topo);
   if (disagree) return { ok:false, log, reject:disagree };
   const blocksToSolve = seamBlocks(fx);
-  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold } = topo[i]; return c => near(c) || !!(water[i].any && water[i].rock(c % fx.N, (c/fx.N) | 0)) || !!(walls && walls.has(c)) || !!(hold && hold.has(c)); };
+  const shutIn = i => { const near = nearScenery(edges[i].patch, fx.N), { walls, hold, beneath } = topo[i]; return c => near(c) || !!(water[i].any && water[i].rock(c % fx.N, (c/fx.N) | 0)) || !!(walls && walls.has(c) && !(beneath && beneath.has(c))) || !!(hold && hold.has(c)); };
   // in rocky squares a cave's mountain gives up the grass round it, to grow into the range
   fx.squares.forEach((sq, i) => { if (!sq.rocky) delete topo[i].peak; else if (topo[i].peak) for (const c of topo[i].peak.ring) topo[i].reserved[c] = 0; });
   // squares that carry the plan's masses have their open ground planned; the O6 and X4 grass fixtures don't

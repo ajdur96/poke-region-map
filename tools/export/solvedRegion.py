@@ -403,7 +403,7 @@ def build(solved, name, start=None):
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
-        scripts, triggers = rampScripts(folder, q['deck']['ramp']) if q.get('deck') else (None, [])
+        scripts, triggers = rampScripts(folder, q['deck']['ramp']) if q.get('deck', {}).get('ramp') else (None, [])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {

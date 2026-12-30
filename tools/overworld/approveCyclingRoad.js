@@ -7,23 +7,27 @@ const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '.
 const Deck = require(path.join(ROOT, 'overworld', 'solver', 'deck.js')), { kbIndex } = require(path.join(ROOT, 'overworld', 'solver', 'gates.js')), { loadKb } = require(path.join(ROOT, 'overworld', 'solver', 'loadKb.js')), FILE = path.join(ROOT, 'overworld', 'approvedPairs.json');
 const load = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const WOOD = [198, 199];        // Emerald's column of trees: it runs under the deck at the seam, in at the rail and out below the girder
+const RIVER = { f:161, w:184, e:186 };      // General's river and its two banks
 const ids = new Map(load('engine/cyclingRoad/metatiles.json').metatiles.map(m => [m.name, m.id])), id = v => ids.get(v.name) ?? +v.name;
 
 function pairs(){
   const rules = load('overworld/solver/rules-rustboro.json'), field = new Set(rules.states.filter(s => s.free && s.cls !== 'P').map(s => s.id)), grass = { east:[[], []], south:[[], []] }, behind = [];
   for (const d of ['east', 'south']) for (const [a, b, n] of rules[d]){ const [i, j] = [rules.states[a], rules.states[b]]; if (!i.free || !j.free || !n) continue; if (j.id === 1 && field.has(i.id)) grass[d][0].push(i.id); if (i.id === 1 && field.has(j.id)) grass[d][1].push(j.id);
     if (d === 'south' && WOOD.includes(i.id) && !j.walk) behind.push(j.id); }
-  const set = { east:new Set(), south:new Set() }, { W, H, HEDGE } = Deck, lists = Object.values(Deck.RANGE), total = lists.reduce((n, l) => n*l.length, 1);
-  for (let n = 0; n < total; n++){ let r = n; const d = Deck.build(Deck.params(i => { const v = r % lists[i].length; r = (r/lists[i].length) | 0; return v; })), t = Deck.tiles(d);
+  // over a river: whatever Emerald has above and below its water and its banks
+  const wet = {}; for (const [l, m] of Object.entries(RIVER)){ const of = i => rules.states[i].id, all = rules.south.filter(([a, b, n]) => n && rules.states[a].cls === 'W' && rules.states[b].cls === 'W'); wet[l] = [all.filter(([, b]) => of(b) === m).map(([a]) => of(a)), all.filter(([a]) => of(a) === m).map(([, b]) => of(b))]; }
+  const set = { east:new Set(), south:new Set() }, { H } = Deck;
+  for (const d of Deck.samples()){ const t = Deck.tiles(d), W = d.wide, hedged = x => d.hedges.some(h => x >= h && x < h + 4), under = q => d.lies ? d.lies(q % W, (q/W) | 0) : null;
     for (const [q, v] of t){ const x = q % W, y = (q/W) | 0, a = id(v);
       for (const [dir, dx, dy] of [['east', 1, 0], ['south', 0, 1]]){
         // beside the deck, and instead of its shadow, there may be trees
         const next = x + dx < W && y + dy < H ? t.get(q + dy*W + dx) : null, last = x >= dx && y >= dy ? t.get(q - dy*W - dx) : null, soft = o => !o || o.name === '28';
-        if (dy && soft(next) && v.name !== '28' && x >= HEDGE[0] && x <= HEDGE[1]) for (const b of behind) set[dir].add(a*1024 + b);
-        if (next) set[dir].add(a*1024 + id(next)); if (soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (soft(last)) for (const b of dy && v.name === '754t' ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
+        if (dy && soft(next) && v.name !== '28' && hedged(x)) for (const b of behind) set[dir].add(a*1024 + b);
+        const l = under(q); if (l && dy){ if (!next) for (const b of wet[l][1]) set[dir].add(a*1024 + b); if (!last) for (const b of wet[l][0]) set[dir].add(b*1024 + a); }
+        if (next) set[dir].add(a*1024 + id(next)); if (!l && soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (!l && soft(last)) for (const b of dy && v.name === '754t' ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
   const vanilla = kbIndex(loadKb(), 'cyclingroad').pairs, list = d => [...set[d]].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }
-const make = () => ({ id:'cycling-road', secondary:'cyclingroad', status:'pictures approved by the owner 2026-12-29', why:"The Cycling Road's raised deck after Emerald's Route 110, on grass and with longer posts (engine/cyclingRoad, overworld/solver/deck.js). Written by tools/overworld/approveCyclingRoad.js.", ...pairs() });
+const make = () => ({ id:'cycling-road', secondary:'cyclingroad', status:'pictures approved by the owner 2026-12-29; over a river asked 2026-12-30', why:"The Cycling Road's raised deck after Emerald's Route 110, on grass and with longer posts (engine/cyclingRoad, overworld/solver/deck.js). Written by tools/overworld/approveCyclingRoad.js.", ...pairs() });
 module.exports = { make };
 if (require.main === module){
   const set = make(), text = fs.readFileSync(FILE, 'utf8'), line = `  ${JSON.stringify(set)}`, at = JSON.parse(text).sets.find(s => s.id === set.id);
