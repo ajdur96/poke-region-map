@@ -8,3 +8,4 @@ __pycache__/
 /chelsa/
 data/sst/_source/
 overworld/solver/out/
+*.gba
