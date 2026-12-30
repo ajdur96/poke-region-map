@@ -155,15 +155,17 @@ function build(profiles, res, opt = {}){
     for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
       locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, locals, tagged, spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, places:new Map(res.zones.map(z => [z.id, z])), locals, tagged, spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 /* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
    ones before; "restoration" has each map's biome, the number of the spot that restores it, and the ones after. Restoring replaces the badges a species waited for, so
-   there are no unlocks: every Pokémon in a table can be met from the start. */
+   there are no unlocks: every Pokémon in a table can be met from the start. "places" has the square of each map, and the kind and number of a dungeon's
+   floor, for the maps the solver drew (tools/export/regionWild.py). */
 function gameFile(r){
   const tablesOf = gen => gen.json.wild_encounter_groups[0].encounters, zonesOf = gen => Object.fromEntries(Object.entries(gen.json.zone_progression).map(([map, { unlocks, ...z }]) => [map, z]));
   return { wild_encounter_groups:r.before.json.wild_encounter_groups, zone_progression:zonesOf(r.before),
+    places:Object.fromEntries(r.before.zones.map(z => { const { square:{ x, y }, dungeon:d } = r.places.get(z.id); return [z.map, { kind:z.kind, square:[x, y], ...(d ? { dungeon:d.kind, floor:d.floor } : {}) }]; })),
     restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), spots:Object.fromEntries(r.before.zones.map(z => [z.map, r.spots.of[z.id]])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
 }
 
