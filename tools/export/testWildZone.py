@@ -31,6 +31,11 @@ typedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef uint32_t u3
 #define FLAG_BADGE01_GET 1
 #define FLAG_SYS_GAME_CLEAR 9
 #define FLAG_RESTORED_T1 100
+#define FLAG_RESTORED_SPOT_1 200
+#define RESTORED_SPOTS_MAX 93
+#define HEADER_NONE 0xFFFF
+#define MAP_UNDEFINED 0xFFFF
+#define MAP_GROUP(map) ((map) >> 8)
 #define TIMES_OF_DAY_COUNT 4
 #define LURE_STEP_COUNT gLure
 enum TimeOfDay { TIME_MORNING, TIME_DAY, TIME_EVENING, TIME_NIGHT };
@@ -38,7 +43,10 @@ enum WildPokemonArea { WILD_AREA_LAND };
 struct WildPokemon { u8 minLevel, maxLevel; u16 species; };
 struct WildZone;
 struct WildPokemonInfo { u8 encounterRate; const struct WildPokemon *wildPokemon; const struct WildZone *zone; const u8 *unlockBadges; };
-struct WildPokemonHeader { u8 mapGroup, mapNum, biome, restored; };
+struct WildPokemonHeader { u8 mapGroup, mapNum, biome, restored:1, spot:7; };
+extern struct WildPokemonHeader gWildMonHeaders[];
+u32 GetCurrentMapWildMonHeaderId(void);
+void FlagSet(u32);
 extern u32 gLure;
 u32 FlagGet(u32), Random(void);
 enum TimeOfDay GetTimeOfDay(void);
@@ -47,8 +55,12 @@ u8 ChooseWildMonLevel(const struct WildPokemon *, u8, enum WildPokemonArea);
 MAIN = '''
 #include "global.h"
 #include "wild_zone.h"
-u32 gLure, gBadges, gTime, gRestored, gSeed = 1;
-u32 FlagGet(u32 flag) { return flag <= gBadges || (gRestored && flag == gRestored); }
+u32 gLure, gBadges, gTime, gSeed = 1, gMap;
+u8 gFlags[400];
+struct WildPokemonHeader gWildMonHeaders[20];
+u32 FlagGet(u32 flag) { return flag <= gBadges || gFlags[flag]; }
+void FlagSet(u32 flag) { gFlags[flag] = 1; }
+u32 GetCurrentMapWildMonHeaderId(void) { return gMap; }
 u32 Random(void) { gSeed = gSeed * 1103515245 + 24691; return gSeed >> 16; }
 enum TimeOfDay GetTimeOfDay(void) { return gTime; }
 u8 ChooseWildMonLevel(const struct WildPokemon *mons, u8 slot, enum WildPokemonArea area)
@@ -150,16 +162,44 @@ class WildZoneTest(unittest.TestCase):
                         compared += len(want)
         self.assertGreater(compared, 1000)
 
+    def restoredFlags(self, *flags):
+        state = (ctypes.c_uint8 * 400).in_dll(self.game, 'gFlags')
+        state[:] = [n in flags for n in range(400)]
+        return state
+
     def testRestoredBiome(self):
-        """Of a map's two entries one is in use, whichever biomes are restored; a map without a biome has only the one."""
-        restored = ctypes.c_uint32.in_dll(self.game, 'gRestored')
-        inUse = lambda biome, after: bool(self.game.WildZone_IsInUse(bytes([0, 16, biome, after])))  # noqa: E731
+        """Of a map's two entries one is in use, whichever biomes and spots are restored; a map without a biome has only the one."""
+        inUse = lambda biome, after, spot=0: bool(self.game.WildZone_IsInUse(bytes([0, 16, biome, after | spot << 1])))  # noqa: E731
         self.setState(0)
-        for flag, want in ((0, (True, False)), (101, (False, True)), (100, (True, False)), (102, (True, False))):  # biome 2 is flag 101
-            restored.value = flag
-            self.assertEqual((inUse(2, 0), inUse(2, 1)), want, flag)
+        for flags, spot, want in (((), 0, 0), ((101,), 0, 1), ((100,), 0, 0), ((102,), 0, 0),  # biome 2 is flag 101
+                                  ((), 5, 0), ((204,), 5, 1), ((203, 205), 5, 0), ((101,), 5, 1), ((200,), 0, 0), ((292,), 93, 1)):  # spot 5 is flag 204
+            self.restoredFlags(*flags)
+            self.assertEqual((inUse(2, 0, spot), inUse(2, 1, spot)), (not want, bool(want)), (flags, spot))
             self.assertTrue(inUse(0, 0))
-        restored.value = 0
+        self.restoredFlags()
+
+    def testSpots(self):
+        """Finishing a spot restores its maps and no others; the last one of a biome restores the biome."""
+        maps = [(0, 2, 1), (1, 2, 1), (2, 2, 2), (3, 4, 3), (4, 2, 7), (5, 0, 0), (6, 4, 0)]  # map, biome, spot; map 6 has only its biome's flag
+        entries = [bytes([0, m, b, after | s << 1]) for m, b, s in maps for after in ((0, 1) if b else (0,))]
+        table = b''.join(entries) + bytes([255, 255, 0, 0])
+        ctypes.memmove(ctypes.byref((ctypes.c_uint8 * 80).in_dll(self.game, 'gWildMonHeaders')), table, len(table))
+        here, flags = ctypes.c_uint32.in_dll(self.game, 'gMap'), self.restoredFlags()
+        self.setState(0)
+
+        def go(number):  # the entry in use, as the engine's own search picks it
+            here.value = next(i for i, e in enumerate(entries) if e[1] == number and self.game.WildZone_IsInUse(e))
+        restored = lambda: [m for m, *_ in maps if go(m) or self.game.WildZone_IsMapRestored()]  # noqa: E731
+        self.assertEqual(restored(), [])
+        for at, left, want in ((1, 2, [0, 1]), (1, 2, [0, 1]), (4, 1, [0, 1, 4]), (3, 1, [0, 1, 3, 4]), (2, 0, [0, 1, 2, 3, 4]), (6, 0, [0, 1, 2, 3, 4, 6])):
+            go(at)
+            self.assertEqual(self.game.WildZone_GetSpot(), dict((m, s) for m, _, s in maps)[at])
+            self.assertEqual(self.game.WildZone_FinishSpot(), left, at)
+            self.assertEqual(restored(), want)
+        self.assertEqual([n for n in range(100, 125) if flags[n]], [101, 103])
+        here.value = 0xFFFF  # a map without wild Pokemon
+        self.assertEqual((self.game.WildZone_GetSpot(), self.game.WildZone_IsMapRestored(), self.game.WildZone_FinishSpot()), (0, 0, 0))
+        self.restoredFlags()
 
     def testSlotsAndCanMeet(self):
         zone = {'floor': 2, 'top_offset': -6, 'evolutions': [

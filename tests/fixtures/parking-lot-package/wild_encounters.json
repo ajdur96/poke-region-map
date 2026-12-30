@@ -1,5 +1,5 @@
 {
-  "note": "Made up for trying the task, not a Forge export: who lives on the test lot before and after it is restored.",
+  "note": "Made up for trying the task, not a Forge export: who lives on the test lot before and after it is restored. Route 101 is a second spot, so the lot restores only its own map.",
   "wild_encounter_groups": [
     {
       "label": "gWildMonHeaders",
@@ -352,6 +352,282 @@
               }
             ]
           }
+        },
+        {
+          "map": "MAP_ROUTE101",
+          "base_label": "gRoute101_Morning",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_ROUTE101",
+          "base_label": "gRoute101_Day",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_ROUTE101",
+          "base_label": "gRoute101_Evening",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_ROUTE101",
+          "base_label": "gRoute101_Night",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
         }
       ]
     }
@@ -361,11 +637,17 @@
       "floor": 5,
       "top_offset": -14,
       "evolutions": []
+    },
+    "MAP_ROUTE101": {
+      "floor": 5,
+      "top_offset": -14,
+      "evolutions": []
     }
   },
   "restoration": {
     "biomes": {
-      "MAP_PARKING_LOT": "T7"
+      "MAP_PARKING_LOT": "T7",
+      "MAP_ROUTE101": "T7"
     },
     "encounters": [
       {
@@ -643,6 +925,282 @@
             }
           ]
         }
+      },
+      {
+        "map": "MAP_ROUTE101",
+        "base_label": "gRoute101_Morning",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_ROUTE101",
+        "base_label": "gRoute101_Day",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_ROUTE101",
+        "base_label": "gRoute101_Evening",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_ROUTE101",
+        "base_label": "gRoute101_Night",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
       }
     ],
     "zone_progression": {
@@ -650,7 +1208,16 @@
         "floor": 5,
         "top_offset": -14,
         "evolutions": []
+      },
+      "MAP_ROUTE101": {
+        "floor": 5,
+        "top_offset": -14,
+        "evolutions": []
       }
+    },
+    "spots": {
+      "MAP_PARKING_LOT": 1,
+      "MAP_ROUTE101": 2
     }
   }
 }
