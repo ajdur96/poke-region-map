@@ -2,7 +2,8 @@
 
 What it does and how to turn it on: the `surfMons` row in `engine/README.md`.
 
-**The drawn art is not in this repo.** The project it comes from names its artists (its `credits.txt` and readme) but states no licence. Ask before sharing a ROM built with it, and credit the artists. The builds in CI run without it.
+**The drawn art is not in this repo.** The build downloads it from Team Aqua's Asset Repo at the commit in `surfArt.py`. That repo's readme makes its assets free to use and edit, with credit, but it has no licence file, so the art stays out of here. The artists are credited in `NOTICE`; give that list to whoever gets a ROM with these sprites.
 
-Checked by hand on Dec 26 2026, in the emulator, with the art: all 250 sheets, each surfed out, west, east, north and back ashore, with no sprite or palette left behind.
+`surfArt.py` also holds what the sheets don't say themselves: which frames come first, and which shiny sheets don't fit their normal one. Check both when the commit changes.
+
 Not checked: a partner surfing behind the player, who keeps Emerald's ride.

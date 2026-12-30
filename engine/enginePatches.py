@@ -312,15 +312,15 @@ def setConfig(engine, name):
 
 
 def surfSheets(engine):
-    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones when $SURF_ART names a copy of them. Needs Pillow."""
+    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones from surfArt.py unless $SURF_ART is "none". Needs Pillow and git."""
     sys.path.insert(0, os.path.join(HERE, 'surfMons'))
     try:
         import buildSurfSheets
     except ImportError as err:
         raise EnginePatchError(f'surfMons needs Pillow (Ubuntu: python3-pil): {err}')
     try:
-        report = buildSurfSheets.build(engine, os.environ.get('SURF_ART'))
-    except buildSurfSheets.SurfSheetError as err:
+        report = buildSurfSheets.build(engine, buildSurfSheets.surfArt.find(os.environ.get('SURF_ART')))
+    except (buildSurfSheets.SurfSheetError, buildSurfSheets.surfArt.SurfArtError) as err:
         raise EnginePatchError(f'surfMons: {err}')
     return f'{len(report["art"])} surf sprites from the art, {len(report["follower"])} made from followers'
 
