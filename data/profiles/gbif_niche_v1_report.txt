@@ -1,7 +1,8 @@
-680 taxa, 655 usable
-214 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machop, machoke, machamp, geodude, graveler, magnemite, magneton, grimer, muk, gastly, haunter, gengar, voltorb, electrode, cubone, marowak, hitmonlee, hitmonchan, koffing, weezing, chansey, mr-mime, jynx, porygon, aerodactyl, dragonite, chikorita, cleffa, igglybuff, togepi, misdreavus, unown, wobbuffet, porygon2, tyrogue, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, ralts, kirlia, gardevoir, makuhita, hariyama, nosepass, sableye, mawile, aron, lairon, aggron, meditite, medicham, lunatone, solrock, baltoy, claydol, armaldo, castform, shuppet, banette, duskull, dusclops, chimecho, absol, wynaut, snorunt, glalie, bagon, beldum, cranidos, rampardos, shieldon, bastiodon, mismagius, chingling, bronzor, bronzong, bonsly, mime-jr, happiny, spiritomb, magnezone, tangrowth, electivire, porygon-z, gallade, probopass, dusknoir, froslass, rotom, munna, roggenrola, boldore, gigalith, timburr, gurdurr, conkeldurr, throh, sawk, darumaka, darmanitan, sigilyph, yamask, cofagrigus, archen, archeops, trubbish, garbodor, gothita, gothorita, gothitelle, solosis, duosion, reuniclus, vanillite, vanillish, vanilluxe, klink, klang, klinklang, elgyem, beheeyem, litwick, lampent, chandelure, haxorus, cryogonal, golett, golurk, pawniard, bisharp, hydreigon, flabebe, floette, florges, honedge, doublade, aegislash, spritzee, aromatisse, swirlix, slurpuff, tyrunt, tyrantrum, amaura, aurorus, sylveon, carbink, klefki, trevenant, bergmite, avalugg, comfey, sandygast, palossand, minior, mimikyu, drampa, dhelmise, jangmo-o, hakamo-o, rolycoly, carkol, coalossal, sinistea, polteageist, hatenna, hattrem, hatterene, impidimp, morgrem, grimmsnarl, mr-rime, runerigus, milcery, alcremie, falinks, stonjourner, indeedee, dracozolt, arctozolt, dracovish, arctovish, duraludon, drakloak, dragapult, nacli, naclstack, garganacl, charcadet, armarouge, ceruledge, tinkatink, tinkatuff, tinkaton, varoom, revavroom, tatsugiri, dudunsparce, kingambit, frigibax, arctibax, baxcalibur, gimmighoul, gholdengo, poltchageist, sinistcha, archaludon
+743 taxa, 716 usable
+130 species without a climate niche: clefairy, clefable, jigglypuff, wigglytuff, machoke, machamp, geodude, graveler, magnemite, magneton, muk, haunter, gengar, electrode, marowak, hitmonlee, hitmonchan, weezing, chansey, mr-mime, jynx, dragonite, chikorita, togepi, wobbuffet, porygon2, hitmontop, smoochum, elekid, blissey, larvitar, pupitar, kirlia, gardevoir, hariyama, lairon, aggron, medicham, claydol, armaldo, castform, banette, dusclops, chimecho, glalie, bagon, beldum, rampardos, bastiodon, mismagius, bronzong, bonsly, magnezone, tangrowth, electivire, porygon-z, gallade, probopass, dusknoir, froslass, munna, boldore, gigalith, gurdurr, conkeldurr, darmanitan, cofagrigus, archeops, garbodor, gothorita, gothitelle, solosis, duosion, reuniclus, vanillite, vanillish, vanilluxe, klang, klinklang, beheeyem, lampent, chandelure, haxorus, golurk, bisharp, hydreigon, floette, florges, doublade, aegislash, aromatisse, swirlix, slurpuff, tyrantrum, aurorus, sylveon, trevenant, avalugg, palossand, jangmo-o, hakamo-o, rolycoly, carkol, coalossal, polteageist, hattrem, hatterene, morgrem, grimmsnarl, mr-rime, runerigus, milcery, alcremie, drakloak, dragapult, naclstack, garganacl, armarouge, ceruledge, tinkatuff, tinkaton, varoom, revavroom, dudunsparce, kingambit, arctibax, baxcalibur, gholdengo, sinistcha, archaludon
 
 SPARSE    Ambystoma andersoni: 1 cells
+NO MATCH  Capsicum annuum var. glabriusculum (GBIF answered EXACT)
 SPARSE    Chrysomallon squamiferum: 3 cells
 SPARSE    Daubentonia madagascariensis: 16 cells
 SPARSE    Dionaea muscipula: 18 cells
@@ -23,6 +24,7 @@ SPARSE    Rafflesia arnoldi: 6 cells
 SPARSE    Rafflesia keithii: 16 cells
 SPARSE    Rhinopithecus: 16 cells
 SPARSE    Rhinopithecus roxellana: 7 cells
+NO MATCH  Sanguina nivaloides (GBIF answered HIGHERRANK)
 SPARSE    Theridion grallator: 11 cells
 SPARSE    Tokudaia: 1 cells
 SPARSE    Vini ultramarina: 10 cells
@@ -36,7 +38,9 @@ SEA       Balaenoptera musculus (Linnaeus, 1758) (GBIF species profiles marine; 
 SEA       Balaenopteridae (GBIF species profiles marine; open-sea share 44%): sea temperature from 242 of 263 cells; land climate not used
 SEA       Balistoides conspicillum (Bloch & Schneider, 1801) (GBIF species profiles marine; open-sea share 85%): sea temperature from 512 of 512 cells; land climate not used
 SEA       Bathynomus A.Milne-Edwards, 1879 (GBIF species profiles marine; open-sea share 89%): sea temperature from 462 of 483 cells; land climate not used
+SEA       Boreogadus saida (Lepechin, 1774) (GBIF species profiles marine; open-sea share 97%): sea temperature from 1010 of 1015 cells; land climate not used
 SEA       Brachyura (no profile; open-sea share 68%): sea temperature from 567 of 601 cells; land climate not used
+SEA       Carcharhinus leucas (Müller & Henle, 1839) (GBIF species profiles marine; open-sea share 33%): sea temperature from 68 of 76 cells; land climate not used
 SEA       Carcharodon carcharias (Linnaeus, 1758) (GBIF species profiles marine; open-sea share 56%): sea temperature from 343 of 378 cells; land climate not used
 SEA       Cardisoma Latreille, 1828 (GBIF species profiles marine; open-sea share 36%): sea temperature from 514 of 538 cells; land climate not used
 SEA       Chasmodes saburrae Jordan & Gilbert, 1882 (GBIF species profiles marine; open-sea share 29%): sea temperature from 134 of 143 cells; land climate not used
@@ -100,8 +104,10 @@ SEA       Neomonachus schauinslandi (Matschie, 1905) (GBIF species profiles mari
 SEA       Nephropidae (GBIF species profiles marine; open-sea share 77%): sea temperature from 84 of 92 cells; land climate not used
 SEA       Nudibranchia (GBIF species profiles marine; open-sea share 30%): sea temperature from 295 of 322 cells; land climate not used
 SEA       Octopoda (GBIF species profiles marine; open-sea share 55%): sea temperature from 426 of 447 cells; land climate not used
+SEA       Ocypode quadrata (Fabricius, 1787) (GBIF species profiles marine; open-sea share 33%): sea temperature from 535 of 545 cells; land climate not used
 SEA       Ocypodidae (GBIF species profiles marine; open-sea share 26%): sea temperature from 693 of 739 cells; land climate not used
 SEA       Odobenus rosmarus (Linnaeus, 1758) (GBIF species profiles marine; open-sea share 66%): sea temperature from 299 of 311 cells; land climate not used
+SEA       Otaria flavescens (Shaw, 1800) (GBIF species profiles marine; open-sea share 54%): sea temperature from 391 of 428 cells; land climate not used
 SEA       Pagophilus groenlandicus (Erxleben, 1777) (GBIF species profiles marine; open-sea share 54%): sea temperature from 422 of 489 cells; land climate not used
 SEA       Paguridae (GBIF species profiles marine; open-sea share 33%): sea temperature from 536 of 599 cells; land climate not used
 SEA       Pectinidae (GBIF species profiles marine; open-sea share 36%): sea temperature from 346 of 362 cells; land climate not used
