@@ -6,6 +6,6 @@
 4. **Checked:** `testDeck.js`, 48 of 48 seeds, and in `export.yml` › `build-city-landmarks` the walk (`regionWalkTest.py`) and the ride (`cyclingRoadTest.py`).
 5. **The game can be built in a cloud session:** `bash tools/export/ciToolchain.sh` installs the compiler and the emulator in seconds, a first build takes about 5 minutes on 4 cores, and each game test about 15 seconds. Never run two builds in one engine folder at once: it leaves broken object files.
 6. **Decisions logged:** overworld.md › Cycling Road › Trainers and the timed ride.
-7. **For Hub:** the flags `FLAG_UNUSED_0x1E2` and `0x1E3` are taken (the two prizes). `restorationTasks/hooks.patch` doesn't apply once every other patch set is in, with or without this change: they add tilesets at the same line of `graphics.h`. No region needs both yet.
-8. **Question for the owner:** whether the prizes fit (Carbos for 8 points, Choice Scarf for 10).
+7. **For Hub:** the flags `FLAG_UNUSED_0x1DE` to `0x1E3` are taken (the six prizes). `restorationTasks/hooks.patch` doesn't apply once every other patch set is in, with or without this change: they add tilesets at the same line of `graphics.h`. No region needs both yet.
+8. **Question for the owner:** whether the six prizes fit (one for each score from 5 to 10).
 9. **Next step:** long stretches of open land, or the bike shop.

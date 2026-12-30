@@ -31,7 +31,8 @@ CyclingRoad_EventScript_NoRide::
 	release
 	end
 
-@ At the foot of the far ramp, after FinishCyclingRoadRide: the result, and a prize for the first good ride and the first perfect one
+@ At the foot of the far ramp, after FinishCyclingRoadRide: the result, and a prize for every score from 5 to 10, each once.
+@ A good ride brings the prizes of the lower scores too, if they are still to be had
 CyclingRoad_EventScript_Result::
 	lockall
 	copyvar VAR_TEMP_3, VAR_0x8006
@@ -39,9 +40,14 @@ CyclingRoad_EventScript_Result::
 	buffernumberstring STR_VAR_3, VAR_TEMP_3
 	msgbox CyclingRoad_Text_Result, MSGBOX_DEFAULT
 	call_if_eq VAR_TEMP_4, TRUE, CyclingRoad_EventScript_Fastest
-	call_if_lt VAR_TEMP_3, 8, CyclingRoad_EventScript_TryAgain
-	call_if_ge VAR_TEMP_3, 8, CyclingRoad_EventScript_GoodRide
-	call_if_ge VAR_TEMP_3, 10, CyclingRoad_EventScript_PerfectRide
+	call_if_ge VAR_TEMP_3, 5, CyclingRoad_EventScript_Prize5
+	call_if_ge VAR_TEMP_3, 6, CyclingRoad_EventScript_Prize6
+	call_if_ge VAR_TEMP_3, 7, CyclingRoad_EventScript_Prize7
+	call_if_ge VAR_TEMP_3, 8, CyclingRoad_EventScript_Prize8
+	call_if_ge VAR_TEMP_3, 9, CyclingRoad_EventScript_Prize9
+	call_if_ge VAR_TEMP_3, 10, CyclingRoad_EventScript_Prize10
+	call_if_eq VAR_TEMP_3, 10, CyclingRoad_EventScript_PerfectRide
+	call_if_lt VAR_TEMP_3, 10, CyclingRoad_EventScript_TryAgain
 	closemessage
 	releaseall
 	end
@@ -54,20 +60,56 @@ CyclingRoad_EventScript_TryAgain::
 	msgbox CyclingRoad_Text_TryAgain, MSGBOX_DEFAULT
 	return
 
-CyclingRoad_EventScript_GoodRide::
-	goto_if_set FLAG_UNUSED_0x1E2, CyclingRoad_EventScript_Return @ had the prize for a good ride
-	msgbox CyclingRoad_Text_GoodRide, MSGBOX_DEFAULT
+CyclingRoad_EventScript_Prize5::
+	goto_if_set FLAG_UNUSED_0x1DE, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize5, MSGBOX_DEFAULT
+	giveitem ITEM_X_SPEED, 3
+	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
+	setflag FLAG_UNUSED_0x1DE
+	return
+
+CyclingRoad_EventScript_Prize6::
+	goto_if_set FLAG_UNUSED_0x1DF, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize6, MSGBOX_DEFAULT
+	giveitem ITEM_SALAC_BERRY
+	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
+	setflag FLAG_UNUSED_0x1DF
+	return
+
+CyclingRoad_EventScript_Prize7::
+	goto_if_set FLAG_UNUSED_0x1E0, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize7, MSGBOX_DEFAULT
+	giveitem ITEM_QUICK_CLAW
+	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
+	setflag FLAG_UNUSED_0x1E0
+	return
+
+CyclingRoad_EventScript_Prize8::
+	goto_if_set FLAG_UNUSED_0x1E2, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize8, MSGBOX_DEFAULT
 	giveitem ITEM_CARBOS
 	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
 	setflag FLAG_UNUSED_0x1E2
 	return
 
-CyclingRoad_EventScript_PerfectRide::
-	goto_if_set FLAG_UNUSED_0x1E3, CyclingRoad_EventScript_Return @ had the prize for a perfect ride
-	msgbox CyclingRoad_Text_PerfectRide, MSGBOX_DEFAULT
+CyclingRoad_EventScript_Prize9::
+	goto_if_set FLAG_UNUSED_0x1E1, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize9, MSGBOX_DEFAULT
+	giveitem ITEM_POWER_ANKLET
+	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
+	setflag FLAG_UNUSED_0x1E1
+	return
+
+CyclingRoad_EventScript_Prize10::
+	goto_if_set FLAG_UNUSED_0x1E3, CyclingRoad_EventScript_Return
+	msgbox CyclingRoad_Text_Prize10, MSGBOX_DEFAULT
 	giveitem ITEM_CHOICE_SCARF
 	goto_if_eq VAR_RESULT, FALSE, CyclingRoad_EventScript_BagIsFull
 	setflag FLAG_UNUSED_0x1E3
+	return
+
+CyclingRoad_EventScript_PerfectRide::
+	msgbox CyclingRoad_Text_PerfectRide, MSGBOX_DEFAULT
 	return
 
 CyclingRoad_EventScript_BagIsFull::
@@ -110,15 +152,29 @@ CyclingRoad_Text_Fastest:
 	.string "It's your fastest ride so far!$"
 
 CyclingRoad_Text_TryAgain:
-	.string "There's a prize for 8 points, and a\n"
-	.string "better one for all 10.$"
+	.string "There's a prize for every score\n"
+	.string "from 5 to 10. Come and ride again!$"
 
-CyclingRoad_Text_GoodRide:
-	.string "What a ride! This is for you.$"
+CyclingRoad_Text_Prize5:
+	.string "The prize for 5 points is yours!$"
+
+CyclingRoad_Text_Prize6:
+	.string "The prize for 6 points is yours!$"
+
+CyclingRoad_Text_Prize7:
+	.string "The prize for 7 points is yours!$"
+
+CyclingRoad_Text_Prize8:
+	.string "The prize for 8 points is yours!$"
+
+CyclingRoad_Text_Prize9:
+	.string "The prize for 9 points is yours!$"
+
+CyclingRoad_Text_Prize10:
+	.string "The prize for 10 points is yours!$"
 
 CyclingRoad_Text_PerfectRide:
-	.string "All 10 points! Nobody rides better.\n"
-	.string "You've earned this.$"
+	.string "All 10 points! Nobody rides better.$"
 
 CyclingRoad_Text_BagIsFull:
 	.string "Your BAG is full. Make some room and\n"

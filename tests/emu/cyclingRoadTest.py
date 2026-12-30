@@ -9,9 +9,9 @@ One playthrough over a road from west to east, with a battle against the trainer
   2. on the way back the first trainer battles and is beaten; the timekeeper still wants the others
   3. with all beaten (the test sets the others' flags) the timekeeper offers the ride: declined, then accepted, but the player rides back down the
      same ramp and nothing is timed
-  4. asked again, the whole road is ridden at full speed: the clock agrees with the frames that went by, over the seams too
+  4. asked again, the whole road is ridden at full speed: the clock agrees with the frames that went by, over the seams too, and 9 points bring the prizes for 5 to 9
   5. the east timekeeper tells the fastest time; on the way back the clock is set to a short ride without bumps just before the far ramp: 10 points,
-     and both prizes come
+     and only the last prize comes
   6. bumps into the rail are counted, and kept over the seams; another ride of 10 points brings no prize again
 Exit code 0 when every step held.
 """
@@ -32,7 +32,7 @@ import regionWalkTest as rwt  # noqa: E402
 import walkTest  # noqa: E402
 from regionNewMapTest import compileDriver  # noqa: E402
 
-GOOD, PERFECT = 'FLAG_UNUSED_0x1E2', 'FLAG_UNUSED_0x1E3'
+PRIZES = {5: 'FLAG_UNUSED_0x1DE', 6: 'FLAG_UNUSED_0x1DF', 7: 'FLAG_UNUSED_0x1E0', 8: 'FLAG_UNUSED_0x1E2', 9: 'FLAG_UNUSED_0x1E1', 10: 'FLAG_UNUSED_0x1E3'}          # score: the flag once it is given
 ROUTE_110, FPS = 115, 60
 
 
@@ -132,7 +132,8 @@ def main():
     route('to the west ramp', grid, west['foot'])
     route('over, untimed', road, east['foot'])
     is_('nobody timed it', 'sRidingFrom', 0)
-    flag('no prize', GOOD, 0)
+    for n, f in PRIZES.items():
+        flag(f'no prize for {n}', f, 0)
 
     # back into the first trainer's lane
     sight = {(trainer[0] + ahead*k, trainer[1]): (True, 4) for k in range(1, first['sight'] + 1)}
@@ -167,6 +168,8 @@ def main():
     read('timed bumps', 'sRideBumps', 2)
     do('shot|the result|300', 'tap|read on|A|300', 'shot|the score|1', 'tap|read on|A|300', 'shot|the fastest|1')
     closed('the result is read', 'A')
+    for n, f in PRIZES.items():          # 9 points on the Acro Bike
+        flag(f'the prize for {n}' if n < 10 else 'not yet the last', f, int(n < 10))
 
     ask(east, 2, yes='best')
     route('to the east ramp', grid, east['foot'])
@@ -176,8 +179,7 @@ def main():
         route('down the west ramp', road, west['foot'], 4)
         do(*[f for n in range(5 if prizes else 14) for f in ('shot|10 points|300', 'tap|read on|A|1')])
         closed('the prizes', 'A')
-        flag('the first prize', GOOD, 1)
-        flag('the second prize', PERFECT, 1)
+        flag('the last prize', PRIZES[10], 1)
         if prizes:
             break
         ask(west, 1, yes='best')
