@@ -1,0 +1,656 @@
+{
+  "note": "Made up for trying the task, not a Forge export: who lives on the test lot before and after it is restored.",
+  "wild_encounter_groups": [
+    {
+      "label": "gWildMonHeaders",
+      "for_maps": true,
+      "fields": [
+        {
+          "type": "land_mons",
+          "encounter_rates": [
+            20,
+            20,
+            10,
+            10,
+            10,
+            10,
+            5,
+            5,
+            4,
+            4,
+            1,
+            1
+          ]
+        },
+        {
+          "type": "water_mons",
+          "encounter_rates": [
+            60,
+            30,
+            5,
+            4,
+            1
+          ]
+        },
+        {
+          "type": "rock_smash_mons",
+          "encounter_rates": [
+            60,
+            30,
+            5,
+            4,
+            1
+          ]
+        },
+        {
+          "type": "fishing_mons",
+          "encounter_rates": [
+            70,
+            30,
+            60,
+            20,
+            20,
+            40,
+            40,
+            15,
+            4,
+            1
+          ],
+          "groups": {
+            "old_rod": [
+              0,
+              1
+            ],
+            "good_rod": [
+              2,
+              3,
+              4
+            ],
+            "super_rod": [
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          }
+        }
+      ],
+      "encounters": [
+        {
+          "map": "MAP_PARKING_LOT",
+          "base_label": "gParkingLot_Morning",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_PARKING_LOT",
+          "base_label": "gParkingLot_Day",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_PARKING_LOT",
+          "base_label": "gParkingLot_Evening",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        },
+        {
+          "map": "MAP_PARKING_LOT",
+          "base_label": "gParkingLot_Night",
+          "land_mons": {
+            "encounter_rate": 20,
+            "mons": [
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MACHOP"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_RATTATA"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TIMBURR"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PIDOVE"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_PANCHAM"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_MEOWTH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_TRUBBISH"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_ARON"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              },
+              {
+                "min_level": 5,
+                "max_level": 5,
+                "species": "SPECIES_GRIMER"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "zone_progression": {
+    "MAP_PARKING_LOT": {
+      "floor": 5,
+      "top_offset": -14,
+      "evolutions": []
+    }
+  },
+  "restoration": {
+    "biomes": {
+      "MAP_PARKING_LOT": "T7"
+    },
+    "encounters": [
+      {
+        "map": "MAP_PARKING_LOT",
+        "base_label": "gParkingLot_Morning",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_PARKING_LOT",
+        "base_label": "gParkingLot_Day",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_PARKING_LOT",
+        "base_label": "gParkingLot_Evening",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      },
+      {
+        "map": "MAP_PARKING_LOT",
+        "base_label": "gParkingLot_Night",
+        "land_mons": {
+          "encounter_rate": 20,
+          "mons": [
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_MACHOP"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_COMBEE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_TIMBURR"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_FLETCHLING"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PANCHAM"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUDEW"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_SMOLIV"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_RATTATA"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_ARON"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_PIDOVE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            },
+            {
+              "min_level": 5,
+              "max_level": 5,
+              "species": "SPECIES_BUTTERFREE"
+            }
+          ]
+        }
+      }
+    ],
+    "zone_progression": {
+      "MAP_PARKING_LOT": {
+        "floor": 5,
+        "top_offset": -14,
+        "evolutions": []
+      }
+    }
+  }
+}

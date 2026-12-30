@@ -76,6 +76,8 @@ for _f in ('src/forge/townPacking.js', 'src/forge/cityShapes.js', 'src/forge/squ
     rep(f'<script src="{_f}"></script>', '<script>\n' + open(os.path.join(ROOT, *_f.split('/')), encoding='utf-8').read() + '\n</script>')
 _dd = open(os.path.join(ROOT, 'encounters', 'dungeonData.js'), encoding='utf-8').read()
 rep('<script src="encounters/dungeonData.js"></script>', '<script>\n' + _dd + '\n</script>')
+_cr = open(os.path.join(ROOT, 'src', 'forge', 'cyclingRoad.js'), encoding='utf-8').read()
+rep('<script src="src/forge/cyclingRoad.js"></script>', '<script>\n' + _cr + '\n</script>')
 _tm = open(os.path.join(ROOT, 'overworld', 'tileModel.js'), encoding='utf-8').read()
 rep('<script src="overworld/tileModel.js"></script>', '<script>\n' + _tm + '\n</script>')
 _ta = open(os.path.join(ROOT, 'overworld', 'templateAtlas.js'), encoding='utf-8').read()
@@ -139,6 +141,7 @@ function askText(label, def){                      // in-page replacement for pr
     setTimeout(() => $('dlgInput').focus(), 50);
   });
 }
+askLanes = () => {};                               // a made-up region has no real lanes
 showWiki = () => {};                               // the hosted demo can't reach Wikipedia
 
 const DEMO_KPS = 5;                                // km per grid square for fictional regions

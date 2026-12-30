@@ -74,6 +74,7 @@ def world(pkg, maps, kb):
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
     owner = {}
+    shut = rc.bikesOnly(maps)               # the Cycling Road's ramps, to whoever is on foot
     bridges, water = set(), set()
     for s in sq:
         sec = secondary(maps[s['map']])
@@ -88,7 +89,15 @@ def world(pkg, maps, kb):
                 if 'BRIDGE' in behaviour(sec, mid):
                     bridges.add((ox + x, oy + y))
                 owner[(ox + x, oy + y)] = (s['map'], x, y)
+    for c in [c for c, o in owner.items() if o in shut]:
+        grid[c] = (False, 0)
     return grid, owner, bridges, water, N, H
+
+
+def tilesOf(maps, c):
+    m, x, y = c
+    b = maps[m]['blocks']
+    return b['collision'][y][x], b['elevation'][y][x], b['metatile'][y][x]
 
 
 def fits(e, t):
@@ -259,6 +268,33 @@ def plan(pkg, maps, kb, doorsOnly=False):
             cur = then[1]
             moves.append((then[0].lower(), owner[cur], then[2]))
             elev = grid[cur][1]
+    # the Cycling Road: turned back on foot, then ridden from ramp to ramp over the seam, where the bike can't be put away; down there it can. Back again below it
+    decks = [s for s in sq.values() if 'deck' in s] if not doorsOnly else []
+    for s in decks[:1]:
+        o = decks[1]
+        foot, far = at(s, s['deck']['ramp']['foot']), at(o, o['deck']['ramp']['foot'])
+        ride = {c: (coll == 0 and (c in (foot, far) or mid >= NUM_PRIMARY), e) for c, (coll, e, mid) in ((c, tilesOf(maps, owner[c])) for c in grid)}
+
+        def go(cells, goal):
+            nonlocal cur, elev
+            path, _, e = bfs(cells, cur, elev, {goal})
+            if path is None:
+                fail(f'no way from {owner[cur]} to {owner[goal]} at the Cycling Road')
+            for n, d in enumerate(path):
+                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                moves.append((d, owner[cur], *(['shotDeck'] if n % 12 == 6 else [])))
+            elev = e
+        for end, other in ((foot, far), (far, None)):
+            go(grid, end)
+            moves.append(('U', owner[end], 'turned'))
+            if other:
+                moves.append(('U', owner[end], 'bike'))
+                middle = min((c for c in ride if ride[c] == (True, 4) and owner[c][0] == o['map']), key=lambda c: c)
+                go(ride, middle)
+                moves.append(('U', owner[middle], 'bike'))
+                go(ride, other)
+                moves.append(('U', owner[other], 'bike'))
+        go(grid, foot)
     # over the edge on top of every hill that runs on into the next square, and back
     def topped(m, c):
         return maps[m]['blocks']['metatile'][c // N][c % N] == HILLTOP
