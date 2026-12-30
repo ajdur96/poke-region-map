@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""A game to try a restoration task in (docs/specs/restoration-tasks.md): builds the task's solved test map and gives it wild Pokemon.
+
+    python3 tools/export/playTask.py [hollow-logs] [--engine DIR] [--out FILE.gba]
+
+New Game starts beside the task with a Mudkip and 30 Master Balls, and the tall grass there has Pokemon that can help. The engine is cloned the
+first time, as buildRom.py does; --engine defaults to buildRom.py's own copy. Needs what buildRom.py needs. The ROM is for you alone: it holds
+Nintendo's code and art. Depaving has its own: playDepaving.py.
+"""
+import argparse
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import buildRom  # noqa: E402
+import engineManifest  # noqa: E402
+import mapFormat as mf  # noqa: E402
+import quickStart  # noqa: E402
+import regionBlock  # noqa: E402
+import regionWild  # noqa: E402
+
+TASKS = ['hollow-logs']       # tests/fixtures/<name>-package
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('task', nargs='?', choices=TASKS, default=TASKS[0])
+    ap.add_argument('--engine', default=buildRom.DEFAULT_ENGINE)
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
+    a = ap.parse_args()
+    engine, out = os.path.abspath(a.engine), os.path.abspath(a.out or a.task + '.gba')
+    package = os.path.join(REPO, 'tests', 'fixtures', a.task + '-package')
+    with tempfile.TemporaryDirectory() as folder:
+        if subprocess.run([sys.executable, os.path.join(HERE, 'buildRom.py'), package, '--engine', engine, '--quick-start', '--no-build',
+                           '--report', os.path.join(folder, 'report.json')]).returncode:
+            sys.exit(1)
+        give = f'        ScriptGiveMon({quickStart.STARTER}, {quickStart.STARTER_LEVEL}, ITEM_NONE);\n'
+        quickStart.apply(engine, [('src/new_game.c', give, give + '        AddBagItem(ITEM_MASTER_BALL, 30); // playTask\n'),
+                                  ('src/new_game.c', '#include "constants/moves.h"\n', '#include "constants/moves.h"\n#include "item.h" // playTask\n')],
+                         start=mf.readJson(os.path.join(package, 'forge_package.json'))['quickStart'])
+        buildRom.build(engine, a.jobs, print)
+        region = os.path.join(folder, 'region.json')
+        regionWild.write(package, mf.readJson(os.path.join(package, 'wild_encounters.json')), region)
+        regionBlock.writeRom(os.path.join(engine, 'pokeemerald.gba'), out, [], engine, region, engineManifest.make(engine))
+    print(f'\nReady to play: {out}')
+
+
+if __name__ == '__main__':
+    main()

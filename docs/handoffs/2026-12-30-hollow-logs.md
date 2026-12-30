@@ -4,7 +4,7 @@
     - `overworld/solver/logs.js`: `chooseLogs(solved, portions)` puts four fallen logs on one map of each forest portion. A portion is a T2 spot of `encounters/restorationSpots.js`. Every place on the map stays within reach.
     - `engine/restorationTasks`: the logs' script and metatiles `0x3DD` to `0x3E0`. The layout holds hollow logs, and the game closes the ones that aren't carved yet. The helper functions are shared with depaving now (`RestorationTask_…`).
     - `tools/export/solvedRegion.py`: the scripts, the Bug Catcher and the newcomers of a square with `logs`.
-    - Tests: `testLogs.js`, `tests/emu/hollowLogsTest.py` with `tests/fixtures/hollow-logs-package`.
+    - Tests: `testLogs.js`, `tests/emu/hollowLogsTest.py` with `tests/fixtures/hollow-logs-package`. To play it: `python3 tools/export/playTask.py`.
 2. **For Hub**
     - `VAR_TEMP_F` and `FLAG_TEMP_1C` to `FLAG_TEMP_1F` are taken on a map with logs, and so are `VAR_OBJ_GFX_ID_0` to `VAR_OBJ_GFX_ID_3`.
     - One task is under way at a time, over all biomes: they share `VAR_UNUSED_0x40F8` to `0x40FA`.
