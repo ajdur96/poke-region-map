@@ -513,7 +513,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **How many (owner, 2026-12-29, card "One spot per 10 families"):** one spot per 10 families living in the biome after restoration, never more than it has maps. Towns get one each. Caves, mines, sewers, sea caves and shipwrecks get one each, "not one per floor".
     - Arlington has 51: 14 forest, 10 grassland, 4 coastal sea, 3 lake, 16 towns and 4 underground. Five regions tested have 50 to 66.
     - **Being decided:** a rate that each region sets for itself ("what if we made that rate number dynamic per region?").
-    - **Nobody goes missing halfway:** every Pokémon still lives somewhere with any mix of spots finished (tested with random mixes in four regions).
+    - **Nobody goes missing halfway:** every Pokémon still lives somewhere with any mix of spots finished (tested with random mixes in five regions).
     - **In game:** one flag per spot (`FLAG_RESTORED_SPOT_1` on, 93 of them, `0x493` to `0x4EF`). `setflag FLAG_RESTORED_T2` still restores a whole biome.
     - **Claude's choices, open to change:** spots are the maps that best sit in the middle of their portion, and no portion is more than 1.5 times the average. In the Forge, the switches still turn a whole biome at once.
   - **Every task changes the map for good (owner, 2026-12-29: "I want all of the restoration tasks to visibly change the environment"; built only for depaving):** the change per biome is in [restoration-tasks.md](../specs/restoration-tasks.md), section 3.
