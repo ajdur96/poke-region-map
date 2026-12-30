@@ -24,7 +24,7 @@ function pairs(){
         const next = x + dx < W && y + dy < H ? t.get(q + dy*W + dx) : null, last = x >= dx && y >= dy ? t.get(q - dy*W - dx) : null, soft = o => !o || o.name === '28';
         if (dy && soft(next) && v.name !== '28' && hedged(x)) for (const b of behind) set[dir].add(a*1024 + b);
         const l = under(q); if (l && dy){ if (!next) for (const b of wet[l][1]) set[dir].add(a*1024 + b); if (!last) for (const b of wet[l][0]) set[dir].add(b*1024 + a); }
-        if (next) set[dir].add(a*1024 + id(next)); if (!l && soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (!l && soft(last)) for (const b of dy && v.name === '754t' ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
+        if (next) set[dir].add(a*1024 + id(next)); if (!l && soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (!l && soft(last)) for (const b of dy && /^754s?t/.test(v.name) ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
   const vanilla = kbIndex(loadKb(), 'cyclingroad').pairs, list = d => [...set[d]].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }
 const make = () => ({ id:'cycling-road', secondary:'cyclingroad', status:'pictures approved by the owner 2026-12-29; over a river 2026-12-30', why:"The Cycling Road's raised deck after Emerald's Route 110, on grass and with longer posts (engine/cyclingRoad, overworld/solver/deck.js). Written by tools/overworld/approveCyclingRoad.js.", ...pairs() });

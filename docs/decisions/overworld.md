@@ -965,6 +965,24 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 - **Checked:** 50 of 50 seeds solve and pass the gates, and all of them keep all six buildings. [In the game](../cycling-road/ride-and-surf-in-the-game.png): over the river by Surf, turned back on foot, up on the bike, over all three squares, down, and back under the deck by Surf, 386 of 386 steps.
 - **Not built:** a deck over the sea or over water at a seam, over cities and landmarks, more bends on a longer road, three or more squares of open land (their way below doesn't wind yet, so the gate would refuse them), north to south.
 
+### Long stretches of open land (built 2026-12-30)
+
+**Decided (owner, in words 2026-12-30):** "Start it", to a road over three or more open squares in a row, with winding ground below.
+
+**Proposed by Claude, told to the owner earlier, no answer yet:** towns stay easy to walk, and only the open land winds. So the way below has to be 1.5 times the ride on open squares, and only as long as the ride in towns. A crossing that needs Surf stays exempt.
+
+**How it works:**
+
+- **Rows of trees, four tiles wide,** run from one edge of the square under the deck to near the other edge (`wind` in `deck.js`). Each leaves a gap of 4 to 6 tiles at one end, so whoever walks goes round it, north or south of the road. The planner adds the row that lengthens the way most, until the way is long enough. Clumps of trees then fill the rest, as over two squares.
+- **The middle run** lies in rows 10 to 21 of its squares, so there is room for a way round on both sides. No post comes down in a row of trees.
+- **Side roads** from the north or south keep their openings. Their dirt road stops in the grass before the deck, as the owner decided for the road at the ramps.
+- **Any mix of squares works:** open land, towns and rivers. Each stretch of open land winds by itself, and one beside a town winds a little more, because the bends of the deck are longer than the town's street.
+- **Drawn anew:** a region with a Cycling Road that fails a check is drawn again from another seed, twice at most (`runPair.js`). The solver sometimes opens a tree that no tile fits, and that can cut the way below short.
+
+**Checked:** 107 of 110 maps at the first try, over seven layouts from two to six squares, and the other three on a second drawing. Four open squares: ride 150 steps, walk 284. Town, two open squares, town: ride 149, walk 223. [Four squares](../cycling-road/built-four-open-squares.png), [between two towns](../cycling-road/built-town-open-open-town.png), [in the game](../cycling-road/open-land-in-the-game.png), where the walk test matched 970 of 970 steps.
+
+**Limits:** the ways between squares have to leave the deck room. Where one opening lies in the north of its seam, the next in the middle and another in the south, no straight middle run fits, and the solver says so. That matters once the map builder reads the Forge's own pick.
+
 ### Trainers and the timed ride (built 2026-12-30)
 
 **Decided (owner, picked from options 2026-12-30):** "Trainers and the timed ride" come next, and a good ride earns "A score and one-time prizes": Emerald's score out of 10, the best time, and a prize for the first good score and for the first perfect one. Later that day, on seeing two prizes: "Let's add more prizes".
