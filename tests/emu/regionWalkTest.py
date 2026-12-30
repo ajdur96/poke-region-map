@@ -9,7 +9,7 @@ Usage (after tools/export/buildRom.py has applied and built PACKAGE into ENGINE)
    quick-start build of this package).
 2. Plans a tour on the package's own block data: starting at the quick-start tile, it walks to the
    square it hasn't visited that is nearest on foot, until every square has been stood in, then to every bridge
-   not walked on yet, over the top of every hill that runs on over an edge (and back) and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
+   not walked on yet, over the top of every hill that runs on over an edge (and back), up every sheer cliff to the item on top (and back) and into every landmark's doorway, and through every cave: down to its last floor, up on its terraces, and back out, by shortest
    paths over walkable tiles (collision 0; no ledges, walls or water; elevation as the gates read it,
    tile behaviours from overworld/metatileKb.json). Every step's expected map and position is known
    in advance, so the in-game walk is checked tile by tile, seams included.
@@ -74,6 +74,7 @@ def world(pkg, maps, kb):
     W, Hh = (max(s['x'] for s in sq) - x0 + 1)*N, (max(s['y'] for s in sq) - y0 + 1)*H
     grid = {}
     owner = {}
+    shut = rc.bikesOnly(maps)               # the Cycling Road's ramps, to whoever is on foot
     bridges, water = set(), set()
     for s in sq:
         sec = secondary(maps[s['map']])
@@ -88,7 +89,15 @@ def world(pkg, maps, kb):
                 if 'BRIDGE' in behaviour(sec, mid):
                     bridges.add((ox + x, oy + y))
                 owner[(ox + x, oy + y)] = (s['map'], x, y)
+    for c in [c for c, o in owner.items() if o in shut]:
+        grid[c] = (False, 0)
     return grid, owner, bridges, water, N, H
+
+
+def tilesOf(maps, c):
+    m, x, y = c
+    b = maps[m]['blocks']
+    return b['collision'][y][x], b['elevation'][y][x], b['metatile'][y][x]
 
 
 def fits(e, t):
@@ -238,6 +247,54 @@ def plan(pkg, maps, kb, doorsOnly=False):
             for d in path:
                 cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
                 moves.append((d, owner[cur]))
+    # up every sheer cliff by Rock Climb, over its walkway to the holds of its upper wall, to the item on top, and back down
+    for s in sq.values() if not doorsOnly else ():
+        if 'sheer' not in s:
+            continue
+        foot, ledge, up, ball = (at(s, s['sheer'][k]) for k in ('foot', 'ledge', 'up', 'reward'))
+        low, y = [ledge, foot], up[1] + 1
+        while not grid[up[0], y][0]:
+            y += 1
+        high = [up, (up[0], y)]
+        unpicked = {**grid, ball: (False, 0)}
+        beside = next(((ball[0] - dx, ball[1] - dy), d) for d, (dx, dy) in STEP.items() if grid.get((ball[0] - dx, ball[1] - dy), (False,))[0])
+        for goal, then in ((foot, ('U', ledge, 'climb')), (high[1], ('U', high[0], 'climb')), (beside[0], (beside[1], ball, 'smash')), (high[0], ('D', high[1], 'climb')), (low[0], ('D', low[1], 'climb'))):
+            path, _, elev = way(unpicked if goal == beside[0] else grid, cur, elev, {goal})
+            if path is None:
+                fail(f'no way on the sheer cliff of {s["map"]} from {owner[cur]} to {owner[goal]}')
+            for d in path:
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+                moves.append((d, owner[cur]))
+            cur = then[1]
+            moves.append((then[0].lower(), owner[cur], then[2]))
+            elev = grid[cur][1]
+    # the Cycling Road: turned back on foot, then ridden from ramp to ramp over the seam, where the bike can't be put away; down there it can. Back again below it
+    decks = [s for s in sq.values() if 'deck' in s] if not doorsOnly else []
+    for s in decks[:1]:
+        o = decks[1]
+        foot, far = at(s, s['deck']['ramp']['foot']), at(o, o['deck']['ramp']['foot'])
+        ride = {c: (coll == 0 and (c in (foot, far) or mid >= NUM_PRIMARY), e) for c, (coll, e, mid) in ((c, tilesOf(maps, owner[c])) for c in grid)}
+
+        def go(cells, goal):
+            nonlocal cur, elev
+            path, _, e = bfs(cells, cur, elev, {goal})
+            if path is None:
+                fail(f'no way from {owner[cur]} to {owner[goal]} at the Cycling Road')
+            for n, d in enumerate(path):
+                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
+                moves.append((d, owner[cur], *(['shotDeck'] if n % 12 == 6 else [])))
+            elev = e
+        for end, other in ((foot, far), (far, None)):
+            go(grid, end)
+            moves.append(('U', owner[end], 'turned'))
+            if other:
+                moves.append(('U', owner[end], 'bike'))
+                middle = min((c for c in ride if ride[c] == (True, 4) and owner[c][0] == o['map']), key=lambda c: c)
+                go(ride, middle)
+                moves.append(('U', owner[middle], 'bike'))
+                go(ride, other)
+                moves.append(('U', owner[other], 'bike'))
+        go(grid, foot)
     # over the edge on top of every hill that runs on into the next square, and back
     def topped(m, c):
         return maps[m]['blocks']['metatile'][c // N][c % N] == HILLTOP

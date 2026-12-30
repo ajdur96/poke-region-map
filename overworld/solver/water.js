@@ -30,7 +30,9 @@ function hash(...vals){
 }
 
 // which water tile fits here, or null when Emerald has none for this shape. wet(x, y) on any grid.
-function shapeAt(wet, x, y){
+// cliff(x, y): a sheer cliff in the water, which has no bank; land beside this tile has its bank right up to one
+function shapeAt(open, x, y, cliff = null){
+  const wet = cliff ? (a, b) => open(a, b) || (cliff(a, b) && (a === x || open(a, y) || cliff(a, y))) : open;
   const n = !wet(x, y - 1), w = !wet(x - 1, y), e = !wet(x + 1, y), nw = !wet(x - 1, y - 1), ne = !wet(x + 1, y - 1);
   if (w && e) return null;
   if (n) return w ? 'nw' : e ? 'ne' : 'n';
@@ -44,7 +46,8 @@ function shapeAt(wet, x, y){
 function endsAt(fx, q, dx, dy){ const o = fx.squares.find(p => p.x === q.x + dx && p.y === q.y + dy); return !q.look && (!o || !!o.look); }
 
 // Region water. Returns { wet(gx, gy), bridges:Map 'gx,gy' → state, why } in region tiles (0,0 = the first square's corner).
-function layWater(R, fx){
+// cliffs: per square the tiles a sheer cliff stands on (sheer.js); the water at its walls has no bank
+function layWater(R, fx, cliffs = new Map()){
   const N = fx.N, C = fx.cell, per = fx.per;
   const xs = fx.squares.map(q => q.x), ys = fx.squares.map(q => q.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
   const W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1, GW = W*N, GH = H*N, CW = W*per, CH = H*per;
@@ -68,6 +71,7 @@ function layWater(R, fx){
   if (fx.squares.some(q => q.ocean && (q.crossings || []).some(x => x.cells.some(c => q.ocean[c] === '1')))) return { ...none, why:'a bridge over the sea, which Emerald has no tiles for' };
   const tile = new Uint8Array(GW*GH);
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const c = ((y/C) | 0)*CW + ((x/C) | 0); tile[y*GW + x] = cell[c] + (cell[c] && salt[c]); }
+  const cliff = new Uint8Array(GW*GH); for (const [i, body] of cliffs) for (const c of body.keys()){ const k = ((fx.squares[i].y - y0)*N + ((c/N) | 0))*GW + (fx.squares[i].x - x0)*N + c % N; cliff[k] = 1; tile[k] = 0; }
   const clamp = (v, hi) => v < 0 ? 0 : v >= hi ? hi - 1 : v;
   // is it water, seen from square (sx, sy)? Where the region has no square, that square's own edge carries on
   const real = new Uint8Array(W*H); for (const q of fx.squares) real[(q.y - y0)*W + q.x - x0] = 1;
@@ -80,7 +84,7 @@ function layWater(R, fx){
   const views = Array.from({ length:W*H }, (_, i) => wetFrom(i % W, (i/W) | 0));
   const wet = (x, y) => views[clamp((y/N) | 0, H)*W + clamp((x/N) | 0, W)](x, y);
   const has = (d, a, b) => (R.compat[d][a][b >>> 5] >>> (b & 31)) & 1;
-  const stateAt = (x, y, seen = views[clamp((y/N) | 0, H)*W + clamp((x/N) | 0, W)]) => { const k = shapeAt(seen, x, y); return k === null ? -1 : (seen.kind(x, y) === 2 ? R.water.ocean : R.water.shapes)[k]; };
+  const stateAt = (x, y, seen = views[clamp((y/N) | 0, H)*W + clamp((x/N) | 0, W)]) => { const k = shapeAt(seen, x, y, cliffs.size ? (a, b) => a >= 0 && b >= 0 && a < GW && b < GH && cliff[b*GW + a] === 1 : null); return k === null ? -1 : (seen.kind(x, y) === 2 ? R.water.ocean : R.water.shapes)[k]; };
   const landOk = (x, y) => {                                                // some land tile fits between its water neighbours
     const around = [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy], d) => [d, x + dx, y + dy]).filter(([, X, Y]) => wet(X, Y)).map(([d, X, Y]) => [d, stateAt(X, Y)]);
     if (!around.length) return true;
@@ -90,14 +94,14 @@ function layWater(R, fx){
     return false;
   };
   const okAt = (x, y) => {
-    if (!wet(x, y)) return landOk(x, y);
+    if (!wet(x, y)) return cliff[y*GW + x] === 1 || landOk(x, y);
     const s = stateAt(x, y); if (s < 0) return false;
     for (const [d, dx, dy] of [[0, 1, 0], [1, 0, 1]]) if (wet(x + dx, y + dy)){ const t = stateAt(x + dx, y + dy); if (t < 0 || !has(d, s, t)) return false; }
     return true;
   };
   const isReal = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && real[((y/N) | 0)*W + ((x/N) | 0)];
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (isReal(x, y) && !okAt(x, y)) return { ...none, why:`the plan's water has a shape Emerald never draws at tile (${x}, ${y})` };
-  const high = new Set(fx.squares.filter(q => q.raised).map(q => (q.y - y0)*W + q.x - x0));                 // banks stay straight where hills stand right beside them (gorge.js)
+  const high = new Set(fx.squares.filter((q, i) => q.raised || cliffs.has(i)).map(q => (q.y - y0)*W + q.x - x0));                 // banks stay straight where hills stand right beside them (gorge.js), and round a sheer cliff
   for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++){
     if (!cell[cy*CW + cx] || kept[cy*CW + cx] || high.has(((cy/per) | 0)*W + ((cx/per) | 0))) continue;
     for (const [side, [dx, dy]] of Object.entries(SIDES)){

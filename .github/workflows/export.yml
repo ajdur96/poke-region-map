@@ -79,6 +79,8 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
           python tools/overworld/regionCheck.py tests/fixtures/gorge-package
           python tools/overworld/regionCheck.py tests/fixtures/tucked-package
+          python tools/overworld/regionCheck.py tests/fixtures/sheer-cliffs-package
+          python tools/overworld/regionCheck.py tests/fixtures/cycling-road-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -275,6 +277,14 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/ruins-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/ruins_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/ruins-package --no-build --out "$RUNNER_TEMP/ruins"
+      - name: Build the region with two sheer cliffs, one in a river, and climb both to the item on top (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/sheer-cliffs-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/sheerCliffs_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/sheer-cliffs-package --no-build --out "$RUNNER_TEMP/sheerCliffs"
+      - name: Build two squares under the Cycling Road, ride its deck over their seam and walk back below it (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/cycling-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/cyclingRoad_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/cycling-road-package --no-build --out "$RUNNER_TEMP/cyclingRoad"
 
   build-tasks:
     # The tasks that restore a biome, each on a small map of its own, played from start to end.

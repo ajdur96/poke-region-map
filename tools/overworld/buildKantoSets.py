@@ -7,7 +7,9 @@ quarters of others. Usage, with the pinned engine checked out:  python tools/ove
 """
 import json
 import os
+import re
 import struct
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE, 'ROCK_CLIMB': 239}
 FULL = (1 << 64) - 1
 
 
@@ -71,6 +73,19 @@ class Cutter:
             self.at[key] = len(self.tiles)
             self.tiles.append({'palette': k, 'parts': [key[0]]})
         return FIRST_TILE + self.at[key] | k << 12
+
+    def over(self, pictures):
+        """One 8x8 tile out of several of a palette, (folder, tile, palette) from the top one down, each seen where those above it are empty."""
+        parts, seen = [], 0
+        for folder, t, p in pictures:
+            sheet = self.half(folder).sheet
+            across = len(sheet[0])//8
+            mask = sum(1 << (8*y + x) for y in range(8) for x in range(8) if sheet[t//across*8 + y][t % across*8 + x]) & ~seen
+            seen |= mask
+            parts.append(f'{self.sources.index(folder)}:{t}:0:{self.sources.index(folder)}:{p}:{mask:x}')
+        k = self.palette(*pictures[0][::2])
+        self.tiles.append({'palette': k, 'parts': parts})
+        return FIRST_TILE + len(self.tiles) - 1 | k << 12
 
     def entries(self, primary, secondary, m, keep=None):
         """A metatile's eight entries and its layers, out of a pair of tilesets."""
@@ -606,7 +621,209 @@ def wasteHall(engine):
         'tileset': 'gTileset_WasteHall', 'secondary': 'wastehall', 'folder': 'data/tilesets/secondary/waste_hall'})
 
 
-SETS = {'wasteHall': wasteHall, 'landfill': landfill, 'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
+# Sheer cliffs after Route 47 of HeartGold and SoulSilver (owner, 2026-12-29): the player only gets up them with Rock Climb. The cliff's top row, its ground, its north rim and the cave
+# mouth are Emerald's own; the plain wall, the climbing holds and the walkway are drawn here in General's cliff colours, by their number in its palette 3
+CLIFF_PALETTE = ('primary/general', 3)
+DARK, MID, LIGHT, PALE, PALEST, FOAM = 'e', 'd', 'c', 'b', 'a', '1'
+RIBS = [(0, 5), (5, 5), (10, 6)]          # x, how wide
+COURSES = [(0, 0, 1), (0, 1, 7)]          # how far each rib's knobs are shifted, for two walls that take turns
+HOLDS = [(3, 2), (10, 4), (5, 8), (11, 11), (2, 13)]
+PEBBLES = [[(11, 10), (5, 6)], []]          # y, x
+HIGH = 5          # how high the walkway and the top lie, so nobody steps on or off at their ends
+MOUTH, MOUTH_DARK = (159, 167), 8          # the doorway's lintel and its threshold, and the dark's number in the palette
+
+
+def plainWall(shifts):
+    g = [[MID]*16 for _ in range(16)]
+    for (x, w), shift in zip(RIBS, shifts):
+        for y in range(16):
+            k = (y + shift) % 8
+            for i in range(w):
+                if i == w - 1 or (k == 7 and i > 0) or (k > 4 and i == w - 2):
+                    g[y][x + i] = DARK
+                elif (k == 0 and 0 < i < w - 2) or (i == 0 and k < 4):
+                    g[y][x + i] = LIGHT
+    return g
+
+
+def afloat(grid, wet, rim=()):
+    """The same edge where it stands in water to the 'wet' sides (s, w, e): what lay there moves in by two pixels, and a pale waterline takes its place. 'rim': the rows of a foot."""
+    g = [list(r) for r in grid]
+    if 's' in wet:
+        for y in rim:
+            g[y - 2] = list(g[y])
+        g[14], g[15] = [FOAM]*16, [FOAM]*16
+    for r in g:
+        if 'w' in wet:
+            r[2:5], r[:2] = r[:3], [FOAM]*2
+        if 'e' in wet:
+            r[11:14], r[14:] = r[13:], [FOAM]*2
+    return g
+
+
+def wallTrim(foot=False, side=None, holds=0):
+    """What lies on a wall: a lit foot, the corner to the west (lit) or to the east (dark), holds from row 'holds' down (0: none)."""
+    g = [['0']*16 for _ in range(16)]
+    for x in range(16 if foot else 0):
+        g[12][x], g[13][x], g[14][x], g[15][x] = DARK, PALE, PALE if x % 4 else PALEST, MID if x % 5 in (1, 2, 3) else DARK
+    for y in range(16):
+        if side == 'W':
+            g[y][0], g[y][1] = PALE if y % 8 else LIGHT, MID
+        if side == 'E':
+            g[y][13:16] = [DARK if y % 3 else g[y][13], DARK, DARK]
+    for x, y in HOLDS if holds else []:
+        if y >= holds:
+            g[y][x:x + 3], g[y + 1][x:x + 3] = [PALEST]*3, [PALE, PALE, LIGHT]
+            if y + 2 < 16:
+                g[y + 2][x:x + 3] = [DARK]*3
+    return g
+
+
+def walkway(under, side=None, rises=False, pebbles=()):
+    """Two rows of ground cut into the wall: 'under' the wall behind it, else at the drop. To a side the wall rises, or the walkway drops off too."""
+    g = [[LIGHT]*16 for _ in range(16)]
+    for y, x in pebbles:
+        g[y][x] = MID
+    if under:
+        g[0], g[3], g[4] = [DARK]*16, [MID]*16, [MID]*16
+        g[1], g[2] = [PALE if x % 3 == 1 else MID for x in range(16)], [MID if x % 3 else DARK for x in range(16)]
+    for k in range(16):
+        bump, at = k % 4 in (1, 2), {'W': (0, 1, 2), 'E': (15, 14, 13)}.get(side, ())
+        for x, c in zip(at, (DARK, MID, MID) if rises else (PALE, PALEST if bump else PALE, PALE if bump else MID)):
+            g[k][x] = c
+        if not under:
+            g[15][k], g[14][k], g[13][k] = PALE, PALEST if bump else PALE, PALE if bump else MID
+    return g
+
+
+def topTrim(side):
+    """The edge of the cliff's ground where the wall below it turns a corner."""
+    g = [['0']*16 for _ in range(16)]
+    for y in range(16):
+        lit = LIGHT if y % 4 else MID
+        if side == 'W':
+            g[y][:2] = [lit, PALE]
+        else:
+            g[y][13:] = [PALE, lit, MID]
+    return g
+
+
+def sheerCliffs(engine):
+    cut, out, seen = Cutter(engine), [], {}
+    general = lambda m: list(struct.unpack_from('<4H', cut.half('primary/general').meta, 16*m))          # noqa: E731
+
+    def lay(grid):
+        """A metatile's four tiles, each drawn once and turned over where that is all that sets two apart; 0 where nothing is drawn."""
+        entries = []
+        for y0, x0 in ((0, 0), (0, 8), (8, 0), (8, 8)):
+            rows = tuple(''.join(r[x0:x0 + 8]) for r in grid[y0:y0 + 8])
+            across = tuple(r[::-1] for r in rows)
+            ways = {rows: 0, across: 0x400, rows[::-1]: 0x800, across[::-1]: 0xC00}
+            if set(rows) == {'0'*8}:
+                entries.append(0)
+                continue
+            old = next((w for w in ways if w in seen), None)
+            if old is None:
+                seen[rows], old = drawn(cut, *CLIFF_PALETTE, list(rows)), rows
+            entries.append(seen[old] | ways[old])
+        return entries
+
+    def add(name, base, trim=None, b='NORMAL', c=1, z=0):
+        out.append((name, base + (lay(trim) if trim else [0]*4), 1, b, c, z))
+    walls = [lay(plainWall(c)) for c in COURSES]
+    for name, base in [('face', general(124)), *((f'wall{n}', w) for n, w in enumerate(walls)), *((f'foot{n}', w) for n, w in enumerate(walls))]:
+        for side in ('', 'W', 'E'):
+            foot, trim = name.startswith('foot'), wallTrim(name.startswith('foot'), side)
+            if name != 'face' or side:          # the plain one is General's own
+                add(name + side, base, trim)
+            for wet in filter(None, [a + b for a in ('', 's' if foot else '') for b in dict.fromkeys(('', side.lower()))]):
+                if f'{name}{side}_{wet}' not in {o[0] for o in out}:
+                    add(f'{name}{side}_{wet}', base, afloat(trim, wet, (12, 13, 14, 15) if foot else ()))
+    for name, base in (('face', general(124)), ('wall', walls[0]), ('foot', walls[0])):
+        add(name + 'Holds', base, wallTrim(name == 'foot', None, 4 if name == 'face' else 1), 'ROCK_CLIMB', 1, 3)
+    for part, under in (('back', True), ('drop', False)):
+        for n, stones in enumerate(PEBBLES):
+            add(f'{part}{n}', lay(walkway(under, pebbles=stones)), c=0, z=HIGH)
+        for side in 'WE':
+            for rises in (False, True):
+                add(f'{part}{side}{"wall" if rises else ""}', lay(walkway(under, side, rises)), c=0, z=HIGH)
+            add(f'{part}{side}_{side.lower()}', lay(afloat(walkway(under, side), side.lower())), c=0, z=HIGH)
+    for side in 'WE':
+        add(f'top{side}', general(113), topTrim(side), c=0, z=HIGH)
+        add(f'top{side}_{side.lower()}', general(113), afloat(topTrim(side), side.lower()), c=0, z=HIGH)
+    # Emerald's own cave mouth on the plain wall: its dark, a rim round that, the brow over it and the sill
+    rows, sheet = [[None]*16 for _ in range(32)], cut.half('primary/general').sheet
+    for k, m in enumerate(MOUTH):
+        for q, e in enumerate(general(m)):
+            t = e & 0x3FF
+            for y in range(8):
+                for x in range(8):
+                    rows[16*k + 8*(q >> 1) + y][8*(q & 1) + x] = sheet[t//16*8 + y][t % 16*8 + x]
+    inside = {(x, y) for x in range(16) for y in range(8, 32) if rows[y][x] == MOUTH_DARK}
+    keep = ({(x + i, y + j) for x, y in inside for i in (-1, 0, 1) for j in (-1, 0, 1)} | {(x, y - k) for x, y in inside if (x, y - 1) not in inside for k in (1, 2, 3)}
+            | {(x, y) for x in range(2, 15) for y in (30, 31)})
+    for k, m in enumerate(MOUTH):
+        e, _ = cut.entries('primary/general', 'secondary/rustboro', m, lambda q, x, y, c, k=k: (8*(q & 1) + x, 16*k + 8*(q >> 1) + y) in keep)
+        out.append((('mouth', 'door')[k], walls[0] + e[:4], 1, 'NON_ANIMATED_DOOR' if k else 'NORMAL', 1 - k, 0))
+    write('sheerCliffs', cut, out, {
+        'status': "the wall, the holds and the walkway are ours (approved by the owner 2026-12-29); the cliff's top row, its ground and the cave mouth are Emerald's",
+        'note': "Sheer cliffs that only Rock Climb gets up, on General's own cliff: worked out by tools/overworld/buildKantoSets.py, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or colour of the "
+                "games is stored here. Tiles below 512 are General's; 'drawn' is this project's drawing, colours by their number in the palette.",
+        'needs': ['projectConfig'],          # Rock Climb works on the map
+        'tileset': 'gTileset_SheerCliffs', 'secondary': 'sheercliffs', 'folder': 'data/tilesets/secondary/sheer_cliffs'})
+
+
+# The Cycling Road's deck (overworld/solver/deck.js names its tiles): Mauville's own, on grass, with longer posts and one shadow for the whole deck.
+DECK = ('primary/general', 'secondary/mauville')
+LIT, SHADED = {454: 2, 455: 3, 2: 2, 3: 3}, {456: 402, 457: 386, 402: 402, 386: 386}          # Mauville's sea in light and in shade, and the grass in its place
+GRASS = {False: (2, 3, 3, 2), True: (402, 386, 386, 402)}
+POST = {'T': 852, 'M': (709, 710, 709, 710), 'F': (709, 710, 725, 726)}          # under the girder, Emerald's top end; then the lattice, down to its foot
+SHAFT, SHAFT_FOOT, POST_PALETTE = 723, 724, 3
+TREETOP = 4          # General's column of trees (metatiles 198 and 199)
+
+
+def cyclingRoad(engine):
+    cut, out = Cutter(engine), []
+    at = lambda t, p: 0 if not t else t | p << 12 if t < 512 and p < 6 else cut.tile(DECK[t >= 512], t % 512, p, DECK[p >= 6])          # noqa: E731
+    seat = cut.half(DECK[1])
+    crown = cut.over([(DECK[0], TREETOP, 2), (DECK[0], GRASS[False][0], 2)])
+    names = json.loads(subprocess.run(['node', os.path.join(ROOT, 'overworld', 'solver', 'deck.js'), '--names'], check=True, capture_output=True).stdout)
+    for v in names:
+        m, dark, _, woods, top, posts = re.fullmatch(r'(\d+)(s?)(u?)(t?)(r?)(?:-(\w+))?', v['name']).groups()
+        m, posts = int(m), re.findall(r'[A-Z]e?', posts or '')
+        dark = bool(dark) or m == 28
+        half = cut.half(DECK[m >= 512])
+        raw = list(struct.unpack_from('<8H', half.meta, 16*(m % 512))) if m not in (1, 28) else [0]*8
+        layers = half.layers[m % 512] if m not in (1, 28) else 0
+        if 'T' in posts:          # as Emerald has it, on the grass
+            raw, layers = list(struct.unpack_from('<8H', seat.meta, 16*(POST['T'] - 512))), seat.layers[POST['T'] - 512]
+        entries = []
+        for q, e in enumerate(raw):
+            t, p, turned = e & 1023, e >> 12, e & 0xC00
+            if q < 4 and (t in LIT or t in SHADED or not t):          # the ground shows here
+                t, p, turned = GRASS[dark][q], 2, 0
+            entries.append((t, p, turned))
+        for post in posts:
+            if post in 'MF':
+                entries[4:] = [(t, POST_PALETTE, 0) for t in POST[post]]
+            elif post[0] in 'LR':
+                for q in ((4, 6) if post[0] == 'L' else (5, 7)):
+                    if entries[q][0] in (0, SHAFT_FOOT):
+                        entries[q] = (0, 0, 0) if post[1:] and q > 5 else (SHAFT_FOOT if post[1:] else SHAFT, POST_PALETTE, 0)
+        built = [at(t, p) for t, p, _ in entries]
+        if top:            # whoever comes up still has the ground's height on the tile below, and this one would hide their head: it lies under everyone
+            layers = 1
+        if woods:          # above the rail, the tops of the trees behind it in place of bare grass
+            built[:2] = [crown, crown]
+        out.append((v['name'], [b and b | turned for b, (_, _, turned) in zip(built, entries)], layers, 'NORMAL', v['coll'], v['elev']))
+    write('cyclingRoad', cut, out, {
+        'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29",
+        'note': "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or "
+                "colour of the games is stored here. A name is the metatile of Route 110 a tile comes from (28: shaded grass), s where the deck's shadow falls, u where the player passes beneath, t where trees run on under it, r at the top of a ramp, and the posts on it.",
+        'tileset': 'gTileset_CyclingRoad', 'secondary': 'cyclingroad', 'folder': 'data/tilesets/secondary/cycling_road'})
+
+
+SETS = {'cyclingRoad': cyclingRoad, 'sheerCliffs': sheerCliffs, 'wasteHall': wasteHall, 'landfill': landfill, 'newMauville': mauville, 'mansionHalls': mansion, 'swamp': swamp, 'powerPlant': plant, 'sewer': sewer, 'tanobyChambers': tanoby, 'dottedHole': dotted, 'mirageRuins': mirage}
 
 
 def main():

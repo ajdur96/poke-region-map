@@ -9,7 +9,12 @@
  * A step whose NAME starts with "slide" ends where slick ice lets the player go.
  * A step whose NAME starts with "push" or "smash" goes where a boulder or a breakable rock stands, or (smash) an item ball lies.
  *
+ * A step whose NAME starts with "climb" goes up or down a wall by Rock Climb, over all its holds at once.
+ *
  * A step whose NAME starts with "press" stays where it is: it turns to a statue and works the switch in it (engine/statueSwitches).
+ *
+ * A step whose NAME starts with "bike" presses Select: gets on the bike or off it, or is told that it can't be put away here.
+ * A step whose NAME starts with "turned" goes where a trigger speaks and sends the player back, so it ends where it began.
  *
  * A step whose NAME starts with "warp" ends on another map, through a door or by a ladder: it waits for the fades.
  *
@@ -202,7 +207,7 @@ int main(int argc, char** argv) {
         }
         if (dive || rise)
             frames(DIVE_FADE, 0);
-        for (int h = 0; !dive && !rise && h < (strncmp(s->name, "push", 4) ? HOLD_MAX : PUSH_MAX); h++) {
+        for (int h = 0; !dive && !rise && strncmp(s->name, "bike", 4) && h < (strncmp(s->name, "push", 4) ? HOLD_MAX : PUSH_MAX); h++) {
             frames(1, 1u << s->key);
             now = readState();
             if (now.x != before.x || now.y != before.y || now.group != before.group || now.num != before.num)
@@ -218,6 +223,13 @@ int main(int argc, char** argv) {
                 frames(READ, 0);
                 frames(2, 1u << KEY_B);
             }
+        }
+        int bike = !strncmp(s->name, "bike", 4), turned = !strncmp(s->name, "turned", 6);
+        if (bike)
+            frames(2, 1u << KEY_SELECT);
+        for (int b = 0; (bike || turned) && b < 4; b++) {          // B closes whatever is said
+            frames(READ, 0);
+            frames(2, 1u << KEY_B);
         }
         int walkAt = !strncmp(s->name, "push", 4) || !strncmp(s->name, "smash", 5);
         if (s->surf) {                 // facing the water, rock or boulder now: A opens the question, A again says yes; a rock or boulder is then walked at
@@ -236,7 +248,7 @@ int main(int argc, char** argv) {
             }
             frames(SETTLE, 0);
         }
-        if (!strncmp(s->name, "slide", 5)) {          // over slick ice, until it lets the player stand
+        if (!strncmp(s->name, "slide", 5) || !strncmp(s->name, "climb", 5)) {          // over slick ice or up a wall, until the player stands
             for (int still = 0, t = 0; still < SETTLE && t < WARP_MAX; t++) {
                 struct State last = now;
                 frames(1, 0);

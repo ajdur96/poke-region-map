@@ -12,7 +12,7 @@ GetBorderBlockAt). A square that only touches the current one at a corner is NOT
 
 Checks (level "fail" stops a region, "flag" is for a person to look at):
   finish   fail: a scenery map the player could enter; a port, or a whole map, the player can't walk to from the start; a spot they can walk into and not
-           back out of. flag: a pocket of walkable ground the player can see and never reach.
+           back out of. flag: a pocket of walkable ground the player can see and never reach, not even by Rock Climb.
   seam     fail: a connection without its mate, or a crossing open on one side only. flag: a corner where the player
            sees the border block in place of the square that is really there.
   wall     fail: an invisible wall, a blocked tile that looks open (on Emerald's maps it is open at least half the time) beside
@@ -95,6 +95,11 @@ def cut(a, b, direction):
     return (need is not None and b not in need) or (back is not None and a not in back)
 
 
+def bikesOnly(maps):
+    """Cells whose trigger turns walkers back: the ramps of the Cycling Road (tools/export/solvedRegion.py rampScripts)."""
+    return {(m, e['x'], e['y']) for m, d in maps.items() for e in d['map'].get('coord_events') or [] if 'EventScript_CyclingRoad' in e.get('script', '')}
+
+
 class Region:
     """Maps in the package format, joined by their connections. maps: {MAP_ID: package map}."""
 
@@ -102,6 +107,7 @@ class Region:
         self.maps, self.kb, self.lookOnly = maps, kb, set(lookOnly)     # lookOnly: scenery maps nobody can enter
         self.drawn = drawn or {}                    # {map: [(x, y, w, h), ..]}, its buildings and landmarks
         self.open_ = {}
+        self.bikesOnly = bikesOnly(maps)            # the Cycling Road's ramps, shut to whoever is on foot
         self.size = {m: (d['layout']['width'], d['layout']['height']) for m, d in maps.items()}
         self.conns = {m: [c for c in (d['map'].get('connections') or []) if c['direction'] in STEP] for m, d in maps.items()}
         self.cells = {}
@@ -177,7 +183,12 @@ class Region:
 
     def walkable(self, c):
         _, coll, _, beh = self.cell(c)
-        return coll == 0 and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+        return coll == 0 and c not in self.bikesOnly and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+
+    def deck(self, c):
+        """The floor of the Cycling Road (overworld/solver/deck.js), which is only ridden on."""
+        mid, _, elev, _ = self.cell(c)
+        return mid >= NUM_PRIMARY and elev in (0, 4) and self.maps[c[0]]['layout']['secondary_tileset'] == 'gTileset_CyclingRoad'
 
     def under(self, c):
         """A raised bridge, which whoever surfs passes under."""
@@ -188,14 +199,21 @@ class Region:
         _, coll, elev, beh = self.cell(c)
         return coll == 0 and elev == 1 and any(w in beh for w in WET)
 
-    def moves(self, state, surf=False):
-        """Steps from (cell, elevation). surf: also onto open water from field ground (elevation 3), over it, and back."""
+    def moves(self, state, surf=False, climb=False):
+        """Steps from (cell, elevation). surf: also onto open water from field ground (elevation 3), over it, and back.
+        climb: also up and down a wall by Rock Climb, over all its holds at once."""
         c, elev = state
         afloat = surf and elev == 1 and (self.surfable(c) or self.under(c))
         for d, (dx, dy) in STEP.items():
             n = self.at(c[0], c[1] + dx, c[2] + dy)
             if n and JUMP.get(self.cell(n)[3]) == d:
                 n = self.at(n[0], n[1] + dx, n[2] + dy)
+            if climb and dy and n and self.cell(n)[3] == 'ROCK_CLIMB' and not afloat:
+                while n and self.cell(n)[3] == 'ROCK_CLIMB':
+                    n = self.at(n[0], n[1], n[2] + dy)
+                if n and self.walkable(n):
+                    yield n, self.cell(n)[2]
+                continue
             if n is None:
                 continue
             if surf and self.surfable(n):
@@ -215,13 +233,13 @@ class Region:
             if elev == 0 or e in (0, 15, elev):
                 yield n, elev if e == 15 else e
 
-    def reach(self, start, surf=False):
+    def reach(self, start, surf=False, climb=False):
         """Every (cell, elevation) the player can stand in from `start`, and the steps between them, reversed."""
         s = (start, self.cell(start)[2])
         seen, back, queue = {s}, collections.defaultdict(list), collections.deque([s])
         while queue:
             a = queue.popleft()
-            for b in self.moves(a, surf):
+            for b in self.moves(a, surf, climb):
                 back[b].append(a)
                 if b not in seen:
                     seen.add(b)
@@ -266,7 +284,7 @@ def seenFrom(stand):
     return {(x + dx, y + dy) for x, y in stand for dx in range(-VIEW_X, VIEW_X + 1) for dy in range(-VIEW_Y, VIEW_Y + 1)}
 
 
-def checkFinish(region, stand, seen, home, ports):
+def checkFinish(region, stand, seen, home, ports, climbed=()):
     out = []
     for m in region.maps:
         if m in region.lookOnly:
@@ -287,7 +305,7 @@ def checkFinish(region, stand, seen, home, ports):
     for m in region.maps:
         shown = seenFrom(stand[m])
         w, h = region.size[m]
-        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and region.walkable((m, x, y))}
+        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and (m, x, y) not in climbed and region.walkable((m, x, y)) and not region.deck((m, x, y))}
         for g in groups(rest):
             if any(c in shown for c in g):
                 out.append(flag('finish', 'flag', 'ground the player sees and never reaches', m, *box(g), cells=len(g)))
@@ -417,9 +435,10 @@ def check(region, start, ports=(), sea=()):
     afloat = {m: set() for m in region.maps}
     for c, _ in region.reach(start, surf=True)[0]:
         afloat[c[0]].add(c[1:])
+    climbed = {c for c, _ in region.reach(start, surf=True, climb=True)[0] if c[1:] not in afloat[c[0]]}        # sheer cliffs (overworld/solver/sheer.js)
     trees, hidden = checkTrees(region, afloat)
     onFoot = {m: afloat[m] if m in sea else stand[m] for m in region.maps}
-    flags = checkFinish(region, onFoot, seen, home, ports) + checkSeams(region, afloat) + checkWalls(region, afloat) + trees + checkPolish(region, onFoot)
+    flags = checkFinish(region, onFoot, seen, home, ports, climbed) + checkSeams(region, afloat) + checkWalls(region, afloat) + trees + checkPolish(region, onFoot)
     fails = sum(f['level'] == 'fail' for f in flags)
     counts = collections.Counter(f'{f["check"]}: {f["rule"]}' for f in flags)
     return {'format': REPORT_FORMAT, 'pass': not fails, 'fails': fails, 'flagCount': len(flags) - fails,
