@@ -322,6 +322,21 @@ def diveMaps(solved, names):
     return maps, diveOf, lying
 
 
+LOT_PATCHES = ['restorationTasks', 'regionBlock', 'projectConfig']      # in this order, after every set with a tileset: the task needs the wild tables the block brings
+
+
+def lotScripts(folder, lot):
+    """The load script of a town with an abandoned parking lot (overworld/solver/lots.js), for engine/restorationTasks to pave its park over."""
+    return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {lot["x"]} + {lot["y"]} * 256\n'
+            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tgoto Depaving_OnLoad\n')
+
+
+def gardener(lot):
+    x, y = lot['gardener']
+    return {'graphics_id': 'OBJ_EVENT_GFX_EXPERT_F', 'x': x, 'y': y, 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 0, 'movement_range_y': 0,
+            'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': 'Depaving_EventScript_Gardener', 'flag': '0'}
+
+
 def startSpot(square, w):
     """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
     a square with grass trails only gives a trail cell."""
@@ -403,7 +418,7 @@ def build(solved, name, start=None):
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
-        scripts, triggers = rampScripts(folder, q['deck']['ramp']) if q.get('deck', {}).get('ramp') else (None, [])
+        scripts, triggers = rampScripts(folder, q['deck']['ramp']) if q.get('deck', {}).get('ramp') else (lotScripts(folder, q['lot']) if q.get('lot') else None, [])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -413,7 +428,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': triggers, 'bg_events': [],
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + ([gardener(q['lot'])] if q.get('lot') else []), 'warp_events': [doors[i]] if i in doors else [], 'coord_events': triggers, 'bg_events': [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -431,6 +446,8 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
+    if any(q.get('lot') for q in squares):
+        patches += LOT_PATCHES
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),

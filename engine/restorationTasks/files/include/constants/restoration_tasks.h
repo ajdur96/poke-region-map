@@ -9,6 +9,11 @@
 #define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each square
 #define VAR_DEPAVING_PLANTED VAR_UNUSED_0x40FA
 
+// Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
+#define VAR_LOT_CORNER VAR_TEMP_C // left + top * 256
+#define VAR_LOT_SIZE   VAR_TEMP_D // width + height * 256
+#define VAR_LOT_JUST_DONE VAR_TEMP_E // the lot was finished on this visit
+
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0
 #define HELPER_NOT_PICKED 1
