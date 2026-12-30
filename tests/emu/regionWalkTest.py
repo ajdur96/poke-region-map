@@ -91,7 +91,15 @@ def world(pkg, maps, kb):
                 owner[(ox + x, oy + y)] = (s['map'], x, y)
     for c in [c for c, o in owner.items() if o in shut]:
         grid[c] = (False, 0)
+    for s in sq:                            # who offers the timed ride stands beside each ramp
+        if s.get('deck', {}).get('host'):
+            grid[(s['x'] - x0)*N + s['deck']['host']['x'], (s['y'] - y0)*H + s['deck']['host']['y']] = (False, 0)
     return grid, owner, bridges, water, N, H
+
+
+def ridersOf(squares):
+    """Where the Cycling Road's trainers stand and what they see: (map, x, y)."""
+    return [(s['map'], r['x'] + k*(-1 if r['face'] == 'W' else 1), r['y']) for s in squares for r in [s.get('deck', {}).get('rider')] if r for k in range(r['sight'] + 1)]
 
 
 def tilesOf(maps, c):
@@ -279,6 +287,8 @@ def plan(pkg, maps, kb, doorsOnly=False):
         o = decks[1]
         foot, far = at(s, s['deck']['ramp']['foot']), at(o, o['deck']['ramp']['foot'])
         ride = {c: (coll == 0 and (c in (foot, far) or mid >= NUM_PRIMARY), e) for c, (coll, e, mid) in ((c, tilesOf(maps, owner[c])) for c in grid)}
+        for r in ridersOf(sq.values()):          # past the trainers, in the other lane
+            ride[at(sq[r[0]], r[1:])] = (False, 0)
 
         def go(cells, goal):
             nonlocal cur, elev

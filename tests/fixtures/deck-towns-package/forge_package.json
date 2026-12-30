@@ -105,7 +105,20 @@
                 12
               ]
             ]
-          }
+          },
+          "rider": {
+            "x": 29,
+            "y": 15,
+            "face": "E",
+            "sight": 3
+          },
+          "host": {
+            "x": 16,
+            "y": 15,
+            "face": "W"
+          },
+          "end": "W",
+          "ride": 115
         }
       },
       {
@@ -141,7 +154,13 @@
             15,
             16
           ],
-          "secondary": "cyclingroad"
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 25,
+            "y": 16,
+            "face": "W",
+            "sight": 3
+          }
         }
       },
       {
@@ -208,7 +227,20 @@
                 13
               ]
             ]
-          }
+          },
+          "rider": {
+            "x": 7,
+            "y": 15,
+            "face": "W",
+            "sight": 3
+          },
+          "host": {
+            "x": 22,
+            "y": 16,
+            "face": "W"
+          },
+          "end": "E",
+          "ride": 115
         }
       }
     ],

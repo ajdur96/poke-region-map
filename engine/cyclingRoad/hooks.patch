@@ -1,3 +1,30 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index bc9688b6..3c56e0f6 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -1710,6 +1710,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/scripts/repel.inc"
+ 	.include "data/scripts/safari_zone.inc"
+ 	.include "data/scripts/roulette.inc"
++	.include "data/scripts/cycling_road.inc"
+ 	.include "data/scripts/pokedex_rating.inc"
+ 	.include "data/text/pokedex_rating.inc"
+ 	.include "data/text/lottery_corner.inc"
+diff --git a/data/specials.inc b/data/specials.inc
+index 3492bf3b..7dafdbfe 100644
+--- a/data/specials.inc
++++ b/data/specials.inc
+@@ -248,6 +248,10 @@ gSpecials::
+ 	def_special GetPlayerAvatarBike
+ 	def_special FinishCyclingRoadChallenge
+ 	def_special UpdateCyclingRoadState
++	def_special AskForCyclingRoadRide
++	def_special StartCyclingRoadRide
++	def_special FinishCyclingRoadRide
++	def_special GetBestCyclingRoadRide
+ 	def_special GetLeadMonFriendshipScore
+ 	def_special CallFrontierUtilFunc
+ 	def_special CallBattleTowerFunc
 diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
 index e1a44dc..536b614 100644
 --- a/src/data/tilesets/graphics.h
@@ -67,3 +94,23 @@ index f82ea00..0e17e9a 100644
  const u16 gMetatiles_Mauville[] = INCBIN_U16("data/tilesets/secondary/mauville/metatiles.bin");
  const u16 gMetatileAttributes_Mauville[] = INCBIN_U16("data/tilesets/secondary/mauville/metatile_attributes.bin");
  
+diff --git a/src/overworld.c b/src/overworld.c
+index 4d01b45e..d78b6631 100644
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -8,6 +8,7 @@
+ #include "cable_club.h"
+ #include "credits_frlg.h"
+ #include "clock.h"
++#include "cycling_road.h"
+ #include "dexnav.h"
+ #include "event_data.h"
+ #include "event_object_movement.h"
+@@ -1662,6 +1663,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
+     CancelSignPostMessageBox(&inputStruct);
+     if (!ArePlayerFieldControlsLocked())
+     {
++        TickCyclingRoadRide();
+         if (ProcessPlayerFieldInput(&inputStruct) == 1)
+         {
+             LockPlayerFieldControls();
