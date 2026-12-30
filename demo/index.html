@@ -196,6 +196,10 @@
       <input type="text" id="searchBox" placeholder="Search a place (e.g. Salt Lake City)">
       <button id="searchBtn">GO</button>
     </div>
+    <div class="row" title="The middle of the frame, latitude first. Paste a pair to move the frame there; the km per square stays.">Center
+      <input type="text" id="centerBox" placeholder="40.591, -111.768" style="flex:1;min-width:0">
+      <button id="centerSet">SET</button>
+    </div>
     <div style="display:none" class="row">Rotate
       <button id="rotL" title="Rotate frame 15° counter-clockwise">⟲ 15°</button>
       <output id="rotOut" class="pixel" style="width:44px;text-align:center">0°</output>
@@ -4440,6 +4444,32 @@ else root.SquareLand = api;
 
 </script>
 <script>
+// Reads the frame centre typed or pasted into the Forge: "40.591, -111.768", "40.591 -111.768" or "40.591 N, 111.768 W",
+// latitude first. Returns { lat, lng }, or { error } with the line to show.
+// Loadable in the browser (CenterInput) and in Node.
+(function (root){
+'use strict';
+
+const MAX_LAT = 85;                          // the web map stops just past this
+const PAIR = /^\(?\s*([+-]?\d+(?:\.\d+)?)\s*°?\s*([NS])?\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)\s*°?\s*([EW])?\s*\)?$/i;
+
+function parse(text){
+  const m = PAIR.exec(String(text).trim().replace(/\u2212/g, '-'));
+  if (!m) return { error:'Type the center as latitude, longitude in decimal degrees, such as 40.591, -111.768.' };
+  const signed = (v, letter, negative) => !letter ? +v : (letter.toUpperCase() === negative ? -1 : 1)*Math.abs(+v);
+  const lat = signed(m[1], m[2], 'S'), lng = signed(m[3], m[4], 'W');
+  if (Math.abs(lat) > MAX_LAT) return { error:`Latitude comes first and must be between -${MAX_LAT} and ${MAX_LAT}.` };
+  if (Math.abs(lng) > 180) return { error:'Longitude must be between -180 and 180.' };
+  return { lat, lng };
+}
+const format = c => `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+
+const api = { parse, format };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CenterInput = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
 // How steep each square is, for telling rocky ground from land cover that hides it (cliffs under trees read as forest).
 // Slope depends on the size of the pixel it is measured on: the coarser the pixel, the flatter the mountain. So it is read
 // from the elevation tiles at a fixed fine scale, never from the Forge's own terrain samples, and the pixel size is saved with it.
@@ -6727,6 +6757,16 @@ function updateScaleReadout(){
   document.getElementById('scaleInfo').textContent =
     `Frame ${km(k*FMW)} × ${km(k*FMH)} km · ≈ 1:${Math.round(k*RF_PER_KPS).toLocaleString()} · minimum 0.112 km/square`;
 }
+function updateCenterReadout(){
+  const box = document.getElementById('centerBox');
+  if (document.activeElement !== box && viewOk()) box.value = CenterInput.format(map.getCenter().wrap());
+}
+function setCenter(text){                                 // moving the frame keeps the chosen km per square
+  const c = CenterInput.parse(text), k = currentKps();
+  if (c.error){ setStatus(c.error); return; }
+  map.setView([c.lat, c.lng], map.getZoom(), { animate:false }); setKps(k);
+  setStatus(`Frame centered on ${CenterInput.format(c)}.`);
+}
 function setKps(k){
   if (!Number.isFinite(k) || !(frameSizePx().fw > 0)) return;
   k = Math.max(KPS_MIN, k);
@@ -6740,7 +6780,7 @@ function setRot(r){
 }
 map.on('zoomend moveend', () => {
   if (viewOk()){ const c = map.getCenter(); lastGoodView = { lat:c.lat, lng:c.lng, z:map.getZoom() }; }
-  updateZoomLimits(); updateScaleReadout(); });
+  updateZoomLimits(); updateScaleReadout(); updateCenterReadout(); });
 window.addEventListener('resize', () => { placeFrame(); map.invalidateSize(); updateZoomLimits(); updateScaleReadout(); });
 placeFrame();
 document.getElementById('rotL').onclick = () => setRot(rot - 15);
@@ -6748,7 +6788,9 @@ document.getElementById('rotR').onclick = () => setRot(rot + 15);
 document.getElementById('rotReset').onclick = () => setRot(0);
 document.getElementById('kmSet').onclick = () => { const v = parseFloat(document.getElementById('kmSq').value); if (v > 0) setKps(v); };
 document.getElementById('kmSq').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('kmSet').click(); } });
-updateZoomLimits(); updateScaleReadout();
+document.getElementById('centerSet').onclick = () => setCenter(document.getElementById('centerBox').value);
+document.getElementById('centerBox').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('centerSet').click(); } });
+updateZoomLimits(); updateScaleReadout(); updateCenterReadout();
 
 // The frame's corners (possibly rotated) plus the lat/lon box around them, for data downloads.
 function frameBounds(){
