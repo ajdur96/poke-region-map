@@ -11,9 +11,9 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/par
      the first Machop doesn't count: the gardener says so and the pavement won't budge
      with the other in the party the gardener lets the player pick; Mudkip and the first Machop are turned down, each with the reason
      the one caught on the lot starts the task and follows the player
-     it smashes a slab and the player plants the soil; saved, switched off and on, both are still done
-     the other seven, from above, below and the side, with FLAG_RESTORED_T7 set only by the last
-     saved and loaded once more, the planted patches can be walked on and the gardener is happy
+     it smashes a square of pavement and the player plants the soil; saved, switched off and on, both are still done
+     the other eight, walking over pavement, soil and grass, with FLAG_RESTORED_T7 set only by the last
+     saved and loaded once more, the gardener is happy
      nobody follows with Mudkip first in the party; with the helper first it does, on the lot and in Oldale Town
 Exit code 0 when every step held.
 """
@@ -40,7 +40,7 @@ from regionNewMapTest import compileDriver  # noqa: E402
 
 ASK_VAR = 'VAR_UNUSED_0x40FF'           # the test's own: 1 asks for the catch
 START = 9, 12
-PATCHES = 8
+SQUARES = 9
 OBJ_EVENT_MON = 1 << 14             # include/constants/event_objects.h
 MARKER = '// depavingTest'
 CONTINUE = '    gExitStairsMovementDisabled = TRUE;\n    InitMatchCallCounters();\n'      # in CB2_ContinueSavedGame
@@ -102,12 +102,23 @@ def main():
     def bits(name, value):
         return f'via|{name}|{saveBlock}|{varAt("VAR_UNUSED_0x40F9" if "smashed" in name else "VAR_UNUSED_0x40FA")}|{value.to_bytes(2, "little").hex()}|-|400'
 
-    def patch(n):
-        """Facing patch n: the helper smashes it, then the player, back in place, plants it."""
-        nonlocal smashed, planted
-        smashed, planted = smashed | 1 << n, planted | 1 << n
-        return [f'tap|A on slab {n}|A|4', bits(f'slab {n} smashed', smashed), 'tap|the helper steps back|-|160',
-                f'tap|A on soil {n}|A|4', bits(f'soil {n} planted', planted), 'tap|settle|-|60']
+    def smash(n):
+        """Facing square n: the helper steps up, smashes it and steps back."""
+        nonlocal smashed
+        smashed |= 1 << n
+        return [f'tap|A on pavement {n}|A|4', bits(f'square {n} smashed', smashed), 'tap|the helper steps back|-|160']
+
+    def plant(n):
+        nonlocal planted
+        planted |= 1 << n
+        return [f'tap|A on soil {n}|A|4', bits(f'square {n} planted', planted), 'tap|settle|-|60']
+
+    def square(n):
+        return smash(n) + plant(n)
+
+    def turn(way):
+        """A short press turns the player on the spot."""
+        return [f'tap|turn {way}|{way}|18']
 
     def save(x, y):
         """Start menu, SAVE, off and on."""
@@ -122,34 +133,33 @@ def main():
     actions = [
         *steps(('UP', 9, 11), ('UP', 9, 10), ('UP', 9, 9), ('RIGHT', 9, 9)),
         *says('no helper from the city', 'Depaving_Text_NoHelper', 6),
-        *steps(('LEFT', 8, 9), ('DOWN', 8, 9)), *says('it won\'t budge', 'Depaving_Text_WontBudge', 2),
+        *steps(('LEFT', 8, 9)), *turn('DOWN'), *says('it won\'t budge', 'Depaving_Text_WontBudge', 2),
         f'poke|ask for a catch|{varAt(ASK_VAR)}|1', *save(8, 9),
         *steps(('RIGHT', 9, 9), ('RIGHT', 9, 9)), 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 2, 'shot|the question|1', 'tap|yes|A|200', *pick(0), 'shot|not Mudkip|1',
         'tap|read on|B|300', *pick(1), 'shot|not the other Machop|1', 'tap|read on|B|300', *pick(2), 'shot|the task starts|1', *['tap|read on|B|300'] * 2,
-        *steps(('LEFT', 8, 9)), f'mem|the Machop follows|{objects}|576|{follower}|-|60', 'shot|the helper|40', *steps(('DOWN', 8, 9)),
-        'tap|A|A|50', 'shot|smashing|1', bits('slab 5 smashed', 1 << 5), 'tap|the helper steps back|-|160', 'shot|soil|1',
-        'tap|A on soil|A|4', bits('soil 5 planted', 1 << 5), 'tap|settle|-|60', 'shot|planted|1', *save(8, 9),
-        bits('still smashed', 1 << 5), bits('still planted', 1 << 5), 'shot|after the save|1']
-    smashed = planted = 1 << 5
+        *steps(('LEFT', 8, 9)), f'mem|the Machop follows|{objects}|576|{follower}|-|60', 'shot|the helper|40', *turn('DOWN'),
+        'tap|A|A|50', 'shot|smashing|1', *smash(4)[1:], 'shot|soil|1', *plant(4), 'shot|planted|1', *save(8, 9),
+        bits('still smashed', 1 << 4), bits('still planted', 1 << 4), 'shot|after the save|1']
     unrestored = f'flag|not restored yet|{constants["FLAG_RESTORED_T7"]}|0|-|10'
     actions += [
-        *steps(('LEFT', 7, 9), ('LEFT', 6, 9), ('LEFT', 5, 9), ('DOWN', 5, 9)), *patch(4),
-        *steps(('UP', 5, 8), ('UP', 5, 7), ('UP', 5, 7)), *patch(0),
-        *steps(('RIGHT', 6, 7), ('RIGHT', 7, 7), ('UP', 7, 7)), *patch(1),
-        *steps(*[('RIGHT', x, 7) for x in range(8, 12)], ('UP', 11, 7)), *patch(2),
-        *steps(*[('RIGHT', x, 7) for x in range(12, 15)], ('UP', 14, 7)), *patch(3),
-        *steps(('DOWN', 14, 8), ('DOWN', 14, 9), ('DOWN', 14, 9)), *patch(7), unrestored, 'shot|one to go|1',
-        *steps(('LEFT', 13, 9), ('DOWN', 13, 10), ('LEFT', 13, 10)), *patch(6)[:-1],
+        *turn('LEFT'), *square(3),
+        *steps(('UP', 8, 8), ('UP', 8, 7)), *square(1),
+        *steps(('LEFT', 7, 7)), *turn('UP'), *square(0), 'shot|four done|1',
+        *steps(('DOWN', 7, 8), ('DOWN', 7, 9), ('DOWN', 7, 10)), *square(6),
+        *steps(('RIGHT', 8, 10)), *turn('DOWN'), *square(7),
+        *steps(('RIGHT', 9, 10), ('RIGHT', 10, 10), ('RIGHT', 11, 10)), *square(5),
+        *steps(('DOWN', 11, 11)), *turn('RIGHT'), *smash(8), *steps(('RIGHT', 12, 11)), 'shot|on the soil|1', *plant(8), unrestored, 'shot|one to go|1',
+        *steps(*[('UP', 12, y) for y in range(10, 6, -1)]), *square(2)[:-1],
         f'flag|the city is restored|{constants["FLAG_RESTORED_T7"]}|1|-|300', 'shot|restored|120', 'tap|read|A|400', 'shot|it may follow|1', 'tap|read|A|200', 'shot|how|1', *['tap|close|B|150'] * 2,
-        *save(13, 10), 'shot|the meadow|1',
-        *steps(('LEFT', 12, 10), ('LEFT', 11, 10), ('UP', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4),
+        *save(12, 7), 'shot|the meadow|1',
+        *steps(('LEFT', 11, 7), ('DOWN', 11, 8), ('DOWN', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4),
         # the helper to the front of the party: POKEMON is the second entry of the menu
         *steps(('UP', 11, 8), ('UP', 11, 7), ('LEFT', 10, 7)), 'shot|nobody follows Mudkip|1',
         'tap|Start menu|START|40', 'tap|to POKEMON|DOWN|12', 'tap|party|A|200', *['tap|down the party|DOWN|20'] * 2, 'tap|the helper|A|40', 'shot|its menu|1', 'tap|to SWITCH|DOWN|12', 'tap|SWITCH|A|40',
         *['tap|up the party|UP|20'] * 2, 'tap|switched|A|120', 'shot|the party|1', *['tap|back out|B|150'] * 3, *steps(*[('UP', 10, y) for y in range(6, 0, -1)]),
         f'mem|the helper follows|{objects}|576|{follower}|-|60', 'shot|the helper follows|30', f'go|to Oldale Town|UP|9|18|{oldale[0]}|{oldale[1]}|400', 'tap|settle|-|200', 'step|north|UP|9|17', 'step|north|UP|9|16',
         f'mem|it follows in town too|{objects}|576|{follower}|-|60', 'shot|in Oldale Town|30', f'go|back to the lot|DOWN|9|1|{lot[0]}|{lot[1]}|400']
-    assert smashed == planted == (1 << PATCHES) - 1
+    assert smashed == planted == (1 << SQUARES) - 1
 
     path = os.path.join(out, 'actions.txt')
     with open(path, 'w', encoding='utf-8') as f:

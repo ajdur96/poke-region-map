@@ -183,6 +183,29 @@ index 0ca2993..63798ac 100644
  
      if (MetatileBehavior_IsPlayerFacingTVScreen(metatileBehavior, direction) == TRUE)
      {
+diff --git a/src/party_menu.c b/src/party_menu.c
+--- a/src/party_menu.c
++++ b/src/party_menu.c
+@@ -55,6 +55,7 @@
+ #include "pokemon_summary_screen.h"
+ #include "pokerus.h"
+ #include "region_map.h"
++#include "restoration_tasks.h"
+ #include "reshow_battle_screen.h"
+ #include "scanline_effect.h"
+ #include "script.h"
+@@ -1162,6 +1163,11 @@
+     struct Pokemon *currentPokemon = &gParties[B_TRAINER_PLAYER][slot];
+     enum Item item = gSpecialVar_ItemId;
+ 
++    if (RestorationTask_IsPickingHelper())
++    {
++        DisplayPartyPokemonDescriptionData(slot, RestorationTask_CanHelp(currentPokemon) ? PARTYBOX_DESC_ABLE_2 : PARTYBOX_DESC_NOT_ABLE_2);
++        return TRUE;
++    }
+     if (gPartyMenu.action == PARTY_ACTION_MOVE_TUTOR)
+     {
+         gSpecialVar_Result = FALSE;
 diff --git a/src/pokemon.c b/src/pokemon.c
 index 4f75db1..1dc32b2 100644
 --- a/src/pokemon.c

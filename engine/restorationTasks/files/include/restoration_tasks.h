@@ -11,6 +11,10 @@ struct Pokemon *RestorationTask_GetHelper(void);
 // helped in a task before (MON_DATA_MAY_FOLLOW)
 struct Pokemon *RestorationTask_GetFollower(void);
 
+// Whether the party screen is open to pick a helper, and whether a Pokemon could be picked: ABLE! or NOT ABLE! there
+bool32 RestorationTask_IsPickingHelper(void);
+bool32 RestorationTask_CanHelp(struct Pokemon *mon);
+
 // T7, depaving: the script for what stands at these coordinates, or NULL
 const u8 *Depaving_GetScriptAt(s32 x, s32 y);
 

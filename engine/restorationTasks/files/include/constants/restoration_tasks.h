@@ -6,7 +6,7 @@
 
 // Unused in the engine; don't give them to anything else
 #define VAR_DEPAVING_STARTED VAR_UNUSED_0x40F8
-#define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each patch
+#define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each square
 #define VAR_DEPAVING_PLANTED VAR_UNUSED_0x40FA
 
 // Whether a Pokemon can help with a task

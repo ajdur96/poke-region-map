@@ -1,7 +1,7 @@
-// Depaving, the task that restores the urban biome (T7): the helper smashes the cracked pavement of an abandoned parking
-// lot and the player plants the soil underneath. The tileset holds a 2x2 patch three times in the same order: cracked,
-// bare soil, planted. The patches of a map are numbered as they are met from the top left, so a lot needs no script that
-// names them. A region has one lot; a map is one when it is drawn in the parking lot's tileset.
+// Depaving, the task that restores the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
+// the player plants the soil underneath, one square of 4x4 tiles at a time, until all of it is grass and flowers. The
+// squares are laid over the pavement of the map's layout from its top left corner, so a lot can have any shape up to 16
+// squares and needs no script that names them. A region has one lot; a map is one when it is drawn in the parking lot's tileset.
 #include "global.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -13,18 +13,43 @@
 #include "string_util.h"
 #include "tilesets.h"
 #include "constants/flags.h"
+#include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
 #include "constants/vars.h"
 #include "data/restoration_helpers.h"
 
-#define PATCH_FIRST NUM_METATILES_IN_PRIMARY // cracked: north-west, north-east, south-west, south-east; then soil, then planted
-#define PATCH_TILES 4
-enum { PATCH_CRACKED, PATCH_SOIL, PATCH_PLANTED, PATCH_STATES };
-#define MAX_PATCHES 16 // a bit each in two variables
+// The parking lot's tileset (metatiles.json): pavement, with its edges towards grass, then soil
+#define PAVEMENT_FIRST NUM_METATILES_IN_PRIMARY
+#define EDGE_FIRST     (PAVEMENT_FIRST + 8)
+#define CORNER_FIRST   (EDGE_FIRST + 8) // grass at the north-west, north-east, south-east, south-west only
+#define SOIL_FIRST     (CORNER_FIRST + 4) // three by three
+#define METATILE_FLOWERS 0x004 // General
+
+#define SQUARE_SIZE 4
+#define MAX_SQUARES 16 // a bit each in two variables
+enum { SQUARE_PAVED, SQUARE_SOIL, SQUARE_PLANTED };
+
+#define NORTH (1 << 0)
+#define EAST  (1 << 1)
+#define SOUTH (1 << 2)
+#define WEST  (1 << 3)
+
+struct Lot
+{
+    s16 left, top, right, bottom; // of the pavement, in the layout
+};
+
+// The sides with grass of each edge tile, in the tileset's order
+static const u8 sEdges[] = {NORTH, EAST, SOUTH, WEST, NORTH | WEST, NORTH | EAST, SOUTH | EAST, SOUTH | WEST};
+
+// Where the flowers come up in a planted square, a row at a time; every other square has them mirrored
+static const u8 sFlowers[SQUARE_SIZE] = {0b1001, 0b0010, 0b0110, 0b1000};
 
 extern const struct Tileset gTileset_ParkingLot;
 extern const u8 Depaving_EventScript_Pavement[];
 extern const u8 Depaving_EventScript_Soil[];
+
+static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
 static bool32 IsParkingLot(void)
 {
@@ -106,57 +131,140 @@ struct Pokemon *RestorationTask_GetFollower(void)
     return NULL;
 }
 
-// The patch a metatile belongs to: its number, or -1
-static s32 PatchAt(s32 x, s32 y)
+// What the map's layout has at these coordinates, whatever has been smashed since
+static u32 LayoutTile(s32 x, s32 y)
 {
-    s32 cx, cy, patch = 0;
-    u32 tile = MapGridGetMetatileIdAt(x, y) - PATCH_FIRST;
+    const struct MapLayout *layout = gMapHeader.mapLayout;
 
-    if (!IsParkingLot() || tile >= PATCH_TILES * PATCH_STATES)
-        return -1;
-    x -= tile % 2;
-    y -= tile % PATCH_TILES / 2;
-    for (cy = MAP_OFFSET; cy <= y; cy++)
-    {
-        for (cx = MAP_OFFSET; cx < gMapHeader.mapLayout->width + MAP_OFFSET; cx++)
-        {
-            if (cy == y && cx == x)
-                return patch < MAX_PATCHES ? patch : -1;
-            tile = MapGridGetMetatileIdAt(cx, cy) - PATCH_FIRST;
-            if (tile < PATCH_TILES * PATCH_STATES && tile % PATCH_TILES == 0)
-                patch++;
-        }
-    }
-    return -1;
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return METATILE_General_Grass;
+    return layout->map[x + y * layout->width] & MAPGRID_METATILE_ID_MASK;
 }
 
-static u32 PatchState(u32 patch)
+static bool32 IsPavement(s32 x, s32 y)
 {
-    if ((VarGet(VAR_DEPAVING_PLANTED) >> patch) & 1)
-        return PATCH_PLANTED;
-    return (VarGet(VAR_DEPAVING_SMASHED) >> patch) & 1 ? PATCH_SOIL : PATCH_CRACKED;
+    u32 tile = LayoutTile(x, y);
+
+    return tile >= PAVEMENT_FIRST && tile < SOIL_FIRST;
 }
 
-// Every patch as it stands: solid until it is planted. Counts the ones that are not
-static u32 DrawPatches(void)
+static struct Lot FindLot(void)
 {
     s32 x, y;
-    u32 i, patch = 0, left = 0;
+    struct Lot lot = {gMapHeader.mapLayout->width, gMapHeader.mapLayout->height, -1, -1};
 
-    for (y = MAP_OFFSET; y < gMapHeader.mapLayout->height + MAP_OFFSET; y++)
+    for (y = 0; y < gMapHeader.mapLayout->height; y++)
     {
-        for (x = MAP_OFFSET; x < gMapHeader.mapLayout->width + MAP_OFFSET; x++)
+        for (x = 0; x < gMapHeader.mapLayout->width; x++)
         {
-            u32 tile = MapGridGetMetatileIdAt(x, y) - PATCH_FIRST;
-
-            if (tile < PATCH_TILES * PATCH_STATES && tile % PATCH_TILES == 0 && patch < MAX_PATCHES)
+            if (IsPavement(x, y))
             {
-                u32 state = PatchState(patch++);
-
-                left += state != PATCH_PLANTED;
-                for (i = 0; i < PATCH_TILES; i++)
-                    MapGridSetMetatileIdAt(x + i % 2, y + i / 2, (PATCH_FIRST + state * PATCH_TILES + i) | (state == PATCH_PLANTED ? 0 : MAPGRID_IMPASSABLE));
+                lot.left = min(lot.left, x);
+                lot.top = min(lot.top, y);
+                lot.right = max(lot.right, x);
+                lot.bottom = max(lot.bottom, y);
             }
+        }
+    }
+    return lot;
+}
+
+// The number of the square a piece of pavement belongs to, or -1
+static s32 SquareAt(const struct Lot *lot, s32 x, s32 y)
+{
+    s32 square;
+
+    if (!IsPavement(x, y))
+        return -1;
+    square = (y - lot->top) / SQUARE_SIZE * ((lot->right - lot->left) / SQUARE_SIZE + 1) + (x - lot->left) / SQUARE_SIZE;
+    return square < MAX_SQUARES ? square : -1;
+}
+
+static u32 SquareState(s32 square)
+{
+    if (square < 0)
+        return SQUARE_PAVED;
+    if ((VarGet(VAR_DEPAVING_PLANTED) >> square) & 1)
+        return SQUARE_PLANTED;
+    return (VarGet(VAR_DEPAVING_SMASHED) >> square) & 1 ? SQUARE_SOIL : SQUARE_PAVED;
+}
+
+static bool32 IsPlanted(const struct Lot *lot, s32 x, s32 y)
+{
+    return SquareState(SquareAt(lot, x, y)) == SQUARE_PLANTED;
+}
+
+// Pavement gets a curb towards the squares that are green by now, on top of the ones it was laid with
+static u32 PavementTile(const struct Lot *lot, s32 x, s32 y)
+{
+    u32 i, tile = LayoutTile(x, y), laid = 0, sides;
+
+    if (tile >= EDGE_FIRST && tile < CORNER_FIRST)
+        laid = sEdges[tile - EDGE_FIRST];
+    sides = laid;
+    if (IsPlanted(lot, x, y - 1))
+        sides |= NORTH;
+    if (IsPlanted(lot, x + 1, y))
+        sides |= EAST;
+    if (IsPlanted(lot, x, y + 1))
+        sides |= SOUTH;
+    if (IsPlanted(lot, x - 1, y))
+        sides |= WEST;
+    if (sides != laid)
+    {
+        for (i = 0; i < ARRAY_COUNT(sEdges); i++)
+        {
+            if (sEdges[i] == sides)
+                return EDGE_FIRST + i;
+        }
+    }
+    else if (sides == 0)
+    {
+        if (IsPlanted(lot, x - 1, y - 1))
+            return CORNER_FIRST;
+        if (IsPlanted(lot, x + 1, y - 1))
+            return CORNER_FIRST + 1;
+        if (IsPlanted(lot, x + 1, y + 1))
+            return CORNER_FIRST + 2;
+        if (IsPlanted(lot, x - 1, y + 1))
+            return CORNER_FIRST + 3;
+    }
+    return tile;
+}
+
+// Which third of the soil's three by three a place in a square takes: a side, the middle or the other side
+static u32 SoilThird(s32 at, s32 last)
+{
+    if (at % SQUARE_SIZE == 0)
+        return 0;
+    return at % SQUARE_SIZE == SQUARE_SIZE - 1 || at == last ? 2 : 1;
+}
+
+// The whole lot as it stands. Returns the squares that are not planted, a bit each
+static u32 DrawLot(void)
+{
+    s32 x, y;
+    u32 left = 0;
+    struct Lot lot = FindLot();
+
+    for (y = lot.top; y <= lot.bottom; y++)
+    {
+        for (x = lot.left; x <= lot.right; x++)
+        {
+            s32 square = SquareAt(&lot, x, y);
+            u32 tile, state = SquareState(square), row = (y - lot.top) % SQUARE_SIZE, column = (x - lot.left) % SQUARE_SIZE;
+
+            if (square < 0)
+                continue;
+            if (state != SQUARE_PLANTED)
+                left |= 1 << square;
+            if (state == SQUARE_PAVED)
+                tile = PavementTile(&lot, x, y);
+            else if (state == SQUARE_SOIL)
+                tile = SOIL_FIRST + SoilThird(y - lot.top, lot.bottom - lot.top) * 3 + SoilThird(x - lot.left, lot.right - lot.left);
+            else
+                tile = (sFlowers[row] >> (square % 2 ? column : SQUARE_SIZE - 1 - column)) & 1 ? METATILE_FLOWERS : METATILE_General_Grass;
+            MapGridSetMetatileIdAt(x + MAP_OFFSET, y + MAP_OFFSET, tile);
         }
     }
     return left;
@@ -164,19 +272,24 @@ static u32 DrawPatches(void)
 
 const u8 *Depaving_GetScriptAt(s32 x, s32 y)
 {
-    s32 patch = PatchAt(x, y);
+    struct Lot lot;
+    s32 square;
 
-    if (patch < 0 || PatchState(patch) == PATCH_PLANTED)
+    if (!IsParkingLot())
         return NULL;
-    gSpecialVar_0x8008 = patch;
-    return PatchState(patch) == PATCH_SOIL ? Depaving_EventScript_Soil : Depaving_EventScript_Pavement;
+    lot = FindLot();
+    square = SquareAt(&lot, x - MAP_OFFSET, y - MAP_OFFSET);
+    if (square < 0 || SquareState(square) == SQUARE_PLANTED)
+        return NULL;
+    gSpecialVar_0x8008 = square;
+    return SquareState(square) == SQUARE_SOIL ? Depaving_EventScript_Soil : Depaving_EventScript_Pavement;
 }
 
 // The scripts' own (data/scripts/restoration_tasks.inc)
 
-void Depaving_DrawPatches(void)
+void Depaving_DrawLot(void)
 {
-    DrawPatches();
+    DrawLot();
 }
 
 static void BufferNickname(struct Pokemon *mon)
@@ -198,11 +311,28 @@ void Depaving_CanAnyoneHelp(void)
     }
 }
 
+// Before ChoosePartyMon: its screen says who is able
+void Depaving_StartPicking(void)
+{
+    sPickingHelper = TRUE;
+}
+
+bool32 RestorationTask_IsPickingHelper(void)
+{
+    return sPickingHelper;
+}
+
+bool32 RestorationTask_CanHelp(struct Pokemon *mon)
+{
+    return CheckPavementBreaker(mon) == HELPER_FITS;
+}
+
 // After ChoosePartyMon. VAR_RESULT: a HELPER_ value; one that fits is the helper, and the task is under way
 void Depaving_PickHelper(void)
 {
     struct Pokemon *mon;
 
+    sPickingHelper = FALSE;
     if (gSpecialVar_0x8004 >= PARTY_SIZE)
     {
         gSpecialVar_Result = HELPER_NOT_PICKED;
@@ -241,17 +371,17 @@ void Depaving_RewardHelper(void)
     SetPickedHelper(NULL);
 }
 
-void Depaving_SmashPatch(void)
+void Depaving_SmashSquare(void)
 {
     VarSet(VAR_DEPAVING_SMASHED, VarGet(VAR_DEPAVING_SMASHED) | (1 << gSpecialVar_0x8008));
-    DrawPatches();
+    DrawLot();
     DrawWholeMapView();
 }
 
-// VAR_RESULT: patches left to plant
-void Depaving_PlantPatch(void)
+// VAR_RESULT: the squares left to plant
+void Depaving_PlantSquare(void)
 {
     VarSet(VAR_DEPAVING_PLANTED, VarGet(VAR_DEPAVING_PLANTED) | (1 << gSpecialVar_0x8008));
-    gSpecialVar_Result = DrawPatches();
+    gSpecialVar_Result = DrawLot();
     DrawWholeMapView();
 }

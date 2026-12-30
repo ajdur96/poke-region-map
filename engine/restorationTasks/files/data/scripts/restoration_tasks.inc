@@ -1,7 +1,7 @@
 @ T7, depaving (src/restoration_tasks.c). A lot's map runs Depaving_OnLoad when it is loaded and has one person with Depaving_EventScript_Gardener.
 @ The words are Claude's draft.
 Depaving_OnLoad::
-	callnative Depaving_DrawPatches
+	callnative Depaving_DrawLot
 	end
 
 Depaving_EventScript_Gardener::
@@ -17,6 +17,7 @@ Depaving_EventScript_Gardener::
 	goto_if_eq VAR_RESULT, NO, Depaving_EventScript_GardenerLater
 Depaving_EventScript_GardenerPick:
 	msgbox Depaving_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative Depaving_StartPicking
 	special ChoosePartyMon
 	waitstate
 	callnative Depaving_PickHelper
@@ -62,7 +63,7 @@ Depaving_EventScript_GardenerDone:
 	release
 	end
 
-@ A on cracked pavement: the helper steps up beside the player's place, smashes it and steps back
+@ A on pavement: the helper steps up beside the player's place, smashes it and steps back
 Depaving_EventScript_Pavement::
 	lockall
 	callnative Depaving_FindHelper
@@ -70,7 +71,7 @@ Depaving_EventScript_Pavement::
 	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
 	call EventScript_FollowerFieldMove
 	playse SE_M_ROCK_THROW
-	callnative Depaving_SmashPatch
+	callnative Depaving_SmashSquare
 	copyvar VAR_0x8009, VAR_0x8006
 	setvar VAR_0x8004, 2
 	setvar VAR_0x8005, 0
@@ -147,11 +148,11 @@ Depaving_EventScript_WontBudge:
 	releaseall
 	end
 
-@ A on the soil: the player plants it. The last patch restores the biome
+@ A on the soil: the player plants it. The last square restores the biome
 Depaving_EventScript_Soil::
 	lockall
 	playse SE_M_DIG
-	callnative Depaving_PlantPatch
+	callnative Depaving_PlantSquare
 	waitse
 	goto_if_ne VAR_RESULT, 0, Depaving_EventScript_PavementEnd
 	callnative Depaving_RewardHelper
@@ -205,8 +206,8 @@ Depaving_Text_NotLocal:
 	.string "It doesn't know this ground.$"
 
 Depaving_Text_HowTo:
-	.string "Have {STR_VAR_1} smash the cracked\n"
-	.string "slabs. Then plant the soil below.$"
+	.string "Have {STR_VAR_1} smash the pavement,\n"
+	.string "all of it. Then plant the soil below.$"
 
 Depaving_Text_Later:
 	.string "The weeds and I will be here.$"
