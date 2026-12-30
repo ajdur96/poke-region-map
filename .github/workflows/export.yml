@@ -290,11 +290,6 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/deck-towns-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckTowns_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --no-build --out "$RUNNER_TEMP/deckTowns"
-      - name: Print a few of its screens
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/deckTowns"
-          for f in shotDeck*.ppm; do echo "SCREEN $f $(gzip -9c "$f" | base64 -w0)"; done
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

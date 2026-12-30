@@ -962,7 +962,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 - **Over a river (31 more metatiles, 6 more 8x8 tiles):** the banks under the deck run straight, no post stands on a bank, and the run stays 6 rows clear of the rocks that end a river. General's banks hold no grass, so they need no shaded copy; only a bank behind a rail or a girder needed new 8x8 tiles, in one palette with the colours of both.
 - **Heights over water:** whoever surfs passes under the floor. Over a bank the floor is the deck's alone, because at both heights a walker would go from the grass straight onto the water.
 - **The way below:** where only Surf gets across, the 1.5 rule doesn't hold. Claude proposed that and the owner answered with "Build it". In the fixture the ride is 115 steps and the way below 103. A town's own ground isn't made to wind.
-- **Checked:** 50 of 50 seeds solve and pass the gates, and all of them keep all six buildings.
+- **Checked:** 50 of 50 seeds solve and pass the gates, and all of them keep all six buildings. [In the game](../cycling-road/ride-and-surf-in-the-game.png): over the river by Surf, turned back on foot, up on the bike, over all three squares, down, and back under the deck by Surf, 386 of 386 steps.
 - **Not built:** a deck over the sea or over water at a seam, over cities and landmarks, more bends on a longer road, three or more squares of open land (their way below doesn't wind yet, so the gate would refuse them), north to south.
 
 ### The raised deck (designed 2026-12-29)
