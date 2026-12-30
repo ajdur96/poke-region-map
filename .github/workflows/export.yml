@@ -81,6 +81,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/tucked-package
           python tools/overworld/regionCheck.py tests/fixtures/sheer-cliffs-package
           python tools/overworld/regionCheck.py tests/fixtures/cycling-road-package
+          python tools/overworld/regionCheck.py tests/fixtures/deck-towns-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -285,6 +286,10 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/cycling-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/cyclingRoad_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/cycling-road-package --no-build --out "$RUNNER_TEMP/cyclingRoad"
+      - name: Build two towns with the Cycling Road over the river between them, ride from one to the other and surf back under the deck (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/deck-towns-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckTowns_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --no-build --out "$RUNNER_TEMP/deckTowns"
 
   build-tasks:
     # The tasks that restore a biome, each on a small map of its own, played from start to end.

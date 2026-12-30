@@ -80,9 +80,7 @@
               ]
             ]
           },
-          "secondary": "cyclingroad",
-          "walk": 130,
-          "ride": 78
+          "secondary": "cyclingroad"
         }
       },
       {
@@ -137,9 +135,7 @@
               ]
             ]
           },
-          "secondary": "cyclingroad",
-          "walk": 130,
-          "ride": 78
+          "secondary": "cyclingroad"
         }
       }
     ],

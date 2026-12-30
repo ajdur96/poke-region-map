@@ -302,7 +302,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, map:mi, beh:of(m.sec || sec).behaviour(u.id) }; }));
   // the Cycling Road's ramps (deck.js) turn walkers back, so for whoever is on foot they are shut
-  maps.forEach((m, mi) => { if (m.deck) for (const [x, y] of m.deck.ramp.landing) world[cellOf(mi, y*m.w + x)].bikes = true; });
+  maps.forEach((m, mi) => { if (m.deck && m.deck.ramp) for (const [x, y] of m.deck.ramp.landing) world[cellOf(mi, y*m.w + x)].bikes = true; });
   const joined = new Set(seams.flatMap(s => s.side === 'S' ? [`${s.a}S`, `${s.b}N`] : [`${s.a}E`, `${s.b}W`]));
   const passable = t => t !== null && t.coll === 0 && !t.bikes && !JUMP[t.beh] && !t.beh.startsWith('JUMP_') && !t.beh.startsWith('IMPASSABLE') && (t.beh === 'SHALLOW_WATER' || BRIDGE.test(t.beh) || !/WATER|POND|PUDDLE_DEEP|WATERFALL|CURRENT/.test(t.beh));      // shallows are waded
   const fits = (elevNow, t) => elevNow === 0 || t.elev === 0 || t.elev === 15 || t.elev === elevNow;
@@ -436,17 +436,26 @@ function gameplay(kb, sec, maps, seams, hills = 0){
     if (m.planned && g.tallReached < g.tall) issues.push({ rule:'tall grass out of reach', map:mi, tiles:g.tall - g.tallReached });
     return g;
   });
-  // the Cycling Road: ridden from ramp to ramp and left nowhere else, and quicker than the way below
-  const decks = seams.filter(s => maps[s.a].deck && maps[s.b].deck).map(s => {
-    const at = (mi, [x, y]) => cellOf(mi, y*maps[mi].w + x), ends = [s.a, s.b].map(mi => ({ mi, ...maps[mi].deck.ramp })), landings = new Set(ends.flatMap(e => e.landing.map(p => at(e.mi, p))));
+  // the Cycling Road: ridden from ramp to ramp over all its squares and left nowhere else, and quicker than the way below. Where only Surf gets
+  // across below, that way needs no winding: it is hard enough to come by
+  const onward = new Map(seams.filter(s => s.side !== 'S' && maps[s.a].deck && maps[s.b].deck).map(s => [s.a, s.b])), later = new Set(onward.values());
+  const decks = [...onward.keys()].filter(i => !later.has(i)).map(first => {
+    const row = [first]; while (onward.has(row[row.length - 1])) row.push(onward.get(row[row.length - 1]));
+    const name = row.join('|'), ends = row.filter(mi => maps[mi].deck.ramp).map(mi => ({ mi, ...maps[mi].deck.ramp })); if (ends.length !== 2 || ends[0].mi !== first || ends[1].mi !== row[row.length - 1]){ issues.push({ rule:'a deck without a ramp at both its ends', seam:name }); return { seam:name }; }
+    const at = (mi, [x, y]) => cellOf(mi, y*maps[mi].w + x), landings = new Set(ends.flatMap(e => e.landing.map(p => at(e.mi, p))));
+    // step(c, t, e, from): the height whoever goes there has then, or null
     const far = (from, e0, step) => { const d = new Map([[from*16 + e0, 0]]), q = [from*16 + e0]; for (const k of q){ const c = (k/16) | 0, e = k % 16; for (const [dx, dy] of Object.values(DIRS)){ const X = c % W + dx, Y = ((c/W) | 0) + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      const t = world[Y*W + X]; if (!t || t.coll || !fits(e, t) || !step(Y*W + X, t)) continue; const n = (Y*W + X)*16 + (t.elev === 15 ? e : t.elev); if (!d.has(n)){ d.set(n, d.get(k) + 1); q.push(n); } } } return c => Math.min(...Array.from({ length:16 }, (_, e) => d.get(c*16 + e) ?? Infinity)); };
-    const [a, b] = ends.map(e => at(e.mi, e.foot)), top = far(at(ends[0].mi, ends[0].top[0]), DECK, c => !landings.has(c)), onTop = c => top(c) < Infinity;
-    const ride = far(a, world[a].elev, (c, t) => c === b || t.bikes || world[c].id >= NUM_PRIMARY)(b), walk = far(a, world[a].elev, (c, t) => passable(t))(b), name = `${s.a}|${s.b}`;
+      const t = world[Y*W + X]; if (!t || t.coll) continue; const h = step(Y*W + X, t, e, world[c]); if (h === null) continue; const n = (Y*W + X)*16 + h; if (!d.has(n)){ d.set(n, d.get(k) + 1); q.push(n); } } } return c => Math.min(...Array.from({ length:16 }, (_, e) => d.get(c*16 + e) ?? Infinity)); };
+    const onTo = may => (c, t, e) => fits(e, t) && may(c, t) ? t.elev === 15 ? e : t.elev : null, walks = onTo((c, t) => passable(t));
+    const swims = (c, t, e, was) => e === 1 && (surfable(was) || under(was)) ? surfable(t) || under(t) ? 1 : passable(t) && t.elev === 3 ? 3 : null : e === 3 && surfable(t) ? 1 : walks(c, t, e);
+    const [a, b] = ends.map(e => at(e.mi, e.foot)), top = far(at(ends[0].mi, ends[0].top[0]), DECK, onTo(c => !landings.has(c))), onTop = c => top(c) < Infinity;
+    const ride = far(a, world[a].elev, onTo((c, t) => c === b || t.bikes || world[c].id >= NUM_PRIMARY))(b), walk = far(a, world[a].elev, walks)(b), swim = walk === Infinity ? far(a, world[a].elev, swims)(b) : null;
     if (!ends[1].top.every(p => onTop(at(ends[1].mi, p)))) issues.push({ rule:'a deck nobody can ride from end to end', seam:name });
     for (let c = 0; c < W*H; c++) if (onTop(c) && world[c].id < NUM_PRIMARY){ issues.push({ rule:'a deck the rider gets off beside a ramp', seam:name, x:c % W, y:(c/W) | 0 }); break; }
-    if (walk < Infinity ? walk < LONGER*ride : true) issues.push({ rule:walk < Infinity ? 'a way below the Cycling Road that is too short' : 'no way below the Cycling Road', seam:name, walk, ride });
-    return { seam:name, ride, walk }; });
+    if (walk < Infinity && walk < LONGER*ride) issues.push({ rule:'a way below the Cycling Road that is too short', seam:name, walk, ride });
+    if (walk === Infinity && swim === Infinity) issues.push({ rule:'no way below the Cycling Road', seam:name, ride });
+    if (walk === Infinity && !row.some(mi => maps[mi].swim)) issues.push({ rule:'a way below the Cycling Road that nobody can walk', seam:name });
+    return { seam:name, ride, ...(walk < Infinity ? { walk } : { swim }) }; });
   if (climbed < hills) issues.push({ rule:'too little of the region rises', hills:climbed, least:hills });
   return { pass:!issues.length, ground, hills:climbed, ...(decks.length ? { decks } : {}), openings:openings.length, seamOpenings:openings.filter(o => o.seam).length, issues };
 }

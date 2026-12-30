@@ -12,7 +12,7 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
   let known = true, inside = true, over = true, rails = true, firm = true;
   for (let n = 0; n < total; n++){ let r = n; const d = Deck.build(Deck.params(i => { const v = r % lists[i].length; r = (r/lists[i].length) | 0; return v; })), t = Deck.tiles(d);
     for (const [q, v] of t){ const x = q % W, y = (q/W) | 0; if (v.name !== '28'){ known = known && names.has(v.name); inside = inside && x >= SEAM && x < W - SEAM && y >= SEAM && y < H - SEAM; } }
-    for (const x of [N - 1, N]) over = over && d.seam.every(y => { const v = d.cells.get(y*W + x); return v && !v.coll && v.elev === HIGH; });
+    for (const x of [N - 1, N]) over = over && [d.runs[1], d.runs[1] + 1].every(y => { const v = d.cells.get(y*W + x); return v && !v.coll && v.elev === HIGH; });
     const floor = v => v && !v.coll && (v.elev === HIGH || v.elev === BOTH || v.elev === 0);
     for (const [q, v] of d.cells) if (floor(v)) for (const o of [q - 1, q + 1, q - W, q + W]){ const u = d.cells.get(o), foot = d.ramps.some(p => p.landing.some(([x, y]) => y*W + x === q) && o === q + W); if (!foot && !(floor(u) || (u && (u.coll || u.elev === Deck.GROUND)))) rails = false; }
     // off a ramp's own floor, which has no height, the rider steps on tiles at the deck's height only
@@ -44,6 +44,29 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     ms = maps(); ms[0].blocks[(y - 1)*N + 31] = set(ms[0].blocks[(y - 1)*N + 31], 0, 0); check(rules(ms).includes('a deck the rider gets off beside a ramp'), 'a gap in the rail fails');
     ms = maps(); for (const [m, xs] of [[0, [34, 35]], [1, [0, 1]]]) for (const x of xs) for (const k of [y - 1, y, y + 1]) ms[m].blocks[k*N + x] = set(ms[m].blocks[k*N + x], 0, k === y - 1 ? 3 : 15); check(rules(ms).some(i => /too short|stops at the seam/.test(i)), 'a short cut under the deck fails');
     ms = maps(); ms[0].blocks[at([ms[0].deck.ramp.foot[0], ms[0].deck.ramp.foot[1] + 1])] = set(1, 1, 0); check(rules(ms).length > 0, 'an invisible wall before the ramp fails');
+  }
+}
+{ // longer shapes: every tile is there, the floor is railed in, and nobody walks from the bank onto the water
+  const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')); let n = 0, known = true, rails = true, dry = true;
+  for (const d of Deck.samples()){ if (!d.lies) continue; n++; const V = d.wide, floor = v => v && !v.coll && [HIGH, BOTH, 0].includes(v.elev), foot = new Set(d.ramps.flatMap(r => r.landing.map(([x, y]) => (y + 1)*V + x)));
+    for (const v of Deck.tiles(d).values()) known = known && names.has(v.name);
+    for (const [q, v] of d.cells) for (const o of [q - 1, q + 1, q - V, q + V]){ const u = d.cells.get(o); if (!floor(v)) continue;
+      if (!foot.has(o) && !(floor(u) || (u && (u.coll || u.elev === Deck.GROUND || u.elev === Deck.WATER)))) rails = false;
+      if (v.elev === BOTH && u && u.elev === BOTH && !!d.lies(q % V, (q/V) | 0) !== !!d.lies(o % V, (o/V) | 0)) dry = false; } }
+  check(n > 300 && known, `${n} longer shapes over a river use tiles the tileset has`); check(rails, 'their floor is railed in'); check(dry, 'the floor over a bank is shut to whoever is below it');
+}
+{ // town, river, town
+  const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', 'deckTowns.json')), r = runPair(fx, { kb });
+  check(JSON.stringify(REGIONS.deckTowns()) === JSON.stringify(fx), 'the fixture of two towns regenerates'); check(r.ok, `solved, all gates pass (${r.reject || r.step})`);
+  if (r.ok){
+    const own = r.squares.slice(0, 3), look = r.squares.map((q, i) => ({ ...q, blocks:q.blocks.slice(), ports:q.openings, sec:q.secondary, planned:!fx.squares[i].look })), maps = () => look.map(q => ({ ...q, blocks:q.blocks.slice() })), rules = ms => G.gameplay(kb, fx.secondary, ms, fx.seams).issues.map(i => i.rule);
+    check(own.every(q => q.secondary === 'cyclingroad' && q.deck) && own.map(q => !!q.deck.ramp).join() === 'true,false,true', 'a deck over all three, with a ramp in each town'); check(own[0].buildings.length === 3 && own[2].buildings.length === 3, 'both towns keep all their buildings');
+    check(own.every(q => (q.buildings || []).every(b => { for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if ((q.blocks[y*N + x] & 0x3ff) >= 512) return false; return true; })), 'no house stands under it');
+    check(rules(maps()).length === 0, 'the gates pass it as it is'); const { ride, walk, swim } = r.gates.gameplay.decks[0]; check(walk === undefined && swim < Infinity, `ride ${ride} steps, the way below ${swim} by Surf`);
+    let ms = maps(); delete ms[1].swim; check(rules(ms).includes('a way below the Cycling Road that nobody can walk'), 'a way that needs Surf where no route may ask for it fails');
+    ms = maps(); ms[2].deck = { ...ms[2].deck, ramp:undefined }; check(rules(ms).includes('a deck without a ramp at both its ends'), 'a deck without its second ramp fails');
+    ms = maps(); for (let y = 0; y < N; y++) for (let x = 14; x < 18; x++) if ((ms[1].blocks[y*N + x] & 0x3ff) < 512 || ms[1].blocks[y*N + x] >> 12 !== 15) ms[1].blocks[y*N + x] |= 1 << 10; for (const y of ms[1].deck.seam) ms[1].blocks[y*N + 15] = (ms[1].blocks[y*N + 15] & 0xfff) | 4 << 12;
+    check(rules(ms).includes('no way below the Cycling Road'), 'a river nobody gets across fails');
   }
 }
 console.log(failures ? `\n${failures} failed` : '\nall passed'); process.exit(failures ? 1 : 0);

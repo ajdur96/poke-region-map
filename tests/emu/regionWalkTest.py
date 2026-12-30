@@ -119,9 +119,10 @@ def slideTo(grid, c, d, ice, jumps=()):
     return c
 
 
-def bfs(grid, start, startElev, goal, water=(), jumps=(), ice=()):
+def bfs(grid, start, startElev, goal, water=(), jumps=(), ice=(), floats=()):
     """Shortest walk from start to any cell in goal (a set); states carry the mover's elevation. Over `water` too, by Surf from low
-    ground: a lower-case key where it is used. Over `jumps` ({ledge: key}) the one way they go: one step that lands two tiles on."""
+    ground: a lower-case key where it is used, and under the `floats`, the Cycling Road's floor over water. Over `jumps`
+    ({ledge: key}) the one way they go: one step that lands two tiles on."""
     prev = {(start, startElev): None}
     q = collections.deque([(start, startElev)])
     while q:
@@ -139,7 +140,7 @@ def bfs(grid, start, startElev, goal, water=(), jumps=(), ice=()):
             t = grid.get(n)
             if n in water and e in (1, 3):
                 ne, d = 1, d if c in water or (e == 1 and grid[c][1] == 15) else d.lower()     # still afloat under a raised bridge
-            elif not t or not t[0] or (t[1] != 3 if c in water else not fits(e, t[1])):
+            elif not t or not t[0] or (t[1] != 3 and n not in floats if c in water else not fits(e, t[1])):
                 continue
             else:
                 if n in ice:
@@ -163,9 +164,12 @@ def plan(pkg, maps, kb, doorsOnly=False):
         fail(f'quick-start tile {qs} is not walkable')
     elev = grid[cur][1]
 
+    floats = {c for c in bridges if 'deck' in sq[owner[c][0]]}          # nobody walks over these: they are ridden, and passed under by Surf
+    bridges -= floats
+
     def way(grid, start, elev, goal):               # on foot, and by Surf only where a square's way over its water needs it
         found = bfs(grid, start, elev, goal)
-        return bfs(grid, start, elev, goal, water) if found[0] is None and any(s.get('swim') for s in sq.values()) else found
+        return bfs(grid, start, elev, goal, water, floats=floats) if found[0] is None and any(s.get('swim') for s in sq.values()) else found
     visited, moves = set(sq) if doorsOnly else {qs['map']}, []
     if doorsOnly:
         bridges.clear()
@@ -268,8 +272,9 @@ def plan(pkg, maps, kb, doorsOnly=False):
             cur = then[1]
             moves.append((then[0].lower(), owner[cur], then[2]))
             elev = grid[cur][1]
-    # the Cycling Road: turned back on foot, then ridden from ramp to ramp over the seam, where the bike can't be put away; down there it can. Back again below it
-    decks = [s for s in sq.values() if 'deck' in s] if not doorsOnly else []
+    # the Cycling Road: turned back on foot, then ridden from ramp to ramp over all its squares, where the bike can't be put away; down there it can.
+    # Back again below it, by Surf where there is no other way, and there from the south side of the deck to the north
+    decks = [s for s in sq.values() if s.get('deck', {}).get('ramp')] if not doorsOnly else []
     for s in decks[:1]:
         o = decks[1]
         foot, far = at(s, s['deck']['ramp']['foot']), at(o, o['deck']['ramp']['foot'])
@@ -277,12 +282,13 @@ def plan(pkg, maps, kb, doorsOnly=False):
 
         def go(cells, goal):
             nonlocal cur, elev
-            path, _, e = bfs(cells, cur, elev, {goal})
+            goals = goal if isinstance(goal, set) else {goal}
+            path, _, e = way(cells, cur, elev, goals) if cells is grid else bfs(cells, cur, elev, goals)
             if path is None:
-                fail(f'no way from {owner[cur]} to {owner[goal]} at the Cycling Road')
+                fail(f'no way from {owner[cur]} to {owner[min(goals)]} at the Cycling Road')
             for n, d in enumerate(path):
-                cur = (cur[0] + STEP[d][0], cur[1] + STEP[d][1])
-                moves.append((d, owner[cur], *(['shotDeck'] if n % 12 == 6 else [])))
+                cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+                moves.append((d, owner[cur], *(['shotDeck'] if d.isupper() and (n % 12 == 6 or (cells is grid and cur in floats)) else [])))
             elev = e
         for end, other in ((foot, far), (far, None)):
             go(grid, end)
@@ -294,6 +300,9 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 moves.append(('U', owner[middle], 'bike'))
                 go(ride, other)
                 moves.append(('U', owner[other], 'bike'))
+        wet = floats
+        for goals in ([{(x, max(y for X, y in wet if X == x) + 5) for x in {c[0] for c in wet}} & water, {(x, min(y for X, y in wet if X == x) - 3) for x in {c[0] for c in wet}} & water] if wet else []):
+            go(grid, goals)
         go(grid, foot)
     # over the edge on top of every hill that runs on into the next square, and back
     def topped(m, c):
