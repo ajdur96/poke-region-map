@@ -21,7 +21,7 @@ _Design spec, 2026-12-28. Depaving (T7) is built in the game, on a test map (202
 - **The other Pokémon in a scene are roles, not fixed species.** The Forge picks them from the region's own Pokémon.
 - **The Rock Smash gym is a second way in** for depaving and for the cave entrance: anyone caught in the biome with the right body counts once it has been through that gym with the player.
 - **Tasks can't be failed,** and each has one main objective.
-- **Built so far (T7, `engine/restorationTasks`):** a Pokémon remembers the biome it was caught in. The player picks the helper before the task starts, and it follows on the task's map. Once the task is done it can always follow (owner, 2026-12-29), like after a gym. Not built: the gym as a second way in, the professor's call, and a place for the lot in a region.
+- **Built so far (T7, `engine/restorationTasks`):** a Pokémon remembers the biome it was caught in. The player picks the helper before the task starts, and it follows on the task's map. Once the task is done it can always follow (owner, 2026-12-29), like after a gym. Every town has a lot (`overworld/solver/lots.js`). Not built: the gym as a second way in, the professor's call, and the job lot.
 - Where it fits, the Pokémon that comes home should be one that restoration adds, so the player can then catch it (Claude).
 
 ## 3. The tasks

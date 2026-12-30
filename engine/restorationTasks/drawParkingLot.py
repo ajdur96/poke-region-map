@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the parking lot's tileset, metatiles.json beside this file. Every pixel is this project's; the colours are the engine's own.
+"""Draws the parking lot's metatiles, lotTiles.json beside this file. Every pixel is this project's; the colours are the engine's own.
 
     python3 engine/restorationTasks/drawParkingLot.py ENGINE
 """
@@ -12,8 +12,8 @@ pals=[C.readPalettes(D+s) for s in SRC]
 def near(rgb):
     best=min(((sum((a-b)**2*w for a,b,w in zip(c,rgb,(3,4,2))),s,p,i) for s,P in enumerate(pals) for p in (range(0,6) if s==0 else range(6,13)) for i,c in enumerate(P[p]) if i))
     return f'{best[1]}:{best[2]}:{best[3]}',pals[best[1]][best[2]][best[3]]
-WANT=[dict(k=(56,56,72),d=(88,90,104),m=(112,114,126),a=(128,130,142),l=(148,150,160),h=(176,178,186),w=(224,226,232),y=(232,200,88),g=(112,192,120),G=(72,152,96),c=(196,196,200),s=(104,72,56)),
-      dict(k=(64,40,40),d=(96,64,48),m=(128,88,64),l=(160,116,80),h=(188,146,104),G=(40,112,64),g=(72,160,80),L=(136,208,112),r=(232,88,88),w=(248,248,248),y=(248,216,80),a=(128,130,142),e=(88,90,104),p=(232,152,200))]
+# one palette for all of it, since a town's tileset has a single one free (12); upper case: the soil's browns
+WANT=[dict(d=(88,90,104),m=(112,114,126),a=(128,130,142),l=(148,150,160),h=(176,178,186),w=(224,226,232),g=(112,192,120),G=(72,152,96),c=(196,196,200),D=(96,64,48),M=(128,88,64),L=(160,116,80),H=(188,146,104))]
 K=[];refs=[];cols=[]
 for w in WANT:
     ref,col={},{}
@@ -38,14 +38,16 @@ def slab():          # broken but flat, so it looks like something to walk on
         g[y][x]='G'; g[y-1][x]='g'; g[y-1][x+1]='G'; g[y-2][x-1]='g'
     return g
 def soil():          # three by three tiles: the corners, sides and middle of a bed of any size
-    r=random.Random(11); g=canvas(48,48,'m')
-    for _ in range(330): g[r.randrange(48)][r.randrange(48)]=r.choice('ddlhm')
+    r=random.Random(11); g=canvas(48,48,'M')
+    for _ in range(40):                                             # the same crumbs in every tile: Slateport has room for 82 tiles
+        x,y,c=r.randrange(16),r.randrange(16),r.choice('DDLHM')
+        for k in range(9): g[y+k//3*16][x+k%3*16]=c
     for y in range(7,46,8):
-        for x in range(48): g[y+(x//4%2)][x]='d'; g[y-1+(x//4%2)][x]='l'
+        for x in range(48): g[y+(x//4%2)][x]='D'; g[y-1+(x//4%2)][x]='L'
     for i in range(48):                                              # broken pavement round the hole
         for t in range(2):
             j=t if (i*5)%7 else t+1
-            for y,x in ((t,i),(47-t,i),(i,t),(i,47-t)): g[y][x]='a' if t==0 else 'e'
+            for y,x in ((t,i),(47-t,i),(i,t),(i,47-t)): g[y][x]='a' if t==0 else 'd'
     return g
 def grassEdge(n,e,s,w):   # asphalt with a curb towards grass on the named sides (see-through outside it)
     g=asphalt(16,16,5)
@@ -79,12 +81,12 @@ def tile(px,pal):
     rows=tuple(''.join('0' if c is None else format(K[pal][c],'x') for c in r) for r in px)
     for fl,(h,v) in {0:(0,0),1024:(1,0),2048:(0,1),3072:(1,1)}.items():
         t=rows[::-1] if v else rows; t=tuple(r[::-1] for r in t) if h else t
-        if (t,pal) in index: return index[t,pal]|fl|(6+pal)<<12
-    index[rows,pal]=512+len(tiles); tiles.append({'palette':6+pal,'drawn':list(rows)}); return index[rows,pal]|(6+pal)<<12
+        if (t,pal) in index: return index[t,pal]|fl|12<<12
+    index[rows,pal]=512+len(tiles); tiles.append(list(rows)); return index[rows,pal]|12<<12
 metas=[]
 def meta(name,g,pal,solid=0,grass=False):
     q=[tile([r[x:x+8] for r in g[y:y+8]],pal) for y in (0,8) for x in (0,8)]
-    metas.append(dict(id=512+len(metas),name=name,like=1,entries=([8194,8195,8195,8194]+q) if grass else (q+[0]*4),attributes=4096,collision=solid,elevation=0 if solid else 3))
+    metas.append(dict(id=0x3C0+len(metas),name=name,like=1,entries=([8194,8195,8195,8194]+q) if grass else (q+[0]*4),attributes=4096,collision=solid,elevation=0 if solid else 3))
 def cut(name,g,pal,parts):
     n=len(g)//16
     for i,part in enumerate(parts.split()): meta(f'{name}, {part}',[r[i%n*16:i%n*16+16] for r in g[i//n*16:i//n*16+16]],pal)
@@ -93,15 +95,15 @@ meta('asphalt',asphalt(16,16,2),0); meta('cracked asphalt',crack(),0); meta('bay
 cut('broken asphalt',slab(),0,'NW NE SW SE')
 for n,a in dict(N=(1,0,0,0),E=(0,1,0,0),S=(0,0,1,0),W=(0,0,0,1),NW=(1,0,0,1),NE=(1,1,0,0),SE=(0,1,1,0),SW=(0,0,1,1)).items(): meta(f'asphalt edge {n}',grassEdge(*a),0,0,True)
 for n,a in dict(NW=(0,0),NE=(0,1),SE=(1,1),SW=(1,0)).items(): meta(f'asphalt, grass at {n}',grassCorner(*a),0,0,True)
-cut('soil',soil(),1,'NW N NE W middle E SW S SE')
-doc=dict(format='poke-region-map-added-metatiles/1',status='drawn by Claude 2026-12-30; the owner played the first version on 2026-12-29 and asked for pavement that is all smashed and can be walked on, and the grass of the game itself',
- note='The abandoned parking lot of the urban restoration task: asphalt with a curb towards the grass, and the soil under it (src/restoration_tasks.c steps from one to the next). Planted ground is the engine\'s own grass and flowers. Every pixel is this project\'s own drawing; the colours come from the engine\'s palettes.',
- tileset='gTileset_ParkingLot',secondary='parking_lot',folder='data/tilesets/secondary/parking_lot',newTileset=True,vanillaCount=0,sources=SRC,palettes=refs,tiles=tiles,metatiles=metas)
+cut('soil',soil(),0,'NW N NE W middle E SW S SE')
+doc=dict(format='poke-region-map-added-metatiles/1',status='drawn by Claude 2026-12-30; the owner approved the look on 2026-12-29, then in two palettes',
+ note='The abandoned parking lot of the urban restoration task: asphalt with a curb towards the grass, and the soil under it (src/restoration_tasks.c steps from one to the next). The build puts them in every tileset a town is drawn in, under the same numbers. An entry\'s 8x8 tile from 512 on counts in "tiles" here; each tileset gives them numbers it has free, but for those its animations write to. Every pixel is this project\'s own drawing; the colours come from the engine\'s palettes.',
+ folders={f'data/tilesets/secondary/{k}':v for k,v in dict(petalburg=[],rustboro=[[128,160],[448,452]],lilycove=[],slateport=[[224,228]]).items()},palette=12,sources=SRC,colours=refs[0],drawnTiles=tiles,metatiles=metas)
 def dump(d,f):
     out=[]
     for k,v in d.items():
         if isinstance(v,list) and v and isinstance(v[0],(dict,list)): out.append(f' {json.dumps(k)}: [\n'+',\n'.join('  '+json.dumps(x) for x in v)+'\n ]')
         else: out.append(f' {json.dumps(k)}: {json.dumps(v)}')
     open(f,'w').write('{\n'+',\n'.join(out)+'\n}\n')
-dump(doc, os.path.join(HERE, 'metatiles.json'))
+dump(doc, os.path.join(HERE, 'lotTiles.json'))
 print(len(tiles), 'tiles', len(metas), 'metatiles')

@@ -36,6 +36,7 @@ const Open = typeof module !== 'undefined' && module.exports ? require('./open.j
 const Town = typeof module !== 'undefined' && module.exports ? require('./town.js') : root.OverworldTown;
 const Landmark = typeof module !== 'undefined' && module.exports ? require('./landmark.js') : root.OverworldLandmark;
 const CityLay = typeof module !== 'undefined' && module.exports ? require('./cityLay.js') : root.OverworldCityLay;
+const Lots = typeof module !== 'undefined' && module.exports ? require('./lots.js') : root.OverworldLots;
 const TownCave = typeof module !== 'undefined' && module.exports ? require('./townCave.js') : root.OverworldTownCave;
 const Mountain = typeof module !== 'undefined' && module.exports ? require('./mountain.js') : root.OverworldMountain;
 const Pit = typeof module !== 'undefined' && module.exports ? require('./pit.js') : root.OverworldPit;
@@ -704,6 +705,7 @@ function loosen(R, fx, topo, edges, water, blocksToSolve){
   }
   return { text:`open ground: ${freed} closed tiles set free${[...stuck.values()].map(w => `; ${w}`).join('')}`, stuck:where };
 }
+const LOT_PLANS = 48;                             // plans of a town looked at for room for its parking lot
 // what town.js needs to know of the tiles: the buildings, a street's top edge, and what may stand right above it
 function townKit(R){
   const c = R.road.corners;
@@ -731,6 +733,13 @@ function townTopo(R, fx, sq, seed, water, edge, free = () => true){      // free
   const doorless = !!sq.landmark && !cave;                  // no room beside the houses: the town keeps them, and the dungeon its one door
   if (!t) t = lay(clear);
   if (t.why) return t;
+  // room for the town's parking lot (lots.js): of the first plans with every building the first plan has, one that leaves some
+  const spare = (t, cave) => { const near = (b, x, y, d) => x >= b.x - d && y >= b.y - d && x < b.x + b.w + d && y < b.y + b.h + d + 1;
+    const beside = (x, y) => clear(x, y) && !t.buildings.some(b => near(b, x, y, 1)) && !(cave && near({ x:cave.x, y:cave.y, w:cave.look.w, h:cave.look.h }, x, y, 1));
+    return Lots.room(N, (x, y) => beside(x, y) && !topo.reserved[y*N + x] && !t.road.has(y*N + x) && !(t.grass && t.grass.has(y*N + x)), (hash32(seed, 0x107) % 1000)/1000, beside); };
+  let lot = spare(t, cave);
+  for (let k = 1; !lot && !cave && k <= LOT_PLANS; k++){ const n = lay(clear, k, k + 1); if (n.why || n.buildings.length < t.buildings.length) continue; lot = spare(n, null); if (lot) t = n; }
+  if (lot) for (let y = lot.y; y < lot.y + lot.h; y++) for (let x = lot.x; x < lot.x + lot.w; x++) topo.reserved[y*N + x] = topo.reserved[y*N + x] || 2;
   topo.road = t.road; for (const c of t.road) topo.reserved[c] = 1; for (const c of t.grass || []) topo.reserved[c] = 2;
   topo.buildings = t.buildings; topo.walls = new Map(); topo.doorless = doorless;
   for (const b of t.buildings){

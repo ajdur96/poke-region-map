@@ -1,4 +1,5 @@
-@ T7, depaving (src/restoration_tasks.c). A lot's map runs Depaving_OnLoad when it is loaded and has one person with Depaving_EventScript_Gardener.
+@ T7, depaving (src/restoration_tasks.c). A lot's map sets VAR_LOT_CORNER and VAR_LOT_SIZE when it is loaded, goes to
+@ Depaving_OnLoad, and has one person with Depaving_EventScript_Gardener.
 @ The words are Claude's draft.
 Depaving_OnLoad::
 	callnative Depaving_DrawLot
