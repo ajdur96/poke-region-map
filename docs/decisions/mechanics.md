@@ -33,6 +33,7 @@ A living record of mechanics and extra-feature decisions for this project (which
   - Why: seems more fun.
   - Decided over the alternative of a single global unlock.
   - Note: expansion's follower on/off flag is global, so per-Pokémon rewards will need custom C (a stored "earned" bit per Pokémon).
+  - The bit is built (2026-12-29, `engine/restorationTasks`, `MON_DATA_MAY_FOLLOW`): helping in a restoration task sets it. Gyms don't set it yet.
 
 ## Quest menu (decided 2026-11-27)
 

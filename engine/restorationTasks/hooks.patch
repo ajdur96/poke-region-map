@@ -32,26 +32,33 @@ index 08d0fc3..9661f54 100644
  #define OW_FOLLOWERS_POKEBALLS         TRUE       // If TRUE, follower Pokémon will emerge from the Poké Ball they are stored in, instead of a normal Poké Ball
  #define OW_FOLLOWERS_WEATHER_FORMS     FALSE      // If TRUE, Castform and Cherrim gain FORM_CHANGE_OVERWORLD_WEATHER, which will make them transform in the overworld based on the weather.
 diff --git a/include/pokemon.h b/include/pokemon.h
-index 09ddeaf..1b40065 100644
+index 09ddeaf..a71fd41 100644
 --- a/include/pokemon.h
 +++ b/include/pokemon.h
-@@ -125,6 +125,7 @@ enum MonData {
+@@ -125,6 +125,9 @@ enum MonData {
      MON_DATA_GIGANTAMAX_FACTOR,
      MON_DATA_TERA_TYPE,
      MON_DATA_EVOLUTION_TRACKER,
 +    MON_DATA_BIOME_CAUGHT, // the biome it was met in, as the wild tables number them; 0 for one that was not wild
++    MON_DATA_TASK_HELPER, // picked for the restoration task under way
++    MON_DATA_MAY_FOLLOW, // has helped in a restoration task
  };
  
  #define BLOCK_AI_DYNAMAX 15 // Used as dynamax level value by the AI to indicate this mon shouldn't dynamax
-@@ -152,7 +153,7 @@ struct PokemonSubstruct1
+@@ -152,9 +155,11 @@ struct PokemonSubstruct1
      enum Move move2:11; // 2047 moves.
      u16 evolutionTracker2:5;
      enum Move move3:11; // 2047 moves.
 -    u16 unused_04:5;
 +    u16 biomeCaught:5;
      enum Move move4:11; // 2047 moves.
-     u16 unused_06:3;
+-    u16 unused_06:3;
++    u16 taskHelper:1;
++    u16 mayFollow:1;
++    u16 unused_06:1;
      u16 hyperTrainedHP:1;
+     u16 hyperTrainedAttack:1;
+     u8 pp1:7; // 127 PP.
 diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
 index e1a44dc..79062d1 100644
 --- a/src/data/tilesets/graphics.h
@@ -122,7 +129,7 @@ index f82ea00..96f07d0 100644
  const u16 gMetatileAttributes_BikeShop[] = INCBIN_U16("data/tilesets/secondary/bike_shop/metatile_attributes.bin");
  
 diff --git a/src/event_object_movement.c b/src/event_object_movement.c
-index 04c7234..a39e907 100644
+index 04c7234..e757323 100644
 --- a/src/event_object_movement.c
 +++ b/src/event_object_movement.c
 @@ -30,6 +30,7 @@
@@ -137,7 +144,7 @@ index 04c7234..a39e907 100644
  struct Pokemon *GetFirstLiveMon(void)
  {
      u32 i;
-+    struct Pokemon *helper = RestorationTask_GetFollower();
++    struct Pokemon *helper = RestorationTask_GetHelper();
 +
 +    if (helper != NULL)
 +        return helper;
@@ -149,7 +156,7 @@ index 04c7234..a39e907 100644
  bool8 GetFollowerInfo(enum Species *species, bool32 *shiny, bool32 *female)
  {
 -    return GetMonInfo(GetFirstLiveMon(), species, shiny, female);
-+    return GetMonInfo(RestorationTask_GetFollower(), species, shiny, female); // nothing follows outside a task
++    return GetMonInfo(RestorationTask_GetFollower(), species, shiny, female); // one that has earned it
  }
  
  // Update following Pokémon if any
@@ -177,34 +184,46 @@ index 0ca2993..63798ac 100644
      if (MetatileBehavior_IsPlayerFacingTVScreen(metatileBehavior, direction) == TRUE)
      {
 diff --git a/src/pokemon.c b/src/pokemon.c
-index 542929c..bf5a1d0 100644
+index 4f75db1..1dc32b2 100644
 --- a/src/pokemon.c
 +++ b/src/pokemon.c
-@@ -2417,6 +2417,9 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
+@@ -2417,6 +2417,15 @@ u32 GetBoxMonData3(struct BoxPokemon *boxMon, s32 field, u8 *data)
                  }
              }
              break;
 +        case MON_DATA_BIOME_CAUGHT:
 +            retVal = GetSubstruct1(boxMon)->biomeCaught;
 +            break;
++        case MON_DATA_TASK_HELPER:
++            retVal = GetSubstruct1(boxMon)->taskHelper;
++            break;
++        case MON_DATA_MAY_FOLLOW:
++            retVal = GetSubstruct1(boxMon)->mayFollow;
++            break;
          case MON_DATA_EVOLUTION_TRACKER:
              {
                  struct PokemonSubstruct1 *substruct1 = GetSubstruct1(boxMon);
-@@ -2849,6 +2852,9 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
+@@ -2849,6 +2858,15 @@ void SetBoxMonData(struct BoxPokemon *boxMon, s32 field, const void *dataArg)
          case MON_DATA_TERA_TYPE:
              SET8(GetSubstruct0(boxMon)->teraType);
              break;
 +        case MON_DATA_BIOME_CAUGHT:
 +            SET8(GetSubstruct1(boxMon)->biomeCaught);
 +            break;
++        case MON_DATA_TASK_HELPER:
++            SET8(GetSubstruct1(boxMon)->taskHelper);
++            break;
++        case MON_DATA_MAY_FOLLOW:
++            SET8(GetSubstruct1(boxMon)->mayFollow);
++            break;
          case MON_DATA_EVOLUTION_TRACKER:
          {
              union EvolutionTracker evoTracker;
 diff --git a/src/wild_encounter.c b/src/wild_encounter.c
-index e51d214..0b57b9e 100644
+index dd6a0c8..4f6144e 100644
 --- a/src/wild_encounter.c
 +++ b/src/wild_encounter.c
-@@ -524,2 +524,5 @@ void CreateWildMon(enum Species species, u8 level)
+@@ -517,2 +517,5 @@ void CreateWildMon(enum Species species, u8 level)
      CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], species, level, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
 +    u16 headerId = GetCurrentMapWildMonHeaderId();
 +    u8 biome = headerId == HEADER_NONE ? 0 : gWildMonHeaders[headerId].biome;

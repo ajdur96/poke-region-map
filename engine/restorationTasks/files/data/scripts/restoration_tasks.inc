@@ -9,23 +9,46 @@ Depaving_EventScript_Gardener::
 	faceplayer
 	goto_if_set FLAG_RESTORED_T7, Depaving_EventScript_GardenerDone
 	callnative Depaving_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Depaving_EventScript_GardenerStarted
+	callnative Depaving_CanAnyoneHelp
 	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_GardenerNoHelper
-	goto_if_ne VAR_DEPAVING_STARTED, 0, Depaving_EventScript_GardenerStarted
+	goto_if_ne VAR_DEPAVING_STARTED, 0, Depaving_EventScript_GardenerHelperGone
 	msgbox Depaving_Text_WillYouHelp, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Depaving_EventScript_GardenerLater
+Depaving_EventScript_GardenerPick:
+	msgbox Depaving_Text_WhoWillHelp, MSGBOX_DEFAULT
+	special ChoosePartyMon
+	waitstate
+	callnative Depaving_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Depaving_EventScript_GardenerLater
+	case HELPER_NOT_ABLE, Depaving_EventScript_GardenerNotAble
+	case HELPER_WRONG_KIND, Depaving_EventScript_GardenerWrongKind
+	case HELPER_NOT_LOCAL, Depaving_EventScript_GardenerNotLocal
+Depaving_EventScript_GardenerStarted:
 	msgbox Depaving_Text_HowTo, MSGBOX_DEFAULT
-	closemessage
-	callnative Depaving_Start
 	release
 	end
+
+Depaving_EventScript_GardenerHelperGone:
+	msgbox Depaving_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Depaving_EventScript_GardenerLater
+	goto Depaving_EventScript_GardenerPick
+
+Depaving_EventScript_GardenerNotAble:
+	msgbox Depaving_Text_NotAble, MSGBOX_DEFAULT
+	goto Depaving_EventScript_GardenerPick
+
+Depaving_EventScript_GardenerWrongKind:
+	msgbox Depaving_Text_WrongKind, MSGBOX_DEFAULT
+	goto Depaving_EventScript_GardenerPick
+
+Depaving_EventScript_GardenerNotLocal:
+	msgbox Depaving_Text_NotLocal, MSGBOX_DEFAULT
+	goto Depaving_EventScript_GardenerPick
 
 Depaving_EventScript_GardenerNoHelper:
 	msgbox Depaving_Text_NoHelper, MSGBOX_DEFAULT
-	release
-	end
-
-Depaving_EventScript_GardenerStarted:
-	msgbox Depaving_Text_HowTo, MSGBOX_DEFAULT
 	release
 	end
 
@@ -44,7 +67,6 @@ Depaving_EventScript_Pavement::
 	lockall
 	callnative Depaving_FindHelper
 	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_WontBudge
-	goto_if_eq VAR_DEPAVING_STARTED, 0, Depaving_EventScript_WontBudge
 	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
 	call EventScript_FollowerFieldMove
 	playse SE_M_ROCK_THROW
@@ -132,11 +154,17 @@ Depaving_EventScript_Soil::
 	callnative Depaving_PlantPatch
 	waitse
 	goto_if_ne VAR_RESULT, 0, Depaving_EventScript_PavementEnd
+	callnative Depaving_RewardHelper
 	setflag FLAG_RESTORED_T7
+	msgbox Depaving_Text_Restored, MSGBOX_DEFAULT
+	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_PavementEnd
 	playfanfare MUS_OBTAIN_ITEM
-	message Depaving_Text_Restored
+	message Depaving_Text_MayFollow
 	waitmessage
 	waitfanfare
+	waitbuttonpress
+	message Depaving_Text_HowToFollow
+	waitmessage
 	waitbuttonpress
 	closemessage
 	releaseall
@@ -153,10 +181,28 @@ Depaving_Text_NoHelper:
 Depaving_Text_WillYouHelp:
 	.string "Nobody has parked here in years.\n"
 	.string "There's good soil under all this.\p"
-	.string "Your {STR_VAR_1} looks strong enough\n"
-	.string "to smash pavement!\p"
-	.string "Will you two help me turn this lot\n"
-	.string "into a meadow?$"
+	.string "You have a city Pokémon that's strong\n"
+	.string "enough to smash pavement!\p"
+	.string "Will you help me turn this lot into\n"
+	.string "a meadow?$"
+
+Depaving_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Depaving_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Depaving_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Depaving_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to smash\n"
+	.string "pavement.$"
+
+Depaving_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in the city.\n"
+	.string "It doesn't know this ground.$"
 
 Depaving_Text_HowTo:
 	.string "Have {STR_VAR_1} smash the cracked\n"
@@ -177,3 +223,11 @@ Depaving_Text_WontBudge:
 Depaving_Text_Restored:
 	.string "The whole lot is planted!\n"
 	.string "Wild Pokémon are returning to the city!$"
+
+Depaving_Text_MayFollow:
+	.string "You and {STR_VAR_1} did this together!\n"
+	.string "{STR_VAR_1} can follow you from now on.$"
+
+Depaving_Text_HowToFollow:
+	.string "Put it first in your party, and it\n"
+	.string "will walk with you anywhere.$"

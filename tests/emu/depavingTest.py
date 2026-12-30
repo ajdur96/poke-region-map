@@ -2,17 +2,19 @@
 """Depaving check (engine/restorationTasks): the task that restores the urban biome, played from start to end.
 
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/parking-lot-package into ENGINE):
-    python3 tests/emu/depavingTest.py ENGINE [--tables WILD_ENCOUNTERS_JSON] [--out DIR] [--timeout 300]
+    python3 tests/emu/depavingTest.py ENGINE [--out DIR] [--timeout 300]
 
 1. Test build: a new game also has a Machop that was not caught in any biome. Once the test asks for it, the player
    catches one on the lot the next time the saved game is loaded (the engine's own wild Pokemon and catching code, without the battle).
-2. tools/export/regionBlock.py gives the lot wild tables of tests/fixtures/restoration, before and after, as an urban (T7) map.
+2. tools/export/playDepaving.py's writeRegion gives the lot its wild Pokemon and joins it to Oldale Town.
 3. One playthrough in headless mGBA (scriptDriver.c):
      the first Machop doesn't count: the gardener says so and the pavement won't budge
-     with the one caught on the lot the task starts, and that Machop follows the player
+     with the other in the party the gardener lets the player pick; Mudkip and the first Machop are turned down, each with the reason
+     the one caught on the lot starts the task and follows the player
      it smashes a slab and the player plants the soil; saved, switched off and on, both are still done
      the other seven, from above, below and the side, with FLAG_RESTORED_T7 set only by the last
      saved and loaded once more, the planted patches can be walked on and the gardener is happy
+     nobody follows with Mudkip first in the party; with the helper first it does, on the lot and in Oldale Town
 Exit code 0 when every step held.
 """
 import argparse
@@ -29,16 +31,13 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, 'tools', 'export'))
 import engineManifest  # noqa: E402
 import mapFormat as mf  # noqa: E402
+import playDepaving  # noqa: E402
 import quickStart  # noqa: E402
-import regionBlock  # noqa: E402
 import regionEvents  # noqa: E402
 import walkTest  # noqa: E402
 from regionEventTest import STRING_VAR_4, steps  # noqa: E402
 from regionNewMapTest import compileDriver  # noqa: E402
 
-PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'parking-lot-package')
-TABLES = os.path.join(REPO, 'tests', 'fixtures', 'restoration', 'wild_encounters.json')
-FORGE_MAP = 'MAP_ROUTE_1_1'             # the map of TABLES whose wild Pokemon the lot gets, as urban ones
 ASK_VAR = 'VAR_UNUSED_0x40FF'           # the test's own: 1 asks for the catch
 START = 9, 12
 PATCHES = 8
@@ -56,7 +55,7 @@ def testBuild(engine, jobs):
             ('src/overworld.c', CONTINUE, f'    if (VarGet({ASK_VAR}) == 1) // depavingTest\n    {{\n        VarSet({ASK_VAR}, 2);\n'
              '        do\n            CreateWildMon(SPECIES_MACHOP, 20);\n        while (GetMonGender(&gParties[B_TRAINER_OPPONENT_A][0]) != MON_MALE);\n        GiveCapturedMonToPlayer(&gParties[B_TRAINER_OPPONENT_A][0]);\n    }\n' + CONTINUE),
             ('src/overworld.c', '#include "wild_encounter.h"\n', '#include "wild_encounter.h"\n#include "pokemon.h" // depavingTest\n')],
-            start=mf.readJson(os.path.join(PACKAGE, 'forge_package.json'))['quickStart'])
+            start=mf.readJson(os.path.join(playDepaving.PACKAGE, 'forge_package.json'))['quickStart'])
     r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
     if r.returncode:
         walkTest.fail('test build failed:\n' + '\n'.join((r.stdout + r.stderr).splitlines()[-30:]))
@@ -65,7 +64,6 @@ def testBuild(engine, jobs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('engine')
-    ap.add_argument('--tables', default=TABLES)
     ap.add_argument('--timeout', type=int, default=300)
     ap.add_argument('--out', default=None)
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
@@ -78,14 +76,11 @@ def main():
     manifest = engineManifest.make(engine)
     constants, charmap = manifest['constants'], regionEvents.loadCharmap(engine)
 
-    region, rom = os.path.join(out, 'region.json'), os.path.join(out, 'depaving.gba')
-    tables = mf.readJson(a.tables)
-    tables['restoration']['biomes'][FORGE_MAP] = 'T7'
-    mf.writeJson(os.path.join(out, 'tables.json'), tables)
-    mf.writeJson(region, {'format': 'poke-region-map-region/1', 'maps': [], 'encounters': {'tables': os.path.join(out, 'tables.json'), 'maps': {FORGE_MAP: 'MAP_PARKING_LOT'}}})
-    regionBlock.writeRom(os.path.join(engine, 'pokeemerald.gba'), rom, [], engine, region, manifest)
+    rom = os.path.join(out, 'depaving.gba')
+    playDepaving.writeRegion(engine, out, rom)
 
     lot, saveBlock = walkTest.mapId(engine, 'ParkingLot'), walkTest.symbolAddress(engine, 'gSaveBlock1Ptr')
+    oldale = walkTest.mapId(engine, 'OldaleTown')
     vars_, flags = walkTest.saveOffset(engine, 'vars'), walkTest.saveOffset(engine, 'flags')
     textAt, objects = walkTest.symbolAddress(engine, STRING_VAR_4), walkTest.symbolAddress(engine, 'gObjectEvents')
     source = open(os.path.join(engine, ON_SCRIPT), encoding='utf-8').read()
@@ -99,7 +94,7 @@ def main():
         text = text.replace('{STR_VAR_1}', 'Machop').replace('\\n', '\n').replace('\\p', '\f').replace('\\l', '\v')
         first = re.split('[\f\v]', text)[0]
         return [f'tap|A: {what}|A|4', f'mem|{what}|{textAt}|0|{regionEvents.encodeText(first, charmap, label).removesuffix(bytes([255])).hex()}|-|300',
-                *[f'tap|read on {i}|B|200' for i in range(boxes)]]      # B, so one press too many does nothing
+                *[f'tap|read on {i}|B|300' for i in range(boxes)]]      # B, so one press too many does nothing
 
     main, overworld = walkTest.symbolAddress(engine, 'gMain'), (walkTest.symbolAddress(engine, 'CB2_Overworld') | 1).to_bytes(4, 'little').hex()
     smashed = planted = 0
@@ -120,12 +115,17 @@ def main():
                 f'mem|back in the game|{main + 4}|0|{overworld}|A|5000', *['tap|settle|B|100'] * 3, f'at|where it was saved|{x}|{y}|{lot[0]}|{lot[1]}|3000', 'tap|settle|-|240']
     toSave = 5                          # POKEDEX, POKEMON, BAG, POKENAV, PLAYER, SAVE
     follower = (OBJ_EVENT_MON + constants['SPECIES_MACHOP']).to_bytes(2, 'little').hex()
+    def pick(slot):
+        """From 'Which Pokemon will help you?' through the party screen, back to what the gardener says."""
+        return ['tap|who will help|A|300', *['tap|down the party|DOWN|20'] * slot, f'shot|the party, {slot}|1', 'tap|this one|A|400', 'tap|the gardener answers|-|120']
+
     actions = [
         *steps(('UP', 9, 11), ('UP', 9, 10), ('UP', 9, 9), ('RIGHT', 9, 9)),
         *says('no helper from the city', 'Depaving_Text_NoHelper', 6),
         *steps(('LEFT', 8, 9), ('DOWN', 8, 9)), *says('it won\'t budge', 'Depaving_Text_WontBudge', 2),
         f'poke|ask for a catch|{varAt(ASK_VAR)}|1', *save(8, 9),
-        *steps(('RIGHT', 9, 9), ('RIGHT', 9, 9)), *says('will you help', 'Depaving_Text_WillYouHelp', 3), 'shot|the question|1', 'tap|yes|A|200', *['tap|read on|B|150'] * 3, 'shot|the task starts|10',
+        *steps(('RIGHT', 9, 9), ('RIGHT', 9, 9)), 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 2, 'shot|the question|1', 'tap|yes|A|200', *pick(0), 'shot|not Mudkip|1',
+        'tap|read on|B|300', *pick(1), 'shot|not the other Machop|1', 'tap|read on|B|300', *pick(2), 'shot|the task starts|1', *['tap|read on|B|300'] * 2,
         *steps(('LEFT', 8, 9)), f'mem|the Machop follows|{objects}|576|{follower}|-|60', 'shot|the helper|40', *steps(('DOWN', 8, 9)),
         'tap|A|A|50', 'shot|smashing|1', bits('slab 5 smashed', 1 << 5), 'tap|the helper steps back|-|160', 'shot|soil|1',
         'tap|A on soil|A|4', bits('soil 5 planted', 1 << 5), 'tap|settle|-|60', 'shot|planted|1', *save(8, 9),
@@ -140,9 +140,15 @@ def main():
         *steps(*[('RIGHT', x, 7) for x in range(12, 15)], ('UP', 14, 7)), *patch(3),
         *steps(('DOWN', 14, 8), ('DOWN', 14, 9), ('DOWN', 14, 9)), *patch(7), unrestored, 'shot|one to go|1',
         *steps(('LEFT', 13, 9), ('DOWN', 13, 10), ('LEFT', 13, 10)), *patch(6)[:-1],
-        f'flag|the city is restored|{constants["FLAG_RESTORED_T7"]}|1|-|300', 'shot|restored|120', 'tap|read|A|300', 'tap|close|A|100',
+        f'flag|the city is restored|{constants["FLAG_RESTORED_T7"]}|1|-|300', 'shot|restored|120', 'tap|read|A|400', 'shot|it may follow|1', 'tap|read|A|200', 'shot|how|1', *['tap|close|B|150'] * 2,
         *save(13, 10), 'shot|the meadow|1',
-        *steps(('LEFT', 12, 10), ('LEFT', 11, 10), ('UP', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4)]
+        *steps(('LEFT', 12, 10), ('LEFT', 11, 10), ('UP', 11, 9), ('LEFT', 11, 9)), *says('the gardener is happy', 'Depaving_Text_Done', 4),
+        # the helper to the front of the party: POKEMON is the second entry of the menu
+        *steps(('UP', 11, 8), ('UP', 11, 7), ('LEFT', 10, 7)), 'shot|nobody follows Mudkip|1',
+        'tap|Start menu|START|40', 'tap|to POKEMON|DOWN|12', 'tap|party|A|200', *['tap|down the party|DOWN|20'] * 2, 'tap|the helper|A|40', 'shot|its menu|1', 'tap|to SWITCH|DOWN|12', 'tap|SWITCH|A|40',
+        *['tap|up the party|UP|20'] * 2, 'tap|switched|A|120', 'shot|the party|1', *['tap|back out|B|150'] * 3, *steps(*[('UP', 10, y) for y in range(6, 0, -1)]),
+        f'mem|the helper follows|{objects}|576|{follower}|-|60', 'shot|the helper follows|30', f'go|to Oldale Town|UP|9|18|{oldale[0]}|{oldale[1]}|400', 'tap|settle|-|200', 'step|north|UP|9|17', 'step|north|UP|9|16',
+        f'mem|it follows in town too|{objects}|576|{follower}|-|60', 'shot|in Oldale Town|30', f'go|back to the lot|DOWN|9|1|{lot[0]}|{lot[1]}|400']
     assert smashed == planted == (1 << PATCHES) - 1
 
     path = os.path.join(out, 'actions.txt')

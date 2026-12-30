@@ -8,6 +8,7 @@
 #include "field_camera.h"
 #include "fieldmap.h"
 #include "pokemon.h"
+#include "pokemon_storage_system.h"
 #include "restoration_tasks.h"
 #include "string_util.h"
 #include "tilesets.h"
@@ -30,38 +31,79 @@ static bool32 IsParkingLot(void)
     return gMapHeader.mapLayout->secondaryTileset == &gTileset_ParkingLot;
 }
 
-// The first Pokemon of the party that can do a role's work: able to battle, and caught in the biome
-static struct Pokemon *FindHelper(u32 biome, const u16 *role, u32 count)
+static bool32 IsAble(struct Pokemon *mon)
 {
-    u32 i, k;
+    u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+
+    return species != SPECIES_NONE && species != SPECIES_EGG && GetMonData(mon, MON_DATA_HP) != 0;
+}
+
+// Whether a Pokemon can take on a role: HELPER_FITS, or why it can't
+static u32 CheckHelper(struct Pokemon *mon, u32 biome, const u16 *role, u32 count)
+{
+    u32 k, species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+
+    if (!IsAble(mon))
+        return HELPER_NOT_ABLE;
+    for (k = 0; k < count && role[k] != species; k++)
+        ;
+    if (k == count)
+        return HELPER_WRONG_KIND;
+    return GetMonData(mon, MON_DATA_BIOME_CAUGHT) == biome ? HELPER_FITS : HELPER_NOT_LOCAL;
+}
+
+static u32 CheckPavementBreaker(struct Pokemon *mon)
+{
+    return CheckHelper(mon, BIOME_T7, sPavementBreakers, ARRAY_COUNT(sPavementBreakers));
+}
+
+static struct Pokemon *FindPickedHelper(void)
+{
+    u32 i;
 
     for (i = 0; i < PARTY_SIZE; i++)
     {
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
-        u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
 
-        if (species == SPECIES_NONE || species == SPECIES_EGG || GetMonData(mon, MON_DATA_HP) == 0
-         || GetMonData(mon, MON_DATA_BIOME_CAUGHT) != biome)
-            continue;
-        for (k = 0; k < count; k++)
-        {
-            if (role[k] == species)
-                return mon;
-        }
+        if (IsAble(mon) && GetMonData(mon, MON_DATA_TASK_HELPER))
+            return mon;
     }
     return NULL;
 }
 
-static struct Pokemon *FindPavementBreaker(void)
+// One helper at a time, also counting the ones put away in a box
+static void SetPickedHelper(struct Pokemon *picked)
 {
-    return FindHelper(BIOME_T7, sPavementBreakers, ARRAY_COUNT(sPavementBreakers));
+    u32 i, box, no = FALSE, yes = TRUE;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+        SetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_TASK_HELPER, &no);
+    for (box = 0; box < TOTAL_BOXES_COUNT; box++)
+    {
+        for (i = 0; i < IN_BOX_COUNT; i++)
+        {
+            if (GetBoxMonDataAt(box, i, MON_DATA_TASK_HELPER))
+                SetBoxMonDataAt(box, i, MON_DATA_TASK_HELPER, &no);
+        }
+    }
+    if (picked != NULL)
+        SetMonData(picked, MON_DATA_TASK_HELPER, &yes);
+}
+
+struct Pokemon *RestorationTask_GetHelper(void)
+{
+    if (gMapHeader.mapLayout == NULL || !IsParkingLot() || !VarGet(VAR_DEPAVING_STARTED) || FlagGet(FLAG_RESTORED_T7))
+        return NULL;
+    return FindPickedHelper();
 }
 
 struct Pokemon *RestorationTask_GetFollower(void)
 {
-    if (gMapHeader.mapLayout == NULL || !IsParkingLot() || !VarGet(VAR_DEPAVING_STARTED) || FlagGet(FLAG_RESTORED_T7))
-        return NULL;
-    return FindPavementBreaker();
+    struct Pokemon *mon = GetFirstLiveMon(); // the helper, where there is one
+
+    if (mon == NULL || mon == RestorationTask_GetHelper() || GetMonData(mon, MON_DATA_MAY_FOLLOW))
+        return mon;
+    return NULL;
 }
 
 // The patch a metatile belongs to: its number, or -1
@@ -137,23 +179,66 @@ void Depaving_DrawPatches(void)
     DrawPatches();
 }
 
-// VAR_RESULT: whether a Pokemon in the party can help; its nickname in STR_VAR_1
-void Depaving_FindHelper(void)
+static void BufferNickname(struct Pokemon *mon)
 {
-    struct Pokemon *mon = FindPavementBreaker();
+    GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
+    StringGet_Nickname(gStringVar1);
+}
 
-    gSpecialVar_Result = mon != NULL;
-    if (mon != NULL)
+// VAR_RESULT: whether anyone in the party could be picked
+void Depaving_CanAnyoneHelp(void)
+{
+    u32 i;
+
+    gSpecialVar_Result = FALSE;
+    for (i = 0; i < PARTY_SIZE; i++)
     {
-        GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
-        StringGet_Nickname(gStringVar1);
+        if (CheckPavementBreaker(&gParties[B_TRAINER_PLAYER][i]) == HELPER_FITS)
+            gSpecialVar_Result = TRUE;
     }
 }
 
-void Depaving_Start(void)
+// After ChoosePartyMon. VAR_RESULT: a HELPER_ value; one that fits is the helper, and the task is under way
+void Depaving_PickHelper(void)
 {
-    VarSet(VAR_DEPAVING_STARTED, 1);
-    UpdateFollowingPokemon();
+    struct Pokemon *mon;
+
+    if (gSpecialVar_0x8004 >= PARTY_SIZE)
+    {
+        gSpecialVar_Result = HELPER_NOT_PICKED;
+        return;
+    }
+    mon = &gParties[B_TRAINER_PLAYER][gSpecialVar_0x8004];
+    BufferNickname(mon);
+    gSpecialVar_Result = CheckPavementBreaker(mon);
+    if (gSpecialVar_Result == HELPER_FITS)
+    {
+        SetPickedHelper(mon);
+        VarSet(VAR_DEPAVING_STARTED, 1);
+        UpdateFollowingPokemon();
+    }
+}
+
+// VAR_RESULT: whether the helper is here; its nickname in STR_VAR_1
+void Depaving_FindHelper(void)
+{
+    struct Pokemon *mon = RestorationTask_GetHelper();
+
+    gSpecialVar_Result = mon != NULL;
+    if (mon != NULL)
+        BufferNickname(mon);
+}
+
+// The end of a task, before its flag is set: its helper may follow from now on. VAR_RESULT and STR_VAR_1 as above
+void Depaving_RewardHelper(void)
+{
+    struct Pokemon *mon = RestorationTask_GetHelper();
+    u32 yes = TRUE;
+
+    Depaving_FindHelper();
+    if (mon != NULL)
+        SetMonData(mon, MON_DATA_MAY_FOLLOW, &yes);
+    SetPickedHelper(NULL);
 }
 
 void Depaving_SmashPatch(void)

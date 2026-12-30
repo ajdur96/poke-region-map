@@ -9,4 +9,11 @@
 #define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each patch
 #define VAR_DEPAVING_PLANTED VAR_UNUSED_0x40FA
 
+// Whether a Pokemon can help with a task
+#define HELPER_FITS       0
+#define HELPER_NOT_PICKED 1
+#define HELPER_NOT_ABLE   2 // fainted, or an Egg
+#define HELPER_WRONG_KIND 3 // not on the role's list
+#define HELPER_NOT_LOCAL  4 // not caught in the biome
+
 #endif // GUARD_CONSTANTS_RESTORATION_TASKS_H
