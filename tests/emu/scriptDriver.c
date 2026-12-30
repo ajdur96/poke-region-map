@@ -17,7 +17,10 @@
  *   shot|NAME|FRAMES                     let FRAMES pass, then grab the screen
  *   setflag|NAME|ID                      set save flag ID
  *   poke|NAME|OFFSET|VALUE               write the u16 VALUE at OFFSET in SaveBlock1
- * KEY is A, B, START, UP, DOWN, LEFT or RIGHT; "-" in a wait presses nothing, otherwise KEY is tapped every 20 frames.
+ *   route|NAME|KEYS|X|Y|GROUP|NUM        hold one key after another (U D L R), each until the player moves on, over map edges too; then stand at X,Y on map GROUP.NUM
+ *   write|NAME|ADDR|HEX                  write the bytes HEX at ADDR
+ *   read|NAME|ADDR|COUNT                 read COUNT bytes from ADDR, for the result file
+ * KEY is A, B, SELECT, START, UP, DOWN, LEFT or RIGHT; "-" in a wait presses nothing, otherwise KEY is tapped every 20 frames.
  * Writes OUT_DIR/scriptResult.json and a <N>.ppm screen grab after every go, mem and flag action. Stops at the first
  * failure; exit 0 when every action held.
  * Built against libmgba 0.10 (Ubuntu 24.04 libmgba-dev); uses only the mCore interface.
@@ -166,6 +169,7 @@ int main(int argc, char** argv) {
             continue;
         n++;
         int waited = 0;
+        char bytes[64] = "";
         if (!strcmp(f[0], "step") && count == 5) {
             struct State before = readState(), now = before;
             for (int h = 0; h < HOLD_MAX && now.x == before.x && now.y == before.y; h++) {
@@ -235,6 +239,34 @@ int main(int argc, char** argv) {
             core->busWrite8(core, at, core->busRead8(core, at) | (uint8_t) (1u << (id % 8)));
         } else if (!strcmp(f[0], "poke") && count == 4) {
             core->busWrite16(core, core->busRead32(core, saveBlockPtr) + (unsigned) strtoul(f[2], NULL, 0), (uint16_t) atoi(f[3]));
+        } else if (!strcmp(f[0], "route") && count == 7) {
+            struct State now = readState();
+            for (const char* k = f[2]; *k && ok; k++) {
+                struct State before = now;
+                unsigned key = keyMask(*k == 'U' ? "UP" : *k == 'D' ? "DOWN" : *k == 'L' ? "LEFT" : "RIGHT");
+                int held = 0;
+                for (; held < HOLD_MAX && now.x == before.x && now.y == before.y && now.group == before.group && now.num == before.num; held++) {
+                    frames(1, key);
+                    now = readState();
+                }
+                waited += held;
+                ok = held < HOLD_MAX;
+            }
+            frames(SETTLE, 0);
+            now = readState();
+            group = atoi(f[5]);
+            num = atoi(f[6]);
+            ok = ok && now.group == group && now.num == num && now.x == atoi(f[3]) && now.y == atoi(f[4]);
+        } else if (!strcmp(f[0], "write") && count == 4) {
+            unsigned address = (unsigned) strtoul(f[2], NULL, 0), b;
+            for (const char* h = f[3]; h[0] && h[1]; h += 2) {
+                sscanf(h, "%2x", &b);
+                core->busWrite8(core, address++, (uint8_t) b);
+            }
+        } else if (!strcmp(f[0], "read") && count == 4) {
+            unsigned address = (unsigned) strtoul(f[2], NULL, 0);
+            for (int i = 0; i < atoi(f[3]) && i < 31; i++)
+                snprintf(bytes + 2 * i, 3, "%02x", core->busRead8(core, address + i));
         } else if (!strcmp(f[0], "reset") && count == 2) {
             core->reset(core);
             frames(60, 0);
@@ -267,8 +299,9 @@ int main(int argc, char** argv) {
             ok = 0;
         }
         struct State s = readState();
-        fprintf(json, "%s{\"name\": \"%s\", \"ok\": %s, \"frames\": %d, \"at\": [%d, %d, %d, %d]}", n > 1 ? ", " : "",
-                f[1] ? f[1] : "?", ok ? "true" : "false", waited, s.group, s.num, s.x, s.y);
+        fprintf(json, "%s{\"name\": \"%s\", \"ok\": %s, \"frames\": %d, \"at\": [%d, %d, %d, %d]%s%s%s}", n > 1 ? ", " : "",
+                f[1] ? f[1] : "?", ok ? "true" : "false", waited, s.group, s.num, s.x, s.y,
+                *bytes ? ", \"bytes\": \"" : "", bytes, *bytes ? "\"" : "");
     }
     fprintf(json, "], \"ok\": %s}\n", ok ? "true" : "false");
     fclose(json);

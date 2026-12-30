@@ -179,12 +179,43 @@ function below(d, seed, ports){
 function place(seed, ports){
   for (let n = 0; n < TRIES; n++){
     const s = hash(seed, n, 0xDEC), d = build(params(i => hash(s, i))), under = below(d, s, ports); if (!under) continue;
-    const wall = tiles(d, q => under.ground[q] === Open.CLOSED), half = i => q => ((q % W)/N | 0) === i, own = q => ((q/W) | 0)*N + q % W % N, spot = ([x, y]) => [x % N, y];
+    const wall = tiles(d, q => under.ground[q] === Open.CLOSED), half = i => q => ((q % W)/N | 0) === i, own = q => ((q/W) | 0)*N + q % W % N, spot = ([x, y]) => [x % N, y], people = riders(d, s);
     const squares = [0, 1].map(i => ({ walls:new Map([...wall].filter(([q]) => half(i)(q)).map(([q, v]) => [own(q), v])), ground:Uint8Array.from({ length:N*N }, (_, c) => under.ground[((c/N) | 0)*W + i*N + c % N]),
       openings:{ W:(i ? ports.seam : ports.W).map(y => y*N), E:(i ? ports.E : ports.seam).map(y => y*N + N - 1) },
-      deck:{ side:i ? 'W' : 'E', seam:[d.runs[1], d.runs[1] + 1], ramp:{ foot:spot(d.ramps[i].foot), landing:d.ramps[i].landing.map(spot), top:d.ramps[i].top.map(spot) } } }));
+      deck:{ side:i ? 'W' : 'E', seam:[d.runs[1], d.runs[1] + 1], ramp:{ foot:spot(d.ramps[i].foot), landing:d.ramps[i].landing.map(spot), top:d.ramps[i].top.map(spot) }, ...riderOf(people, i) } }));
     return { squares, walk:under.walk, ride:under.ride, wooded:under.taken, plan:d };
   }
+  return null;
+}
+
+// The trainers on a deck, one to a square at most: { n: the square, x, y: in its own cells, face, sight }. Each stands in one of the two lanes of a
+// straight stretch and looks along it, so whoever takes the other lane gets past unseen. They keep off the bends and the ramps, and what they
+// see stays in their own square (the game knows a square's people only once the player is in it). They change lanes from one to the next
+const SIGHT = 3, ROOM = 2, RAMP = 3, OFFING = 8;      // OFFING: this far from a seam the player doesn't see them appear
+function riders(d, seed){
+  const { runs, bends, wide } = d, out = [], after = i => bends[i] + (runs[i + 1] > runs[i] ? 7 : 5);
+  const straight = runs.map((_, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2]), ramp = [d.ramps[0].foot[0], ...bends.slice(1).map(() => null), d.ramps[1].foot[0]];
+  for (let n = 0; n < wide/N; n++){
+    const all = [];
+    straight.forEach(([a, b], i) => { for (let x = Math.max(a, n*N); x <= Math.min(b, n*N + N - 1); x++) for (const [face, dx] of [['W', -1], ['E', 1]]){
+      const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < n*N || to > n*N + N - 1) continue;
+      if (ramp[i] !== null && to >= ramp[i] - RAMP && from <= ramp[i] + 1 + RAMP) continue;
+      all.push({ x, face, run:i, off:Math.min(OFFING, x - n*N, n*N + N - 1 - x) }); } });
+    if (!all.length) continue;
+    const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length];
+    out.push({ n, x:t.x - n*N, y:runs[t.run] + out.length % 2, face:t.face, sight:SIGHT });
+  }
+  return out;
+}
+const riderOf = (all, n) => { const t = all.find(t => t.n === n); return t ? { rider:{ x:t.x, y:t.y, face:t.face, sight:t.sight } } : {}; };
+const seenBy = t => Array.from({ length:t.sight + 1 }, (_, k) => [t.x + (t.face === 'W' ? -k : k), t.y]);      // where a trainer stands, and what they see
+// Who offers the timed ride beside a ramp's foot: { x, y, face } on open grass, off everybody's way; null: no room
+function host(blocks, n, foot){
+  const open = (x, y) => x >= 0 && y >= 0 && x < n && y < n && !(blocks[y*n + x] >> 10 & 3) && [0, GROUND].includes(blocks[y*n + x] >> 12), RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+  for (const [dx, face] of [[2, 'W'], [-1, 'E'], [3, 'W'], [-2, 'E']]) for (const down of [0, 1, 2]){
+    const x = foot[0] + dx, y = foot[1] + down; if (!open(x, y) || !open(x + (dx > 0 ? -1 : 1), y) || ![1, 28].includes(blocks[y*n + x] & 0x3ff)) continue;
+    // the tiles round this one stay joined without it
+    const ring = RING.map(([i, j]) => open(x + i, y + j)), parts = ring.filter((v, k) => v && !ring[(k + 7) % 8]).length; if (parts <= 1) return { x, y, face }; }
   return null;
 }
 
@@ -195,7 +226,7 @@ function rideOf(d){
   return far.get(b);
 }
 
-const api = { place, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
+const api = { place, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
 if (node) module.exports = api; else root.OverworldDeck = api;
 if (node && require.main === module && process.argv.includes('--names')) console.log(JSON.stringify(names()));
 })(typeof self !== 'undefined' ? self : this);
