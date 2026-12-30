@@ -1,0 +1,290 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "cyclingRoad"
+  ],
+  "maps": [
+    {
+      "file": "maps/DeckRoute_0_0.json",
+      "group": "gMapGroup_DeckRoute"
+    },
+    {
+      "file": "maps/DeckRoute_1_0.json",
+      "group": "gMapGroup_DeckRoute"
+    },
+    {
+      "file": "maps/DeckRoute_2_0.json",
+      "group": "gMapGroup_DeckRoute"
+    },
+    {
+      "file": "maps/DeckRoute_3_0.json",
+      "group": "gMapGroup_DeckRoute"
+    },
+    {
+      "file": "maps/DeckRoute_1_1.json",
+      "group": "gMapGroup_DeckRoute"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_DECKROUTE_0_0",
+    "x": 10,
+    "y": 20,
+    "bike": true
+  },
+  "region": {
+    "name": "DeckRoute",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_DECKROUTE_0_0",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ],
+          "E": [
+            1007,
+            1043,
+            1079,
+            1115,
+            1151
+          ]
+        },
+        "deck": {
+          "seam": [
+            15,
+            16
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              13,
+              16
+            ],
+            "landing": [
+              [
+                13,
+                15
+              ],
+              [
+                14,
+                15
+              ]
+            ],
+            "top": [
+              [
+                13,
+                14
+              ],
+              [
+                14,
+                14
+              ]
+            ]
+          },
+          "rider": {
+            "x": 28,
+            "y": 15,
+            "face": "E",
+            "sight": 3
+          },
+          "host": {
+            "x": 15,
+            "y": 17,
+            "face": "W"
+          },
+          "end": "W",
+          "ride": 150
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_DECKROUTE_1_0",
+        "openings": {
+          "W": [
+            972,
+            1008,
+            1044,
+            1080,
+            1116
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ],
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        },
+        "deck": {
+          "seam": [
+            15,
+            16
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 27,
+            "y": 16,
+            "face": "W",
+            "sight": 3
+          }
+        }
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_DECKROUTE_2_0",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            15,
+            16
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 16,
+            "y": 15,
+            "face": "E",
+            "sight": 3
+          }
+        }
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "map": "MAP_DECKROUTE_3_0",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ]
+        },
+        "deck": {
+          "seam": [
+            15,
+            16
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              18,
+              15
+            ],
+            "landing": [
+              [
+                18,
+                14
+              ],
+              [
+                19,
+                14
+              ]
+            ],
+            "top": [
+              [
+                18,
+                13
+              ],
+              [
+                19,
+                13
+              ]
+            ]
+          },
+          "rider": {
+            "x": 6,
+            "y": 16,
+            "face": "W",
+            "sight": 3
+          },
+          "host": {
+            "x": 17,
+            "y": 15,
+            "face": "E"
+          },
+          "end": "E",
+          "ride": 150
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_DECKROUTE_1_1",
+        "openings": {
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "side": "S"
+      }
+    ]
+  }
+}
