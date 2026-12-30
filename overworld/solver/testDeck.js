@@ -60,10 +60,10 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
 { // the trainers on a deck, and who offers the timed ride
   let n = 0, most = 0, past = true, straight = true, own = true, lanes = true;
   for (const d of Deck.samples()){ const all = Deck.riders(d, 7), V = d.wide; n++; most = Math.max(most, all.length); own = own && new Set(all.map(t => t.n)).size === all.length;
-    all.forEach((t, i) => { const on = u => Deck.seenBy(u).map(([x, y]) => d.down ? (u.n*N + y)*V + x : y*V + u.n*N + x), seen = on(t), first = d.down ? t.x === d.link + 1 : d.runs.includes(t.y), other = (d.down ? 1 : V)*(first ? 1 : -1); if (Deck.seenBy(t).some(([x, y]) => x < 0 || x >= N || y < 0 || y >= N)) own = false;
+    all.forEach((t, i) => { const on = u => Deck.seenBy(u).map(([x, y]) => d.down ? (u.n*N + y)*V + x : y*V + u.n*N + x), seen = on(t), along = u => 'NS'.includes(u.face), inFirst = u => along(u) ? u.x === Deck.linkAt(d, u.n*N + u.y) + 1 : d.runs.includes(d.down ? u.n*N + u.y : u.y), first = inFirst(t), other = (along(t) ? 1 : V)*(first ? 1 : -1); if (Deck.seenBy(t).some(([x, y]) => x < 0 || x >= N || y < 0 || y >= N)) own = false;
       for (const q of seen){ if (![HIGH, BOTH].includes((d.cells.get(q) || {}).elev)) straight = false; const o = d.cells.get(q + other); if (!o || o.coll || all.some(u => u !== t && on(u).includes(q + other))) past = false; }
       if (d.ramps.some(r => seen.some(q => Math.abs(q % V - r.foot[0]) < 3 && Math.abs(((q/V) | 0) - r.top[0][1]) < 3))) straight = false;
-      if (i && (d.down ? t.x === all[i - 1].x : d.runs.includes(t.y) === d.runs.includes(all[i - 1].y))) lanes = false; }); }
+      if (i && first === inFirst(all[i - 1])) lanes = false; }); }
   check(own, `on ${n} shapes no square has more than one trainer, who sees nothing beyond it (at most ${most} on three squares)`); check(straight, 'they stand on straight stretches, away from the ramps'); check(past, 'the other lane is free of them'); check(lanes, 'and they change lanes');
   const field = (...shut) => { const b = Array(N*N).fill(1 | 3 << 12); for (const [x, y] of shut) b[y*N + x] |= 1 << 10; return b; };
   check(JSON.stringify(Deck.host(field(), N, [14, 20])) === '{"x":16,"y":20,"face":"W"}', 'the timekeeper stands beside the ramp and faces who comes to it');
@@ -94,7 +94,8 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
 { // from north to south: over open land, and from a town over a river to another town
   const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')), own = Deck.samples(), downs = [...own].filter(d => d.down);
   check(downs.length > 0 && downs.every(d => [...Deck.tiles(d).values()].every(v => names.has(v.name))), `${downs.length} decks from north to south use tiles the tileset has`);
-  check(downs.every(d => [...d.poles.keys()].every(q => !d.lies || !/^[ns]$/.test(d.lies(q % d.wide, (q/d.wide) | 0) || ''))), 'no post stands on a bank'); check(downs.every(d => d.free.size > 0 && [...d.free].every(y => [...d.poles.keys()].every(q => ((q/d.wide) | 0) !== y || Math.abs(q % d.wide - d.link - 2) > 3))), 'nor in the rows where they pass beneath');
+  const swings = downs.map(d => d.runs.length - 2); check(Math.max(...swings) > 1 && downs.some(d => d.lies && d.runs.slice(1, -1).some(r => d.lies(18, r) === 'f')), 'they swing from side to side, over a river too');
+  check(downs.every(d => [...d.poles.keys()].every(q => !d.lies || !/^[ns]$/.test(d.lies(q % d.wide, (q/d.wide) | 0) || ''))), 'no post stands on a bank'); check(downs.every(d => d.free.size > 0 && [...d.free].every(y => [...d.poles.keys()].every(q => ((q/d.wide) | 0) !== y || Math.abs(q % d.wide - Deck.linkAt(d, y) - 2) > 3))), 'nor in the rows where they pass beneath');
   for (const name of ['deckSouth', 'deckRiverSouth']){
     const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', `${name}.json`)), r = runPair(fx, { kb }), river = name === 'deckRiverSouth';
     check(JSON.stringify(REGIONS[name]()) === JSON.stringify(fx), `the fixture ${name} regenerates`); check(r.ok, `solved, all gates pass (${r.reject || r.step})`); if (!r.ok) continue;

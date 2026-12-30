@@ -47,9 +47,11 @@ const APIECE = 12;                               // rows from one pair of posts 
 //   hedges  the first of the four columns of trees at each seam it crosses
 //   lies    what lies under a cell: null for land, 'f' for open water, 'w', 'e' or 'n' for water along its west, east or north bank,
 //           's' for the land right below water, which has the south bank at its top
-// A road from north to south (down) has two runs, the one in its first square and the one in its last, and a straight stretch between them, as Route 110 does:
-//   tall    tiles down all its squares     link    the first column of the straight stretch, five with its rails     sides   which side of it the ramp of each run is, W or E
-//   ends    the outermost column of each run on that side     runs, ramps   one for each run; the hedges are rows here
+// A road from north to south (down) goes down in straight stretches and swings to the side between them, as Route 110 does:
+//   tall    tiles down all its squares     runs    the rows of its runs from side to side: the first and the last lead to the ramps, the others are its swings
+//   links   the first column of each straight stretch, five with its rails, one between every two runs     sides   which side of the road each ramp is on, W or E
+//   ends    the outermost column of the first and the last run on that side     the hedges are rows here
+const linkAt = ({ links, runs }, y) => links[Math.max(0, runs.slice(1, -1).filter(r => y >= r).length)];      // the column its straight stretch has in this row
 function build(p){
   const { wide, tall = H, down = false, runs, bends = [], ramps, left:x0, right:x1, phase = 2, hedges = [], lies = () => null } = p;
   const at = new Map(), k = (x, y) => y*wide + x, put = (x, y, m) => { if (m !== null) at.set(k(x, y), { m }); }, row = (x, y, l) => l.forEach((m, i) => put(x + i, y, m));
@@ -57,20 +59,25 @@ function build(p){
   const hedged = (x, y) => hedges.some(h => (down ? y : x) >= h && (down ? y : x) < h + 4);      // no post comes down in a row of trees
   const run = (y, x0, x1) => { for (let x = x0; x <= x1; x++) [RAIL, 762, 770, LOWER_RAIL, x % 6 === phase && !hedged(x, y + 3) ? 781 : 786].forEach((m, j) => put(x, y - 1 + j, m)); };
   const posts = (x, y) => [[816, 817], [824, 825], [832, 833], [840, 841]].forEach(([l, r], j) => { put(x - 1, y + j, l); put(x + 3, y + j, r); });
-  const link = (x, y0, y1) => { for (let y = y0; y <= y1; y++) row(x - 1, y, [808, 741, 766, 742, 809]); posts(x, y0 + 1); };
+  const link = (x, y0, y1) => { for (let y = y0; y <= y1; y++) row(x - 1, y, [808, 741, 766, 742, 809]); if (!down) posts(x, y0 + 1); };
   const ramp = (x, y) => { row(x - 1, y + 2, [820, 766, 766, 821]); row(x - 1, y + 3, [828, LANDING, LANDING, 831]); row(x - 1, y + 4, [873, LANDING, LANDING, 874]); for (let j = 0; j < 3 + TALL; j++) row(x - 1, y + 5 + j, [861, LANDING, LANDING, 862]); };
   const west = (x, y) => WEST_END.forEach((l, j) => row(x, y - 1 + j, l)), east = (x, y) => EAST_END.forEach((l, j) => row(x - 1, y - 1 + j, l));
   // spans: where the player passes beneath, the straight runs and the ends of the bends that belong to them: [row, from, to, rows from the upper rail]
   // free: the rows of a road's long stretch from north to south between its posts, where they pass beneath from side to side
   const spans = [], free = new Set(); let tops;
   if (down){
-    const L = p.link, [y, z] = runs, [first, last] = [y + 5, z - 3];
-    runs.forEach((v, i) => { const e = p.ends[i];
+    const { links } = p;
+    [runs[0], runs[runs.length - 1]].forEach((v, i) => { const e = p.ends[i], L = links[i ? links.length - 1 : 0];
       if (p.sides[i] === 'W'){ west(e, v); run(v, e + 2, L - (i ? 1 : 3)); if (i){ bend('eastNorth', L, v - 1); spans.push([v, e + 2, L + 4, 5]); } else { bend('eastSouth', L - 2, v - 1); spans.push([v, e + 2, L - 1, 5], [v, e + 2, L + 2, 3]); } }
       else { east(e, v); run(v, L + 5, e - 2); if (i){ bend('southEast', L - 2, v - 1); spans.push([v, L, e - 2, 5]); } else { bend('northEast', L - 2, v - 1); spans.push([v, L, L + 5, 3], [v, L + 5, e - 2, 5]); } } });
-    link(L + 1, first, last); for (let y = first; y <= last; y++) if (!hedged(L, y) && !BANK.test(lies(L, y))) free.add(y);
-    for (let y = first + 1; y + 3 + TALL <= last; y++){ if (y > first + 1 && ([0, 3 + TALL].some(j => hedged(L, y + j)) || Array.from({ length:4 + TALL }, (_, j) => lies(L, y + j)).some(l => BANK.test(l)))) continue; posts(L + 1, y); for (let j = -1; j <= 3 + TALL; j++) free.delete(y + j); y += APIECE - 1; }
-    tops = runs;
+    // a swing: out of one bend and into the other
+    runs.slice(1, -1).forEach((v, i) => { const [A, B] = [links[i], links[i + 1]];
+      if (B > A){ bend('southEast', A - 2, v - 1); run(v, A + 5, B - 3); bend('eastSouth', B - 2, v - 1); spans.push([v, A, B - 1, 5], [v, A, B + 2, 3]); }
+      else { bend('northEast', B - 2, v - 1); run(v, B + 5, A - 1); bend('eastNorth', A, v - 1); spans.push([v, B, B + 5, 3], [v, B + 5, A + 4, 5]); } });
+    links.forEach((L, i) => { const first = runs[i] + 5, last = runs[i + 1] - 3;
+    link(L + 1, first, last); for (let y = first + (i ? 2 : 0); y <= last; y++) if (!hedged(L, y) && !BANK.test(lies(L, y))) free.add(y);
+    for (let y = first + 1; y + 3 + TALL <= last; y++){ if (([0, 3 + TALL].some(j => hedged(L, y + j)) || Array.from({ length:4 + TALL }, (_, j) => lies(L, y + j)).some(l => BANK.test(l)))) continue; posts(L + 1, y); for (let j = -1; j <= 3 + TALL; j++) free.delete(y + j); y += APIECE - 1; } });
+    tops = [runs[0], runs[runs.length - 1]];
   } else {
     west(x0, runs[0]); let from = x0 + 2;
     bends.forEach((x, i) => { const [y, z] = [runs[i], runs[i + 1]]; run(y, from, x - 1);
@@ -78,8 +85,10 @@ function build(p){
       else { bend('eastNorth', x, y - 1); link(x + 1, z + 5, y - 3); bend('northEast', x - 2, z - 1); spans.push([y, from, x + 4, 5]); from = x + 5; spans.push([z, x, from, 3], [z, from, from, 5]); } });
     const last = runs[bends.length]; run(last, from, x1 - 2); spans.push([last, from, x1 - 2, 5]); east(x1, last); tops = [runs[0], last];
   }
+  // a swing brings posts of its own: no two within four columns
+  if (down) for (const v of runs){ let was = -9; for (let x = 0; x < wide; x++) if ((at.get(k(x, v + 3)) || {}).m === 781){ if (x - was < 5) at.set(k(x, v + 3), { m:786 }); else was = x; } }
   ramps.forEach((x, i) => ramp(x, tops[i]));
-  const crossed = (x, y) => down && free.has(y) && x >= p.link && x < p.link + 5, beneath = (x, y) => !hedged(x, y) && (spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b) || crossed(x, y));
+  const crossed = (x, y) => down && free.has(y) && x >= linkAt(p, y) && x < linkAt(p, y) + 5, beneath = (x, y) => !hedged(x, y) && (spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b) || crossed(x, y));
   // the ramp's own floor has no height (0), as every stairway: whoever comes off it takes the height of the next tile, which therefore has to be the deck's
   const cells = new Map(), offRamp = (x, y) => ramps.some((r, i) => y === tops[i] + 2 && x >= r && x <= r + 1);
   for (const [q, { m }] of at){ const x = q % wide, y = (q/wide) | 0, under = lies(x, y), open = beneath(x, y) && !offRamp(x, y);
@@ -146,24 +155,32 @@ function wooded(d, stretches){
   for (const q of at.poles.keys()) if (!at.cells.has(q) && shut(q)) at.poles.delete(q);
   return { d:at, tiles:tiles(at, shut) };
 }
+const SWINGS = [[[1, 2], 6], [[1], 40], [[0, 1], 6], [[0], 6]];      // how many swings each square between the ends may have, the most first, and the shapes given of each kind; none in a town
+const SWING = [8, 18], BETWEEN = 14, LEAST = 12;      // how far a swing goes to the side, the rows from one to the next, and from one to the next square
 // The shapes of a road from north to south over any number of squares, as shapes gives those from west to east: a run with a ramp in the first square, one
 // in the last, and the straight stretch between them. left, right: the columns its tiles may take; its shadow is
-// General's own grass and may fall further. towns: is the first square a town, and the last; there the ramp stands by the way on, so the rest is free for houses
+// General's own grass and may fall further. towns: which squares are towns; at the ends of the road the ramp there stands by the way on, so the rest is free for houses
 function* shapesDown(seed, view){
-  const { count, top, foot, left, right, lies, shut, known, towns = [] } = view, tall = count*N, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2), low = 7 + TALL + 2;
-  for (let n = 0; n < 6*ONWARD; n++){
-    const pick = (i, a, b) => a + hash(seed, n, i, 0xD03) % (Math.max(a, b) - a + 1), sides = [pick(1, 0, 1), pick(2, 0, 1)].map(i => 'WE'[i]), link = pick(3, left, right - 4), last = tall - N;
-    const near = N - 6 - low, runs = [towns[0] ? pick(4, near - 4, near) : pick(4, top + 1, near - APART), last + (towns[1] ? pick(5, SEAM + 2, SEAM + 6) : pick(5, SEAM + 2, foot - low))], out = i => sides[i] === 'W' ? -1 : 1;
-    const ramps = [0, 1].map(i => sides[i] === 'W' ? link - (i ? 6 : 8) - pick(6 + i, 0, 4) : link + 7 + pick(6 + i, 0, 4)), ends = [0, 1].map(i => ramps[i] + (sides[i] === 'W' ? -pick(8 + i, 5, 8) : pick(8 + i, 7, 10)));
-    if ([0, 1].some(i => ends[i] < left || ends[i] > right || (out(i) < 0 ? link + 6 : link - 2) > right || (out(i) > 0 && link - 2 < left))) continue;
-    const d = build({ down:true, wide:N, tall, link, runs, sides, ramps, ends, phase:pick(10, 0, 5), hedges, lies }); let ok = true;
+  const { count, top, foot, left, right, lies, shut, known, towns = [], most = 2 } = view, tall = count*N, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2), low = 7 + TALL + 2, last = tall - N;
+  // as many swings as fit come first
+  for (const [level, [options, each]] of SWINGS.entries()){ let found = 0; if (options[0] > most) continue;
+  for (let n = 0; n < 3*ONWARD && found < each; n++){
+    const pick = (i, a, b) => a + hash(seed, level, n, i, 0xD03) % (Math.max(a, b) - a + 1), sides = [pick(1, 0, 1), pick(2, 0, 1)].map(i => 'WE'[i]);
+    const near = N - 6 - low, swings = Array.from({ length:count - 2 }, (_, k) => { const m = towns[k + 1] ? 0 : options[pick(20 + k, 0, options.length - 1)], o = (k + 1)*N, a = pick(40 + 2*k, SEAM + 1, SEAM + (m > 1 ? 2 : 16)); return m > 1 ? [o + a, o + a + pick(41 + 2*k, BETWEEN, N - LEAST - a)] : m ? [o + a] : []; }).flat();
+    const runs = [towns[0] ? pick(4, near - 4, near) : pick(4, top + 1, near - APART), ...swings, last + (towns[count - 1] ? pick(5, SEAM + 2, SEAM + 6) : pick(5, SEAM + 2, foot - low))];
+    if (swings.some(r => Array.from({ length:11 + TALL }, (_, j) => lies(N >> 1, r - 2 + j)).some(l => l && l !== 'f'))) continue;      // over a bank only a straight stretch
+    const links = [pick(3, left, right - 4)]; for (let k = 0; k < swings.length; k++){ const c = links[k], to = Array.from({ length:right - 5 - left }, (_, x) => left + 2 + x).filter(x => Math.abs(x - c) >= SWING[0] && Math.abs(x - c) <= SWING[1]); if (!to.length) break; links.push(to[pick(60 + k, 0, to.length - 1)]); }
+    if (links.length <= swings.length) continue;
+    const at = i => links[i ? links.length - 1 : 0], ramps = [0, 1].map(i => sides[i] === 'W' ? at(i) - (i ? 6 : 8) - pick(6 + i, 0, 4) : at(i) + 7 + pick(6 + i, 0, 4)), ends = [0, 1].map(i => ramps[i] + (sides[i] === 'W' ? -pick(8 + i, 5, 8) : pick(8 + i, 7, 10)));
+    if ([0, 1].some(i => ends[i] < left || ends[i] > right || (sides[i] === 'W' ? at(i) + 6 : at(i) - 2) > right || (sides[i] === 'E' && at(i) - 2 < left))) continue;
+    const d = build({ down:true, wide:N, tall, links, runs, sides, ramps, ends, phase:pick(10, 0, 5), hedges, lies }); let ok = true;
     for (const q of new Set([...d.cells.keys(), ...d.poles.keys(), ...d.dark])){ const x = q % N, y = (q/N) | 0; if (x < left || x > (d.cells.has(q) || d.poles.has(q) ? right : N - EDGE - 2) || y < top || y > last + foot || shut(x, y)) { ok = false; break; }
-      // over water only the straight stretch, clear of the runs, and with every row the same from side to side
-      const l = lies(x, y); if (l && (l === '?' || /[we]/.test(l) || y < runs[0] + 13 || y > runs[1] - 5 || l !== lies(link, y))) { ok = false; break; } }
+      // over water only the stretches between the ramps, with every row the same from side to side; those over a bank are straight already
+      const l = lies(x, y); if (l && (l === '?' || /[we]/.test(l) || y < runs[0] + 13 || y > runs[runs.length - 1] - 5 || l !== lies(linkAt(d, y), y))) { ok = false; break; } }
     if (!ok) continue;
     for (const v of tiles(d).values()) if (!known(v.name)){ ok = false; break; }
-    if (ok) yield d;
-  }
+    if (ok){ found++; yield d; }
+  } }
 }
 // The ground below a stretch of open squares of a longer deck. d: a shape (shapes), first .. last: the squares; ports: per square of the row, the rows of
 // its openings W and E and the columns of N and S. Rows of trees from the deck's far side to the edge, each with a gap at one end, send the way below
@@ -176,12 +193,12 @@ const GAP = [4, 6], APART = 4, ROWS = 16;       // how wide a gap is, the tiles 
 // beside a bend or well off it
 const POSTS = 4 + TALL;      // rows a pair of posts takes
 const room = (d, x, rows) => ![...d.hedges, ...rows].some(h => Math.abs(h - x) < 4 + APART) && x > APART + 1 && (d.down
-  ? x > d.runs[0] + 6 + POSTS && x + 3 < d.runs[1] - 3 - APART
+  ? x > d.runs[0] + 6 + POSTS && x + 3 < d.runs[d.runs.length - 1] - 3 - APART && d.runs.slice(1, -1).every(r => x + 3 < r - 3 || x > r + 6 + TALL)
   : x < d.wide - 5 - APART && !d.ramps.some(({ foot:[r] }) => x <= r + 4 + APART && x + 3 >= r - 3 - APART) && !d.bends.some(b => { const off = Math.max(b - x - 4, x - b - 7); return off !== 0 && off < APART; }));
 function wind(d, seed, first, last, ports, shut = () => false, more = 0){
   // along the road and across it: x and y, or y and x where it runs from north to south
   const { wide:W, tall:T, down } = d, k = (x, y) => y*W + x, at = (a, c) => down ? k(c, a) : k(a, c), size = W*T, along = q => down ? (q/W) | 0 : q % W;
-  const from = first*N, to = last*N + N - 1, b = down ? d.link + 1 : d.runs[1], rows = [], p = { ...d, ramps:d.ramps.map(r => r.foot[0]) };
+  const from = first*N, to = last*N + N - 1, mid = a => down ? linkAt(d, a) + 1 : d.runs[1], rows = [], p = { ...d, ramps:d.ramps.map(r => r.foot[0]) };
   const [BACK, ON, LOW, TOP] = down ? 'NSWE' : 'WENS', inside = q => along(q) >= from && along(q) <= to;
   const has = [first === 0, (last + 1)*N === (down ? T : W)];      // which ramps stand in it
   const rim = []; for (let a = from; a <= to; a++) for (let c = 0; c < N; c++) if (down ? shut(c, a) : shut(a, c)) rim.push([a, c]);
@@ -204,14 +221,14 @@ function wind(d, seed, first, last, ports, shut = () => false, more = 0){
   if (!down){ if (has[0] && ports[first].W) near(0, ports[first].W[0], p.ramps[0] + 2, ports[first].W[4]);
     if (has[1] && ports[last].E) near(p.ramps[1] - 1, ports[last].E[0], W - 1, ports[last].E[4]); }
   const start = has[0] ? k(...d.ramps[0].foot) : at(from, ports[first][BACK][2]), goal = has[1] ? k(...d.ramps[1].foot) : at(to, ports[last][ON][2]);
-  const floor = steps([has[0] ? start : at(from, b)], q => q === goal || (inside(q) && onDeck(d, q)), W, T), ride = floor[has[1] ? goal : at(to, b)], least = AIM*ride + more;
+  const floor = steps([has[0] ? start : at(from, mid(from))], q => q === goal || (inside(q) && onDeck(d, q)), W, T), ride = floor[has[1] ? goal : at(to, mid(to))], least = AIM*ride + more;
   const measure = l => { const under = beneathOf(l.at, l.wall, l.ground), own = q => inside(q) && under(q), far = steps([start], own, W, T); for (let q = 0; q < size; q++) if (far[q] < 0 && own(q)) return -1; return far[goal]; };
   let laid = lay(rows), walk = measure(laid); if (walk < 0) return null;
   for (let turn = 0; walk < least && turn < 3*(last - first + 1); turn++){
     let best = null;
-    for (let n = 0; n < ROWS*(last - first + 1); n++){
-      const a = 2*(((from + hash(seed, turn, n, 1) % (to - from - 2))/2) | 0), low = hash(seed, turn, n, 2) % 2, gap = GAP[0] + hash(seed, turn, n, 3) % (GAP[1] - GAP[0] + 1), wide = down ? gap + gap % 2 : gap, c0 = low ? EDGE + wide : 0, c1 = low ? N - 1 : N - 1 - EDGE - wide;
-      if (a < from || a + 3 > to || (low ? c0 > b - (down ? 3 : 1) : c1 < b + (down ? 5 : 3)) || !room(d, a, rows.map(r => r.a))) continue;
+    for (let n = 0; n < (down ? 3 : 1)*ROWS*(last - first + 1); n++){
+      const a = 2*(((from + hash(seed, turn, n, 1) % (to - from - 2))/2) | 0), low = hash(seed, turn, n, 2) % 2, wide = down ? GAP[0] : GAP[0] + hash(seed, turn, n, 3) % (GAP[1] - GAP[0] + 1), c0 = low ? EDGE + wide : 0, c1 = low ? N - 1 : N - 1 - EDGE - wide;
+      const b = mid(a); if (a < from || a + 3 > to || (low ? c0 > b - (down ? 3 : 1) : c1 < b + (down ? 5 : 3)) || !room(d, a, rows.map(r => r.a))) continue;
       let ok = true; for (let c = c0; c <= c1 && ok; c++) for (let i = 0; i < 4; i++) if (keep.has(at(a + i, c))) ok = false; if (!ok) continue;
       const l = lay([...rows, { a, c0, c1 }]), w = measure(l); if (w > (best ? best.w : walk)) best = { w, l, row:{ a, c0, c1 } };
     }
@@ -242,8 +259,8 @@ function* samples(){
     const rows = []; for (let k = 0; k < 60; k++){ const y = 2*(hash(n, k, 0x0B) % (d.tall/2)); if (room(d, y, rows)) rows.push(y); }
     yield build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...rows] }); break; }
   // and over a river
-  for (let n = 0; n < ROWED; n++){ const from = N + 4 + hash(n, 3) % 10, to = 2*N - 5 - hash(n, 4) % 10, lies = (x, y) => y < from || y > to + 1 ? null : y === from ? 'n' : y > to ? 's' : 'f';
-    for (const d of shapesDown(hash(n, 0x5B), { count:3, top:3, foot:N - 4, left:3, right:N - 4, lies, shut:() => false, known:() => true })){ yield d; break; } }
+  for (let n = 0; n < ROWED; n++){ const broad = n % 2, from = N + 4 + (broad ? 0 : hash(n, 3) % 10), to = 2*N - 5 - (broad ? 0 : hash(n, 4) % 10), lies = (x, y) => y < from || y > to + 1 ? null : y === from ? 'n' : y > to ? 's' : 'f';
+    for (const d of shapesDown(hash(n, 0x5B), { count:3, top:3, foot:N - 4, left:3, right:N - 4, lies, shut:() => false, known:() => true, most:broad })){ yield d; break; } }
 }
 
 // Steps from a start over both squares. ride: on the deck, else on the ground, where the ramps are shut to walkers
@@ -314,16 +331,16 @@ const SIGHT = 3, ROOM = 2, RAMP = 3, OFFING = 8;      // OFFING: this far from a
 function riders(d, seed){
   const { runs, bends, wide, down } = d, out = [], after = i => bends[i] + (runs[i + 1] > runs[i] ? 7 : 5), feet = d.ramps.map(r => r.foot[0]);
   // each straight stretch: from, to, its first lane, and the ramp that leaves it
-  const straight = down ? [[runs[0] + 7, runs[1] - 5, d.link + 1, null]] : runs.map((y, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2, y, i === 0 ? feet[0] : i === bends.length ? feet[1] : null]);
+  const straight = down ? [...d.links.map((L, i) => [runs[i] + 7, runs[i + 1] - 5, L + 1, null, true]), ...runs.slice(1, -1).map((y, i) => [Math.min(d.links[i], d.links[i + 1]) + 5, Math.max(d.links[i], d.links[i + 1]) - 1, y, null, false])] : runs.map((y, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2, y, i === 0 ? feet[0] : i === bends.length ? feet[1] : null]);
   for (let n = 0; n < (down ? d.tall : wide)/N; n++){
     const all = [];
-    straight.forEach(([a, b, lane, ramp]) => { for (let x = Math.max(a, n*N); x <= Math.min(b, n*N + N - 1); x++) for (const [face, dx] of down ? [['N', -1], ['S', 1]] : [['W', -1], ['E', 1]]){
-      const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < n*N || to > n*N + N - 1) continue;
+    straight.forEach(([a, b, lane, ramp, along = false]) => { const o = down && !along ? 0 : n*N; if (down && !along && ((lane/N) | 0) !== n) return; for (let x = Math.max(a, o); x <= Math.min(b, o + N - 1); x++) for (const [face, dx] of along ? [['N', -1], ['S', 1]] : [['W', -1], ['E', 1]]){
+      const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < o || to > o + N - 1) continue;
       if (ramp !== null && to >= ramp - RAMP && from <= ramp + 1 + RAMP) continue;
-      all.push({ x, face, lane, off:Math.min(OFFING, x - n*N, n*N + N - 1 - x) }); } });
+      const off = down && !along ? lane - n*N : x - o; all.push({ x, face, lane, along, off:Math.min(OFFING, off, N - 1 - off) }); } });
     if (!all.length) continue;
-    const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length], lane = t.lane + (out.length % 2)*(down ? 2 : 1);      // from north to south there are three lanes: an outer one
-    out.push({ n, x:down ? lane : t.x - n*N, y:down ? t.x - n*N : lane, face:t.face, sight:SIGHT });
+    const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length], lane = t.lane + (out.length % 2)*(t.along ? 2 : 1);      // from north to south there are three lanes: an outer one
+    out.push({ n, ...(t.along ? { x:lane, y:t.x - n*N } : down ? { x:t.x, y:lane - n*N } : { x:t.x - n*N, y:lane }), face:t.face, sight:SIGHT });
   }
   return out;
 }
@@ -346,7 +363,7 @@ function rideOf(d){
   return far.get(b);
 }
 
-const api = { shapesDown, MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
+const api = { shapesDown, linkAt, MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
 if (node) module.exports = api; else root.OverworldDeck = api;
 if (node && require.main === module && process.argv.includes('--names')) console.log(JSON.stringify(names()));
 })(typeof self !== 'undefined' ? self : this);

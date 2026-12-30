@@ -985,20 +985,20 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 ### From north to south (built 2026-12-30)
 
-**Decided (owner, picked from a card 2026-12-30):** "North to south roads" as the next piece.
+**Decided (owner, picked from a card 2026-12-30):** "North to south roads" as the next piece. On the first pictures, which had one straight stretch from end to end: "the north south aren't quite windy enough yet" (owner, in words 2026-12-30). Claude read that as the raised road itself.
 
-**How it works** (Claude's design after Route 110, shown to the owner as pictures before the pull request):
+**How it works** (Claude's design after Route 110):
 
-- **The shape:** one straight stretch down all the squares, with a short run to the side in the first square and in the last. The ramp comes down from that run. It uses the four bends the deck already had (`shapesDown` in `deck.js`).
-- **Passing beneath:** walkers cross under the straight stretch anywhere between its posts. A pair of posts stands every 12 rows or a little more. None stands on a bank, or with its top or foot in a row of trees.
+- **The shape:** straight stretches down the squares, and swings of 8 to 18 tiles to the side between them, with the four bends the deck already had (`shapesDown` in `deck.js`). Each square between the two ends gets one swing or two, as many as leave the way below long enough. A town in the middle gets none. The ramps come down from a run to the side in the first square and in the last.
+- **Passing beneath:** walkers cross under the straight stretches and the swings, between the posts, but not under the bends. A pair of posts stands every 12 rows or a little more. None stands on a bank, or with its top or foot in a row of trees.
 - **Open land:** the rows of trees run from under the deck to the edge, so the way below winds as it does under a road from west to east, at least 1.5 times the ride.
-- **Rivers:** the straight stretch crosses a river that runs from west to east, both its banks included. The river's shade and banks are new tiles, cut from Emerald's own. Runs, ramps and posts keep off the banks.
+- **Rivers:** a straight stretch crosses a river that runs from west to east at each bank, and a swing may lie over the open water between them. The river's shade, its banks and the bends over water are new tiles, cut from Emerald's own. Swings, ramps and posts keep off the banks.
 - **Towns:** the ramp stands close to the way on to the next square, so the rest of the town is free for houses. In a town with one way in, the street runs on past the ramp to reach them.
 - **Trainers** look north or south there, one to a square, and change lanes from one to the next. The timed ride, the score and the prizes are the same.
 
-**Checked:** 22 of 22 maps from north to south over two layouts, one of them on a second drawing. Four open squares: ride 136 steps, walk 252. Town, river, open land, town: ride 133, the way below 157 by Surf. In the game the walk test matched 584 of 584 steps, and the timed ride 190 of 190 actions. [Over a river](../cycling-road/north-south-river.png), [over open land](../cycling-road/north-south-open.png), [in the game](../cycling-road/north-south-in-the-game.png).
+**Checked:** 22 of 22 maps over two layouts of four squares, and 12 of 12 over three, five and seven open squares. Four open squares: ride 161 steps, walk 257. Town, river, open land, town: ride 145, the way below 157 by Surf. In the game the walk test matched 609 of 609 steps, and the timed ride 190 of 190 actions. [Over a river](../cycling-road/north-south-river.png), [over open land](../cycling-road/north-south-open.png), [in the game](../cycling-road/north-south-in-the-game.png).
 
-**Limits:** a town at either end needs its way on in the west or the east part of its edge. With the street in the middle, neither side has room for the run and its ramp. Open land is freer, but a way that changes sides near the middle of the map leaves no room either. The solver says so in both cases. The bends stay on dry land, so a river that runs from north to south can't lie under the straight stretch.
+**Limits:** a town at either end needs its way on in the west or the east part of its edge. With the street in the middle, neither side has room for the run and its ramp. Open land is freer, but a way that changes sides near the middle of the map leaves no room either. The solver says so in both cases. A river that runs from north to south can't lie under the road.
 
 ### Trainers and the timed ride (built 2026-12-30)
 

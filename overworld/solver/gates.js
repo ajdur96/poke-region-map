@@ -458,7 +458,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
     if (!ends[1].top.every(p => onTop(at(ends[1].mi, p)))) issues.push({ rule:'a deck nobody can ride from end to end', seam:name });
     for (let c = 0; c < W*H; c++) if (onTop(c) && world[c].id < NUM_PRIMARY){ issues.push({ rule:'a deck the rider gets off beside a ramp', seam:name, x:c % W, y:(c/W) | 0 }); break; }
     // a town stays easy to walk, so there the way below may be as short as the ride; the rest of it has to wind
-    const comes = row.map((mi, n) => n ? Math.min(...maps[mi].deck.seam.map(k => ridden(at(mi, maps[mi].deck.down ? [k, 0] : [0, k])))) : 0), least = row.reduce((s, mi, n) => s + ((n < row.length - 1 ? comes[n + 1] : ride) - comes[n])*(maps[mi].buildings ? 1 : LONGER), 0);
+    const comes = row.map((mi, n) => n ? Math.min(...maps[row[n - 1]].deck.seam.map(k => ridden(at(mi, maps[mi].deck.down ? [k, 0] : [0, k])))) : 0), least = row.reduce((s, mi, n) => s + ((n < row.length - 1 ? comes[n + 1] : ride) - comes[n])*(maps[mi].buildings ? 1 : LONGER), 0);
     if (walk < Infinity && ride < Infinity && walk < least) issues.push({ rule:'a way below the Cycling Road that is too short', seam:name, walk, ride });
     if (walk === Infinity && swim === Infinity) issues.push({ rule:'no way below the Cycling Road', seam:name, ride });
     if (walk === Infinity && !row.some(mi => maps[mi].swim)) issues.push({ rule:'a way below the Cycling Road that nobody can walk', seam:name });
