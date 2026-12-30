@@ -680,8 +680,8 @@ function shoreRocks(R, fx, land, topo, edges, water){
 function loosen(R, fx, topo, edges, water, blocksToSolve){
   const N = fx.N, nW = R.words, bare = { stamps:false, templates:false };
   const views = [...fx.squares.map((q, i) => ({ W:N, H:N, at:(x, y) => [i, y*N + x] })), ...blocksToSolve], tries = new Map();
-  // the hedge that keeps the player off an invisible wall opens last
-  const guard = (i, c) => { const off = edges[i].off; return !!off && (off.under.has(c) || off.has(c - 1) || off.has(c + 1) || off.has(c - N) || off.has(c + N)); };
+  // the hedge that keeps the player off an invisible wall opens last, as do the rows of trees that wind the way below the Cycling Road
+  const guard = (i, c) => { const off = edges[i].off; if (topo[i].hedge && topo[i].hedge.has(c)) return true; return !!off && (off.under.has(c) || off.has(c - 1) || off.has(c + 1) || off.has(c - N) || off.has(c + N)); };
   let freed = 0; const stuck = new Map(), where = [];                                   // views no freeing helps: the solve will say why
   // only what changed is looked at again: a view whose squares are as they were when it passed passes still
   const dd = fx.squares.map(() => null), changed = new Set(fx.squares.keys()), sees = views.map(B => { const t = new Set(); for (const y of [0, B.H - 1]) for (let x = 0; x < B.W; x++) t.add(B.at(x, y)[0]); for (const x of [0, B.W - 1]) for (let y = 0; y < B.H; y++) t.add(B.at(x, y)[0]); return t; }), due = new Set(views.keys());
@@ -877,10 +877,12 @@ function deckTopos(R, fx, log, water, edges){
   const N = fx.N, out = new Map(), next = new Map(R.deck ? fx.seams.filter(s => s.side === 'E' && fx.squares[s.a].deck && fx.squares[s.b].deck).map(s => [s.a, s.b]) : []), later = new Set(next.values());
   for (const first of next.keys()){ if (later.has(first)) continue;
     const row = [first]; while (next.has(row[row.length - 1])) row.push(next.get(row[row.length - 1]));
-    const long = row.length > 2 || row.some(i => fx.squares[i].town || water[i].any), t = long ? longDeck(R, fx, row, water, edges, log) : pairDeck(R, fx, row, log); if (t.why) return t;
+    const long = row.length > 2 || row.some(i => !openLand(fx, i)), t = long ? longDeck(R, fx, row, water, edges, log) : pairDeck(R, fx, row, log); if (t.why) return t;
     for (const [i, o] of t) out.set(i, o); }
   return out;
 }
+// no town and no water: there the way below the deck has to wind (owner, 2026-12-29: easier to ride than to walk below)
+const openLand = (fx, i) => !fx.squares[i].town && !/1/.test(fx.squares[i].water || '');
 // over two squares of open land, which deck.js plans whole: the way below winds
 function pairDeck(R, fx, [a, b], log){
   const N = fx.N, out = new Map(), A = fx.squares[a], B = fx.squares[b];
@@ -895,6 +897,8 @@ function pairDeck(R, fx, [a, b], log){
   return out;
 }
 // over any row of squares, some of them towns, some with a river: a shape that keeps off the streets and the water's corners, then each square laid out round it
+const SPARE = 14;      // steps a town may lack, for the bends of the deck above it are longer than its street: the open land next to it makes up for them
+const STUB = 5;      // how far a side road comes in below the deck
 const DECKS = 40, ROOMY = 8, QUAY = 6;                      // shapes tried, and how many of them for one that leaves the towns all their houses; rows between the rocks a river ends in and the deck
 function longDeck(R, fx, row, water, edges, log){
   const N = fx.N, sq = row.map(i => fx.squares[i]), name = `square (${sq[0].x}, ${sq[0].y})`, count = row.length, wide = count*N;
@@ -909,15 +913,34 @@ function longDeck(R, fx, row, water, edges, log){
   // its tiles keep off the edges other tilesets draw; where the region ends only the trees that close it are left
   const near = dy => sq.some(q => fx.squares.some(o => !o.look && o.y === q.y + dy && Math.abs(o.x - q.x) < 2)), top = near(-1) ? Deck.SEAM : Open.EDGE + 1, foot = N - 1 - (near(1) ? Deck.SEAM : Open.EDGE + 1);
   let tried = 0, why = 'no shape fits', best = null; const houses = sq.reduce((n, q) => n + (q.town ? q.town.buildings.length : 0), 0), shapes = hash32(fx.seed, row[0], 0xDEC);
-  for (const d of Deck.shapes(shapes, { count, top, foot, quay:row.some(i => water[i].any) ? QUAY : 0, lies, shut:(x, y) => held[y*wide + x] === 1, known:k => R.deck.tiles[k] !== undefined })){
+  const rims = row.map(i => nearScenery(edges[i].patch, N)), shut = (x, y) => rims[(x/N) | 0](y*N + x % N);      // the border's own trees and what stands next to them
+  // stretches of open land: [first, last]; and where the ways come into each square
+  const open = row.map(i => openLand(fx, i)), lands = open.flatMap((o, n) => o && !open[n - 1] ? [[n, (open.indexOf(false, n) + 1 || count + 1) - 2]] : []), ports = plain.map(t => Object.fromEntries(Object.entries(t.openings).map(([s, l]) => [s, l.map(c => s === 'W' || s === 'E' ? (c/N) | 0 : c % N)])));
+  for (const shape of Deck.shapes(shapes, { count, top, foot, quay:row.some(i => water[i].any) ? QUAY : 0, lies, shut:(x, y) => held[y*wide + x] === 1, known:k => R.deck.tiles[k] !== undefined, ...(lands.length ? { middle:Deck.MIDDLE } : {}) })){
     if (tried++ >= (best ? ROOMY : DECKS)) break;
-    const tiles = Deck.tiles(d), under = (x, y) => tiles.has(y*wide + x), people = Deck.riders(d, shapes), out = new Map(); why = null;
-    for (const [n, i] of row.entries()){ const t = roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], { d, tiles, n, under, people }); if (t.why){ why = t.why; break; } out.set(i, t); }
+    const wound = []; for (const [a, b] of lands){ const w = Deck.wind(shape, shapes, a, b, ports, shut, SPARE*(count - open.filter(Boolean).length)/lands.length); if (!w) break; wound.push(w); }
+    // a way that needs Surf is hard enough to come by; any other has to wind
+    if (wound.length < lands.length || (!sq.some(q => q.swim) && wound.some(w => w.short > 0))){ why = 'the way below stays too short'; continue; }
+    const { d, tiles } = Deck.wooded(shape, wound), under = (x, y) => tiles.has(y*wide + x), people = Deck.riders(d, shapes), out = new Map(); why = null;
+    for (const [n, i] of row.entries()){ const t = open[n] ? overLand(R, fx, sq[n], plain[n], { d, tiles, n, people, land:wound.find(w => n*N >= w.from && n*N < w.to), joined:[open[n - 1], open[n + 1]] }) : roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], { d, tiles, n, under, people }); if (t.why){ why = t.why; break; } out.set(i, t); }
     if (why) continue;
     const kept = [...out.values()].reduce((n, t) => n + (t.buildings ? t.buildings.length : 0), 0); if (!best || kept > best.kept) best = { d, out, kept }; if (kept === houses) break;
   }
-  if (best){ log.push(`${name}: the Cycling Road over ${count} squares, ${Deck.rideOf(best.d)} steps long, with ${best.kept} of ${houses} buildings beside it`); return best.out; }
+  if (best){ log.push(`${name}: the Cycling Road over ${count} squares, ${Deck.rideOf(best.d)} steps long, with ${best.kept} of ${houses} buildings beside it${lands.length ? `; the way below winds over ${open.filter(Boolean).length} of them` : ''}`); return best.out; }
   return { why:`${name}: no place for the Cycling Road (${why})` };
+}
+// one square of open land under a long deck, whose ground deck.js has planned. A dirt road comes in from a square with roads and stops in the grass
+function overLand(R, fx, sq, plain, { d, tiles, n, people, land:{ ground, hedges }, joined }){
+  const N = fx.N, wide = d.wide, walls = new Map(), solid = new Set(), reserved = new Uint8Array(N*N), road = new Set(), end = n === 0 ? 0 : (n + 1)*N === wide ? 1 : -1, spot = ([x, y]) => [x - n*N, y], at = c => ((c/N) | 0)*wide + n*N + c % N;
+  for (const [q, v] of tiles) if (((q % wide)/N | 0) === n){ const c = ((q/wide) | 0)*N + q % N; walls.set(c, R.deck.tiles[v.name]); if (v.coll || v.elev === Deck.HIGH || v.elev === 0) solid.add(c); }      // solid: nobody walks there from below
+  const ramp = end < 0 ? null : { foot:spot(d.ramps[end].foot), landing:d.ramps[end].landing.map(spot), top:d.ramps[end].top.map(spot) };
+  for (const [side, l] of Object.entries(plain.openings)){ const inward = { W:1, E:-1, N, S:-N }[side], bare = (side === 'W' && joined[0]) || (side === 'E' && joined[1]), outer = ramp && side === 'WE'[end];
+    for (const c of l) for (let k = 0; k < Open.EDGE + 1; k++) reserved[c + inward*k] = 2;
+    if (!bare) for (let k = 0; outer ? Math.abs(l[0] % N + inward*k - ramp.foot[0] - (end ? 1 : 0)) > 2 : k < STUB; k++){
+      const lane = l.map(c => c + inward*k); if (lane.some(q => walls.has(q) || walls.has(q + inward) || ground[at(q)] !== Open.OPEN)) break; for (const q of lane.slice(1, -1)){ road.add(q); reserved[q] = 1; } } }
+  return { reserved, openings:plain.openings, road, walls, hold:new Set(), laid:true, ground:Uint8Array.from({ length:N*N }, (_, c) => solid.has(c) ? Open.CLOSED : ground[at(c)]),
+    hedge:new Set(Array.from({ length:N*N }, (_, c) => c).filter(c => ground[at(c)] === Open.CLOSED && hedges.some(h => at(c) % wide >= h && at(c) % wide < h + 4))),
+    deck:{ seam:[d.runs[1], d.runs[1] + 1], secondary:R.deck.secondary, ...(ramp ? { ramp } : {}), ...Deck.riderOf(people, n) } };
 }
 // one square of a long deck: its own streets, houses, paths and shores, with the deck's tiles over them and a way from the ramp to the rest
 function roundDeck(R, fx, sq, seed, water, edge, { d, tiles, n, under, people }){

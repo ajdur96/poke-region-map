@@ -202,6 +202,15 @@ const REGIONS = {
   // O8a cyclingRoad: two squares side by side with the Cycling Road's deck over them (deck.js)
   cyclingRoad:() => ({ format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js cyclingRoad (written by hand, seed 9611)', N:36, per:9, cell:4, seed:9611, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, gridW:2, gridH:1,
     squares:[0, 1].map(x => ({ x, y:0, role:'corridor', ports:{ W:x ? 7 : 5, E:x ? 5 : 7 }, path:[], trail:[], junction:null, crossings:[], mass:'0'.repeat(81), water:'0'.repeat(81), flat:true, deck:true })), seams:[{ a:0, b:1, side:'E' }] }),
+  // O8a deckRoute: the Cycling Road over a long stretch of open land, four squares, with a side road that comes in from the south
+  deckRoute:() => { const none = '0'.repeat(81), square = (x, y, ports, more = { deck:true }) => ({ x, y, role:'corridor', ports, path:[], trail:[], junction:null, crossings:[], mass:none, water:none, flat:true, ...more });
+    return { format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js deckRoute (written by hand, seed 9801)', N:36, per:9, cell:4, seed:9801, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, gridW:4, gridH:2,
+      squares:[square(0, 0, { W:5, E:7 }), square(1, 0, { W:7, E:6, S:4 }), square(2, 0, { W:6, E:2 }), square(3, 0, { W:2, E:5 }), square(1, 1, { N:4 }, { path:[4, 13, 22, 31, 40] })],
+      seams:[...[0, 1, 2].map(a => ({ a, b:a + 1, side:'E' })), { a:1, b:4, side:'S' }] }; },
+  // O8a deckMixed: from a town over two squares of open land to another town
+  deckMixed:() => { const none = '0'.repeat(81), square = (x, ports, town) => ({ x, y:0, role:town ? 'town' : 'corridor', ports, path:[], trail:[], junction:null, crossings:[], mass:none, water:none, flat:true, deck:true, ...(town ? { town:{ buildings:town } } : {}) });
+    return { format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js deckMixed (written by hand, seed 9811)', N:36, per:9, cell:4, seed:9811, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, gridW:4, gridH:1,
+      squares:[square(0, { E:7 }, ['pokemonCenter', 'house', 'house']), square(1, { W:7, E:6 }), square(2, { W:6, E:7 }), square(3, { W:7 }, ['mart', 'house', 'house'])], seams:[0, 1, 2].map(a => ({ a, b:a + 1, side:'E' })) }; },
   // O8a deckTowns: the Cycling Road from town to town, over a river between them that only Surf crosses
   deckTowns:() => { const RIVER = ['000444400', '000444400', '004444400', '004444400', '004444400', '004444400', '004444400', '004444400', '000444400'], none = '0'.repeat(81), wet = m => ({ mass:m, water:m.replace(/4/g, '1') });
     const still = { trail:[], junction:null, crossings:[] }, town = buildings => ({ role:'town', path:[], ...still, mass:none, water:none, flat:true, deck:true, town:{ buildings } }), past = m => ({ role:'beyond', look:true, ports:{}, path:[], ...still, ...wet(m) });
