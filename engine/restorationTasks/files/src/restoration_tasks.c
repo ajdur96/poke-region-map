@@ -1,7 +1,8 @@
 // Depaving, the task that restores the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of 4x4 tiles at a time, until all of it is grass and flowers. The
 // squares are laid over the pavement of the map's layout from its top left corner, so a lot can have any shape up to 16
-// squares and needs no script that names them. A region has one lot; a map is one when it is drawn in the parking lot's tileset.
+// squares and needs no script that names them. A map is a lot when it is drawn in the parking lot's tileset. It needs wild tables: its spot
+// there (wild_zone.h) is what the lot restores and how a finished one is known. One lot is under way at a time.
 #include "global.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -12,6 +13,7 @@
 #include "restoration_tasks.h"
 #include "string_util.h"
 #include "tilesets.h"
+#include "wild_zone.h"
 #include "constants/flags.h"
 #include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
@@ -54,6 +56,12 @@ static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to p
 static bool32 IsParkingLot(void)
 {
     return gMapHeader.mapLayout->secondaryTileset == &gTileset_ParkingLot;
+}
+
+// The lot of the current map is the one under way
+static bool32 IsLotStarted(void)
+{
+    return VarGet(VAR_DEPAVING_STARTED) == WildZone_GetSpot() + 1;
 }
 
 static bool32 IsAble(struct Pokemon *mon)
@@ -117,7 +125,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !IsParkingLot() || !VarGet(VAR_DEPAVING_STARTED) || FlagGet(FLAG_RESTORED_T7))
+    if (gMapHeader.mapLayout == NULL || !IsParkingLot() || !IsLotStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -182,7 +190,9 @@ static s32 SquareAt(const struct Lot *lot, s32 x, s32 y)
 
 static u32 SquareState(s32 square)
 {
-    if (square < 0)
+    if (square >= 0 && WildZone_IsMapRestored())
+        return SQUARE_PLANTED;
+    if (square < 0 || !IsLotStarted())
         return SQUARE_PAVED;
     if ((VarGet(VAR_DEPAVING_PLANTED) >> square) & 1)
         return SQUARE_PLANTED;
@@ -344,9 +354,33 @@ void Depaving_PickHelper(void)
     if (gSpecialVar_Result == HELPER_FITS)
     {
         SetPickedHelper(mon);
-        VarSet(VAR_DEPAVING_STARTED, 1);
+        if (!IsLotStarted())
+        {
+            VarSet(VAR_DEPAVING_STARTED, WildZone_GetSpot() + 1);
+            VarSet(VAR_DEPAVING_SMASHED, 0);
+            VarSet(VAR_DEPAVING_PLANTED, 0);
+        }
         UpdateFollowingPokemon();
     }
+}
+
+// VAR_RESULT: a LOT_ value
+void Depaving_GetLotState(void)
+{
+    if (WildZone_IsMapRestored())
+        gSpecialVar_Result = LOT_DONE;
+    else if (IsLotStarted())
+        gSpecialVar_Result = LOT_STARTED;
+    else
+        gSpecialVar_Result = VarGet(VAR_DEPAVING_STARTED) ? LOT_BUSY_ELSEWHERE : LOT_NEW;
+}
+
+// The lot is planted: its part of the biome is restored, and the next lot can start. VAR_RESULT and STR_VAR_2: the lots left
+void Depaving_FinishLot(void)
+{
+    gSpecialVar_Result = WildZone_FinishSpot();
+    ConvertIntToDecimalStringN(gStringVar2, gSpecialVar_Result, STR_CONV_MODE_LEFT_ALIGN, 2);
+    VarSet(VAR_DEPAVING_STARTED, 0);
 }
 
 // VAR_RESULT: whether the helper is here; its nickname in STR_VAR_1
@@ -359,7 +393,7 @@ void Depaving_FindHelper(void)
         BufferNickname(mon);
 }
 
-// The end of a task, before its flag is set: its helper may follow from now on. VAR_RESULT and STR_VAR_1 as above
+// The end of a task, before its lot is finished: its helper may follow from now on. VAR_RESULT and STR_VAR_1 as above
 void Depaving_RewardHelper(void)
 {
     struct Pokemon *mon = RestorationTask_GetHelper();

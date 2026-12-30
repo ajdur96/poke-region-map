@@ -8,7 +8,7 @@ _Design spec, 2026-12-28. Depaving (T7) is built in the game, on a test map (202
 ## 1. The flow
 
 1. The player fills the available Dex of a biome. The professor calls, and the biome's task opens.
-2. Finishing the task switches every map of that biome to its after tables.
+2. The biome has several spots to do the task at. Finishing one switches the maps around it to their after tables, and the last one completes the biome (owner, 2026-12-29). How many spots: [encounters.md](../decisions/encounters.md), Stage 7.
 3. **Minigames (owner's idea, 2026-12-28):** "after the player fills the expanded Dex for each habitat, these tasks become available as mini games for the biomes. Maybe with some other reward each time they do it, like money or items."
     - **Claude's readings:** the expanded Dex is every Pokémon native to the biome's after tables, counted like the first one (caught, any member of the family, in any habitat). Replaying a task never undoes the restoration.
     - **Rewards (owner, 2026-12-28):** items that fit the biome, with unlimited paid runs per day.
@@ -53,6 +53,18 @@ _Design spec, 2026-12-28. Depaving (T7) is built in the game, on a test map (202
 | M3 Deep sea floor | You dive to search the dark for lost traps, and free the Pokémon in each | Dive partner | Tide pool settler | Haul debris |
 | M4 Built marine, shipwrecks | You ride through a flooded hold and open its hatches one by one, and settlers move in | Wreck ride | Wreck settler | Free the water, then Grow a reef |
 | SM1 Sea caves | The helper clears a sand plug, and the tide fills the cave pools | Sand plug clearer |  | Free the water |
+
+**What stays changed (owner, 2026-12-29: "I want all of the restoration tasks to visibly change the environment").** Most tasks above already leave something behind. These needed an addition, and none is built yet:
+
+| Biome | Before | After, for good |
+|---|---|---|
+| F1 Rivers and streams | Boxes, crates and pots float in the river | The trash is gone |
+| F2 Lakes | Brown splotches in the blue water | Clear blue water |
+| TF1, MFT1 Marshes | Brown dirt | Tall grass |
+| T6 Polar and alpine | Empty nests on a ledge the player can't normally reach | The nests are filled |
+| MT1 Shorelines | Washed-up trash. The Pokémon under it show only during the task | A clean beach |
+| M2 Open ocean | A big fishing net, cut loose piece by piece | The net is gone |
+| M3 Deep sea floor | Lost traps | Seaweed grows where they were |
 
 Seven shared mechanics cover all 25, so a new biome mostly needs new scenery and dialogue:
 

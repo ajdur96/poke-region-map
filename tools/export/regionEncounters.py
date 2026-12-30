@@ -15,7 +15,9 @@ waits for ("unlocks"). A map without an entry there keeps the levels in its tabl
 Habitat restoration (encounters, Stage 7): the file's own tables are the ones before it, and "restoration" holds the ones
 after it, for the same maps:
     "restoration": {"biomes": {"MAP_ROUTE_1_2": "T2"}, "encounters": [...], "zone_progression": {...}}
-Such a map gets two entries in the array. The game uses the second once the biome's flag, FLAG_RESTORED_T2, is set.
+Such a map gets two entries in the array. The game uses the second once the biome's flag, FLAG_RESTORED_T2, is set, or
+the one of the map's own spot: an optional "spots": {"MAP_ROUTE_1_2": 3} numbers the places a biome is restored from, a
+portion at a time (encounters/restorationSpots.js).
 
 Standard library only.
 """
@@ -25,6 +27,7 @@ import struct
 import encounters
 
 ROM_BASE = 0x08000000
+MAX_SPOTS = 93  # RESTORED_SPOTS_MAX, include/constants/flags.h
 HEADER_SIZE, TYPES_SIZE, MON_SIZE = 84, 20, 4  # struct WildPokemonHeader, WildEncounterTypes, WildPokemon
 TYPE_COUNT = 5  # encounters.MON_TYPES, then DexNav's hidden_mons, which the Forge doesn't make
 END = 0xFF      # MAP_GROUP(MAP_UNDEFINED)
@@ -132,7 +135,7 @@ def build(spec, folder, rom, compiledAt, engine, constants, newMaps, place):
     byMap, zones = tableSet(forge)
     if 'MAP_ALTERING_CAVE' in byMap:
         raise encounters.EncounterError('MAP_ALTERING_CAVE has nine sets of tables that the engine picks by position; use another map')
-    biomes, after, afterZones = {}, {}, {}
+    biomes, spots, after, afterZones = {}, {}, {}, {}
     if 'restoration' in forge:
         restoration = forge['restoration']
         after, afterZones = tableSet({'wild_encounter_groups': [dict(encounters.mapsGroup(forge, spec['tables']), encounters=restoration['encounters'])],
@@ -148,6 +151,11 @@ def build(spec, folder, rom, compiledAt, engine, constants, newMaps, place):
             if missing:
                 raise encounters.EncounterError(f'{source[name]}: no table after restoration for {", ".join(missing)}')
             biomes[name] = flag - constants['FLAG_RESTORED_T1'] + 1
+            spots[name] = restoration.get('spots', {}).get(source[name], 0)
+            if not 0 <= spots[name] <= MAX_SPOTS:
+                raise encounters.EncounterError(f'{source[name]}: restoration spot {spots[name]}, and the game has 1 to {MAX_SPOTS}')
+        if len({(spots[name], biomes[name]) for name in biomes}) > len({spots[name] or -biomes[name] for name in biomes}):
+            raise encounters.EncounterError('a restoration spot with maps of two biomes')
 
     def entry(name, times, zone, biome=0, restored=0):
         """One struct WildPokemonHeader, with everything it points to placed."""
@@ -167,8 +175,8 @@ def build(spec, folder, rom, compiledAt, engine, constants, newMaps, place):
     replaced = {constants[name] for name in byMap}
     headers = [h for h in compiledHeaders(rom, compiledAt) if h[0] << 8 | h[1] not in replaced]
     for name, times in byMap.items():
-        headers.append(entry(name, times, zones.get(name), biomes.get(name, 0)))
+        headers.append(entry(name, times, zones.get(name), biomes.get(name, 0), spots.get(name, 0) << 1))
         if name in biomes:
-            headers.append(entry(name, after[name], afterZones.get(name), biomes[name], 1))
+            headers.append(entry(name, after[name], afterZones.get(name), biomes[name], 1 | spots[name] << 1))
     headers.append(bytes([END, END]) + bytes(HEADER_SIZE - 2))
     return place(b''.join(headers), 4), sorted(byMap)

@@ -29,9 +29,60 @@ static u32 CountBadges(void)
     return count;
 }
 
+static bool32 IsRestored(const struct WildPokemonHeader *header)
+{
+    return FlagGet(FLAG_RESTORED_T1 + header->biome - 1) || (header->spot != 0 && FlagGet(FLAG_RESTORED_SPOT_1 + header->spot - 1));
+}
+
 bool32 WildZone_IsInUse(const struct WildPokemonHeader *header)
 {
-    return header->biome == 0 || FlagGet(FLAG_RESTORED_T1 + header->biome - 1) == header->restored;
+    return header->biome == 0 || IsRestored(header) == header->restored;
+}
+
+static const struct WildPokemonHeader *CurrentMapHeader(void)
+{
+    u32 id = GetCurrentMapWildMonHeaderId();
+
+    return id == HEADER_NONE ? NULL : &gWildMonHeaders[id];
+}
+
+u32 WildZone_GetSpot(void)
+{
+    const struct WildPokemonHeader *header = CurrentMapHeader();
+
+    return header == NULL ? 0 : header->spot;
+}
+
+bool32 WildZone_IsMapRestored(void)
+{
+    const struct WildPokemonHeader *header = CurrentMapHeader();
+
+    return header != NULL && header->biome != 0 && IsRestored(header);
+}
+
+u32 WildZone_FinishSpot(void)
+{
+    const struct WildPokemonHeader *current = CurrentMapHeader(), *header;
+    u8 counted[RESTORED_SPOTS_MAX + 1] = {0};
+    u32 left = 0;
+
+    if (current == NULL || current->biome == 0)
+        return 0;
+    if (current->spot != 0)
+    {
+        FlagSet(FLAG_RESTORED_SPOT_1 + current->spot - 1);
+        for (header = gWildMonHeaders; header->mapGroup != MAP_GROUP(MAP_UNDEFINED); header++)
+        {
+            if (header->biome == current->biome && !counted[header->spot] && !IsRestored(header))
+            {
+                counted[header->spot] = TRUE;
+                left++;
+            }
+        }
+    }
+    if (left == 0)
+        FlagSet(FLAG_RESTORED_T1 + current->biome - 1);
+    return left;
 }
 
 void WildZone_GetLevelRange(const struct WildZone *zone, u8 *min, u8 *max)

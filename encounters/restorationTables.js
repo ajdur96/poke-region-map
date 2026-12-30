@@ -16,7 +16,7 @@
 (function (root){
 'use strict';
 const node = typeof module !== 'undefined' && module.exports;
-const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames;
+const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames, RS = node ? require('./restorationSpots.js') : root.RestorationSpots;
 
 /* Starting values. The tag shares MUST be tuned (owner, 2026-12-26). */
 const RULES = {
@@ -70,7 +70,7 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
         dex: biome -> { before, after }: every native; locals: the same, only those the player has to catch; tagged: zone id -> { before, after } names a tag brought;
-        info: { added, moved, held, saved } } */
+        spots: the places to restore it from and the maps each one covers (restorationSpots.js); info: { added, moved, held, saved } } */
 function build(profiles, res, opt = {}){
   const biome = HN.nameZones(res, { coverAt:opt.coverAt }), towns = res.zones.filter(z => z.kind === 'town'), routes = res.zones.filter(z => z.kind === 'route'), open = res.zones.filter(z => z.kind !== 'dungeon');
   const tags = Object.fromEntries(routes.map(z => [z.id, tagsOf(z, res)])), kind = new Map(res.zones.map(z => [z.id, z.kind]));
@@ -155,21 +155,21 @@ function build(profiles, res, opt = {}){
     for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
       locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, locals, tagged, info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, locals, tagged, spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 /* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
-   ones before; "restoration" has each map's biome and the ones after. Restoring a biome replaces the badges a species waited for, so
+   ones before; "restoration" has each map's biome, the number of the spot that restores it, and the ones after. Restoring replaces the badges a species waited for, so
    there are no unlocks: every Pokémon in a table can be met from the start. */
 function gameFile(r){
   const tablesOf = gen => gen.json.wild_encounter_groups[0].encounters, zonesOf = gen => Object.fromEntries(Object.entries(gen.json.zone_progression).map(([map, { unlocks, ...z }]) => [map, z]));
   return { wild_encounter_groups:r.before.json.wild_encounter_groups, zone_progression:zonesOf(r.before),
-    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
+    restoration:{ biomes:Object.fromEntries(r.before.zones.map(z => [z.map, r.biome.get(z.id).biome])), spots:Object.fromEntries(r.before.zones.map(z => [z.map, r.spots.of[z.id]])), encounters:tablesOf(r.after), zone_progression:zonesOf(r.after) } };
 }
 
-/* r: build's result; restored: a Set of biome codes -> the tables while just those biomes are restored, as generate's zones and summary. */
+/* r: build's result; restored: a Set of biome codes and spot numbers -> the tables while just those are restored, as generate's zones and summary. */
 function mixed(r, restored, profiles){
-  const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => restored.has(r.biome.get(z.id).biome) && after.get(z.id) || z);
+  const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => (restored.has(r.biome.get(z.id).biome) || restored.has(r.spots.of[z.id])) && after.get(z.id) || z);
   const members = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.members])), names = new Set(zones.flatMap(z => [...namesOf(z)])), species = new Set([...names].flatMap(n => members.get(n)));
   return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 && species.size <= RULES.dexMax ? `ok (150–${RULES.dexMax})` : `outside 150–${RULES.dexMax} (${species.size})` } };
 }
@@ -184,6 +184,7 @@ if (node && typeof require !== 'undefined' && require.main === module){
   const size = s => r[s].summary.regionalDexSpecies, list = (z, m, t) => EG.tableShares(z.tables[m][t], m).map(([n, v]) => `${n} ${Math.round(v*100)}%`).join(', ');
   console.log(`Species in the region: ${size('before')} before, ${size('after')} after`);
   for (const [b, d] of Object.entries(r.dex)) console.log(`${b} ${HN.BIOMES[b]}: ${r.locals[b].before.length} families to catch of the ${d.before.length} that live there; after, ${r.locals[b].after.length} of ${d.after.length}`);
+  for (const b of Object.keys(r.dex)){ const l = r.spots.list.filter(s => s.biome === b); console.log(`${b}: ${l.length} restoration spots for ${l.map(s => s.zones.length).join(', ')} maps`); }
   if (game) require('fs').writeFileSync(game, JSON.stringify(gameFile(r), null, 2) + '\n');
   if (map) for (const z of r.before.zones.filter(q => q.name.toLowerCase().includes(map.toLowerCase()))){
     const a = r.after.zones.find(q => q.id === z.id); console.log(`\n${z.name}: ${r.biome.get(z.id).biome}, tags ${Object.keys(r.tags[z.id] || {}).join(', ') || 'none'}`);
