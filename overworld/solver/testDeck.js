@@ -83,4 +83,22 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     check(rules(ms).includes('no way below the Cycling Road'), 'a river nobody gets across fails');
   }
 }
+{ // long stretches of open land: over squares joined any way, the way below winds, and nothing is cut off
+  const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')), rows = p => Array.from({ length:5 }, (_, k) => p*4 - 1 + k), ports = [[5, 7], [7, 6], [6, 2], [2, 7], [7, 5]].map(([w, e]) => ({ W:rows(w), E:rows(e) }));
+  for (const count of [3, 5]){ let w = null, d = null; const own = ports.slice(0, count), shut = (x, y) => own.some((o, n) => [[o.W, 0], [o.E, N - 1]].some(([l, c]) => Math.abs(x - n*N - c) < 4 && y >= l[0] - 1 && y <= l[4] + 1));
+    for (const s of Deck.shapes(5, { count, top:3, foot:N - 4, lies:() => null, shut, known:k => names.has(k), middle:Deck.MIDDLE })){ w = Deck.wind(s, 5, 0, count - 1, own); if (w && !w.short){ d = Deck.wooded(s, [w]); break; } }
+    check(d && w.walk >= Deck.LONGER*w.ride, `over ${count} open squares: ride ${w && w.ride} steps, the way below ${w && w.walk}`);
+    check(d && [...d.tiles.values()].every(v => names.has(v.name)), 'its rows of trees use tiles the tileset has');
+    const treed = x => d.d.hedges.some(h => x >= h && x < h + 4); check(d && [...d.d.cells].every(([q, v]) => v.m !== 781 || !treed(q % d.d.wide)), 'no post comes down in a row of trees'); }
+}
+const set3 = () => 1 | 3 << 12;      // plain grass
+for (const [name, towns] of [['deckRoute', 0], ['deckMixed', 2]]){
+  const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', `${name}.json`)), r = runPair(fx, { kb });
+  check(JSON.stringify(REGIONS[name]()) === JSON.stringify(fx), `the fixture ${name} regenerates`); check(r.ok, `solved, all gates pass (${r.reject || r.step})`); if (!r.ok) continue;
+  const { ride, walk } = r.gates.gameplay.decks[0], maps = () => r.squares.map(q => ({ ...q, blocks:q.blocks.slice(), ports:q.openings, sec:q.secondary, planned:true })), rules = ms => G.gameplay(kb, fx.secondary, ms, fx.seams).issues.map(i => i.rule);
+  check(walk >= (towns ? 1.25 : Deck.LONGER)*ride, `ride ${ride} steps, walk ${walk}`); check(rules(maps()).length === 0, 'the gates pass it as it is');
+  // without its trees the way below runs straight
+  const ms = maps(); for (const m of ms) if (m.deck) for (let y = 2; y < N - 2; y++) for (let x = 0; x < N; x++) if ([198, 199, 214, 215].includes(m.blocks[y*N + x] & 0x3ff) || (m.blocks[y*N + x] >> 10 & 3 && (m.blocks[y*N + x] & 0x3ff) < 512 && !m.buildings)) m.blocks[y*N + x] = set3(m.blocks[y*N + x]);
+  check(rules(ms).includes('a way below the Cycling Road that is too short'), 'without its trees the way below is too short');
+}
 console.log(failures ? `\n${failures} failed` : '\nall passed'); process.exit(failures ? 1 : 0);

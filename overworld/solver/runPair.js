@@ -21,8 +21,15 @@ const shutBlocks = (blocks, shut) => { const out = blocks.slice(); for (const c 
 // a dungeon with two ways out, and the square with its second door, know of each other
 const ways = l => ({ ...(l.exit ? { exit:l.exit } : {}), ...(l.exitOf ? { exitOf:l.exitOf } : {}), ...(l.peakTemp !== undefined ? { peakTemp:l.peakTemp } : {}) });
 
+// The trees the solver sets free near a seam may cut the way below the Cycling Road short. Such a region is drawn anew from another seed
+const AGAIN = 2;
 function runPair(fx, opts = {}){
-  const kb = opts.kb || loadKb();
+  opts = { ...opts, kb:opts.kb || loadKb() }; let r = drawPair(fx, opts), log = r.log;
+  for (let k = 1; !r.ok && k <= AGAIN && fx.squares.some(q => q.deck); k++){ r = drawPair({ ...fx, seed:S.hash32(fx.seed, 0xDEC, k) }, opts); log = [...log, `the Cycling Road is drawn anew (${k})`, ...r.log]; }
+  return { ...r, log };
+}
+function drawPair(fx, opts){
+  const kb = opts.kb;
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
   const approved = opts.approved || load(path.join(ROOT, 'overworld', 'approvedPairs.json'));
