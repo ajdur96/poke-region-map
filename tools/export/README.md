@@ -71,6 +71,8 @@ To try a build by hand without the intro, add `--quick-start` (optionally `--sta
 New Game puts you on Route 101 with one Pokémon and the PokéNav (Start > PokéNav > map shows the Town Map). In mGBA, Tools > Game Overrides > Realtime clock sets
 the hour, and with quick start the game's time of day follows it directly. Not for release ROMs.
 
+To try the depaving task (T7): `python3 tools/export/playDepaving.py` writes `depaving.gba`.
+
 The harness clones the engine to `~/.cache/poke-region-map/pokeemerald-expansion` on first run and only
 resets checkouts it cloned itself.
 
