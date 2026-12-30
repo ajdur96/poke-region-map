@@ -393,6 +393,9 @@ One fixed roster of eight per generation, mapped to the habitats one by one with
 - **Gen 5:** Black 2 and White 2's roster. Owner: "don't use the trio ... or iris"; "keep iris only is the champion pool and not the gym pool, like we did with wallace". Final layout: "Layout B but swap skyla and elesa." Brycen and Lenora are left out.
 - **Gen 7:** the four kahunas (Hala, Olivia, Nanu, Hapu) and four trial captains (Lana, Kiawe, Ilima, Mallow). Sophocles, Acerola and Mina are left out.
 - **Gen 8:** Sword's roster (Bea, Gordie); Shield's Allister and Melony are left out.
+- **Only Gens 1 to 4 for now (owner, 2026-12-30):** asked whether to draw gym leaders only from Gens 1 to 4 until the others have sprites, the owner said "Yes, for now only use what is available". So a region's gym generation comes from Gens 1 to 4, also when the player's Pokédex selection has none of them. The rosters of Gens 5 to 9 above stay decided; each can be switched on once its eight leaders have a walking and a battle sprite.
+  - **Read the same way for the rest of the cast (Claude):** the Elite Four, champion and professor are drawn only from people who have sprites.
+  - Sprites: Gens 1 and 3 ship with the engine; Gens 2 and 4 come from the `gymLeaders` patch set (`engine/README.md`).
 - People who also hold other roles (Koga, Blue, Hala, Olivia, Larry and others) are leaders first and skipped for later roles (ST-14).
 
 ### Elite Four and Champion teams (2026-12-27)

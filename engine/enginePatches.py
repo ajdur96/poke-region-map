@@ -325,7 +325,21 @@ def surfSheets(engine):
     return f'{len(report["art"])} surf sprites from the art, {len(report["follower"])} made from followers'
 
 
+def gymLeaders(engine):
+    """Walking and battle sprites for the leaders the engine lacks (engine/gymLeaders/addGymLeaders.py), downloaded. Needs Pillow."""
+    sys.path.insert(0, os.path.join(HERE, 'gymLeaders'))
+    try:
+        import addGymLeaders
+    except ImportError as err:
+        raise EnginePatchError(f'gymLeaders needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        return f'{len(addGymLeaders.build(engine))} gym leaders added'
+    except (addGymLeaders.GymLeaderError, addGymLeaders.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'gymLeaders: {err}')
+
+
 GENERATORS = {'surfMons': surfSheets,
+              'gymLeaders': gymLeaders,
               'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
