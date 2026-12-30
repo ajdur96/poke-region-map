@@ -123,7 +123,7 @@ function staysJoined(open, N, blocked){
   return true;
 }
 
-const api = { openGround, staysJoined, SHARE, FREE, OPEN, CLOSED, APART };
+const api = { openGround, staysJoined, SHARE, EDGE, FREE, OPEN, CLOSED, APART };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldOpen = api;
 })(typeof self !== 'undefined' ? self : this);

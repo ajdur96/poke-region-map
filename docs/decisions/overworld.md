@@ -1,6 +1,6 @@
 # Overworld Maps — Decisions Log
 
-_Last updated: 2026-12-29 (Cycling Road)_
+_Last updated: 2026-12-30 (Cycling Road)_
 
 A living record of how the explorable overworld maps (routes, towns, dungeons) are generated. "Why" lines record only reasons the project owner gave. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -910,7 +910,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river built 2026-12-30)
 
 **Decided (owner):**
 
@@ -951,7 +951,19 @@ The owner's go: "Add that, and I think we can start building", for one deck acro
 - **Bikes only:** triggers on both ramps turn walkers back and say why. On a bike they set `FLAG_SYS_CYCLING_ROAD`, so it can't be put away up there; on the ground at the foot it is cleared (`solvedRegion.py`). A trigger must change its own variable: one that changes nothing runs again every frame, and the bike stood still on the ramp's first tile until it did.
 - **The top of a ramp:** its tile lies under the rider. The ramp has no height of its own, so whoever comes up still counts as standing on the ground, and the first deck tile covered their head (the owner saw it in the picture of the ride).
 - **Checked in the game (2026-12-29):** turned back on foot, up on the bike, over the seam, down, bike away, and back underneath, 342 of 342 steps.
-- **Not built:** a road that runs north to south, more than two squares, towns, water and road blocks below, trainers, the timed ride, the bike shop, and reading `cyclingRoad` from the Forge's export.
+- **Not built then:** a road that runs north to south, more than two squares, towns, water and road blocks below, trainers, the timed ride, the bike shop, and reading `cyclingRoad` from the Forge's export.
+
+### From town to town over a river (built 2026-12-30)
+
+The owner chose "Build it" for three squares: a town, a river and a town, as in [the drawing](../cycling-road/deck-town-river-town.png). [The solved squares](../cycling-road/built-deck-towns.png). The rest is Claude's, and the picture isn't approved by eye yet.
+
+- **Length:** any row of squares from west to east. One bend stands in the first square and one in the last, each with its ramp close by, and one straight run lies over everything between. Two squares of open land keep the first deck's own plan.
+- **Order of work (`solver.js`, `longDeck`):** the water comes first, then the deck, then the houses. The deck keeps a tile of grass between itself and every main street, and the towns lay their side streets and houses round it and its shadow. Of up to 8 shapes that fit, it takes the first that leaves the towns all their buildings, or else the one that leaves them most.
+- **Over a river (31 more metatiles, 6 more 8x8 tiles):** the banks under the deck run straight, no post stands on a bank, and the run stays 6 rows clear of the rocks that end a river. General's banks hold no grass, so they need no shaded copy; only a bank behind a rail or a girder needed new 8x8 tiles, in one palette with the colours of both.
+- **Heights over water:** whoever surfs passes under the floor. Over a bank the floor is the deck's alone, because at both heights a walker would go from the grass straight onto the water.
+- **The way below:** where only Surf gets across, the 1.5 rule doesn't hold. Claude proposed that and the owner answered with "Build it". In the fixture the ride is 115 steps and the way below 103. A town's own ground isn't made to wind.
+- **Checked:** 50 of 50 seeds solve and pass the gates, and all of them keep all six buildings.
+- **Not built:** a deck over the sea or over water at a seam, over cities and landmarks, more bends on a longer road, three or more squares of open land (their way below doesn't wind yet, so the gate would refuse them), north to south.
 
 ### The raised deck (designed 2026-12-29)
 
