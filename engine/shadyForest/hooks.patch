@@ -1,0 +1,69 @@
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dca..3a966f69 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -220,6 +220,28 @@ const u16 gTilesetPalettes_Fortree[][16] =
+     INCGFX_U16("data/tilesets/secondary/fortree/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_ShadyForest[] = INCGFX_U32("data/tilesets/secondary/shady_forest/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_ShadyForest[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/shady_forest/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_Lilycove[] = INCGFX_U32("data/tilesets/secondary/lilycove/tiles.png", ".4bpp.fastSmol");
+ 
+ const u16 gTilesetPalettes_Lilycove[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c23..d3388746 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -129,6 +129,17 @@ const struct Tileset gTileset_Fortree =
+     .callback = InitTilesetAnim_Fortree,
+ };
+ 
++const struct Tileset gTileset_ShadyForest =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_ShadyForest,
++    .palettes = gTilesetPalettes_ShadyForest,
++    .metatiles = gMetatiles_ShadyForest,
++    .metatileAttributes = gMetatileAttributes_ShadyForest,
++    .callback = NULL,
++};
++
+ const struct Tileset gTileset_Lilycove =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00f..ade9dea5 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -33,6 +33,9 @@ const u16 gMetatileAttributes_Fallarbor[] = INCBIN_U16("data/tilesets/secondary/
+ const u16 gMetatiles_Fortree[] = INCBIN_U16("data/tilesets/secondary/fortree/metatiles.bin");
+ const u16 gMetatileAttributes_Fortree[] = INCBIN_U16("data/tilesets/secondary/fortree/metatile_attributes.bin");
+ 
++const u16 gMetatiles_ShadyForest[] = INCBIN_U16("data/tilesets/secondary/shady_forest/metatiles.bin");
++const u16 gMetatileAttributes_ShadyForest[] = INCBIN_U16("data/tilesets/secondary/shady_forest/metatile_attributes.bin");
++
+ const u16 gMetatiles_Lilycove[] = INCBIN_U16("data/tilesets/secondary/lilycove/metatiles.bin");
+ const u16 gMetatileAttributes_Lilycove[] = INCBIN_U16("data/tilesets/secondary/lilycove/metatile_attributes.bin");
+ 

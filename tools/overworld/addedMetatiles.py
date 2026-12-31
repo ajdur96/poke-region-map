@@ -50,7 +50,7 @@ def withAdded(kb, added):
         tiles.append(dict(kb['tilesets']['general'][m['like']] if m['like'] < NUM_PRIMARY else tiles[m['like'] - NUM_PRIMARY]))
         if 'behaviour' in m:
             tiles[-1]['behaviour'] = m['behaviour']
-        cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]]
+        cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]] + ([[1, 0, 0]] if m.get('alsoShut') else [])
     return kb
 
 
