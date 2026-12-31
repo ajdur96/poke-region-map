@@ -540,6 +540,7 @@ The generator answers four separate questions per table (zone × method × time 
   - **The littered bank in the game (MT1; built, `engine/restorationTasks`, `overworld/solver/shores.js`):** how it plays is in the same section. With it every biome on Arlington's map has its task.
   - **The river full of trash in the game (F1; built, `engine/restorationTasks`, `overworld/solver/rivers.js`):** how it plays is in the same section. No map of Arlington counts as a river, so it is for other regions.
   - **The lost net in the game (M2; built, `engine/restorationTasks`, `overworld/solver/oceans.js`):** how it plays is in the same section. Also for other regions: Arlington has no open ocean.
+  - **The lost traps in the game (M3; built, `engine/restorationTasks`, `overworld/solver/lostTraps.js`):** how it plays is in the same section. Also for other regions: Arlington has no deep sea.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.

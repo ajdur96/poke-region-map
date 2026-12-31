@@ -21,4 +21,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y);
 // Whether the player rides the helper after the ones who muddy a lake or eat a reef: nobody else in the water gets in the way
 bool32 RestorationTask_IsChasing(void);
 
+// Whether the Pokemon that follows the player does so under water too, and what it says there: script, unless a task has something else
+bool32 RestorationTask_SwimsAlong(void);
+const u8 *RestorationTask_GetFollowerScript(const u8 *script);
+
 #endif // GUARD_RESTORATION_TASKS_H

@@ -58,6 +58,17 @@ class RegionWildTest(unittest.TestCase):
         maps, _ = self.join()
         self.assertEqual(maps, {**{n: f'MAP_R_{x}_{y}' for n, (_, x, y) in PLACES.items()}, **{f'MAP_CAVE_{i + 1}F': FLOORS[i]['map'] for i in range(3)}})
 
+    def testDiveSpot(self):
+        dive, rooms = {'look': 'cove', 'map': 'MAP_R_SEABED'}, [{'map': 'MAP_R_CHAMBER'}, {'map': 'MAP_R_SEALED'}]
+        square, game = next(q for q in self.package['region']['squares'] if q['x'] == 2), forgeFile()
+        for name in (f'MAP_CAVE_{i + 1}F' for i in range(3)):
+            game['places'][name]['dungeon'] = 'dive-spot'
+        for look, there in ((dive, ['MAP_R_SEABED']), ({**dive, 'look': 'chamber', 'rooms': rooms}, ['MAP_R_SEABED', 'MAP_R_CHAMBER', 'MAP_R_SEALED'])):
+            square['landmark'] = {'kind': 'dive-spot', 'dive': look}
+            self.savePackage()
+            maps, _ = self.join(game)
+            self.assertEqual([maps.get(f'MAP_CAVE_{i + 1}F') for i in range(3)], there + [None]*(3 - len(there)))
+
     def testTownWithoutLot(self):
         spots = self.join()[1]['restoration']['spots']
         self.assertEqual({n: spots[n] for n in SPOTS}, {**SPOTS, 'MAP_B': 1})       # A is 2 squares away, C 6

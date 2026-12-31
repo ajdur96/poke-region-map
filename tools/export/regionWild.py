@@ -41,7 +41,10 @@ def joinMaps(package, places):
         q = squares.get(tuple(place['square']))
         if q and 'dungeon' in place:
             landmark = q.get('landmark', {})
-            floors = landmark.get('floors', [])
+            dive = landmark.get('dive')         # under a dive spot: the sea floor, then the hidden chamber's rooms; a cove has none, so the Forge's deeper floors go unused
+            floors = [dive, *dive.get('rooms', [])] if dive else landmark.get('floors', [])
+            if dive and landmark.get('kind') == place['dungeon'] and place['floor'] >= len(floors):
+                continue
             if landmark.get('kind') == place['dungeon'] and place['floor'] < len(floors):
                 maps[name] = floors[place['floor']]['map']
         elif q:

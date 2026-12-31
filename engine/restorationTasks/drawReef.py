@@ -11,7 +11,8 @@ import os
 import drawLake
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIRST, N = 0x3B0, 16
+FIRST, N = 0x3A0, 16              # on the open sea; from SHALLOW on the same on still water
+SHALLOW, OPEN_SEA = 0x3B0, 368    # General's dark sea
 FOLDERS = {k: drawLake.FOLDERS[k] for k in ('petalburg', 'rustboro')}      # the lake's palette holds the coral's colours too
 SHADE = 5                       # the lake's
 PINK, DEEP, GOLD, VIOLET, PALE, GREY = range(10, 16)
@@ -91,22 +92,28 @@ if __name__ == '__main__':
     kinds[3] = [row[::-1] for row in kinds[3]]
     tiles, metas = [], []
 
-    def add(name, g):
-        g, over = sunk(g), []
+    def add(name, g, water, sink=True):
+        g, over = sunk(g) if sink else g, []
         for y in (0, 8):
             for x in (0, 8):
                 t = [''.join(f'{v:x}' for v in row[x:x + 8]) for row in g[y:y + 8]]
                 if t not in tiles:
                     tiles.append(t)
                 over.append(512 + tiles.index(t) | drawLake.STAND_IN << 12)
-        metas.append({'id': FIRST + len(metas), 'name': name, 'copy': drawLake.WATER, 'over': over, 'collision': 0, 'elevation': 1})
-    for k, name in enumerate(('pink coral', 'round coral', 'tube coral', 'gold coral')):
-        add(name, kinds[k])
-    for k in range(3):
-        add(f'coral of gap {k + 1}', kinds[k])
-    add('broken coral', rubble(0))
-    add('broken coral, the other way', rubble(1))
+        metas.append({'id': FIRST + len(metas), 'name': name, 'copy': water, 'over': over, 'collision': 0, 'elevation': 1})
+    for water, where in ((OPEN_SEA, ' in the open sea'), (drawLake.WATER, '')):
+        for k, name in enumerate(('pink coral', 'round coral', 'tube coral', 'gold coral')):
+            add(name + where, kinds[k], water)
+        for k in range(3):
+            add(f'coral of gap {k + 1}' + where, kinds[k], water)
+        add('broken coral' + where, rubble(0), water)
+        add('broken coral, the other way' + where, rubble(1), water)
+        if water == OPEN_SEA:           # the lost net's too: its mark, as lakeTiles.json's, and the net
+            metas.append({'id': FIRST + len(metas), 'name': 'open sea, net', 'copy': OPEN_SEA, 'collision': 0, 'elevation': 1})
+            add('net' + where, drawLake.net(), OPEN_SEA, False)
+            while FIRST + len(metas) < SHALLOW:
+                metas.append({'id': FIRST + len(metas), 'name': 'free', 'copy': OPEN_SEA, 'collision': 0, 'elevation': 1})
     doc = {'format': 'poke-region-map-added-metatiles/1', 'status': 'drawn by Claude 2026-12-31; the owner has not seen it yet',
-           'note': 'The coral reef restoration task: coral in four kinds, the same coral once more for each gap, so that the game knows where it goes, and the broken coral it draws there until the raiders are gone (src/restoration_tasks.c). The fields are lakeTiles.json\'s, and the two share a palette.',
+           'note': 'The coral reef restoration task: coral in four kinds, the same coral once more for each gap, so that the game knows where it goes, and the broken coral it draws there until the raiders are gone (src/restoration_tasks.c); all of it on the open sea first, with the lost net, then on still water. The fields are lakeTiles.json\'s, and the two share a palette.',
            'folders': {f'data/tilesets/secondary/{k}': drawLake.ANIMATED.get(k, []) for k in FOLDERS}, 'palettes': {f'data/tilesets/secondary/{k}': v for k, v in FOLDERS.items()}, 'colours': drawLake.COLOURS}
     drawLake.write('reefTiles.json', doc, tiles, metas)

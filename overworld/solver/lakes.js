@@ -13,7 +13,7 @@
 const { reached } = require('./lots.js'), { hash32 } = require('./solver.js');
 
 const SETS = new Set(['petalburg', 'rustboro', 'fortree']);      // the tilesets that have the splotches (engine/restorationTasks/drawLake.py)
-const WATER = 161, MURK = 0x3EE, NET = 0x3F1;     // General's still water; the same water under a splotch, by whose it is, and under the net
+const OPEN_SEA = 368, WATER = 161, MURK = 0x3EE, NET = 0x3F1;     // General's still water; the same water under a splotch, by whose it is, and under the net
 const EDGE = { x:7, y:5 };                        // a neighbour's edge is drawn as laid, with clear water: all of it keeps out of sight of it
 const STIRRERS = 3, CHASE = 3, NETS = [[3, 2], [2, 3]], APART = 5, NETS_TRIED = 8, FAR = 13;   // tiles between two of them, and from the net at most
 const SHARE = 0.45, PATCH = [[2, 6], [2, 4]], BOXES = 4, TRIES = 80, BIG = 12;   // of the water in reach that is muddy; a splotch is up to four boxes that overlap
@@ -38,9 +38,9 @@ function drawable(cells, N){ for (const c of cells){ const o = d => !cells.has(c
 
 /* The waters of a map a player can ride out on, each { swim, ride, shore }: the open tiles out of a neighbour's sight, those and the shallows round them,
  * and the shore tiles to set out from. With what placing things there takes. */
-function watersOf(q, calm = CALM){
+function watersOf(q, calm = CALM, wet = [WATER]){
   const N = q.w, H = q.h, B = q.blocks, xy = c => [c % N, (c/N) | 0], DIR = [1, -1, N, -N], away = (a, b) => Math.abs(a % N - b % N) + Math.abs(((a/N) | 0) - ((b/N) | 0));
-  const left = new Set(B.flatMap((b, c) => { const [x, y] = xy(c); return id(b) === WATER && !solid(b) && x >= EDGE.x && y >= EDGE.y && x < N - EDGE.x && y < H - EDGE.y ? [c] : []; }));
+  const left = new Set(B.flatMap((b, c) => { const [x, y] = xy(c); return wet.includes(id(b)) && !solid(b) && x >= EDGE.x && y >= EDGE.y && x < N - EDGE.x && y < H - EDGE.y ? [c] : []; }));
   const rocks = new Set(((q.landmark || {}).rocks || []).map(([x, y]) => y*N + x)), walked = B.map((b, c) => !solid(b) && b >> 12 === 3 && !rocks.has(c)), waters = [];
   let met = new Set(), from = -1; const looked = new Set(); walked.forEach((v, c) => { if (!v || looked.has(c)) return; const m = reached(B, N, c); m.forEach(k => looked.add(k)); if (m.size > met.size){ met = m; from = c; } });
   while (from >= 0 && left.size){
@@ -93,4 +93,4 @@ function chooseLakes(solved, portions){
   return without;
 }
 
-module.exports = { chooseLakes, placeLake, watersOf, safeFrom, chase, chases, drawable, MURK, NET, STIRRERS };
+module.exports = { WATER, OPEN_SEA, chooseLakes, placeLake, watersOf, safeFrom, chase, chases, drawable, MURK, NET, STIRRERS };

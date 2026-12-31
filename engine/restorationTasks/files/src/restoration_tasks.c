@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), and the lost net (M2), for the open ocean: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, and the lost traps (M3), for the deep sea floor: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -38,6 +38,7 @@
 #include "constants/field_effects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/map_types.h"
 #include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
 #include "constants/vars.h"
@@ -89,6 +90,7 @@ extern const u8 Roost_EventScript_Rocks[];
 extern const u8 Lake_EventScript_Ride[];
 extern const u8 Murk_EventScript_Murk[];
 extern const u8 Ocean_EventScript_Net[];
+extern const u8 SeaFloor_EventScript_AskHelper[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -124,7 +126,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < OCEAN_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < SEA_FLOOR_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -155,6 +157,11 @@ static bool32 HasRiver(void)
 static bool32 HasOceanNet(void)
 {
     return VarGet(VAR_OCEAN) == OCEAN_HERE;
+}
+
+static bool32 HasLostTraps(void)
+{
+    return VarGet(VAR_SEA_FLOOR) == SEA_FLOOR_HERE;
 }
 
 // The task of the current map is the one under way
@@ -199,6 +206,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_F1, sRiverRides, ARRAY_COUNT(sRiverRides));
     if (HasOceanNet())
         return CheckHelper(mon, BIOME_M2, sOceanRides, ARRAY_COUNT(sOceanRides));
+    if (HasLostTraps())
+        return CheckHelper(mon, BIOME_M3, sDivePartners, ARRAY_COUNT(sDivePartners));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -253,7 +262,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -1184,6 +1193,11 @@ void Roost_ComeHome(void)
 #define LAKE_EDGE_Y 5
 #define CHASE 3 // tiles
 #define CHASE_REEF 2 // a raider is slower to leave its meal
+// Under water, in Emerald's own tileset and in engine/coralReef's
+#define SEA_FLOOR_SAND 681
+#define REEF_SAND      512
+#define REEF_WEED      513
+
 #define ON_WATER (1 << MAPGRID_ELEVATION_SHIFT)
 
 // The bitten reef (M1): the layout holds a whole reef, and the map's load script draws broken coral in the gap round each raider. The player chases a
@@ -1192,6 +1206,13 @@ void Roost_ComeHome(void)
 #define GAP_FIRST    (CORAL_FIRST + 4) // the same, one for each raider's gap
 #define CORAL_COUNT  (4 + MAX_RAIDERS)
 #define CORAL_BROKEN (GAP_FIRST + MAX_RAIDERS) // two to take turns
+
+// The same coral, the mark for a net and the net itself (reefTiles.json) on General's dark open sea, where a map's water is that
+#define OPEN_SEA       368
+#define SEA_CORAL      0x3A0
+#define SEA_SHIFT      (CORAL_FIRST - SEA_CORAL)
+#define SEA_NET_MARK   (SEA_CORAL + CORAL_COUNT + 2)
+#define SEA_NET_TILE   (SEA_NET_MARK + 1)
 
 enum { CHASE_NOWHERE, CHASE_SWIMS, CHASE_DIVES }; // data/scripts/restoration_tasks.inc
 
@@ -1202,6 +1223,18 @@ static u32 LakeTileAt(s32 x, s32 y)
     if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
         return 0;
     return layout->map[y * layout->width + x] & MAPGRID_METATILE_ID_MASK;
+}
+
+// The same, with the open sea's tiles counted as those of still water
+static u32 WaterTileAt(s32 x, s32 y)
+{
+    u32 tile = LakeTileAt(x, y);
+
+    if (tile == OPEN_SEA)
+        return STILL_WATER;
+    if (tile == SEA_NET_MARK)
+        return NET_MARK;
+    return tile >= SEA_CORAL && tile < SEA_NET_MARK ? tile + SEA_SHIFT : tile;
 }
 
 static bool32 IsCaught(u32 stirrer)
@@ -1281,6 +1314,8 @@ static const u8 *GetRideScript(void)
 
 bool32 RestorationTask_IsChasing(void)
 {
+    if (HasLostTraps())
+        return RestorationTask_GetHelper() != NULL;
     return (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
 }
 
@@ -1294,14 +1329,14 @@ static bool32 IsOpenWater(s32 x, s32 y)
     y -= MAP_OFFSET;
     if (x < LAKE_EDGE_X || y < LAKE_EDGE_Y || x >= layout->width - LAKE_EDGE_X || y >= layout->height - LAKE_EDGE_Y)
         return FALSE;
-    tile = LakeTileAt(x, y);
+    tile = WaterTileAt(x, y);
     return (tile == STILL_WATER || (tile >= MURK_MARK && tile <= NET_MARK) || tile - CORAL_FIRST < CORAL_COUNT) && !MapGridGetCollisionAt(x + MAP_OFFSET, y + MAP_OFFSET);
 }
 
 // Where a chase ends: in the net, or where there is no coral
 static bool32 IsNet(s32 x, s32 y)
 {
-    u32 tile = LakeTileAt(x - MAP_OFFSET, y - MAP_OFFSET);
+    u32 tile = WaterTileAt(x - MAP_OFFSET, y - MAP_OFFSET);
 
     return HasReef() ? tile - CORAL_FIRST >= CORAL_COUNT : tile == NET_MARK;
 }
@@ -1501,14 +1536,14 @@ static u32 DrawReef(void)
     {
         for (x = 0; x < layout->width; x++)
         {
-            u32 tile = LakeTileAt(x, y), raider = tile - GAP_FIRST;
+            u32 own = LakeTileAt(x, y), tile = WaterTileAt(x, y), raider = tile - GAP_FIRST;
 
             if (raider >= MAX_RAIDERS)
                 continue;
             count = max(count, raider + 1);
             if (!IsRaiderGone(raider))
-                tile = CORAL_BROKEN + (x + y) % 2;
-            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | ON_WATER);
+                own += CORAL_BROKEN + (x + y) % 2 - tile;
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, own | ON_WATER);
         }
     }
     return count;
@@ -2430,7 +2465,7 @@ static struct Lot GetNet(void)
     {
         for (x = 0; x < layout->width; x++)
         {
-            if (LakeTileAt(x, y) != NET_MARK)
+            if (WaterTileAt(x, y) != NET_MARK)
                 continue;
             left = min(left, x);
             top = min(top, y);
@@ -2444,7 +2479,7 @@ static struct Lot GetNet(void)
 // The part of the net a tile belongs to, or -1
 static s32 NetPartAt(const struct Lot *net, s32 x, s32 y)
 {
-    if (LakeTileAt(x, y) != NET_MARK)
+    if (WaterTileAt(x, y) != NET_MARK)
         return -1;
     return (y - net->top) * NET_SIDE / net->height * NET_SIDE + (x - net->left) * NET_SIDE / net->width;
 }
@@ -2459,9 +2494,10 @@ static void DrawNet(void)
         for (x = net.left; x < net.left + net.width; x++)
         {
             s32 part = NetPartAt(&net, x, y);
+            u32 mark = LakeTileAt(x, y);
 
             if (part >= 0)
-                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, IsCut(part) ? NET_MARK | ON_WATER : NET_TILE | ON_WATER | MAPGRID_IMPASSABLE);
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, IsCut(part) ? mark | ON_WATER : (mark == NET_MARK ? NET_TILE : SEA_NET_TILE) | ON_WATER | MAPGRID_IMPASSABLE);
         }
     }
 }
@@ -2557,4 +2593,176 @@ void Ocean_CutNet(void)
 void Ocean_SwimOff(void)
 {
     ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sSwims[GetPlayerFacingDirection()]);
+}
+
+// The lost traps (M3), for the deep sea floor: rusted traps lie about in the dark, each with a Pokemon stuck in it. Nobody lives down there to ask for help, so the
+// first trap the player looks at starts the task. The helper swims along and tells where the next one is; each one it wrenches open leaves a clump of seaweed, and the
+// mud settles a little. The layout holds the seaweed, and the map's load script draws bare sand round every trap that is still shut.
+static bool32 IsOpened(u32 trap)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_TRAPS_OPENED) >> trap) & 1);
+}
+
+// The trap an object is part of, or MAX_TRAPS: each is two objects with one flag, the trap and who is in it
+static u32 TrapOf(const struct ObjectEventTemplate *object)
+{
+    u32 trap = object->flagId - FLAG_HIDE_TRAP_1;
+
+    return min(trap, MAX_TRAPS);
+}
+
+static bool32 IsShutTrap(const struct ObjectEventTemplate *object)
+{
+    return object->graphicsId == OBJ_EVENT_GFX_LOST_TRAP && TrapOf(object) < MAX_TRAPS && !IsOpened(TrapOf(object));
+}
+
+static u32 CountShutTraps(void)
+{
+    u32 i, left = 0;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+        left += IsShutTrap(&gMapHeader.events->objectEvents[i]);
+    return left;
+}
+
+// The dark sand of the tileset a clump of seaweed belongs to: Emerald's own sea floor, or the coral reef
+static u32 SandUnder(u32 weed)
+{
+    return weed == REEF_WEED ? REEF_SAND : SEA_FLOOR_SAND;
+}
+
+static void DrawSeaweed(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    u32 i;
+    s32 x, y;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (object->graphicsId != OBJ_EVENT_GFX_LOST_TRAP)
+            continue;
+        for (y = object->y - 1; y <= object->y + 1; y++)
+        {
+            for (x = object->x - 1; x <= object->x + 1; x++)
+            {
+                u32 weed = layout->map[x + layout->width * y] & MAPGRID_METATILE_ID_MASK;
+
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, (IsShutTrap(object) ? SandUnder(weed) : weed) | GROUND);
+            }
+        }
+    }
+}
+
+// A Pokemon that can dive keeps beside a diver, where the others stay in their balls
+bool32 RestorationTask_SwimsAlong(void)
+{
+    struct Pokemon *mon;
+
+    if (gMapHeader.mapType != MAP_TYPE_UNDERWATER)
+        return FALSE;
+    mon = RestorationTask_GetFollower();
+    return mon != NULL && IsInRole(GetMonData(mon, MON_DATA_SPECIES), sDivePartners, ARRAY_COUNT(sDivePartners));
+}
+
+const u8 *RestorationTask_GetFollowerScript(const u8 *script)
+{
+    return HasLostTraps() && RestorationTask_GetHelper() != NULL ? SeaFloor_EventScript_AskHelper : script;
+}
+
+// The scripts' own
+
+// When the player comes to the map: who is in the traps, which are open, and how far one can see
+void SeaFloor_SetTraps(void)
+{
+    u16 chosen[MAX_TRAPS];
+    u32 i;
+
+    ChooseSwimmers(chosen, MAX_TRAPS, FALSE, sTidePoolSettlers, ARRAY_COUNT(sTidePoolSettlers), SPECIES_STARYU);
+    for (i = 0; i < MAX_TRAPS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (IsOpened(i))
+            FlagSet(FLAG_HIDE_TRAP_1 + i);
+        else
+            FlagClear(FLAG_HIDE_TRAP_1 + i);
+    }
+    SetFlashLevel(CountShutTraps());
+}
+
+// When the map is loaded
+void SeaFloor_OnLoad(void)
+{
+    VarSet(VAR_SEA_FLOOR, SEA_FLOOR_HERE);
+    DrawSeaweed();
+}
+
+// STR_VAR_2: which way the nearest shut trap is from the player
+void SeaFloor_FeelAround(void)
+{
+    static const u8 *const sWays[3][3] =
+    {
+        {COMPOUND_STRING("northwest"), COMPOUND_STRING("north"), COMPOUND_STRING("northeast")},
+        {COMPOUND_STRING("west"), COMPOUND_STRING("right here"), COMPOUND_STRING("east")},
+        {COMPOUND_STRING("southwest"), COMPOUND_STRING("south"), COMPOUND_STRING("southeast")},
+    };
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    s32 nearest = -1, x = 0, y = 0;
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+        s32 dx = object->x + MAP_OFFSET - player->currentCoords.x, dy = object->y + MAP_OFFSET - player->currentCoords.y;
+
+        if (!IsShutTrap(object) || (nearest >= 0 && dx * dx + dy * dy >= nearest))
+            continue;
+        nearest = dx * dx + dy * dy;
+        // straight one way unless it is at least half as far the other way too
+        x = 2 * abs(dx) < abs(dy) || dx == 0 ? 0 : dx < 0 ? -1 : 1;
+        y = 2 * abs(dy) < abs(dx) || dy == 0 ? 0 : dy < 0 ? -1 : 1;
+    }
+    StringCopy(gStringVar2, sWays[y + 1][x + 1]);
+}
+
+// The trap the player looks at comes open. VAR_0x800A and STR_VAR_2: the species of who was in it; VAR_LAST_TALKED is its object. VAR_RESULT: whether it was the last
+void SeaFloor_OpenTrap(void)
+{
+    u32 i, trap = TrapOf(GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup));
+
+    VarSet(VAR_TRAPS_OPENED, VarGet(VAR_TRAPS_OPENED) | (1 << trap));
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + trap) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (TrapOf(object) != trap)
+            continue;
+        if (object->graphicsId == OBJ_EVENT_GFX_LOST_TRAP)
+            RemoveObjectEventByLocalIdAndMap(object->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+        else
+            gSpecialVar_LastTalked = object->localId;
+    }
+    gSpecialVar_Result = CountShutTraps() == 0;
+}
+
+// Seaweed grows where the trap was
+void SeaFloor_Grow(void)
+{
+    DrawSeaweed();
+    DrawWholeMapView();
+}
+
+// The mud settles; the script waits for it
+void SeaFloor_Settle(void)
+{
+    AnimateFlash(CountShutTraps());
+}
+
+// The same for the save, and for coming back from a battle or the bag
+void SeaFloor_StaySettled(void)
+{
+    SetFlashLevel(CountShutTraps());
 }

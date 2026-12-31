@@ -313,15 +313,15 @@ def diveMaps(solved, names):
         sea = ('WEATHER_UNDERWATER_BUBBLES', 'MAP_TYPE_UNDERWATER')
         bed, item = f'{folder}_{d["seabed"]["name"]}', itemBall(d['item'], d.get('reward') or d['rooms'][-1]['reward'], n)
         about = {'look': d['look'], 'map': f'MAP_{bed.upper()}'}
-        up = [{'map': own, 'offset': 0, 'direction': 'emerge'}]
+        up, task = [{'map': own, 'offset': 0, 'direction': 'emerge'}], {'scripts': SEA_FLOOR_SCRIPTS, 'objects': trapPeople(d['traps'])} if d.get('traps') else {}
         if d['look'] == 'cove':
-            add(bed, d['seabed'], *sea, connections=up)
+            add(bed, d['seabed'], *sea, connections=up, **task)
             lying[d['square']] = item
             diveOf[d['square']] = {**about, 'reward': d['reward']}
             continue
         way, (outer, inner) = d['passage'], d['rooms']
         under, first, last = (f'{folder}_{r["name"]}' for r in (way, outer, inner))
-        add(bed, d['seabed'], *sea, connections=up, warps=[(d['seabed']['mouth'], f'MAP_{under.upper()}')])
+        add(bed, d['seabed'], *sea, connections=up, warps=[(d['seabed']['mouth'], f'MAP_{under.upper()}')], **task)
         add(under, way, *sea, warps=[(way['back'], f'MAP_{bed.upper()}')], scripts=surfacing(under, f'MAP_{first.upper()}', outer['up']))
         add(first, outer, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(outer['ways']['on'], f'MAP_{last.upper()}')], scripts=surfacing(first, f'MAP_{under.upper()}', way['up']))
         add(last, inner, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(inner['ways']['back'], f'MAP_{first.upper()}')], objects=[item])
@@ -457,6 +457,15 @@ def oceanPeople(net):
     person, (x, y) = {**gardener({'gardener': net['asker']}), 'elevation': 1}, net['middle']
     return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SWIMMER_M', 'script': 'Ocean_EventScript_Swimmer'},
             {**person, 'graphics_id': 'OBJ_EVENT_GFX_VAR_0', 'x': x, 'y': y, 'script': '0x0', 'flag': 'FLAG_TEMP_1C'}]
+
+
+SEA_FLOOR_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, SeaFloor_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, SeaFloor_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def trapPeople(traps):
+    """The lost traps on the deep sea floor (overworld/solver/lostTraps.js), two objects each: the trap, in front of who is in it. Who that is, the game decides."""
+    piece = lambda k, graphics: {**gardener({'gardener': traps[k]}), 'graphics_id': f'OBJ_EVENT_GFX_{graphics}', 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'SeaFloor_EventScript_Trap', 'flag': f'FLAG_TEMP_{0x19 + k:X}'}      # noqa: E731
+    return [piece(k, graphics) for k in range(len(traps)) for graphics in ('LOST_TRAP', f'VAR_{k}')]
 
 
 def tideScripts(folder, tide):
@@ -646,7 +655,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

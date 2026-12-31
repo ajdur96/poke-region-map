@@ -5,7 +5,7 @@ import collections
 from taskScene import WAYS
 
 MURK, NET, CHASE = 0x3EE, 0x3F1, 3      # engine/restorationTasks/lakeTiles.json; src/restoration_tasks.c
-CORAL = range(0x3B0, 0x3B7)             # reefTiles.json
+CORAL = {*range(0x3B0, 0x3B7), *range(0x3A0, 0x3A7)}       # reefTiles.json, the second on the open sea
 EDGE = 7, 5
 RIGHT = {'UP': 'RIGHT', 'RIGHT': 'DOWN', 'DOWN': 'LEFT', 'LEFT': 'UP'}
 BACK = {'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'}
@@ -59,7 +59,7 @@ def chaseAll(s, n, helper, slot=2, reef=False):
     """The whole task, with the nth of the test build's Pokemon; slot: its place in the party. reef: the one at sea."""
     walker, blocks, reach = s.walker, s.file['blocks'], 2 if reef else CHASE
     tiles, w, h = blocks['metatile'], len(blocks['metatile'][0]), len(blocks['metatile'])
-    swim = {(x, y) for y in range(EDGE[1], h - EDGE[1]) for x in range(EDGE[0], w - EDGE[0]) if tiles[y][x] in (161, *range(MURK, NET + 1), *CORAL) and not blocks['collision'][y][x]}
+    swim = {(x, y) for y in range(EDGE[1], h - EDGE[1]) for x in range(EDGE[0], w - EDGE[0]) if tiles[y][x] in (161, 368, *range(MURK, NET + 1), *CORAL) and not blocks['collision'][y][x]}
     net = {(x, y) for x, y in swim if (tiles[y][x] not in CORAL if reef else tiles[y][x] == NET)}
     fisher, stirrers = s.person('Reef_EventScript_Sailor' if reef else 'Lake_EventScript_Fisher'), [(p['x'], p['y']) for p in s.people if p['script'] == ('Reef_EventScript_Raider' if reef else 'Lake_EventScript_Stirrer')]
     water = set(net)                    # with the shallows along the shore, but no other lake

@@ -92,6 +92,7 @@ class Scene:
 
         forge = mf.readJson(os.path.join(package, 'forge_package.json'))
         self.start = start = forge['quickStart']
+        self.squares = forge['region']['squares']
         self.files = {m['map']['id']: m for m in (mf.readJson(os.path.join(package, e['file'])) for e in forge['maps'])}
         self.spots, self.maps = tables['restoration']['spots'], maps
         self.saveBlock = walkTest.symbolAddress(engine, 'gSaveBlock1Ptr')

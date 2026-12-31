@@ -2,7 +2,7 @@
 and has it bite through the net part by part; the middle one, with somebody caught in it, only goes last."""
 from taskScene import WAYS
 
-NET, SIDE = 0x3F1, 3            # engine/restorationTasks/lakeTiles.json; src/restoration_tasks.c
+NETS, SIDE = (0x3F1, 0x3A9), 3            # engine/restorationTasks/lakeTiles.json, and reefTiles.json on the open sea; src/restoration_tasks.c
 
 
 def setOut(s):
@@ -17,7 +17,7 @@ def setOut(s):
 def cutAll(s, n, helper, slot=2):
     """The whole task, with the nth of the test build's Pokemon; slot: its place in the party."""
     walker, tiles = s.walker, s.file['blocks']['metatile']
-    net = [(x, y) for y, row in enumerate(tiles) for x, tile in enumerate(row) if tile == NET]
+    net = [(x, y) for y, row in enumerate(tiles) for x, tile in enumerate(row) if tile in NETS]
     (left, top), (right, bottom) = net[0], net[-1]
     parts = {}
     for x, y in net:

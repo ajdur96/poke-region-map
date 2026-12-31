@@ -178,6 +178,10 @@
       "group": "gMapGroup_PlaytestInside"
     },
     {
+      "file": "maps/Playtest_5_3_Seabed.json",
+      "group": "gMapGroup_PlaytestInside"
+    },
+    {
       "file": "maps/Playtest_JobLot.json",
       "group": "gMapGroup_PlaytestInside"
     }
@@ -2815,7 +2819,36 @@
         "openings": {},
         "sea": [
           "W"
-        ]
+        ],
+        "drawn": [
+          [
+            3,
+            10,
+            25,
+            16
+          ]
+        ],
+        "landmark": {
+          "kind": "dive-spot",
+          "look": "coveA",
+          "door": [
+            25,
+            18
+          ],
+          "sea": true,
+          "up": [
+            8,
+            17
+          ],
+          "dive": {
+            "look": "cove",
+            "map": "MAP_PLAYTEST_5_3_SEABED",
+            "reward": [
+              14,
+              17
+            ]
+          }
+        }
       }
     ],
     "seams": [

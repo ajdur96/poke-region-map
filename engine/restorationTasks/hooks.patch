@@ -60,7 +60,7 @@ index 09ddeaf..a71fd41 100644
      u16 hyperTrainedAttack:1;
      u8 pp1:7; // 127 PP.
 diff --git a/src/event_object_movement.c b/src/event_object_movement.c
-index 04c7234..e757323 100644
+index 04c7234..0b80de0 100644
 --- a/src/event_object_movement.c
 +++ b/src/event_object_movement.c
 @@ -30,6 +30,7 @@
@@ -91,8 +91,17 @@ index 04c7234..e757323 100644
  }
  
  // Update following Pokémon if any
+@@ -2412,6 +2417,8 @@ void RemoveFollowingPokemon(void)
+ // Determine whether follower *should* be visible
+ bool32 IsFollowerVisible(void)
+ {
++    if (RestorationTask_SwimsAlong())
++        return TRUE;
+     return !(TestPlayerAvatarFlags(FOLLOWER_INVISIBLE_FLAGS)
+             || MetatileBehavior_IsSurfableWaterOrUnderwater(gObjectEvents[gPlayerAvatar.objectEventId].previousMetatileBehavior)
+             || MetatileBehavior_IsForcedMovementTile(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior));
 diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
-index 0ca2993..63798ac 100644
+index 0ca2993..ce41f06 100644
 --- a/src/field_control_avatar.c
 +++ b/src/field_control_avatar.c
 @@ -27,6 +27,7 @@
@@ -103,6 +112,15 @@ index 0ca2993..63798ac 100644
  #include "safari_zone.h"
  #include "script.h"
  #include "secret_base.h"
+@@ -407,7 +408,7 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
+     else if (IsOverworldWildEncounter(&gObjectEvents[objectEventId], OWE_ANY))
+         script = GetOverworlWildEncounterScript(objectEventId);
+     else if (gObjectEvents[objectEventId].localId == OBJ_EVENT_ID_FOLLOWER)
+-        script = EventScript_Follower;
++        script = RestorationTask_GetFollowerScript(EventScript_Follower);
+     else if (InTrainerHill() == TRUE)
+         script = GetTrainerHillTrainerScript();
+     else
 @@ -477,6 +478,10 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
  static const u8 *GetInteractedMetatileScript(struct MapPosition *position, u8 metatileBehavior, enum Direction direction)
  {
@@ -124,6 +142,7 @@ index 0ca2993..63798ac 100644
      if (sWildEncounterImmunitySteps < 4)
      {
 diff --git a/src/party_menu.c b/src/party_menu.c
+index 7c6393d..604659d 100644
 --- a/src/party_menu.c
 +++ b/src/party_menu.c
 @@ -55,6 +55,7 @@
@@ -134,7 +153,7 @@ diff --git a/src/party_menu.c b/src/party_menu.c
  #include "reshow_battle_screen.h"
  #include "scanline_effect.h"
  #include "script.h"
-@@ -1162,6 +1163,11 @@
+@@ -1162,6 +1163,11 @@ static bool8 DisplayPartyPokemonDataForMoveTutorOrEvolutionItem(u8 slot)
      struct Pokemon *currentPokemon = &gParties[B_TRAINER_PLAYER][slot];
      enum Item item = gSpecialVar_ItemId;
  
@@ -186,9 +205,13 @@ diff --git a/src/wild_encounter.c b/src/wild_encounter.c
 index dd6a0c8..4f6144e 100644
 --- a/src/wild_encounter.c
 +++ b/src/wild_encounter.c
-@@ -517,2 +517,5 @@ void CreateWildMon(enum Species species, u8 level)
+@@ -515,6 +515,9 @@ void CreateWildMon(enum Species species, u8 level)
+     ZeroEnemyPartyMons();
+     u32 personality = GetMonPersonality(species, GetSynchronizedGender(WILDMON_ORIGIN, species), PickWildMonNature(species), RANDOM_UNOWN_LETTER);
      CreateMonWithIVs(&gParties[B_TRAINER_OPPONENT_A][0], species, level, personality, OTID_STRUCT_PLAYER_ID, USE_RANDOM_IVS);
 +    u16 headerId = GetCurrentMapWildMonHeaderId();
 +    u8 biome = headerId == HEADER_NONE ? 0 : gWildMonHeaders[headerId].biome;
 +    SetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_BIOME_CAUGHT, &biome);
      GiveMonInitialMoveset(&gParties[B_TRAINER_OPPONENT_A][0]);
+ }
+ 

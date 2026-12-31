@@ -1,6 +1,6 @@
 // Checks reefs.js, the bitten reef of the sea task, on made-up coasts. Run: node overworld/solver/testReefs.js
 'use strict';
-const { chooseReefs, CHASE, CORAL, GAP, RAIDERS } = require('./reefs.js'), { chase, chases } = require('./lakes.js'), { hash32 } = require('./solver.js');
+const { chooseReefs, CHASE, CORAL, GAP, ON_SEA, RAIDERS } = require('./reefs.js'), { chase, chases } = require('./lakes.js'), { hash32 } = require('./solver.js');
 let bad = 0; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 const N = 36, GRASS = 1 | 3 << 12, WATER = 161 | 1 << 12, id = b => b & 0x3FF, at = ([x, y]) => y*N + x, DIR = [1, -1, N, -N];
 const wrong = {}, must = (ok, what) => { if (!ok) wrong[what] = (wrong[what] || 0) + 1; }, WHAT = ['only the coral is drawn, all on open water', 'every raider sits in a gap of its own', 'however they are chased, they can still be chased off the coral', 'whoever asks stands on the shore', 'everything keeps out of a neighbour map\'s sight', 'the reef is in one piece'];
@@ -19,4 +19,7 @@ for (let seed = 0; seed < 16; seed++){
 for (const what of WHAT) check(!wrong[what], `${what}${wrong[what] ? ` (${wrong[what]} times not)` : ''}`);
 check(reefs >= 14, `${reefs} of ${reefs + empty} coasts have room, ${(pushes/raiders).toFixed(1)} chases to a raider at best`);
 { const q = { x:1, y:1, w:N, h:N, blocks:Array(N*N).fill(WATER) }; check(chooseReefs({ secondary:'petalburg', squares:[q] }, [{ at:{ x:1, y:1 }, squares:[{ x:1, y:1 }] }]).length === 1, 'none far from any shore'); }
+{ // on General's dark open sea the reef is the same, in its own tiles
+  const coast = wet => ({ x:1, y:1, w:N, h:N, blocks:Array.from({ length:N*N }, (_, c) => (c % N < 14 ? GRASS : wet | 1 << 12)) }), draw = wet => { const q = coast(wet), out = chooseReefs({ secondary:'petalburg', squares:[q] }, [{ at:{ x:1, y:1 }, squares:[{ x:1, y:1 }] }]); return out.length ? null : q; }, pale = draw(161), dark = draw(368);
+  check(pale && dark && JSON.stringify(pale.reef) === JSON.stringify(dark.reef) && pale.blocks.every((b, c) => (id(b) >= CORAL ? id(dark.blocks[c]) === id(b) + ON_SEA : id(b) === 161 ? id(dark.blocks[c]) === 368 : dark.blocks[c] === b)), 'on the open sea the same reef, in the tiles for dark water'); }
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

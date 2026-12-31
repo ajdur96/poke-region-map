@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1) and the lost net (M2) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1), the lost net (M2) and the lost traps (M3) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -41,6 +41,10 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
 - **The lost net (M2, 2026-12-31):** on one map of every open ocean portion (`overworld/solver/oceans.js`), a big fishing net drifts with a Pokémon caught in the middle. There may be no land out there, so a Swimmer treads water beside it and asks for help, and a player who came on Surf changes over to the helper on the spot. With A at the net the helper bites through the part in front, of three by three; the middle one is pulled tight and only goes last. Whoever was in it swims off, and the ocean is clear for good.
     - **Who is caught** is on the Tangled swimmer list and lives on that map after it is restored; Mantine where nobody does.
     - **Claude's choices, open to change:** nine parts with the middle last, the lake's net for its look, the Swimmer, and every line of dialogue.
+- **The lost traps (M3, 2026-12-31):** on the sea floor under a dive spot in the deep sea (`overworld/solver/lostTraps.js`) lie three or four rusted traps, each with a Pokémon stuck in it. It is dark down there. Nobody lives there to ask for help, so the first trap, near where the player comes down, starts the task: the player picks a helper that knows Dive and was caught on a deep sea floor. It swims along beside them, and A on it says which way the nearest shut trap is. A on a trap has it wrenched open; whoever was in it swims off, seaweed grows there for good, and the mud settles a little, so the player sees further each time. After the last one the whole sea floor is light. Wild Pokémon live in seaweed, so there are more places to meet them.
+    - **Who is stuck** is on the Tide pool settler list and lives on that map; Staryu where nobody does.
+    - **A follower that can Dive** swims along on every sea floor from then on; the others stay in their balls, as in the game.
+    - **Claude's choices, open to change:** four traps, the dark, the hint, no person who asks, the trap's look, and every line of dialogue.
 - **The job lot (T7, 2026-12-31; owner, 2026-12-29: "One per town, plus a job lot"):** once a town's lot is a park, its gardener offers to take the player to another empty lot, on a map of its own outside the region. It is paved in a new shape of six to nine squares on every visit and for every run. The work is the same, the helper is picked again for each run, and every finished run pays one item. Runs are unlimited (owner, 2026-12-28). The path out leads back to the gardener the player came with.
     - **It never touches a task:** its state is gone when the player leaves, so a half done run is lost, and nothing is restored there. While a task is under way elsewhere the foreman sends the player back to finish it.
     - **The pay is city themed (owner, 2026-12-28: biome themed items):** Fresh Water 20%, Soda Pop 15%, Poké Ball 15%, Lemonade 10%, Great Ball 10%, Hard Stone 10%, Miracle Seed 10%, Metal Coat 6%, Iron 4%. The items and shares are Claude's.
@@ -197,7 +201,6 @@ The Forge runs it with the zone export: the result is in the file (`restoration`
 
 - **Followers** are off in the engine's defaults and the tasks need them.
 - **Where a Pokémon was caught:** the game stores one met location per route, and some routes mix biomes. Needs custom C.
-- **Underwater:** whether a helper can stay with the player on a dive (M3).
 - **Night:** the light show needs day and night lighting (mechanics › Open).
 - **Potomac:** the Forge calls it sea; it is tidal but fresh.
 - **M4** needs rooms that flood on the shipwreck floors.

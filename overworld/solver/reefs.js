@@ -8,15 +8,15 @@
 // A raider swims off the way a mud stirrer does (lakes.js, chase), but only CHASE tiles at a time, and stops where the coral ends: here the net is all the water without any.
 'use strict';
 
-const { hash32 } = require('./solver.js'), { watersOf, safeFrom, chases } = require('./lakes.js');
+const { hash32 } = require('./solver.js'), { WATER, OPEN_SEA, watersOf, safeFrom, chases } = require('./lakes.js');
 
 const SETS = new Set(['petalburg', 'rustboro']);                 // the tilesets that have the coral (engine/restorationTasks/drawReef.py)
-const CORAL = 0x3B0, KINDS = 4, GAP = CORAL + KINDS;             // coral in four kinds, then the coral of each raider's gap
+const CORAL = 0x3B0, KINDS = 4, GAP = CORAL + KINDS, ON_SEA = -16;             // coral in four kinds, then the coral of each raider's gap
 const RAIDERS = 3, FEWEST = 2, CHASE = 2, APART = 5, FAR = 14, SHARE = 0.45, MOST = 84, SMALL = 50, ROOM = .7, LEAST = 20, CALM = 60, TRIED = 60;      // tiles between two raiders; from the shore to the middle of the reef; the reef's part of the water, more of it in a small bay, and its tiles
 const id = b => b & 0x3FF;
 
 function placeReef(q, seed = 0){
-  const { N, DIR, xy, away, waters, stander } = watersOf(q, LEAST), rnd = (...v) => hash32(seed, ...v)/2**32; let best = null;
+  const { N, DIR, xy, away, waters, stander } = watersOf(q, LEAST, [WATER, OPEN_SEA]), rnd = (...v) => hash32(seed, ...v)/2**32; let best = null;
   for (const { swim, ride, shore } of waters){
     const size = Math.min(MOST, Math.max(Math.floor(SHARE*swim.size), Math.min(SMALL, Math.floor(ROOM*swim.size)))); if (size < LEAST) continue;
     const middles = [...swim].filter(c => shore.some(s => away(s, c) <= FAR)).sort((a, b) => rnd(a, 1) - rnd(b, 1)).slice(0, TRIED);
@@ -43,11 +43,11 @@ function chooseReefs(solved, portions){
     const far = q => Math.hypot(q.x - portion.at.x, q.y - portion.at.y); let done = false;
     for (const q of portion.squares.map(s => squares.get(`${s.x},${s.y}`)).filter(q => q && SETS.has(q.secondary || solved.secondary) && !q.lot && !q.logs && !q.meadow && !q.lake && !q.deck && !(q.buildings || []).length).sort((a, b) => far(a) - far(b))){
       const got = placeReef(q, hash32(q.x, q.y)); if (!got) continue; q.reef = { raiders:got.raiders, asker:got.asker };
-      for (const c of got.reef) q.blocks[c] = q.blocks[c] & ~0x3FF | (got.of.has(c) ? GAP + got.of.get(c) : CORAL + hash32(q.x, q.y, c) % KINDS); done = true; break;
+      for (const c of got.reef) q.blocks[c] = q.blocks[c] & ~0x3FF | (id(q.blocks[c]) === OPEN_SEA ? ON_SEA : 0) + (got.of.has(c) ? GAP + got.of.get(c) : CORAL + hash32(q.x, q.y, c) % KINDS); done = true; break;
     }
     if (!done) without.push(portion.at);
   }
   return without;
 }
 
-module.exports = { chooseReefs, placeReef, CHASE, CORAL, GAP, RAIDERS };
+module.exports = { chooseReefs, placeReef, CHASE, CORAL, GAP, ON_SEA, RAIDERS };

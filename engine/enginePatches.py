@@ -217,7 +217,7 @@ def afloat(engine, added):
 
 
 def addObjects(engine, name, tiles, tag):
-    """The "sprites" of <name>/<tiles>, still objects of 16x16 in its "colours", or metatiles of the tileset "from" (afloat), as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
+    """The "sprites" of <name>/<tiles>, still objects of 16x16 or 32x32 in its "colours", or metatiles of the tileset "from" (afloat), as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
     with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
     if 'from' in added:
@@ -241,7 +241,7 @@ def addObjects(engine, name, tiles, tag):
     insert('src/event_object_movement.c', r'^#ifdef BUGFIX\n    \{NULL,\s+OBJ_EVENT_PAL_TAG_NONE\},', f'    {{gObjectEventPal_{camel(first)}, {palette}}},\n')
     insert(f'{objects}/object_event_graphics.h', r'\Z', f'\nconst u16 gObjectEventPal_{camel(first)}[] = INCGFX_U16("{folder}/{first.lower()}.png", ".gbapal");\n')
     for key, rows in sprites.items():
-        own, png = camel(key), f'{folder}/{key.lower()}.png'
+        own, png, side = camel(key), f'{folder}/{key.lower()}.png', len(rows)
         cutTileset.writePng(os.path.join(engine, png), [[int(v, 16) for v in row] for row in rows], [tuple(c) for c in added['colours']])
         insert('include/constants/event_objects.h', r'^    NUM_OBJ_EVENT_GFX,$', f'    OBJ_EVENT_GFX_{key},\n')
         insert(f'{objects}/object_event_graphics.h', r'\Z', f'const u32 gObjectEventPic_{own}[] = INCGFX_U32("{png}", ".4bpp");\n')
@@ -251,16 +251,16 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_{own} = {{
     .tileTag = TAG_NONE,
     .paletteTag = {palette},
     .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
-    .size = 128,
-    .width = 16,
-    .height = 16,
+    .size = {side*side//2},
+    .width = {side},
+    .height = {side},
     .paletteSlot = PALSLOT_NPC_SPECIAL,
     .shadowSize = SHADOW_SIZE_S,
     .inanimate = TRUE,
     .compressed = FALSE,
     .tracks = TRACKS_NONE,
-    .oam = &gObjectEventBaseOam_16x16,
-    .subspriteTables = sOamTables_16x16,
+    .oam = &gObjectEventBaseOam_{side}x{side},
+    .subspriteTables = sOamTables_{side}x{side},
     .anims = sAnimTable_Inanimate,
     .images = sPicTable_{own},
 }};
@@ -503,7 +503,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addScenery(engine, 'restorationTasks', 'shoreTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}; {addObjects(engine, 'restorationTasks', 'plugTiles.json', 0x1132)}; {addObjects(engine, 'restorationTasks', 'shoreTiles.json', 0x1133)}; {addObjects(engine, 'restorationTasks', 'riverTiles.json', 0x1134)}",
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addScenery(engine, 'restorationTasks', 'shoreTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}; {addObjects(engine, 'restorationTasks', 'plugTiles.json', 0x1132)}; {addObjects(engine, 'restorationTasks', 'shoreTiles.json', 0x1133)}; {addObjects(engine, 'restorationTasks', 'riverTiles.json', 0x1134)}; {addObjects(engine, 'restorationTasks', 'trapTiles.json', 0x1135)}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

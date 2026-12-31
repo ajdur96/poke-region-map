@@ -8416,6 +8416,142 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_SEA_FLOOR",
+     "base_label": "gSeaFloor_Morning",
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CLAMPERL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_HORSEA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CHINCHOU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_STARYU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHELLDER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEA_FLOOR",
+     "base_label": "gSeaFloor_Day",
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CLAMPERL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_HORSEA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CHINCHOU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_STARYU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHELLDER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEA_FLOOR",
+     "base_label": "gSeaFloor_Evening",
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CLAMPERL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_HORSEA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CHINCHOU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_STARYU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHELLDER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEA_FLOOR",
+     "base_label": "gSeaFloor_Night",
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CLAMPERL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_HORSEA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CHINCHOU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_STARYU"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHELLDER"
+       }
+      ]
+     }
     }
    ]
   }
@@ -8542,6 +8678,11 @@
    "evolutions": []
   },
   "MAP_ISLAND": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_SEA_FLOOR": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -8746,6 +8887,15 @@
     4,
     3
    ]
+  },
+  "MAP_SEA_FLOOR": {
+   "kind": "dungeon",
+   "dungeon": "dive-spot",
+   "floor": 0,
+   "square": [
+    5,
+    3
+   ]
   }
  },
  "restoration": {
@@ -8774,7 +8924,8 @@
    "MAP_BAY": "T4",
    "MAP_RIVER": "F1",
    "MAP_OCEAN": "M2",
-   "MAP_ISLAND": "M1"
+   "MAP_ISLAND": "M1",
+   "MAP_SEA_FLOOR": "M3"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -8801,7 +8952,8 @@
    "MAP_BAY": 6,
    "MAP_RIVER": 13,
    "MAP_OCEAN": 14,
-   "MAP_ISLAND": 9
+   "MAP_ISLAND": 9,
+   "MAP_SEA_FLOOR": 15
   },
   "encounters": [
    {
@@ -17143,6 +17295,142 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_SEA_FLOOR",
+    "base_label": "gSeaFloor_Morning",
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CLAMPERL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RELICANTH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CORSOLA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LUVDISC"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LANTURN"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEA_FLOOR",
+    "base_label": "gSeaFloor_Day",
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CLAMPERL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RELICANTH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CORSOLA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LUVDISC"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LANTURN"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEA_FLOOR",
+    "base_label": "gSeaFloor_Evening",
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CLAMPERL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RELICANTH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CORSOLA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LUVDISC"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LANTURN"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEA_FLOOR",
+    "base_label": "gSeaFloor_Night",
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CLAMPERL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RELICANTH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CORSOLA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LUVDISC"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_LANTURN"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -17267,6 +17555,11 @@
     "evolutions": []
    },
    "MAP_ISLAND": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_SEA_FLOOR": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

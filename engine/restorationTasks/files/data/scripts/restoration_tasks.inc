@@ -3024,3 +3024,197 @@ Ocean_Text_SpotsLeft:
 Ocean_Text_LastSpot:
 	.string "That was the last one. The whole\n"
 	.string "ocean is clear of nets!$"
+
+@ The lost traps on the deep sea floor (M3). Nobody is down there to ask for help: the first trap starts the task
+SeaFloor_OnTransition::
+	callnative SeaFloor_SetTraps
+	end
+
+SeaFloor_EventScript_OnLoad::
+	callnative SeaFloor_OnLoad
+	end
+
+SeaFloor_EventScript_Trap::
+	lockall
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, SeaFloor_EventScript_Busy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, SeaFloor_EventScript_Open
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, SeaFloor_EventScript_NoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, SeaFloor_EventScript_HelperGone
+	msgbox SeaFloor_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SeaFloor_EventScript_End
+SeaFloor_EventScript_Pick:
+	msgbox SeaFloor_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, SeaFloor_EventScript_End
+	case HELPER_NOT_ABLE, SeaFloor_EventScript_NotAble
+	case HELPER_WRONG_KIND, SeaFloor_EventScript_WrongKind
+	case HELPER_NOT_LOCAL, SeaFloor_EventScript_NotLocal
+	callnative RestorationTask_FindHelper
+	msgbox SeaFloor_Text_HowTo, MSGBOX_DEFAULT
+SeaFloor_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+SeaFloor_EventScript_HelperGone:
+	msgbox SeaFloor_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, SeaFloor_EventScript_End
+	goto SeaFloor_EventScript_Pick
+
+SeaFloor_EventScript_NotAble:
+	msgbox SeaFloor_Text_NotAble, MSGBOX_DEFAULT
+	goto SeaFloor_EventScript_Pick
+
+SeaFloor_EventScript_WrongKind:
+	msgbox SeaFloor_Text_WrongKind, MSGBOX_DEFAULT
+	goto SeaFloor_EventScript_Pick
+
+SeaFloor_EventScript_NotLocal:
+	msgbox SeaFloor_Text_NotLocal, MSGBOX_DEFAULT
+	goto SeaFloor_EventScript_Pick
+
+SeaFloor_EventScript_NoHelper:
+	msgbox SeaFloor_Text_NoHelper, MSGBOX_DEFAULT
+	releaseall
+	end
+
+SeaFloor_EventScript_Busy:
+	msgbox SeaFloor_Text_BusyElsewhere, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on the helper: it feels where the next trap is
+SeaFloor_EventScript_AskHelper::
+	lockall
+	callnative RestorationTask_FindHelper
+	callnative SeaFloor_FeelAround
+	msgbox SeaFloor_Text_FeelsSomething, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on a trap with the helper there: it wrenches the trap open
+SeaFloor_EventScript_Open:
+	playse SE_M_BITE
+	delay 16
+	playse SE_M_ROCK_THROW
+	delay 16
+	callnative SeaFloor_OpenTrap
+	copyvar VAR_0x8007, VAR_RESULT
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message SeaFloor_Text_Free
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	callnative Ocean_SwimOff
+	waitmovement VAR_LAST_TALKED
+	playse SE_M_DIVE
+	removeobject VAR_LAST_TALKED
+	delay 16
+	playse SE_M_MORNING_SUN
+	callnative SeaFloor_Grow
+	callnative SeaFloor_Settle
+	waitstate
+	callnative SeaFloor_StaySettled
+	goto_if_eq VAR_0x8007, TRUE, SeaFloor_EventScript_Restored
+	releaseall
+	end
+
+SeaFloor_EventScript_Restored:
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	message SeaFloor_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, SeaFloor_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, SeaFloor_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, SeaFloor_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+
+SeaFloor_EventScript_LastSpot:
+	message SeaFloor_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+SeaFloor_EventScript_SpotsLeft:
+	message SeaFloor_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+SeaFloor_Text_NoHelper:
+	.string "An old trap, lost on the sea floor.\n"
+	.string "Something is stuck inside!\p"
+	.string "It has rusted shut. It would take a\n"
+	.string "Pokémon that knows DIVE and was\l"
+	.string "caught down here to open it.$"
+
+SeaFloor_Text_WillYouHelp:
+	.string "An old trap, lost on the sea floor.\n"
+	.string "Something is stuck inside!\p"
+	.string "It has rusted shut, but one of your\n"
+	.string "deep sea Pokémon could wrench it\l"
+	.string "open. Would you like to pick one?$"
+
+SeaFloor_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+SeaFloor_Text_HelperGone:
+	.string "A trap, rusted shut. Your helper\n"
+	.string "isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+SeaFloor_Text_NotAble:
+	.string "That one can't work right now.$"
+
+SeaFloor_Text_WrongKind:
+	.string "{STR_VAR_1} can't swim along this\n"
+	.string "far down.$"
+
+SeaFloor_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught on the deep\n"
+	.string "sea floor. It can't find its way in\l"
+	.string "the dark.$"
+
+SeaFloor_Text_HowTo:
+	.string "{STR_VAR_1} swims at your side!\p"
+	.string "More traps are lost out there in the\n"
+	.string "dark. {STR_VAR_1} can feel where they\l"
+	.string "are, so turn around and ask it.$"
+
+SeaFloor_Text_BusyElsewhere:
+	.string "An old trap, rusted shut. Something\n"
+	.string "is stuck inside!\p"
+	.string "You're in the middle of helping\n"
+	.string "somewhere else. Finish that first.$"
+
+SeaFloor_Text_FeelsSomething:
+	.string "{STR_VAR_1} feels something stuck in a\n"
+	.string "trap! The nearest one: {STR_VAR_2}.$"
+
+SeaFloor_Text_Free:
+	.string "{STR_VAR_2} is free!$"
+
+SeaFloor_Text_Restored:
+	.string "The mud has settled, and seaweed\n"
+	.string "grows where the traps were!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the sea floor.$"
+
+SeaFloor_Text_SpotsLeft:
+	.string "Deep sea floors in this region that\n"
+	.string "still hold lost traps: {STR_VAR_2}$"
+
+SeaFloor_Text_LastSpot:
+	.string "That was the last one. The whole deep\n"
+	.string "sea floor is clear of traps!$"
