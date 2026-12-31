@@ -299,6 +299,7 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/deck-towns-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckTowns_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --no-build --out "$RUNNER_TEMP/deckTowns"
           python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --out "$RUNNER_TEMP/timedRide"
+          python3 tests/emu/bikeShopTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --out "$RUNNER_TEMP/bikeShop"
       - name: Build four squares of open land under the Cycling Road, ride over all of them and walk the winding way back below (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/deck-route-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckRoute_report.json"

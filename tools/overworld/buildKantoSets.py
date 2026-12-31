@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import cutTileset  # noqa: E402
 
 FIRST_ID, FIRST_TILE, FIRST_PALETTE, LAST_PALETTE = 512, 512, 6, 12
-BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'POND_WATER': 16, 'BRIDGE_OVER_OCEAN': 0x70, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE, 'ROCK_CLIMB': 239}
+BEHAVIOUR = {'NORMAL': 0, 'CAVE': 8, 'POND_WATER': 16, 'BRIDGE_OVER_OCEAN': 0x70, 'OCEAN_WATER': 21, 'LONG_GRASS_SOUTH_EDGE': 9, 'NO_RUNNING': 10, 'THIN_ICE': 38, 'CRACKED_ICE': 39, 'NON_ANIMATED_DOOR': 0x60, 'ANIMATED_DOOR': 0x69, 'NORTH_ARROW_WARP': 0x64, 'LADDER': 0x61, 'SOUTH_ARROW_WARP': 0x65, 'CRACKED_FLOOR_HOLE': 0x66, 'UP_RIGHT_STAIR_WARP': 0xEB, 'DOWN_LEFT_STAIR_WARP': 0xEE, 'ROCK_CLIMB': 239}
 FULL = (1 << 64) - 1
 
 
@@ -775,6 +775,7 @@ def sheerCliffs(engine):
 
 # The Cycling Road's deck (overworld/solver/deck.js names its tiles): Mauville's own, on grass, with longer posts and one shadow for the whole deck.
 DECK = ('primary/general', 'secondary/mauville')
+BIKE_SHOP = ('MauvilleCity', 34, 2, 5, 4, 1, 3)          # O8a the bike shop of a small town, whole: map, x, y, w, h, door column and row
 LIT, SHADED = {454: 2, 455: 3, 2: 2, 3: 3}, {456: 402, 457: 386, 402: 402, 386: 386}          # Mauville's sea in light and in shade, and the grass in its place
 GRASS = {False: (2, 3, 3, 2), True: (402, 386, 386, 402)}
 POST = {'T': 852, 'M': (709, 710, 709, 710), 'F': (709, 710, 725, 726)}          # under the girder, Emerald's top end; then the lattice, down to its foot
@@ -843,6 +844,15 @@ def cyclingRoad(engine):
         if tuple(pictures) not in mixes:
             mixes[tuple(pictures)] = cut.over(pictures, both)
         out[i][1][4 + q] = mixes[tuple(pictures)] | turned          # a rail turned about turns the bit of bank behind it too
+    # Mauville's bike shop, for a town on the road or near it; each tile as Emerald's map has it
+    town, x0, y0, w, h, dx, dy = BIKE_SHOP
+    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{town}_Layout')
+    blocks = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
+    for k in range(w*h):
+        v, = struct.unpack_from('<H', blocks, 2*((y0 + k//w)*lay['width'] + x0 + k % w))
+        half, m = cut.half(DECK[1]), (v & 1023) - 512
+        built = [e and at(e & 1023, e >> 12) | e & 0xC00 for e in struct.unpack_from('<8H', half.meta, 16*m)]
+        out.append((f'shop{k}', built, half.layers[m], 'ANIMATED_DOOR' if k == dy*w + dx else 'NORMAL', v >> 10 & 3, v >> 12))
     write('cyclingRoad', cut, out, {
         'status': "every pixel is Emerald's, put together anew: the pictures were approved by the owner 2026-12-29, over a river 2026-12-30",
         'note': "The raised deck of the Cycling Road, on grass: worked out by tools/overworld/buildKantoSets.py from the tiles overworld/solver/deck.js names, cut by engine/cutTileset.py, which explains sources, palettes and tiles. No pixel or "
