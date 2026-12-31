@@ -626,6 +626,78 @@ def sewer():
             'water': {**water, **{k: {s: n[f'water, wall top{shade}' + (f', ground {s}' if s else '')] for s in ('', 'W', 'E')} for k, shade in (('top', ''), ('topShade', ', in shadow'))}}, 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}
 
 
+def brickTiles():
+    """A sewer of brick (overworld/solver/sewer.js, engine/brickSewer), its tiles by name; things: how often each stands along a wall, against the others."""
+    n = named('brickSewer')
+    return {'look': 'brick', 'secondary': 'bricksewer', 'black': n['black'], 'music': 'MUS_AQUA_MAGMA_HIDEOUT', 'names': n, 'drains': 0.2, 'grates': 0.12, 'gap': [2, 6],
+            'things': {'arch': 4, 'pipes': 3, 'upright': 2, 'outlet': 3, 'lamp': 3, 'valve': 1, 'barrel': 1, 'can': 1, 'bag': 1}}
+
+
+def brickPairs():
+    """What may stand beside what in the brick sewer: a face of three rows with black over it and something open under it; things on the face stand whole, with bare brick, black or an
+    opening beside them. Written without a look at overworld/solver/sewer.js, which it is there to check."""
+    n, east, south = named('brickSewer'), set(), set()
+    plain = ['brick a', 'brick b']
+    dry, wet = ['floor a', 'floor b', 'grate'], ['water']
+    dryTop, wetTop = ['floor, in shadow a', 'floor, in shadow b'], ['water, in shadow']
+    ledge = [f'water, ledge {k}' for k in ('W', 'a', 'b', 'E', 'drain')]
+    props = {'barrel, top': 'barrel', 'trash can, top': 'trash can'}
+    # things on the face: columns of what may stand in rows one to three, and what each needs under it
+    one = [[plain, ['lamp', 'valve'], ['brick, foot'], None], [plain, plain, ['brick, foot'], ['trash bag']], [['pipe, top'], ['pipe, upright'], ['pipe, upright'], ['pipe, foot', 'pipe, foot in water']],
+           [['ladder 0'], ['ladder 1'], ['ladder 2'], dryTop], *[[plain, plain, [top], [low]] for top, low in props.items()]]
+    bare, across = [plain, plain, ['brick, foot'], None], [plain, plain, ['pipe, across', 'pipe, across, ring'], None]
+    down = lambda k: [['pipe, top'], ['pipe, upright'], [f'pipe, {k}'], None]          # noqa: E731
+    arch = lambda mid, low, under: [[plain, ['arch 1 0'], ['arch 2 0'], None], *[[[f'arch 0 {i}'], [mid if i == 2 else f'arch 1 {i}'], [low if i == 2 else f'arch 2 {i}'], under if i == 2 else None] for i in (1, 2, 3)],          # noqa: E731
+                                    [plain, ['arch 1 4'], ['arch 2 4'], None]]
+    outlet = lambda flows, under: [[[f'outlet {j} {i}' + (flows if i == 1 and j else '')] for j in range(3)] + [under if i == 1 else None] for i in range(3)]          # noqa: E731
+    way = arch('arch 1 2', 'steps down', dryTop)
+    walls = [[bare], *[[c] for c in one], [down('corner W'), across, across, down('corner E')], [down('corner W'), across, down('T'), across, down('corner E')], arch('arch lamp', 'arch 2 2', None), way, way[1:4], way[:4], way[1:],
+             outlet('', dryTop), outlet(', flowing', ['splash'])]
+    join = lambda out, a, b: out.update((n[x], n[y]) for x in a for y in b)          # noqa: E731
+    ends = [([], []) for _ in range(3)]
+    for wall in walls:
+        for col in wall:
+            join(south, ['black'], col[0])
+            join(south, col[0], col[1])
+            join(south, col[1], col[2])
+            join(south, col[2], col[3] or dryTop + wetTop)
+        for a, b in zip(wall, wall[1:]):
+            for j in range(3):
+                join(east, a[j], b[j])
+        for j in range(3):
+            ends[j][0].extend(wall[-1][j])
+            ends[j][1].extend(wall[0][j])
+    opened = dry + wet + ledge
+    for j in range(3):
+        join(east, ends[j][0], ends[j][1] + ['black'] + dry + wet)
+        join(east, ['black'] + dry + wet, ends[j][1])
+    # the open ground: a row right under a wall, a ledge from ground to water, and black round it all
+    blocks = ['barrel', 'trash can', 'trash bag', 'pipe, foot']
+    top = dryTop + wetTop + blocks + ['pipe, foot in water', 'splash']
+    join(east, top, top + ['black'] + dry + wet)
+    join(east, ['black'] + dry + wet, top)
+    join(east, dry + wet, dry + wet + ['black'])
+    join(east, ['black'], dry + wet + ['black'])
+    join(east, ledge, ['black'] + dry + wetTop + ['splash', 'pipe, foot in water', 'water'] + dryTop + blocks)
+    join(east, ['black'] + dry + wetTop + ['splash', 'pipe, foot in water', 'water'] + dryTop + blocks, ledge)
+    east |= {(n[a], n[b]) for a in ledge for b in ledge if a != 'water, ledge E' and b != 'water, ledge W'}
+    join(south, dryTop + blocks, dry)
+    join(south, wetTop + ['splash', 'pipe, foot in water'], wet)
+    join(south, dry, dry + ledge + ['black'])
+    join(south, ledge, wetTop)
+    join(south, wet, wet + dry + ['black'])
+    join(south, ['black'], ['black'])
+    # daylight at the way out
+    join(east, dry, ['way out'])
+    join(east, ['way out'], dry)
+    join(east, ['black'], ['way out, light'])
+    join(east, ['way out, light'], ['black'])
+    join(south, dry, ['way out'])
+    join(south, ['way out'], ['way out, light'])
+    join(south, ['way out, light'], ['black'])
+    return {'east': sorted(map(list, east)), 'south': sorted(map(list, south))}
+
+
 # A power plant as FireRed's (overworld/solver/halls.js, engine/powerPlant), by FireRed's numbers. Tops of walls by the sides they go on to; what the outer walls have of their own after a space
 PLANT_TOPS = {'E': 673, 'E b': 684, 'ES': 641, 'ES lt': 643, 'ESW': 677, 'ESW t': 692, 'EW': 674, 'EW b': 683, 'EW t': 645, 'N': 672, 'NE': 649, 'NE l': 696, 'NE lb': 681, 'NES': 679, 'NES l': 719, 'NESW': 689, 'NEW': 676,
               'NEW b': 686, 'NS': 664, 'NS l': 659, 'NS r': 663, 'NSW': 678, 'NSW r': 711, 'NW': 650, 'NW rb': 685, 'S': 656, 'S l': 701, 'SW': 642, 'SW rt': 647, 'W': 675, 'W b': 682}
@@ -1265,7 +1337,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'brickSewer': brickTiles(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

@@ -338,17 +338,16 @@ def gymLeaders(engine):
         raise EnginePatchError(f'gymLeaders: {err}')
 
 
-def coralReef(engine):
-    """A coral reef's sea floor (engine/coralReef/buildReef.py), downloaded. Needs Pillow."""
-    sys.path.insert(0, os.path.join(HERE, 'coralReef'))
+def aquaTileset(engine, name):
+    """A tileset of Team Aqua's Asset Repo (engine/aquaTileset.py), downloaded. Needs Pillow."""
     try:
-        import buildReef
+        import aquaTileset as aqua
     except ImportError as err:
-        raise EnginePatchError(f'coralReef needs Pillow (Ubuntu: python3-pil): {err}')
+        raise EnginePatchError(f'{name} needs Pillow (Ubuntu: python3-pil): {err}')
     try:
-        return buildReef.write(engine)
-    except (buildReef.ReefError, buildReef.teamAqua.DownloadError) as err:
-        raise EnginePatchError(f'coralReef: {err}')
+        return aqua.write(engine, name)
+    except (aqua.AquaError, aqua.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'{name}: {err}')
 
 
 GENERATORS = {'surfMons': surfSheets,
@@ -372,7 +371,8 @@ GENERATORS = {'surfMons': surfSheets,
               'mansionHalls': lambda engine: newTileset(engine, 'mansionHalls'),
               'newMauville': lambda engine: newTileset(engine, 'newMauville'),
               'powerPlant': lambda engine: newTileset(engine, 'powerPlant'),
-              'coralReef': coralReef,
+              'coralReef': lambda engine: aquaTileset(engine, 'coralReef'),
+              'brickSewer': lambda engine: aquaTileset(engine, 'brickSewer'),
               'sewer': lambda engine: newTileset(engine, 'sewer'),
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),
