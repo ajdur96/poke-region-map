@@ -2581,3 +2581,227 @@ Shore_Text_SpotsLeft:
 Shore_Text_LastSpot:
 	.string "That was the last one. Every shore\n"
 	.string "in the region is clean!$"
+
+@ The river full of trash (F1)
+River_OnTransition::
+	callnative River_SetPiles
+	end
+
+River_EventScript_OnLoad::
+	callnative River_OnLoad
+	end
+
+River_EventScript_Camper::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, River_EventScript_CamperDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, River_EventScript_CamperBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, River_EventScript_CamperStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, River_EventScript_CamperNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, River_EventScript_CamperHelperGone
+	msgbox River_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, River_EventScript_CamperLater
+River_EventScript_CamperPick:
+	msgbox River_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, River_EventScript_CamperLater
+	case HELPER_NOT_ABLE, River_EventScript_CamperNotAble
+	case HELPER_WRONG_KIND, River_EventScript_CamperWrongKind
+	case HELPER_NOT_LOCAL, River_EventScript_CamperNotLocal
+River_EventScript_CamperStarted:
+	msgbox River_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+River_EventScript_CamperHelperGone:
+	msgbox River_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, River_EventScript_CamperLater
+	goto River_EventScript_CamperPick
+
+River_EventScript_CamperNotAble:
+	msgbox River_Text_NotAble, MSGBOX_DEFAULT
+	goto River_EventScript_CamperPick
+
+River_EventScript_CamperWrongKind:
+	msgbox River_Text_WrongKind, MSGBOX_DEFAULT
+	goto River_EventScript_CamperPick
+
+River_EventScript_CamperNotLocal:
+	msgbox River_Text_NotLocal, MSGBOX_DEFAULT
+	goto River_EventScript_CamperPick
+
+River_EventScript_CamperNoHelper:
+	msgbox River_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+River_EventScript_CamperBusy:
+	msgbox River_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+River_EventScript_CamperLater:
+	msgbox River_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+River_EventScript_CamperDone:
+	msgbox River_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a pile, riding the helper: the player fishes it out. Somebody hides in the last one
+River_EventScript_Pile::
+	lockall
+	callnative Lake_IsChasing
+	goto_if_eq VAR_RESULT, FALSE, River_EventScript_Look
+	callnative River_GetPile
+	playse SE_M_STRENGTH
+	delay 16
+	goto_if_eq VAR_RESULT, TRUE, River_EventScript_Troublemaker
+	callnative River_FishOut
+	playse SE_PUDDLE
+	msgbox River_Text_FishedOut, MSGBOX_DEFAULT
+	releaseall
+	end
+
+River_EventScript_Look:
+	msgbox River_Text_Pile, MSGBOX_DEFAULT
+	releaseall
+	end
+
+River_EventScript_Troublemaker:
+	msgbox River_Text_Growls, MSGBOX_DEFAULT
+	callnative River_Troublemaker
+	playse SE_M_DIVE
+	playmoncry VAR_0x800A, CRY_MODE_ENCOUNTER
+	message River_Text_Angry
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	dowildbattle
+	callnative River_AfterBattle
+	goto_if_eq VAR_RESULT, FALSE, River_EventScript_Hides
+	playse SE_PUDDLE
+	delay 20
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message River_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, River_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, River_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, River_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+River_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+River_EventScript_Hides:
+	msgbox River_Text_Hides, MSGBOX_DEFAULT
+	releaseall
+	end
+
+River_EventScript_LastSpot:
+	message River_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+River_EventScript_SpotsLeft:
+	message River_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+River_Text_NoHelper:
+	.string "We came here to swim, but look! Pots,\n"
+	.string "crates, boxes… The river is a dump!\p"
+	.string "We need a Pokémon that can carry you\n"
+	.string "on the water with SURF.\p"
+	.string "But it has to be one that was caught\n"
+	.string "by this river. It knows the current.$"
+
+River_Text_WillYouHelp:
+	.string "We came here to swim, but look! Pots,\n"
+	.string "crates, boxes… The river is a dump!\p"
+	.string "You have a river Pokémon that could\n"
+	.string "carry you out there.\p"
+	.string "Will you help me clean this up?$"
+
+River_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+River_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+River_Text_NotAble:
+	.string "That one can't work right now.$"
+
+River_Text_WrongKind:
+	.string "{STR_VAR_1} can't carry anybody\n"
+	.string "on the water.$"
+
+River_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught by a river.\n"
+	.string "It doesn't know the current.$"
+
+River_Text_HowTo:
+	.string "Ride out on {STR_VAR_1} and\n"
+	.string "fish the trash out, pile by pile.\p"
+	.string "And watch out! I heard something\n"
+	.string "growling in there.$"
+
+River_Text_Later:
+	.string "I'm not swimming in that. I'll wait.$"
+
+River_Text_Done:
+	.string "Last one in is a rotten Exeggcute!$"
+
+River_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+River_Text_Pile:
+	.string "Trash is floating in the river.$"
+
+River_Text_FishedOut:
+	.string "You fished the trash out!\n"
+	.string "Piles left: {STR_VAR_2}$"
+
+River_Text_Growls:
+	.string "This pile won't budge.\n"
+	.string "Something in it is growling!$"
+
+River_Text_Angry:
+	.string "It's {STR_VAR_2}! And it won't\n"
+	.string "give up its trash!$"
+
+River_Text_Hides:
+	.string "It went back to its trash and\n"
+	.string "growls at you.$"
+
+River_Text_Restored:
+	.string "The river is clean again! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+River_Text_SpotsLeft:
+	.string "Rivers still full of trash in this\n"
+	.string "region: {STR_VAR_2}$"
+
+River_Text_LastSpot:
+	.string "That was the last one. Every river\n"
+	.string "in the region is clean!$"

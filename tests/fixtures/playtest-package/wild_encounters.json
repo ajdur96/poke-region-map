@@ -6828,6 +6828,622 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_RIVER",
+     "base_label": "gRiver_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BIDOOF"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       }
+      ]
+     },
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       }
+      ]
+     },
+     "fishing_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_RIVER",
+     "base_label": "gRiver_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BIDOOF"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       }
+      ]
+     },
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       }
+      ]
+     },
+     "fishing_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_RIVER",
+     "base_label": "gRiver_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BIDOOF"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       }
+      ]
+     },
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       }
+      ]
+     },
+     "fishing_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_RIVER",
+     "base_label": "gRiver_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BUIZEL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BIDOOF"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_LOTAD"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DUCKLETT"
+       }
+      ]
+     },
+     "water_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       }
+      ]
+     },
+     "fishing_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_MAGIKARP"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GOLDEEN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_POLIWAG"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       }
+      ]
+     }
     }
    ]
   }
@@ -6939,6 +7555,11 @@
    "evolutions": []
   },
   "MAP_BAY": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_RIVER": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -7122,6 +7743,13 @@
     5,
     1
    ]
+  },
+  "MAP_RIVER": {
+   "kind": "route",
+   "square": [
+    4,
+    0
+   ]
   }
  },
  "restoration": {
@@ -7147,7 +7775,8 @@
    "MAP_SEA_CAVE_2": "SM1",
    "MAP_SEA_CAVE_3": "SM1",
    "MAP_FIELD_NORTH": "T4",
-   "MAP_BAY": "T4"
+   "MAP_BAY": "T4",
+   "MAP_RIVER": "F1"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -7171,7 +7800,8 @@
    "MAP_SEA_CAVE_2": 12,
    "MAP_SEA_CAVE_3": 12,
    "MAP_FIELD_NORTH": 6,
-   "MAP_BAY": 6
+   "MAP_BAY": 6,
+   "MAP_RIVER": 13
   },
   "encounters": [
    {
@@ -13925,6 +14555,622 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_RIVER",
+    "base_label": "gRiver_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BIDOOF"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PSYDUCK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SURSKIT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DUCKLETT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "fishing_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_RIVER",
+    "base_label": "gRiver_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BIDOOF"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PSYDUCK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SURSKIT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DUCKLETT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "fishing_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_RIVER",
+    "base_label": "gRiver_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BIDOOF"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PSYDUCK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SURSKIT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DUCKLETT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "fishing_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_RIVER",
+    "base_label": "gRiver_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BIDOOF"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PSYDUCK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SURSKIT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DUCKLETT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "water_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MARILL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    },
+    "fishing_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MAGIKARP"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GOLDEEN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FEEBAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_DRATINI"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -14034,6 +15280,11 @@
     "evolutions": []
    },
    "MAP_BAY": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_RIVER": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

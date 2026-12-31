@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, and the littered bank (MT1), for shorelines: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, and the river's floating trash (F1): at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -11,6 +11,7 @@
 // map needs wild tables: its spot there (wild_zone.h) is what the lot restores and how a finished one is known, and a tileset
 // that has the lot's metatiles (engine/enginePatches.py, addLots).
 #include "global.h"
+#include "battle.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_camera.h"
@@ -23,6 +24,7 @@
 #include "random.h"
 #include "restoration_tasks.h"
 #include "script_movement.h"
+#include "script_pokemon_util.h"
 #include "string_util.h"
 #include "wild_encounter.h"
 #include "wild_zone.h"
@@ -115,7 +117,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) != SHORE_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < RIVER_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -136,6 +138,11 @@ static bool32 HasTide(void)
 static bool32 HasShore(void)
 {
     return VarGet(VAR_SHORE) == SHORE_HERE;
+}
+
+static bool32 HasRiver(void)
+{
+    return VarGet(VAR_RIVER) == RIVER_HERE;
 }
 
 // The task of the current map is the one under way
@@ -176,6 +183,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
     if (HasShore())
         return CheckHelper(mon, BIOME_MT1, sBeachDiggers, ARRAY_COUNT(sBeachDiggers));
+    if (HasRiver())
+        return CheckHelper(mon, BIOME_F1, sRiverRides, ARRAY_COUNT(sRiverRides));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -230,7 +239,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -742,7 +751,7 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetRoostScriptAt(x, y);
     if (HasMurk())
         return GetMurkScriptAt(x, y);
-    if (HasMuddyLake() || HasReef())
+    if (HasMuddyLake() || HasReef() || HasRiver())
         return GetRideScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
@@ -1255,7 +1264,7 @@ static const u8 *GetRideScript(void)
 
 bool32 RestorationTask_IsChasing(void)
 {
-    return (HasMuddyLake() || HasReef()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
+    return (HasMuddyLake() || HasReef() || HasRiver()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
 }
 
 // Whether a stirrer can swim on a tile, in the map grid's coordinates
@@ -2228,4 +2237,157 @@ void Shore_SetFree(void)
     gSpecialVar_Result = 0;
     for (i = 0; i < SHORE_HEAPS; i++)
         gSpecialVar_Result += !IsFreed(i);
+}
+
+// The river full of trash (F1): pots, crates and boxes float in it, two to a pile. The player rides the helper out and fishes the piles out one by one. A Pokemon
+// that lives off the trash hides in whichever is last, and fights for it; once it is beaten or caught the river is clean. If the player runs, it stays.
+static bool32 IsFishedOut(u32 pile)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_PILES_CLEARED) >> pile) & 1);
+}
+
+static bool32 IsInPile(const struct ObjectEventTemplate *object, u32 pile)
+{
+    return object->flagId == FLAG_HIDE_PILE_1 + pile;
+}
+
+// How many are left
+static u32 CountPiles(void)
+{
+    u32 i, left = 0;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        u32 pile = gMapHeader.events->objectEvents[i].flagId - FLAG_HIDE_PILE_1;
+
+        if (pile < RIVER_PILES && !IsFishedOut(pile))
+            left |= 1 << pile;
+    }
+    for (i = 0; left != 0; left &= left - 1)
+        i++;
+    return i;
+}
+
+static void ShowPileAs(u32 pile, u32 graphicsId)
+{
+    VarSet(VAR_OBJ_GFX_ID_0 + pile, graphicsId);
+}
+
+static u32 TrashOfPile(u32 pile)
+{
+    return OBJ_EVENT_GFX_FLOATING_POT + pile % 3;
+}
+
+static void RemovePile(u32 pile)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (IsInPile(object, pile))
+            RemoveObjectEventByLocalIdAndMap(object->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    }
+    FlagSet(FLAG_HIDE_PILE_1 + pile);
+}
+
+// A pile's first object is another thing now
+static void ChangePile(u32 pile, u32 graphicsId)
+{
+    u32 i;
+
+    ShowPileAs(pile, graphicsId);
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (IsInPile(object, pile))
+        {
+            RemoveObjectEventByLocalIdAndMap(object->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+            break;
+        }
+    }
+    FlagClear(FLAG_HIDE_PILE_1 + pile);
+    TrySpawnObjectEvents(0, 0);
+}
+
+static struct Pokemon *FindHelperEvenFainted(void)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_TASK_HELPER))
+            return &gParties[B_TRAINER_PLAYER][i];
+    }
+    return NULL;
+}
+
+// The scripts' own
+
+// When the player comes to the map: what still floats
+void River_SetPiles(void)
+{
+    u32 i;
+
+    for (i = 0; i < RIVER_PILES; i++)
+    {
+        ShowPileAs(i, TrashOfPile(i));
+        if (IsFishedOut(i))
+            FlagSet(FLAG_HIDE_PILE_1 + i);
+        else
+            FlagClear(FLAG_HIDE_PILE_1 + i);
+    }
+}
+
+// When the map is loaded
+void River_OnLoad(void)
+{
+    VarSet(VAR_RIVER, RIVER_HERE);
+}
+
+// VAR_0x8008: which pile the player is at; VAR_RESULT: whether it is the last one
+void River_GetPile(void)
+{
+    gSpecialVar_0x8008 = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup)->flagId - FLAG_HIDE_PILE_1;
+    gSpecialVar_Result = CountPiles() == 1;
+}
+
+// STR_VAR_2: how many piles are left
+void River_FishOut(void)
+{
+    VarSet(VAR_PILES_CLEARED, VarGet(VAR_PILES_CLEARED) | (1 << gSpecialVar_0x8008));
+    RemovePile(gSpecialVar_0x8008);
+    ConvertIntToDecimalStringN(gStringVar2, CountPiles(), STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// Who hides in the last pile comes up: one that lives here and is in the role, before anybody else. VAR_0x800A and STR_VAR_2: its species. It is as strong as the helper
+void River_Troublemaker(void)
+{
+    struct Pokemon *helper = RestorationTask_GetHelper();
+    u16 chosen[1];
+
+    ChooseSwimmers(chosen, 1, FALSE, sTroublemakers, ARRAY_COUNT(sTroublemakers), SPECIES_NONE);
+    if (chosen[0] == SPECIES_NONE && ChooseNewcomers(chosen, 1, sTroublemakers, ARRAY_COUNT(sTroublemakers), FALSE) == 0)
+        chosen[0] = SPECIES_GRIMER;
+    gSpecialVar_0x800A = chosen[0];
+    StringCopy(gStringVar2, GetSpeciesName(chosen[0]));
+    ChangePile(gSpecialVar_0x8008, OBJ_EVENT_MON + chosen[0]);
+    CreateScriptedWildMon(chosen[0], helper == NULL ? 5 : GetMonData(helper, MON_DATA_LEVEL), ITEM_NONE);
+}
+
+// VAR_RESULT: whether the river is rid of it. The helper stays up to carry the player back, even if it fainted
+void River_AfterBattle(void)
+{
+    struct Pokemon *helper = FindHelperEvenFainted();
+    u32 hp = 1;
+
+    if (helper != NULL && GetMonData(helper, MON_DATA_HP) == 0)
+        SetMonData(helper, MON_DATA_HP, &hp);
+    gSpecialVar_Result = gBattleOutcome != B_OUTCOME_RAN;
+    if (gSpecialVar_Result)
+        River_FishOut();
+    else
+        ChangePile(gSpecialVar_0x8008, TrashOfPile(gSpecialVar_0x8008));
 }

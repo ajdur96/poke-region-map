@@ -2,18 +2,20 @@
 """The restoration tasks one after the other in one game (engine/restorationTasks), in the region of tools/export/playTask.py.
 
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/playtest-package into ENGINE):
-    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore]
+    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore|river]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
 A second playthrough goes from the forest into the mine beside the meadow (scrapTest.py), to the lake south of there, and past the cave to the reef in the sea (lakeTest.py): the party of the first one is full.
 A third goes from the forest through both towns to the sewer east of them (sewerTest.py), and on to the sea cave by the bay (seaCaveTest.py).
 A fourth goes to the littered bank between the towns (shoreTest.py).
+A fifth goes through both towns and past the sewer's door to the river north of there (riverTest.py).
 Exit code 0 when every step held.
 """
 import os
 import sys
 
+import riverTest
 import shoreTest
 from hollowLogsTest import carveAll
 from lakeTest import chaseAll
@@ -114,6 +116,13 @@ def playShore(s):
     return s.play(actions + shoreTest.clearAll(s, 9, 'Sandshrew'), 'shore')
 
 
+def playRiver(s):
+    s.done = set()
+    s.newGame()
+    actions = s.cross('up') + s.cross('right') + s.cross('right') + s.cross('right') + s.cross('up') + ['shot|the river|60']
+    return s.play(actions + riverTest.fishAll(s, 10, 'Buizel'), 'river')
+
+
 JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left
 
 
@@ -150,8 +159,8 @@ def workJob(s, slot):
 
 
 def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW'], 'playtest')
-    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore)) if s.only in (None, name)]
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW', 'SPECIES_BUIZEL'], 'playtest')
+    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore), ('river', playRiver)) if s.only in (None, name)]
     sys.exit(0 if all(ok) else 1)
 
 

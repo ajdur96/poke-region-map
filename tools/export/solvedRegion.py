@@ -438,6 +438,17 @@ def shorePeople(shore):
            [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Shore_EventScript_Heap', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(shore['heaps'])]
 
 
+RIVER_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, River_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, River_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def riverPeople(river):
+    """Whoever asks for help at a river full of trash (overworld/solver/rivers.js), and the piles, two objects each: the first can be who hides in it, the game decides."""
+    person, kinds = gardener({'gardener': river['asker']}), ('POT', 'CRATE', 'BOX')
+    piece = lambda k, x, y, graphics: {**person, 'graphics_id': f'OBJ_EVENT_GFX_{graphics}', 'x': x, 'y': y, 'elevation': 1, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'River_EventScript_Pile', 'flag': f'FLAG_TEMP_{0x19 + k:X}'}      # noqa: E731
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_CAMPER', 'script': 'River_EventScript_Camper'}] + \
+           [piece(k, x, y, f'FLOATING_{kinds[(k + 1) % 3]}' if n else f'VAR_{k}') for k, pile in enumerate(river['piles']) for n, (x, y) in enumerate(pile)]
+
+
 def tideScripts(folder, tide):
     """The scripts of a sea cave's floor with a silted channel (overworld/solver/tides.js), for engine/restorationTasks to dry out what the sea doesn't reach yet."""
     (x, y), (toX, toY), (left, top, w, h) = tide['from'], tide['to'], tide['pool']
@@ -592,6 +603,8 @@ def build(solved, name, start=None):
             scripts, people = LAKE_SCRIPTS, lakePeople(q['lake'])
         if q.get('reef'):
             scripts, people = REEF_SCRIPTS, reefPeople(q['reef'])
+        if q.get('river'):
+            scripts, people = RIVER_SCRIPTS, riverPeople(q['river'])
         if q.get('shore'):
             scripts, people = SHORE_SCRIPTS, shorePeople(q['shore'])
         maps.append({
@@ -621,9 +634,9 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']):
         patches += LOT_PATCHES
-    if any(q.get('lake') or q.get('reef') for q in squares) and 'surfMons' not in patches:
+    if any(q.get('lake') or q.get('reef') or q.get('river') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,

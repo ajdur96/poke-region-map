@@ -4,6 +4,7 @@
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
 #define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
+#define BIOME_F1 (FLAG_RESTORED_F1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M1 (FLAG_RESTORED_M1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
@@ -28,6 +29,7 @@
 #define VAR_PLUGS_DUG_OUT    VAR_UNUSED_0x40F9 // a bit for each plug of sand
 #define VAR_TRASH_HAULED     VAR_UNUSED_0x40F9 // a bit for each heap of trash
 #define VAR_STRANDED_FREED   VAR_UNUSED_0x40FA // a bit for the Pokemon under each
+#define VAR_PILES_CLEARED    VAR_UNUSED_0x40F9 // a bit for each pile of floating trash
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -96,6 +98,12 @@
 #define SHORE_HERE 0xFF
 #define SHORE_HEAPS 5
 #define FLAG_HIDE_HEAP_1 FLAG_TEMP_19 // to FLAG_TEMP_1D
+
+// The river's load script says so in the same var. A pile is two objects with one flag of the ones below; who hides in the last one shows in the place of its first
+#define VAR_RIVER   VAR_TEMP_7
+#define RIVER_HERE  0xFE
+#define RIVER_PILES 6 // at most
+#define FLAG_HIDE_PILE_1 FLAG_TEMP_19 // to FLAG_TEMP_1E
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

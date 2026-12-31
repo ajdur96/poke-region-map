@@ -2,7 +2,7 @@
  * (encounters/restorationData.js). Run it after a list changes: node engine/restorationTasks/buildHelpers.js [--check] */
 const fs = require('fs'), path = require('path');
 const { ROLES } = require('../../encounters/restorationData.js'), { species } = require('../../encounters/profilesData.js');
-const BUILT = { sPavementBreakers:'pavement-breaker', sLogCarvers:'log-carver', sNewcomers:'newcomer', sGrazers:'grazer', sBurnCrew:'burn-crew', sEntranceSmashers:'entrance-smasher', sCaveFlyers:'cave-flyer', sLakeRides:'lake-ride', sMudStirrers:'mud-stirrer', sReefRides:'reef-ride', sReefRaiders:'reef-raider', sReefBuilders:'reef-builder', sScrapHaulers:'scrap-hauler', sScrapEaters:'scrap-eater', sMurkCleaners:'murk-cleaner', sPlugDiggers:'sand-plug-clearer', sBeachDiggers:'beach-digger', sStranded:'stranded' };       // the roles of the tasks in the game so far
+const BUILT = { sPavementBreakers:'pavement-breaker', sLogCarvers:'log-carver', sNewcomers:'newcomer', sGrazers:'grazer', sBurnCrew:'burn-crew', sEntranceSmashers:'entrance-smasher', sCaveFlyers:'cave-flyer', sLakeRides:'lake-ride', sMudStirrers:'mud-stirrer', sReefRides:'reef-ride', sReefRaiders:'reef-raider', sReefBuilders:'reef-builder', sScrapHaulers:'scrap-hauler', sScrapEaters:'scrap-eater', sMurkCleaners:'murk-cleaner', sPlugDiggers:'sand-plug-clearer', sBeachDiggers:'beach-digger', sStranded:'stranded', sRiverRides:'river-ride', sTroublemakers:'troublemaker' };       // the roles of the tasks in the game so far
 const out = path.join(__dirname, 'files/src/data/restoration_helpers.h');
 const constantOf = p => p.constant || 'SPECIES_' + p.name.toUpperCase().replace(/\W+/g, '_');
 const tables = Object.entries(BUILT).map(([name, role]) => {

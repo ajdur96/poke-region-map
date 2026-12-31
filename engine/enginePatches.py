@@ -195,10 +195,33 @@ def addScenery(engine, name, tiles):
     return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out) or "no tileset here"}'
 
 
+def afloat(engine, added):
+    """The top layer of a metatile of the tileset "from", for each of "sprites", with "foam" for its last rows; and its palette."""
+    folder = os.path.join(engine, added['from'])
+    sheet = cutTileset.readPng(os.path.join(folder, 'tiles.png'))
+    wide, sprites, used = len(sheet[0])//8, {}, set()
+    with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
+        metatiles = f.read()
+    for key, i in added['sprites'].items():
+        rows = [[0]*16 for _ in range(16)]
+        for k, e in enumerate(struct.unpack_from('<4H', metatiles, (i - NUM_PRIMARY)*16 + 8)):
+            t = (e & 1023) - FIRST_SECONDARY_TILE
+            used.add(e >> 12)
+            for y in range(8):
+                for x in range(8):
+                    rows[k//2*8 + y][k % 2*8 + x] = sheet[t//wide*8 + (7 - y if e & 2048 else y)][t % wide*8 + (7 - x if e & 1024 else x)] & 15
+        sprites[key] = [''.join(f'{v:x}' for v in row) for row in rows[:16 - len(added['foam'])]] + [row.replace('.', '0') for row in added['foam']]
+    if len(used) != 1:
+        raise EnginePatchError(f'the sprites from {added["from"]} have {len(used)} palettes, expected one')
+    return {'sprites': sprites, 'colours': palettes(folder, used.pop())}
+
+
 def addObjects(engine, name, tiles, tag):
-    """The "sprites" of <name>/<tiles>, still objects of 16x16 in its "colours", as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
+    """The "sprites" of <name>/<tiles>, still objects of 16x16 in its "colours", or metatiles of the tileset "from" (afloat), as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
     with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
+    if 'from' in added:
+        added = afloat(engine, added)
     objects, folder = 'src/data/object_events', 'graphics/object_events/pics/misc'
     camel, sprites = lambda k: ''.join(w.title() for w in k.split('_')), added['sprites']      # noqa: E731
     first = next(iter(sprites))
@@ -480,7 +503,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addScenery(engine, 'restorationTasks', 'shoreTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}; {addObjects(engine, 'restorationTasks', 'plugTiles.json', 0x1132)}; {addObjects(engine, 'restorationTasks', 'shoreTiles.json', 0x1133)}",
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addScenery(engine, 'restorationTasks', 'shoreTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}; {addObjects(engine, 'restorationTasks', 'plugTiles.json', 0x1132)}; {addObjects(engine, 'restorationTasks', 'shoreTiles.json', 0x1133)}; {addObjects(engine, 'restorationTasks', 'riverTiles.json', 0x1134)}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

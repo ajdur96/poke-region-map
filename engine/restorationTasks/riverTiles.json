@@ -1,0 +1,13 @@
+{
+ "about": "The river's floating trash (F1): the top layers of Slateport market's pot, crate and box, read from the engine when it is patched, afloat in a line of foam.",
+ "from": "data/tilesets/secondary/slateport",
+ "sprites": {
+  "FLOATING_POT": 524,
+  "FLOATING_CRATE": 830,
+  "FLOATING_BOX": 822
+ },
+ "foam": [
+  "..333333333333..",
+  "....33333333...."
+ ]
+}
