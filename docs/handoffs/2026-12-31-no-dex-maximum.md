@@ -1,7 +1,7 @@
-# No maximum for the regional dex, 2026-12-31
+# No maximum for the regional dex, and new Cascade and Wasatch files, 2026-12-31
 
 1. **Decision (owner):** the regional dex has no maximum, before or after restoration. The minimum of 150 species stays.
 2. **For Hub:** register row EN-08 still says "150 to 500 species".
 3. **Changed:** `encounterGen.js`, `restorationTables.js` and `validate.js` only check the minimum. Nothing ever cut Pokémon to fit the maximum, so no table changes.
-4. **Next step:** the owner exports Wasatch again (its land cover didn't load), then the new Cascade and Wasatch files replace `data/profiles/Cascade_zones.json` and `pyramid/data/wasatch_zones.json`.
-5. **To settle then:** on the new Cascade, newcomers lead by day on 28 of 133 maps. `testRestorationTables.js` allows under 20%, which is Claude's number.
+4. **New regions:** the owner's exports of Cascade (seed 437317) and Wasatch (seed 245612) replace `data/profiles/Cascade_zones.json` and `pyramid/data/wasatch_zones.json`. They hold lakes, slope, climate, exposed rock, biomes and dungeons. The two table blocks of an export are left out, because the tests build them. The food chain page's Wasatch tables are the ones before restoration, from the same file.
+5. **Test limits moved by Claude, for the owner to check:** the longest list to catch may be 85 (was 80; Wasatch's forests have 83), and newcomers may lead by day on under 25% of maps (was 20%; Cascade has 21%).

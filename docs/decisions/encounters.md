@@ -500,6 +500,7 @@ The generator answers four separate questions per table (zone × method × time 
     - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
       - Before this, restoration marked residents down a second time at 0.75, and the leftover big slot could lift second place over first. A newcomer led by day on 45 of Arlington's 133 maps with grass; now on 18. The slots missed the scores by 16% of encounters; now by 7%.
       - Newcomers get 23% of Arlington's daytime encounters. Species counts don't change.
+      - On the regions exported again 2026-12-31, a newcomer leads by day on 28 of Cascade's 133 maps and 21 of Wasatch's 110. The test now allows under 25% (Claude's number; it was 20%).
       - Rejected: residents always first (newcomers get 11%), fair slots only (newcomers still lead on 45 maps). Also tested: a fixed third for newcomers (they lead on 27).
       - The tables before restoration, and the game's today, still use the old way of filling slots.
   - **In game (built 2026-12-29):** the Forge's ENCOUNTER TABLES button now writes both sets, and the region block holds two entries for every map: before and after. One flag per biome, `FLAG_RESTORED_T1` to `FLAG_RESTORED_SM1`, tells the game which entry counts. A task ends with `setflag FLAG_RESTORED_T2`, and every map of that biome switches from the next encounter on. Other biomes keep their tables, and the save keeps the flag.
@@ -542,6 +543,7 @@ The generator answers four separate questions per table (zone × method × time 
       - Longest list, every family then locals: Arlington 100 and 65, Chesapeake 84 and 60, Cascade 94 and 55, Wasatch 90 and 63, Page 72 and 61, Vatnajökull 103 and 79. Every family is a local in at least one biome. Any member of a family counts.
       - Rejected: moving the repeat factor toward familiar in large biomes ("too bland, too many squares the same"), and moving it until no list passes 80. Also not taken: skipping families found on one map, and a flat limit of 50.
       - A new region could still pass 80. The game has to show who is a local and who is a visitor.
+      - Wasatch exported again 2026-12-31 passes it: 83 locals in its forests (44 maps), 73 in towns. The test now allows 85 (Claude's reading of "about 80").
       - The Dex that opens a biome's minigame uses the same rule on the after tables (Claude's reading).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.
