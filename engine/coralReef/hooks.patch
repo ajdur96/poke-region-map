@@ -1,0 +1,140 @@
+diff --git a/include/tileset_anims.h b/include/tileset_anims.h
+index f826c2e4..330e96f4 100755
+--- a/include/tileset_anims.h
++++ b/include/tileset_anims.h
+@@ -26,6 +26,7 @@ void InitTilesetAnim_Building(void);
+ void InitTilesetAnim_Cave(void);
+ void InitTilesetAnim_BikeShop(void);
+ void InitTilesetAnim_Underwater(void);
++void InitTilesetAnim_CoralReef(void);
+ void InitTilesetAnim_SootopolisGym(void);
+ void InitTilesetAnim_MauvilleGym(void);
+ void InitTilesetAnim_EliteFour(void);
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dca..d9470fbc 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -965,6 +965,28 @@ const u16 gTilesetPalettes_Underwater[][16] =
+     INCGFX_U16("data/tilesets/secondary/underwater/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_CoralReef[] = INCGFX_U32("data/tilesets/secondary/coral_reef/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_CoralReef[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/coral_reef/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_GenericBuilding[] = INCGFX_U32("data/tilesets/secondary/generic_building/tiles.png", ".4bpp.fastSmol", "-num_tiles 509 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_GenericBuilding[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c23..52a10da9 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -514,6 +514,17 @@ const struct Tileset gTileset_Underwater =
+     .callback = InitTilesetAnim_Underwater,
+ };
+ 
++const struct Tileset gTileset_CoralReef =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_CoralReef,
++    .palettes = gTilesetPalettes_CoralReef,
++    .metatiles = gMetatiles_CoralReef,
++    .metatileAttributes = gMetatileAttributes_CoralReef,
++    .callback = InitTilesetAnim_CoralReef,
++};
++
+ const struct Tileset gTileset_PetalburgGym =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00f..e5757a6b 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -120,6 +120,9 @@ const u16 gMetatileAttributes_Lab[] = INCBIN_U16("data/tilesets/secondary/lab/me
+ const u16 gMetatiles_Underwater[] = INCBIN_U16("data/tilesets/secondary/underwater/metatiles.bin");
+ const u16 gMetatileAttributes_Underwater[] = INCBIN_U16("data/tilesets/secondary/underwater/metatile_attributes.bin");
+ 
++const u16 gMetatiles_CoralReef[] = INCBIN_U16("data/tilesets/secondary/coral_reef/metatiles.bin");
++const u16 gMetatileAttributes_CoralReef[] = INCBIN_U16("data/tilesets/secondary/coral_reef/metatile_attributes.bin");
++
+ const u16 gMetatiles_GenericBuilding[] = INCBIN_U16("data/tilesets/secondary/generic_building/metatiles.bin");
+ const u16 gMetatileAttributes_GenericBuilding[] = INCBIN_U16("data/tilesets/secondary/generic_building/metatile_attributes.bin");
+ 
+diff --git a/src/tileset_anims.c b/src/tileset_anims.c
+index bee91512..b326f4a0 100644
+--- a/src/tileset_anims.c
++++ b/src/tileset_anims.c
+@@ -36,6 +36,7 @@ static void TilesetAnim_Sootopolis(u16);
+ static void TilesetAnim_BattleFrontierOutsideWest(u16);
+ static void TilesetAnim_BattleFrontierOutsideEast(u16);
+ static void TilesetAnim_Underwater(u16);
++static void TilesetAnim_CoralReef(u16);
+ static void TilesetAnim_SootopolisGym(u16);
+ static void TilesetAnim_Cave(u16);
+ static void TilesetAnim_EliteFour(u16);
+@@ -184,6 +185,18 @@ const u16 *const gTilesetAnims_Underwater_Seaweed[] = {
+     gTilesetAnims_Underwater_Seaweed_Frame3
+ };
+ 
++const u16 gTilesetAnims_CoralReef_Seaweed_Frame0[] = INCGFX_U16("data/tilesets/secondary/coral_reef/anim/seaweed/0.png", ".4bpp");
++const u16 gTilesetAnims_CoralReef_Seaweed_Frame1[] = INCGFX_U16("data/tilesets/secondary/coral_reef/anim/seaweed/1.png", ".4bpp");
++const u16 gTilesetAnims_CoralReef_Seaweed_Frame2[] = INCGFX_U16("data/tilesets/secondary/coral_reef/anim/seaweed/2.png", ".4bpp");
++const u16 gTilesetAnims_CoralReef_Seaweed_Frame3[] = INCGFX_U16("data/tilesets/secondary/coral_reef/anim/seaweed/3.png", ".4bpp");
++
++const u16 *const gTilesetAnims_CoralReef_Seaweed[] = {
++    gTilesetAnims_CoralReef_Seaweed_Frame0,
++    gTilesetAnims_CoralReef_Seaweed_Frame1,
++    gTilesetAnims_CoralReef_Seaweed_Frame2,
++    gTilesetAnims_CoralReef_Seaweed_Frame3
++};
++
+ const u16 gTilesetAnims_Pacifidlog_WaterCurrents_Frame0[] = INCGFX_U16("data/tilesets/secondary/pacifidlog/anim/water_currents/0.png", ".4bpp");
+ const u16 gTilesetAnims_Pacifidlog_WaterCurrents_Frame1[] = INCGFX_U16("data/tilesets/secondary/pacifidlog/anim/water_currents/1.png", ".4bpp");
+ const u16 gTilesetAnims_Pacifidlog_WaterCurrents_Frame2[] = INCGFX_U16("data/tilesets/secondary/pacifidlog/anim/water_currents/2.png", ".4bpp");
+@@ -785,6 +798,13 @@ void InitTilesetAnim_Underwater(void)
+     sSecondaryTilesetAnimCallback = TilesetAnim_Underwater;
+ }
+ 
++void InitTilesetAnim_CoralReef(void)
++{
++    sSecondaryTilesetAnimCounter = 0;
++    sSecondaryTilesetAnimCounterMax = 128;
++    sSecondaryTilesetAnimCallback = TilesetAnim_CoralReef;
++}
++
+ void InitTilesetAnim_SootopolisGym(void)
+ {
+     sSecondaryTilesetAnimCounter = 0;
+@@ -937,6 +957,13 @@ static void TilesetAnim_Underwater(u16 timer)
+         QueueAnimTiles_Underwater_Seaweed(timer / 16);
+ }
+ 
++// the seaweed's four tiles are the tileset's fifth to eighth (engine/coralReef)
++static void TilesetAnim_CoralReef(u16 timer)
++{
++    if (timer % 16 == 0)
++        AppendTilesetAnimToBuffer(gTilesetAnims_CoralReef_Seaweed[(timer / 16) % ARRAY_COUNT(gTilesetAnims_CoralReef_Seaweed)], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(NUM_TILES_IN_PRIMARY + 4)), 4 * TILE_SIZE_4BPP);
++}
++
+ static void TilesetAnim_Cave(u16 timer)
+ {
+     if (timer % 16 == 1)

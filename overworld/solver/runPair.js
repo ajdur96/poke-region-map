@@ -60,7 +60,7 @@ function drawPair(fx, opts){
   const visual = G.visual(atlas, fx.secondary, maps);
   const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));
   const inside = interiors(placed, caveRules, styles, fx.seed), indoors = G.inside(kb, inside, approved);
-  const under = dives(placed, caveRules, styles, fx.seed), dived = G.dives(kb, under, res.squares.map((q, i) => ({ ...q, w:fx.N, blocks:maps[i].blocks, secondary:maps[i].sec })));
+  const under = dives(placed, caveRules, styles, fx.seed), dived = G.dives(kb, under, res.squares.map((q, i) => ({ ...q, w:fx.N, blocks:maps[i].blocks, secondary:maps[i].sec })), approved);
   return {
     ok:technical.pass && gameplay.pass && indoors.pass && dived.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
