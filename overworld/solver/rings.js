@@ -29,12 +29,16 @@ function placeRings(q, seed = 0){
   for (const at of sets){
     const ring = new Set(at.flatMap(([x, y]) => Array.from({ length:SIDE*SIDE }, (_, k) => (y + ((k/SIDE) | 0))*N + x + k % SIDE))), gaps = at.map(([x, y], k) => (y + GAPS[k][1])*N + x + GAPS[k][0]);
     const lie = new Set(B.flatMap((b, c) => { const [x, y] = xy(c); return x > 0 && y > 0 && x < N - 1 && y < H - 1 && ground[c] && !ring.has(c) && ROUND.every(d => ground[c + d] || ring.has(c + d)) ? [c] : []; }));
-    const shove = (c, d, goal) => { if (ring.has(c - d)) return c; let to = c; for (let n = 0; n < SHOVE && to !== goal && (lie.has(to + d) || to + d === goal); n++) to += d; return to; };
+    const shove = (c, d, goal, who) => { if (ring.has(c - d) || c - d === who) return c; let to = c; for (let n = 0; n < SHOVE && to !== goal && to + d !== who && (lie.has(to + d) || to + d === goal); n++) to += d; return to; };
     const left = new Map(B.map((b, c) => [c, ring.has(c) ? b | 1 << 10 : b])), after = reached([...left.values()], N, from); if (![...met].every(c => ring.has(c) || after.has(c))) continue;
-    const stones = []; for (const goal of gaps){
-      const back = new Map(); for (const c of lie) for (const d of DIR){ const to = shove(c, d, goal); if (to !== c) (back.get(to) || back.set(to, []).get(to)).push(c); }
+    // how many shoves it is from every place to a gap, and whether a rock from there gets in whatever the player does; who: the tile somebody stands on
+    const ways = (goal, who) => {
+      const back = new Map(); for (const c of lie) for (const d of DIR){ const to = shove(c, d, goal, who); if (to !== c) (back.get(to) || back.set(to, []).get(to)).push(c); }
       const far = new Map([[goal, 0]]); for (const [c, n] of far) for (const o of back.get(c) || []) if (!far.has(o)) far.set(o, n + 1);
-      const sure = c => { const on = new Set([c]); for (const v of on){ if (!far.has(v)) return false; if (v !== goal) for (const d of DIR) on.add(shove(v, d, goal)); } return true; };
+      return { far, sure:c => { const on = new Set([c]); for (const v of on){ if (!far.has(v)) return false; if (v !== goal) for (const d of DIR) on.add(shove(v, d, goal, who)); } return true; } };
+    };
+    const stones = []; for (const goal of gaps){
+      const { far, sure } = ways(goal);
       const [i, j] = xy(goal), stone = [...far].filter(([c, n]) => { const [x, y] = xy(c); return n >= 2 && grass[c] && ROUND.every(d => !ring.has(c + d)) && x >= SEEN.x && y >= SEEN.y && x < N - SEEN.x && y < H - SEEN.y && Math.max(Math.abs(x - i), Math.abs(y - j)) <= NEAR && stones.every(o => Math.max(Math.abs(o % N - x), Math.abs(((o/N) | 0) - y)) > 2) && gaps.every(g => g === goal || Math.max(Math.abs(g % N - x), Math.abs(((g/N) | 0) - y)) > 2); })
         .sort((a, b) => Math.abs(a[1] - SHOVES) - Math.abs(b[1] - SHOVES) || rnd(a[0], goal) - rnd(b[0], goal)).map(v => v[0]).slice(0, 6).find(sure);
       if (stone === undefined) break; stones.push(stone);
@@ -42,7 +46,8 @@ function placeRings(q, seed = 0){
     if (stones.length < at.length) continue;
     const off = c => { const [x, y] = xy(c); return Math.min(...at.map(([i, j]) => Math.max(i - x, x - i - SIDE + 1, j - y, y - j - SIDE + 1)), ...stones.map(s => Math.max(Math.abs(s % N - x), Math.abs(((s/N) | 0) - y)) + 1)); };
     const near = B.flatMap((b, c) => { const [x, y] = xy(c); return x > 2 && y > 2 && x < N - 3 && y < H - 3 && grass[c] && id(b) !== 13 && off(c) >= 3 && off(c) <= 5 && ROUND.every(d => ground[c + d] && met.has(c + d)) ? [c] : []; }).sort((a, b) => off(a) - off(b) || rnd(a, 1) - rnd(b, 1));
-    if (near.length) return { rings:at.map((at, k) => ({ at, stone:xy(stones[k]) })), asker:xy(near[0]) };
+    const asker = near.slice(0, 12).find(c => gaps.every((goal, k) => ways(goal, c).sure(stones[k])));      // in nobody's way
+    if (asker !== undefined) return { rings:at.map((at, k) => ({ at, stone:xy(stones[k]) })), asker:xy(asker) };
   }
   return null;
 }

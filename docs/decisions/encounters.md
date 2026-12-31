@@ -548,6 +548,7 @@ The generator answers four separate questions per table (zone × method × time 
   - **The tide pools in the game (MT3; built, `engine/restorationTasks`, `overworld/solver/rings.js`):** how it plays is in the same section. Also for other regions: Arlington has no built shoreline.
   - **The burrows in the game (T5; built, `engine/restorationTasks`, `overworld/solver/dens.js`):** how it plays is in the same section. Also for other regions: Arlington has no desert.
   - **The raided nests in the game (T6; built, `engine/restorationTasks`, `overworld/solver/tracks.js`):** how it plays is in the same section. Also for other regions: Arlington has no snow.
+  - **The sunken hold in the game (M4; built, `engine/restorationTasks`, `overworld/solver/holds.js`):** how it plays is in the same section. Also for other regions: Arlington has no shipwreck. Every biome a map can have has its task now.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.

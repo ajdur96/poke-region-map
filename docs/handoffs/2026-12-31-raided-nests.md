@@ -7,4 +7,4 @@
     - `tests/fixtures/playtest-package`: the map with the way into the sewer (4,1) has the nests. `playtestTest.py --only nests` (`nestsTest.py`).
 2. **For Hub:** `VAR_TEMP_7` is 0xF5 on such a map.
 3. **Checked:** made-up maps and a solved grassland (`testTracks.js`); played in the emulator with a save after the first trail; the sewer's playthrough, which crosses that map. Not tried: snow from a real region, or a map with the snowy look (PR 101), where the prints stay brown.
-4. **Next:** shipwrecks (M4), which need rooms that flood. After that every biome a map can have has its task.
+4. **Next:** the sunken hold of a wreck (`2026-12-31-sunken-hold.md`).

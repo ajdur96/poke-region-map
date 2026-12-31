@@ -10,6 +10,7 @@
 #define BIOME_F1 (FLAG_RESTORED_F1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M1 (FLAG_RESTORED_M1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_M4 (FLAG_RESTORED_M4 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M2 (FLAG_RESTORED_M2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M3 (FLAG_RESTORED_M3 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
@@ -51,6 +52,7 @@
 #define VAR_TIDE_CLOCK       VAR_UNUSED_0x40FA // the steps since the first rock was shoved, or 0
 #define VAR_BURROWS_DUG      VAR_UNUSED_0x40F9 // a bit for each scrape in the sand
 #define VAR_TRAILS_FOLLOWED  VAR_UNUSED_0x40F9 // a bit for each trail in the snow
+#define VAR_HATCHES_OPEN     VAR_UNUSED_0x40F9 // a bit for each hatch of the hold
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -187,6 +189,21 @@
 #define FLAG_HIDE_INTRUDER_1 FLAG_TEMP_19 // to FLAG_TEMP_1B
 #define FLAG_HIDE_BIRD_1     FLAG_TEMP_1C // to FLAG_TEMP_1E
 #define FLAG_HIDE_CORNERS    FLAG_TEMP_1F
+
+// The sunken hold's load script says so in the same var. Its hatches are objects with the first flags below, and with the side they open from in their trainer range: the
+// room before them or the one after, reading like a page. Who moves into each room but the first are people with OBJ_EVENT_GFX_VAR_0 on and the other flags
+#define VAR_HOLD  VAR_TEMP_7
+#define HOLD_HERE 0xF4
+#define MAX_ROOMS     6
+#define MAX_HATCHES   7
+#define SETTLER_KINDS 3
+#define ROOM_WIDTH    7
+#define ROOM_HEIGHT   5
+#define SEA_IN_HOLD   368 // General's open sea
+#define OPENS_FROM_ROOM_BEFORE 1
+#define OPENS_FROM_ROOM_AFTER  2
+#define FLAG_HIDE_HATCH_1  FLAG_TEMP_12 // to FLAG_TEMP_18
+#define FLAG_HIDE_LODGER_1 FLAG_TEMP_19 // to FLAG_TEMP_1D
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

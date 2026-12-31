@@ -23,7 +23,7 @@ def closeAll(s, n, helper, slot=2):
 
     def shoved(at, way, goal):
         (i, j), k = WAYS[way], 0
-        if (at[0] - i, at[1] - j) in inRing:
+        if (at[0] - i, at[1] - j) in inRing | {asker}:
             return at
         while k < SHOVE and at != goal and ((at[0] + i, at[1] + j) == goal or lies((at[0] + i, at[1] + j))) and (at[0] + i, at[1] + j) not in others:
             at, k = (at[0] + i, at[1] + j), k + 1

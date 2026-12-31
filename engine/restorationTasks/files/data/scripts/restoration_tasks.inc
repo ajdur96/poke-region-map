@@ -4928,3 +4928,236 @@ Nests_Text_SpotsLeft:
 Nests_Text_LastSpot:
 	.string "That was the last one. Every nest in\n"
 	.string "the region's snow is safe!$"
+
+Hold_OnTransition::
+	callnative Hold_SetPeople
+	end
+
+Hold_EventScript_OnLoad::
+	callnative Hold_OnLoad
+	end
+
+Hold_EventScript_Sailor::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Hold_EventScript_SailorDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Hold_EventScript_SailorBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Hold_EventScript_SailorStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Hold_EventScript_SailorNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Hold_EventScript_SailorHelperGone
+	msgbox Hold_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Hold_EventScript_SailorLater
+Hold_EventScript_SailorPick:
+	msgbox Hold_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Hold_EventScript_SailorLater
+	case HELPER_NOT_ABLE, Hold_EventScript_SailorNotAble
+	case HELPER_WRONG_KIND, Hold_EventScript_SailorWrongKind
+	case HELPER_NOT_LOCAL, Hold_EventScript_SailorNotLocal
+Hold_EventScript_SailorStarted:
+	msgbox Hold_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Hold_EventScript_SailorHelperGone:
+	msgbox Hold_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Hold_EventScript_SailorLater
+	goto Hold_EventScript_SailorPick
+
+Hold_EventScript_SailorNotAble:
+	msgbox Hold_Text_NotAble, MSGBOX_DEFAULT
+	goto Hold_EventScript_SailorPick
+
+Hold_EventScript_SailorWrongKind:
+	msgbox Hold_Text_WrongKind, MSGBOX_DEFAULT
+	goto Hold_EventScript_SailorPick
+
+Hold_EventScript_SailorNotLocal:
+	msgbox Hold_Text_NotLocal, MSGBOX_DEFAULT
+	goto Hold_EventScript_SailorPick
+
+Hold_EventScript_SailorNoHelper:
+	msgbox Hold_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Hold_EventScript_SailorBusy:
+	msgbox Hold_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Hold_EventScript_SailorLater:
+	msgbox Hold_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Hold_EventScript_SailorDone:
+	msgbox Hold_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a hatch: the helper turns its wheel, where it has one on this side, and the sea runs into the next room
+Hold_EventScript_Hatch::
+	lockall
+	callnative Lake_IsChasing
+	goto_if_eq VAR_RESULT, FALSE, Hold_EventScript_JustAHatch
+	callnative Hold_LookAtHatch
+	goto_if_eq VAR_RESULT, FALSE, Hold_EventScript_WheelOnFarSide
+	callnative RestorationTask_FindHelper
+	playse SE_M_STRENGTH
+	delay 20
+	playse SE_VEND
+	removeobject VAR_LAST_TALKED
+	callnative Hold_Open
+	msgbox Hold_Text_Opened, MSGBOX_DEFAULT
+	closemessage
+	goto_if_eq VAR_0x8009, 0, Hold_EventScript_End
+	playse SE_M_WATERFALL
+Hold_EventScript_Flood:
+	callnative Hold_Flood
+	delay 6
+	goto_if_eq VAR_RESULT, TRUE, Hold_EventScript_Flood
+	callnative Hold_MoveIn
+	copyvar VAR_0x8007, VAR_RESULT
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	goto_if_eq VAR_0x8007, 0, Hold_EventScript_AllFlooded
+	msgbox Hold_Text_MovesIn, MSGBOX_DEFAULT
+Hold_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Hold_EventScript_AllFlooded:
+	message Hold_Text_LastMovesIn
+	waitmessage
+	waitbuttonpress
+	playse SE_VEND
+	callnative Hold_OpenAll
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Hold_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Hold_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Hold_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Hold_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+
+Hold_EventScript_JustAHatch:
+	msgbox Hold_Text_Hatch, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Hold_EventScript_WheelOnFarSide:
+	msgbox Hold_Text_WheelOnFarSide, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Hold_EventScript_LastSpot:
+	message Hold_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Hold_EventScript_SpotsLeft:
+	message Hold_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Hold_Text_NoHelper:
+	.string "This hold sank with the ship. The\n"
+	.string "sea came into one room, and then\l"
+	.string "the hatches rusted shut.\p"
+	.string "It could be a home for so many\n"
+	.string "Pokémon! If only one from this wreck\l"
+	.string "could swim you to the hatches…$"
+
+Hold_Text_WillYouHelp:
+	.string "This hold sank with the ship. The\n"
+	.string "sea came into one room, and then\l"
+	.string "the hatches rusted shut.\p"
+	.string "With water in all six rooms it could\n"
+	.string "be a home for so many Pokémon!\p"
+	.string "Would you ride in and open them?$"
+
+Hold_Text_WhoWillHelp:
+	.string "Who will you ride on?$"
+
+Hold_Text_Later:
+	.string "This ship isn't going anywhere.\n"
+	.string "Come back when you feel like it.$"
+
+Hold_Text_NotAble:
+	.string "That one can barely float right now.\n"
+	.string "Pick another one?$"
+
+Hold_Text_WrongKind:
+	.string "I don't think {STR_VAR_1} could\n"
+	.string "carry you through there.$"
+
+Hold_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know its way\n"
+	.string "round a wreck. It has to be a\l"
+	.string "Pokémon that was caught in one.$"
+
+Hold_Text_HowTo:
+	.string "Ride {STR_VAR_1} up to a hatch and\n"
+	.string "let the sea into the next room.\p"
+	.string "Some have their wheel on the far\n"
+	.string "side. You'll have to find another\l"
+	.string "way round to those!$"
+
+Hold_Text_HelperGone:
+	.string "Your helper isn't with you! Will\n"
+	.string "you ride on another one?$"
+
+Hold_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Hold_Text_Done:
+	.string "I've sailed for thirty years. This\n"
+	.string "ship never had a happier crew!$"
+
+Hold_Text_Hatch:
+	.string "A steel hatch, rusted shut.$"
+
+Hold_Text_WheelOnFarSide:
+	.string "There's no wheel on this side.\n"
+	.string "It only opens from the other room.$"
+
+Hold_Text_Opened:
+	.string "{STR_VAR_1} wrenched the wheel round!$"
+
+Hold_Text_MovesIn:
+	.string "{STR_VAR_2} drifted in behind the\n"
+	.string "water! Rooms still dry: {STR_VAR_3}$"
+
+Hold_Text_LastMovesIn:
+	.string "{STR_VAR_2} drifted in behind the\n"
+	.string "water. That was the last dry room!$"
+
+Hold_Text_Restored:
+	.string "The other hatches swung open too!\p"
+	.string "More wild Pokémon are moving into\n"
+	.string "the wreck.$"
+
+Hold_Text_SpotsLeft:
+	.string "Sunken holds in this region that\n"
+	.string "are still shut: {STR_VAR_2}$"
+
+Hold_Text_LastSpot:
+	.string "That was the last one. Every wreck\n"
+	.string "in the region is full of life!$"

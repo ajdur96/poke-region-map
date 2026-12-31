@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1), the lost net (M2), the lost traps (M3), the buried seeds (T3), the drained marsh (TF1), the bare mudflat (MFT1), the bare clearing (T1), the tide pools (MT3), the burrows (T5) and the raided nests (T6) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1), the lost net (M2), the lost traps (M3), the buried seeds (T3), the drained marsh (TF1), the bare mudflat (MFT1), the bare clearing (T1), the tide pools (MT3), the burrows (T5), the raided nests (T6) and the sunken hold (M4) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -74,6 +74,12 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
     - **After the last one** the nests hold eggs, and three birds sit behind them for good: the first with the Flying type that the map's wild tables have once it is restored.
     - **Nothing of it is a tile** but the rock: the trails are hidden objects, so any map with room can have it.
     - **Claude's choices, open to change:** three trails, two tiles, that the intruders only run and don't fight, the look of the nests, the black belt, and every line of dialogue.
+- **The sunken hold (M4, 2026-12-31):** stairs on the last deck of every shipwreck lead down to one more floor (`overworld/solver/holds.js`): six rooms between steel bulkheads, with the sea in the first one only. A sailor by the stairs asks for help. The player picks a Wreck ride caught in the wreck and rides it from hatch to hatch.
+    - **A on a hatch:** the helper turns its wheel, the sea runs into the next room, and somebody from the Wreck settler list drifts in behind it.
+    - **Some hatches have their wheel on the far side only.** One of the first room's two is always one of those, so the player has to find another way round. There are four different holds.
+    - **When the last room is full,** the other hatches give way, and all of it stays under water, with its settlers, for good.
+    - **One spot for each wreck:** the hold has the last deck's wild Pokémon and restoration spot (`tools/export/regionWild.py`).
+    - **Claude's choices, open to change:** six rooms, the wheels, the look of the hatches, the sailor, that no coral grows yet, and every line of dialogue.
 - **The job lot (T7, 2026-12-31; owner, 2026-12-29: "One per town, plus a job lot"):** once a town's lot is a park, its gardener offers to take the player to another empty lot, on a map of its own outside the region. It is paved in a new shape of six to nine squares on every visit and for every run. The work is the same, the helper is picked again for each run, and every finished run pays one item. Runs are unlimited (owner, 2026-12-28). The path out leads back to the gardener the player came with.
     - **It never touches a task:** its state is gone when the player leaves, so a half done run is lost, and nothing is restored there. While a task is under way elsewhere the foreman sends the player back to finish it.
     - **The pay is city themed (owner, 2026-12-28: biome themed items):** Fresh Water 20%, Soda Pop 15%, Poké Ball 15%, Lemonade 10%, Great Ball 10%, Hard Stone 10%, Miracle Seed 10%, Metal Coat 6%, Iron 4%. The items and shares are Claude's.
@@ -233,4 +239,3 @@ The Forge runs it with the zone export: the result is in the file (`restoration`
 - **Where a Pokémon was caught:** the game stores one met location per route, and some routes mix biomes. Needs custom C.
 - **Night:** the light show needs day and night lighting (mechanics › Open).
 - **Potomac:** the Forge calls it sea; it is tidal but fresh.
-- **M4** needs rooms that flood on the shipwreck floors.

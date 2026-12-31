@@ -2,7 +2,7 @@
 """The restoration tasks one after the other in one game (engine/restorationTasks), in the region of tools/export/playTask.py.
 
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/playtest-package into ENGINE):
-    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore|river|ocean|deep|shrub|marsh|flat|grove|pools|dens|nests]
+    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore|river|ocean|deep|shrub|marsh|flat|grove|pools|dens|nests|hold]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
@@ -18,6 +18,7 @@ A tenth goes one map further, to the tidal marsh eaten bare (mudflatTest.py).
 A twelfth goes to the rings of rocks on the bay with the sea cave (poolsTest.py).
 A thirteenth goes to the scrapes in the sand outside the cave (burrowTest.py).
 A fourteenth goes to the raided nests by the way into the sewer (nestsTest.py).
+A fifteenth goes down into the sunken hold of the wreck south of the lost net (holdTest.py).
 An eleventh goes north from the shrubland to the bare clearing in the tropical forest (groveTest.py).
 Exit code 0 when every step held.
 """
@@ -27,6 +28,7 @@ import sys
 import burrowTest
 import groveTest
 import heathTest
+import holdTest
 import marshTest
 import poolsTest
 import mudflatTest
@@ -214,6 +216,12 @@ def playNests(s):
     return s.play(actions + nestsTest.trackAll(s, 14, 'Swinub'), 'nests')
 
 
+def playHold(s):
+    actions = toOcean(s) + s.cross('down') + ['shot|the wreck|60']
+    actions += holdTest.goDown(s)
+    return s.play(actions + holdTest.floodAll(s, 15, 'Tentacool'), 'hold')
+
+
 JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left
 
 
@@ -250,8 +258,8 @@ def workJob(s, slot):
 
 
 def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW', 'SPECIES_BUIZEL', 'SPECIES_WAILMER', 'SPECIES_HORSEA', 'SPECIES_ODDISH', 'SPECIES_SWINUB'], 'playtest')
-    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore), ('river', playRiver), ('ocean', playOcean), ('deep', playDeep), ('shrub', playShrub), ('marsh', playMarsh), ('flat', playFlat), ('grove', playGrove), ('pools', playPools), ('dens', playDens), ('nests', playNests)) if s.only in (None, name)]
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW', 'SPECIES_BUIZEL', 'SPECIES_WAILMER', 'SPECIES_HORSEA', 'SPECIES_ODDISH', 'SPECIES_SWINUB', 'SPECIES_TENTACOOL'], 'playtest')
+    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore), ('river', playRiver), ('ocean', playOcean), ('deep', playDeep), ('shrub', playShrub), ('marsh', playMarsh), ('flat', playFlat), ('grove', playGrove), ('pools', playPools), ('dens', playDens), ('nests', playNests), ('hold', playHold)) if s.only in (None, name)]
     sys.exit(0 if all(ok) else 1)
 
 

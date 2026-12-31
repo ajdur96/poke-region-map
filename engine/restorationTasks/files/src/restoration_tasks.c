@@ -136,7 +136,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < NESTS_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < HOLD_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -209,6 +209,11 @@ static bool32 HasNests(void)
     return VarGet(VAR_NESTS) == NESTS_HERE;
 }
 
+static bool32 HasHold(void)
+{
+    return VarGet(VAR_HOLD) == HOLD_HERE;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -259,6 +264,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasMudflat())
         return CheckHelper(mon, BIOME_MFT1, sMarshWaterers, ARRAY_COUNT(sMarshWaterers));
+    if (HasHold())
+        return CheckHelper(mon, BIOME_M4, sWreckRides, ARRAY_COUNT(sWreckRides));
     if (HasNests())
         return CheckHelper(mon, BIOME_T6, sSnowTrackers, ARRAY_COUNT(sSnowTrackers));
     if (HasDens())
@@ -321,7 +328,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools() || HasDens() || HasNests()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools() || HasDens() || HasNests() || HasHold()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -839,7 +846,7 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetMurkScriptAt(x, y);
     if (HasOceanNet() && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
         return GetNetScriptAt(x, y);
-    if (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet())
+    if (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet() || HasHold())
         return GetRideScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
@@ -1378,7 +1385,7 @@ bool32 RestorationTask_IsChasing(void)
 {
     if (HasLostTraps())
         return RestorationTask_GetHelper() != NULL;
-    return (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
+    return (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet() || HasHold()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
 }
 
 // Whether a stirrer can swim on a tile, in the map grid's coordinates
@@ -3989,4 +3996,187 @@ void Nests_Fill(void)
     TrySpawnObjectEvents(0, 0);
     gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + MAX_TRAILS) - OBJ_EVENT_MON;
     StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// The sunken hold: overworld/solver/holds.js has the same rooms and hatches
+static const struct Coords8 sRooms[MAX_ROOMS] = {{1, 2}, {9, 2}, {17, 2}, {1, 8}, {9, 8}, {17, 8}};
+static const u8 sHatchRooms[MAX_HATCHES][2] = {{0, 1}, {1, 2}, {3, 4}, {4, 5}, {0, 3}, {1, 4}, {2, 5}};
+
+static bool32 IsHatchOpen(u32 hatch)
+{
+    return WildZone_IsMapRestored() || (VarGet(VAR_HATCHES_OPEN) & (1 << hatch));
+}
+
+// The rooms the sea is in, a bit each: the first, and what open hatches join to it
+static u32 GetFloodedRooms(void)
+{
+    u32 i, before, flooded = 1;
+
+    do
+    {
+        before = flooded;
+        for (i = 0; i < MAX_HATCHES; i++)
+        {
+            u32 both = (1 << sHatchRooms[i][0]) | (1 << sHatchRooms[i][1]);
+
+            if (IsHatchOpen(i) && (flooded & both))
+                flooded |= both;
+        }
+    } while (flooded != before);
+    return flooded;
+}
+
+static const struct ObjectEventTemplate *GetHatch(u32 hatch)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        if (gMapHeader.events->objectEvents[i].flagId == FLAG_HIDE_HATCH_1 + hatch)
+            return &gMapHeader.events->objectEvents[i];
+    }
+    return NULL;
+}
+
+static void LetSeaIn(s32 x, s32 y, bool32 draw)
+{
+    MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, SEA_IN_HOLD | ON_WATER);
+    if (draw)
+        CurrentMapDrawMetatileAt(x + MAP_OFFSET, y + MAP_OFFSET);
+}
+
+// The tiles of a room, the first one's dry end left out, that are so many steps from a tile; with ANY_STEPS all of them. Returns whether there are any further off
+#define ANY_STEPS 0xFF
+static bool32 FloodRoom(u32 room, s32 fromX, s32 fromY, u32 steps, bool32 draw)
+{
+    s32 x, y;
+    bool32 more = FALSE;
+
+    for (y = sRooms[room].y; y < sRooms[room].y + ROOM_HEIGHT; y++)
+    {
+        for (x = sRooms[room].x; x < sRooms[room].x + ROOM_WIDTH; x++)
+        {
+            u32 away = abs(x - fromX) + abs(y - fromY);
+
+            if (steps == ANY_STEPS || away == steps)
+                LetSeaIn(x, y, draw);
+            else if (away > steps)
+                more = TRUE;
+        }
+    }
+    return more;
+}
+
+// The scripts' own
+
+// When the player comes to the hold: which hatches are shut, and who has moved into the rooms with water
+void Hold_SetPeople(void)
+{
+    u16 chosen[SETTLER_KINDS];
+    u32 i, flooded = GetFloodedRooms();
+
+    if (ChooseNewcomers(chosen, SETTLER_KINDS, sWreckSettlers, ARRAY_COUNT(sWreckSettlers), FALSE) == 0)
+        ChooseSwimmers(chosen, SETTLER_KINDS, FALSE, sWreckSettlers, ARRAY_COUNT(sWreckSettlers), SPECIES_CORSOLA);
+    for (i = 0; i < MAX_HATCHES; i++)
+    {
+        if (IsHatchOpen(i))
+            FlagSet(FLAG_HIDE_HATCH_1 + i);
+        else
+            FlagClear(FLAG_HIDE_HATCH_1 + i);
+    }
+    for (i = 0; i < MAX_ROOMS - 1; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i % SETTLER_KINDS]);
+        if (flooded & (2 << i))
+            FlagClear(FLAG_HIDE_LODGER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_LODGER_1 + i);
+    }
+}
+
+// When the map is loaded
+void Hold_OnLoad(void)
+{
+    u32 i, flooded = GetFloodedRooms();
+
+    VarSet(VAR_HOLD, HOLD_HERE);
+    for (i = 1; i < MAX_ROOMS; i++)
+    {
+        if (flooded & (1 << i))
+            FloodRoom(i, 0, 0, ANY_STEPS, FALSE);
+    }
+    for (i = 0; i < MAX_HATCHES; i++)
+    {
+        const struct ObjectEventTemplate *hatch = GetHatch(i);
+
+        if (hatch != NULL && IsHatchOpen(i))
+            LetSeaIn(hatch->x, hatch->y, FALSE);
+    }
+}
+
+// VAR_RESULT: whether the hatch the player looks at has its wheel on this side; its trainer range says on which it is. VAR_0x8008: which one
+void Hold_LookAtHatch(void)
+{
+    const struct ObjectEvent *hatch = GetStirrer(), *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    const struct ObjectEventTemplate *template = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    bool32 before = player->currentCoords.x < hatch->currentCoords.x || player->currentCoords.y < hatch->currentCoords.y;
+
+    gSpecialVar_0x8008 = template->flagId - FLAG_HIDE_HATCH_1;
+    gSpecialVar_Result = template->trainerRange_berryTreeId == (before ? OPENS_FROM_ROOM_BEFORE : OPENS_FROM_ROOM_AFTER);
+}
+
+// The helper has turned the wheel of VAR_0x8008, and the hatch is gone. VAR_0x8009: the room the sea runs into, or 0 where it was in both
+void Hold_Open(void)
+{
+    u32 room, was = GetFloodedRooms(), now;
+    const struct ObjectEventTemplate *hatch = GetHatch(gSpecialVar_0x8008);
+
+    VarSet(VAR_HATCHES_OPEN, VarGet(VAR_HATCHES_OPEN) | (1 << gSpecialVar_0x8008));
+    now = GetFloodedRooms() & ~was;
+    for (room = MAX_ROOMS - 1; room != 0 && !(now & (1 << room)); room--)
+        ;
+    LetSeaIn(hatch->x, hatch->y, TRUE);
+    gSpecialVar_0x8009 = room;
+    gSpecialVar_0x800B = 1;
+}
+
+// The sea runs one tile further into the room. VAR_RESULT: whether there is more of it
+void Hold_Flood(void)
+{
+    const struct ObjectEventTemplate *hatch = GetHatch(gSpecialVar_0x8008);
+
+    gSpecialVar_Result = FloodRoom(gSpecialVar_0x8009, hatch->x, hatch->y, gSpecialVar_0x800B++, TRUE);
+}
+
+// Somebody moves into the room. VAR_0x800A and STR_VAR_2: its species. VAR_RESULT: how many rooms are still dry
+void Hold_MoveIn(void)
+{
+    u32 i, flooded = GetFloodedRooms();
+
+    FlagClear(FLAG_HIDE_LODGER_1 + gSpecialVar_0x8009 - 1);
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + gSpecialVar_0x8009 - 1) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+    gSpecialVar_Result = 0;
+    for (i = 0; i < MAX_ROOMS; i++)
+        gSpecialVar_Result += !(flooded & (1 << i));
+    ConvertIntToDecimalStringN(gStringVar3, gSpecialVar_Result, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// The sea is on both sides of every hatch, and the ones still shut give way
+void Hold_OpenAll(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_HATCHES; i++)
+    {
+        const struct ObjectEventTemplate *hatch = GetHatch(i);
+
+        if (IsHatchOpen(i) || hatch == NULL)
+            continue;
+        RemoveObjectEventByLocalIdAndMap(hatch->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+        FlagSet(FLAG_HIDE_HATCH_1 + i);
+        LetSeaIn(hatch->x, hatch->y, TRUE);
+    }
+    VarSet(VAR_HATCHES_OPEN, (1 << MAX_HATCHES) - 1);
 }

@@ -205,6 +205,8 @@ def insideMaps(solved, names, name):
                 fall = {'scripts': tideScripts(folder, f['tide'])}
             if f.get('scrap'):
                 fall = {'scripts': SCRAP_SCRIPTS}
+            if f.get('hold'):
+                fall = {'scripts': HOLD_SCRIPTS}
             if f.get('roost'):                      # never on a floor with scripts of its own
                 fall = {'scripts': ROOST_SCRIPTS}
             signs, triggers, balls = [], [], []
@@ -222,7 +224,7 @@ def insideMaps(solved, names, name):
                     'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_SHADE' if f.get('weather') == 'shade' else 'WEATHER_NONE',
                     'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') or inside['goes'] == 'level' else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
-                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls + (roostPeople(f['roost']) if f.get('roost') else []) + (scrapPeople(f['scrap']) if f.get('scrap') else []) + (murkPeople(f['drain']) if f.get('drain') else []) + (tidePeople(f['tide']) if f.get('tide') else []),
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls + (roostPeople(f['roost']) if f.get('roost') else []) + (scrapPeople(f['scrap']) if f.get('scrap') else []) + (murkPeople(f['drain']) if f.get('drain') else []) + (tidePeople(f['tide']) if f.get('tide') else []) + (holdPeople(f['hold']) if f.get('hold') else []),
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                     for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
                                         {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
@@ -262,7 +264,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward', 'roost', 'scrap', 'drain', 'tide') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward', 'roost', 'scrap', 'drain', 'tide', 'hold') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
@@ -496,6 +498,19 @@ def flatPeople(flat):
     person = gardener({'gardener': flat['asker']})
     return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_WOMAN_2', 'script': 'Flat_EventScript_Watcher'}] + \
            [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Flat_EventScript_Hole', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(flat['holes'])]
+
+
+HOLD_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Hold_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Hold_EventScript_OnLoad\n\t.byte 0\n'
+ROOMS = [(1 + 8*(r % 3), 2 + 6*(r//3)) for r in range(6)]      # the top left corners of the hold's rooms (overworld/solver/holds.js)
+
+
+def holdPeople(hold):
+    """Whoever asks for help in the sunken hold of a wreck (overworld/solver/holds.js), its hatches, each with the side it opens from, and who moves into every room but the first."""
+    person = gardener({'gardener': hold['sailor']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAILOR', 'script': 'Hold_EventScript_Sailor'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HATCH', 'x': h['at'][0], 'y': h['at'][1], 'elevation': 1, 'movement_type': 'MOVEMENT_TYPE_NONE', 'trainer_sight_or_berry_tree_id': str(h['opens']),
+             'script': 'Hold_EventScript_Hatch', 'flag': f'FLAG_TEMP_{0x12 + k:X}'} for k, h in enumerate(hold['hatches'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x + 3, 'y': y + 2, 'elevation': 1, 'script': '0x0', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(ROOMS[1:])]
 
 
 NESTS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Nests_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Nests_EventScript_OnLoad\n\t.byte 0\n'
@@ -739,9 +754,9 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') or q.get('tracks') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') or q.get('tracks') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') or f.get('hold') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
-    if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
+    if (any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) or any(f.get('hold') for d in solved.get('interiors', []) for f in d['floors'])) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
