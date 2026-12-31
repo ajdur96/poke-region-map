@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
-const Relief = require('./relief.js'), Deck = require('./deck.js');
+const Relief = require('./relief.js'), Deck = require('./deck.js'), BikeShop = require('./bikeShop.js');
 const { interiors } = require('./interiors.js'), { dives } = require('./diveSpot.js');
 const { loadKb } = require('./loadKb.js');
 
@@ -28,7 +28,8 @@ function runPair(fx, opts = {}){
   for (let k = 1; !r.ok && k <= AGAIN && fx.squares.some(q => q.deck); k++){ r = drawPair({ ...fx, seed:S.hash32(fx.seed, 0xDEC, k) }, opts); log = [...log, `the Cycling Road is drawn anew (${k})`, ...r.log]; }
   return { ...r, log };
 }
-function drawPair(fx, opts){
+function drawPair(asked, opts){
+  const { fx, town } = BikeShop.plan(asked);
   const kb = opts.kb;
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
@@ -50,6 +51,8 @@ function drawPair(fx, opts){
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];
   // the same over a corner, where the game draws the square diagonally across
   for (const s of fx.diagonals || []) for (const [m, o] of [[s.a, s.b], [s.b, s.a]]) if (maps[o].sec === 'petalburg' && own[m] !== 'petalburg' && G.corner(maps[m], m === s.a ? s.side : { SE:'NW', SW:'NE' }[s.side]).some(c => (maps[m].blocks[c] & 0x3ff) >= 512)) maps[o].sec = own[m];
+  // the bike shop's sign goes up before the gates look
+  const shop = BikeShop.open(town, maps.map((m, i) => ({ blocks:m.blocks, w:m.w, x:m.x, y:m.y, buildings:res.squares[i].buildings, pairs:() => G.kbIndex(kb, m.sec, approved).pairs })));
   // scenery maps: every tile blocks, so the river can't be surfed out of the region
   const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
   // the Cycling Road: who offers the timed ride at each ramp, on the ground as it was solved, and how long the ride is
@@ -68,7 +71,7 @@ function drawPair(fx, opts){
             ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}), ...(under.length ? { dives:{ ...dived, issues:dived.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, ...snowy(i), ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.parks ? { parks:q.parks } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.raised ? { raised:q.raised } : {}), ...(q.sheer ? { sheer:q.sheer } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(shop ? { bikeShop:shop } : {}), ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
   };
 }
 

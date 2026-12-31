@@ -232,7 +232,7 @@ const REGIONS = {
     const squares = [{ x:0, y:1, ports:{ E:7 }, ...town(['pokemonCenter', 'house', 'house']) },
       { x:1, y:1, role:'river crossing', ports:{ W:7, E:7 }, path:[63, 64, 70, 71], ...still, landings:[{ cell:64, side:'E' }, { cell:70, side:'W' }], swim:[['W'], ['E']], ...wet(RIVER.join('')), flat:true, deck:true },
       { x:2, y:1, ports:{ W:7 }, ...town(['mart', 'house', 'house']) }, { x:1, y:0, ...past(RIVER[0].repeat(9)) }, { x:1, y:2, ...past(RIVER[8].repeat(9)) }];
-    return { format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js deckTowns (written by hand, seed 9702)', N:36, per:9, cell:4, seed:9702, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, squares, ...require('./fromPlan.js').joins(squares, 9, (x, y) => squares.some(q => x >= q.x*9 && y >= q.y*9 && x < q.x*9 + 9 && y < q.y*9 + 9 && q.water[(y - q.y*9)*9 + x - q.x*9] === '1')) }; },
+    return { format:'poke-region-map-solver-fixture/1', source:'overworld/solver/makeFixture.js deckTowns (written by hand, seed 9702)', bikeShop:true, N:36, per:9, cell:4, seed:9702, secondary:'rustboro', pathWidth:3, trailWidth:2, border:BORDER, squares, ...require('./fromPlan.js').joins(squares, 9, (x, y) => squares.some(q => x >= q.x*9 && y >= q.y*9 && x < q.x*9 + 9 && y < q.y*9 + 9 && q.water[(y - q.y*9)*9 + x - q.x*9] === '1')) }; },
   sheerCliffs:() => { const fx = makeWoodsFixture('sheerCliffs', 9522, CLIFFS); for (const q of fx.squares){ q.flat = true; if (q.x === q.y) q.sheer = true; } return fx; },
   harbor:() => makeHarborFixture('harbor', 9101).fixture,
   gorge:() => makeHarborFixture('gorge', 9404, { steep:[[2, 1], [3, 1]] }).fixture,
