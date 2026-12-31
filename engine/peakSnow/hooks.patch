@@ -12,8 +12,20 @@ index 02e08133..64e75f66 100644
  
  extern const enum Direction gStandardDirections[];
  
+diff --git a/include/fieldmap.h b/include/fieldmap.h
+index a8ab957a..09658179 100644
+--- a/include/fieldmap.h
++++ b/include/fieldmap.h
+@@ -55,6 +55,7 @@ void InitTrainerHillMap(void);
+ void InitBattlePyramidMap(bool8 setPlayerPosition);
+ void CopyMapTilesetsToVram(struct MapLayout const *mapLayout);
+ void LoadMapTilesetPalettes(struct MapLayout const *mapLayout);
++void ReloadPrimaryTilesetPalette(struct MapLayout const *mapLayout);
+ void LoadSecondaryTilesetPalette(struct MapLayout const *mapLayout, bool8 skipFaded);
+ void CopySecondaryTilesetToVramUsingHeap(struct MapLayout const *mapLayout);
+ void CopyPrimaryTilesetToVram(struct MapLayout const *mapLayout);
 diff --git a/include/tilesets.h b/include/tilesets.h
-index a13a19cb..d9fc4434 100644
+index a13a19cb..08c42b0e 100644
 --- a/include/tilesets.h
 +++ b/include/tilesets.h
 @@ -3,6 +3,7 @@
@@ -24,11 +36,14 @@ index a13a19cb..d9fc4434 100644
  
  extern const struct Tileset *const gTilesetPointer_SecretBase;
  extern const struct Tileset *const gTilesetPointer_SecretBaseRedCave;
-@@ -12,6 +13,7 @@ extern const struct Tileset gTileset_BuildingFrlg;
+@@ -12,6 +13,10 @@ extern const struct Tileset gTileset_BuildingFrlg;
  extern const struct Tileset gTileset_BrendansMaysHouse;
  extern const struct Tileset gTileset_GenericBuilding1;
  extern const struct Tileset gTileset_General;
 +extern const struct Tileset gTileset_GeneralSnow;
++extern const struct Tileset gTileset_GeneralSnow1;
++extern const struct Tileset gTileset_GeneralSnow2;
++extern const struct Tileset gTileset_GeneralSnow3;
  extern const struct Tileset gTileset_Petalburg;
  extern const struct Tileset gTileset_Rustboro;
  extern const struct Tileset gTileset_Fallarbor;
@@ -60,10 +75,10 @@ index 4e53633c..c26130aa 100755
  const u32 gFieldEffectObjectPic_JumpTallGrass[] = INCGFX_U32("graphics/field_effects/pics/jump_tall_grass.png", ".4bpp", "-mwidth 2 -mheight 1");
  const u32 gUnusedGrass3[] = INCGFX_U32("graphics/field_effects/pics/unused_grass_3.png", ".4bpp", "-mwidth 2 -mheight 2");
 diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
-index c7702c23..d7fabc3c 100644
+index c7702c23..2d790349 100644
 --- a/src/data/tilesets/headers.h
 +++ b/src/data/tilesets/headers.h
-@@ -41,6 +41,18 @@ const struct Tileset gTileset_General =
+@@ -41,6 +41,52 @@ const struct Tileset gTileset_General =
      .callback = InitTilesetAnim_General,
  };
  
@@ -79,22 +94,78 @@ index c7702c23..d7fabc3c 100644
 +    .callback = InitTilesetAnim_General,
 +};
 +
++// General for routes and towns with snow, thin (1) to deep (3): its colours change as they are loaded (src/snowy_ground.c)
++const struct Tileset gTileset_GeneralSnow1 =
++{
++    .isCompressed = TRUE,
++    .isSecondary = FALSE,
++    .tiles = gTilesetTiles_General,
++    .palettes = gTilesetPalettes_General,
++    .metatiles = gMetatiles_General,
++    .metatileAttributes = gMetatileAttributes_General,
++    .callback = InitTilesetAnim_General,
++};
++
++const struct Tileset gTileset_GeneralSnow2 =
++{
++    .isCompressed = TRUE,
++    .isSecondary = FALSE,
++    .tiles = gTilesetTiles_General,
++    .palettes = gTilesetPalettes_General,
++    .metatiles = gMetatiles_General,
++    .metatileAttributes = gMetatileAttributes_General,
++    .callback = InitTilesetAnim_General,
++};
++
++const struct Tileset gTileset_GeneralSnow3 =
++{
++    .isCompressed = TRUE,
++    .isSecondary = FALSE,
++    .tiles = gTilesetTiles_General,
++    .palettes = gTilesetPalettes_General,
++    .metatiles = gMetatiles_General,
++    .metatileAttributes = gMetatileAttributes_General,
++    .callback = InitTilesetAnim_General,
++};
++
  const struct Tileset gTileset_Petalburg =
  {
      .isCompressed = TRUE,
+diff --git a/src/field_door.c b/src/field_door.c
+index 1358374a..127bc099 100644
+--- a/src/field_door.c
++++ b/src/field_door.c
+@@ -6,6 +6,7 @@
+ #include "metatile_behavior.h"
+ #include "task.h"
+ #include "tilesets.h"
++#include "snowy_ground.h"
+ #include "constants/songs.h"
+ #include "constants/metatile_labels.h"
+ 
+@@ -1229,7 +1230,7 @@ static const struct DoorGraphics *GetDoorGraphics(const struct DoorGraphics *gfx
+ {
+     while (gfx->tiles != NULL)
+     {
+-        if (gfx->metatileNum == metatileNum && (gfx->tileset == gMapHeader.mapLayout->primaryTileset || gfx->tileset == gMapHeader.mapLayout->secondaryTileset))
++        if (gfx->metatileNum == metatileNum && (gfx->tileset == TilesetWithoutSnow(gMapHeader.mapLayout->primaryTileset) || gfx->tileset == gMapHeader.mapLayout->secondaryTileset))
+             return gfx;
+         gfx++;
+     }
 diff --git a/src/field_effect.c b/src/field_effect.c
-index 8e03db31..55e584bd 100644
+index 8e03db31..53cfa66c 100644
 --- a/src/field_effect.c
 +++ b/src/field_effect.c
-@@ -33,6 +33,7 @@
+@@ -33,6 +33,8 @@
  #include "trainer_pokemon_sprites.h"
  #include "trig.h"
  #include "util.h"
 +#include "tilesets.h"
++#include "snowy_ground.h"
  #include "constants/event_objects.h"
  #include "constants/event_object_movement.h"
  #include "constants/field_effects.h"
-@@ -869,8 +870,14 @@ static bool32 ShouldFieldEffectBeFogBlended(u8 *script)
+@@ -869,8 +871,18 @@ static bool32 ShouldFieldEffectBeFogBlended(u8 *script)
  
  void FieldEffectScript_LoadFadedPalette(u8 **script)
  {
@@ -108,9 +179,46 @@ index 8e03db31..55e584bd 100644
 +        palette = &gSpritePalette_GeneralFieldEffect1Snow;
 +#endif
 +    paletteSlot = LoadSpritePalette(palette);
++#if !IS_FRLG
++    if (palette == &gSpritePalette_GeneralFieldEffect1)
++        SnowOnGrassEffect(paletteSlot);
++#endif
      (*script) += 4;
      SetPaletteColorMapType(paletteSlot + 16, T1_READ_8(*script));
      (*script)++;
+diff --git a/src/fieldmap.c b/src/fieldmap.c
+index b3451193..7cf99bee 100644
+--- a/src/fieldmap.c
++++ b/src/fieldmap.c
+@@ -11,6 +11,7 @@
+ #include "palette.h"
+ #include "pokenav.h"
+ #include "script.h"
++#include "snowy_ground.h"
+ #include "secret_base.h"
+ #include "trainer_hill.h"
+ #include "tv.h"
+@@ -1025,11 +1026,20 @@ void CopySecondaryTilesetToVramUsingHeap(struct MapLayout const *mapLayout)
+ static void LoadPrimaryTilesetPalette(struct MapLayout const *mapLayout)
+ {
+     LoadTilesetPalette(mapLayout->primaryTileset, 0, GetNumPalsInPrimary(mapLayout) * PLTT_SIZE_4BPP, FALSE, GetNumPalsInPrimary(mapLayout));
++    SnowOnTilesetPalettes(mapLayout, 0, GetNumPalsInPrimary(mapLayout), FALSE);
+ }
+ 
+ void LoadSecondaryTilesetPalette(struct MapLayout const *mapLayout, bool8 skipFaded)
+ {
+     LoadTilesetPalette(mapLayout->secondaryTileset, GetNumPalsInPrimary(mapLayout) * 16, (NUM_PALS_TOTAL - GetNumPalsInPrimary(mapLayout)) * PLTT_SIZE_4BPP, skipFaded, GetNumPalsInPrimary(mapLayout));
++    SnowOnTilesetPalettes(mapLayout, GetNumPalsInPrimary(mapLayout), NUM_PALS_TOTAL - GetNumPalsInPrimary(mapLayout), skipFaded);
++}
++
++// On foot into a map with other snow: General's colours too, which otherwise stay as they are from map to map
++void ReloadPrimaryTilesetPalette(struct MapLayout const *mapLayout)
++{
++    LoadTilesetPalette(mapLayout->primaryTileset, 0, GetNumPalsInPrimary(mapLayout) * PLTT_SIZE_4BPP, TRUE, GetNumPalsInPrimary(mapLayout));
++    SnowOnTilesetPalettes(mapLayout, 0, GetNumPalsInPrimary(mapLayout), TRUE);
+ }
+ 
+ void CopyMapTilesetsToVram(struct MapLayout const *mapLayout)
 diff --git a/src/graphics.c b/src/graphics.c
 index 4ac676cd..1258984d 100644
 --- a/src/graphics.c
@@ -142,3 +250,37 @@ index 4ac676cd..1258984d 100644
  const u32 gTilesetTiles_General[] = INCGFX_U32("data/tilesets/primary/general/tiles.png", ".4bpp.smol");
  
  // trade/egg hatch
+diff --git a/src/overworld.c b/src/overworld.c
+index 4d01b45e..6f9009c3 100644
+--- a/src/overworld.c
++++ b/src/overworld.c
+@@ -62,6 +62,7 @@
+ #include "secret_base.h"
+ #include "sound.h"
+ #include "sprite.h"
++#include "snowy_ground.h"
+ #include "start_menu.h"
+ #include "string_util.h"
+ #include "task.h"
+@@ -872,6 +873,8 @@ bool8 SetDiveWarpDive(u16 x, u16 y)
+ 
+ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
+ {
++    u32 snow = SnowLevel(gMapHeader.mapLayout);
++
+     SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, -1, -1);
+ 
+     // Dont transition map music between BF Outside West/East
+@@ -904,6 +907,12 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
+     LoadSecondaryTilesetPalette(gMapHeader.mapLayout, TRUE); // skip copying to Faded, gamma shift will take care of it
+ 
+     ApplyWeatherColorMapToPals(GetNumPalsInPrimary(gMapHeader.mapLayout), NUM_PALS_TOTAL - GetNumPalsInPrimary(gMapHeader.mapLayout)); // palettes [6,12]
++    if (SnowLevel(gMapHeader.mapLayout) != snow)
++    {
++        ReloadPrimaryTilesetPalette(gMapHeader.mapLayout);
++        ApplyWeatherColorMapToPals(0, GetNumPalsInPrimary(gMapHeader.mapLayout));
++        ReloadGrassEffect();
++    }
+ 
+     InitSecondaryTilesetAnimation();
+     UpdateLocationHistoryForRoamer();

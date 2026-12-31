@@ -139,6 +139,12 @@ out are this project's.
     https://www.deviantart.com/aveontrainer/art/Sewer-Tileset-850245031), Rahtak
     (made them insertable)
 
+Snowy ground: a ROM built with the "peakSnow" patch set colours routes, towns and
+forests under snow with palettes of "Emerald Slide" (also "Vanilla With Snow")
+from the same repo, on the same terms. The build downloads them; none are kept in
+this repository. By Ryu (winter theme and palette), Archie (Emerald Slide),
+Pawkkie (changes to both).
+
 Shady forest: a ROM built with the "shadyForest" patch set draws some deep
 forests with "Shady Forest Secondary" from the same repo, on the same terms. The
 build downloads it; none of it is kept in this repository. The ponds in it are

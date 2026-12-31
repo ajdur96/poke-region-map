@@ -42,7 +42,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
 INSIDE = {'shadyforest': ('gTileset_General', 'gTileset_ShadyForest'), 'bricksewer': ('gTileset_General', 'gTileset_BrickSewer'), 'landfill': ('gTileset_General', 'gTileset_Landfill'), 'wastehall': ('gTileset_General', 'gTileset_WasteHall'), 'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater'), 'coralreef': ('gTileset_General', 'gTileset_CoralReef')}
-SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
+SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow; followed by 1 to 3, for ground under thin to deep snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
 SIDE = {'N': 'up', 'S': 'down', 'W': 'left', 'E': 'right'}
@@ -67,9 +67,14 @@ def addedSets(solved):
         # a tileset in colours of its own is needed even where only the tiles it copies are drawn
         if 'copyOf' in added and any(sec == added['secondary'] for sec, _ in drawn) or any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
             out += [name, *added.get('needs', [])]
-    if any(f.get('snow') for i in solved.get('interiors', []) for f in i['floors']):
+    if any(f.get('snow') for i in solved.get('interiors', []) for f in i['floors']) or any(q.get('snow') for q in solved['squares']):
         out.append('peakSnow')
     return sorted(set(out))
+
+
+def underSnow(primary, snow):
+    """The primary tileset of a map: a peak's snow is True, the level of the snow on other ground a number (overworld/solver/snow.js)."""
+    return primary if not snow else SNOW if snow is True else f'{SNOW}{snow}'
 
 
 def borderBlock(solved):
@@ -230,7 +235,7 @@ def insideMaps(solved, names, name):
                                       {'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': f'{folder}_EventScript_LockedDoor'} for x, y in f.get('locked', [])] + signs,
                 },
                 'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', 'width': f['w'], 'height': f['h'],
-                           'primary_tileset': SNOW if f.get('snow') else INSIDE[own][0], 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
+                           'primary_tileset': underSnow(INSIDE[own][0], f.get('snow')), 'secondary_tileset': INSIDE[own][1], 'layout_version': 'emerald'},
                 'blocks': splitBlocks(f['blocks'], f['w'], f['h']),
                 'border': {'metatile': [border[:2], border[2:]] if isinstance(border, list) else [[border]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
@@ -454,6 +459,7 @@ def build(solved, name, start=None):
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
+        primary = underSnow(primary, q.get('snow'))
         scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road

@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import cutTileset  # noqa: E402
 import encounters  # noqa: E402
 import mapFormat  # noqa: E402
+import teamAqua  # noqa: E402
 
 NUM_PRIMARY = 512  # metatiles in an Emerald primary tileset; secondary ids start here
 FIRST_SECONDARY_TILE, NUM_SECONDARY_TILES, FIRST_SECONDARY_PALETTE = 512, 512, 6
@@ -273,6 +274,45 @@ def snowColour(c):
     return c
 
 
+SLIDE = 'Tilesets/The Great Tileset Exchange/Full Tilesets/Emerald Slide/'       # General in winter colours, in Team Aqua's Asset Repo (NOTICE)
+SLIDE_SLOTS = (2, 3)                                 # the palettes it recolours for trees and grass, and for rock
+SNOW_LEVELS = 3                                      # how deep snow lies: thin, thicker, deep
+GRASS_EFFECT = {(74, 90, 8): (20, 82, 23), (49, 65, 0): (20, 82, 23)}          # the dark greens only the grass that parts has
+
+
+def rgb555(c):
+    return sum((v >> 3) << 5*k for k, v in enumerate(c))
+
+
+def snowGround(general, slide):
+    """(palettes by level and slot, {a green of General's ground: its colour by level}) from General's palettes and Emerald Slide's {slot: palette}. Thinner snow lies part of the way between the two."""
+    mix = lambda a, b, level: tuple(round(x + (y - x)*level/SNOW_LEVELS) for x, y in zip(a, b))          # noqa: E731
+    levels = range(1, SNOW_LEVELS + 1)
+    palettes = [[[mix(a, b, level) for a, b in zip(general[k], slide[k])] for k in SLIDE_SLOTS] for level in levels]
+    greens = dict(GRASS_EFFECT)
+    for k in reversed(SLIDE_SLOTS):                  # grass has the last word
+        greens.update({a: b for a, b in zip(general[k], slide[k]) if a[1] > a[0] + 8 and a[1] >= a[2]})
+    return palettes, {a: [mix(a, b, level) for level in levels] for a, b in greens.items()}
+
+
+def snowGroundHeader(engine):
+    """src/data/snow_colours.h, which src/snowy_ground.c lays snow with, from the downloaded palettes."""
+    try:
+        folder = teamAqua.fetch([f'{SLIDE}{k:02d}.pal' for k in SLIDE_SLOTS])
+    except teamAqua.DownloadError as err:
+        raise EnginePatchError(f'peakSnow: {err}')
+    slide = {}
+    for k in SLIDE_SLOTS:
+        with open(os.path.join(folder, *SLIDE.split('/')[:-1], f'{k:02d}.pal'), encoding='ascii') as f:
+            slide[k] = [tuple(map(int, s.split())) for s in f.read().split('\n')[3:19]]
+    palettes, greens = snowGround(cutTileset.readPalettes(os.path.join(engine, 'data', 'tilesets', 'primary', 'general')), slide)
+    row = lambda colours: '{' + ', '.join(f'0x{rgb555(c):04X}' for c in colours) + '}'          # noqa: E731
+    with open(os.path.join(engine, 'src', 'data', 'snow_colours.h'), 'w', encoding='ascii') as f:
+        f.write(f'// Made by engine/enginePatches.py\n#define SNOW_FIRST_SLOT {SLIDE_SLOTS[0]}\n\nstatic const u16 sSnowPalettes[{SNOW_LEVELS}][{len(SLIDE_SLOTS)}][16] =\n{{\n'
+                + ''.join('    {' + ',\n     '.join(map(row, level)) + '},\n' for level in palettes) + f'}};\n\nstatic const u16 sGreens[{len(greens)}] = {row(greens)};\n'
+                + f'static const u16 sSnow[{SNOW_LEVELS}][{len(greens)}] =\n{{\n' + ''.join(f'    {row([v[k] for v in greens.values()])},\n' for k in range(SNOW_LEVELS)) + '};\n')
+
+
 def writePalette(path, colours):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='ascii', newline='') as f:
@@ -377,7 +417,7 @@ GENERATORS = {'surfMons': surfSheets,
               'sewer': lambda engine: newTileset(engine, 'sewer'),
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),
-              'peakSnow': snowPalettes,
+              'peakSnow': lambda engine: snowGroundHeader(engine) or snowPalettes(engine),
               'projectConfig': lambda engine: setConfig(engine, 'projectConfig'),
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 

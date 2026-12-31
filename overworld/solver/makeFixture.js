@@ -11,7 +11,7 @@
 // Usage: node overworld/solver/makeFixture.js            (writes them all into overworld/solver/fixtures/)
 'use strict';
 const fs = require('fs'), path = require('path');
-const OG = require('../overworldGen.js'), { crossWater, slidePorts } = require('./plan.js'), { fromPlan } = require('./fromPlan.js');
+const OG = require('../overworldGen.js'), { crossWater, slidePorts } = require('./plan.js'), { fromPlan } = require('./fromPlan.js'), { laySnow } = require('./snow.js');
 
 // O7: the trees past the region's edge, the 2×2 border block of Routes 119, 120 and 123 (General column trees)
 const BORDER = [[198, 199], [199, 198]];
@@ -194,6 +194,10 @@ const REGIONS = {
   ruins:() => makeLandmarkFixture('ruins', 8506, RUIN_MARKS, FOUR),
   caves:() => makeLandmarkFixture('caves', 8606, CAVE_MARKS, FOUR),
   peak:() => { const fx = makeLandmarkFixture('peak', 8607, PEAK_MARKS, FOUR); fx.squares.find(q => q.x === 1 && q.y === 1).landmark.peakTemp = -4; return fx; },      // cold enough for snow
+  // O8a snow: four squares in a row, round a corner: deep snow with a forest to walk into, a town in thinner snow, the last of it, and green ground
+  snow:() => { const fx = makeLandmarkFixture('snow', 8620, [[0, 0, 'deep-forest']], { water:false, missing:[[0, 1], [1, 1], [0, 2], [1, 2], [2, 2]], links:[[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 2, 1]] });
+    const town = fx.squares.find(q => q.x === 1); town.town = { buildings:['pokemonCenter', 'mart', 'house', 'house'] }; town.mass = town.mass.replace(/1/g, '0');
+    laySnow(fx.squares, (x, y) => (x + y ? 5 : -2), 0); return fx; },
   tucked:() => makeLandmarkFixture('tucked', 8615, TUCKED_MARKS, FOUR),
   range:() => { const fx = makeLandmarkFixture('range', 8712, RANGE_MARKS, FOUR), at = (x, y) => fx.squares.findIndex(q => q.x === x && q.y === y); for (const q of fx.squares) q.rocky = true;
     const { pastRocky, joins } = require('./fromPlan.js'), none = { role:'beyond', look:true, rocky:true, ports:{}, path:[], trail:[], junction:null, crossings:[], mass:'1'.repeat(81), water:'0'.repeat(81) };

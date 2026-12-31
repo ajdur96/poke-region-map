@@ -20,6 +20,7 @@
 //   sea       a boundary the plan crosses by sea stays water; its squares get no road there, only ground to land on
 //   relief    with plan.elev, each square's rise (the spread of its land's height, highest and lowest tenth left out) and its
 //             highest cell: where the hills go first (relief.js). Without it every square counts as level, and hills still stand
+//   snow      squares cold enough for it, and the two round them, lie under snow (snow.js)
 //   beyond    squares past the region's edge that the player sees water in are drawn too ("look": nobody can enter them), and those round rocky squares, for a mountain to run off the edge
 //   diagonal  squares that meet at a wet corner are drawn past it, so no border trees stand in the water
 'use strict';
@@ -27,6 +28,7 @@ const { crossWater, slidePorts } = require('./plan.js');
 const { bend, unloop, gorgeRoom } = require('./streams.js');
 const { cityPlan } = require('./cityPlan.js');
 const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js');
+const { laySnow } = require('./snow.js'), { peaks:PEAKS } = require('../dungeonStyles.json');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
@@ -194,6 +196,7 @@ function fromPlan(plan, opts){
   for (const k of new Set([...beyond, ...past])){ const [x, y] = k.split(',').map(Number), m = massOf(x, y, false);
     out.push({ x, y, role:'beyond', look:true, ...(past.has(k) ? { rocky:true } : {}), ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
   markSea(out, per, plan.ocean || [], notes);
+  if (plan.temp){ const w = cw/per, h = ch/per; laySnow(out, (x, y) => plan.temp[clamp(y, h)*w + clamp(x, w)], PEAKS.snowBelow); }
   const { seams, diagonals } = joins(out, per, wet);
   return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
     border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
