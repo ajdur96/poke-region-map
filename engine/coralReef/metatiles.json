@@ -1,12 +1,15 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "The owner's blanket yes to Team Aqua's art, 2026-12-30",
- "note": "A coral reef's sea floor: Underwater Reef Secondary of Team Aqua's Asset Repo, downloaded when a ROM is built (engine/coralReef/buildReef.py); no pixel or colour of it is stored here. from: the metatile's number there. Its own metatiles have three layers of 8x8 tiles and no behaviours; these have the engine's two, and behaviours as Emerald's sea floor.",
+ "note": "A coral reef's sea floor: Underwater Reef Secondary of Team Aqua's Asset Repo, downloaded when a ROM is built (engine/aquaTileset.py); no pixel or colour of it is stored here. from: the metatile's number there. Its own metatiles have three layers of 8x8 tiles and no behaviours; these have the engine's two, and behaviours as Emerald's sea floor.",
  "tileset": "gTileset_CoralReef",
  "secondary": "coralreef",
  "folder": "data/tilesets/secondary/coral_reef",
  "newTileset": true,
  "art": "teamAqua",
+ "source": "Tilesets/The Great Tileset Exchange/Full Tilesets/Underwater Reef Secondary/",
+ "anim": {"name": "seaweed", "source": "anim/seaweed", "palette": 6, "to": "anim/seaweed"},
+ "tint": "underwater",
  "vanillaCount": 0,
  "metatiles": [
   {"id": 512, "name": "sand", "from": 1, "like": 1, "behaviour": "NO_SURFACING", "collision": 0, "elevation": 3},
