@@ -68,6 +68,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
           python tools/overworld/regionCheck.py tests/fixtures/hollow-logs-package
+          python tools/overworld/regionCheck.py tests/fixtures/meadow-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
           python tools/overworld/regionCheck.py tests/fixtures/wide-river-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
@@ -319,6 +320,10 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/hollow-logs-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/logs_report.json"
           python3 tests/emu/hollowLogsTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/hollowLogs"
+      - name: Clear an overgrown meadow, grazed and then burnt, saving halfway, until that part of the grassland is restored (C2)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/meadow-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/meadow_report.json"
+          python3 tests/emu/meadowTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/meadow"
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

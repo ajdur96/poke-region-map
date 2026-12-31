@@ -522,3 +522,239 @@ HollowLogs_Text_LastSpot:
 HollowLogs_Text_BusyElsewhere:
 	.string "I heard you're helping somebody else\n"
 	.string "right now. Come back when it's done!$"
+
+
+@ T4, the overgrown meadow. The map of a grassland spot sets VAR_MEADOW_CORNER and VAR_MEADOW_SIZE when it is loaded, goes to
+@ Meadow_EventScript_OnLoad, and has one person with Meadow_EventScript_Picnicker.
+@ The words are Claude's draft.
+Meadow_EventScript_OnLoad::
+	callnative Meadow_OnLoad
+	end
+
+Meadow_EventScript_Picnicker::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Meadow_EventScript_PicnickerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Meadow_EventScript_PicnickerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Meadow_EventScript_PicnickerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Meadow_EventScript_PicnickerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Meadow_EventScript_PicnickerHelperGone
+	msgbox Meadow_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Meadow_EventScript_PicnickerLater
+Meadow_EventScript_PicnickerPick:
+	msgbox Meadow_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Meadow_EventScript_PicnickerLater
+	case HELPER_NOT_ABLE, Meadow_EventScript_PicnickerNotAble
+	case HELPER_WRONG_KIND, Meadow_EventScript_PicnickerWrongKind
+	case HELPER_NOT_LOCAL, Meadow_EventScript_PicnickerNotLocal
+Meadow_EventScript_PicnickerStarted:
+	msgbox Meadow_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Meadow_EventScript_PicnickerHelperGone:
+	msgbox Meadow_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Meadow_EventScript_PicnickerLater
+	goto Meadow_EventScript_PicnickerPick
+
+Meadow_EventScript_PicnickerNotAble:
+	msgbox Meadow_Text_NotAble, MSGBOX_DEFAULT
+	goto Meadow_EventScript_PicnickerPick
+
+Meadow_EventScript_PicnickerWrongKind:
+	msgbox Meadow_Text_WrongKind, MSGBOX_DEFAULT
+	goto Meadow_EventScript_PicnickerPick
+
+Meadow_EventScript_PicnickerNotLocal:
+	msgbox Meadow_Text_NotLocal, MSGBOX_DEFAULT
+	goto Meadow_EventScript_PicnickerPick
+
+Meadow_EventScript_PicnickerNoHelper:
+	msgbox Meadow_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Meadow_EventScript_PicnickerBusy:
+	msgbox Meadow_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Meadow_EventScript_PicnickerLater:
+	msgbox Meadow_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Meadow_EventScript_PicnickerDone:
+	msgbox Meadow_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the growth: the helper steps up beside the player's place, eats or burns the patch and steps back
+Meadow_EventScript_Growth::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Meadow_EventScript_TooThick
+	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
+	call EventScript_FollowerFieldMove
+	copyvar VAR_0x800B, VAR_0x8006
+	callnative Meadow_DoesHelperBurn
+	copyvar VAR_0x8007, VAR_RESULT
+	call_if_eq VAR_0x8007, TRUE, Meadow_EventScript_Burn
+	call_if_eq VAR_0x8007, FALSE, Meadow_EventScript_Graze
+	copyvar VAR_RESULT, VAR_0x8007
+	callnative Meadow_ClearPatch
+	copyvar VAR_0x8007, VAR_RESULT
+	waitse
+	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
+	call Depaving_EventScript_SwapBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	goto_if_ne VAR_0x8007, 0, Meadow_EventScript_End
+	delay 30
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	playse SE_M_MORNING_SUN
+	callnative Meadow_DrawMeadow
+	message Meadow_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_RESULT, 0, Meadow_EventScript_LastSpot
+	call_if_ne VAR_RESULT, 0, Meadow_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Meadow_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Meadow_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Meadow_EventScript_Burn:
+	playse SE_M_EMBER
+	callnative Meadow_LightPatch
+	delay 40
+	playse SE_M_FLAME_WHEEL2
+	delay 40
+	return
+
+Meadow_EventScript_Graze:
+	playse SE_M_BITE
+	delay 20
+	playse SE_M_BITE
+	delay 20
+	playse SE_M_BITE
+	delay 12
+	return
+
+Meadow_EventScript_FaceUp:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceUp
+	waitmovement 0
+	return
+
+Meadow_EventScript_FaceDown:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceDown
+	waitmovement 0
+	return
+
+Meadow_EventScript_FaceLeft:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceLeft
+	waitmovement 0
+	return
+
+Meadow_EventScript_FaceRight:
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_FaceRight
+	waitmovement 0
+	return
+
+Meadow_EventScript_LastSpot:
+	message Meadow_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Meadow_EventScript_SpotsLeft:
+	message Meadow_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Meadow_EventScript_TooThick:
+	msgbox Meadow_Text_TooThick, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Meadow_Text_NoHelper:
+	.string "This was the best picnic meadow around,\n"
+	.string "before the dry grass took over.\p"
+	.string "Nothing else can grow under it.\p"
+	.string "A Pokémon that grazes could eat it down.\n"
+	.string "One that breathes fire could burn it off,\l"
+	.string "one patch at a time.\p"
+	.string "But it has to be one that was caught in\n"
+	.string "the grassland. They know how it grows.$"
+
+Meadow_Text_WillYouHelp:
+	.string "This was the best picnic meadow around,\n"
+	.string "before the dry grass took over.\p"
+	.string "You have a grassland Pokémon that can\n"
+	.string "clear it!\p"
+	.string "Will you help me bring the meadow back?$"
+
+Meadow_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Meadow_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Meadow_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Meadow_Text_WrongKind:
+	.string "{STR_VAR_1} doesn't graze, and it has\n"
+	.string "no fire to burn with.$"
+
+Meadow_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in the grassland.\n"
+	.string "It doesn't know how it grows.$"
+
+Meadow_Text_HowTo:
+	.string "Have {STR_VAR_1} clear the dry grass,\n"
+	.string "patch by patch. Green will follow!$"
+
+Meadow_Text_Later:
+	.string "I'll be here. The sandwiches will keep.$"
+
+Meadow_Text_Done:
+	.string "Look at all the flowers!\p"
+	.string "I brought a blanket, and I'm sharing it\n"
+	.string "with more Pokémon every day.$"
+
+Meadow_Text_TooThick:
+	.string "The dry grass is taller than you are.\n"
+	.string "There's no way through.$"
+
+Meadow_Text_Restored:
+	.string "The whole meadow can breathe again!\n"
+	.string "Wild Pokémon are coming back here.$"
+
+Meadow_Text_SpotsLeft:
+	.string "Overgrown meadows still in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Meadow_Text_LastSpot:
+	.string "That was the last one. Every meadow in\n"
+	.string "the region is green again!$"
+
+Meadow_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"

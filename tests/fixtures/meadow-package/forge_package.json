@@ -1,0 +1,134 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "restorationTasks",
+    "regionBlock",
+    "projectConfig"
+  ],
+  "maps": [
+    {
+      "file": "maps/Meadow_0_0.json",
+      "group": "gMapGroup_Meadow"
+    },
+    {
+      "file": "maps/Meadow_1_0.json",
+      "group": "gMapGroup_Meadow"
+    },
+    {
+      "file": "maps/Meadow_0_1.json",
+      "group": "gMapGroup_Meadow"
+    },
+    {
+      "file": "maps/Meadow_1_1.json",
+      "group": "gMapGroup_Meadow"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_MEADOW_0_0",
+    "x": 20,
+    "y": 28
+  },
+  "region": {
+    "name": "Meadow",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_MEADOW_0_0",
+        "openings": {
+          "E": [
+            719,
+            755,
+            791,
+            827,
+            863
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_MEADOW_1_0",
+        "openings": {
+          "W": [
+            684,
+            720,
+            756,
+            792,
+            828
+          ]
+        }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_MEADOW_0_1",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_MEADOW_1_1",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ]
+  }
+}

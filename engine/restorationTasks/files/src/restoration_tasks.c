@@ -1,6 +1,6 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
-// Hollow logs (T2), for temperate forests: at the end of the file.
+// Hollow logs (T2), for temperate forests, and the overgrown meadow (T4), for grasslands: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -68,6 +68,7 @@ static const u8 sPavement[SQUARE_SIZE][2 * SQUARE_SIZE] =
 extern const u8 Depaving_EventScript_Pavement[];
 extern const u8 Depaving_EventScript_Soil[];
 extern const u8 HollowLogs_EventScript_Log[];
+extern const u8 Meadow_EventScript_Growth[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -79,6 +80,11 @@ static bool32 IsParkingLot(void)
 static bool32 HasLogs(void)
 {
     return VarGet(VAR_LOG_COUNT) != 0;
+}
+
+static bool32 HasMeadow(void)
+{
+    return VarGet(VAR_MEADOW_SIZE) != 0;
 }
 
 // The task of the current map is the one under way
@@ -113,6 +119,12 @@ static u32 CheckForTask(struct Pokemon *mon)
 {
     if (HasLogs())
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
+    if (HasMeadow())
+    {
+        u32 grazer = CheckHelper(mon, BIOME_T4, sGrazers, ARRAY_COUNT(sGrazers));
+
+        return grazer == HELPER_WRONG_KIND ? CheckHelper(mon, BIOME_T4, sBurnCrew, ARRAY_COUNT(sBurnCrew)) : grazer;
+    }
     return CheckHelper(mon, BIOME_T7, sPavementBreakers, ARRAY_COUNT(sPavementBreakers));
 }
 
@@ -151,7 +163,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -165,12 +177,16 @@ struct Pokemon *RestorationTask_GetFollower(void)
     return NULL;
 }
 
-static struct Lot GetLot(void)
+static struct Lot UnpackLot(u32 corner, u32 size)
 {
-    u32 corner = VarGet(VAR_LOT_CORNER), size = VarGet(VAR_LOT_SIZE);
     struct Lot lot = {corner & 0xFF, corner >> 8, size & 0xFF, size >> 8};
 
     return lot;
+}
+
+static struct Lot GetLot(void)
+{
+    return UnpackLot(VarGet(VAR_LOT_CORNER), VarGet(VAR_LOT_SIZE));
 }
 
 static bool32 IsInLot(const struct Lot *lot, s32 x, s32 y)
@@ -503,10 +519,14 @@ static const u8 *GetLogScriptAt(s32 x, s32 y)
     return NULL;
 }
 
+static const u8 *GetMeadowScriptAt(s32 x, s32 y);
+
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
     if (IsParkingLot())
         return GetLotScriptAt(x, y);
+    if (HasMeadow())
+        return GetMeadowScriptAt(x, y);
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
 
@@ -651,4 +671,127 @@ void HollowLogs_BufferSpokenTo(void)
             gSpecialVar_0x8008 = person->graphicsId - OBJ_EVENT_GFX_VAR_0;
     }
     HollowLogs_BufferNewcomer();
+}
+
+// The overgrown meadow (T4): the layout holds the meadow, in metatiles of its own so that it can have any shape, and the map's load script
+// draws dry growth over it. The box round it is shared out in patches like a lot. The helper grazes a patch down to the meadow, or burns
+// it to ash, which turns green once the last patch is done.
+#define MEADOW_FIRST 0x3E1 // meadowTiles.json: short grass, flowers, tall grass
+#define MEADOW_COUNT 3
+#define GROWTH_FIRST (MEADOW_FIRST + MEADOW_COUNT) // two to take turns, then two with more of it right above
+#define FIRE_FIRST   (GROWTH_FIRST + 4) // the same
+#define ASH_FIRST    (FIRE_FIRST + 4) // two to take turns
+#define NO_PATCH (-1)
+
+static struct Lot GetMeadow(void)
+{
+    return UnpackLot(VarGet(VAR_MEADOW_CORNER), VarGet(VAR_MEADOW_SIZE));
+}
+
+// The patch a tile of the layout belongs to, or NO_PATCH
+static s32 PatchAt(const struct Lot *meadow, s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+
+    if (!IsInLot(meadow, x, y) || (u32)(layout->map[y * layout->width + x] & MAPGRID_METATILE_ID_MASK) - MEADOW_FIRST >= MEADOW_COUNT)
+        return NO_PATCH;
+    return SquareAt(meadow, x, y);
+}
+
+static bool32 IsOvergrown(s32 patch)
+{
+    return patch != NO_PATCH && !WildZone_IsMapRestored() && !(IsTaskStarted() && (VarGet(VAR_GROWTH_CLEARED) >> patch) & 1);
+}
+
+static bool32 IsBurnt(s32 patch)
+{
+    return !WildZone_IsMapRestored() && IsTaskStarted() && (VarGet(VAR_GROWTH_BURNT) >> patch) & 1;
+}
+
+// The whole meadow as it stands, with one patch on fire or NO_PATCH. Returns the patches still overgrown, a bit each
+static u32 DrawMeadow(s32 onFire)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    struct Lot meadow = GetMeadow();
+    u32 left = 0;
+    s32 x, y;
+
+    for (y = meadow.top; y < meadow.top + meadow.height; y++)
+    {
+        for (x = meadow.left; x < meadow.left + meadow.width; x++)
+        {
+            s32 patch = PatchAt(&meadow, x, y), above = PatchAt(&meadow, x, y - 1);
+            u32 block, turn = (x * 7 + y * 3) % 5 % 2;
+
+            if (patch == NO_PATCH)
+                continue;
+            if (IsOvergrown(patch))
+            {
+                left |= 1 << patch;
+                if (IsOvergrown(above) && (above == onFire) == (patch == onFire))
+                    turn += 2;
+                block = ((patch == onFire ? FIRE_FIRST : GROWTH_FIRST) + turn) | SOLID;
+            }
+            else if (IsBurnt(patch))
+            {
+                block = (ASH_FIRST + turn) | GROUND;
+            }
+            else
+            {
+                block = layout->map[y * layout->width + x];
+            }
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, block);
+        }
+    }
+    return left;
+}
+
+static const u8 *GetMeadowScriptAt(s32 x, s32 y)
+{
+    struct Lot meadow = GetMeadow();
+    s32 patch = PatchAt(&meadow, x - MAP_OFFSET, y - MAP_OFFSET);
+
+    if (!IsOvergrown(patch))
+        return NULL;
+    gSpecialVar_0x8008 = patch;
+    return Meadow_EventScript_Growth;
+}
+
+// The scripts' own
+
+void Meadow_DrawMeadow(void)
+{
+    DrawMeadow(NO_PATCH);
+    DrawWholeMapView();
+}
+
+// When the map is loaded
+void Meadow_OnLoad(void)
+{
+    DrawMeadow(NO_PATCH);
+}
+
+// VAR_RESULT: whether the helper burns the growth, rather than eat it. One that could do both burns it
+void Meadow_DoesHelperBurn(void)
+{
+    struct Pokemon *mon = RestorationTask_GetHelper();
+
+    gSpecialVar_Result = mon != NULL && CheckHelper(mon, BIOME_T4, sBurnCrew, ARRAY_COUNT(sBurnCrew)) == HELPER_FITS;
+}
+
+// VAR_0x8008: the patch
+void Meadow_LightPatch(void)
+{
+    DrawMeadow(gSpecialVar_0x8008);
+    DrawWholeMapView();
+}
+
+// VAR_0x8008: the patch; VAR_RESULT: whether it was burnt, then the patches left
+void Meadow_ClearPatch(void)
+{
+    if (gSpecialVar_Result)
+        VarSet(VAR_GROWTH_BURNT, VarGet(VAR_GROWTH_BURNT) | (1 << gSpecialVar_0x8008));
+    VarSet(VAR_GROWTH_CLEARED, VarGet(VAR_GROWTH_CLEARED) | (1 << gSpecialVar_0x8008));
+    gSpecialVar_Result = DrawMeadow(NO_PATCH);
+    DrawWholeMapView();
 }

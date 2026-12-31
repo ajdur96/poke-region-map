@@ -3,6 +3,7 @@
 
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
 #define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
+#define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
 // Unused in the engine; don't give them to anything else
@@ -10,6 +11,8 @@
 #define VAR_DEPAVING_SMASHED VAR_UNUSED_0x40F9 // a bit for each square
 #define VAR_DEPAVING_PLANTED VAR_UNUSED_0x40FA
 #define VAR_LOGS_CARVED      VAR_UNUSED_0x40F9 // a bit for each log
+#define VAR_GROWTH_CLEARED   VAR_UNUSED_0x40F9 // a bit for each patch
+#define VAR_GROWTH_BURNT     VAR_UNUSED_0x40FA // the ones of them that were burnt
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
 #define VAR_LOT_CORNER VAR_TEMP_C // left + top * 256
@@ -20,6 +23,10 @@
 // and the flags below, in the order of the logs: from the top, then from the left
 #define VAR_LOG_COUNT VAR_TEMP_F
 #define MAX_LOGS 4
+
+// The load script of a map with an overgrown meadow sets these to the box round it, in tiles of its layout
+#define VAR_MEADOW_CORNER VAR_TEMP_A // left + top * 256
+#define VAR_MEADOW_SIZE   VAR_TEMP_B // width + height * 256
 #define FLAG_HIDE_NEWCOMER_1 FLAG_TEMP_1C // to FLAG_TEMP_1F
 
 // Whether a Pokemon can help with a task

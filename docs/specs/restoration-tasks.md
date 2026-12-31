@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7) and the hollow logs (T2) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2) and the overgrown meadow (T4) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -25,6 +25,9 @@ _Design spec, 2026-12-28. Depaving (T7) and the hollow logs (T2) are built in th
 - **The hollow logs (T2, 2026-12-30):** four fallen logs lie in the grass of one map of every forest portion (`overworld/solver/logs.js`), and a Bug Catcher asks for help. With A at a log the helper carves it, and a Pokémon moves in at once and stays for good. The last log restores the portion.
     - **Who moves in** comes from that map's own tables: first the small Pokémon restoration adds there (the Newcomer role), then other small ones that live there. Two of Arlington's 14 maps get only the second kind.
     - **Claude's choices, open to change:** four logs, their look, the Bug Catcher, a different newcomer in each log, every line of dialogue, and one task under way at a time over all biomes.
+- **The overgrown meadow (T4, 2026-12-30):** on one map of every grassland portion (`overworld/solver/meadows.js`), dry grass taller than the player shuts off a meadow of about 12 by 9 tiles, and a Picnicker asks for help. With A at the growth the helper clears a patch of about 4 by 4 tiles. The last patch restores the portion, and the meadow of short grass, flowers and tall grass stays.
+    - **Two ways to clear it:** a Grazer eats a patch down to the meadow. A Burn crew sets it on fire, which leaves ash until the last patch is done, and then all of it turns green. A Pokémon that is both burns it.
+    - **Claude's choices, open to change:** the look of the growth, the fire and the ash, the size, the Picnicker, and every line of dialogue. The edges of the patches stand in for the burn's marked line.
 - Where it fits, the Pokémon that comes home should be one that restoration adds, so the player can then catch it (Claude).
 
 ## 3. The tasks

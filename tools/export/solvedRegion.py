@@ -351,6 +351,17 @@ def logPeople(logs):
            [person(f'OBJ_EVENT_GFX_VAR_{i}', x + 1, y, 'MOVEMENT_TYPE_FACE_DOWN', 'HollowLogs_EventScript_Newcomer', f'FLAG_TEMP_{0x1C + i:X}') for i, (x, y) in enumerate(logs['at'])]
 
 
+def meadowScripts(folder, meadow):
+    """The load script of a map with an overgrown meadow (overworld/solver/meadows.js), for engine/restorationTasks to draw the growth over it."""
+    return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_MEADOW_CORNER, {meadow["x"]} + {meadow["y"]} * 256\n'
+            f'\tsetvar VAR_MEADOW_SIZE, {meadow["w"]} + {meadow["h"]} * 256\n\tgoto Meadow_EventScript_OnLoad\n')
+
+
+def picnicker(meadow):
+    x, y = meadow['asker']
+    return {**gardener({'gardener': (x, y)}), 'graphics_id': 'OBJ_EVENT_GFX_PICNICKER', 'script': 'Meadow_EventScript_Picnicker'}
+
+
 def startSpot(square, w):
     """A walkable road-corridor cell (reserved == 1) in the middle of the square's path, nearest its centre;
     a square with grass trails only gives a trail cell."""
@@ -473,6 +484,8 @@ def build(solved, name, start=None):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
         if q.get('logs'):
             scripts, people = logScripts(), logPeople(q['logs'])
+        if q.get('meadow'):
+            scripts, people = meadowScripts(folder, q['meadow']), [picnicker(q['meadow'])]
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -500,7 +513,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') for q in squares):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') for q in squares):
         patches += LOT_PATCHES
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
