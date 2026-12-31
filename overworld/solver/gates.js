@@ -66,7 +66,7 @@ function withAdded(kb, added){
       tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
     }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
-    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]), ...(m.behaviour ? { behaviour:m.behaviour } : {}) }); cells[m.id] = [[m.collision, m.elevation, 0]];
+    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]), ...(m.behaviour ? { behaviour:m.behaviour } : {}) }); cells[m.id] = [[m.collision, m.elevation, 0], ...(m.alsoShut ? [[1, 0, 0]] : [])];
   }
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }

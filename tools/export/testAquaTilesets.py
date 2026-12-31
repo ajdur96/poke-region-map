@@ -53,6 +53,34 @@ class AquaTilesetsTest(unittest.TestCase):
         self.assertEqual([''.join('0' if v is None else '%x' % v[1] for v in row) for row in shown], rows)
         self.assertEqual({v[0] for row in shown for v in row if v}, {7})
 
+    def testPackedSetsLookLikeTheRepos(self):
+        """Every metatile of a packed set taken whole from the repo, drawn on the engine's two layers, against the repo's three."""
+        import cutTileset
+        engine = os.environ.get('ENGINE_DIR')
+        if not engine:
+            self.skipTest('needs ENGINE_DIR')
+        spec = aqua.readSpec('shadyForest')
+        folder = aqua.source(spec)
+        tiles, palettes, laid = aqua.packed(engine, spec, folder)
+        theirTiles, theirs, theirPalettes = aqua.readTiles(os.path.join(folder, 'tiles.png')), aqua.threeLayers(folder), cutTileset.readPalettes(folder)
+
+        def seen(entries, own, colours):          # from above, all layers together; the engine's own tiles by their number
+            out = [[None]*16 for _ in range(16)]
+            for n, e in enumerate(entries):
+                q, t = n % 4, e & 0x3ff
+                if t and t < aqua.NUM_PRIMARY:
+                    out[q//2*8][q % 2*8] = e
+                elif t:
+                    for y, row in enumerate(aqua.shown(e - aqua.NUM_PRIMARY, own, colours)):
+                        for x, c in enumerate(row):
+                            if c:
+                                out[q//2*8 + y][q % 2*8 + x] = tuple(c)
+            return out
+        for m, (entries, _) in zip(spec['metatiles'], laid):
+            if 'engine' not in m:
+                three = [e for n, layer in m['stack'] for e in theirs[n][4*layer:4*layer + 4]] if 'stack' in m else theirs[m['from']]
+                self.assertEqual(seen(entries, tiles, palettes), seen(three, theirTiles, theirPalettes), m['name'])
+
     def testRefusesThreeLayers(self):
         full = [[[1]*8]*8]
         with self.assertRaises(aqua.AquaError):
@@ -72,14 +100,21 @@ class AquaTilesetsTest(unittest.TestCase):
             rules = json.load(f)['reef']
         sys.path.insert(0, os.path.join(REPO, 'tools', 'overworld'))
         import buildCaveRules
-        for name, pairs in (('coral-reef', rules), ('brick-sewer', buildCaveRules.brickPairs())):
+        with open(os.path.join(REPO, 'overworld', 'metatileKb.json'), encoding='utf-8') as f:
+            kb = json.load(f)
+        for name, pairs in (('coral-reef', rules), ('brick-sewer', buildCaveRules.brickPairs()), ('shady-forest', buildCaveRules.shadyPairs(kb))):
             self.assertEqual([approved[name][d] for d in ('east', 'south')], [pairs[d] for d in ('east', 'south')], name)
 
     def testArtistsAreCredited(self):
         with open(os.path.join(REPO, 'NOTICE'), encoding='utf-8') as f:
             reef, sewer = f.read().split('Coral reef:')[1].split('Brick sewer:')
+        sewer, forest = sewer.split('Shady forest:')
         self.assertEqual([a for a in ('Ekat', 'Vurtax', 'Heartlessdragoon') if a not in reef], [])
         self.assertEqual([a for a in ('Magiscarf', 'Kyle Dove', 'Kane89', 'Aveontrainer', 'Rahtak') if a not in sewer], [])
+        with open(os.path.join(aqua.source(aqua.readSpec('shadyForest')), 'credits.md'), encoding='utf-8') as f:
+            named = [line.strip('- \n').replace('Assembler : ', '') for line in f if line.strip() and not line.strip().endswith(':')]
+        self.assertGreater(len(named), 40)
+        self.assertEqual([a for a in named if a.lower() not in ' '.join(forest.split()).lower()], [])
 
 
 if __name__ == '__main__':

@@ -1196,6 +1196,78 @@ def woods(kb):
     return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
 
 
+def shadyTiles():
+    """A deep forest of dark pines (overworld/solver/forest.js, engine/shadyForest), in the places Petalburg Woods' tiles have. shades: the same trees in blue and in green."""
+    n = named('shadyForest')
+    pair, colours = lambda k: [n[k.format(s)] for s in 'WE'], ('blue', 'green')          # noqa: E731
+    return {'secondary': 'shadyforest', 'grass': n['ground'], 'tall': n['fern'], 'path': pair('path {}'), 'low': pair('log {}'), 'gate': {s: pair(f'gate {s} {{}}') for s in 'NS'}, 'ledge': [n[f'ledge {s}'] for s in 'WME'],
+            'border': [*pair('body blue {}'), *pair('foot blue {}, tip blue')], 'music': 'MUS_PETALBURG_WOODS',
+            'tree': {'crown': pair('tip blue {}'), 'crownTall': pair('tip blue {}, fern'), 'top': pair('body blue {}'), 'topW': n['body blue W'], 'topE': n['body blue E'], 'body': pair('foot blue {}, tip blue'),
+                     'foot': pair('foot blue {}'), 'footW': n['foot blue W'], 'footE': n['foot blue E']},
+            'pond': {k: n[f'pond {k}'] for k in WOODS['pond']},
+            'shades': {'body': [pair(f'body {c} {{}}') for c in colours], 'foot': [pair(f'foot {c} {{}}') for c in colours], 'footTip': [[pair(f'foot {c} {{}}, tip {t}') for t in colours] for c in colours],
+                       'tip': [pair(f'tip {c} {{}}') for c in colours], 'tipTall': [pair(f'tip {c} {{}}, fern') for c in colours], 'ground': [n['ground, tufts'], n['ground, thick']], 'stump': n['stump'], 'dead': [n['dead tree, top'], n['dead tree']]}}
+
+
+def shadyPairs(kb):
+    """What may stand beside what among the dark pines: whatever Emerald shows of the same parts of Petalburg Woods, wherever a tree's two halves and its three rows have one colour, a
+    path and a log their two halves; and bare ground of any kind, stumps and dead trees with ground all round. The generator is checked by it."""
+    n, look, wood = named('shadyForest'), shadyTiles(), woods(kb)
+    plays = collections.defaultdict(set)          # Petalburg's tile -> the pines' that stand in its place
+
+    def match(theirs, ours):
+        if isinstance(theirs, dict):
+            for k in theirs:
+                match(theirs[k], ours[k])
+        elif isinstance(theirs, list):
+            for a, b in zip(theirs, ours):
+                match(a, b)
+        else:
+            plays[theirs] |= set(ours if isinstance(ours, list) else [ours])
+    match({k: WOODS[k] for k in ('grass', 'tall', 'path', 'low', 'gate', 'ledge', 'tree', 'pond')}, look)
+    # a tree's tiles: (row, colour of the tree, half, colour of the tree south of it)
+    of = {}
+    for name, i in n.items():
+        words = name.replace(',', '').split()
+        if words[0] in ('body', 'foot'):
+            of[i] = (words[0], words[1], words[2], words[4] if 'tip' in words else None)
+        elif words[0] == 'tip':
+            of[i] = ('tip', None, words[2], words[1])
+    alike = {name: name.replace('green', 'blue') for name in n}          # the same tile whatever its colours
+    first = {i: [j for other, j in n.items() if alike[other] == alike[name]] for name, i in n.items() if i in of}
+    halves = {n[f'{k} {s}']: s for k in ('path', 'log', 'gate N', 'gate S') for s in 'WE'} | {i: t[2] for i, t in of.items()}
+    variants = lambda i: {k for j in plays[i] for k in first.get(j, [j])}          # noqa: E731
+
+    def fits(d, a, b):
+        p, q = of.get(a), of.get(b)
+        if d == 'east':
+            if halves.get(a) == 'W' or halves.get(b) == 'E':          # two halves of one thing, or grass where only one tile of a tree's row is a tip: never
+                if halves.get(a) != 'W' or halves.get(b) != 'E' or (p is None) != (q is None):
+                    return False
+                return p is None or (p[0], p[1], p[3]) == (q[0], q[1], q[3])
+            return True
+        if (a in halves and b in halves) and halves[a] != halves[b]:
+            return False
+        if q and q[0] == 'body':
+            return p is not None and p[3] == q[1]
+        if q and q[0] == 'foot':
+            return p is not None and p[0] == 'body' and p[1] == q[1]
+        return not (p and (p[0] == 'body' or p[3]))
+    out = {d: {(p, q) for a, b in wood[d] for p in variants(a) for q in variants(b) if fits(d, p, q)} for d in ('east', 'south')}
+    kinds = {look['grass'], *look['shades']['ground']}
+    for d in out:
+        out[d] |= {(p, q) for a, b in out[d] for p in (kinds if a == look['grass'] else [a]) for q in (kinds if b == look['grass'] else [b])}
+    ground, top, dead, stump = kinds | {look['tall']}, n['dead tree, top'], n['dead tree'], n['stump']
+    for i in (top, dead, stump):
+        out['east'] |= {(g, i) for g in ground} | {(i, g) for g in ground}
+    out['south'] |= {(g, i) for g in ground for i in (top, stump)} | {(i, g) for g in ground for i in (dead, stump)} | {(top, dead)}
+    return {d: sorted(map(list, v)) for d, v in out.items()}
+
+
+def shady(kb):
+    return {**shadyTiles(), **shadyPairs(kb)}
+
+
 # Which corners of a mud tile are mud: north-west, north-east, south-west, south-east
 MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
        'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}
@@ -1337,7 +1409,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'brickSewer': brickTiles(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'shady': shady(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'brickSewer': brickTiles(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():
