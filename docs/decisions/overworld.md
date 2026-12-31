@@ -911,7 +911,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30, the bike shop 2026-12-31)
 
 **Decided (owner):**
 
@@ -1024,7 +1024,24 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 - **Saving on the road** ends a ride under way once the game is loaded again. Fainting or leaving the road ends it too. The fastest ride is saved, in Emerald's own variables.
 - **Where people stand:** `deck.js` places the trainers with the deck (`riders`) and the timekeepers on the solved ground (`host`), where they block nobody's way. `gates.js` rides the whole road past the trainers unseen, and refuses a map where that can't be done.
 - **Checked:** 48 of 48 seeds on both fixtures. In 17 of the 48 rows of towns the first square has no straight stretch long enough for a trainer. [In the game](../cycling-road/timed-ride-in-the-game.png) (`tests/emu/cyclingRoadTest.py`): turned away, a battle, turned away again while others are unbeaten, then timed, turned back, 9 points and the first five prizes, a perfect score (the test sets the clock) and the last prize, and no prize twice. On the Acro Bike the whole road took 11.8 seconds without a bump, 9 points.
-- **Not built:** the bike shop, trainers of our own beyond Emerald's five, levels that fit when the player gets there.
+- **Not built:** trainers of our own beyond Emerald's five, levels that fit when the player gets there.
+
+### The bike shop (built 2026-12-31)
+
+**Decided (owner):** "Bike shop near the Cycling Road" (picked from options 2026-12-29): free, in the town closest to a ramp, or in the largest city where a region has no Cycling Road. Picked as the next piece from a card, 2026-12-31.
+
+**How it works** (Claude's design, `overworld/solver/bikeShop.js`):
+
+- **Which town:** distance to a ramp counts in squares. Of two towns as close, the larger one has it. Without a Cycling Road, cities come before towns, then the one with more squares.
+- **The building:** a small town gets Mauville's own shop in place of one of its houses. It keeps 9 tiles off the square's edges, as every tileset of its own does. A city uses one of the houses it already has, because its tileset leaves no room for Mauville's. So does a town where the shop finds no place.
+- **The sign:** Emerald's signpost and its text stand by the door, on plain ground where nobody has to pass.
+- **Inside:** Emerald's room, with Rydel, the helper and both handbooks. The player picks a Mach Bike or an Acro Bike and can swap later. Littleroot and Hoenn are gone from the text (`engine/bikeShop`).
+- **The first door in a town that opens.** The Pokémon Center, the Mart and the houses still don't.
+- **Only on request:** a plan or fixture has a shop when it says `bikeShop`.
+
+**Checked:** 10 of 10 small towns on two layouts got Mauville's shop. Three cities, one in each city look, got a house and a sign. [In the game](../cycling-road/bike-shop-in-the-game.png) (`tests/emu/bikeShopTest.py`) the sign was read, the Mach Bike taken and the shop left again, in [the town by the river](../cycling-road/bike-shop-town.png) and in a paved city.
+
+**Waits for the owner:** Mauville's shop on plain grass with a dirt street in front (`bike-shop` in `approvedPairs.json`), which Emerald never shows.
 
 ### The raised deck (designed 2026-12-29)
 

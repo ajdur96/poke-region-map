@@ -281,6 +281,18 @@ def plan(pkg, maps, kb, doorsOnly=False):
             cur = then[1]
             moves.append((then[0].lower(), owner[cur], then[2]))
             elev = grid[cur][1]
+    # into the bike shop, up to its counter, and out again
+    shop = pkg['region'].get('bikeShop') if not doorsOnly else None
+    if shop:
+        front = at(sq[shop['map']], (shop['door'][0], shop['door'][1] + 1))
+        path, _, elev = way(grid, cur, elev, {front})
+        if path is None:
+            fail(f'no walk reaches the bike shop of {owner[front][0]}')
+        for d in path:
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+            moves.append((d, owner[cur]))
+        x, y = shop['mat']
+        moves += [('U', (shop['room'], x, y), 'warp'), ('U', (shop['room'], x, y - 1)), ('D', (shop['room'], x, y)), ('D', owner[front], 'warp')]
     # the Cycling Road: turned back on foot, then ridden from ramp to ramp over all its squares, where the bike can't be put away; down there it can.
     # Back again below it, by Surf where there is no other way, and there from the south side of the deck to the north, or from its east side to its west
     decks = [s for s in sq.values() if s.get('deck', {}).get('ramp')] if not doorsOnly else []

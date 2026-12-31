@@ -43,6 +43,7 @@ sys.path.insert(0, HERE)
 from measureForestSecondaries import loadClassifier   # noqa: E402
 from mineFeatureCandidates import loadRoutes          # noqa: E402
 from addedMetatiles import loadKb                     # noqa: E402
+from buildKantoSets import BIKE_SHOP                  # noqa: E402
 
 RULES_FORMAT = 'poke-region-map-solver-rules/1'
 NUM_PRIMARY = 512
@@ -191,7 +192,7 @@ def approvedFor(sec, d):
 def buildingCells(engine):
     """{id: building} with its cells as (metatile, collision, elevation), row by row, straight from the vanilla map."""
     layouts = {v['name']: v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if 'name' in v}
-    out = {}
+    out = {'bikeShop': bikeShop()}
     for name, (town, x0, y0, w, h, dx, dy) in BUILDINGS.items():
         lay = layouts[f'{town}_Layout']
         data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
@@ -200,6 +201,15 @@ def buildingCells(engine):
         assert all(c[0] < NUM_PRIMARY for c in cells), f'{name} uses secondary tiles'
         out[name] = {'w': w, 'h': h, 'door': [dx, dy], 'cells': cells}
     return out
+
+
+def bikeShop():
+    """Mauville's bike shop as engine/cyclingRoad cuts it (its metatiles shop0, shop1, ..), the one building of a small town that isn't General's."""
+    with open(os.path.join(ROOT, 'engine', 'cyclingRoad', 'metatiles.json'), encoding='utf-8') as f:
+        added = json.load(f)
+    of, (_, _, _, w, h, dx, dy) = {m['name']: m for m in added['metatiles']}, BIKE_SHOP
+    cells = [(f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation']) for m in (of[f'shop{k}'] for k in range(w*h))]
+    return {'w': w, 'h': h, 'door': [dx, dy], 'far': True, 'cells': cells}          # far: keeps off the square's edges, as every tileset of its own
 
 
 def pavedCity(engine, kb, sec):
@@ -320,7 +330,7 @@ def sheerCells(kb):
     out = {k: (m, *c, 'landmark') for k, (m, *c) in SHEER_GENERAL.items()}
     for m, c, e, _ in out.values():
         assert [c, e] in [t[:2] for t in kb['cells']['general'][str(m)]], f'{m} never carries collision {c}, elevation {e}'
-    return {**out, **{m['name']: (f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation'], 'landmark') for m in added['metatiles']}}
+    return {**out, **{m['name']: (f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation'], 'landmark') for m in added['metatiles'] if not m['name'].startswith('shop')}}
 
 
 def deckCells():

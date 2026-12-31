@@ -14,6 +14,7 @@
 'use strict';
 
 const WIDE = 3, EDGE = 4, GAP = 2, GRASSY = 6;              // street width; tiles kept clear at the square's edge, and between buildings
+const FAR = 9;                                  // the same for a building in a tileset of its own: the game draws the edge of a neighbouring map with the current map's tiles
 const JOG = 4;                                  // a step in a street's outline costs as much as this many points of a layout's score
 const TRIES = 24, MAX_STREET = 12;              // layouts tried; longest side street
 const DROPS = [0, 2, 3, 4, 5, 6];               // how far a side street runs down before its corner
@@ -100,8 +101,8 @@ function layTown(sq, N, C, kit, clear, seed){
     for (const [k, id] of sq.town.buildings.entries()){
       const b = kit[id]; if (!b) throw new Error(`town: no building "${id}" in the rule set`);
       const [dx, dy] = b.door, gap = grassy.has(k) ? 1 : 0, was = jogs(road, N), fronts = gap ? [[dx - 1, WIDE]] : aprons(kit, id); let best = null;
-      const free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (road.has(y*N + x) || !clear(x, y)) return false; return true; };
-      for (let y = EDGE; y + b.h + gap + WIDE <= N - EDGE + 1; y++) for (let x = EDGE; x + b.w <= N - EDGE; x++){
+      const margin = b.far ? FAR : EDGE, free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (road.has(y*N + x) || !clear(x, y)) return false; return true; };
+      for (let y = margin; y + b.h + gap + WIDE <= N - EDGE + 1 && y + b.h <= N - margin; y++) for (let x = margin; x + b.w <= N - margin; x++){
         if (!free(x - 1, y - 1, x + b.w, y + b.h - 1 + gap)) continue;
         if (built.some(o => x < o.x + o.w + GAP && o.x < x + b.w + GAP && y < o.y + o.h + GAP + 1 && o.y < y + b.h + GAP + 1)) continue;
         const sy = y + dy + 1 + gap, jitter = (hash(seed, t, k, x, y) % 1000)/1000;
@@ -117,7 +118,7 @@ function layTown(sq, N, C, kit, clear, seed){
           best = { score:total, road:all, b:me };
         }
       }
-      if (!best && id === 'house') continue;
+      if (!best && (id === 'house' || id === 'bikeShop')) continue;          // without room for it a house serves as the bike shop (bikeShop.js)
       if (!best){ ok = false; why = `no place for the ${id}`; break; }
       road = best.road; built.push(best.b);
     }
