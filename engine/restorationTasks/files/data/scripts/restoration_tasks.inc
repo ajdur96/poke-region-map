@@ -2805,3 +2805,222 @@ River_Text_SpotsLeft:
 River_Text_LastSpot:
 	.string "That was the last one. Every river\n"
 	.string "in the region is clean!$"
+
+@ The lost net in the open ocean (M2)
+Ocean_OnTransition::
+	callnative Ocean_SetTangled
+	end
+
+Ocean_EventScript_OnLoad::
+	callnative Ocean_OnLoad
+	end
+
+Ocean_EventScript_Swimmer::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Ocean_EventScript_SwimmerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Ocean_EventScript_SwimmerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Ocean_EventScript_SwimmerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Ocean_EventScript_SwimmerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Ocean_EventScript_SwimmerHelperGone
+	msgbox Ocean_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Ocean_EventScript_SwimmerLater
+Ocean_EventScript_SwimmerPick:
+	msgbox Ocean_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Ocean_EventScript_SwimmerLater
+	case HELPER_NOT_ABLE, Ocean_EventScript_SwimmerNotAble
+	case HELPER_WRONG_KIND, Ocean_EventScript_SwimmerWrongKind
+	case HELPER_NOT_LOCAL, Ocean_EventScript_SwimmerNotLocal
+Ocean_EventScript_SwimmerStarted:
+	callnative Ocean_ChangeRide
+	callnative RestorationTask_FindHelper
+	msgbox Ocean_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Ocean_EventScript_SwimmerHelperGone:
+	msgbox Ocean_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Ocean_EventScript_SwimmerLater
+	goto Ocean_EventScript_SwimmerPick
+
+Ocean_EventScript_SwimmerNotAble:
+	msgbox Ocean_Text_NotAble, MSGBOX_DEFAULT
+	goto Ocean_EventScript_SwimmerPick
+
+Ocean_EventScript_SwimmerWrongKind:
+	msgbox Ocean_Text_WrongKind, MSGBOX_DEFAULT
+	goto Ocean_EventScript_SwimmerPick
+
+Ocean_EventScript_SwimmerNotLocal:
+	msgbox Ocean_Text_NotLocal, MSGBOX_DEFAULT
+	goto Ocean_EventScript_SwimmerPick
+
+Ocean_EventScript_SwimmerNoHelper:
+	msgbox Ocean_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Ocean_EventScript_SwimmerBusy:
+	msgbox Ocean_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Ocean_EventScript_SwimmerLater:
+	msgbox Ocean_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Ocean_EventScript_SwimmerDone:
+	msgbox Ocean_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the net, riding the helper: it bites through that part. The one in the middle goes last, and sets free who is in it
+Ocean_EventScript_Net::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Ocean_EventScript_Look
+	callnative Ocean_IsTight
+	goto_if_eq VAR_RESULT, TRUE, Ocean_EventScript_Tight
+	playse SE_M_BITE
+	delay 16
+	playse SE_M_BITE
+	delay 16
+	callnative Ocean_CutNet
+	playse SE_PUDDLE
+	goto_if_eq VAR_RESULT, TRUE, Ocean_EventScript_Free
+	delay 16
+	releaseall
+	end
+
+Ocean_EventScript_Look:
+	msgbox Ocean_Text_Net, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Ocean_EventScript_Tight:
+	msgbox Ocean_Text_Tight, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Ocean_EventScript_Free:
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Ocean_Text_Free
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	callnative Ocean_SwimOff
+	waitmovement VAR_LAST_TALKED
+	playse SE_M_DIVE
+	removeobject VAR_LAST_TALKED
+	delay 20
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Ocean_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Ocean_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Ocean_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Ocean_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Ocean_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Ocean_EventScript_LastSpot:
+	message Ocean_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Ocean_EventScript_SpotsLeft:
+	message Ocean_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Ocean_Text_NoHelper:
+	.string "A fishing net! Somebody lost it, and\n"
+	.string "it caught a Pokémon.\p"
+	.string "I tore at it until my arms gave out.\n"
+	.string "It needs teeth or claws.\p"
+	.string "Bring me a Pokémon that knows SURF\n"
+	.string "and was caught in the open ocean.$"
+
+Ocean_Text_WillYouHelp:
+	.string "A fishing net! Somebody lost it, and\n"
+	.string "it caught a Pokémon.\p"
+	.string "You have an ocean Pokémon that could\n"
+	.string "swim up and bite through the ropes.\p"
+	.string "Will you help me cut it loose?$"
+
+Ocean_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Ocean_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Ocean_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Ocean_Text_WrongKind:
+	.string "{STR_VAR_1} can't carry anybody\n"
+	.string "on the water.$"
+
+Ocean_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in the open\n"
+	.string "ocean. The waves are too much for it.$"
+
+Ocean_Text_HowTo:
+	.string "Ride {STR_VAR_1} up to the net and\n"
+	.string "have it bite through the ropes.\p"
+	.string "Cut it from the outside in, so it\n"
+	.string "doesn't pull tight in the middle!$"
+
+Ocean_Text_Later:
+	.string "I'll keep its head above water.$"
+
+Ocean_Text_Done:
+	.string "It waved a fin at me! At least, I\n"
+	.string "think it was a wave.$"
+
+Ocean_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+Ocean_Text_Net:
+	.string "A big fishing net. Something is\n"
+	.string "caught in it!$"
+
+Ocean_Text_Tight:
+	.string "The net is pulled tight here.\n"
+	.string "Cut the rest of it first.$"
+
+Ocean_Text_Free:
+	.string "{STR_VAR_2} is free!$"
+
+Ocean_Text_Restored:
+	.string "The ocean is clear again! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+Ocean_Text_SpotsLeft:
+	.string "Lost nets still adrift in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Ocean_Text_LastSpot:
+	.string "That was the last one. The whole\n"
+	.string "ocean is clear of nets!$"

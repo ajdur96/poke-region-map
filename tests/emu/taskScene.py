@@ -124,10 +124,12 @@ class Scene:
         w, h = len(here['metatile'][0]), len(here['metatile'])
         edge = [(x, 0 if j < 0 else h - 1) for x in range(w)] if j else [(0 if i < 0 else w - 1, y) for y in range(h)]
         landing = lambda x, y: ((x + i) % w, (y + j) % h)       # maps of a region are all of one size    # noqa: E731
-        beyond = Walker(there['blocks'], set(), None)
+        beyond, on = Walker(there['blocks'], set(), None), self.walker.on
+        beyond.on = on
         steps = self.walker.goBeside(*[(x + i, y + j) for x, y in edge if self.walker.free(x, y) and beyond.free(*landing(x, y))])
         x, y = landing(*self.walker.at)
         self.enter(name, (x, y))
+        self.walker.on = on
         return [*steps, f'go|to {name}|{way}|{x}|{y}|{self.here[0]}|{self.here[1]}|400']
 
     def warp(self, n=0):

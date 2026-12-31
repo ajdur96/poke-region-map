@@ -7,6 +7,7 @@
 #define BIOME_F1 (FLAG_RESTORED_F1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M1 (FLAG_RESTORED_M1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_M2 (FLAG_RESTORED_M2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SF2 (FLAG_RESTORED_SF2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
@@ -30,6 +31,7 @@
 #define VAR_TRASH_HAULED     VAR_UNUSED_0x40F9 // a bit for each heap of trash
 #define VAR_STRANDED_FREED   VAR_UNUSED_0x40FA // a bit for the Pokemon under each
 #define VAR_PILES_CLEARED    VAR_UNUSED_0x40F9 // a bit for each pile of floating trash
+#define VAR_NET_CUT          VAR_UNUSED_0x40F9 // a bit for each part of the net
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -104,6 +106,10 @@
 #define RIVER_HERE  0xFE
 #define RIVER_PILES 6 // at most
 #define FLAG_HIDE_PILE_1 FLAG_TEMP_19 // to FLAG_TEMP_1E
+
+// The open ocean's load script says so in the same var. Who is caught in the net is a person with OBJ_EVENT_GFX_VAR_0 on and the first newcomer's flag
+#define VAR_OCEAN   VAR_TEMP_7
+#define OCEAN_HERE  0xFD
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

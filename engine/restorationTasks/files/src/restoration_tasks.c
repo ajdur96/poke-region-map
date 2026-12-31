@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, and the river's floating trash (F1): at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), and the lost net (M2), for the open ocean: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -15,6 +15,8 @@
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_camera.h"
+#include "field_effect.h"
+#include "field_effect_helpers.h"
 #include "field_player_avatar.h"
 #include "field_screen_effect.h"
 #include "fieldmap.h"
@@ -26,10 +28,14 @@
 #include "script_movement.h"
 #include "script_pokemon_util.h"
 #include "string_util.h"
+#if __has_include("surf_mons.h")
+#include "surf_mons.h" // engine/surfMons: not every region needs it
+#endif
 #include "wild_encounter.h"
 #include "wild_zone.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
+#include "constants/field_effects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/metatile_labels.h"
@@ -82,6 +88,7 @@ extern const u8 Meadow_EventScript_Growth[];
 extern const u8 Roost_EventScript_Rocks[];
 extern const u8 Lake_EventScript_Ride[];
 extern const u8 Murk_EventScript_Murk[];
+extern const u8 Ocean_EventScript_Net[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -117,7 +124,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < RIVER_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < OCEAN_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -143,6 +150,11 @@ static bool32 HasShore(void)
 static bool32 HasRiver(void)
 {
     return VarGet(VAR_RIVER) == RIVER_HERE;
+}
+
+static bool32 HasOceanNet(void)
+{
+    return VarGet(VAR_OCEAN) == OCEAN_HERE;
 }
 
 // The task of the current map is the one under way
@@ -185,6 +197,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_MT1, sBeachDiggers, ARRAY_COUNT(sBeachDiggers));
     if (HasRiver())
         return CheckHelper(mon, BIOME_F1, sRiverRides, ARRAY_COUNT(sRiverRides));
+    if (HasOceanNet())
+        return CheckHelper(mon, BIOME_M2, sOceanRides, ARRAY_COUNT(sOceanRides));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -239,7 +253,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -740,6 +754,7 @@ static const u8 *GetMeadowScriptAt(s32 x, s32 y);
 static const u8 *GetRoostScriptAt(s32 x, s32 y);
 static const u8 *GetRideScript(void);
 static const u8 *GetMurkScriptAt(s32 x, s32 y);
+static const u8 *GetNetScriptAt(s32 x, s32 y);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -751,7 +766,9 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetRoostScriptAt(x, y);
     if (HasMurk())
         return GetMurkScriptAt(x, y);
-    if (HasMuddyLake() || HasReef() || HasRiver())
+    if (HasOceanNet() && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
+        return GetNetScriptAt(x, y);
+    if (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet())
         return GetRideScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
@@ -1264,7 +1281,7 @@ static const u8 *GetRideScript(void)
 
 bool32 RestorationTask_IsChasing(void)
 {
-    return (HasMuddyLake() || HasReef() || HasRiver()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
+    return (HasMuddyLake() || HasReef() || HasRiver() || HasOceanNet()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
 }
 
 // Whether a stirrer can swim on a tile, in the map grid's coordinates
@@ -2390,4 +2407,154 @@ void River_AfterBattle(void)
         River_FishOut();
     else
         ChangePile(gSpecialVar_0x8008, TrashOfPile(gSpecialVar_0x8008));
+}
+
+// The lost net (M2), for the open ocean: a big fishing net drifts about with a Pokemon caught in the middle. The player rides up to it, and the helper bites through
+// it part by part: three by three of them, the middle one last. There may be no land about, so the player can change over to the helper on the water. The layout
+// holds the lake's mark for clear water under a net, and the map's load script draws the net on what is left of it.
+#define NET_SIDE 3
+#define NET_MIDDLE (NET_SIDE * NET_SIDE / 2)
+
+static bool32 IsCut(u32 part)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_NET_CUT) >> part) & 1);
+}
+
+// The box round the net, in tiles of the layout
+static struct Lot GetNet(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y, left = layout->width, top = layout->height, right = -1, bottom = -1;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            if (LakeTileAt(x, y) != NET_MARK)
+                continue;
+            left = min(left, x);
+            top = min(top, y);
+            right = max(right, x);
+            bottom = max(bottom, y);
+        }
+    }
+    return (struct Lot) {left, top, right - left + 1, bottom - top + 1};
+}
+
+// The part of the net a tile belongs to, or -1
+static s32 NetPartAt(const struct Lot *net, s32 x, s32 y)
+{
+    if (LakeTileAt(x, y) != NET_MARK)
+        return -1;
+    return (y - net->top) * NET_SIDE / net->height * NET_SIDE + (x - net->left) * NET_SIDE / net->width;
+}
+
+static void DrawNet(void)
+{
+    struct Lot net = GetNet();
+    s32 x, y;
+
+    for (y = net.top; y < net.top + net.height; y++)
+    {
+        for (x = net.left; x < net.left + net.width; x++)
+        {
+            s32 part = NetPartAt(&net, x, y);
+
+            if (part >= 0)
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, IsCut(part) ? NET_MARK | ON_WATER : NET_TILE | ON_WATER | MAPGRID_IMPASSABLE);
+        }
+    }
+}
+
+static const u8 *GetNetScriptAt(s32 x, s32 y)
+{
+    struct Lot net = GetNet();
+    s32 part = NetPartAt(&net, x - MAP_OFFSET, y - MAP_OFFSET);
+
+    if (part < 0 || IsCut(part))
+        return NULL;
+    gSpecialVar_0x8008 = part;
+    return Ocean_EventScript_Net;
+}
+
+static u32 ChooseTangled(void)
+{
+    u16 chosen[1];
+
+    ChooseSwimmers(chosen, 1, TRUE, sTangledSwimmers, ARRAY_COUNT(sTangledSwimmers), SPECIES_MANTINE);
+    return chosen[0];
+}
+
+// The scripts' own
+
+// When the player comes to the map: who is caught in the net
+void Ocean_SetTangled(void)
+{
+    VarSet(VAR_OBJ_GFX_ID_0, OBJ_EVENT_MON + ChooseTangled());
+    if (IsCut(NET_MIDDLE))
+        FlagSet(FLAG_HIDE_NEWCOMER_1);
+    else
+        FlagClear(FLAG_HIDE_NEWCOMER_1);
+}
+
+// When the map is loaded
+void Ocean_OnLoad(void)
+{
+    VarSet(VAR_OCEAN, OCEAN_HERE);
+    DrawNet();
+}
+
+// A player who is on the water already changes over to the helper
+void Ocean_ChangeRide(void)
+{
+#if __has_include("surf_mons.h")
+    struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+    if (!RestorationTask_IsChasing())
+        return;
+    SetSurfMon(RestorationTask_GetHelper() - gParties[B_TRAINER_PLAYER]);
+    DestroySprite(&gSprites[player->fieldEffectSpriteId]);
+    FreeSurfMonGraphics();
+    gFieldEffectArguments[0] = player->currentCoords.x;
+    gFieldEffectArguments[1] = player->currentCoords.y;
+    gFieldEffectArguments[2] = gPlayerAvatar.objectEventId;
+    player->fieldEffectSpriteId = FieldEffectStart(FLDEFF_SURF_BLOB);
+    SetSurfBlob_BobState(player->fieldEffectSpriteId, BOB_PLAYER_AND_MON);
+#endif
+}
+
+// VAR_0x8008: the part of the net the player faces. VAR_RESULT: whether it is the middle one while others are left
+void Ocean_IsTight(void)
+{
+    u32 i;
+
+    gSpecialVar_Result = FALSE;
+    for (i = 0; i < NET_SIDE * NET_SIDE; i++)
+        gSpecialVar_Result |= gSpecialVar_0x8008 == NET_MIDDLE && i != NET_MIDDLE && !IsCut(i);
+}
+
+// VAR_RESULT: whether that was the last part; then VAR_0x800A and STR_VAR_2 are the species of who was in it, and VAR_LAST_TALKED is its object
+void Ocean_CutNet(void)
+{
+    u32 i;
+
+    VarSet(VAR_NET_CUT, VarGet(VAR_NET_CUT) | (1 << gSpecialVar_0x8008));
+    DrawNet();
+    DrawWholeMapView();
+    gSpecialVar_Result = gSpecialVar_0x8008 == NET_MIDDLE;
+    if (!gSpecialVar_Result)
+        return;
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        if (gMapHeader.events->objectEvents[i].flagId == FLAG_HIDE_NEWCOMER_1)
+            gSpecialVar_LastTalked = gMapHeader.events->objectEvents[i].localId;
+    }
+}
+
+// It swims off, away from the player
+void Ocean_SwimOff(void)
+{
+    ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sSwims[GetPlayerFacingDirection()]);
 }

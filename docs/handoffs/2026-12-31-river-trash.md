@@ -9,4 +9,4 @@
     - `VAR_TEMP_7` is 0xFE on such a map (a shore's is 0xFF, a reef's its raiders), and `FLAG_TEMP_19` to `1E` and `VAR_OBJ_GFX_ID_0` to `5` are taken.
     - A task can end in a wild battle now: `River_Troublemaker` sets it up, `River_AfterBattle` reads how it went.
 3. **Checked:** four made-up rivers (`testRivers.js`), one played in the emulator with a save in the middle, one escape from the fight and one win. Not tried: catching the Troublemaker, losing to it, and a river solved from a real region.
-4. **Next:** the biomes neither Arlington nor the playtest region has.
+4. **Next:** the open ocean (M2, built the same day).

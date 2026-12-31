@@ -66,6 +66,10 @@
       "group": "gMapGroup_Playtest"
     },
     {
+      "file": "maps/Playtest_5_3.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
       "file": "maps/Playtest_2_0.json",
       "group": "gMapGroup_Playtest"
     },
@@ -98,10 +102,6 @@
       "group": "gMapGroup_Playtest"
     },
     {
-      "file": "maps/Playtest_5_3.json",
-      "group": "gMapGroup_Playtest"
-    },
-    {
       "file": "maps/Playtest_5_4.json",
       "group": "gMapGroup_Playtest"
     },
@@ -111,6 +111,18 @@
     },
     {
       "file": "maps/Playtest_5_0.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
+      "file": "maps/Playtest_6_2.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
+      "file": "maps/Playtest_6_3.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
+      "file": "maps/Playtest_6_4.json",
       "group": "gMapGroup_Playtest"
     },
     {
@@ -1143,7 +1155,8 @@
         "map": "MAP_PLAYTEST_4_3",
         "openings": {},
         "sea": [
-          "W"
+          "W",
+          "E"
         ],
         "hill": {
           "stairs": [
@@ -1169,7 +1182,14 @@
             14,
             15
           ]
-        }
+        },
+        "ledges": [
+          {
+            "x": 21,
+            "y": 4,
+            "w": 8
+          }
+        ]
       },
       {
         "x": 4,
@@ -2787,6 +2807,15 @@
           ],
           "tiers": 1
         }
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "map": "MAP_PLAYTEST_5_3",
+        "openings": {},
+        "sea": [
+          "W"
+        ]
       }
     ],
     "seams": [
@@ -2823,6 +2852,11 @@
       {
         "a": 6,
         "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 12,
         "side": "E"
       },
       {
@@ -2872,9 +2906,6 @@
         "map": "MAP_PLAYTEST_5_2"
       },
       {
-        "map": "MAP_PLAYTEST_5_3"
-      },
-      {
         "map": "MAP_PLAYTEST_5_4"
       },
       {
@@ -2882,6 +2913,15 @@
       },
       {
         "map": "MAP_PLAYTEST_5_0"
+      },
+      {
+        "map": "MAP_PLAYTEST_6_2"
+      },
+      {
+        "map": "MAP_PLAYTEST_6_3"
+      },
+      {
+        "map": "MAP_PLAYTEST_6_4"
       }
     ],
     "jobLot": "MAP_PLAYTEST_JOBLOT"
