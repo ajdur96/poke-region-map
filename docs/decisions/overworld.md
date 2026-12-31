@@ -11,6 +11,7 @@ A living record of how the explorable overworld maps (routes, towns, dungeons) a
 - **Where it runs:** in the browser, inside Region Map Forge (`ajdur96/poke-region-map`), so people can do it themselves.
 - **Tilesets:** vanilla only. **FRLG tilesets count as vanilla ("totally fair game").**
 - **New art approved (night):** side stairs, Rock Climb walls, wetland/mud, snowy trees. This relaxes "vanilla only" for this list.
+- **Team Aqua's Asset Repo (owner, 2026-12-30):** "I'd like to give a blanket yes to anything in this repo that would be useful to us and have permission to use." So its art needs no approval piece by piece. Its terms are checked for each piece, a build downloads it, and `NOTICE` credits the artists. The first is the coral reef (dungeons › Dive spots).
 - **Mud:** no running, but the player does not move very slowly (owner, 23:22: "maybe no running but not move very slowly"). Corrected from an earlier entry that read "move very slowly".
 - **One map per region-map square** (approved, night).
 - **Edge rule (approved, night):** within 7 metatiles of a connected edge, use only metatiles from the shared primary tileset (General). Biome-specific secondary tiles go in the square's interior.

@@ -182,7 +182,7 @@ jobs:
           python3 tests/emu/surfMonTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/surfMons"
       - name: Gym leaders of Johto and Sinnoh, each met and challenged (rebuilds with a yard they stand in)
         run: |
-          python3 -m unittest -v tools/export/testGymLeaders.py
+          python3 -m unittest -v tools/export/testGymLeaders.py tools/export/testCoralReef.py
           python3 tests/emu/gymLeaderTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/gymLeaders"
       - name: Upload the walk screenshots
         if: always()

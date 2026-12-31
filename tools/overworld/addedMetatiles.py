@@ -63,12 +63,15 @@ def loadKb():
 
 def addToRenderer(ns):
     """Teach the classifier's render() (measureForestSecondaries.loadClassifier) the added metatiles, on a clean engine."""
-    generalSets = []
+    generalSets, drawnLater = [], {}
     for added in map(readJson, ADDED):
         if added.get('replaces'):
             generalSets.append(added)
             continue
         key = ('general', added['secondary'])
+        if added.get('art') == 'teamAqua':      # downloaded, and only when it is drawn
+            drawnLater[key] = added
+            continue
         if added.get('newTileset'):
             pal, tiles, prim, _, primAttr, _ = ns['tileset_pair']('general', 'petalburg')
             own, palettes = cutTileset.cut(ns['PE'], added)
@@ -95,6 +98,12 @@ def addToRenderer(ns):
 
     def withGeneral(primary, secondary):
         key = (primary, secondary)
+        if key in drawnLater and key not in ns['_cache']:
+            sys.path.insert(0, os.path.join(ROOT, 'engine', 'coralReef'))
+            import buildReef
+            pal, tiles, prim, _, primAttr, _ = pairOf('general', 'petalburg')
+            own, palettes, sec, secAttr = buildReef.cut(ns['PE'])
+            ns['_cache'][key] = (pal[:cutTileset.FIRST_PALETTE] + palettes[cutTileset.FIRST_PALETTE:], tiles[:NUM_PRIMARY] + own, prim, sec, primAttr, secAttr)
         pair = pairOf(*key)
         if primary != 'general':
             return pair

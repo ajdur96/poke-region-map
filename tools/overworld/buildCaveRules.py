@@ -3,6 +3,7 @@ own caves show between them, plus those the owner approved (overworld/approvedPa
 
 Usage: python3 tools/overworld/buildCaveRules.py      writes overworld/solver/rules-cave.json
 """
+import collections
 import json
 import os
 import sys
@@ -200,6 +201,97 @@ def gather(v):
 def seabed(kb):
     ids = set(gather(SEABED))
     return {**SEABED, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for p in kb['adjacency']['underwater'][d]} if a in ids and b in ids) for d in ('east', 'south')}}
+
+
+# A coral reef (overworld/solver/seabed.js, engine/coralReef): the seabed's parts in Team Aqua's tiles, and what grows on its sand and its rock
+def reefTiles():
+    n = named('coralReef')
+    pieces = {}
+    for name, i in n.items():
+        base, *at = name.rsplit(' ', 2)
+        if len(at) == 2 and at[0].isdigit() and at[1].isdigit():
+            pieces.setdefault(base, {}).setdefault(int(at[0]), []).append(i)
+    whole = {k: [rows[j] for j in sorted(rows)] for k, rows in pieces.items()}
+    rise = [[n[f'rise {j} W'], *[n[f'rise {j} M']]*3, n[f'rise {j} E']] for j in range(4)]
+    rise[3][2] = n['cave mouth']
+    return {'secondary': 'coralreef', 'music': 'MUS_UNDERWATER', 'top': n['rock'], 'dark': n['sand'], 'light': n['light'], 'weed': n['seaweed'], 'clump': 45,
+            'shade': {s: n[f'sand, light {t}'] for s, t in (('N', 'S'), ('S', 'N'), ('W', 'E'), ('E', 'W'), ('NW', 'SE'), ('NE', 'SW'), ('SW', 'NE'), ('SE', 'NW'))},
+            'wall': {s: [n['wall ' + (f'in {s[2:]}' if s.startswith('in') else s)]] for s in ('S', 'SW', 'SE', 'E', 'W', 'N', 'NW', 'NE', 'inSE', 'inSW', 'inNE', 'inNW')},
+            'mouth': {'at': [2, 3], 'cells': rise}, 'sandPer': 7, 'rockPer': 35,
+            'onSand': [v for k, v in whole.items() if 'on rock' not in k], 'onRock': [v for k, v in whole.items() if 'on rock' in k]}
+
+
+def reefPairs(look):
+    """What may stand beside what on a reef, from the shape of the ground alone: rock at least two tiles thick each way beside sand, its patches of light, the rise over a cave mouth, and
+    whatever grows there wherever the ground it grows on may be. Written without a look at overworld/solver/seabed.js, which it is there to check."""
+    wall, sand, rock, out = look['wall'], look['dark'], look['top'], {'east': set(), 'south': set()}
+
+    def tile(g, x, y):          # g: which cells are rock, one more on every side
+        if not g[y][x]:
+            return sand
+        if not any(all(g[y + j][x + i] for j in (0, b) for i in (0, a)) for a in (-1, 1) for b in (-1, 1)):
+            return None
+        north, south, west, east = not g[y - 1][x], not g[y + 1][x], not g[y][x - 1], not g[y][x + 1]
+        if (north and south) or (west and east):
+            return None
+        side = ('N' if north else 'S' if south else '') + ('W' if west else 'E' if east else '')
+        inner = [d for d, a, b in (('SE', 1, 1), ('SW', -1, 1), ('NE', 1, -1), ('NW', -1, -1)) if not g[y + b][x + a]]
+        if side or not inner:
+            return wall[side][0] if side else rock
+        return wall['in' + inner[0]][0] if len(inner) == 1 else None
+
+    for bits in range(1 << 12):
+        cells = [bits >> k & 1 for k in range(12)]
+        for d, g, other in (('east', [cells[4*j:4*j + 4] for j in range(3)], (2, 1)), ('south', [cells[3*j:3*j + 3] for j in range(4)], (1, 2))):
+            a, b = tile(g, 1, 1), tile(g, *other)
+            if a is not None and b is not None:
+                out[d].add((a, b))
+
+    def scene(rows):
+        for y, row in enumerate(rows):
+            for x, v in enumerate(row):
+                if x + 1 < len(row):
+                    out['east'].add((v, row[x + 1]))
+                if y + 1 < len(rows):
+                    out['south'].add((v, rows[y + 1][x]))
+    s, light = look['shade'], look['light']
+    scene([[sand]*6, [sand, s['NW'], s['N'], s['N'], s['NE'], sand], *[[sand, s['W'], light, light, s['E'], sand]]*2, [sand, s['SW'], s['S'], s['S'], s['SE'], sand], [sand]*6])
+    face = wall['S'][0]
+    # a pool at the map's edge has its light right up to the rock
+    for v in (light, s['N'], s['S']):
+        out['east'] |= {(wall['E'][0], v), (v, wall['W'][0])}
+    for v in (light, s['W'], s['E']):
+        out['south'] |= {(face, v), (v, wall['N'][0])}
+    scene([[rock]*7, *[[rock, *r, rock] for r in look['mouth']['cells'][:3]], [face, *look['mouth']['cells'][3], face], [sand]*7])
+    # a piece: inside, its own neighbours; outside, whatever the bare ground may stand by
+    stands = {sand: [look['weed']], rock: []}
+    edges = {'east': (collections.defaultdict(set), collections.defaultdict(set)), 'south': (collections.defaultdict(set), collections.defaultdict(set))}
+    for ground, pieces in ((sand, look['onSand'] + [[[look['weed']]]]), (rock, look['onRock'])):
+        for p in pieces:
+            scene(p)
+            for y, row in enumerate(p):
+                for x, v in enumerate(row):
+                    if x == 0:
+                        edges['east'][1][ground].add(v)
+                    if x == len(row) - 1:
+                        edges['east'][0][ground].add(v)
+                    if y == 0:
+                        edges['south'][1][ground].add(v)
+                    if y == len(p) - 1:
+                        edges['south'][0][ground].add(v)
+    for t in s:          # sand at a patch of light is bare sand on the sides away from it
+        for side in t:
+            edges['east' if side in 'WE' else 'south'][side in 'WN'][sand].add(s[t])
+    for d, (first, second) in edges.items():
+        out[d] |= {(a, b) for g, h in list(out[d]) if {g, h} & set(stands) for a in {g, *first.get(g, ())} for b in {h, *second.get(h, ())}}
+    return {d: sorted(list(p) for p in v) for d, v in out.items()}
+
+
+def reef():
+    look = reefTiles()
+    with open(os.path.join(OVERWORLD, '..', 'engine', 'coralReef', 'metatiles.json'), encoding='utf-8') as f:
+        solid = [m['id'] for m in json.load(f)['metatiles'] if m['collision']]
+    return {**look, 'solid': solid, **reefPairs(look)}
 
 
 # A trick house (overworld/solver/trick.js), as the eight rooms of Emerald's: low walls by the sides they go on to (1 east, 2 south, 4 west, 8 north), its
@@ -1173,7 +1265,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

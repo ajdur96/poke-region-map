@@ -4,8 +4,9 @@
 //   cove      the look has a second patch of deep water in a pocket shut in by rocks (tools/overworld/drawCoves.py), and the reward on an islet there
 //   chamber   a cave mouth on the seabed, as Route 127's; behind it Emerald's own way up from the sea and two rooms drawn after the
 //             Sealed Chamber: rows of mounds and a pool, then pillars on either side of the way to an altar with the reward before it
+// Emerald's sea floor and a coral reef (engine/coralReef) take turns under each, the region's seed says which comes first.
 //
-// L: rules-cave.json's seabed and sealed. Browser-loadable (OverworldDiveSpot).
+// L: rules-cave.json's seabed, reef and sealed. Browser-loadable (OverworldDiveSpot).
 (function (root){
 'use strict';
 const Seabed = typeof module !== 'undefined' && module.exports ? require('./seabed.js') : root.OverworldSeabed;
@@ -47,9 +48,11 @@ function inner(L, style, r){
 function dives(squares, rules, styles, seed){
   const out = [], style = styles.kinds[KIND], turn = {}, packed = f => ({ ...f, blocks:f.cells.map(pack), cells:undefined });
   const prize = look => { const all = style.rewards[look]; turn[look] = (turn[look] ?? hash(seed, 0xD9, look.length) % all.length - 1) + 1; return all[turn[look] % all.length]; };
+  // two and two in turn the other way round, so the first two of a region differ and coves and chambers both get either
+  const flip = hash(seed, 0xDA) % 2, bedOf = k => ((k + (k >> 1) + flip) % 2 ? rules.reef : rules.seabed);
   for (const [i, q] of squares.entries()){
     const l = q.landmark; if (!l || l.kind !== KIND || !style) continue;
-    const under = ([x, y]) => [x - 1, y - 1, x + 2, y + 2], s = hash(seed, q.x, q.y, 0xD4), bed = Seabed.seabed(rules.seabed, q.w || 36, q.h || 36, under(l.door), l.up ? under(l.up) : null, s), S = rules.seabed, L = rules.sealed, look = l.up ? 'cove' : 'chamber';
+    const under = ([x, y]) => [x - 1, y - 1, x + 2, y + 2], s = hash(seed, q.x, q.y, 0xD4), look = l.up ? 'cove' : 'chamber', S = bedOf(out.length), L = rules.sealed, bed = Seabed.seabed(S, q.w || 36, q.h || 36, under(l.door), l.up ? under(l.up) : null, s);
     if (!bed) throw new Error(`square (${q.x}, ${q.y}): no seabed for its dive spot holds together`);
     const seabed = { name:'Seabed', ...packed(bed), secondary:S.secondary, music:S.music, border:S.top }; delete seabed.cells; if (l.up) delete seabed.mouth;
     const own = { square:i, look, item:prize(look), seabed };
