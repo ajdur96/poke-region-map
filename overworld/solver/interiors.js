@@ -46,9 +46,9 @@ function interiors(squares, rules, styles, seed){
       out.push({ square:i, kind:l.kind, look:'graves', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:`${k + 1}F`, ...packed(f), shrines:f.shrines, stairs:true, ...(k ? {} : { gates:{ out:'S' } }) })) });
       continue;
     }
-    if (l.kind === 'sewer'){          // down stairs set in the walls; black beyond its edges
-      const L = rules.sewer, floors = Sewer.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its sewer hold together`);
-      out.push({ square:i, kind:l.kind, look:'hideout', secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true })) });
+    if (l.kind === 'sewer'){          // Aqua Hideout's walls and brick take turns, the region's seed says which first; down stairs set in the walls; black beyond its edges
+      const look = kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDC) % kind.looks.length - 1) + 1) % kind.looks.length], L = look === 'brick' ? rules.brickSewer : rules.sewer, floors = Sewer.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its sewer hold together`);
+      out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true })) });
       continue;
     }
     if (l.kind === 'power-plant'){          // FireRed's halls with thin walls and Emerald's rooms in the dark take turns, the region's seed says which first, both with bars that floor buttons open; up stairs set in the walls; black beyond their edges
