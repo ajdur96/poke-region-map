@@ -3,7 +3,9 @@
 engine/<set>/metatiles.json lists a set's metatiles by their number in the repo's tileset ("source"). They are drawn for an engine
 with three layers of 8x8 tiles a metatile; this one has two, and says for each metatile which two of the three they are. Every
 metatile listed leaves a layer empty, so none loses a pixel: one that uses all three is refused. "drawn" metatiles are this
-project's own, 16 rows of colour numbers of one palette. "anim" names four frames of moving tiles, "tint" a change of every
+project's own, 16 rows of colour numbers of one palette. A set that says "packed" keeps only the tiles it uses, and may put a metatile
+together from layers of several ("stack": [number, layer], bottom first), lay the ones that use all three layers down on two, where the
+lower two are one picture, and take a metatile of the engine's own in other colours ("engine": number of a General one, on "ground"). "anim" names four frames of moving tiles, "tint" a change of every
 colour (TINTS). Needs Pillow and git.
 """
 import json
@@ -85,7 +87,103 @@ def underwater(c):
     return round(r*0.36), round(g*0.56 + 8), round(b*0.62 + 42)
 
 
+def dusk(c):
+    """A colour of the engine's General pond as a dark forest has it; None for the grass round it, where the forest's own ground shows."""
+    r, g, b = c
+    if b > r + 60:
+        return round(r*0.42), round(g*0.55), round(b*0.52 + 8)
+    return None if g > r else (round(r*0.6), round(g*0.5), round(b*0.62))
+
+
 TINTS = {'underwater': underwater}
+OWN = range(6, 13)              # the palettes a secondary tileset has
+
+
+class Packer:
+    """8x8 pictures in true colours, as tiles and palettes: in the repo's own palette where one has the colours, else in the slots that no listed metatile uses."""
+
+    def __init__(self, palettes, asTheyAre):
+        self.palettes = [[tuple(c) for c in p] if len(p) == 16 else [(0, 0, 0)]*16 for p in palettes]
+        used = {k: set() for k in OWN}
+        for k, colours in asTheyAre:
+            used[k] |= colours
+        self.known = {k: {self.palettes[k][i]: i for i in sorted(used[k], reverse=True)} for k in OWN}
+        self.free = {k: [i for i in range(1, 16) if i not in used[k]] for k in OWN}
+        self.tiles, self.at = [], {}
+
+    def palette(self, colours, first=None):
+        fits = {k: len(colours - set(self.known[k])) for k in OWN if len(colours - set(self.known[k])) <= len(self.free[k])}
+        if not fits:
+            raise AquaError(f'no palette has room for {len(colours)} colours')
+        k = first if fits.get(first) == 0 else min(fits, key=lambda k: (fits[k], k))
+        for c in sorted(colours - set(self.known[k])):
+            i = self.free[k].pop(0)
+            self.palettes[k][i], self.known[k][c] = c, i
+        return k
+
+    def entry(self, picture, first=None):
+        """The entry for 8 rows of 8 colours, None where it is see-through."""
+        colours = {c for row in picture for c in row if c}
+        if not colours:
+            return 0
+        k = self.palette(colours, first)
+        tile = tuple(tuple(self.known[k][c] if c else 0 for c in row) for row in picture)
+        for flip in range(4):
+            seen = tuple(tuple(row[::-1]) if flip & 1 else row for row in (tile[::-1] if flip & 2 else tile))
+            if seen in self.at:
+                return NUM_PRIMARY + self.at[seen] | flip << 10 | k << 12
+        self.at[tile] = len(self.tiles)
+        self.tiles.append([list(row) for row in tile])
+        return NUM_PRIMARY + len(self.tiles) - 1 | k << 12
+
+
+def shown(e, tiles, palettes):
+    """What an entry draws: 8 rows of 8 colours, None where it is see-through."""
+    k, t = e >> 12, e & 0x3ff
+    return [[palettes[k][v] if v else None for v in (row[::-1] if e & 0x400 else row)] for row in (tiles[t][::-1] if e & 0x800 else tiles[t])]
+
+
+def packed(engine, spec, folder):
+    """(tiles, palettes, [(eight entries, layer type)]) of a set that says "packed"."""
+    theirs, palettes = threeLayers(folder), cutTileset.readPalettes(folder)
+    primary = os.path.join(engine, 'data', 'tilesets', 'primary', 'general')
+    general = readTiles(os.path.join(primary, 'tiles.png'))
+    tiles = general + [[[0]*8]*8]*(NUM_PRIMARY - len(general)) + readTiles(os.path.join(folder, 'tiles.png'))
+    everything = cutTileset.readPalettes(primary)[:OWN[0]] + palettes[OWN[0]:]
+    blank = lambda e: not any(map(any, tiles[e & 0x3ff])) or e & 0x3ff == 0          # noqa: E731
+
+    metatiles = []
+    for m in spec['metatiles']:
+        if 'engine' in m:
+            metatiles.append(None)
+            continue
+        three = [list(theirs[n][4*layer:4*layer + 4]) for n, layer in m['stack']] if 'stack' in m else [list(theirs[m['from']][4*k:4*k + 4]) for k in range(3)]
+        metatiles.append([[0 if blank(e) else e for e in layer] for layer in three] + [[0]*4]*(3 - len(three)))
+    three = [m for m in metatiles if m and all(map(any, m))]
+    keep = [(e >> 12, {v for row in tiles[e & 0x3ff] for v in row if v}) for m in metatiles if m for k, layer in enumerate(m) for e in layer if e & 0x3ff >= NUM_PRIMARY and not (m in three and k < 2)]
+    pack = Packer(palettes, keep)
+    draw = lambda e: shown(e, tiles, everything) if e else [[None]*8]*8          # noqa: E731
+    put = lambda e: e if e & 0x3ff < NUM_PRIMARY else pack.entry(draw(e), e >> 12)          # noqa: E731
+    over = lambda low, high: [[b or a for a, b in zip(p, q)] for p, q in zip(low, high)]          # noqa: E731
+    out = []
+    for m, own in zip(spec['metatiles'], metatiles):
+        if own is None:
+            with open(os.path.join(primary, 'metatiles.bin'), 'rb') as f:
+                f.seek(16*m['engine'])
+                entries = struct.unpack('<8H', f.read(16))
+            ground = [draw(e) for e in theirs[m['ground']][:4]]
+            pictures = [over(ground[q], [[c and dusk(c) for c in row] for row in over(*(draw(entries[4*k + q]) for k in (0, 1)))]) for q in range(4)]
+            colours = {c for p in pictures for row in p for c in row}
+            k = pack.palette(colours)
+            out.append(([pack.entry(p, k) for p in pictures] + [0]*4, 1))
+        elif own in three:
+            out.append(([pack.entry(over(draw(a), draw(b)), a >> 12) for a, b in zip(*own[:2])] + [put(e) for e in own[2]], 2))
+        else:
+            kept, layerType = KEPT[tuple(k for k in range(3) if any(own[k]))]
+            out.append(([put(e) for k in kept for e in own[k]], layerType))
+    if len(pack.tiles) > 512:
+        raise AquaError(f'{len(pack.tiles)} tiles, and a tileset has room for 512')
+    return pack.tiles, pack.palettes, out
 
 
 def ownTiles(drawn, tiles):
@@ -105,6 +203,12 @@ def cut(engine, name, art=None):
     folder = source(spec, art)
     tiles, theirs, number = readTiles(os.path.join(folder, 'tiles.png')), threeLayers(folder), behaviours(engine)
     entries, attributes = b'', b''
+    if spec.get('packed'):
+        tiles, palettes, laid = packed(engine, spec, folder)
+        for m, (two, layerType) in zip(spec['metatiles'], laid):
+            entries += struct.pack('<8H', *two)
+            attributes += struct.pack('<H', number[m['behaviour']] | layerType << 12)
+        return tiles, palettes, entries, attributes
     for m in spec['metatiles']:
         two, layerType = (ownTiles(m['drawn'], tiles) + [0]*4, 1) if 'drawn' in m else twoLayers(theirs[m['from']], tiles, m['name'])
         entries += struct.pack('<8H', *two)
@@ -140,17 +244,18 @@ def frames(folder, anim):
 
 def write(engine, name, art=None):
     spec = readSpec(name)
-    folder, anim = source(spec, art), spec['anim']
+    folder, anim = source(spec, art), spec.get('anim')
     tiles, palettes, entries, attributes = cut(engine, name, art)
     to = os.path.join(engine, *spec['folder'].split('/'))
-    moving = os.path.join(to, *anim['to'].split('/'))
     os.makedirs(os.path.join(to, 'palettes'), exist_ok=True)
-    os.makedirs(moving, exist_ok=True)
     picture(tiles).save(os.path.join(to, 'tiles.png'), bits=4)
     for k, colours in enumerate(palettes):
         with open(os.path.join(to, 'palettes', f'{k:02d}.pal'), 'w', encoding='ascii', newline='') as f:
             f.write('\r\n'.join(['JASC-PAL', '0100', '16', *(' '.join(map(str, c)) for c in colours)]) + '\r\n')
-    for k, f in enumerate(frames(folder, anim)):
+    moving = os.path.join(to, *anim['to'].split('/')) if anim else None
+    if anim:
+        os.makedirs(moving, exist_ok=True)
+    for k, f in enumerate(frames(folder, anim) if anim else []):
         picture(f, 2).save(os.path.join(moving, f'{k}.png'), bits=4)
     for file, data in (('metatiles.bin', entries), ('metatile_attributes.bin', attributes)):
         with open(os.path.join(to, file), 'wb') as f:
