@@ -8,6 +8,7 @@
 #define BIOME_M1 (FLAG_RESTORED_M1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SF2 (FLAG_RESTORED_SF2 - FLAG_RESTORED_T1 + 1)
+#define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
@@ -23,6 +24,7 @@
 #define VAR_HEAPS_GATHERED   VAR_UNUSED_0x40F9 // a bit for each heap of scrap
 #define VAR_MURK_SOAKED_UP   VAR_UNUSED_0x40F9 // a bit for each patch of murk
 #define VAR_JUNK_PULLED_OUT  VAR_UNUSED_0x40FA // a bit for the junk in each
+#define VAR_PLUGS_DUG_OUT    VAR_UNUSED_0x40F9 // a bit for each plug of sand
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -76,6 +78,15 @@
 #define VAR_JUNK_COUNT VAR_TEMP_0
 #define MAX_JUNK 6
 #define FLAG_HIDE_JUNK_1 FLAG_TEMP_19 // to FLAG_TEMP_1E
+
+// The silted channel's load script sets these, x + y * 256: the tile the sea comes in at (never on the first row, so never under 256), the tile where the channel
+// meets the pool, the pool's corner and its width + height * 256. Its plugs of sand are objects with the flags below
+#define VAR_TIDE_FROM VAR_TEMP_2
+#define VAR_TIDE_TO   VAR_TEMP_3
+#define VAR_TIDE_POOL VAR_TEMP_4
+#define VAR_TIDE_SIZE VAR_TEMP_6
+#define MAX_PLUGS 5
+#define FLAG_HIDE_PLUG_1 FLAG_TEMP_19 // to FLAG_TEMP_1D
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

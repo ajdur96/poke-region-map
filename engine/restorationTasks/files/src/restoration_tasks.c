@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, and the murk (SF2), for sewers: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, and the silted channel (SM1), for sea caves: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -128,6 +128,11 @@ static bool32 HasMurk(void)
     return VarGet(VAR_JUNK_COUNT) != 0 && !IsParkingLot(); // the same
 }
 
+static bool32 HasTide(void)
+{
+    return VarGet(VAR_TIDE_FROM) >= 1 << 8; // the Cycling Road has another use for it
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -164,6 +169,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     if (HasRoost())
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
+    if (HasTide())
+        return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
         return CheckHelper(mon, BIOME_SF2, sMurkCleaners, ARRAY_COUNT(sMurkCleaners));
     if (HasScrap())
@@ -216,7 +223,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -1866,4 +1873,157 @@ void Murk_PullOut(void)
     gSpecialVar_Result = 0;
     for (i = 0; i < count; i++)
         gSpecialVar_Result += !IsPulledOut(i);
+}
+
+// The silted channel (SM1): the sea comes in at the foot of a wall and runs along a channel to a pool, or would, if sand didn't plug it. The layout holds channel
+// and pool full, and the map's load script draws sand over all the water doesn't reach: it gets as far as the first plug that is left. The channel goes along
+// its first column, then along its last row (overworld/solver/tides.js has the same rule).
+#define DRY_SAND   673 // of the Cave tileset
+#define WALL_W_WET 675 // a wall with water at its foot, and the same without
+#define WALL_W     528
+#define WALL_E_WET 677
+#define WALL_E     530
+
+static void TideTile(u32 step, s32 *x, s32 *y)
+{
+    s32 x0 = VarGet(VAR_TIDE_FROM) & 0xFF, y0 = VarGet(VAR_TIDE_FROM) >> 8, x1 = VarGet(VAR_TIDE_TO) & 0xFF, y1 = VarGet(VAR_TIDE_TO) >> 8;
+    s32 down = abs(y1 - y0), along = max((s32)step - down, 0);
+
+    *x = x1 < x0 ? x0 - along : x0 + along;
+    *y = min((s32)step, down);
+    *y = y1 < y0 ? y0 - *y : y0 + *y;
+}
+
+static u32 ChannelLength(void)
+{
+    u32 from = VarGet(VAR_TIDE_FROM), to = VarGet(VAR_TIDE_TO);
+
+    return abs((s32)(to & 0xFF) - (s32)(from & 0xFF)) + abs((s32)(to >> 8) - (s32)(from >> 8)) + 1;
+}
+
+static bool32 IsDugOut(u32 plug)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_PLUGS_DUG_OUT) >> plug) & 1);
+}
+
+static const struct ObjectEventTemplate *GetPlugAt(s32 x, s32 y)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (object->graphicsId == OBJ_EVENT_GFX_SAND_PLUG && object->x == x && object->y == y)
+            return object;
+    }
+    return NULL;
+}
+
+// How many steps the water has come: the tiles of the channel up to a plug, or those and the whole pool
+static u32 GetTide(void)
+{
+    u32 step, length = ChannelLength(), size = VarGet(VAR_TIDE_SIZE);
+    s32 x, y;
+
+    for (step = 0; step < length; step++)
+    {
+        const struct ObjectEventTemplate *plug;
+
+        TideTile(step, &x, &y);
+        plug = GetPlugAt(x, y);
+        if (plug != NULL && !IsDugOut(plug->flagId - FLAG_HIDE_PLUG_1))
+            return step;
+    }
+    return length + (size & 0xFF) + (size >> 8);
+}
+
+static void DrawTideTile(s32 x, s32 y, bool32 isWet)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    u32 tile;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return;
+    tile = layout->map[y * layout->width + x];
+    if (!isWet)
+    {
+        if (!(tile & MAPGRID_COLLISION_MASK))
+            tile = DRY_SAND | GROUND;
+        else if ((tile & MAPGRID_METATILE_ID_MASK) == WALL_W_WET)
+            tile = (tile & ~MAPGRID_METATILE_ID_MASK) | WALL_W;
+        else if ((tile & MAPGRID_METATILE_ID_MASK) == WALL_E_WET)
+            tile = (tile & ~MAPGRID_METATILE_ID_MASK) | WALL_E;
+    }
+    MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile);
+}
+
+// The channel and the pool with the water that many steps in: it spreads over the pool from the channel's end
+static void DrawTide(u32 tide)
+{
+    u32 step, length = ChannelLength(), toX = VarGet(VAR_TIDE_TO) & 0xFF, toY = VarGet(VAR_TIDE_TO) >> 8;
+    s32 x, y, x0 = VarGet(VAR_TIDE_POOL) & 0xFF, y0 = VarGet(VAR_TIDE_POOL) >> 8, w = VarGet(VAR_TIDE_SIZE) & 0xFF, h = VarGet(VAR_TIDE_SIZE) >> 8;
+
+    for (step = 0; step < length; step++)
+    {
+        TideTile(step, &x, &y);
+        DrawTideTile(x, y, step < tide);
+    }
+    for (y = y0; y < y0 + h; y++)
+    {
+        for (x = x0; x < x0 + w; x++)
+            DrawTideTile(x, y, length + abs(x - (s32)toX) + abs(y - (s32)toY) <= tide);
+        // the walls it leans on
+        if (LakeTileAt(x0 - 1, y) == WALL_E_WET)
+            DrawTideTile(x0 - 1, y, length + abs(x0 - (s32)toX) + abs(y - (s32)toY) <= tide);
+        if (LakeTileAt(x0 + w, y) == WALL_W_WET)
+            DrawTideTile(x0 + w, y, length + abs(x0 + w - 1 - (s32)toX) + abs(y - (s32)toY) <= tide);
+    }
+}
+
+// The scripts' own
+
+// When the player comes to the map: the plugs that are still there
+void Tide_SetPlugs(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_PLUGS; i++)
+    {
+        if (IsDugOut(i))
+            FlagSet(FLAG_HIDE_PLUG_1 + i);
+        else
+            FlagClear(FLAG_HIDE_PLUG_1 + i);
+    }
+}
+
+// When the map is loaded
+void Tide_OnLoad(void)
+{
+    DrawTide(GetTide());
+}
+
+// The plug the player talks to is gone. VAR_0x8009: how far the water is
+void Tide_DigOut(void)
+{
+    const struct ObjectEventTemplate *object = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+
+    gSpecialVar_0x8009 = GetTide();
+    VarSet(VAR_PLUGS_DUG_OUT, VarGet(VAR_PLUGS_DUG_OUT) | (1 << (object->flagId - FLAG_HIDE_PLUG_1)));
+}
+
+// The water comes a step further. VAR_RESULT: whether it did
+void Tide_Flow(void)
+{
+    gSpecialVar_Result = gSpecialVar_0x8009 < GetTide();
+    if (!gSpecialVar_Result)
+        return;
+    DrawTide(++gSpecialVar_0x8009);
+    DrawWholeMapView();
+}
+
+// VAR_RESULT: whether the water fills the pool
+void Tide_IsIn(void)
+{
+    gSpecialVar_Result = GetTide() > ChannelLength();
 }

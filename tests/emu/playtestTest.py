@@ -7,7 +7,7 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/pla
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
 A second playthrough goes from the forest into the mine beside the meadow (scrapTest.py), to the lake south of there, and past the cave to the reef in the sea (lakeTest.py): the party of the first one is full.
-A third goes from the forest through the town and the woods east of it into the sewer under the eastern town (sewerTest.py).
+A third goes from the forest through both towns to the sewer east of them (sewerTest.py), and on to the sea cave by the bay (seaCaveTest.py).
 Exit code 0 when every step held.
 """
 import os
@@ -18,6 +18,7 @@ from lakeTest import chaseAll
 from meadowTest import MEADOW, clearAll, sideAt
 from roostTest import smashAll
 from scrapTest import gatherAll
+from seaCaveTest import digAll
 from sewerTest import drainAll
 from taskScene import REPO, WAYS, Scene, Walker, walkTest
 
@@ -97,8 +98,11 @@ def playLake(s):
 def playSewer(s):
     s.done = set()
     s.newGame()
-    actions = s.cross('up') + s.cross('right') + s.cross('right') + ['shot|the eastern town|60'] + s.warp(warpTo(s, '3_1_1F')) + ['shot|the sewer|60']
-    return s.play(actions + drainAll(s, 8, 'Grimer'), 'sewer')
+    actions = s.cross('up') + s.cross('right') + s.cross('right') + s.cross('right') + ['shot|the way into the sewer|60'] + s.warp(warpTo(s, '4_1_1F')) + ['shot|the sewer|60']
+    actions += drainAll(s, 8, 'Grimer')
+    s.done.add(s.spot)
+    actions += s.warp() + s.cross('right') + ['shot|the bay|60'] + s.warp(warpTo(s, '5_1_1F')) + ['shot|the sea cave|60']
+    return s.play(actions + digAll(s, 6, 'Krabby', 3), 'sewer')
 
 
 JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left

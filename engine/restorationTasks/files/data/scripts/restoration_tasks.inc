@@ -2098,3 +2098,209 @@ Murk_Text_SpotsLeft:
 Murk_Text_LastSpot:
 	.string "That was the last one. Every sewer in\n"
 	.string "the region is clear again!$"
+
+@ SM1, the silted channel. The floor of a sea cave's spot goes to Tide_OnTransition and, once it has set the vars of its channel and pool, to Tide_OnFloorLoad, and
+@ has one person with Tide_EventScript_OldMan and plugs of sand with Tide_EventScript_Plug. The words are Claude's draft.
+Tide_OnTransition::
+	callnative Tide_SetPlugs
+	end
+
+Tide_OnFloorLoad::
+	callnative Tide_OnLoad
+	end
+
+Tide_EventScript_OldMan::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Tide_EventScript_OldManDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Tide_EventScript_OldManBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Tide_EventScript_OldManStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Tide_EventScript_OldManNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Tide_EventScript_OldManHelperGone
+	msgbox Tide_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Tide_EventScript_OldManLater
+Tide_EventScript_OldManPick:
+	msgbox Tide_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Tide_EventScript_OldManLater
+	case HELPER_NOT_ABLE, Tide_EventScript_OldManNotAble
+	case HELPER_WRONG_KIND, Tide_EventScript_OldManWrongKind
+	case HELPER_NOT_LOCAL, Tide_EventScript_OldManNotLocal
+Tide_EventScript_OldManStarted:
+	msgbox Tide_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Tide_EventScript_OldManHelperGone:
+	msgbox Tide_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Tide_EventScript_OldManLater
+	goto Tide_EventScript_OldManPick
+
+Tide_EventScript_OldManNotAble:
+	msgbox Tide_Text_NotAble, MSGBOX_DEFAULT
+	goto Tide_EventScript_OldManPick
+
+Tide_EventScript_OldManWrongKind:
+	msgbox Tide_Text_WrongKind, MSGBOX_DEFAULT
+	goto Tide_EventScript_OldManPick
+
+Tide_EventScript_OldManNotLocal:
+	msgbox Tide_Text_NotLocal, MSGBOX_DEFAULT
+	goto Tide_EventScript_OldManPick
+
+Tide_EventScript_OldManNoHelper:
+	msgbox Tide_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Tide_EventScript_OldManBusy:
+	msgbox Tide_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Tide_EventScript_OldManLater:
+	msgbox Tide_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Tide_EventScript_OldManDone:
+	msgbox Tide_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a plug: the helper steps up, digs it out and steps back, and the water comes as far as it can
+Tide_EventScript_Plug::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Tide_EventScript_Packed
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_DIG
+	delay 40
+	callnative Tide_DigOut
+	removeobject VAR_LAST_TALKED
+	waitse
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	callnative Tide_Flow
+	goto_if_eq VAR_RESULT, FALSE, Tide_EventScript_End
+	playse SE_M_SURF
+Tide_EventScript_Flow:
+	delay 3
+	callnative Tide_Flow
+	goto_if_eq VAR_RESULT, TRUE, Tide_EventScript_Flow
+	callnative Tide_IsIn
+	goto_if_eq VAR_RESULT, FALSE, Tide_EventScript_End
+	delay 20
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Tide_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Tide_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Tide_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Tide_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Tide_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Tide_EventScript_Packed:
+	msgbox Tide_Text_Packed, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Tide_EventScript_LastSpot:
+	message Tide_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Tide_EventScript_SpotsLeft:
+	message Tide_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Tide_Text_NoHelper:
+	.string "The sea used to run in under this\n"
+	.string "wall and fill the pool.\p"
+	.string "Then sand plugged the channel, and\n"
+	.string "the pool dried out.\p"
+	.string "A WATER or GROUND Pokémon that knows\n"
+	.string "how to DIG could open it again.\p"
+	.string "But it has to be one that was caught\n"
+	.string "in here. They know where the sea is.$"
+
+Tide_Text_WillYouHelp:
+	.string "The sea used to run in under this\n"
+	.string "wall and fill the pool. Look at it!\p"
+	.string "You have a sea cave Pokémon that\n"
+	.string "could dig the channel open.\p"
+	.string "Will you help the tide back in?$"
+
+Tide_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Tide_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Tide_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Tide_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to dig\n"
+	.string "in wet sand.$"
+
+Tide_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in a sea\n"
+	.string "cave. It doesn't know this sand.$"
+
+Tide_Text_HowTo:
+	.string "{STR_VAR_1} can dig out the plugs of\n"
+	.string "sand between here and the pool.\p"
+	.string "The sea will do the rest. It's been\n"
+	.string "waiting long enough.$"
+
+Tide_Text_Later:
+	.string "The tide waits for no one. It's\n"
+	.string "making an exception for you.$"
+
+Tide_Text_Done:
+	.string "Listen to that! The tide comes and\n"
+	.string "goes like it always did.$"
+
+Tide_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+Tide_Text_Packed:
+	.string "Sand is packed tight here. It\n"
+	.string "plugs the channel.$"
+
+Tide_Text_Restored:
+	.string "The tide is back in the pool! More\n"
+	.string "wild Pokémon are coming back here.$"
+
+Tide_Text_SpotsLeft:
+	.string "Sea caves still dry in this region:\n"
+	.string "{STR_VAR_2}$"
+
+Tide_Text_LastSpot:
+	.string "That was the last one. The tide is\n"
+	.string "back in every sea cave!$"
