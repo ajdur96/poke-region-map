@@ -8,6 +8,7 @@
 - `tests/fixtures/landmarks-package`: its forest is dark pines now, so the walk in `export.yml` covers them. No package walks Petalburg Woods' look any more; `testForest.js` still checks it.
 
 ## 2. For Hub
+- **Owner's change, after the merge:** no stone path at the ways in and out, since "the outside wouldn't have that". They are bare ground between two logs now. Petalburg Woods' look already leaves over plain grass.
 - **Claude's choices, open to change:** the looks take turns, no shade weather, one pine in five green, how many stumps (`dungeonStyles.json`: `green`, `stands`, `varied`).
 
 ## 3. Next
