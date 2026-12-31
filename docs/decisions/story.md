@@ -27,7 +27,7 @@ A living record of story decisions for this project. "Why" lines record only rea
 ## Regional Pokédex
 
 - The regional dex is the set of species the generator places in the region.
-- Validation: minimum 150 species, maximum 500 (also recorded in the wild encounters log, Stage 8).
+- Validation: minimum 150 species, no maximum since 2026-12-31 (also recorded in the wild encounters log, Stage 8).
 
 ## Story scope
 

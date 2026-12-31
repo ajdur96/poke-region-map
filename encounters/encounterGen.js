@@ -679,7 +679,7 @@ function finish(out, fams, profiles, zoneRes){
   const dexSet = new Set(); for (const c of used.keys()){ const f = famOfConst.get(c); if (f) f.members.forEach(d => dexSet.add(d)); }
   const dex = dexSet.size;
   const summary = { version:VERSION, zones:out.filter(Boolean).length, tables:encounters.length, familiesUsed:used.size, regionalDexSpecies:dex,
-    regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
+    regionalDexCheck:dex >= 150 ? 'ok (150 or more)' : `under 150 (${dex})`,
     zonesWithoutTables:empty, settings:SET, notes:[
       'Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.',
       `Levels are a placeholder (${PLACEHOLDER_LEVEL}); the game sets the real ones from zone_progression and the badges.`,

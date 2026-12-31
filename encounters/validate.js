@@ -3,7 +3,7 @@
 
    Runs EncounterGen.generate on an exported zone file (regionMapForge-zones/1, optionally with climate from
    tools/zones/add_climate.py) or on a synthetic case, and reports per region:
-     regional dex size (150–500), S / top share / Pielou's J per method and time, empty tables, repeat rates,
+     regional dex size (150 or more), S / top share / Pielou's J per method and time, empty tables, repeat rates,
      type coverage overall and by danger tier, pioneer/mature and generalist/specialist mix, day/night turnover,
      climate mismatch rates, families and forms placed, alpha/gamma/Whittaker beta.
 
@@ -26,7 +26,7 @@ const TYPES = ['Normal', 'Fire', 'Water', 'Grass', 'Electric', 'Ice', 'Fighting'
 // fishing is one 10-slot table in the generator: Old Rod slots 0–1, Good Rod 2–4, Super Rod 5–9 (encounterGen finish())
 const ROD_SLICES = { oldRod:[0, 2], goodRod:[2, 5], superRod:[5, 10] };
 const METHODS = ['grass', 'surf', 'rockSmash', 'oldRod', 'goodRod', 'superRod'];
-const DEX_RANGE = [150, 500];            // decided (Stage 8)
+const DEX_MIN = 150;                     // decided (Stage 8); no maximum (owner, 2026-12-31)
 /* Working M2 targets (owner, 2026-12-17). Extreme climates get a lower grass floor (owner, 2026-12-17): a region
    counts as extreme when its median zone climate support (EncounterGen.climateSupport) is below EXTREME_SUPPORT.
    EXTREME_SUPPORT 0.1 is Claude's placeholder; floor 4 (owner, 2026-12-17). */
@@ -204,7 +204,7 @@ function validateRegion(profiles, zoneRes, opt = {}){
   const sRange = extreme ? TARGETS.grassSMedianExtreme : TARGETS.grassSMedian, wet = rate('wetter', clim);
   const chk = (name, value, ok, target) => ({ name, value, target, pass:value == null ? null : ok });
   const targets = { climateSupportMedian:r3(supMed), extremeClimate:extreme, checks:[
-    chk('Regional dex', dex, dex >= DEX_RANGE[0] && dex <= DEX_RANGE[1], DEX_RANGE.join('–')),
+    chk('Regional dex', dex, dex >= DEX_MIN, `≥ ${DEX_MIN}`),
     chk('Grass S median', gS, gS >= sRange[0] && gS <= sRange[1], sRange.join('–') + (extreme ? ' (extreme climate)' : '')),
     chk('Grass top share median', gTop, gTop <= TARGETS.grassTopShareMax, '≤ ' + TARGETS.grassTopShareMax),
     chk('Grass Pielou J median', gJ, gJ >= TARGETS.grassJMin, '≥ ' + TARGETS.grassJMin),
@@ -217,7 +217,7 @@ function validateRegion(profiles, zoneRes, opt = {}){
     region:zoneRes.regionName || opt.name || 'Region', seed, generator:EG.VERSION, zoneFile:opt.file || null,
     targets,
     zones:{ outdoor:nZ, withTables:alpha.length, dungeonFloors:gen.zones.length - nZ },
-    regionalDex:{ species:dex, range:DEX_RANGE, ok:dex >= DEX_RANGE[0] && dex <= DEX_RANGE[1] },
+    regionalDex:{ species:dex, min:DEX_MIN, ok:dex >= DEX_MIN },
     placed:{ families:placed.length, forms:forms.length, formList:forms.map(f => ({ family:f.rep.name, zoneShare:r3(zonesPer.get(f.rep.name)/nZ) })).sort((a, b) => b.zoneShare - a.zoneShare) },
     diversity:{ alphaFamiliesPerZone:spread(alpha), gamma, whittakerBeta:r3(alpha.length ? gamma/mean(alpha) : null) },
     perMethod, medianSpeciesByTime:sByTime,
@@ -249,7 +249,7 @@ function toMarkdown(R){
   L.push(`# Validation: ${R.region} (seed ${R.seed})`, '');
   L.push(`Generator ${R.generator}; ${R.zones.outdoor} outdoor zones, ${R.zones.withTables} with tables${R.zoneFile ? `; file \`${R.zoneFile}\`` : ''}.`, '');
   L.push('## Headline', '');
-  L.push(`- **Regional dex:** ${R.regionalDex.species} species (${R.regionalDex.ok ? 'inside' : '**outside**'} ${R.regionalDex.range.join('–')})`);
+  L.push(`- **Regional dex:** ${R.regionalDex.species} species (${R.regionalDex.ok ? 'at least' : '**under**'} ${R.regionalDex.min})`);
   L.push(`- **Families placed:** ${R.placed.families}, of which **forms:** ${R.placed.forms}`);
   L.push(`- **Diversity:** alpha median ${R.diversity.alphaFamiliesPerZone.median} families per zone, gamma ${R.diversity.gamma}, Whittaker beta ${R.diversity.whittakerBeta}`);
   L.push(`- **Empty tables:** ${R.emptyTables.count} (method available, no table); zones with no table at all: ${R.emptyTables.zonesWithoutTables.length}`);

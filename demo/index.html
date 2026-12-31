@@ -5482,7 +5482,7 @@ function finish(out, fams, profiles, zoneRes){
   const dexSet = new Set(); for (const c of used.keys()){ const f = famOfConst.get(c); if (f) f.members.forEach(d => dexSet.add(d)); }
   const dex = dexSet.size;
   const summary = { version:VERSION, zones:out.filter(Boolean).length, tables:encounters.length, familiesUsed:used.size, regionalDexSpecies:dex,
-    regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
+    regionalDexCheck:dex >= 150 ? 'ok (150 or more)' : `under 150 (${dex})`,
     zonesWithoutTables:empty, settings:SET, notes:[
       'Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.',
       `Levels are a placeholder (${PLACEHOLDER_LEVEL}); the game sets the real ones from zone_progression and the badges.`,
@@ -6043,7 +6043,6 @@ const RULES = {
   add:[2, 4], addFloor:2, addDungeon:4,       // new Pokémon per map; per dungeon floor and per whole dungeon (Claude's: a cave has no natural land to measure)
   keepAlpha:0.2,                              // flatter tables after, so everyone fits
   capShare:0.35,                              // of outdoor maps, only after
-  dexMax:550,                                 // species in the region once everything is restored (owner)
   herdPick:1.5, herdShare:2,                  // a farm's herd Pokémon: likelier to be picked, and commoner once picked
 };
 const HAUNTED = new Set(['ruins', 'cemetery', 'mansion']);
@@ -6188,7 +6187,7 @@ function gameFile(r){
 function mixed(r, restored, profiles){
   const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => (restored.has(r.biome.get(z.id).biome) || restored.has(r.spots.of[z.id])) && after.get(z.id) || z);
   const members = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.members])), names = new Set(zones.flatMap(z => [...namesOf(z)])), species = new Set([...names].flatMap(n => members.get(n)));
-  return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 && species.size <= RULES.dexMax ? `ok (150–${RULES.dexMax})` : `outside 150–${RULES.dexMax} (${species.size})` } };
+  return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 ? 'ok (150 or more)' : `under 150 (${species.size})` } };
 }
 
 const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile, mixed };

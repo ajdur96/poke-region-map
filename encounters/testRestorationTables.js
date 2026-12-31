@@ -75,7 +75,7 @@ for (const res of regions) for (const seed of [1, 2]){
     const lone = Object.keys(r.locals).find(b => gen.zones.filter(z => r.biome.get(z.id).biome === b).length === 1);
     if (lone) ok(r.locals[lone][s].length === r.dex[lone][s].length, 'on a biome\'s only map, everybody is a local');
   }
-  ok(r.before.summary.regionalDexSpecies <= 500 && r.after.summary.regionalDexSpecies <= 550, `species: ${r.before.summary.regionalDexSpecies} before (at most 500), ${r.after.summary.regionalDexSpecies} after (at most 550)`);
+  ok(r.before.summary.regionalDexSpecies >= 150 && r.after.summary.regionalDexSpecies >= r.before.summary.regionalDexSpecies, `species: ${r.before.summary.regionalDexSpecies} before (at least 150), ${r.after.summary.regionalDexSpecies} after`);
   // the file for the game: both sets under the same maps, a biome for each, and nobody waits for a badge
   const file = RT.gameFile(r), rest = file.restoration, tablesOf = l => new Map(l.map(e => [e.base_label, e])), b4 = tablesOf(file.wild_encounter_groups[0].encounters), later = tablesOf(rest.encounters);
   ok([...b4].every(([l, e]) => later.has(l) && Object.keys(e).every(k => k in later.get(l))), 'every table for the game has one for after restoration');
