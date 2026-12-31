@@ -4,7 +4,7 @@
     python3 tools/export/playTask.py [playtest|hollow-logs|meadow] [--engine DIR] [--out FILE.gba]
 
 New Game starts in the forest with a Mudkip and 30 Master Balls. In the playtest region the fallen logs are on that map, the overgrown meadow is on
-the next one to the south, the cave with the collapsed roost is east of the meadow, the muddy lake is south of it, the bitten reef is in the sea east of the cave, and the town with the parking lot is north of the forest.
+the next one to the south, the mine full of scrap is on that map too, the cave with the collapsed roost is east of the meadow, the muddy lake is south of it, the bitten reef is in the sea east of the cave, and the town with the parking lot is north of the forest.
 Once that lot is a park, its gardener takes the player to the job lot, which pays for every run. The tall
 grass of each and the cave's floor have Pokemon that can help there. The engine is cloned the first time, as buildRom.py does; --engine defaults to
 buildRom.py's own copy. Needs what buildRom.py needs. The ROM is for you alone: it holds Nintendo's code and art.

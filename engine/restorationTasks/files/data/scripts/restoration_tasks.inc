@@ -1602,3 +1602,272 @@ Job_Text_Later:
 Job_Text_Paid:
 	.string "The whole lot is planted!\n"
 	.string "Look what was under the pavement!$"
+
+@ S2, the scrap. The map of a mine's spot goes to Scrap_OnTransition and Scrap_EventScript_OnLoad, and has one person with Scrap_EventScript_Miner, heaps
+@ with Scrap_EventScript_Heap, and the scrap eaters, who are newcomers. The words are Claude's draft.
+Scrap_OnTransition::
+	callnative Scrap_SetPeople
+	end
+
+Scrap_EventScript_OnLoad::
+	callnative Scrap_OnLoad
+	end
+
+Scrap_EventScript_Miner::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Scrap_EventScript_MinerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Scrap_EventScript_MinerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Scrap_EventScript_MinerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Scrap_EventScript_MinerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Scrap_EventScript_MinerHelperGone
+	msgbox Scrap_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Scrap_EventScript_MinerLater
+Scrap_EventScript_MinerPick:
+	msgbox Scrap_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Scrap_EventScript_MinerLater
+	case HELPER_NOT_ABLE, Scrap_EventScript_MinerNotAble
+	case HELPER_WRONG_KIND, Scrap_EventScript_MinerWrongKind
+	case HELPER_NOT_LOCAL, Scrap_EventScript_MinerNotLocal
+Scrap_EventScript_MinerStarted:
+	msgbox Scrap_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Scrap_EventScript_MinerHelperGone:
+	msgbox Scrap_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Scrap_EventScript_MinerLater
+	goto Scrap_EventScript_MinerPick
+
+Scrap_EventScript_MinerNotAble:
+	msgbox Scrap_Text_NotAble, MSGBOX_DEFAULT
+	goto Scrap_EventScript_MinerPick
+
+Scrap_EventScript_MinerWrongKind:
+	msgbox Scrap_Text_WrongKind, MSGBOX_DEFAULT
+	goto Scrap_EventScript_MinerPick
+
+Scrap_EventScript_MinerNotLocal:
+	msgbox Scrap_Text_NotLocal, MSGBOX_DEFAULT
+	goto Scrap_EventScript_MinerPick
+
+Scrap_EventScript_MinerNoHelper:
+	msgbox Scrap_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Scrap_EventScript_MinerBusy:
+	msgbox Scrap_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Scrap_EventScript_MinerLater:
+	msgbox Scrap_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Scrap_EventScript_MinerDone:
+	msgbox Scrap_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a heap: the helper steps up beside the player's place, shoves it and steps back
+Scrap_EventScript_Heap::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Scrap_EventScript_TooHeavy
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	callnative Scrap_Shove
+	copyvar VAR_0x8009, VAR_RESULT
+	call_if_eq VAR_0x8009, TRUE, Scrap_EventScript_Slides
+	call_if_eq VAR_0x8009, FALSE, Scrap_EventScript_Stuck
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	goto_if_eq VAR_0x8009, FALSE, Scrap_EventScript_NoRoom
+	callnative Scrap_IsInPit
+	goto_if_eq VAR_RESULT, FALSE, Scrap_EventScript_End
+	playse SE_BANG
+	removeobject VAR_LAST_TALKED
+	callnative Scrap_Draw
+	delay 20
+	callnative Scrap_CountHeaps
+	goto_if_ne VAR_RESULT, 0, Scrap_EventScript_MoreLeft
+	message Scrap_Text_AllIn
+	waitmessage
+	waitbuttonpress
+	closemessage
+	callnative Scrap_EatersCome
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	message Scrap_Text_EatersCome
+	waitmessage
+	waitbuttonpress
+	closemessage
+	setvar VAR_0x8007, 2
+	call Scrap_EventScript_Bite
+	setvar VAR_0x8007, 1
+	call Scrap_EventScript_Bite
+	setvar VAR_0x8007, 0
+	call Scrap_EventScript_Bite
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	callnative Scrap_Draw
+	message Scrap_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Scrap_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Scrap_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Scrap_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Scrap_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Scrap_EventScript_Slides:
+	playse SE_M_STRENGTH
+	waitmovement VAR_LAST_TALKED
+	copyobjectxytoperm VAR_LAST_TALKED
+	return
+
+Scrap_EventScript_Stuck:
+	playse SE_WALL_HIT
+	delay 16
+	return
+
+Scrap_EventScript_NoRoom:
+	msgbox Scrap_Text_NoRoom, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Scrap_EventScript_MoreLeft:
+	msgbox Scrap_Text_InPit, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Scrap_EventScript_TooHeavy:
+	msgbox Scrap_Text_TooHeavy, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Scrap_EventScript_Bite:
+	playse SE_M_BITE
+	callnative Scrap_Draw
+	delay 40
+	return
+
+Scrap_EventScript_LastSpot:
+	message Scrap_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Scrap_EventScript_SpotsLeft:
+	message Scrap_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Scrap_Text_NoHelper:
+	.string "They closed this mine and left all\n"
+	.string "the scrap behind.\p"
+	.string "There are Pokémon that would eat it\n"
+	.string "up, but they won't look for it in\l"
+	.string "bits and pieces.\p"
+	.string "A ROCK or STEEL Pokémon could shove\n"
+	.string "it all into the old scrap pit.\p"
+	.string "But it has to be one that was caught in\n"
+	.string "a mine. They know these floors.$"
+
+Scrap_Text_WillYouHelp:
+	.string "They closed this mine and left all\n"
+	.string "the scrap behind.\p"
+	.string "There are Pokémon that would eat it\n"
+	.string "up, but they won't look for it in\l"
+	.string "bits and pieces.\p"
+	.string "You have a mine Pokémon that can\n"
+	.string "shove heavy things!\p"
+	.string "Will you help me gather the scrap?$"
+
+Scrap_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Scrap_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Scrap_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Scrap_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to shove\n"
+	.string "scrap.$"
+
+Scrap_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in a mine.\n"
+	.string "It doesn't know these floors.$"
+
+Scrap_Text_HowTo:
+	.string "Stand behind a heap, and\n"
+	.string "{STR_VAR_1} will shove it straight\l"
+	.string "away from you.\p"
+	.string "Get all three into the iron pit!$"
+
+Scrap_Text_Later:
+	.string "I'll be here, picking up screws.$"
+
+Scrap_Text_Done:
+	.string "Not a screw left! They even licked\n"
+	.string "the floor.\p"
+	.string "I'm keeping this bolt, though.\n"
+	.string "Don't tell them.$"
+
+Scrap_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+Scrap_Text_TooHeavy:
+	.string "It's a heap of old scrap, too heavy\n"
+	.string "to move by hand.$"
+
+Scrap_Text_NoRoom:
+	.string "There's no room for it that way.\n"
+	.string "Try it from another side.$"
+
+Scrap_Text_InPit:
+	.string "The heap crashed into the pit!\n"
+	.string "Its litter went with it.$"
+
+Scrap_Text_AllIn:
+	.string "All the scrap is in the pit!\p"
+	.string "Something in the dark can smell it…$"
+
+Scrap_Text_EatersCome:
+	.string "{STR_VAR_2} came to eat!$"
+
+Scrap_Text_Restored:
+	.string "The whole mine is clean! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+Scrap_Text_SpotsLeft:
+	.string "Mines still full of scrap in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Scrap_Text_LastSpot:
+	.string "That was the last one. Every mine in\n"
+	.string "the region is clean again!$"

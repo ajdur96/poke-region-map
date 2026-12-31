@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2) and the bitten reef (M1) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1) and the mine full of scrap (S2) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -22,6 +22,10 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
 - **The Rock Smash gym is a second way in** for depaving and for the cave entrance: anyone caught in the biome with the right body counts once it has been through that gym with the player.
 - **Tasks can't be failed,** and each has one main objective.
 - **Built so far (T7, `engine/restorationTasks`):** a Pokémon remembers the biome it was caught in. The player picks the helper before the task starts, and it follows on the task's map. Once the task is done it can always follow (owner, 2026-12-29), like after a gym. Every town has a lot (`overworld/solver/lots.js`). Not built: the gym as a second way in, the professor's call.
+- **The mine full of scrap (S2, 2026-12-31):** on one floor of every mine (`overworld/solver/scraps.js`), three heaps of old scrap lie about a room, with litter round each, and an iron pit waits to be filled. A Hiker asks for help. With A at a heap a Scrap hauler caught in a mine shoves it two tiles straight away from the player, so the player picks the side to stand on. In the pit it stays, and its litter goes at once. With the third one in, scrap eaters come out of the dark, eat the pile and stay for good, and the mine is restored.
+    - **No heap can get stuck or block the way:** it only stops on ground with ground all round it, and the solver checks that every place it can get to has a way into the pit.
+    - **Who comes to eat** is on the Scrap eater list and lives in that mine after it is restored; Aron where nobody does.
+    - **Claude's choices, open to change:** three heaps, two tiles a shove, the pit, the look of the scrap, the Hiker, and every line of dialogue.
 - **The job lot (T7, 2026-12-31; owner, 2026-12-29: "One per town, plus a job lot"):** once a town's lot is a park, its gardener offers to take the player to another empty lot, on a map of its own outside the region. It is paved in a new shape of six to nine squares on every visit and for every run. The work is the same, the helper is picked again for each run, and every finished run pays one item. Runs are unlimited (owner, 2026-12-28). The path out leads back to the gardener the player came with.
     - **It never touches a task:** its state is gone when the player leaves, so a half done run is lost, and nothing is restored there. While a task is under way elsewhere the foreman sends the player back to finish it.
     - **The pay is city themed (owner, 2026-12-28: biome themed items):** Fresh Water 20%, Soda Pop 15%, Poké Ball 15%, Lemonade 10%, Great Ball 10%, Hard Stone 10%, Miracle Seed 10%, Metal Coat 6%, Iron 4%. The items and shares are Claude's.

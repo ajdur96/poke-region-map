@@ -6,6 +6,7 @@
 #define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_M1 (FLAG_RESTORED_M1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
@@ -18,6 +19,7 @@
 #define VAR_GROWTH_BURNT     VAR_UNUSED_0x40FA // the ones of them that were burnt
 #define VAR_STIRRERS_CAUGHT  VAR_UNUSED_0x40F9 // a bit for each of who stirs up the mud
 #define VAR_RAIDERS_GONE     VAR_UNUSED_0x40F9 // a bit for each of who ate the coral
+#define VAR_HEAPS_GATHERED   VAR_UNUSED_0x40F9 // a bit for each heap of scrap
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -60,6 +62,12 @@
 #define VAR_RAIDER_COUNT VAR_TEMP_7
 #define MAX_RAIDERS 3
 #define FLAG_HIDE_BUILDER_1 FLAG_TEMP_19 // to FLAG_TEMP_1B
+
+// The mine's load script sets this to how many heaps of scrap it has: objects with the flags of the newcomers, each gone once it is in the pit. The scrap
+// eaters that come at the end are people with OBJ_EVENT_GFX_VAR_0 on and the flags of the reef's builders
+#define VAR_HEAP_COUNT VAR_TEMP_5
+#define MAX_HEAPS  3
+#define MAX_EATERS 3
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

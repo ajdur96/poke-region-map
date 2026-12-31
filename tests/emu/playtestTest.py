@@ -6,7 +6,7 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/pla
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
-A second playthrough goes from the forest to the lake south of the meadow, and past the cave to the reef in the sea (lakeTest.py): the party of the first one is full.
+A second playthrough goes from the forest into the mine beside the meadow (scrapTest.py), to the lake south of there, and past the cave to the reef in the sea (lakeTest.py): the party of the first one is full.
 Exit code 0 when every step held.
 """
 import os
@@ -16,6 +16,7 @@ from hollowLogsTest import carveAll
 from lakeTest import chaseAll
 from meadowTest import MEADOW, clearAll, sideAt
 from roostTest import smashAll
+from scrapTest import gatherAll
 from taskScene import REPO, WAYS, Scene, Walker, walkTest
 
 PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'playtest-package')
@@ -55,7 +56,7 @@ def playFirst(s):
     s.done.add(s.spot)
     actions += s.cross('down') + ['shot|the next map|60'] + clearAll(s, 2, 'Ponyta', True, 3)
     s.done.add(s.spot)
-    actions += s.cross('right') + s.warp() + ['shot|the cave|60'] + smashAll(s, 3, 4)
+    actions += s.cross('right') + s.warp(warpTo(s, '2_3_1F')) + ['shot|the cave|60'] + smashAll(s, 3, 4)
     s.done.add(s.spot)
     actions += s.warp() + ['shot|out of the cave|60'] + s.cross('left')
     actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60']
@@ -68,18 +69,27 @@ def growth(s):
     return {(x, y) for y, row in enumerate(s.file['blocks']['metatile']) for x, tile in enumerate(row) if tile in MEADOW}
 
 
+def warpTo(s, name):
+    """Which of the map's doors leads to a floor."""
+    return next(n for n, w in enumerate(s.file['map']['warp_events']) if s.files[w['dest_map']]['map']['name'].endswith(name))
+
+
 def playLake(s):
     s.done = set()
     s.newGame()
     actions = s.cross('down')
     s.walker.people |= growth(s)
+    actions += s.warp(warpTo(s, '1_3_1F')) + ['shot|the mine|60'] + gatherAll(s, 7, 'Aron')
+    s.done.add(s.spot)
+    actions += s.warp()
+    s.walker.people |= growth(s)
     actions += s.cross('down') + ['shot|the lake|60']
-    actions += chaseAll(s, 5, 'Psyduck')
+    actions += chaseAll(s, 5, 'Psyduck', 3)
     s.done.add(s.spot)
     actions += s.cross('up')
     s.walker.people |= growth(s)
     actions += s.cross('right') + s.cross('right') + ['shot|the sea|60']
-    return s.play(actions + chaseAll(s, 6, 'Krabby', 3, True), 'lake')
+    return s.play(actions + chaseAll(s, 6, 'Krabby', 4, True), 'lake')
 
 
 JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left
@@ -118,7 +128,7 @@ def workJob(s, slot):
 
 
 def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY'], 'playtest')
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON'], 'playtest')
     ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake)) if s.only in (None, name)]
     sys.exit(0 if all(ok) else 1)
 

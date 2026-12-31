@@ -199,6 +199,8 @@ def insideMaps(solved, names, name):
                 f['thinIce']['below'] = under
             if f.get('locked'):                     # doors that say they are locked (overworld/solver/wreck.js)
                 fall = {'scripts': f'\t.byte 0\n\n{folder}_EventScript_LockedDoor::\n\tmsgbox {folder}_Text_LockedDoor, MSGBOX_SIGN\n\tend\n\n{folder}_Text_LockedDoor:\n\t.string "The door is locked.$"\n'}
+            if f.get('scrap'):
+                fall = {'scripts': SCRAP_SCRIPTS}
             if f.get('roost'):                      # never on a floor with scripts of its own
                 fall = {'scripts': ROOST_SCRIPTS}
             signs, triggers, balls = [], [], []
@@ -216,7 +218,7 @@ def insideMaps(solved, names, name):
                     'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_SHADE' if f.get('weather') == 'shade' else 'WEATHER_NONE',
                     'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') or inside['goes'] == 'level' else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
-                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls + (roostPeople(f['roost']) if f.get('roost') else []),
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls + (roostPeople(f['roost']) if f.get('roost') else []) + (scrapPeople(f['scrap']) if f.get('scrap') else []),
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                     for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
                                         {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
@@ -256,7 +258,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward', 'roost') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward', 'roost', 'scrap') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
@@ -399,6 +401,17 @@ def reefPeople(reef):
     swimmer = lambda i, k, flag, script: {**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k + i}', 'x': reef['raiders'][i][0], 'y': reef['raiders'][i][1], 'elevation': 1, 'script': script, 'flag': f'FLAG_TEMP_{flag + i:X}'}      # noqa: E731
     return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAILOR', 'script': 'Reef_EventScript_Sailor'}] + \
            [swimmer(i, 0, 0x1C, 'Reef_EventScript_Raider') for i in range(len(reef['raiders']))] + [swimmer(i, 3, 0x19, 'HollowLogs_EventScript_Newcomer') for i in range(len(reef['raiders']))]
+
+
+SCRAP_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Scrap_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Scrap_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def scrapPeople(scrap):
+    """Whoever asks for help in a mine full of scrap (overworld/solver/scraps.js), the heaps, and the scrap eaters, who end up where the pit was: who they are, and whether they are there, the game decides."""
+    person, (x, y) = gardener({'gardener': scrap['miner']}), scrap['pit']
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HIKER', 'script': 'Scrap_EventScript_Miner'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SCRAP_HEAP', 'x': i, 'y': j, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Scrap_EventScript_Heap', 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k, (i, j) in enumerate(scrap['heaps'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x + i, 'y': y + j, 'script': 'HollowLogs_EventScript_Newcomer', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (i, j) in enumerate(((0, 0), (2, 0), (1, 1)))]
 
 
 ROOST_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Roost_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Roost_EventScript_OnLoad\n\t.byte 0\n'
@@ -568,7 +581,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') for q in squares) or any(f.get('roost') for d in solved.get('interiors', []) for f in d['floors']):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') for q in squares) or any(f.get('roost') or f.get('scrap') for d in solved.get('interiors', []) for f in d['floors']):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

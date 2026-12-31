@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, and the bitten reef (M1), for the coastal sea: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, and the scrap (S2), for mines: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -117,6 +117,11 @@ static bool32 HasReef(void)
     return VarGet(VAR_RAIDER_COUNT) != 0;
 }
 
+static bool32 HasScrap(void)
+{
+    return VarGet(VAR_HEAP_COUNT) != 0 && !IsParkingLot(); // the job lot has another use for it
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -153,6 +158,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     if (HasRoost())
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
+    if (HasScrap())
+        return CheckHelper(mon, BIOME_S2, sScrapHaulers, ARRAY_COUNT(sScrapHaulers));
     if (HasMuddyLake())
         return CheckHelper(mon, BIOME_F2, sLakeRides, ARRAY_COUNT(sLakeRides));
     if (HasReef())
@@ -201,7 +208,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -1517,4 +1524,187 @@ void Reef_CountRaiders(void)
     gSpecialVar_Result = 0;
     for (i = 0; i < count; i++)
         gSpecialVar_Result += !IsRaiderGone(i);
+}
+
+// The scrap (S2): heaps of it lie about a room of a mine, with litter round each, and an iron pit. The layout holds clean ground, with marks for where the
+// litter and the pit go, and the map's load script draws those over it. The helper shoves a heap straight away from the player, and so into the
+// pit; its litter goes with it. A heap only stops on ground with ground all round, so the player can always get behind it: overworld/solver/scraps.js
+// shoves them the same way and checks that every place has a way into the pit. Keep the two alike. With all of them in, the scrap eaters come.
+#define MINE_FLOOR   795 // Cave's
+#define LITTER_MARK  0x3F5 // scrapTiles.json: one for each heap
+#define PIT_MARK     (LITTER_MARK + MAX_HEAPS)
+#define LITTER_FIRST (PIT_MARK + 1) // three to take turns
+#define PIT_EMPTY    (LITTER_FIRST + 3)
+#define PIT_FULL     (PIT_EMPTY + 1) // two to take turns
+#define PIT_SHARE    2 // tiles of the pit a heap fills
+#define SHOVE        2 // tiles
+#define SOLID_FLOOR  MAPGRID_IMPASSABLE
+
+static bool32 IsGathered(u32 heap)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_HEAPS_GATHERED) >> heap) & 1);
+}
+
+// The mine as it stands, with the scrap of so many heaps in the pit. Returns how many heaps it has, gathered or not
+static u32 DrawScrap(u32 inPit)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+    u32 count = 0, pit = 0;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = LakeTileAt(x, y);
+
+            if (tile < LITTER_MARK || tile > PIT_MARK)
+                continue;
+            if (tile == PIT_MARK)
+            {
+                if (!WildZone_IsMapRestored())
+                    tile = (pit++ < inPit * PIT_SHARE ? PIT_FULL + (x + y) % 2 : PIT_EMPTY) | SOLID_FLOOR;
+            }
+            else
+            {
+                u32 heap = tile - LITTER_MARK;
+
+                count = max(count, heap + 1);
+                if (!IsGathered(heap))
+                    tile = LITTER_FIRST + (x + y * 2) % 3;
+            }
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | GROUND);
+        }
+    }
+    return count;
+}
+
+static bool32 IsPit(s32 x, s32 y)
+{
+    return LakeTileAt(x - MAP_OFFSET, y - MAP_OFFSET) == PIT_MARK;
+}
+
+// Whether a heap can lie on a tile, in the map grid's coordinates
+static bool32 CanHeapLie(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 i, j;
+
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    if (x < 1 || y < 1 || x >= layout->width - 1 || y >= layout->height - 1)
+        return FALSE;
+    for (j = y - 1; j <= y + 1; j++)
+    {
+        for (i = x - 1; i <= x + 1; i++)
+        {
+            u32 block = layout->map[j * layout->width + i], tile = block & MAPGRID_METATILE_ID_MASK;
+
+            if ((block & ~MAPGRID_METATILE_ID_MASK) != GROUND || (tile != MINE_FLOOR && (tile < LITTER_MARK || tile > PIT_MARK)))
+                return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static u32 CountGathered(void)
+{
+    u32 i, count = VarGet(VAR_HEAP_COUNT), gathered = 0;
+
+    for (i = 0; i < count; i++)
+        gathered += IsGathered(i);
+    return gathered;
+}
+
+// The scripts' own
+
+// When the player comes to the map: which heaps are left, who eats scrap, and whether they are there
+void Scrap_SetPeople(void)
+{
+    u16 chosen[MAX_EATERS];
+    u32 i;
+
+    if (ChooseNewcomers(chosen, MAX_EATERS, sScrapEaters, ARRAY_COUNT(sScrapEaters), FALSE) == 0)
+        chosen[0] = chosen[1] = chosen[2] = SPECIES_ARON;
+    for (i = 0; i < MAX_EATERS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (WildZone_IsMapRestored())
+            FlagClear(FLAG_HIDE_BUILDER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_BUILDER_1 + i);
+    }
+    for (i = 0; i < MAX_HEAPS; i++)
+    {
+        if (IsGathered(i))
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+        else
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+    }
+}
+
+// When the map is loaded
+void Scrap_OnLoad(void)
+{
+    VarSet(VAR_HEAP_COUNT, DrawScrap(0));
+    DrawScrap(CountGathered());
+}
+
+// VAR_0x8007: the heaps whose scrap is in the pit
+void Scrap_Draw(void)
+{
+    DrawScrap(gSpecialVar_0x8007);
+    DrawWholeMapView();
+}
+
+// VAR_0x800B: the way the player faced before the helper stepped up. It shoves the heap that way. VAR_RESULT: whether it moves, which it then does by itself
+void Scrap_Shove(void)
+{
+    struct ObjectEvent *heap = GetStirrer();
+    u32 direction = gSpecialVar_0x800B, length = 0;
+    s16 x = heap->currentCoords.x, y = heap->currentCoords.y;
+
+    while (length < SHOVE && !IsPit(x, y))
+    {
+        MoveCoords(direction, &x, &y);
+        if (!(IsPit(x, y) || CanHeapLie(x, y)) || GetObjectEventIdByXY(x, y) != OBJECT_EVENTS_COUNT)
+            break;
+        length++;
+    }
+    gSpecialVar_Result = length != 0;
+    if (length != 0)
+        ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &sSwims[direction][CHASE - length]);
+}
+
+// VAR_RESULT: whether the heap that was shoved is in the pit. It counts as gathered then. VAR_0x8007: how many are
+void Scrap_IsInPit(void)
+{
+    struct ObjectEvent *heap = GetStirrer();
+
+    gSpecialVar_Result = IsPit(heap->currentCoords.x, heap->currentCoords.y);
+    if (gSpecialVar_Result)
+    {
+        u32 number = GetObjectEventFlagIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup) - FLAG_HIDE_NEWCOMER_1;
+
+        VarSet(VAR_HEAPS_GATHERED, VarGet(VAR_HEAPS_GATHERED) | (1 << number));
+    }
+    gSpecialVar_0x8007 = CountGathered();
+}
+
+// VAR_RESULT: how many are left
+void Scrap_CountHeaps(void)
+{
+    gSpecialVar_Result = VarGet(VAR_HEAP_COUNT) - CountGathered();
+}
+
+// The scrap eaters come to the pit. VAR_0x800A and STR_VAR_2: the first one's species
+void Scrap_EatersCome(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_EATERS; i++)
+        FlagClear(FLAG_HIDE_BUILDER_1 + i);
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
 }

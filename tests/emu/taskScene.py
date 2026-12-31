@@ -24,8 +24,9 @@ WAYS = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
 
 
 class Walker:
-    """Where the player is on the map, and the steps that get them somewhere, clear of people. on: the elevation they are at, 1 while they surf."""
-    on = 3
+    """Where the player is on the map, and the steps that get them somewhere, clear of people. on: the elevation they are at, 1 while they surf.
+    climbs: in a mine, over stairs from one elevation to the next."""
+    on, climbs = 3, False
 
     def __init__(self, blocks, people, at):
         self.blocks, self.people, self.at, self.way = blocks, people, at, None
@@ -33,7 +34,12 @@ class Walker:
     def free(self, x, y):
         b = self.blocks
         return 0 <= y < len(b['metatile']) and 0 <= x < len(b['metatile'][0]) and (x, y) not in self.people \
-            and b['collision'][y][x] == 0 and b['elevation'][y][x] == self.on
+            and b['collision'][y][x] == 0 and (self.climbs or b['elevation'][y][x] == self.on)
+
+    def level(self, frm, to):
+        """Whether nothing but stairs is between the elevations of two tiles."""
+        a, b = (self.blocks['elevation'][y][x] for x, y in (frm, to))
+        return not self.climbs or a == b or a == 0 or b in (0, 15)
 
     def goBeside(self, *places, way=None):
         """To the nearest of them, facing it; way: from that side only."""
@@ -45,7 +51,7 @@ class Walker:
                 break
             for step, (i, j) in WAYS.items():
                 to = at[0] + i, at[1] + j
-                if to not in came and self.free(*to):
+                if to not in came and self.free(*to) and self.level(at, to):
                     came[to] = at, step
                     queue.append(to)
         else:

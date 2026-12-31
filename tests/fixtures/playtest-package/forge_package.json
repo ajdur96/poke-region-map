@@ -8,6 +8,7 @@
   "enginePatches": [
     "boulders",
     "bridgeEnds",
+    "caveTiles",
     "restorationTasks",
     "regionBlock",
     "projectConfig",
@@ -91,6 +92,18 @@
       "group": "gMapGroup_Playtest"
     },
     {
+      "file": "maps/Playtest_1_3_1F.json",
+      "group": "gMapGroup_PlaytestInside"
+    },
+    {
+      "file": "maps/Playtest_1_3_B1F.json",
+      "group": "gMapGroup_PlaytestInside"
+    },
+    {
+      "file": "maps/Playtest_1_3_B2F.json",
+      "group": "gMapGroup_PlaytestInside"
+    },
+    {
       "file": "maps/Playtest_2_3_1F.json",
       "group": "gMapGroup_PlaytestInside"
     },
@@ -110,7 +123,7 @@
   "quickStart": {
     "map": "MAP_PLAYTEST_1_2",
     "x": 17,
-    "y": 17
+    "y": 16
   },
   "region": {
     "name": "Playtest",
@@ -262,34 +275,21 @@
           ]
         },
         "hill": {
-          "top": [
-            6,
-            34
+          "stairs": [
+            15,
+            24
           ],
-          "tiers": 2
-        },
-        "over": {
-          "S": [
-            1263,
-            1264,
-            1265,
-            1266,
-            1267,
-            1268,
-            1269,
-            1270,
-            1271,
-            1272,
-            1273,
-            1274,
-            1275
-          ]
+          "top": [
+            15,
+            23
+          ],
+          "tiers": 1
         },
         "ledges": [
           {
-            "x": 23,
-            "y": 22,
-            "w": 4
+            "x": 8,
+            "y": 7,
+            "w": 8
           }
         ]
       },
@@ -320,32 +320,359 @@
             1275
           ]
         },
-        "hill": {
-          "stairs": [
-            10,
-            6
-          ],
-          "top": [
-            6,
-            1
-          ],
-          "tiers": 2
-        },
-        "over": {
-          "N": [
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
+        "drawn": [
+          [
             14,
-            15
+            14,
+            5,
+            5
+          ]
+        ],
+        "landmark": {
+          "kind": "mine",
+          "look": "mound",
+          "door": [
+            16,
+            17
+          ],
+          "floors": [
+            {
+              "map": "MAP_PLAYTEST_1_3_1F",
+              "name": "1F",
+              "ways": {
+                "out": [
+                  8,
+                  51
+                ],
+                "on": [
+                  19,
+                  14
+                ]
+              },
+              "bridges": [
+                {
+                  "x": 47,
+                  "y0": 17,
+                  "y1": 25
+                },
+                {
+                  "x0": 49,
+                  "x1": 56,
+                  "y": 43
+                }
+              ],
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 56,
+                  "y": 21
+                },
+                {
+                  "kind": "rock",
+                  "x": 56,
+                  "y": 22
+                },
+                {
+                  "kind": "rock",
+                  "x": 22,
+                  "y": 25
+                },
+                {
+                  "kind": "rock",
+                  "x": 42,
+                  "y": 19
+                },
+                {
+                  "kind": "rock",
+                  "x": 50,
+                  "y": 34
+                },
+                {
+                  "kind": "rock",
+                  "x": 59,
+                  "y": 48
+                },
+                {
+                  "kind": "rock",
+                  "x": 43,
+                  "y": 39
+                },
+                {
+                  "kind": "rock",
+                  "x": 54,
+                  "y": 33
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 66,
+                  "y": 18,
+                  "by": "smash"
+                },
+                {
+                  "x": 22,
+                  "y": 31,
+                  "by": "smash"
+                }
+              ],
+              "scrap": {
+                "pit": [
+                  24,
+                  15
+                ],
+                "heaps": [
+                  [
+                    21,
+                    14
+                  ],
+                  [
+                    25,
+                    22
+                  ],
+                  [
+                    22,
+                    19
+                  ]
+                ],
+                "miner": [
+                  23,
+                  23
+                ]
+              }
+            },
+            {
+              "map": "MAP_PLAYTEST_1_3_B1F",
+              "name": "B1F",
+              "ways": {
+                "back": [
+                  56,
+                  45
+                ],
+                "on": [
+                  53,
+                  7
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 39,
+                  "x1": 44,
+                  "y": 21
+                },
+                {
+                  "x0": 15,
+                  "x1": 24,
+                  "y": 41
+                }
+              ],
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 12,
+                  "y": 10
+                },
+                {
+                  "kind": "rock",
+                  "x": 13,
+                  "y": 10
+                },
+                {
+                  "kind": "rock",
+                  "x": 42,
+                  "y": 12
+                },
+                {
+                  "kind": "rock",
+                  "x": 57,
+                  "y": 50
+                },
+                {
+                  "kind": "rock",
+                  "x": 58,
+                  "y": 52
+                },
+                {
+                  "kind": "rock",
+                  "x": 43,
+                  "y": 26
+                },
+                {
+                  "kind": "rock",
+                  "x": 12,
+                  "y": 46
+                },
+                {
+                  "kind": "rock",
+                  "x": 27,
+                  "y": 38
+                },
+                {
+                  "kind": "rock",
+                  "x": 20,
+                  "y": 31
+                },
+                {
+                  "kind": "rock",
+                  "x": 14,
+                  "y": 23
+                },
+                {
+                  "kind": "rock",
+                  "x": 5,
+                  "y": 40
+                },
+                {
+                  "kind": "rock",
+                  "x": 43,
+                  "y": 28
+                },
+                {
+                  "kind": "rock",
+                  "x": 57,
+                  "y": 25
+                },
+                {
+                  "kind": "rock",
+                  "x": 48,
+                  "y": 52
+                },
+                {
+                  "kind": "rock",
+                  "x": 32,
+                  "y": 46
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 21,
+                  "y": 4,
+                  "by": "smash"
+                },
+                {
+                  "x": 38,
+                  "y": 5,
+                  "by": "smash"
+                }
+              ]
+            },
+            {
+              "map": "MAP_PLAYTEST_1_3_B2F",
+              "name": "B2F",
+              "ways": {
+                "back": [
+                  8,
+                  36
+                ],
+                "end": [
+                  9,
+                  8
+                ]
+              },
+              "bridges": [
+                {
+                  "x0": 37,
+                  "x1": 42,
+                  "y": 12
+                }
+              ],
+              "lakes": [
+                {
+                  "x": 47,
+                  "y": 35,
+                  "from": [
+                    48,
+                    35
+                  ],
+                  "size": 88,
+                  "walls": "W",
+                  "alcove": [
+                    38,
+                    33,
+                    43,
+                    37
+                  ]
+                }
+              ],
+              "objects": [
+                {
+                  "kind": "rock",
+                  "x": 14,
+                  "y": 20
+                },
+                {
+                  "kind": "rock",
+                  "x": 15,
+                  "y": 20
+                },
+                {
+                  "kind": "rock",
+                  "x": 16,
+                  "y": 42
+                },
+                {
+                  "kind": "rock",
+                  "x": 36,
+                  "y": 16
+                },
+                {
+                  "kind": "rock",
+                  "x": 33,
+                  "y": 8
+                },
+                {
+                  "kind": "rock",
+                  "x": 48,
+                  "y": 9
+                },
+                {
+                  "kind": "rock",
+                  "x": 50,
+                  "y": 42
+                },
+                {
+                  "kind": "rock",
+                  "x": 49,
+                  "y": 42
+                },
+                {
+                  "kind": "rock",
+                  "x": 40,
+                  "y": 29
+                },
+                {
+                  "kind": "rock",
+                  "x": 47,
+                  "y": 18
+                },
+                {
+                  "kind": "rock",
+                  "x": 35,
+                  "y": 17
+                },
+                {
+                  "kind": "rock",
+                  "x": 39,
+                  "y": 36
+                },
+                {
+                  "kind": "rock",
+                  "x": 50,
+                  "y": 35
+                },
+                {
+                  "kind": "rock",
+                  "x": 25,
+                  "y": 12
+                }
+              ],
+              "nooks": [
+                {
+                  "x": 15,
+                  "y": 24,
+                  "by": "smash"
+                }
+              ]
+            }
           ]
         }
       },
@@ -754,7 +1081,18 @@
         "openings": {},
         "sea": [
           "W"
-        ]
+        ],
+        "hill": {
+          "stairs": [
+            13,
+            21
+          ],
+          "top": [
+            15,
+            15
+          ],
+          "tiers": 2
+        }
       },
       {
         "x": 1,

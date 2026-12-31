@@ -189,6 +189,51 @@ def addScenery(engine, name, tiles):
     return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
 
 
+def addHeap(engine, name, tiles):
+    """The "sprite" of <name>/<tiles>, the heap of scrap a mine's helper shoves about, as an object of 16x16 in its "colours"."""
+    with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
+        added = json.load(f)
+    objects, png = 'src/data/object_events', 'graphics/object_events/pics/misc/scrap_heap.png'
+    cutTileset.writePng(os.path.join(engine, png), [[int(v, 16) for v in row] for row in added['sprite']], [tuple(c) for c in added['colours']])
+    info = 'gObjectEventGraphicsInfo_ScrapHeap'
+    for rel, before, text in (
+            ('include/constants/event_objects.h', r'^    NUM_OBJ_EVENT_GFX,$', '    OBJ_EVENT_GFX_SCRAP_HEAP,\n'),
+            ('include/constants/event_objects.h', r'^#define OBJ_EVENT_PAL_TAG_NONE\s', '#define OBJ_EVENT_PAL_TAG_SCRAP_HEAP              0x1130\n'),
+            (f'{objects}/object_event_graphics.h', r'\Z', f'\nconst u32 gObjectEventPic_ScrapHeap[] = INCGFX_U32("{png}", ".4bpp");\nconst u16 gObjectEventPal_ScrapHeap[] = INCGFX_U16("{png}", ".gbapal");\n'),
+            (f'{objects}/object_event_pic_tables.h', r'\Z', '\nstatic const struct SpriteFrameImage sPicTable_ScrapHeap[] = {\n    obj_frame_tiles(gObjectEventPic_ScrapHeap),\n};\n'),
+            (f'{objects}/object_event_graphics_info.h', r'\Z', f"""
+const struct ObjectEventGraphicsInfo {info} = {{
+    .tileTag = TAG_NONE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_SCRAP_HEAP,
+    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
+    .size = 128,
+    .width = 16,
+    .height = 16,
+    .paletteSlot = PALSLOT_NPC_SPECIAL,
+    .shadowSize = SHADOW_SIZE_S,
+    .inanimate = TRUE,
+    .compressed = FALSE,
+    .tracks = TRACKS_NONE,
+    .oam = &gObjectEventBaseOam_16x16,
+    .subspriteTables = sOamTables_16x16,
+    .anims = sAnimTable_Inanimate,
+    .images = sPicTable_ScrapHeap,
+}};
+"""),
+            (f'{objects}/object_event_graphics_info_pointers.h', r'^const struct ObjectEventGraphicsInfo \*const gObjectEventGraphicsInfoPointers\[', f'extern const struct ObjectEventGraphicsInfo {info};\n\n'),
+            (f'{objects}/object_event_graphics_info_pointers.h', r'^\};\n\nconst struct ObjectEventGraphicsInfo \*const gMauvilleOldManGraphicsInfoPointers', f'    [OBJ_EVENT_GFX_SCRAP_HEAP] = &{info},\n'),
+            ('src/event_object_movement.c', r'^#ifdef BUGFIX\n    \{NULL,\s+OBJ_EVENT_PAL_TAG_NONE\},', '    {gObjectEventPal_ScrapHeap, OBJ_EVENT_PAL_TAG_SCRAP_HEAP},\n')):
+        path = os.path.join(engine, rel)
+        with open(path, encoding='utf-8') as f:
+            old = f.read()
+        found = [m.start() for m in re.finditer(before, old, re.M)]
+        if len(found) != 1 or 'ScrapHeap' in text and text in old:
+            raise EnginePatchError(f'{name}: {rel}: "{before}" found {len(found)} times, expected once')
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(old[:found[0]] + text + old[found[0]:])
+    return 'the heap of scrap'
+
+
 def addLots(engine, name):
     """Put <name>/lotTiles.json's metatiles in each of its "folders", tilesets that have the palette free: under the same metatile
     numbers in all of them, past the tileset's own (the forest's logs only in "logs"), and their 8x8 tiles where no metatile and no animation uses one."""
@@ -422,7 +467,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json'))}",
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json'))}; {addHeap(engine, 'restorationTasks', 'scrapTiles.json')}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

@@ -534,6 +534,7 @@ The generator answers four separate questions per table (zone × method × time 
   - **The collapsed roost in the game (S1; owner, 2026-12-31: "let's just keep making restoration tasks"; built, `engine/restorationTasks`, `overworld/solver/roosts.js`):** how it plays is in the same section. Claude's order from here: lakes, coastal sea, then the job lot.
   - **The muddy lake in the game (F2, the next in that order; built, `engine/restorationTasks`, `overworld/solver/lakes.js`):** how it plays is in the same section.
   - **The bitten reef in the game (M1, the next one; built, `engine/restorationTasks`, `overworld/solver/reefs.js`):** how it plays is in the same section.
+  - **The mine full of scrap in the game (S2; Claude's order: Arlington's own biomes first, so sewers, sea caves and shorelines come next; built, `engine/restorationTasks`, `overworld/solver/scraps.js`):** how it plays is in the same section.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.
