@@ -906,60 +906,50 @@
      }
     },
     {
-     "map": "MAP_WOODS_EAST",
-     "base_label": "gWoodsEast_Morning",
+     "map": "MAP_SHORE",
+     "base_label": "gShore_Morning",
      "land_mons": {
       "encounter_rate": 20,
       "mons": [
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
+        "species": "SPECIES_KRABBY"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_PSYDUCK"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_TAILLOW"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SHROOMISH"
+        "species": "SPECIES_SHELLDER"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
+        "species": "SPECIES_WOOPER"
        },
        {
         "min_level": 5,
@@ -970,65 +960,65 @@
         "min_level": 5,
         "max_level": 5,
         "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
        }
       ]
      }
     },
     {
-     "map": "MAP_WOODS_EAST",
-     "base_label": "gWoodsEast_Day",
+     "map": "MAP_SHORE",
+     "base_label": "gShore_Day",
      "land_mons": {
       "encounter_rate": 20,
       "mons": [
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
+        "species": "SPECIES_KRABBY"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_PSYDUCK"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_TAILLOW"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SHROOMISH"
+        "species": "SPECIES_SHELLDER"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
+        "species": "SPECIES_WOOPER"
        },
        {
         "min_level": 5,
@@ -1039,65 +1029,65 @@
         "min_level": 5,
         "max_level": 5,
         "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
        }
       ]
      }
     },
     {
-     "map": "MAP_WOODS_EAST",
-     "base_label": "gWoodsEast_Evening",
+     "map": "MAP_SHORE",
+     "base_label": "gShore_Evening",
      "land_mons": {
       "encounter_rate": 20,
       "mons": [
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
+        "species": "SPECIES_KRABBY"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_PSYDUCK"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_TAILLOW"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SHROOMISH"
+        "species": "SPECIES_SHELLDER"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
+        "species": "SPECIES_WOOPER"
        },
        {
         "min_level": 5,
@@ -1108,65 +1098,65 @@
         "min_level": 5,
         "max_level": 5,
         "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
        }
       ]
      }
     },
     {
-     "map": "MAP_WOODS_EAST",
-     "base_label": "gWoodsEast_Night",
+     "map": "MAP_SHORE",
+     "base_label": "gShore_Night",
      "land_mons": {
       "encounter_rate": 20,
       "mons": [
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
+        "species": "SPECIES_KRABBY"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_PSYDUCK"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_TAILLOW"
+        "species": "SPECIES_SANDSHREW"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SCYTHER"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SHROOMISH"
+        "species": "SPECIES_SHELLDER"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_PARAS"
+        "species": "SPECIES_WINGULL"
        },
        {
         "min_level": 5,
         "max_level": 5,
-        "species": "SPECIES_SENTRET"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
-       },
-       {
-        "min_level": 5,
-        "max_level": 5,
-        "species": "SPECIES_WURMPLE"
+        "species": "SPECIES_WOOPER"
        },
        {
         "min_level": 5,
@@ -1177,6 +1167,16 @@
         "min_level": 5,
         "max_level": 5,
         "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PSYDUCK"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WOOPER"
        }
       ]
      }
@@ -6848,7 +6848,7 @@
    "top_offset": -14,
    "evolutions": []
   },
-  "MAP_WOODS_EAST": {
+  "MAP_SHORE": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -6966,7 +6966,7 @@
     2
    ]
   },
-  "MAP_WOODS_EAST": {
+  "MAP_SHORE": {
    "kind": "route",
    "square": [
     2,
@@ -7129,7 +7129,7 @@
    "MAP_TOWN_WEST": "T7",
    "MAP_TOWN_EAST": "T7",
    "MAP_WOODS": "T2",
-   "MAP_WOODS_EAST": "T2",
+   "MAP_SHORE": "MT1",
    "MAP_FIELD": "T4",
    "MAP_FIELD_EAST": "T4",
    "MAP_CAVE_1": "S1",
@@ -7153,7 +7153,7 @@
    "MAP_TOWN_WEST": 1,
    "MAP_TOWN_EAST": 2,
    "MAP_WOODS": 3,
-   "MAP_WOODS_EAST": 4,
+   "MAP_SHORE": 4,
    "MAP_FIELD": 5,
    "MAP_FIELD_EAST": 6,
    "MAP_CAVE_1": 7,
@@ -8003,277 +8003,277 @@
     }
    },
    {
-    "map": "MAP_WOODS_EAST",
-    "base_label": "gWoodsEast_Morning",
+    "map": "MAP_SHORE",
+    "base_label": "gShore_Morning",
     "land_mons": {
      "encounter_rate": 20,
      "mons": [
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SCYTHER"
+       "species": "SPECIES_SANDSHREW"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SENTRET"
+       "species": "SPECIES_KRABBY"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_PARAS"
+       "species": "SPECIES_SHELLDER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_KOMALA"
+       "species": "SPECIES_SQUIRTLE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_HOOTHOOT"
+       "species": "SPECIES_WINGULL"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SHROOMISH"
+       "species": "SPECIES_OMANYTE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_NATU"
+       "species": "SPECIES_KABUTO"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_FOONGUS"
+       "species": "SPECIES_WOOPER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_TIRTOUGA"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_CORPHISH"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_PSYDUCK"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_CORPHISH"
       }
      ]
     }
    },
    {
-    "map": "MAP_WOODS_EAST",
-    "base_label": "gWoodsEast_Day",
+    "map": "MAP_SHORE",
+    "base_label": "gShore_Day",
     "land_mons": {
      "encounter_rate": 20,
      "mons": [
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SCYTHER"
+       "species": "SPECIES_SANDSHREW"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SENTRET"
+       "species": "SPECIES_KRABBY"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_PARAS"
+       "species": "SPECIES_SHELLDER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_KOMALA"
+       "species": "SPECIES_SQUIRTLE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_HOOTHOOT"
+       "species": "SPECIES_WINGULL"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SHROOMISH"
+       "species": "SPECIES_OMANYTE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_NATU"
+       "species": "SPECIES_KABUTO"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_FOONGUS"
+       "species": "SPECIES_WOOPER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_TIRTOUGA"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_CORPHISH"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_PSYDUCK"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_CORPHISH"
       }
      ]
     }
    },
    {
-    "map": "MAP_WOODS_EAST",
-    "base_label": "gWoodsEast_Evening",
+    "map": "MAP_SHORE",
+    "base_label": "gShore_Evening",
     "land_mons": {
      "encounter_rate": 20,
      "mons": [
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SCYTHER"
+       "species": "SPECIES_SANDSHREW"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SENTRET"
+       "species": "SPECIES_KRABBY"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_PARAS"
+       "species": "SPECIES_SHELLDER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_KOMALA"
+       "species": "SPECIES_SQUIRTLE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_HOOTHOOT"
+       "species": "SPECIES_WINGULL"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SHROOMISH"
+       "species": "SPECIES_OMANYTE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_NATU"
+       "species": "SPECIES_KABUTO"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_FOONGUS"
+       "species": "SPECIES_WOOPER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_TIRTOUGA"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_CORPHISH"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_PSYDUCK"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_CORPHISH"
       }
      ]
     }
    },
    {
-    "map": "MAP_WOODS_EAST",
-    "base_label": "gWoodsEast_Night",
+    "map": "MAP_SHORE",
+    "base_label": "gShore_Night",
     "land_mons": {
      "encounter_rate": 20,
      "mons": [
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SCYTHER"
+       "species": "SPECIES_SANDSHREW"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SENTRET"
+       "species": "SPECIES_KRABBY"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_PARAS"
+       "species": "SPECIES_SHELLDER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_KOMALA"
+       "species": "SPECIES_SQUIRTLE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_HOOTHOOT"
+       "species": "SPECIES_WINGULL"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_SHROOMISH"
+       "species": "SPECIES_OMANYTE"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_NATU"
+       "species": "SPECIES_KABUTO"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_FOONGUS"
+       "species": "SPECIES_WOOPER"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_TIRTOUGA"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_WURMPLE"
+       "species": "SPECIES_CORPHISH"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_PSYDUCK"
       },
       {
        "min_level": 5,
        "max_level": 5,
-       "species": "SPECIES_TAILLOW"
+       "species": "SPECIES_CORPHISH"
       }
      ]
     }
@@ -13943,7 +13943,7 @@
     "top_offset": -14,
     "evolutions": []
    },
-   "MAP_WOODS_EAST": {
+   "MAP_SHORE": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

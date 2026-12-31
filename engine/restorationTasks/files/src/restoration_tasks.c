@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, and the silted channel (SM1), for sea caves: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, and the littered bank (MT1), for shorelines: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -115,7 +115,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) != SHORE_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -131,6 +131,11 @@ static bool32 HasMurk(void)
 static bool32 HasTide(void)
 {
     return VarGet(VAR_TIDE_FROM) >= 1 << 8; // the Cycling Road has another use for it
+}
+
+static bool32 HasShore(void)
+{
+    return VarGet(VAR_SHORE) == SHORE_HERE;
 }
 
 // The task of the current map is the one under way
@@ -169,6 +174,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     if (HasRoost())
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
+    if (HasShore())
+        return CheckHelper(mon, BIOME_MT1, sBeachDiggers, ARRAY_COUNT(sBeachDiggers));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -223,7 +230,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -2026,4 +2033,199 @@ void Tide_Flow(void)
 void Tide_IsIn(void)
 {
     gSpecialVar_Result = GetTide() > ChannelLength();
+}
+
+// The littered bank (MT1): heaps of washed-up trash lie beside the water, with a shelled Pokemon stranded under each. The player hauls a heap off; the Pokemon
+// under it lies on its back, or is buried, every second one, and the helper digs that out. Then it jumps back into the water. The layout holds clean grass of its
+// own numbers, and the map's load script draws litter on what is nearest to a heap that is left (overworld/solver/shores.js has the same rule).
+#define LITTER_MARK  0x3B9 // shoreTiles.json: clean grass by the kind of litter on it, then the same with the litter
+#define LITTER_KINDS 3
+
+static bool32 IsHauledOff(u32 heap)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_TRASH_HAULED) >> heap) & 1);
+}
+
+static bool32 IsFreed(u32 heap)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_STRANDED_FREED) >> heap) & 1);
+}
+
+static bool32 IsBuried(u32 heap)
+{
+    return heap % 2;
+}
+
+static void ChooseStranded(u16 *chosen)
+{
+    u32 i;
+
+    ChooseSwimmers(chosen, SHORE_HEAPS, TRUE, sStranded, ARRAY_COUNT(sStranded), SPECIES_NONE);
+    if (chosen[0] != SPECIES_NONE || ChooseNewcomers(chosen, SHORE_HEAPS, sStranded, ARRAY_COUNT(sStranded), FALSE) != 0)
+        return;
+    for (i = 0; i < SHORE_HEAPS; i++)
+        chosen[i] = SPECIES_SHELLDER;
+}
+
+static void SetHeapGraphics(u32 heap)
+{
+    u16 stranded[SHORE_HEAPS];
+
+    ChooseStranded(stranded);
+    if (!IsHauledOff(heap))
+        VarSet(VAR_OBJ_GFX_ID_0 + heap, OBJ_EVENT_GFX_TRASH_CRATE + heap % 3);
+    else if (IsBuried(heap) && !IsFreed(heap))
+        VarSet(VAR_OBJ_GFX_ID_0 + heap, OBJ_EVENT_GFX_SAND_PLUG);
+    else
+        VarSet(VAR_OBJ_GFX_ID_0 + heap, OBJ_EVENT_MON + stranded[heap]);
+}
+
+// The heap a tile of the layout belongs to, or -1
+static s32 HeapOfLitterAt(s32 x, s32 y)
+{
+    s32 nearest = -1, least = 0;
+    u32 i;
+
+    if (LakeTileAt(x, y) - LITTER_MARK >= LITTER_KINDS)
+        return -1;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+        s32 away = abs(object->x - x) + abs(object->y - y);
+
+        if (object->flagId >= FLAG_HIDE_HEAP_1 && object->flagId < FLAG_HIDE_HEAP_1 + SHORE_HEAPS && (nearest < 0 || away < least))
+        {
+            nearest = object->flagId - FLAG_HIDE_HEAP_1;
+            least = away;
+        }
+    }
+    return nearest;
+}
+
+static void DrawLitter(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            s32 heap = HeapOfLitterAt(x, y);
+
+            if (heap >= 0)
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, (LakeTileAt(x, y) + (IsHauledOff(heap) ? 0 : LITTER_KINDS)) | GROUND);
+        }
+    }
+}
+
+static struct ObjectEvent *GetHeap(void)
+{
+    return &gObjectEvents[GetObjectEventIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup)];
+}
+
+static void TurnOnItsBack(bool32 onItsBack)
+{
+    struct Sprite *sprite = &gSprites[GetHeap()->spriteId];
+
+    sprite->vFlip = onItsBack;
+    sprite->y2 = onItsBack ? 6 : 0; // the empty rows over its head are under it now
+    SetSpriteOamFlipBits(sprite, sprite->oam.matrixNum & ST_OAM_HFLIP ? TRUE : FALSE, FALSE);
+}
+
+// The object the player talks to again, as what it is now
+static void ShowAgain(u32 heap)
+{
+    SetHeapGraphics(heap);
+    RemoveObjectEventByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    FlagClear(FLAG_HIDE_HEAP_1 + heap);
+    TrySpawnObjectEvents(0, 0);
+}
+
+// Its name and its cry
+static void MeetStranded(u32 heap)
+{
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + heap) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+    TurnOnItsBack(TRUE);
+}
+
+// The scripts' own
+
+// When the player comes to the map: what is left on the bank
+void Shore_SetHeaps(void)
+{
+    u32 i;
+
+    for (i = 0; i < SHORE_HEAPS; i++)
+    {
+        SetHeapGraphics(i);
+        if (IsFreed(i))
+            FlagSet(FLAG_HIDE_HEAP_1 + i);
+        else
+            FlagClear(FLAG_HIDE_HEAP_1 + i);
+    }
+}
+
+// When the map is loaded
+void Shore_OnLoad(void)
+{
+    VarSet(VAR_SHORE, SHORE_HERE);
+    DrawLitter();
+}
+
+// VAR_0x8008: which heap the player talks to; VAR_RESULT: whether only what is buried under it is left
+void Shore_GetHeap(void)
+{
+    gSpecialVar_0x8008 = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup)->flagId - FLAG_HIDE_HEAP_1;
+    gSpecialVar_Result = IsHauledOff(gSpecialVar_0x8008);
+}
+
+// VAR_RESULT: whether the Pokemon under the trash is buried; if not, it lies there on its back
+void Shore_HaulOff(void)
+{
+    VarSet(VAR_TRASH_HAULED, VarGet(VAR_TRASH_HAULED) | (1 << gSpecialVar_0x8008));
+    ShowAgain(gSpecialVar_0x8008);
+    DrawLitter();
+    DrawWholeMapView();
+    gSpecialVar_Result = IsBuried(gSpecialVar_0x8008);
+    if (!gSpecialVar_Result)
+        MeetStranded(gSpecialVar_0x8008);
+}
+
+void Shore_DigOut(void)
+{
+    VarSet(VAR_STRANDED_FREED, VarGet(VAR_STRANDED_FREED) | (1 << gSpecialVar_0x8008));
+    ShowAgain(gSpecialVar_0x8008);
+    MeetStranded(gSpecialVar_0x8008);
+}
+
+// It is on its feet again. VAR_RESULT: the way to the water beside it
+void Shore_TurnOver(void)
+{
+    static const u8 directions[] = {DIR_NORTH, DIR_SOUTH, DIR_WEST, DIR_EAST};
+    struct ObjectEvent *stranded = GetHeap();
+    u32 i;
+
+    TurnOnItsBack(FALSE);
+    gSpecialVar_Result = DIR_SOUTH;
+    for (i = 0; i < ARRAY_COUNT(directions); i++)
+    {
+        s16 x = stranded->currentCoords.x, y = stranded->currentCoords.y;
+
+        MoveCoords(directions[i], &x, &y);
+        if (MapGridGetElevationAt(x, y) == 1 && !MapGridGetCollisionAt(x, y))
+            gSpecialVar_Result = directions[i];
+    }
+}
+
+// VAR_RESULT: how many are left
+void Shore_SetFree(void)
+{
+    u32 i;
+
+    VarSet(VAR_STRANDED_FREED, VarGet(VAR_STRANDED_FREED) | (1 << gSpecialVar_0x8008));
+    gSpecialVar_Result = 0;
+    for (i = 0; i < SHORE_HEAPS; i++)
+        gSpecialVar_Result += !IsFreed(i);
 }

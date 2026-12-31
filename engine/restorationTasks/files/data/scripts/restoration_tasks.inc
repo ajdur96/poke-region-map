@@ -2304,3 +2304,278 @@ Tide_Text_SpotsLeft:
 Tide_Text_LastSpot:
 	.string "That was the last one. The tide is\n"
 	.string "back in every sea cave!$"
+
+@ MT1, the littered bank. The map of a shoreline's spot goes to Shore_OnTransition and Shore_EventScript_OnLoad, and has one person with
+@ Shore_EventScript_Tuber and heaps with Shore_EventScript_Heap. The words are Claude's draft.
+Shore_OnTransition::
+	callnative Shore_SetHeaps
+	end
+
+Shore_EventScript_OnLoad::
+	callnative Shore_OnLoad
+	end
+
+Shore_EventScript_Tuber::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Shore_EventScript_TuberDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Shore_EventScript_TuberBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Shore_EventScript_TuberStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Shore_EventScript_TuberNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Shore_EventScript_TuberHelperGone
+	msgbox Shore_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Shore_EventScript_TuberLater
+Shore_EventScript_TuberPick:
+	msgbox Shore_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Shore_EventScript_TuberLater
+	case HELPER_NOT_ABLE, Shore_EventScript_TuberNotAble
+	case HELPER_WRONG_KIND, Shore_EventScript_TuberWrongKind
+	case HELPER_NOT_LOCAL, Shore_EventScript_TuberNotLocal
+Shore_EventScript_TuberStarted:
+	msgbox Shore_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Shore_EventScript_TuberHelperGone:
+	msgbox Shore_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Shore_EventScript_TuberLater
+	goto Shore_EventScript_TuberPick
+
+Shore_EventScript_TuberNotAble:
+	msgbox Shore_Text_NotAble, MSGBOX_DEFAULT
+	goto Shore_EventScript_TuberPick
+
+Shore_EventScript_TuberWrongKind:
+	msgbox Shore_Text_WrongKind, MSGBOX_DEFAULT
+	goto Shore_EventScript_TuberPick
+
+Shore_EventScript_TuberNotLocal:
+	msgbox Shore_Text_NotLocal, MSGBOX_DEFAULT
+	goto Shore_EventScript_TuberPick
+
+Shore_EventScript_TuberNoHelper:
+	msgbox Shore_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Shore_EventScript_TuberBusy:
+	msgbox Shore_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Shore_EventScript_TuberLater:
+	msgbox Shore_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Shore_EventScript_TuberDone:
+	msgbox Shore_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a heap: the player hauls the trash off. A on what is buried under it: the helper steps up and digs
+Shore_EventScript_Heap::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Shore_EventScript_Leave
+	callnative Shore_GetHeap
+	goto_if_eq VAR_RESULT, TRUE, Shore_EventScript_Dig
+	playse SE_M_STRENGTH
+	delay 16
+	callnative Shore_HaulOff
+	waitse
+	goto_if_eq VAR_RESULT, TRUE, Shore_EventScript_Buried
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Shore_Text_OnItsBack
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	goto Shore_EventScript_BackToTheWater
+
+Shore_EventScript_Buried:
+	msgbox Shore_Text_Buried, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Shore_EventScript_Leave:
+	msgbox Shore_Text_Heap, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Shore_EventScript_Dig:
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_DIG
+	delay 40
+	callnative Shore_DigOut
+	waitse
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Shore_Text_DugOut
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+Shore_EventScript_BackToTheWater:
+	playse SE_M_JUMP_KICK
+	callnative Shore_TurnOver
+	copyvar VAR_0x8009, VAR_RESULT
+	delay 24
+	playse SE_LEDGE
+	call_if_eq VAR_0x8009, DIR_NORTH, Shore_EventScript_JumpUp
+	call_if_eq VAR_0x8009, DIR_SOUTH, Shore_EventScript_JumpDown
+	call_if_eq VAR_0x8009, DIR_WEST, Shore_EventScript_JumpLeft
+	call_if_eq VAR_0x8009, DIR_EAST, Shore_EventScript_JumpRight
+	waitmovement VAR_LAST_TALKED
+	playse SE_M_DIVE
+	removeobject VAR_LAST_TALKED
+	delay 20
+	callnative Shore_SetFree
+	goto_if_ne VAR_RESULT, 0, Shore_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Shore_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Shore_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Shore_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Shore_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Shore_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Shore_EventScript_JumpUp:
+	applymovement VAR_LAST_TALKED, Shore_Movement_JumpUp
+	return
+Shore_EventScript_JumpDown:
+	applymovement VAR_LAST_TALKED, Shore_Movement_JumpDown
+	return
+Shore_EventScript_JumpLeft:
+	applymovement VAR_LAST_TALKED, Shore_Movement_JumpLeft
+	return
+Shore_EventScript_JumpRight:
+	applymovement VAR_LAST_TALKED, Shore_Movement_JumpRight
+	return
+
+Shore_Movement_JumpUp:
+	jump_up
+	step_end
+Shore_Movement_JumpDown:
+	jump_down
+	step_end
+Shore_Movement_JumpLeft:
+	jump_left
+	step_end
+Shore_Movement_JumpRight:
+	jump_right
+	step_end
+
+Shore_EventScript_LastSpot:
+	message Shore_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Shore_EventScript_SpotsLeft:
+	message Shore_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Shore_Text_NoHelper:
+	.string "Look at all this trash! The water\n"
+	.string "leaves more of it every week.\p"
+	.string "And listen! Something is stuck under\n"
+	.string "it.\p"
+	.string "We need a GROUND Pokémon that knows\n"
+	.string "how to DIG, for the buried ones.\p"
+	.string "But it has to be one that was caught\n"
+	.string "on this shore. It knows the bank.$"
+
+Shore_Text_WillYouHelp:
+	.string "Look at all this trash! And listen,\n"
+	.string "something is stuck under it.\p"
+	.string "You have a shore Pokémon that could\n"
+	.string "dig the buried ones out.\p"
+	.string "Will you help me clean this up?$"
+
+Shore_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Shore_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Shore_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Shore_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to dig\n"
+	.string "gently enough.$"
+
+Shore_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught on a shore.\n"
+	.string "It doesn't know this bank.$"
+
+Shore_Text_HowTo:
+	.string "You haul the trash off, and flip\n"
+	.string "over whoever is stuck under it.\p"
+	.string "{STR_VAR_1} can dig out the ones\n"
+	.string "that are buried.$"
+
+Shore_Text_Later:
+	.string "I'll keep an ear on them. Please\n"
+	.string "hurry.$"
+
+Shore_Text_Done:
+	.string "Clean as a whistle! They all made it\n"
+	.string "back to the water, too.$"
+
+Shore_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+Shore_Text_Heap:
+	.string "Washed-up trash. Something is\n"
+	.string "moving under it!$"
+
+Shore_Text_OnItsBack:
+	.string "{STR_VAR_2} is stuck on its back!$"
+
+Shore_Text_Buried:
+	.string "Something is buried under here.\n"
+	.string "It needs digging out.$"
+
+Shore_Text_DugOut:
+	.string "It's {STR_VAR_2}!\n"
+	.string "And it's stuck on its back.$"
+
+Shore_Text_Restored:
+	.string "The shore is clean! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+Shore_Text_SpotsLeft:
+	.string "Shorelines still littered in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Shore_Text_LastSpot:
+	.string "That was the last one. Every shore\n"
+	.string "in the region is clean!$"

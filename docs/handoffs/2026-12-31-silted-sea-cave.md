@@ -10,4 +10,4 @@
     - The channel goes along its first column, then along its last row, in `tides.js` and `restoration_tasks.c`: change both or neither.
     - A dungeon's first door in a town square may come out behind a ledge that only lets the player out (`townCave.js` is made for second doors). No plan puts one there today; the playtest region did until now.
 3. **Checked:** 12 generated sea caves (`testTides.js`); one played in the emulator, with a plug dug out of turn. Arlington's sea cave has room; it was not played there.
-4. **Next:** the shoreline (MT1). Then every biome on Arlington's map has its task.
+4. **Next:** the shoreline (MT1, built the same day). Then every biome on Arlington's map has its task.

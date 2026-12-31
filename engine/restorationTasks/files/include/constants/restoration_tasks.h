@@ -9,6 +9,7 @@
 #define BIOME_S2 (FLAG_RESTORED_S2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SF2 (FLAG_RESTORED_SF2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_MT1 (FLAG_RESTORED_MT1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
@@ -25,6 +26,8 @@
 #define VAR_MURK_SOAKED_UP   VAR_UNUSED_0x40F9 // a bit for each patch of murk
 #define VAR_JUNK_PULLED_OUT  VAR_UNUSED_0x40FA // a bit for the junk in each
 #define VAR_PLUGS_DUG_OUT    VAR_UNUSED_0x40F9 // a bit for each plug of sand
+#define VAR_TRASH_HAULED     VAR_UNUSED_0x40F9 // a bit for each heap of trash
+#define VAR_STRANDED_FREED   VAR_UNUSED_0x40FA // a bit for the Pokemon under each
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -87,6 +90,12 @@
 #define VAR_TIDE_SIZE VAR_TEMP_6
 #define MAX_PLUGS 5
 #define FLAG_HIDE_PLUG_1 FLAG_TEMP_19 // to FLAG_TEMP_1D
+
+// The littered bank's load script says so in the var that counts a reef's raiders. The heaps, and what is under them, are the objects with the flags below
+#define VAR_SHORE  VAR_TEMP_7
+#define SHORE_HERE 0xFF
+#define SHORE_HEAPS 5
+#define FLAG_HIDE_HEAP_1 FLAG_TEMP_19 // to FLAG_TEMP_1D
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0
