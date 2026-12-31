@@ -18,7 +18,7 @@
 #define MAX_BUMPS 99
 #define MAX_SECONDS 999
 
-// Which ramp the ride starts from: 1 the west one, 2 the east one, 0 no ride
+// Which ramp the ride starts from: 1 the west or north one, 2 the east or south one, 0 no ride
 static EWRAM_DATA u8 sAskedFrom = 0;    // asked for, and not on the ramp yet
 static EWRAM_DATA u8 sRidingFrom = 0;
 static EWRAM_DATA u32 sRideFrames = 0;

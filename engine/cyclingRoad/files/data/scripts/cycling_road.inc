@@ -1,5 +1,5 @@
 @ The timed ride over a region's Cycling Road (src/cycling_road.c). The maps' own scripts (tools/export/solvedRegion.py) set the variables first:
-@ VAR_0x8004 the road's length in steps, VAR_0x8005 the ramp (1 west, 2 east).
+@ VAR_0x8004 the road's length in steps, VAR_0x8005 the ramp (1 west or north, 2 east or south).
 
 @ Beside each ramp: offers the ride, once every trainer on the road is beaten (the maps' scripts check that)
 CyclingRoad_EventScript_Timekeeper::
