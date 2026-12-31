@@ -134,7 +134,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < POOLS_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < DENS_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -197,6 +197,11 @@ static bool32 HasPools(void)
     return VarGet(VAR_POOLS) == POOLS_HERE;
 }
 
+static bool32 HasDens(void)
+{
+    return VarGet(VAR_DENS) == DENS_HERE;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -247,6 +252,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasMudflat())
         return CheckHelper(mon, BIOME_MFT1, sMarshWaterers, ARRAY_COUNT(sMarshWaterers));
+    if (HasDens())
+        return CheckHelper(mon, BIOME_T5, sBurrowDiggers, ARRAY_COUNT(sBurrowDiggers));
     if (HasPools())
         return CheckHelper(mon, BIOME_MT3, sRockStackers, ARRAY_COUNT(sRockStackers));
     if (HasGrove())
@@ -305,7 +312,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools() || HasDens()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -3550,4 +3557,148 @@ void Pools_FillRings(void)
     DrawPools();
     DrawWholeMapView();
     gSpecialVar_0x8007 = CountOpenRings();
+}
+
+// The burrows (T5), for deserts: a field of sand with scrapes in it. The player picks the ones the helper digs out, but nobody lives nearer than CROWD steps to the next burrow, so it won't
+// dig there; a burrow can be filled in again. overworld/solver/dens.js makes sure that just one choice of four works, and so the burrows are always the same ones. Then
+// somebody moves into each for good. All of it is objects; the layout holds the sand.
+#define CROWD 5 // steps along the tiles, at least
+#define SCRAPE_GFX (OBJ_EVENT_GFX_VAR_0 + MAX_BURROWS)
+
+static bool32 IsBurrow(u32 scrape)
+{
+    if (WildZone_IsMapRestored())
+        return scrape < MAX_BURROWS;
+    return IsTaskStarted() && (VarGet(VAR_BURROWS_DUG) >> scrape) & 1;
+}
+
+static const struct ObjectEventTemplate *GetScrape(u32 scrape)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        if (gMapHeader.events->objectEvents[i].graphicsId == SCRAPE_GFX + scrape)
+            return &gMapHeader.events->objectEvents[i];
+    }
+    return NULL;
+}
+
+// The one the player looks at
+static u32 GetScrapeTalkedTo(void)
+{
+    return GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup)->graphicsId - SCRAPE_GFX;
+}
+
+static void SetScrapeGraphics(u32 scrape)
+{
+    VarSet(VAR_OBJ_GFX_ID_0 + MAX_BURROWS + scrape, IsBurrow(scrape) ? OBJ_EVENT_GFX_SAND_BURROW : OBJ_EVENT_GFX_SAND_SCRAPE);
+}
+
+// The scripts' own
+
+// When the player comes to the map: which scrapes are burrows, and who lives in them
+void Dens_SetPeople(void)
+{
+    u16 chosen[MAX_BURROWS];
+    u32 i;
+
+    if (ChooseNewcomers(chosen, MAX_BURROWS, sBurrowNesters, ARRAY_COUNT(sBurrowNesters), FALSE) == 0)
+    {
+        for (i = 0; i < MAX_BURROWS; i++)
+            chosen[i] = SPECIES_SPEAROW;
+    }
+    for (i = 0; i < MAX_BURROWS + MAX_DECOYS; i++)
+        SetScrapeGraphics(i);
+    for (i = 0; i < MAX_BURROWS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (WildZone_IsMapRestored())
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+    }
+    for (i = 0; i < MAX_DECOYS; i++)
+    {
+        if (WildZone_IsMapRestored())
+            FlagSet(FLAG_HIDE_DECOY_1 + i);
+        else
+            FlagClear(FLAG_HIDE_DECOY_1 + i);
+    }
+}
+
+// When the map is loaded
+void Dens_OnLoad(void)
+{
+    VarSet(VAR_DENS, DENS_HERE);
+}
+
+// VAR_RESULT: what the scrape the player looks at is (SCRAPE_*). VAR_0x8008: which one. STR_VAR_2: how many steps it is to the nearest burrow, where there is one
+void Dens_LookAtScrape(void)
+{
+    u32 i, scrape = GetScrapeTalkedTo(), nearest = 0;
+    const struct ObjectEventTemplate *here = GetScrape(scrape);
+
+    for (i = 0; i < MAX_BURROWS + MAX_DECOYS; i++)
+    {
+        const struct ObjectEventTemplate *there = GetScrape(i);
+
+        if (i != scrape && there != NULL && IsBurrow(i))
+        {
+            u32 steps = abs(there->x - here->x) + abs(there->y - here->y);
+
+            if (nearest == 0 || steps < nearest)
+                nearest = steps;
+        }
+    }
+    gSpecialVar_0x8008 = scrape;
+    gSpecialVar_Result = IsBurrow(scrape) ? SCRAPE_DUG : nearest != 0 && nearest < CROWD ? SCRAPE_CROWDED : SCRAPE_FREE;
+    ConvertIntToDecimalStringN(gStringVar2, nearest, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+// VAR_0x8008: the scrape that is dug out, or filled in again. VAR_RESULT: how many burrows are still to be dug
+void Dens_Dig(void)
+{
+    u32 i;
+
+    VarSet(VAR_BURROWS_DUG, VarGet(VAR_BURROWS_DUG) ^ (1 << gSpecialVar_0x8008));
+    SetScrapeGraphics(gSpecialVar_0x8008);
+    RemoveObjectEventByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    if (gSpecialVar_0x8008 >= MAX_BURROWS)
+        FlagClear(FLAG_HIDE_DECOY_1 + gSpecialVar_0x8008 - MAX_BURROWS);
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_Result = MAX_BURROWS;
+    for (i = 0; i < MAX_BURROWS + MAX_DECOYS; i++)
+        gSpecialVar_Result -= IsBurrow(i);
+}
+
+// Somebody comes to each burrow, below it or to one side of that where somebody stands. The other scrapes are smoothed over. VAR_0x800A and STR_VAR_2: the first one's species
+void Dens_MoveIn(void)
+{
+    static const s8 sBeside[] = {0, -1, 1};
+    u32 i, k;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (object->flagId >= FLAG_HIDE_DECOY_1 && object->flagId < FLAG_HIDE_DECOY_1 + MAX_DECOYS)
+            RemoveObjectEventByLocalIdAndMap(object->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    }
+    for (i = 0; i < MAX_DECOYS; i++)
+        FlagSet(FLAG_HIDE_DECOY_1 + i);
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (object->flagId < FLAG_HIDE_NEWCOMER_1 || object->flagId >= FLAG_HIDE_NEWCOMER_1 + MAX_BURROWS)
+            continue;
+        for (k = 0; k < ARRAY_COUNT(sBeside) - 1 && GetObjectEventIdByXY(object->x + sBeside[k] + MAP_OFFSET, object->y + MAP_OFFSET) != OBJECT_EVENTS_COUNT; k++)
+            ;
+        SetObjEventTemplateCoords(object->localId, object->x + sBeside[k], object->y);
+        FlagClear(object->flagId);
+    }
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
 }

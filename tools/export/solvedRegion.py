@@ -498,6 +498,17 @@ def flatPeople(flat):
            [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Flat_EventScript_Hole', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(flat['holes'])]
 
 
+DENS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Dens_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Dens_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def densPeople(dens):
+    """Whoever asks for help in a desert (overworld/solver/dens.js), its scrapes, those that become burrows first, and who moves into each of these."""
+    person = gardener({'gardener': dens['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_MANIAC', 'script': 'Dens_EventScript_Maniac'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{4 + k:X}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Dens_EventScript_Scrape', 'flag': '0' if k < 4 else f'FLAG_TEMP_{0x15 + k:X}'} for k, (x, y) in enumerate(dens['burrows'] + dens['decoys'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y + 1, 'script': '0x0', 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k, (x, y) in enumerate(dens['burrows'])]
+
+
 POOLS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Pools_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Pools_EventScript_OnLoad\n\t.byte 0\n'
 
 
@@ -674,6 +685,8 @@ def build(solved, name, start=None):
             scripts, people = MARSH_SCRIPTS, marshPeople(q['marsh'])
         if q.get('flat'):
             scripts, people = FLAT_SCRIPTS, flatPeople(q['flat'])
+        if q.get('dens'):
+            scripts, people = DENS_SCRIPTS, densPeople(q['dens'])
         if q.get('rings'):
             scripts, people = POOLS_SCRIPTS, poolsPeople(q['rings'])
         if q.get('grove'):         # overworld/solver/groves.js
@@ -709,7 +722,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

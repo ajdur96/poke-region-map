@@ -16,6 +16,7 @@
 #define BIOME_SF2 (FLAG_RESTORED_SF2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MT1 (FLAG_RESTORED_MT1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_T5 (FLAG_RESTORED_T5 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MT3 (FLAG_RESTORED_MT3 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MFT1 (FLAG_RESTORED_MFT1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
@@ -47,6 +48,7 @@
 #define VAR_SAPLINGS_2       VAR_UNUSED_0x40FA // from the seventeenth on
 #define VAR_RINGS_CLOSED     VAR_UNUSED_0x40F9 // a bit for each ring that is closed, from the fifth on for each rock that is used, from the ninth on for each ring full of water
 #define VAR_TIDE_CLOCK       VAR_UNUSED_0x40FA // the steps since the first rock was shoved, or 0
+#define VAR_BURROWS_DUG      VAR_UNUSED_0x40F9 // a bit for each scrape in the sand
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -161,6 +163,17 @@
 #define MAX_RINGS  3
 #define FLAG_HIDE_STONE_1   FLAG_TEMP_19 // to FLAG_TEMP_1B
 #define FLAG_HIDE_SETTLER_1 FLAG_TEMP_1C // to FLAG_TEMP_1E
+
+// The desert's load script says so in the same var. Its scrapes are people with OBJ_EVENT_GFX_VAR_4 on, first the four that become burrows, then the decoys, which have the
+// flags below. Who moves in are people with OBJ_EVENT_GFX_VAR_0 on and the newcomers' flags, in the order of the burrows
+#define VAR_DENS  VAR_TEMP_7
+#define DENS_HERE 0xF6
+#define MAX_BURROWS 4
+#define MAX_DECOYS  3
+#define FLAG_HIDE_DECOY_1 FLAG_TEMP_19 // to FLAG_TEMP_1B
+#define SCRAPE_FREE    0
+#define SCRAPE_CROWDED 1 // too near a burrow
+#define SCRAPE_DUG     2 // a burrow itself
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

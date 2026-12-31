@@ -47,7 +47,7 @@ function placeRings(q, seed = 0){
   return null;
 }
 
-const TAKEN = ['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove', 'rings'];
+const TAKEN = ['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove', 'rings', 'dens'];
 function chooseRings(solved, portions){
   const squares = new Map(solved.squares.filter(q => !q.look).map(q => [`${q.x},${q.y}`, q])), without = [];
   for (const portion of portions){

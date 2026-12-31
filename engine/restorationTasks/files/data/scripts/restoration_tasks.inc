@@ -4398,3 +4398,268 @@ Pools_Text_SpotsLeft:
 Pools_Text_LastSpot:
 	.string "That was the last one. Every built-up\n"
 	.string "shore in the region has its pools!$"
+
+@ The burrows (T5)
+Dens_OnTransition::
+	callnative Dens_SetPeople
+	end
+
+Dens_EventScript_OnLoad::
+	callnative Dens_OnLoad
+	end
+
+Dens_EventScript_Maniac::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Dens_EventScript_ManiacDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Dens_EventScript_ManiacBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Dens_EventScript_ManiacStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Dens_EventScript_ManiacNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Dens_EventScript_ManiacHelperGone
+	msgbox Dens_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Dens_EventScript_ManiacLater
+Dens_EventScript_ManiacPick:
+	msgbox Dens_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Dens_EventScript_ManiacLater
+	case HELPER_NOT_ABLE, Dens_EventScript_ManiacNotAble
+	case HELPER_WRONG_KIND, Dens_EventScript_ManiacWrongKind
+	case HELPER_NOT_LOCAL, Dens_EventScript_ManiacNotLocal
+Dens_EventScript_ManiacStarted:
+	msgbox Dens_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Dens_EventScript_ManiacHelperGone:
+	msgbox Dens_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Dens_EventScript_ManiacLater
+	goto Dens_EventScript_ManiacPick
+
+Dens_EventScript_ManiacNotAble:
+	msgbox Dens_Text_NotAble, MSGBOX_DEFAULT
+	goto Dens_EventScript_ManiacPick
+
+Dens_EventScript_ManiacWrongKind:
+	msgbox Dens_Text_WrongKind, MSGBOX_DEFAULT
+	goto Dens_EventScript_ManiacPick
+
+Dens_EventScript_ManiacNotLocal:
+	msgbox Dens_Text_NotLocal, MSGBOX_DEFAULT
+	goto Dens_EventScript_ManiacPick
+
+Dens_EventScript_ManiacNoHelper:
+	msgbox Dens_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Dens_EventScript_ManiacBusy:
+	msgbox Dens_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Dens_EventScript_ManiacLater:
+	msgbox Dens_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Dens_EventScript_ManiacDone:
+	msgbox Dens_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a scrape: the helper steps up and digs it out, unless a burrow is too near. A on a burrow: it can fill it in again
+Dens_EventScript_Scrape::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Dens_EventScript_JustSand
+	callnative Dens_LookAtScrape
+	goto_if_eq VAR_RESULT, SCRAPE_CROWDED, Dens_EventScript_TooNear
+	goto_if_eq VAR_RESULT, SCRAPE_DUG, Dens_EventScript_FillIn
+	call Dens_EventScript_HelperDigs
+	goto_if_eq VAR_0x8009, 0, Dens_EventScript_AllDug
+	buffernumberstring STR_VAR_2, VAR_0x8009
+	msgbox Dens_Text_BurrowDug, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Dens_EventScript_JustSand:
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Dens_EventScript_SomebodysHome
+	msgbox Dens_Text_Scrape, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Dens_EventScript_SomebodysHome:
+	msgbox Dens_Text_SomebodysHome, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Dens_EventScript_TooNear:
+	msgbox Dens_Text_TooNear, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Dens_EventScript_FillIn:
+	msgbox Dens_Text_FillIn, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Dens_EventScript_End
+	closemessage
+	call Dens_EventScript_HelperDigs
+	goto Dens_EventScript_End
+
+Dens_EventScript_HelperDigs:
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_DIG
+	delay 40
+	callnative Dens_Dig
+	copyvar VAR_0x8009, VAR_RESULT
+	waitse
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	callnative RestorationTask_FindHelper
+	return
+
+Dens_EventScript_AllDug:
+	message Dens_Text_AllDug
+	waitmessage
+	waitbuttonpress
+	closemessage
+	fadescreenswapbuffers FADE_TO_BLACK
+	callnative Dens_MoveIn
+	delay 30
+	fadescreenswapbuffers FADE_FROM_BLACK
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	message Dens_Text_NestersMoveIn
+	waitmessage
+	waitbuttonpress
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Dens_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Dens_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Dens_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Dens_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Dens_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Dens_EventScript_LastSpot:
+	message Dens_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Dens_EventScript_SpotsLeft:
+	message Dens_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Dens_Text_NoHelper:
+	.string "This desert used to be full of\n"
+	.string "burrows! Now there are only scrapes.\p"
+	.string "If a Ground Pokémon from the desert\n"
+	.string "dug some out, somebody would move\l"
+	.string "in. If only you had one.$"
+
+Dens_Text_WillYouHelp:
+	.string "This desert used to be full of\n"
+	.string "burrows! Now there are only scrapes.\p"
+	.string "Your Pokémon could dig four of them\n"
+	.string "out again. Would you help me?$"
+
+Dens_Text_WhoWillHelp:
+	.string "Who will dig?$"
+
+Dens_Text_Later:
+	.string "The desert has all the time in the\n"
+	.string "world. So do I.$"
+
+Dens_Text_NotAble:
+	.string "That one can't dig right now.\n"
+	.string "Pick another one?$"
+
+Dens_Text_WrongKind:
+	.string "I've never seen {STR_VAR_1}\n"
+	.string "dig a proper burrow.$"
+
+Dens_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know this sand.\n"
+	.string "It has to be a Pokémon that was\l"
+	.string "caught in a desert.$"
+
+Dens_Text_HowTo:
+	.string "Pick four scrapes for {STR_VAR_1}\n"
+	.string "to dig out.\p"
+	.string "But desert Pokémon like their peace!\n"
+	.string "From one burrow to the next it must\l"
+	.string "be five steps or more.$"
+
+Dens_Text_HelperGone:
+	.string "Your helper isn't with you!\n"
+	.string "Will another one dig?$"
+
+Dens_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Dens_Text_Done:
+	.string "Four burrows, four neighbors, and\n"
+	.string "never a quarrel. Good spacing!$"
+
+Dens_Text_Scrape:
+	.string "Somebody started to dig here, but\n"
+	.string "gave up.$"
+
+Dens_Text_SomebodysHome:
+	.string "Somebody lives down there.$"
+
+Dens_Text_TooNear:
+	.string "{STR_VAR_1} won't dig here.\n"
+	.string "Steps to the next burrow: {STR_VAR_2}$"
+
+Dens_Text_FillIn:
+	.string "It's a cozy burrow. Have {STR_VAR_1}\n"
+	.string "fill it in again?$"
+
+Dens_Text_BurrowDug:
+	.string "{STR_VAR_1} dug a cozy burrow!\n"
+	.string "Burrows to go: {STR_VAR_2}$"
+
+Dens_Text_AllDug:
+	.string "That's all four, and none too near\n"
+	.string "the next. Somebody is watching…$"
+
+Dens_Text_NestersMoveIn:
+	.string "{STR_VAR_2} moves in, and so do\n"
+	.string "its new neighbors!$"
+
+Dens_Text_Restored:
+	.string "The burrows are lived in again!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the desert.$"
+
+Dens_Text_SpotsLeft:
+	.string "Deserts in this region that still\n"
+	.string "need burrows: {STR_VAR_2}$"
+
+Dens_Text_LastSpot:
+	.string "That was the last one. Every desert\n"
+	.string "in the region is lived in again!$"

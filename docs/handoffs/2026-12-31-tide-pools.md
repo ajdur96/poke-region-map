@@ -8,4 +8,4 @@
 2. **Fixed on the way:** after the paid job lot was laid out anew the screen stayed dark until the next map. Fades with something drawn in between use `fadescreenswapbuffers` now.
 3. **For Hub:** `VAR_TEMP_7` is 0xF7 on such a map. The second task variable is the tide's clock.
 4. **Checked:** made-up maps and a solved river country (`testRings.js`); played in the emulator, one ring for the first tide and two for the second, with saves. The sewer, the clearing, and the first playthrough (with the job lot) again. Not tried: a built shoreline from a real region.
-5. **Next:** the biomes that need a look of their own: deserts (T5) and polar and alpine ground (T6).
+5. **Next:** deserts (T5, built the same day) and polar and alpine ground (T6).
