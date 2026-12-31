@@ -9104,6 +9104,282 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_TIDAL_MARSH",
+     "base_label": "gTidalMarsh_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_TIDAL_MARSH",
+     "base_label": "gTidalMarsh_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_TIDAL_MARSH",
+     "base_label": "gTidalMarsh_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_TIDAL_MARSH",
+     "base_label": "gTidalMarsh_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_CORPHISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SURSKIT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KRABBY"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WINGULL"
+       }
+      ]
+     }
     }
    ]
   }
@@ -9245,6 +9521,11 @@
    "evolutions": []
   },
   "MAP_MARSH": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_TIDAL_MARSH": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -9472,6 +9753,13 @@
     0,
     3
    ]
+  },
+  "MAP_TIDAL_MARSH": {
+   "kind": "route",
+   "square": [
+    0,
+    4
+   ]
   }
  },
  "restoration": {
@@ -9503,7 +9791,8 @@
    "MAP_ISLAND": "M1",
    "MAP_SEA_FLOOR": "M3",
    "MAP_SHRUBLAND": "T3",
-   "MAP_MARSH": "TF1"
+   "MAP_MARSH": "TF1",
+   "MAP_TIDAL_MARSH": "MFT1"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -9533,7 +9822,8 @@
    "MAP_ISLAND": 9,
    "MAP_SEA_FLOOR": 15,
    "MAP_SHRUBLAND": 16,
-   "MAP_MARSH": 17
+   "MAP_MARSH": 17,
+   "MAP_TIDAL_MARSH": 18
   },
   "encounters": [
    {
@@ -18563,6 +18853,282 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_TIDAL_MARSH",
+    "base_label": "gTidalMarsh_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_TIDAL_MARSH",
+    "base_label": "gTidalMarsh_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_TIDAL_MARSH",
+    "base_label": "gTidalMarsh_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_TIDAL_MARSH",
+    "base_label": "gTidalMarsh_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PELIPPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_MANTYKE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KRABBY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WINGULL"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -18702,6 +19268,11 @@
     "evolutions": []
    },
    "MAP_MARSH": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_TIDAL_MARSH": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

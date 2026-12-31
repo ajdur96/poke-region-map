@@ -2,6 +2,11 @@
 LOG, DOWN = 'OBJ_EVENT_GFX_MARSH_LOG', 2            # how far a log rolls (overworld/solver/marshes.js)
 
 
+def ditches(s):
+    """Where the marsh the player is on still has its ditches."""
+    return {(p['x'] + i, p['y'] + DOWN) for p in s.people if p['graphics_id'] == LOG for i in (-1, 0, 1)}
+
+
 def plugAll(s, n, helper, slot=2):
     """The whole task, with the nth of the test build's Pokemon; slot: its place in the party."""
     walker, asker, blocks = s.walker, s.person('Marsh_EventScript_Boy'), s.file['blocks']
@@ -9,7 +14,7 @@ def plugAll(s, n, helper, slot=2):
     ditch = lambda k: [(logs[k][0] + i, logs[k][1] + DOWN) for i in (-1, 0, 1)]      # noqa: E731
     assert len(logs) >= 2 and all(200 <= blocks['metatile'][y][x] <= 218 for k in logs for x, y in ditch(k)), logs
     there = lambda k, value: f'flag|log {k} is {"there" if value else "in the ditch"}|{s.c["FLAG_TEMP_19"] + k}|{int(not value)}|-|400'      # noqa: E731
-    walker.people |= {at for k in logs for at in ditch(k)}
+    walker.people |= ditches(s)
     first = logs[0]
     actions = [*s.catch(n), *[there(k, True) for k in logs], *walker.goBeside(first), 'tap|A: a big log|A|300', 'shot|a big log|1', *['tap|read on|B|200'] * 2,
                *walker.goBeside(asker), 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 3, 'shot|the question|1']

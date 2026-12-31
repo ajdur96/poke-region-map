@@ -15,6 +15,7 @@
 #define BIOME_SF2 (FLAG_RESTORED_SF2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MT1 (FLAG_RESTORED_MT1 - FLAG_RESTORED_T1 + 1)
+#define BIOME_MFT1 (FLAG_RESTORED_MFT1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
@@ -39,6 +40,7 @@
 #define VAR_MOUNDS_DUG       VAR_UNUSED_0x40F9 // a bit for each mound over buried seeds
 #define VAR_BEDS_PLANTED     VAR_UNUSED_0x40FA // a bit for each bed of the bare ground
 #define VAR_DITCHES_PLUGGED  VAR_UNUSED_0x40F9 // a bit for each drainage ditch
+#define VAR_HOLES_FLUSHED    VAR_UNUSED_0x40F9 // a bit for each muncher's hole
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -136,6 +138,11 @@
 #define MARSH_HERE 0xFA
 #define MAX_PLOTS  3
 #define FLAG_HIDE_LOG_1 FLAG_TEMP_19 // to FLAG_TEMP_1B
+
+// The tidal mudflat's load script says so in the same var. Each bare plot has a hole, a person with OBJ_EVENT_GFX_VAR_0 on and one of the river piles' flags
+#define VAR_FLAT  VAR_TEMP_7
+#define FLAT_HERE 0xF9
+#define MAX_HOLES 4 // to FLAG_TEMP_1C
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

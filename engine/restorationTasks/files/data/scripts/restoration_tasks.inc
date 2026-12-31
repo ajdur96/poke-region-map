@@ -3693,3 +3693,239 @@ Marsh_Text_SpotsLeft:
 Marsh_Text_LastSpot:
 	.string "That was the last one. Every marsh in\n"
 	.string "the region has its water back!$"
+
+@ The bare mudflat (MFT1)
+Flat_OnTransition::
+	callnative Flat_SetHoles
+	end
+
+Flat_EventScript_OnLoad::
+	callnative Flat_OnLoad
+	end
+
+Flat_EventScript_Watcher::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Flat_EventScript_WatcherDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Flat_EventScript_WatcherBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Flat_EventScript_WatcherStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Flat_EventScript_WatcherNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Flat_EventScript_WatcherHelperGone
+	msgbox Flat_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Flat_EventScript_WatcherLater
+Flat_EventScript_WatcherPick:
+	msgbox Flat_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Flat_EventScript_WatcherLater
+	case HELPER_NOT_ABLE, Flat_EventScript_WatcherNotAble
+	case HELPER_WRONG_KIND, Flat_EventScript_WatcherWrongKind
+	case HELPER_NOT_LOCAL, Flat_EventScript_WatcherNotLocal
+Flat_EventScript_WatcherStarted:
+	msgbox Flat_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Flat_EventScript_WatcherHelperGone:
+	msgbox Flat_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Flat_EventScript_WatcherLater
+	goto Flat_EventScript_WatcherPick
+
+Flat_EventScript_WatcherNotAble:
+	msgbox Flat_Text_NotAble, MSGBOX_DEFAULT
+	goto Flat_EventScript_WatcherPick
+
+Flat_EventScript_WatcherWrongKind:
+	msgbox Flat_Text_WrongKind, MSGBOX_DEFAULT
+	goto Flat_EventScript_WatcherPick
+
+Flat_EventScript_WatcherNotLocal:
+	msgbox Flat_Text_NotLocal, MSGBOX_DEFAULT
+	goto Flat_EventScript_WatcherPick
+
+Flat_EventScript_WatcherNoHelper:
+	msgbox Flat_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Flat_EventScript_WatcherBusy:
+	msgbox Flat_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Flat_EventScript_WatcherLater:
+	msgbox Flat_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Flat_EventScript_WatcherDone:
+	msgbox Flat_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a hole: the helper steps up beside the player's place, hoses it out and steps back. The last one out fights
+Flat_EventScript_Hole::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Flat_EventScript_JustAHole
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_HYDRO_PUMP
+	delay 40
+	callnative Flat_FlushOut
+	copyvar VAR_0x8009, VAR_RESULT
+	playse SE_M_BUBBLE
+	delay 20
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	goto_if_eq VAR_0x8009, TRUE, Flat_EventScript_Biggest
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Flat_Text_WashedOut
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	playse SE_FLEE
+	callnative Flat_TurnGreen
+	waitse
+	releaseall
+	end
+
+Flat_EventScript_JustAHole:
+	msgbox Flat_Text_Hole, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Flat_EventScript_Biggest:
+	playmoncry VAR_0x800A, CRY_MODE_ENCOUNTER
+	message Flat_Text_Biggest
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	dowildbattle
+	callnative Flat_AfterBattle
+	goto_if_eq VAR_RESULT, FALSE, Flat_EventScript_BackInside
+	delay 20
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Flat_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Flat_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Flat_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Flat_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Flat_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Flat_EventScript_BackInside:
+	msgbox Flat_Text_BackInside, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Flat_EventScript_LastSpot:
+	message Flat_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Flat_EventScript_SpotsLeft:
+	message Flat_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Flat_Text_NoHelper:
+	.string "This mud was green not long ago, but\n"
+	.string "something has eaten it bare!\p"
+	.string "They hide in those holes. A Water\n"
+	.string "Pokémon from a tidal marsh could\l"
+	.string "hose them out, if you had one.$"
+
+Flat_Text_WillYouHelp:
+	.string "This mud was green not long ago, but\n"
+	.string "something has eaten it bare!\p"
+	.string "They hide in those holes. One of your\n"
+	.string "Pokémon could hose them out.\l"
+	.string "Would you help?$"
+
+Flat_Text_WhoWillHelp:
+	.string "Which Pokémon has the best aim?$"
+
+Flat_Text_Later:
+	.string "I'll keep an eye on the holes.$"
+
+Flat_Text_NotAble:
+	.string "That one can't help right now.\n"
+	.string "Pick another one?$"
+
+Flat_Text_WrongKind:
+	.string "{STR_VAR_1} can't spray water into\n"
+	.string "a hole!$"
+
+Flat_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know these holes.\n"
+	.string "It has to be one that was caught in\l"
+	.string "a tidal marsh.$"
+
+Flat_Text_HowTo:
+	.string "Walk up to a hole, and {STR_VAR_1}\n"
+	.string "will hose it out.\p"
+	.string "Be careful with the last one. The\n"
+	.string "biggest never leaves on its own!$"
+
+Flat_Text_HelperGone:
+	.string "Your helper isn't with you!\n"
+	.string "Will another one do it?$"
+
+Flat_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Flat_Text_Done:
+	.string "The grass is back! There's enough\n"
+	.string "for everybody now, if they share.$"
+
+Flat_Text_Hole:
+	.string "A hole in the bare mud.\n"
+	.string "Something is munching down there!$"
+
+Flat_Text_WashedOut:
+	.string "{STR_VAR_2} is washed out of its\n"
+	.string "hole and runs off!$"
+
+Flat_Text_Biggest:
+	.string "The biggest {STR_VAR_2} of them all\n"
+	.string "comes out, and it's angry!$"
+
+Flat_Text_BackInside:
+	.string "It goes right back into its hole.$"
+
+Flat_Text_Restored:
+	.string "The munchers are gone, and the marsh\n"
+	.string "is green again!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to it.$"
+
+Flat_Text_SpotsLeft:
+	.string "Tidal marshes in this region that are\n"
+	.string "still eaten bare: {STR_VAR_2}$"
+
+Flat_Text_LastSpot:
+	.string "That was the last one. Every tidal\n"
+	.string "marsh in the region is green!$"
