@@ -1,6 +1,7 @@
 {
  "format": "poke-region-map-solver-fixture/1",
  "source": "overworld/solver/makeFixture.js deckTowns (written by hand, seed 9702)",
+ "bikeShop": true,
  "N": 36,
  "per": 9,
  "cell": 4,

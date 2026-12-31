@@ -34,11 +34,30 @@ function pairs(){
   const vanilla = kbIndex(loadKb(), 'cyclingroad').pairs, list = d => [...set[d]].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }
 const make = () => ({ id:'cycling-road', secondary:'cyclingroad', status:'pictures approved by the owner 2026-12-29; over a river 2026-12-30', why:"The Cycling Road's raised deck after Emerald's Route 110, on grass and with longer posts (engine/cyclingRoad, overworld/solver/deck.js). Written by tools/overworld/approveCyclingRoad.js.", ...pairs() });
-module.exports = { make };
+// The bike shop of a small town (its metatiles shop0, shop1, ..): its own tiles as Mauville has them, plain grass and what Emerald puts beside it on
+// all sides, and a dirt street along its front, as the other shops have
+const SHOP = 5;          // tiles across
+function shopPairs(){
+  const rules = load('overworld/solver/rules-rustboro.json'), field = rules.states, edge = { east:[[], []], south:[[], []] }, at = [...ids].filter(([n]) => /^shop/.test(n)).map(([n, m]) => [+n.slice(4), m]).sort((a, b) => a[0] - b[0]).map(([, m]) => m), set = { east:new Set(), south:new Set() };
+  for (const d of ['east', 'south']) for (const [a, b, n] of rules[d]){ const [i, j] = [field[a], field[b]]; if (!i.free || !j.free || !n) continue; if (j.id === 1 && i.cls !== 'P') edge[d][0].push(i.id); if (i.id === 1 && j.cls !== 'P') edge[d][1].push(j.id); }
+  const street = ['AAAB', 'AABB', 'AABA'].map(k => field[rules.road.corners[k]].id), rows = at.length/SHOP;
+  at.forEach((m, k) => { const x = k % SHOP, y = (k/SHOP) | 0, add = (d, a, b) => set[d].add(a*1024 + b);
+    if (x < SHOP - 1) add('east', m, at[k + 1]); else for (const b of edge.east[1]) add('east', m, b);
+    if (!x) for (const b of edge.east[0]) add('east', b, m);
+    if (y < rows - 1) add('south', m, at[k + SHOP]); else for (const b of [...edge.south[1], ...street]) add('south', m, b);
+    if (!y) for (const b of edge.south[0]) add('south', b, m); });
+  const list = d => [...set[d]].sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
+}
+const shop = () => ({ id:'bike-shop', secondary:'cyclingroad', status:'waits for the owner to see it', why:"Mauville's bike shop in a small town, on plain grass with a dirt street along its front, where Mauville has its own paving and a trodden path. Written by tools/overworld/approveCyclingRoad.js", cells:[], ...shopPairs() });
+module.exports = { make, shop };
 if (require.main === module){
-  const set = make(), text = fs.readFileSync(FILE, 'utf8'), line = `  ${JSON.stringify(set)}`, at = JSON.parse(text).sets.find(s => s.id === set.id);
-  if (process.argv.includes('--check')){ const same = JSON.stringify(at) === JSON.stringify(set); console.log(same ? "approvedPairs.json has the Cycling Road's pairs" : 'approvedPairs.json has other pairs for the Cycling Road'); process.exit(same ? 0 : 1); }
-  const lines = text.split('\n'), old = lines.findIndex(l => l.includes('"id":"cycling-road"')), cliffs = lines.findIndex(l => l.includes('"sheer-cliffs"'));
-  if (old >= 0) lines[old] = line + (lines[old].endsWith(',') ? ',' : ''); else lines.splice(cliffs, 0, `${line},`);
-  fs.writeFileSync(FILE, lines.join('\n')); console.log(`${set.east.length} pairs to the east, ${set.south.length} to the south`);
+  let same = true, lines = fs.readFileSync(FILE, 'utf8').split('\n');
+  for (const set of [make(), shop()]){
+    const line = `  ${JSON.stringify(set)}`, old = lines.findIndex(l => l.includes(`"id":"${set.id}"`)), cliffs = lines.findIndex(l => l.includes('"sheer-cliffs"'));
+    same = same && old >= 0 && lines[old].replace(/,$/, '') === line;
+    if (old >= 0) lines[old] = line + (lines[old].endsWith(',') ? ',' : ''); else lines.splice(cliffs, 0, `${line},`);
+    if (!process.argv.includes('--check')) console.log(`${set.id}: ${set.east.length} pairs to the east, ${set.south.length} to the south`);
+  }
+  if (process.argv.includes('--check')){ console.log(same ? "approvedPairs.json has the Cycling Road's pairs" : 'approvedPairs.json has other pairs for the Cycling Road'); process.exit(same ? 0 : 1); }
+  fs.writeFileSync(FILE, lines.join('\n'));
 }

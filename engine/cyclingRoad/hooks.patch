@@ -114,3 +114,31 @@ index 4d01b45e..d78b6631 100644
          if (ProcessPlayerFieldInput(&inputStruct) == 1)
          {
              LockPlayerFieldControls();
+diff --git a/src/field_door.c b/src/field_door.c
+index 1358374..48c549a 100644
+--- a/src/field_door.c
++++ b/src/field_door.c
+@@ -279,6 +279,8 @@ static const u8 sDoorAnimPalettes_Sootopolis[] = {6, 6, 6, 6, 6, 6, 6, 6};
+ static const u8 sDoorAnimPalettes_Dewford[] = {0, 0, 5, 5, 5, 5, 5, 5};
+ static const u8 sDoorAnimPalettes_Slateport[] = {6, 6, 1, 1, 1, 1, 1, 1};
+ static const u8 sDoorAnimPalettes_Mauville[] = {7, 7, 7, 7, 7, 7, 7, 7};
++extern const struct Tileset gTileset_CyclingRoad;
++static const u8 sDoorAnimPalettes_BikeShop[] = {10, 10, 10, 10, 10, 10, 10, 10};
+ static const u8 sDoorAnimPalettes_Verdanturf[] = {6, 6, 5, 5, 5, 5, 5, 5};
+ static const u8 sDoorAnimPalettes_LilycoveWooden[] = {5, 5, 5, 5, 5, 5, 5, 5};
+ static const u8 sDoorAnimPalettes_Contest[] = {1, 1, 1, 1, 1, 1, 1, 1};
+@@ -432,6 +434,14 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
+         .tiles = sDoorAnimTiles_Oldale,
+         .palettes = sDoorAnimPalettes_Oldale
+     },
++    {
++        .metatileNum = 0x310,
++        .tileset = &gTileset_CyclingRoad,
++        .sound = DOOR_SOUND_NORMAL,
++        .size = DOOR_SIZE_1x2,
++        .tiles = sDoorAnimTiles_Mauville,
++        .palettes = sDoorAnimPalettes_BikeShop
++    },
+     {
+         .metatileNum = METATILE_Mauville_Door,
+         .tileset = &gTileset_Mauville,

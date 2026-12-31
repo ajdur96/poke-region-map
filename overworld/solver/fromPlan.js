@@ -47,7 +47,7 @@ const key = (x, y) => `${x},${y}`;
 //         sheer:[{ x, y }] the squares whose real ground is steep enough for a sheer cliff (src/forge/sheerGround.js),
 //         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
 // src/forge/squareLand.js reads elev, sub, temp, kmPerSquare, builtUp and sheer from a region the Forge exported
-// opts: { keep(q) → bool, seed, secondary, border }
+// opts: { keep(q) → bool, seed, secondary, border, bikeShop }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [], links = unloop(cells, cw);
   if (links) notes.push(`${links} cells of water between streams side by side are land`);
@@ -195,7 +195,7 @@ function fromPlan(plan, opts){
     out.push({ x, y, role:'beyond', look:true, ...(past.has(k) ? { rocky:true } : {}), ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
   markSea(out, per, plan.ocean || [], notes);
   const { seams, diagonals } = joins(out, per, wet);
-  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
+  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', ...(opts.bikeShop ? { bikeShop:true } : {}), N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
     border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
 }
 // What cityPlan.js asks of the land
