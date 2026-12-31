@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, the lost traps (M3), for the deep sea floor, and the buried seeds (T3), for shrublands: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, the lost traps (M3), for the deep sea floor, the buried seeds (T3), for shrublands, and the drained marsh (TF1), for swamps and marshes: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -128,7 +128,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < HEATH_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < MARSH_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -169,6 +169,11 @@ static bool32 HasLostTraps(void)
 static bool32 HasHeath(void)
 {
     return VarGet(VAR_HEATH) == HEATH_HERE;
+}
+
+static bool32 HasMarsh(void)
+{
+    return VarGet(VAR_MARSH) == MARSH_HERE;
 }
 
 // The task of the current map is the one under way
@@ -217,6 +222,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_M3, sDivePartners, ARRAY_COUNT(sDivePartners));
     if (HasHeath())
         return CheckHelper(mon, BIOME_T3, sSeedDiggers, ARRAY_COUNT(sSeedDiggers));
+    if (HasMarsh())
+        return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -271,7 +278,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -2924,4 +2931,128 @@ void Heath_Plant(void)
     VarSet(VAR_BEDS_PLANTED, VarGet(VAR_BEDS_PLANTED) | (1 << gSpecialVar_0x8008));
     gSpecialVar_Result = DrawHeath();
     DrawWholeMapView();
+}
+
+// The drained marsh (TF1), for swamps and marshes: plots of it have dried out to bare dirt, each with a drainage ditch and a log above it. The helper rolls the log down
+// into the ditch, and the water comes back. The layout holds the wet marsh, tall grass round a pool, and the map's load script draws dirt over every plot that is
+// still dry, with an edge on the grass round it. Keep the plot's shape like the one in overworld/solver/marshes.js.
+#define DRY_DIRT    268 // General's, the middle of three by three with these round it
+#define POOL_FIRST  200 // General's too
+#define POOL_LAST   218
+#define DITCH_FIRST 0x39B // the left end, the middle, the right end
+#define DITCH_DOWN  2 // from the log
+static const struct {s8 left, up, right, down;} sPlot = {-1, -1, 2, 4}; // from the log
+
+static bool32 IsPlugged(u32 plot)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_DITCHES_PLUGGED) >> plot) & 1);
+}
+
+static bool32 IsLog(const struct ObjectEventTemplate *object)
+{
+    return object->graphicsId == OBJ_EVENT_GFX_MARSH_LOG;
+}
+
+// The log of the dry plot a tile of the layout belongs to, or NULL
+static const struct ObjectEventTemplate *GetDryPlot(s32 x, s32 y)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *log = &gMapHeader.events->objectEvents[i];
+
+        if (IsLog(log) && !IsPlugged(log->flagId - FLAG_HIDE_LOG_1)
+         && x >= log->x + sPlot.left && x <= log->x + sPlot.right && y >= log->y + sPlot.up && y <= log->y + sPlot.down)
+            return log;
+    }
+    return NULL;
+}
+
+// General's dirt on the grass beside a dry plot: 0 where there is none. Plots lie side by side or well apart, so one side or one corner of a tile has it
+static u32 DirtEdge(s32 x, s32 y)
+{
+    static const struct {s8 x, y; u16 tile;} sSides[] =
+    {
+        {0, 1, 260}, {0, -1, 276}, {1, 0, 267}, {-1, 0, 269},
+        {1, 1, 259}, {-1, 1, 261}, {1, -1, 275}, {-1, -1, 277},
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sSides); i++)
+    {
+        if (GetDryPlot(x + sSides[i].x, y + sSides[i].y) != NULL)
+            return sSides[i].tile;
+    }
+    return 0;
+}
+
+static void DrawMarsh(void)
+{
+    u32 i;
+    s32 x, y;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *log = &gMapHeader.events->objectEvents[i];
+
+        if (!IsLog(log))
+            continue;
+        for (y = log->y + sPlot.up - 1; y <= log->y + sPlot.down + 1; y++)
+        {
+            for (x = log->x + sPlot.left - 1; x <= log->x + sPlot.right + 1; x++)
+            {
+                const struct ObjectEventTemplate *dry = GetDryPlot(x, y);
+                u32 tile = gMapHeader.mapLayout->map[x + gMapHeader.mapLayout->width * y] & MAPGRID_METATILE_ID_MASK, edge = DirtEdge(x, y);
+
+                if (dry != NULL && y == dry->y + DITCH_DOWN && abs(x - dry->x) <= 1)
+                    tile = (DITCH_FIRST + 1 + x - dry->x) | MAPGRID_IMPASSABLE;
+                else if (dry != NULL)
+                    tile = DRY_DIRT;
+                else if (edge != 0 && (tile < POOL_FIRST || tile > POOL_LAST)) // a pool has a bank of its own
+                    tile = edge;
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | GROUND);
+            }
+        }
+    }
+}
+
+// The scripts' own
+
+// When the player comes to the map: which logs are left
+void Marsh_SetLogs(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_PLOTS; i++)
+    {
+        if (IsPlugged(i))
+            FlagSet(FLAG_HIDE_LOG_1 + i);
+        else
+            FlagClear(FLAG_HIDE_LOG_1 + i);
+    }
+}
+
+// When the map is loaded
+void Marsh_OnLoad(void)
+{
+    VarSet(VAR_MARSH, MARSH_HERE);
+    DrawMarsh();
+}
+
+// The log the player looks at is in its ditch. VAR_RESULT: the plots that are still dry
+void Marsh_Plug(void)
+{
+    const struct ObjectEventTemplate *log = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    u32 i;
+
+    VarSet(VAR_DITCHES_PLUGGED, VarGet(VAR_DITCHES_PLUGGED) | (1 << (log->flagId - FLAG_HIDE_LOG_1)));
+    DrawMarsh();
+    DrawWholeMapView();
+    gSpecialVar_Result = 0;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        log = &gMapHeader.events->objectEvents[i];
+        gSpecialVar_Result += IsLog(log) && !IsPlugged(log->flagId - FLAG_HIDE_LOG_1);
+    }
 }

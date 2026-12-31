@@ -478,6 +478,16 @@ def heathPeople(heath):
            [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SEED_MOUND', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Heath_EventScript_Mound', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(heath['mounds'])]
 
 
+MARSH_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Marsh_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Marsh_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def marshPeople(marsh):
+    """Whoever asks for help at a drained marsh (overworld/solver/marshes.js), and the logs above its ditches. The game finds the plots by them."""
+    person = gardener({'gardener': marsh['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_LITTLE_BOY', 'script': 'Marsh_EventScript_Boy'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_MARSH_LOG', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Marsh_EventScript_Log', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(marsh['logs'])]
+
+
 def tideScripts(folder, tide):
     """The scripts of a sea cave's floor with a silted channel (overworld/solver/tides.js), for engine/restorationTasks to dry out what the sea doesn't reach yet."""
     (x, y), (toX, toY), (left, top, w, h) = tide['from'], tide['to'], tide['pool']
@@ -636,6 +646,8 @@ def build(solved, name, start=None):
             scripts, people = OCEAN_SCRIPTS, oceanPeople(q['net'])
         if q.get('heath'):
             scripts, people = HEATH_SCRIPTS, heathPeople(q['heath'])
+        if q.get('marsh'):
+            scripts, people = MARSH_SCRIPTS, marshPeople(q['marsh'])
         if q.get('river'):
             scripts, people = RIVER_SCRIPTS, riverPeople(q['river'])
         if q.get('shore'):
@@ -667,7 +679,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

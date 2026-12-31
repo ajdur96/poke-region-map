@@ -3468,3 +3468,228 @@ Heath_Text_SpotsLeft:
 Heath_Text_LastSpot:
 	.string "That was the last one. Every shrubland\n"
 	.string "in the region is in bloom!$"
+
+@ The drained marsh (TF1)
+Marsh_OnTransition::
+	callnative Marsh_SetLogs
+	end
+
+Marsh_EventScript_OnLoad::
+	callnative Marsh_OnLoad
+	end
+
+Marsh_EventScript_Boy::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Marsh_EventScript_BoyDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Marsh_EventScript_BoyBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Marsh_EventScript_BoyStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Marsh_EventScript_BoyNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Marsh_EventScript_BoyHelperGone
+	msgbox Marsh_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Marsh_EventScript_BoyLater
+Marsh_EventScript_BoyPick:
+	msgbox Marsh_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Marsh_EventScript_BoyLater
+	case HELPER_NOT_ABLE, Marsh_EventScript_BoyNotAble
+	case HELPER_WRONG_KIND, Marsh_EventScript_BoyWrongKind
+	case HELPER_NOT_LOCAL, Marsh_EventScript_BoyNotLocal
+Marsh_EventScript_BoyStarted:
+	msgbox Marsh_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Marsh_EventScript_BoyHelperGone:
+	msgbox Marsh_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Marsh_EventScript_BoyLater
+	goto Marsh_EventScript_BoyPick
+
+Marsh_EventScript_BoyNotAble:
+	msgbox Marsh_Text_NotAble, MSGBOX_DEFAULT
+	goto Marsh_EventScript_BoyPick
+
+Marsh_EventScript_BoyWrongKind:
+	msgbox Marsh_Text_WrongKind, MSGBOX_DEFAULT
+	goto Marsh_EventScript_BoyPick
+
+Marsh_EventScript_BoyNotLocal:
+	msgbox Marsh_Text_NotLocal, MSGBOX_DEFAULT
+	goto Marsh_EventScript_BoyPick
+
+Marsh_EventScript_BoyNoHelper:
+	msgbox Marsh_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Marsh_EventScript_BoyBusy:
+	msgbox Marsh_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Marsh_EventScript_BoyLater:
+	msgbox Marsh_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Marsh_EventScript_BoyDone:
+	msgbox Marsh_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a log from above: the helper steps up beside the player's place, rolls it down into the ditch and steps back
+Marsh_EventScript_Log::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Marsh_EventScript_TooHeavy
+	specialvar VAR_0x8006, GetPlayerFacingDirection
+	goto_if_ne VAR_0x8006, DIR_SOUTH, Marsh_EventScript_WrongSide
+	call RestorationTask_EventScript_HelperStepsUp
+	playse SE_M_STRENGTH
+	applymovement VAR_LAST_TALKED, Marsh_Movement_Roll
+	waitmovement VAR_LAST_TALKED
+	playse SE_BANG
+	removeobject VAR_LAST_TALKED
+	delay 24
+	playse SE_M_WHIRLPOOL
+	callnative Marsh_Plug
+	copyvar VAR_0x8009, VAR_RESULT
+	delay 40
+	call RestorationTask_EventScript_HelperStepsBack
+	call Meadow_EventScript_FaceDown
+	goto_if_ne VAR_0x8009, 0, Marsh_EventScript_MoreLeft
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Marsh_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Marsh_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Marsh_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Marsh_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Marsh_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Marsh_Movement_Roll:
+	slide_down
+	slide_down
+	step_end
+
+Marsh_EventScript_MoreLeft:
+	msgbox Marsh_Text_WaterBack, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Marsh_EventScript_WrongSide:
+	msgbox Marsh_Text_WrongSide, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Marsh_EventScript_TooHeavy:
+	msgbox Marsh_Text_TooHeavy, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Marsh_EventScript_LastSpot:
+	message Marsh_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Marsh_EventScript_SpotsLeft:
+	message Marsh_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Marsh_Text_NoHelper:
+	.string "There used to be a real marsh here!\n"
+	.string "But somebody dug ditches, and all\l"
+	.string "the water ran off.\p"
+	.string "If a strong Pokémon from a marsh\n"
+	.string "rolled those logs into the ditches,\l"
+	.string "the water would stay!$"
+
+Marsh_Text_WillYouHelp:
+	.string "There used to be a real marsh here!\n"
+	.string "But somebody dug ditches, and all\l"
+	.string "the water ran off.\p"
+	.string "I bet one of your Pokémon could roll\n"
+	.string "those logs into the ditches.\l"
+	.string "Would you help me?$"
+
+Marsh_Text_WhoWillHelp:
+	.string "Who's going to push?$"
+
+Marsh_Text_Later:
+	.string "Okay. The ditches won't run away.$"
+
+Marsh_Text_NotAble:
+	.string "That one can't push right now.\n"
+	.string "Pick another one?$"
+
+Marsh_Text_WrongKind:
+	.string "{STR_VAR_1} would never get a big\n"
+	.string "wet log to move!$"
+
+Marsh_Text_NotLocal:
+	.string "{STR_VAR_1} isn't from a marsh. It would\n"
+	.string "sink right in! We need one that was\l"
+	.string "caught in a marsh.$"
+
+Marsh_Text_HowTo:
+	.string "Every ditch has a log lying above it.\n"
+	.string "Stand behind the log, so it rolls\l"
+	.string "down into the ditch, and have\l"
+	.string "{STR_VAR_1} push!$"
+
+Marsh_Text_HelperGone:
+	.string "Hey, where did your Pokémon go?\n"
+	.string "Is another one going to push?$"
+
+Marsh_Text_BusyElsewhere:
+	.string "You're still helping somewhere else!\n"
+	.string "Finish that first, okay?$"
+
+Marsh_Text_Done:
+	.string "Splash, splash! Now it's a real\n"
+	.string "marsh again!$"
+
+Marsh_Text_TooHeavy:
+	.string "A big log, soaked through. It's much\n"
+	.string "too heavy to move by hand.$"
+
+Marsh_Text_WrongSide:
+	.string "The log has to roll into the ditch.\n"
+	.string "{STR_VAR_1} could push it down from\l"
+	.string "the far side.$"
+
+Marsh_Text_WaterBack:
+	.string "The ditch is plugged, and the water\n"
+	.string "is coming back!$"
+
+Marsh_Text_Restored:
+	.string "The last ditch is plugged, and the\n"
+	.string "marsh is wet again!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to it.$"
+
+Marsh_Text_SpotsLeft:
+	.string "Marshes in this region that are still\n"
+	.string "dried out: {STR_VAR_2}$"
+
+Marsh_Text_LastSpot:
+	.string "That was the last one. Every marsh in\n"
+	.string "the region has its water back!$"

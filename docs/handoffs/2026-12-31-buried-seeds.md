@@ -8,4 +8,4 @@
 2. **For Hub**
     - `VAR_TEMP_7` is 0xFB on such a map, `FLAG_TEMP_19` to `1C` are taken, metatiles `0x39E` and `0x39F`, and palette tag 0x1136.
 3. **Checked:** made-up maps and a solved grassland (`testHeaths.js`), played in the emulator with a save in the middle, and the playtest region's other tasks again on their new maps. Not tried: a shrubland from a real region.
-4. **Next:** the land biomes that need a look of their own first.
+4. **Next:** the drained marsh (TF1, built the same day), then the land biomes that need a look of their own first.
