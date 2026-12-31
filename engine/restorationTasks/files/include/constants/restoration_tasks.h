@@ -17,6 +17,7 @@
 #define BIOME_SM1 (FLAG_RESTORED_SM1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MT1 (FLAG_RESTORED_MT1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T5 (FLAG_RESTORED_T5 - FLAG_RESTORED_T1 + 1)
+#define BIOME_T6 (FLAG_RESTORED_T6 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MT3 (FLAG_RESTORED_MT3 - FLAG_RESTORED_T1 + 1)
 #define BIOME_MFT1 (FLAG_RESTORED_MFT1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
@@ -49,6 +50,7 @@
 #define VAR_RINGS_CLOSED     VAR_UNUSED_0x40F9 // a bit for each ring that is closed, from the fifth on for each rock that is used, from the ninth on for each ring full of water
 #define VAR_TIDE_CLOCK       VAR_UNUSED_0x40FA // the steps since the first rock was shoved, or 0
 #define VAR_BURROWS_DUG      VAR_UNUSED_0x40F9 // a bit for each scrape in the sand
+#define VAR_TRAILS_FOLLOWED  VAR_UNUSED_0x40F9 // a bit for each trail in the snow
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -174,6 +176,17 @@
 #define SCRAPE_FREE    0
 #define SCRAPE_CROWDED 1 // too near a burrow
 #define SCRAPE_DUG     2 // a burrow itself
+
+// The raided nests' load script says so in the same var. At the end of each trail hides an intruder, a person with OBJ_EVENT_GFX_VAR_0 on and one of the first flags below.
+// The birds are people with OBJ_EVENT_GFX_VAR_3 on and the next three, and the nests all have OBJ_EVENT_GFX_VAR_6. Nobody ever sees the objects with the last flag: they
+// are the corners of the trails, from the nests on, and the number of the trail is in their trainer range
+#define VAR_NESTS  VAR_TEMP_7
+#define NESTS_HERE 0xF5
+#define MAX_TRAILS 3
+#define MAX_BENDS  8
+#define FLAG_HIDE_INTRUDER_1 FLAG_TEMP_19 // to FLAG_TEMP_1B
+#define FLAG_HIDE_BIRD_1     FLAG_TEMP_1C // to FLAG_TEMP_1E
+#define FLAG_HIDE_CORNERS    FLAG_TEMP_1F
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

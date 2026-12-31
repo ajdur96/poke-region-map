@@ -97,6 +97,8 @@ extern const u8 Heath_EventScript_AskHelper[];
 extern const u8 Heath_EventScript_BareGround[];
 extern const u8 Grove_EventScript_AskHelper[];
 extern const u8 Pools_EventScript_AskHelper[];
+extern const u8 Nests_EventScript_AskHelper[];
+extern const u8 Nests_EventScript_Found[];
 extern const u8 Pools_EventScript_TideComesIn[];
 extern const u8 Grove_EventScript_AllGrown[];
 
@@ -134,7 +136,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < DENS_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < NESTS_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -202,6 +204,11 @@ static bool32 HasDens(void)
     return VarGet(VAR_DENS) == DENS_HERE;
 }
 
+static bool32 HasNests(void)
+{
+    return VarGet(VAR_NESTS) == NESTS_HERE;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -252,6 +259,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasMudflat())
         return CheckHelper(mon, BIOME_MFT1, sMarshWaterers, ARRAY_COUNT(sMarshWaterers));
+    if (HasNests())
+        return CheckHelper(mon, BIOME_T6, sSnowTrackers, ARRAY_COUNT(sSnowTrackers));
     if (HasDens())
         return CheckHelper(mon, BIOME_T5, sBurrowDiggers, ARRAY_COUNT(sBurrowDiggers));
     if (HasPools())
@@ -312,7 +321,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools() || HasDens()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools() || HasDens() || HasNests()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -2719,8 +2728,8 @@ bool32 RestorationTask_SwimsAlong(void)
     return mon != NULL && IsInRole(GetMonData(mon, MON_DATA_SPECIES), sDivePartners, ARRAY_COUNT(sDivePartners));
 }
 
-// STR_VAR_2: which way the nearest of some objects of the map is from the player
-static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
+// STR_VAR_2: which way that is, on the map
+static void BufferWay(s32 dx, s32 dy)
 {
     static const u8 *const sWays[3][3] =
     {
@@ -2728,6 +2737,15 @@ static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
         {COMPOUND_STRING("west"), COMPOUND_STRING("right here"), COMPOUND_STRING("east")},
         {COMPOUND_STRING("southwest"), COMPOUND_STRING("south"), COMPOUND_STRING("southeast")},
     };
+    // straight one way unless it is at least half as far the other way too
+    s32 x = 2 * abs(dx) < abs(dy) || dx == 0 ? 0 : dx < 0 ? -1 : 1, y = 2 * abs(dy) < abs(dx) || dy == 0 ? 0 : dy < 0 ? -1 : 1;
+
+    StringCopy(gStringVar2, sWays[y + 1][x + 1]);
+}
+
+// STR_VAR_2: which way the nearest of some objects of the map is from the player
+static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
+{
     const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
     s32 nearest = -1, x = 0, y = 0;
     u32 i;
@@ -2740,17 +2758,18 @@ static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
         if (!isLeft(object) || (nearest >= 0 && dx * dx + dy * dy >= nearest))
             continue;
         nearest = dx * dx + dy * dy;
-        // straight one way unless it is at least half as far the other way too
-        x = 2 * abs(dx) < abs(dy) || dx == 0 ? 0 : dx < 0 ? -1 : 1;
-        y = 2 * abs(dy) < abs(dx) || dy == 0 ? 0 : dy < 0 ? -1 : 1;
+        x = dx;
+        y = dy;
     }
-    StringCopy(gStringVar2, sWays[y + 1][x + 1]);
+    BufferWay(x, y);
 }
 
 const u8 *RestorationTask_GetFollowerScript(const u8 *script)
 {
-    if (!(HasLostTraps() || HasHeath() || HasGrove() || HasPools()) || RestorationTask_GetHelper() == NULL)
+    if (!(HasLostTraps() || HasHeath() || HasGrove() || HasPools() || HasNests()) || RestorationTask_GetHelper() == NULL)
         return script;
+    if (HasNests())
+        return Nests_EventScript_AskHelper;
     if (HasGrove())
         return Grove_EventScript_AskHelper;
     if (HasPools())
@@ -3399,7 +3418,99 @@ static const u8 *RunTide(void)
     return NULL;
 }
 
-// What a step of the player does: the tide comes closer, or a sapling comes up under the helper. It is a step behind: it stands where the player was
+// The raided nests (T6), for snow: three nests on a rock lie empty, and three trails of footprints lead away from it, each to whoever raided one. The helper finds the prints within two
+// tiles of itself, on the first trail that is left; at its end the intruder is found, and runs. With the last one gone the birds come back for good. The layout holds the rock;
+// the trails are only in the objects of the map (overworld/solver/tracks.js).
+#define SCENT 2 // tiles
+
+static bool32 IsFollowed(u32 trail)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_TRAILS_FOLLOWED) >> trail) & 1);
+}
+
+static u32 GetNextTrail(void)
+{
+    u32 trail;
+
+    for (trail = 0; trail < MAX_TRAILS && IsFollowed(trail); trail++)
+        ;
+    return trail;
+}
+
+// The corners of a trail in the map grid's coordinates, and how many it has: the last one is where the intruder hides
+static u32 GetCorners(u32 trail, struct Coords16 *corners)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount && count < MAX_BENDS; i++)
+    {
+        const struct ObjectEventTemplate *corner = &gMapHeader.events->objectEvents[i];
+
+        if (corner->flagId == FLAG_HIDE_CORNERS && corner->trainerRange_berryTreeId == trail)
+        {
+            corners[count].x = corner->x + MAP_OFFSET;
+            corners[count++].y = corner->y + MAP_OFFSET;
+        }
+    }
+    return count;
+}
+
+static s32 GetSpan(s32 x, s32 y, s32 toX, s32 toY)
+{
+    return max(abs(toX - x), abs(toY - y));
+}
+
+static void LeavePrint(s32 x, s32 y, u32 direction)
+{
+    gFieldEffectArguments[0] = x;
+    gFieldEffectArguments[1] = y;
+    gFieldEffectArguments[2] = 149; // under everybody
+    gFieldEffectArguments[3] = 2;
+    gFieldEffectArguments[4] = direction;
+    FieldEffectStart(FLDEFF_SAND_FOOTPRINTS);
+}
+
+// The ones the helper finds from where it is
+static void ShowPrints(const struct Coords16 *corners, u32 count)
+{
+    const struct ObjectEvent *helper = GetFollowerObject();
+    u32 i;
+
+    if (helper == NULL || helper->invisible)
+        return;
+    for (i = 0; i + 1 < count; i++)
+    {
+        s32 x = corners[i].x, y = corners[i].y;
+        u32 direction = corners[i + 1].x != x ? (corners[i + 1].x > x ? DIR_EAST : DIR_WEST) : corners[i + 1].y > y ? DIR_SOUTH : DIR_NORTH;
+
+        for (; x != corners[i + 1].x || y != corners[i + 1].y; x += gDirectionToVectors[direction].x, y += gDirectionToVectors[direction].y)
+        {
+            if (GetSpan(x, y, helper->currentCoords.x, helper->currentCoords.y) <= SCENT)
+                LeavePrint(x, y, direction);
+        }
+    }
+}
+
+// After a step
+static const u8 *FollowTrail(void)
+{
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    struct Coords16 corners[MAX_BENDS];
+    u32 count;
+
+    if (RestorationTask_GetHelper() == NULL)
+        return NULL;
+    count = GetCorners(GetNextTrail(), corners);
+    if (count == 0)
+        return NULL;
+    ShowPrints(corners, count);
+    if (GetSpan(corners[count - 1].x, corners[count - 1].y, player->currentCoords.x, player->currentCoords.y) <= SCENT
+     && GetObjectEventIdByXY(corners[count - 1].x, corners[count - 1].y) == OBJECT_EVENTS_COUNT)
+        return Nests_EventScript_Found;
+    return NULL;
+}
+
+// What a step of the player does: the tide comes closer, the helper finds prints, or a sapling comes up under the helper. It is a step behind: it stands where the player was
 const u8 *RestorationTask_TakeStep(void)
 {
     struct ObjectEvent *helper = GetFollowerObject();
@@ -3408,6 +3519,8 @@ const u8 *RestorationTask_TakeStep(void)
 
     if (HasPools())
         return RunTide();
+    if (HasNests())
+        return FollowTrail();
     if (!HasGrove() || RestorationTask_GetHelper() == NULL || helper == NULL || helper->invisible)
         return NULL;
     grove = GetGrove();
@@ -3700,5 +3813,180 @@ void Dens_MoveIn(void)
     }
     TrySpawnObjectEvents(0, 0);
     gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// Who lives on the land of this map, before or after it is restored, and is in a role, or has wings where there is none; otherwise the one that always is
+static void ChooseLocals(u16 *chosen, u32 count, bool32 restored, const u16 *role, u32 size, u32 otherwise)
+{
+    const struct WildPokemonHeader *header, *land = NULL;
+    u32 time, slot, i, found = 0;
+
+    for (header = gWildMonHeaders; header->mapGroup != MAP_GROUP(MAP_UNDEFINED); header++)
+    {
+        if (header->mapGroup == gSaveBlock1Ptr->location.mapGroup && header->mapNum == gSaveBlock1Ptr->location.mapNum && (land == NULL || header->restored == restored))
+            land = header;
+    }
+    for (time = 0; time < TIMES_OF_DAY_COUNT && land != NULL; time++)
+    {
+        const struct WildPokemonInfo *info = land->encounterTypes[time].landMonsInfo;
+
+        for (slot = 0; info != NULL && slot < NUM_LAND_MONS_ENCOUNTER_SLOTS && found < count; slot++)
+        {
+            u32 species = info->wildPokemon[slot].species;
+
+            if (role != NULL ? !IsInRole(species, role, size) : GetSpeciesType(species, 0) != TYPE_FLYING && GetSpeciesType(species, 1) != TYPE_FLYING)
+                continue;
+            for (i = 0; i < found && chosen[i] != species; i++)
+                ;
+            if (i == found)
+                chosen[found++] = species;
+        }
+    }
+    for (i = found; i < count; i++)
+        chosen[i] = found == 0 ? otherwise : chosen[i % found];
+}
+
+// The scripts' own
+
+// When the player comes to the map: who raids the nests, whose they are, and whether these are back
+void Nests_SetPeople(void)
+{
+    u16 intruders[MAX_TRAILS], birds[MAX_TRAILS];
+    u32 i;
+
+    ChooseLocals(intruders, MAX_TRAILS, FALSE, sIntruders, ARRAY_COUNT(sIntruders), SPECIES_ZIGZAGOON);
+    ChooseLocals(birds, MAX_TRAILS, TRUE, NULL, 0, SPECIES_DELIBIRD);
+    for (i = 0; i < MAX_TRAILS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + intruders[i]);
+        VarSet(VAR_OBJ_GFX_ID_0 + MAX_TRAILS + i, OBJ_EVENT_MON + birds[i]);
+        FlagSet(FLAG_HIDE_INTRUDER_1 + i);
+        if (WildZone_IsMapRestored())
+            FlagClear(FLAG_HIDE_BIRD_1 + i);
+        else
+            FlagSet(FLAG_HIDE_BIRD_1 + i);
+    }
+    FlagSet(FLAG_HIDE_CORNERS);
+    VarSet(VAR_OBJ_GFX_ID_0 + 2 * MAX_TRAILS, WildZone_IsMapRestored() ? OBJ_EVENT_GFX_NEST_EGGS : OBJ_EVENT_GFX_NEST_EMPTY);
+}
+
+// When the map is loaded
+void Nests_OnLoad(void)
+{
+    VarSet(VAR_NESTS, NESTS_HERE);
+}
+
+// The prints near the helper show again. STR_VAR_2: which way the trail is, or which way it goes on from here. VAR_RESULT: whether the player is on it
+void Nests_SniffAbout(void)
+{
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    struct Coords16 corners[MAX_BENDS], at = {0, 0};
+    u32 i, count = GetCorners(GetNextTrail(), corners), leg = 0;
+    s32 nearest = -1;
+
+    ShowPrints(corners, count);
+    for (i = 0; i + 1 < count; i++)
+    {
+        s32 x = corners[i].x, y = corners[i].y;
+
+        while (TRUE)
+        {
+            s32 span = GetSpan(x, y, player->currentCoords.x, player->currentCoords.y);
+
+            if (nearest < 0 || span <= nearest) // the farther along the better
+            {
+                nearest = span;
+                at.x = x;
+                at.y = y;
+                leg = i;
+            }
+            if (x == corners[i + 1].x && y == corners[i + 1].y)
+                break;
+            x += (corners[i + 1].x > x) - (corners[i + 1].x < x);
+            y += (corners[i + 1].y > y) - (corners[i + 1].y < y);
+        }
+    }
+    gSpecialVar_Result = nearest >= 0 && nearest <= SCENT;
+    if (gSpecialVar_Result && at.x == corners[leg + 1].x && at.y == corners[leg + 1].y && leg + 2 < count)
+        leg++;
+    if (gSpecialVar_Result)
+        BufferWay(corners[leg + 1].x - at.x, corners[leg + 1].y - at.y);
+    else
+        BufferWay(at.x - player->currentCoords.x, at.y - player->currentCoords.y);
+}
+
+// The intruder at the end of the trail jumps up. VAR_LAST_TALKED: its object. VAR_0x8008: the trail. VAR_0x800A and STR_VAR_2: the species
+void Nests_FindIntruder(void)
+{
+    u32 i;
+
+    gSpecialVar_0x8008 = GetNextTrail();
+    FlagClear(FLAG_HIDE_INTRUDER_1 + gSpecialVar_0x8008);
+    TrySpawnObjectEvents(0, 0);
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        if (gMapHeader.events->objectEvents[i].flagId == FLAG_HIDE_INTRUDER_1 + gSpecialVar_0x8008)
+            gSpecialVar_LastTalked = gMapHeader.events->objectEvents[i].localId;
+    }
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + gSpecialVar_0x8008) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// It runs, whichever way it gets farthest from the player. Its trail counts as followed. VAR_RESULT: how many are left; VAR_0x8009: whether it had anywhere to run
+void Nests_Flee(void)
+{
+    struct ObjectEvent *intruder = GetStirrer();
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    u32 direction, best = DIR_SOUTH, length = 0, i;
+    s32 farthest = 0;
+
+    for (direction = DIR_SOUTH; direction <= DIR_EAST; direction++)
+    {
+        s16 x = intruder->currentCoords.x, y = intruder->currentCoords.y;
+        s32 span;
+
+        for (i = 0; i < CHASE; i++)
+        {
+            s16 nextX = x, nextY = y;
+
+            MoveCoords(direction, &nextX, &nextY);
+            if (MapGridGetCollisionAt(nextX, nextY) != 0 || MapGridGetElevationAt(nextX, nextY) != intruder->currentElevation || GetObjectEventIdByXY(nextX, nextY) != OBJECT_EVENTS_COUNT)
+                break;
+            x = nextX;
+            y = nextY;
+        }
+        span = abs(x - player->currentCoords.x) + abs(y - player->currentCoords.y);
+        if (i != 0 && span > farthest)
+        {
+            farthest = span;
+            best = direction;
+            length = i;
+        }
+    }
+    gSpecialVar_0x8009 = length != 0;
+    if (length != 0)
+        ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &sSwims[best][CHASE - length]);
+    VarSet(VAR_TRAILS_FOLLOWED, VarGet(VAR_TRAILS_FOLLOWED) | (1 << gSpecialVar_0x8008));
+    gSpecialVar_Result = MAX_TRAILS - GetNextTrail();
+}
+
+// The birds are back on the rock. VAR_0x800A and STR_VAR_2: the first one's species
+void Nests_Fill(void)
+{
+    u32 i;
+
+    VarSet(VAR_OBJ_GFX_ID_0 + 2 * MAX_TRAILS, OBJ_EVENT_GFX_NEST_EGGS);
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *nest = &gMapHeader.events->objectEvents[i];
+
+        if (nest->graphicsId == OBJ_EVENT_GFX_VAR_0 + 2 * MAX_TRAILS)
+            RemoveObjectEventByLocalIdAndMap(nest->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    }
+    for (i = 0; i < MAX_TRAILS; i++)
+        FlagClear(FLAG_HIDE_BIRD_1 + i);
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + MAX_TRAILS) - OBJ_EVENT_MON;
     StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
 }

@@ -45,7 +45,7 @@ function choosePlots(solved, portions, name, spots, shape){
   const squares = new Map(solved.squares.filter(q => !q.look).map(q => [`${q.x},${q.y}`, q])), without = [];
   for (const portion of portions){
     let done = false; const far = q => Math.hypot(q.x - portion.at.x, q.y - portion.at.y);
-    for (const q of portion.squares.map(s => squares.get(`${s.x},${s.y}`)).filter(q => q && SETS.has(q.secondary || solved.secondary) && !['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove', 'rings', 'dens'].some(k => q[k]) && !(q.buildings || []).length).sort((a, b) => far(a) - far(b))){
+    for (const q of portion.squares.map(s => squares.get(`${s.x},${s.y}`)).filter(q => q && SETS.has(q.secondary || solved.secondary) && !['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove', 'rings', 'dens', 'tracks'].some(k => q[k]) && !(q.buildings || []).length).sort((a, b) => far(a) - far(b))){
       const marsh = placeMarsh(q, hash32(q.x, q.y), shape), { plot:PLOT, pool } = shape; if (!marsh) continue; q[name] = { [spots]:marsh.logs, asker:marsh.asker }; done = true;
       for (const [x, y] of marsh.logs) for (let j = -PLOT.up; j <= PLOT.down; j++) for (let i = -PLOT.left; i <= PLOT.right; i++){
         const c = (y + j)*q.w + x + i; q.blocks[c] = q.blocks[c] & ~0x3FF | ((pool[j - DITCH + 1] || [])[i + 1] ?? TALL); } break;

@@ -498,6 +498,21 @@ def flatPeople(flat):
            [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Flat_EventScript_Hole', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(flat['holes'])]
 
 
+NESTS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Nests_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Nests_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def nestsPeople(tracks):
+    """Whoever asks for help by the raided nests (overworld/solver/tracks.js), the nests on the rock, the birds behind them, who hides at the end of each trail, and the corners of
+    the trails, which nobody sees."""
+    person, (x, y) = gardener({'gardener': tracks['asker']}), tracks['rock']
+    still = {**person, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': '0x0'}
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_BLACK_BELT', 'script': 'Nests_EventScript_Ranger'}] + \
+           [{**still, 'graphics_id': 'OBJ_EVENT_GFX_VAR_6', 'x': x + 1 + k, 'y': y + 2, 'script': 'Nests_EventScript_Nest'} for k in range(3)] + \
+           [{**still, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{3 + k}', 'x': x + 1 + k, 'y': y + 1, 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k in range(3)] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': trail[-1][0], 'y': trail[-1][1], 'script': '0x0', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, trail in enumerate(tracks['trails'])] + \
+           [{**still, 'x': i, 'y': j, 'trainer_sight_or_berry_tree_id': str(k), 'flag': 'FLAG_TEMP_1F'} for k, trail in enumerate(tracks['trails']) for i, j in trail]
+
+
 DENS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Dens_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Dens_EventScript_OnLoad\n\t.byte 0\n'
 
 
@@ -685,6 +700,8 @@ def build(solved, name, start=None):
             scripts, people = MARSH_SCRIPTS, marshPeople(q['marsh'])
         if q.get('flat'):
             scripts, people = FLAT_SCRIPTS, flatPeople(q['flat'])
+        if q.get('tracks'):
+            scripts, people = NESTS_SCRIPTS, nestsPeople(q['tracks'])
         if q.get('dens'):
             scripts, people = DENS_SCRIPTS, densPeople(q['dens'])
         if q.get('rings'):
@@ -722,7 +739,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') or q.get('tracks') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

@@ -4663,3 +4663,268 @@ Dens_Text_SpotsLeft:
 Dens_Text_LastSpot:
 	.string "That was the last one. Every desert\n"
 	.string "in the region is lived in again!$"
+
+@ The raided nests (T6)
+Nests_OnTransition::
+	callnative Nests_SetPeople
+	end
+
+Nests_EventScript_OnLoad::
+	callnative Nests_OnLoad
+	end
+
+Nests_EventScript_Ranger::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Nests_EventScript_RangerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Nests_EventScript_RangerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Nests_EventScript_RangerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Nests_EventScript_RangerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Nests_EventScript_RangerHelperGone
+	msgbox Nests_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Nests_EventScript_RangerLater
+Nests_EventScript_RangerPick:
+	msgbox Nests_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Nests_EventScript_RangerLater
+	case HELPER_NOT_ABLE, Nests_EventScript_RangerNotAble
+	case HELPER_WRONG_KIND, Nests_EventScript_RangerWrongKind
+	case HELPER_NOT_LOCAL, Nests_EventScript_RangerNotLocal
+Nests_EventScript_RangerStarted:
+	msgbox Nests_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Nests_EventScript_RangerHelperGone:
+	msgbox Nests_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Nests_EventScript_RangerLater
+	goto Nests_EventScript_RangerPick
+
+Nests_EventScript_RangerNotAble:
+	msgbox Nests_Text_NotAble, MSGBOX_DEFAULT
+	goto Nests_EventScript_RangerPick
+
+Nests_EventScript_RangerWrongKind:
+	msgbox Nests_Text_WrongKind, MSGBOX_DEFAULT
+	goto Nests_EventScript_RangerPick
+
+Nests_EventScript_RangerNotLocal:
+	msgbox Nests_Text_NotLocal, MSGBOX_DEFAULT
+	goto Nests_EventScript_RangerPick
+
+Nests_EventScript_RangerNoHelper:
+	msgbox Nests_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Nests_EventScript_RangerBusy:
+	msgbox Nests_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Nests_EventScript_RangerLater:
+	msgbox Nests_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Nests_EventScript_RangerDone:
+	msgbox Nests_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+Nests_EventScript_AskHelper::
+	lockall
+	callnative RestorationTask_FindHelper
+	callnative Nests_SniffAbout
+	goto_if_eq VAR_RESULT, FALSE, Nests_EventScript_OffTheTrail
+	msgbox Nests_Text_TrailGoesOn, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Nests_EventScript_OffTheTrail:
+	msgbox Nests_Text_TrailIsThatWay, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on a nest: too high up
+Nests_EventScript_Nest::
+	lockall
+	msgbox Nests_Text_TooHigh, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ After the step that brings the player to the end of a trail
+Nests_EventScript_Found::
+	lockall
+	callnative Nests_FindIntruder
+	playse SE_PIN
+	applymovement LOCALID_PLAYER, Nests_Movement_Notice
+	waitmovement LOCALID_PLAYER
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	message Nests_Text_IntruderFound
+	waitmessage
+	waitbuttonpress
+	closemessage
+	playse SE_M_DOUBLE_TEAM
+	callnative Nests_Flee
+	copyvar VAR_0x8007, VAR_RESULT
+	call_if_eq VAR_0x8009, TRUE, Nests_EventScript_Runs
+	removeobject VAR_LAST_TALKED
+	goto_if_eq VAR_0x8007, 0, Nests_EventScript_AllGone
+	callnative RestorationTask_FindHelper
+	buffernumberstring STR_VAR_2, VAR_0x8007
+	msgbox Nests_Text_IntruderGone, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Nests_EventScript_Runs:
+	waitmovement VAR_LAST_TALKED
+	return
+
+Nests_Movement_Notice:
+	emote_exclamation_mark
+	delay_16
+	step_end
+
+Nests_EventScript_AllGone:
+	message Nests_Text_AllGone
+	waitmessage
+	waitbuttonpress
+	closemessage
+	fadescreenswapbuffers FADE_TO_BLACK
+	callnative Nests_Fill
+	delay 30
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	fadescreenswapbuffers FADE_FROM_BLACK
+	message Nests_Text_BirdsAreBack
+	waitmessage
+	waitbuttonpress
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Nests_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Nests_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Nests_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Nests_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Nests_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Nests_EventScript_LastSpot:
+	message Nests_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Nests_EventScript_SpotsLeft:
+	message Nests_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Nests_Text_NoHelper:
+	.string "Look at those nests on the rock.\n"
+	.string "All empty! Something raids them.\p"
+	.string "I can't see any tracks. A Pokémon\n"
+	.string "that knows the snow could find them,\l"
+	.string "if only you had one from here.$"
+
+Nests_Text_WillYouHelp:
+	.string "Look at those nests on the rock.\n"
+	.string "All empty! Something raids them.\p"
+	.string "I can't see any tracks, but your\n"
+	.string "Pokémon could. Would you help me?$"
+
+Nests_Text_WhoWillHelp:
+	.string "Who will look for tracks?$"
+
+Nests_Text_Later:
+	.string "I'll stay and keep watch.\n"
+	.string "Brrr…$"
+
+Nests_Text_NotAble:
+	.string "That one can't track anything right\n"
+	.string "now. Pick another one?$"
+
+Nests_Text_WrongKind:
+	.string "{STR_VAR_1} would lose the trail in\n"
+	.string "the cold, I'm afraid.$"
+
+Nests_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know this snow.\n"
+	.string "It has to be a Pokémon that was\l"
+	.string "caught up here in the cold.$"
+
+Nests_Text_HowTo:
+	.string "Three trails lead away from the rock.\n"
+	.string "{STR_VAR_1} sees the prints close by.\p"
+	.string "Follow them and chase off whoever is\n"
+	.string "at the end. If you lose the trail,\l"
+	.string "ask {STR_VAR_1}!$"
+
+Nests_Text_HelperGone:
+	.string "Your helper isn't with you!\n"
+	.string "Will another one look for tracks?$"
+
+Nests_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Nests_Text_Done:
+	.string "Eggs in every nest! And I can go in\n"
+	.string "and have some hot chocolate.$"
+
+Nests_Text_TooHigh:
+	.string "It's a nest, too high up to reach.$"
+
+Nests_Text_TrailGoesOn:
+	.string "{STR_VAR_1} has its nose in the\n"
+	.string "prints. They go on to the {STR_VAR_2}!$"
+
+Nests_Text_TrailIsThatWay:
+	.string "{STR_VAR_1} sniffs the cold air.\n"
+	.string "The trail is to the {STR_VAR_2}.$"
+
+Nests_Text_IntruderFound:
+	.string "{STR_VAR_2} was hiding here, with\n"
+	.string "feathers in its fur!$"
+
+Nests_Text_IntruderGone:
+	.string "{STR_VAR_1} chased it off!\n"
+	.string "Trails left at the rock: {STR_VAR_2}$"
+
+Nests_Text_AllGone:
+	.string "That was the last intruder. There\n"
+	.string "are wings in the air…$"
+
+Nests_Text_BirdsAreBack:
+	.string "{STR_VAR_2} and the other birds are\n"
+	.string "back on their nests!$"
+
+Nests_Text_Restored:
+	.string "The nests on the rock are safe!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the snow.$"
+
+Nests_Text_SpotsLeft:
+	.string "Nests in this region's snow that\n"
+	.string "are still raided: {STR_VAR_2}$"
+
+Nests_Text_LastSpot:
+	.string "That was the last one. Every nest in\n"
+	.string "the region's snow is safe!$"
