@@ -110,6 +110,10 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
+def palettes(folder, k):
+    return [tuple(c) for c in cutTileset.readPalettes(folder)[k]]
+
+
 def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sharers=()):
     """Metatiles past a tileset's own, under their "id"s, with their 8x8 tiles where no metatile and no animation uses one, and a palette
     the tileset has free if they need one. An entry's tile from 512 on counts in drawn. One with "copy" is a copy of that metatile of the
@@ -125,7 +129,7 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sha
         with open(os.path.join(other, 'metatiles.bin'), 'rb') as f:
             used |= {(e & 1023) - FIRST_SECONDARY_TILE for e, in struct.iter_unpack('<H', f.read())}
     free = [k for k in range(1, NUM_SECONDARY_TILES) if k not in used]
-    if len(metatiles) > first*16 or len(free) < len(drawn) or first + len(metas) > NUM_METATILES - NUM_PRIMARY or any(e >> 12 == palette for e in entries):
+    if len(metatiles) > first*16 or len(free) < len(drawn) or first + len(metas) > NUM_METATILES - NUM_PRIMARY or (any(e >> 12 == palette for e in entries) and palettes(folder, palette) != list(colours)):
         raise EnginePatchError(f'{what}: no room for its metatiles, tiles or palette (applied twice?)')
     sheet, own = cutTileset.readPng(os.path.join(folder, 'tiles.png')), cutTileset.readPalettes(folder)
     wide, at = len(sheet[0])//8, dict(enumerate(free[:len(drawn)]))
@@ -418,7 +422,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json'))}",
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json'))}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

@@ -14,7 +14,8 @@ WATER = 161                                                          # General
 STAND_IN = 15                                                        # palette of an entry: each tileset gives them one it has free
 FOLDERS = {'petalburg': 7, 'rustboro': 6, 'fortree': 7}
 ANIMATED = {'rustboro': [[128, 160], [448, 452]]}                    # tiles an animation writes to
-COLOURS = [(0, 0, 0), (124, 111, 100), (108, 96, 87), (145, 133, 121), (121, 143, 158), (117, 167, 205), (238, 230, 213), (172, 158, 139), (222, 90, 74), (156, 57, 49)]
+COLOURS = [(0, 0, 0), (124, 111, 100), (108, 96, 87), (145, 133, 121), (121, 143, 158), (117, 167, 205), (238, 230, 213), (172, 158, 139), (222, 90, 74), (156, 57, 49),
+           (240, 130, 160), (120, 90, 160), (238, 178, 104), (176, 124, 212), (232, 232, 240), (160, 172, 196)]      # the last six are the reef's (drawReef.py)
 SIDES = {'N': (0, -1), 'S': (0, 1), 'W': (-1, 0), 'E': (1, 0)}
 # src/restoration_tasks.c counts on this order: the sides a tile of a splotch has clear water on, or the corner only
 SHAPES = ['', 'N', 'E', 'S', 'W', 'NW', 'NE', 'SE', 'SW', 'nw', 'ne', 'se', 'sw']
@@ -66,6 +67,13 @@ def net():
     return g
 
 
+def write(name, doc, tiles, metas):
+    lines = [f' {json.dumps(k)}: {json.dumps(v)}' for k, v in doc.items()] + [f' "{k}": [\n' + ',\n'.join('  ' + json.dumps(x) for x in v) + '\n ]' for k, v in (('drawnTiles', tiles), ('metatiles', metas))]
+    with open(os.path.join(HERE, name), 'w', encoding='utf-8') as f:
+        f.write('{\n' + ',\n'.join(lines) + '\n}\n')
+    print(len(tiles), 'tiles', len(metas), 'metatiles')
+
+
 if __name__ == '__main__':
     tiles, metas = [], []
 
@@ -87,7 +95,4 @@ if __name__ == '__main__':
     doc = {'format': 'poke-region-map-added-metatiles/1', 'status': "drawn by Claude 2026-12-31 after the splotches the owner approved on 2026-12-29",
            'note': 'The lake restoration task: marks for where the splotches and the net go, which look like clear water, and the splotches and the net the game draws there (src/restoration_tasks.c). "copy" is the metatile it is a copy of, "over" a top layer of its own; its 8x8 tiles from 512 on count in "drawnTiles" here, and palette 15 stands for the one in "palettes".',
            'folders': {f'data/tilesets/secondary/{k}': ANIMATED.get(k, []) for k in FOLDERS}, 'palettes': {f'data/tilesets/secondary/{k}': v for k, v in FOLDERS.items()}, 'colours': COLOURS}
-    lines = [f' {json.dumps(k)}: {json.dumps(v)}' for k, v in doc.items()] + [f' "{k}": [\n' + ',\n'.join('  ' + json.dumps(x) for x in v) + '\n ]' for k, v in (('drawnTiles', tiles), ('metatiles', metas))]
-    with open(os.path.join(HERE, 'lakeTiles.json'), 'w', encoding='utf-8') as f:
-        f.write('{\n' + ',\n'.join(lines) + '\n}\n')
-    print(len(tiles), 'tiles', len(metas), 'metatiles')
+    write('lakeTiles.json', doc, tiles, metas)

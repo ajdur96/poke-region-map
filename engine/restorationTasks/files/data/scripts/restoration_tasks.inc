@@ -1107,6 +1107,10 @@ Lake_EventScript_End:
 
 @ No water ahead: it goes down, under the player, and comes up behind them
 Lake_EventScript_Dives:
+	call Lake_EventScript_DiveUnder
+	goto Lake_EventScript_Stopped
+
+Lake_EventScript_DiveUnder:
 	playse SE_M_DIVE
 	applymovement VAR_LAST_TALKED, Lake_Movement_Dive
 	waitmovement 0
@@ -1114,7 +1118,7 @@ Lake_EventScript_Dives:
 	playse SE_PUDDLE
 	applymovement VAR_LAST_TALKED, Lake_Movement_ComeUp
 	waitmovement 0
-	goto Lake_EventScript_Stopped
+	return
 
 Lake_Movement_Dive:
 	set_invisible
@@ -1235,5 +1239,228 @@ Lake_Text_LastSpot:
 	.string "the region is clear again!$"
 
 Lake_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+@ M1, the bitten reef. The map of a coastal sea spot goes to Reef_OnTransition and Reef_EventScript_OnLoad, and has one person with
+@ Reef_EventScript_Sailor, one with Reef_EventScript_Raider for each gap, and one with HollowLogs_EventScript_Newcomer in it for its builder.
+@ The way out is Lake_EventScript_Ride. The words are Claude's draft.
+Reef_OnTransition::
+	callnative Reef_SetPeople
+	end
+
+Reef_EventScript_OnLoad::
+	callnative Reef_OnLoad
+	end
+
+Reef_EventScript_Sailor::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Reef_EventScript_SailorDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Reef_EventScript_SailorBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Reef_EventScript_SailorStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Reef_EventScript_SailorNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Reef_EventScript_SailorHelperGone
+	msgbox Reef_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Reef_EventScript_SailorLater
+Reef_EventScript_SailorPick:
+	msgbox Reef_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Reef_EventScript_SailorLater
+	case HELPER_NOT_ABLE, Reef_EventScript_SailorNotAble
+	case HELPER_WRONG_KIND, Reef_EventScript_SailorWrongKind
+	case HELPER_NOT_LOCAL, Reef_EventScript_SailorNotLocal
+Reef_EventScript_SailorStarted:
+	msgbox Reef_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Reef_EventScript_SailorHelperGone:
+	msgbox Reef_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Reef_EventScript_SailorLater
+	goto Reef_EventScript_SailorPick
+
+Reef_EventScript_SailorNotAble:
+	msgbox Reef_Text_NotAble, MSGBOX_DEFAULT
+	goto Reef_EventScript_SailorPick
+
+Reef_EventScript_SailorWrongKind:
+	msgbox Reef_Text_WrongKind, MSGBOX_DEFAULT
+	goto Reef_EventScript_SailorPick
+
+Reef_EventScript_SailorNotLocal:
+	msgbox Reef_Text_NotLocal, MSGBOX_DEFAULT
+	goto Reef_EventScript_SailorPick
+
+Reef_EventScript_SailorNoHelper:
+	msgbox Reef_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Reef_EventScript_SailorBusy:
+	msgbox Reef_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Reef_EventScript_SailorLater:
+	msgbox Reef_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Reef_EventScript_SailorDone:
+	msgbox Reef_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on a raider: it swims off, away from the player. Off the coral it is gone for good
+Reef_EventScript_Raider::
+	lockall
+	callnative HollowLogs_BufferSpokenTo
+	callnative Lake_IsChasing
+	goto_if_eq VAR_RESULT, FALSE, Reef_EventScript_Watch
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	callnative Lake_Startle
+	goto_if_eq VAR_RESULT, 0, Lake_EventScript_Cornered
+	goto_if_eq VAR_RESULT, 2, Reef_EventScript_Dives
+	playse SE_PUDDLE
+	waitmovement VAR_LAST_TALKED
+Reef_EventScript_Stopped:
+	copyobjectxytoperm VAR_LAST_TALKED
+	callnative Reef_IsOffCoral
+	goto_if_eq VAR_RESULT, FALSE, Lake_EventScript_End
+	playse SE_M_DIVE
+	removeobject VAR_LAST_TALKED
+	message Reef_Text_DrivenOff
+	waitmessage
+	waitbuttonpress
+	playse SE_M_MORNING_SUN
+	callnative Reef_FillGap
+	delay 40
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Reef_Text_MovedIn
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	callnative Reef_CountRaiders
+	goto_if_ne VAR_RESULT, 0, Lake_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	message Reef_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_RESULT, 0, Reef_EventScript_LastSpot
+	call_if_ne VAR_RESULT, 0, Reef_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Lake_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+
+Reef_EventScript_Dives:
+	call Lake_EventScript_DiveUnder
+	goto Reef_EventScript_Stopped
+
+Reef_EventScript_Watch:
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Reef_Text_Eats
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	releaseall
+	end
+
+Reef_EventScript_LastSpot:
+	message Reef_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Reef_EventScript_SpotsLeft:
+	message Reef_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Reef_Text_NoHelper:
+	.string "There's a coral reef out there. Most of\n"
+	.string "it, anyway.\p"
+	.string "Raiders keep eating holes in it, faster\n"
+	.string "than it can grow.\p"
+	.string "A Pokémon that can carry you over the\n"
+	.string "water could chase them off.\p"
+	.string "But it has to be one that was caught by\n"
+	.string "the sea. They know the reef.$"
+
+Reef_Text_WillYouHelp:
+	.string "There's a coral reef out there. Most of\n"
+	.string "it, anyway.\p"
+	.string "You have a Pokémon from this coast that\n"
+	.string "can carry you over the water!\p"
+	.string "Will you help me save the reef?$"
+
+Reef_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Reef_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Reef_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Reef_Text_WrongKind:
+	.string "{STR_VAR_1} can't carry you over the\n"
+	.string "water.$"
+
+Reef_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught by the sea.\n"
+	.string "It doesn't know the reef.$"
+
+Reef_Text_HowTo:
+	.string "Ride out on {STR_VAR_1} and startle\n"
+	.string "the raiders. They swim straight away\l"
+	.string "from you.\p"
+	.string "Chase each one off the coral, and the\n"
+	.string "reef will do the rest!$"
+
+Reef_Text_Later:
+	.string "I'll be here, counting corals. It goes\n"
+	.string "faster every day.$"
+
+Reef_Text_Done:
+	.string "There isn't a gap left in it!\p"
+	.string "I lost count of the corals today.\n"
+	.string "Best day I've ever had.$"
+
+Reef_Text_Eats:
+	.string "{STR_VAR_2} is nibbling on the coral.$"
+
+Reef_Text_DrivenOff:
+	.string "{STR_VAR_2} gave up on the reef, and swam\n"
+	.string "off to look for a snack at sea!$"
+
+Reef_Text_MovedIn:
+	.string "New coral fills the gap!\n"
+	.string "A wild {STR_VAR_2} settles in it.$"
+
+Reef_Text_Restored:
+	.string "The whole reef is growing again! More\n"
+	.string "wild Pokémon are coming back here.$"
+
+Reef_Text_SpotsLeft:
+	.string "Reefs still under attack in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Reef_Text_LastSpot:
+	.string "That was the last one. Every reef in\n"
+	.string "the region is whole again!$"
+
+Reef_Text_BusyElsewhere:
 	.string "I heard you're helping somebody else\n"
 	.string "right now. Come back when it's done!$"

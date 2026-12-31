@@ -374,6 +374,17 @@ def lakePeople(lake):
            [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{i}', 'x': x, 'y': y, 'elevation': 1, 'script': 'Lake_EventScript_Stirrer', 'flag': f'FLAG_TEMP_{0x1C + i:X}'} for i, (x, y) in enumerate(lake['stirrers'])]
 
 
+REEF_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Reef_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Reef_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def reefPeople(reef):
+    """Whoever asks for help at a bitten reef (overworld/solver/reefs.js), its raiders, and in the same places the builders that come after them."""
+    person = gardener({'gardener': reef['asker']})
+    swimmer = lambda i, k, flag, script: {**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k + i}', 'x': reef['raiders'][i][0], 'y': reef['raiders'][i][1], 'elevation': 1, 'script': script, 'flag': f'FLAG_TEMP_{flag + i:X}'}      # noqa: E731
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAILOR', 'script': 'Reef_EventScript_Sailor'}] + \
+           [swimmer(i, 0, 0x1C, 'Reef_EventScript_Raider') for i in range(len(reef['raiders']))] + [swimmer(i, 3, 0x19, 'HollowLogs_EventScript_Newcomer') for i in range(len(reef['raiders']))]
+
+
 ROOST_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Roost_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Roost_EventScript_OnLoad\n\t.byte 0\n'
 
 
@@ -510,6 +521,8 @@ def build(solved, name, start=None):
             scripts, people = meadowScripts(folder, q['meadow']), [picnicker(q['meadow'])]
         if q.get('lake'):
             scripts, people = LAKE_SCRIPTS, lakePeople(q['lake'])
+        if q.get('reef'):
+            scripts, people = REEF_SCRIPTS, reefPeople(q['reef'])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -537,9 +550,9 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') for q in squares) or any(f.get('roost') for d in solved.get('interiors', []) for f in d['floors']):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') for q in squares) or any(f.get('roost') for d in solved.get('interiors', []) for f in d['floors']):
         patches += LOT_PATCHES
-    if any(q.get('lake') for q in squares) and 'surfMons' not in patches:
+    if any(q.get('lake') or q.get('reef') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,

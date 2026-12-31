@@ -4,7 +4,7 @@
  "note": "The lake restoration task: marks for where the splotches and the net go, which look like clear water, and the splotches and the net the game draws there (src/restoration_tasks.c). \"copy\" is the metatile it is a copy of, \"over\" a top layer of its own; its 8x8 tiles from 512 on count in \"drawnTiles\" here, and palette 15 stands for the one in \"palettes\".",
  "folders": {"data/tilesets/secondary/petalburg": [], "data/tilesets/secondary/rustboro": [[128, 160], [448, 452]], "data/tilesets/secondary/fortree": []},
  "palettes": {"data/tilesets/secondary/petalburg": 7, "data/tilesets/secondary/rustboro": 6, "data/tilesets/secondary/fortree": 7},
- "colours": [[0, 0, 0], [124, 111, 100], [108, 96, 87], [145, 133, 121], [121, 143, 158], [117, 167, 205], [238, 230, 213], [172, 158, 139], [222, 90, 74], [156, 57, 49]],
+ "colours": [[0, 0, 0], [124, 111, 100], [108, 96, 87], [145, 133, 121], [121, 143, 158], [117, 167, 205], [238, 230, 213], [172, 158, 139], [222, 90, 74], [156, 57, 49], [240, 130, 160], [120, 90, 160], [238, 178, 104], [176, 124, 212], [232, 232, 240], [160, 172, 196]],
  "drawnTiles": [
   ["11111111", "11111111", "11111111", "11333331", "11111113", "11111111", "11111111", "11111111"],
   ["11111111", "11111111", "11111111", "11111111", "33111111", "11111111", "11111111", "11122221"],

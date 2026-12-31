@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1) and the muddy lake (F2) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2) and the bitten reef (M1) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -37,6 +37,9 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
     - **Who stirs up the mud** is on the Mud stirrer list and lives in that lake before it is restored; Barboach where nobody on the list does. The Fisherman takes them to a mud pond of their own.
     - **No random wild Pokémon** turns up while the player rides the helper there.
     - **Claude's choices, open to change:** three stirrers, three tiles a chase, the dive, the net's look, the Fisherman, the mud pond, and every line of dialogue. The splotches follow the owner's pick of 2026-12-29.
+- **The bitten reef (M1, 2026-12-31):** on one map of every coastal sea portion (`overworld/solver/reefs.js`), a coral reef lies under the water close to a shore, and three raiders have eaten gaps into it (two in a small bay). A Sailor asks for help. A Reef ride caught by the sea carries the player out. With A next to a raider it swims two tiles straight away from the player. Off the coral it leaves for good, coral of all colours fills its gap, and a reef builder settles there. The last one restores the portion, and the whole reef and its builders stay.
+    - **Who they are:** raiders are on the Reef raider list and live in that sea before it is restored, builders are on the Reef builder list and live there after; Tentacool and Corsola where nobody does.
+    - **Claude's choices, open to change:** the coral's look, the size of the reef, three raiders, two tiles a chase, the Sailor, and every line of dialogue.
 - **To play them (owner, 2026-12-31: "let's just keep making restoration tasks and I can play test a few at a time"):** `python3 tools/export/playTask.py` builds one small region with every task built so far (`tests/fixtures/playtest-package`). A new task gets a map there.
 - Where it fits, the Pokémon that comes home should be one that restoration adds, so the player can then catch it (Claude).
 

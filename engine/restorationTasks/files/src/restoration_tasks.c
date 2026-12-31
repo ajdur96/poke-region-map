@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
-// Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, and the muddy
-// lake (F2), for lakes: at the end of the file.
+// Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
+// lake (F2), for lakes, and the bitten reef (M1), for the coastal sea: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -103,6 +103,11 @@ static bool32 HasMuddyLake(void)
     return VarGet(VAR_STIRRER_COUNT) != 0;
 }
 
+static bool32 HasReef(void)
+{
+    return VarGet(VAR_RAIDER_COUNT) != 0;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -139,6 +144,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
     if (HasMuddyLake())
         return CheckHelper(mon, BIOME_F2, sLakeRides, ARRAY_COUNT(sLakeRides));
+    if (HasReef())
+        return CheckHelper(mon, BIOME_M1, sReefRides, ARRAY_COUNT(sReefRides));
     if (HasMeadow())
     {
         u32 grazer = CheckHelper(mon, BIOME_T4, sGrazers, ARRAY_COUNT(sGrazers));
@@ -183,7 +190,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -550,7 +557,7 @@ static const u8 *GetLogScriptAt(s32 x, s32 y)
 
 static const u8 *GetMeadowScriptAt(s32 x, s32 y);
 static const u8 *GetRoostScriptAt(s32 x, s32 y);
-static const u8 *GetLakeScript(void);
+static const u8 *GetRideScript(void);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -560,8 +567,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetMeadowScriptAt(x, y);
     if (HasRoost())
         return GetRoostScriptAt(x, y);
-    if (HasMuddyLake())
-        return GetLakeScript();
+    if (HasMuddyLake() || HasReef())
+        return GetRideScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
 
@@ -694,6 +701,7 @@ void HollowLogs_BufferNewcomer(void)
 }
 
 // The same for the one the player talks to
+#define MAX_NEWCOMERS (2 * MAX_RAIDERS) // the reef has the most
 void HollowLogs_BufferSpokenTo(void)
 {
     u32 i;
@@ -703,7 +711,7 @@ void HollowLogs_BufferSpokenTo(void)
     {
         const struct ObjectEventTemplate *person = &gSaveBlock1Ptr->objectEventTemplates[i];
 
-        if (person->localId == gSpecialVar_LastTalked && person->graphicsId >= OBJ_EVENT_GFX_VAR_0 && person->graphicsId < OBJ_EVENT_GFX_VAR_0 + MAX_LOGS)
+        if (person->localId == gSpecialVar_LastTalked && person->graphicsId >= OBJ_EVENT_GFX_VAR_0 && person->graphicsId < OBJ_EVENT_GFX_VAR_0 + MAX_NEWCOMERS)
             gSpecialVar_0x8008 = person->graphicsId - OBJ_EVENT_GFX_VAR_0;
     }
     HollowLogs_BufferNewcomer();
@@ -974,7 +982,15 @@ void Roost_ComeHome(void)
 #define LAKE_EDGE_X 7 // the solver's: nobody swims where a neighbour map's edge is drawn
 #define LAKE_EDGE_Y 5
 #define CHASE 3 // tiles
+#define CHASE_REEF 2 // a raider is slower to leave its meal
 #define ON_WATER (1 << MAPGRID_ELEVATION_SHIFT)
+
+// The bitten reef (M1): the layout holds a whole reef, and the map's load script draws broken coral in the gap round each raider. The player chases a
+// raider off the coral the same way, and its gap grows over. A reef builder moves in where it was. overworld/solver/reefs.js
+#define CORAL_FIRST  0x3B0 // reefTiles.json: four kinds
+#define GAP_FIRST    (CORAL_FIRST + 4) // the same, one for each raider's gap
+#define CORAL_COUNT  (4 + MAX_RAIDERS)
+#define CORAL_BROKEN (GAP_FIRST + MAX_RAIDERS) // two to take turns
 
 enum { CHASE_NOWHERE, CHASE_SWIMS, CHASE_DIVES }; // data/scripts/restoration_tasks.inc
 
@@ -1054,7 +1070,7 @@ static u32 DrawLake(void)
     return count;
 }
 
-static const u8 *GetLakeScript(void)
+static const u8 *GetRideScript(void)
 {
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) || RestorationTask_GetHelper() == NULL || !IsPlayerFacingSurfableFishableWater())
         return NULL;
@@ -1063,7 +1079,7 @@ static const u8 *GetLakeScript(void)
 
 bool32 RestorationTask_IsChasing(void)
 {
-    return HasMuddyLake() && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
+    return (HasMuddyLake() || HasReef()) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
 }
 
 // Whether a stirrer can swim on a tile, in the map grid's coordinates
@@ -1077,12 +1093,15 @@ static bool32 IsOpenWater(s32 x, s32 y)
     if (x < LAKE_EDGE_X || y < LAKE_EDGE_Y || x >= layout->width - LAKE_EDGE_X || y >= layout->height - LAKE_EDGE_Y)
         return FALSE;
     tile = LakeTileAt(x, y);
-    return (tile == STILL_WATER || (tile >= MURK_MARK && tile <= NET_MARK)) && !MapGridGetCollisionAt(x + MAP_OFFSET, y + MAP_OFFSET);
+    return (tile == STILL_WATER || (tile >= MURK_MARK && tile <= NET_MARK) || tile - CORAL_FIRST < CORAL_COUNT) && !MapGridGetCollisionAt(x + MAP_OFFSET, y + MAP_OFFSET);
 }
 
+// Where a chase ends: in the net, or where there is no coral
 static bool32 IsNet(s32 x, s32 y)
 {
-    return LakeTileAt(x - MAP_OFFSET, y - MAP_OFFSET) == NET_MARK;
+    u32 tile = LakeTileAt(x - MAP_OFFSET, y - MAP_OFFSET);
+
+    return HasReef() ? tile - CORAL_FIRST >= CORAL_COUNT : tile == NET_MARK;
 }
 
 static struct ObjectEvent *GetStirrer(void)
@@ -1121,15 +1140,16 @@ static const u8 sSwims[][CHASE + 1] =
 
 static const u8 sRightOf[] = {[DIR_SOUTH] = DIR_WEST, [DIR_NORTH] = DIR_EAST, [DIR_WEST] = DIR_NORTH, [DIR_EAST] = DIR_SOUTH};
 
-static void ChooseStirrers(u16 *chosen, u32 count)
+// Who lives in the water of this map, before or after it is restored, and is in a role; otherwise the one that always is
+static void ChooseSwimmers(u16 *chosen, u32 count, bool32 restored, const u16 *role, u32 size, u32 otherwise)
 {
     const struct WildPokemonHeader *header, *lake = NULL;
     u32 time, slot, i, found = 0;
 
     for (header = gWildMonHeaders; header->mapGroup != MAP_GROUP(MAP_UNDEFINED); header++)
     {
-        if (header->mapGroup == gSaveBlock1Ptr->location.mapGroup && header->mapNum == gSaveBlock1Ptr->location.mapNum && (lake == NULL || !header->restored))
-            lake = header; // who is there now, before the lake is clear
+        if (header->mapGroup == gSaveBlock1Ptr->location.mapGroup && header->mapNum == gSaveBlock1Ptr->location.mapNum && (lake == NULL || header->restored == restored))
+            lake = header;
     }
     for (time = 0; time < TIMES_OF_DAY_COUNT && lake != NULL; time++)
     {
@@ -1143,7 +1163,7 @@ static void ChooseStirrers(u16 *chosen, u32 count)
             {
                 u32 species = infos[kind]->wildPokemon[slot].species;
 
-                if (!IsInRole(species, sMudStirrers, ARRAY_COUNT(sMudStirrers)))
+                if (!IsInRole(species, role, size))
                     continue;
                 for (i = 0; i < found && chosen[i] != species; i++)
                     ;
@@ -1153,7 +1173,7 @@ static void ChooseStirrers(u16 *chosen, u32 count)
         }
     }
     for (i = found; i < count; i++)
-        chosen[i] = found == 0 ? SPECIES_BARBOACH : chosen[i % found];
+        chosen[i] = found == 0 ? otherwise : chosen[i % found];
 }
 
 // The scripts' own
@@ -1164,7 +1184,7 @@ void Lake_SetStirrers(void)
     u16 chosen[MAX_STIRRERS];
     u32 i;
 
-    ChooseStirrers(chosen, MAX_STIRRERS);
+    ChooseSwimmers(chosen, MAX_STIRRERS, FALSE, sMudStirrers, ARRAY_COUNT(sMudStirrers), SPECIES_BARBOACH);
     for (i = 0; i < MAX_STIRRERS; i++)
     {
         VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
@@ -1205,7 +1225,7 @@ void Lake_Startle(void)
 {
     struct ObjectEvent *stirrer = GetStirrer();
     u32 ahead = GetPlayerFacingDirection(), back = GetOppositeDirection(ahead), right = sRightOf[ahead], left = GetOppositeDirection(right);
-    u32 direction = ahead, length = SwimLength(stirrer, ahead, CHASE);
+    u32 most = HasReef() ? CHASE_REEF : CHASE, direction = ahead, length = SwimLength(stirrer, ahead, most);
     s16 x = stirrer->currentCoords.x, y = stirrer->currentCoords.y;
 
     if (length == 0)
@@ -1213,7 +1233,7 @@ void Lake_Startle(void)
         MoveCoords(back, &x, &y);
         if (IsOpenWater(x, y) && !IsNet(x, y))
         {
-            length = SwimLength(stirrer, back, CHASE + 1);
+            length = SwimLength(stirrer, back, most + 1);
             if (length > 1)
             {
                 while (--length)
@@ -1225,11 +1245,11 @@ void Lake_Startle(void)
             }
         }
         direction = right;
-        length = SwimLength(stirrer, right, CHASE);
-        if (SwimLength(stirrer, left, CHASE) > length)
+        length = SwimLength(stirrer, right, most);
+        if (SwimLength(stirrer, left, most) > length)
         {
             direction = left;
-            length = SwimLength(stirrer, left, CHASE);
+            length = SwimLength(stirrer, left, most);
         }
     }
     gSpecialVar_Result = length == 0 ? CHASE_NOWHERE : CHASE_SWIMS;
@@ -1261,4 +1281,97 @@ void Lake_CountStirrers(void)
     gSpecialVar_Result = 0;
     for (i = 0; i < count; i++)
         gSpecialVar_Result += !IsCaught(i);
+}
+
+static bool32 IsRaiderGone(u32 raider)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_RAIDERS_GONE) >> raider) & 1);
+}
+
+// The reef as it stands. Returns how many raiders it has, gone or not
+static u32 DrawReef(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+    u32 count = 0;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = LakeTileAt(x, y), raider = tile - GAP_FIRST;
+
+            if (raider >= MAX_RAIDERS)
+                continue;
+            count = max(count, raider + 1);
+            if (!IsRaiderGone(raider))
+                tile = CORAL_BROKEN + (x + y) % 2;
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | ON_WATER);
+        }
+    }
+    return count;
+}
+
+// The scripts' own
+
+// When the player comes to the map: who eats the coral, who builds it up again, and which of them are there
+void Reef_SetPeople(void)
+{
+    u16 raiders[MAX_RAIDERS], builders[MAX_RAIDERS];
+    u32 i;
+
+    ChooseSwimmers(raiders, MAX_RAIDERS, FALSE, sReefRaiders, ARRAY_COUNT(sReefRaiders), SPECIES_TENTACOOL);
+    ChooseSwimmers(builders, MAX_RAIDERS, TRUE, sReefBuilders, ARRAY_COUNT(sReefBuilders), SPECIES_CORSOLA);
+    for (i = 0; i < MAX_RAIDERS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + raiders[i]);
+        VarSet(VAR_OBJ_GFX_ID_0 + MAX_RAIDERS + i, OBJ_EVENT_MON + builders[i]);
+        if (IsRaiderGone(i))
+        {
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+            FlagClear(FLAG_HIDE_BUILDER_1 + i);
+        }
+        else
+        {
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+            FlagSet(FLAG_HIDE_BUILDER_1 + i);
+        }
+    }
+}
+
+// When the map is loaded
+void Reef_OnLoad(void)
+{
+    VarSet(VAR_RAIDER_COUNT, DrawReef());
+}
+
+// VAR_RESULT: whether the raider that was chased is off the coral. It counts as gone then
+void Reef_IsOffCoral(void)
+{
+    struct ObjectEvent *raider = GetStirrer();
+
+    gSpecialVar_Result = IsNet(raider->currentCoords.x, raider->currentCoords.y);
+    if (gSpecialVar_Result)
+        VarSet(VAR_RAIDERS_GONE, VarGet(VAR_RAIDERS_GONE) | (1 << gSpecialVar_0x8008));
+}
+
+// VAR_0x8008: the raider that is gone; its gap grows over, and the builder comes up. VAR_0x800A and STR_VAR_2: the builder's species
+void Reef_FillGap(void)
+{
+    DrawReef();
+    DrawWholeMapView();
+    FlagClear(FLAG_HIDE_BUILDER_1 + gSpecialVar_0x8008);
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + MAX_RAIDERS + gSpecialVar_0x8008) - OBJ_EVENT_MON;
+    StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// VAR_RESULT: how many are left
+void Reef_CountRaiders(void)
+{
+    u32 i, count = VarGet(VAR_RAIDER_COUNT);
+
+    gSpecialVar_Result = 0;
+    for (i = 0; i < count; i++)
+        gSpecialVar_Result += !IsRaiderGone(i);
 }
