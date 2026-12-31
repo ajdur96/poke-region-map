@@ -40,7 +40,7 @@ function chooseHeaths(solved, portions){
   const squares = new Map(solved.squares.filter(q => !q.look).map(q => [`${q.x},${q.y}`, q])), without = [];
   for (const portion of portions){
     let done = false; const far = q => Math.hypot(q.x - portion.at.x, q.y - portion.at.y);
-    for (const q of portion.squares.map(s => squares.get(`${s.x},${s.y}`)).filter(q => q && SETS.has(q.secondary || solved.secondary) && !['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove'].some(k => q[k]) && !(q.buildings || []).length).sort((a, b) => far(a) - far(b))){
+    for (const q of portion.squares.map(s => squares.get(`${s.x},${s.y}`)).filter(q => q && SETS.has(q.secondary || solved.secondary) && !['lot', 'logs', 'meadow', 'lake', 'reef', 'shore', 'river', 'net', 'deck', 'heath', 'marsh', 'flat', 'grove', 'rings'].some(k => q[k]) && !(q.buildings || []).length).sort((a, b) => far(a) - far(b))){
       const heath = placeHeath(q, hash32(q.x, q.y)); if (!heath) continue; q.heath = heath; done = true; const [x, y, w, h] = heath.box;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++){ const c = (y + j)*q.w + x + i; q.blocks[c] = q.blocks[c] & ~0x3FF | HEATH + (hash32(q.x, q.y, c) % 3 ? 0 : 1); } break;
     }

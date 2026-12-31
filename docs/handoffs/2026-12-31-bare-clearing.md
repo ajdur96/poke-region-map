@@ -8,4 +8,4 @@
 2. **For Hub**
     - `VAR_TEMP_7` is 0xF8 on such a map, and metatiles `0x397` to `0x39A` are taken. Both task variables hold saplings.
 3. **Checked:** made-up maps and a solved grassland (`testGroves.js`); played in the emulator with a save halfway; the playtest region's other tasks again on their new maps. Not tried: a tropical forest from a real region.
-4. **Next:** the biomes that need a look of their own: deserts (T5) and polar and alpine ground (T6).
+4. **Next:** built shorelines (MT3, built the same day), then the biomes that need a look of their own: deserts (T5) and polar and alpine ground (T6).

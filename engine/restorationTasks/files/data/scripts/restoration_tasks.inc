@@ -1524,11 +1524,11 @@ Job_EventScript_Again:
 	msgbox Job_Text_Another, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Job_EventScript_Later
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	callnative Job_NewShape
 	callnative Job_Redraw
 	delay 30
-	fadescreen FADE_FROM_BLACK
+	fadescreenswapbuffers FADE_FROM_BLACK
 	goto Job_EventScript_Pick
 
 Job_EventScript_NotAble:
@@ -4112,3 +4112,289 @@ Grove_Text_SpotsLeft:
 Grove_Text_LastSpot:
 	.string "That was the last one. The whole\n"
 	.string "jungle is growing back together!$"
+
+@ The tide pools (MT3)
+Pools_OnTransition::
+	callnative Pools_SetPeople
+	end
+
+Pools_EventScript_OnLoad::
+	callnative Pools_OnLoad
+	end
+
+Pools_EventScript_Woman::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Pools_EventScript_WomanDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Pools_EventScript_WomanBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Pools_EventScript_WomanStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Pools_EventScript_WomanNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Pools_EventScript_WomanHelperGone
+	msgbox Pools_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Pools_EventScript_WomanLater
+Pools_EventScript_WomanPick:
+	msgbox Pools_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Pools_EventScript_WomanLater
+	case HELPER_NOT_ABLE, Pools_EventScript_WomanNotAble
+	case HELPER_WRONG_KIND, Pools_EventScript_WomanWrongKind
+	case HELPER_NOT_LOCAL, Pools_EventScript_WomanNotLocal
+Pools_EventScript_WomanStarted:
+	msgbox Pools_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Pools_EventScript_WomanHelperGone:
+	msgbox Pools_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Pools_EventScript_WomanLater
+	goto Pools_EventScript_WomanPick
+
+Pools_EventScript_WomanNotAble:
+	msgbox Pools_Text_NotAble, MSGBOX_DEFAULT
+	goto Pools_EventScript_WomanPick
+
+Pools_EventScript_WomanWrongKind:
+	msgbox Pools_Text_WrongKind, MSGBOX_DEFAULT
+	goto Pools_EventScript_WomanPick
+
+Pools_EventScript_WomanNotLocal:
+	msgbox Pools_Text_NotLocal, MSGBOX_DEFAULT
+	goto Pools_EventScript_WomanPick
+
+Pools_EventScript_WomanNoHelper:
+	msgbox Pools_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Pools_EventScript_WomanBusy:
+	msgbox Pools_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Pools_EventScript_WomanLater:
+	msgbox Pools_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Pools_EventScript_WomanDone:
+	msgbox Pools_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+Pools_EventScript_AskHelper::
+	lockall
+	callnative RestorationTask_FindHelper
+	callnative Pools_CheckTide
+	goto_if_eq VAR_RESULT, FALSE, Pools_EventScript_LowTide
+	msgbox Pools_Text_TideInSteps, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Pools_EventScript_LowTide:
+	msgbox Pools_Text_LowTide, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on a rock: the helper steps up beside the player's place, shoves it and steps back, as with a heap of scrap
+Pools_EventScript_Stone::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Pools_EventScript_TooHeavy
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	callnative Pools_Shove
+	copyvar VAR_0x8009, VAR_RESULT
+	call_if_eq VAR_0x8009, TRUE, Scrap_EventScript_Slides
+	call_if_eq VAR_0x8009, FALSE, Scrap_EventScript_Stuck
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	goto_if_eq VAR_0x8009, FALSE, Pools_EventScript_NoRoom
+	callnative Pools_IsClosed
+	goto_if_eq VAR_RESULT, FALSE, Pools_EventScript_End
+	playse SE_BANG
+	removeobject VAR_LAST_TALKED
+	callnative Pools_Draw
+	delay 20
+	goto_if_eq VAR_0x8007, 0, Pools_EventScript_TideComesIn
+	msgbox Pools_Text_RingClosed, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ After the step on which the tide comes, or when the last gap is shut
+Pools_EventScript_TideComesIn::
+	lockall
+	playse SE_M_SURF
+	message Pools_Text_TideComesIn
+	waitmessage
+	waitbuttonpress
+	closemessage
+	fadescreenswapbuffers FADE_TO_BLACK
+	playse SE_M_WATERFALL
+	callnative Pools_FillRings
+	copyvar VAR_0x8008, VAR_RESULT
+	delay 60
+	fadescreenswapbuffers FADE_FROM_BLACK
+	goto_if_eq VAR_0x8008, 0, Pools_EventScript_NothingHeld
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	waitmoncry
+	message Pools_Text_SettlerMovesIn
+	waitmessage
+	waitbuttonpress
+	goto_if_ne VAR_0x8007, 0, Pools_EventScript_RolledBack
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Pools_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Pools_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Pools_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Pools_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Pools_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Pools_EventScript_NothingHeld:
+	message Pools_Text_NothingHeld
+	waitmessage
+	waitbuttonpress
+Pools_EventScript_RolledBack:
+	msgbox Pools_Text_RolledBack, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Pools_EventScript_NoRoom:
+	msgbox Pools_Text_NoRoom, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Pools_EventScript_TooHeavy:
+	msgbox Pools_Text_TooHeavy, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Pools_EventScript_LastSpot:
+	message Pools_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Pools_EventScript_SpotsLeft:
+	message Pools_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Pools_Text_NoHelper:
+	.string "They built all along this shore, and\n"
+	.string "the tide pools went with it.\p"
+	.string "I laid rings of rocks to make new\n"
+	.string "ones, but the last rocks are too\l"
+	.string "heavy. If only a strong Pokémon\l"
+	.string "from this shore could shove them!$"
+
+Pools_Text_WillYouHelp:
+	.string "They built all along this shore, and\n"
+	.string "the tide pools went with it.\p"
+	.string "I laid rings of rocks to make new\n"
+	.string "ones, but the last rocks are too\l"
+	.string "heavy. Would you help me?$"
+
+Pools_Text_WhoWillHelp:
+	.string "Who will shove the rocks?$"
+
+Pools_Text_Later:
+	.string "The tide comes in every day.\n"
+	.string "The pools can wait for one more.$"
+
+Pools_Text_NotAble:
+	.string "That one can't shove a pebble right\n"
+	.string "now. Pick another one?$"
+
+Pools_Text_WrongKind:
+	.string "I don't think {STR_VAR_1} could\n"
+	.string "budge those rocks.$"
+
+Pools_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know these tides.\n"
+	.string "It has to be a Pokémon that was\l"
+	.string "caught on a built-up shore.$"
+
+Pools_Text_HowTo:
+	.string "{STR_VAR_1} shoves a rock straight\n"
+	.string "away from you. Get it into the gap!\p"
+	.string "But the tide turns with your first\n"
+	.string "shove. It fills the closed rings, and\l"
+	.string "rolls all other rocks back.$"
+
+Pools_Text_HelperGone:
+	.string "Your helper isn't with you!\n"
+	.string "Will another one shove the rocks?$"
+
+Pools_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Pools_Text_Done:
+	.string "I come to look into the pools every\n"
+	.string "morning. They always look back!$"
+
+Pools_Text_LowTide:
+	.string "The tide is out. {STR_VAR_1} is\n"
+	.string "eyeing the rocks.$"
+
+Pools_Text_TideInSteps:
+	.string "{STR_VAR_1} listens to the waves.\n"
+	.string "Steps until the tide: {STR_VAR_2}$"
+
+Pools_Text_TooHeavy:
+	.string "It would close the ring of rocks,\n"
+	.string "but it's too heavy to budge.$"
+
+Pools_Text_NoRoom:
+	.string "It won't go any further that way.$"
+
+Pools_Text_RingClosed:
+	.string "The rock fits! This ring will hold\n"
+	.string "when the tide comes in.$"
+
+Pools_Text_TideComesIn:
+	.string "The tide is coming in!$"
+
+Pools_Text_NothingHeld:
+	.string "The water ran out through the gaps.$"
+
+Pools_Text_SettlerMovesIn:
+	.string "The water stays in the ring, and\n"
+	.string "{STR_VAR_2} has moved in!$"
+
+Pools_Text_RolledBack:
+	.string "The waves rolled the other rocks\n"
+	.string "back to where they were.$"
+
+Pools_Text_Restored:
+	.string "Every ring is a tide pool now!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the shore.$"
+
+Pools_Text_SpotsLeft:
+	.string "Built-up shores in this region that\n"
+	.string "still need pools: {STR_VAR_2}$"
+
+Pools_Text_LastSpot:
+	.string "That was the last one. Every built-up\n"
+	.string "shore in the region has its pools!$"

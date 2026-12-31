@@ -96,6 +96,8 @@ extern const u8 SeaFloor_EventScript_AskHelper[];
 extern const u8 Heath_EventScript_AskHelper[];
 extern const u8 Heath_EventScript_BareGround[];
 extern const u8 Grove_EventScript_AskHelper[];
+extern const u8 Pools_EventScript_AskHelper[];
+extern const u8 Pools_EventScript_TideComesIn[];
 extern const u8 Grove_EventScript_AllGrown[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
@@ -132,7 +134,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < GROVE_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < POOLS_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -190,6 +192,11 @@ static bool32 HasGrove(void)
     return VarGet(VAR_GROVE) == GROVE_HERE;
 }
 
+static bool32 HasPools(void)
+{
+    return VarGet(VAR_POOLS) == POOLS_HERE;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -240,6 +247,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasMudflat())
         return CheckHelper(mon, BIOME_MFT1, sMarshWaterers, ARRAY_COUNT(sMarshWaterers));
+    if (HasPools())
+        return CheckHelper(mon, BIOME_MT3, sRockStackers, ARRAY_COUNT(sRockStackers));
     if (HasGrove())
         return CheckHelper(mon, BIOME_T1, sSaplingPlanters, ARRAY_COUNT(sSaplingPlanters));
     if (HasTide())
@@ -296,7 +305,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove() || HasPools()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -2733,10 +2742,12 @@ static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
 
 const u8 *RestorationTask_GetFollowerScript(const u8 *script)
 {
-    if (!(HasLostTraps() || HasHeath() || HasGrove()) || RestorationTask_GetHelper() == NULL)
+    if (!(HasLostTraps() || HasHeath() || HasGrove() || HasPools()) || RestorationTask_GetHelper() == NULL)
         return script;
     if (HasGrove())
         return Grove_EventScript_AskHelper;
+    if (HasPools())
+        return Pools_EventScript_AskHelper;
     return HasHeath() ? Heath_EventScript_AskHelper : SeaFloor_EventScript_AskHelper;
 }
 
@@ -3234,13 +3245,162 @@ static void DrawGrove(void)
     }
 }
 
-// The helper is a step behind: it stands where the player was
+// The tide pools (MT3), for built-up shorelines: rings of rocks near the water, each with a rock missing that lies about. The helper shoves it into the gap. The first
+// shove starts the tide's clock; when it comes in, closed rings hold water and somebody moves into each for good, and the rocks of the open ones roll back to where they
+// lay. With the last gap shut it comes at once. The layout holds the finished pools, and the map's load script opens the rings and draws dry
+// ground in them. overworld/solver/rings.js shoves the rocks the same way and checks that every place has a way into the gap. Keep the two alike.
+#define RING_SIDE  4 // tiles
+#define TIDE_STEPS 60
+#define FULL       8 // bits up in VAR_RINGS_CLOSED
+#define PLACED       4
+static const struct {s8 x, y;} sRingGaps[MAX_RINGS] = {{1, 0}, {3, 1}, {0, 2}};
+
+static bool32 IsRing(u32 ring, u32 how)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_RINGS_CLOSED) >> (ring + how)) & 1);
+}
+
+// The top left tile of a ring, in the layout's coordinates. FALSE: the map has no such ring
+static bool32 GetRing(u32 ring, s32 *left, s32 *top)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *settler = &gMapHeader.events->objectEvents[i];
+
+        if (settler->flagId == FLAG_HIDE_SETTLER_1 + ring)
+        {
+            *left = settler->x - 1;
+            *top = settler->y - 1;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// The ring whose gap a tile is, still open; or MAX_RINGS. In the map grid's coordinates, like the ones below
+static u32 GapAt(s32 x, s32 y)
+{
+    s32 left, top;
+    u32 ring;
+
+    for (ring = 0; ring < MAX_RINGS; ring++)
+    {
+        if (GetRing(ring, &left, &top) && !IsRing(ring, 0) && x - MAP_OFFSET == left + sRingGaps[ring].x && y - MAP_OFFSET == top + sRingGaps[ring].y)
+            break;
+    }
+    return ring;
+}
+
+static bool32 IsInRing(s32 x, s32 y)
+{
+    s32 left, top;
+    u32 ring;
+
+    for (ring = 0; ring < MAX_RINGS; ring++)
+    {
+        if (GetRing(ring, &left, &top) && x - MAP_OFFSET >= left && x - MAP_OFFSET < left + RING_SIDE && y - MAP_OFFSET >= top && y - MAP_OFFSET < top + RING_SIDE)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 CanStoneLie(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 i, j;
+
+    if (IsInRing(x, y))
+        return FALSE;
+    for (j = y - 1; j <= y + 1; j++)
+    {
+        for (i = x - 1; i <= x + 1; i++)
+        {
+            if (i < MAP_OFFSET || j < MAP_OFFSET || i >= layout->width + MAP_OFFSET || j >= layout->height + MAP_OFFSET)
+                return FALSE;
+            if (!IsInRing(i, j) && (layout->map[(j - MAP_OFFSET) * layout->width + i - MAP_OFFSET] & ~MAPGRID_METATILE_ID_MASK) != GROUND)
+                return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+static void DrawPools(void)
+{
+    s32 left, top, x, y;
+    u32 ring;
+
+    for (ring = 0; ring < MAX_RINGS; ring++)
+    {
+        if (!GetRing(ring, &left, &top))
+            continue;
+        for (y = 0; y < RING_SIDE; y++)
+        {
+            for (x = 0; x < RING_SIDE; x++)
+            {
+                u32 block = gMapHeader.mapLayout->map[(top + y) * gMapHeader.mapLayout->width + left + x];
+
+                if (x == sRingGaps[ring].x && y == sRingGaps[ring].y && !IsRing(ring, 0))
+                    block = METATILE_General_Grass | GROUND;
+                else if (x % (RING_SIDE - 1) != 0 && y % (RING_SIDE - 1) != 0 && !IsRing(ring, FULL))
+                    block = DRY_DIRT | GROUND;
+                MapGridSetMetatileEntryAt(left + x + MAP_OFFSET, top + y + MAP_OFFSET, block);
+            }
+        }
+    }
+}
+
+static u32 CountOpenRings(void)
+{
+    s32 left, top;
+    u32 ring, open = 0;
+
+    for (ring = 0; ring < MAX_RINGS; ring++)
+        open += GetRing(ring, &left, &top) && !IsRing(ring, 0);
+    return open;
+}
+
+// The rocks that aren't in a ring go back to where the map has them, but not onto somebody
+static void RollStonesBack(void)
+{
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *stone = &gMapHeader.events->objectEvents[i];
+
+        if (stone->flagId < FLAG_HIDE_STONE_1 || stone->flagId >= FLAG_HIDE_STONE_1 + MAX_RINGS || IsRing(stone->flagId - FLAG_HIDE_STONE_1, PLACED)
+         || GetObjectEventIdByXY(stone->x + MAP_OFFSET, stone->y + MAP_OFFSET) != OBJECT_EVENTS_COUNT)
+            continue;
+        SetObjEventTemplateCoords(stone->localId, stone->x, stone->y);
+        TryMoveObjectEventToMapCoords(stone->localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, stone->x, stone->y);
+    }
+}
+
+static const u8 *RunTide(void)
+{
+    u32 steps = VarGet(VAR_TIDE_CLOCK);
+
+    if (!IsTaskStarted() || WildZone_IsMapRestored() || steps == 0)
+        return NULL;
+    if (steps >= TIDE_STEPS)
+        return Pools_EventScript_TideComesIn;
+    VarSet(VAR_TIDE_CLOCK, steps + 1);
+    if (steps == TIDE_STEPS - 10) // a first wave
+        PlaySE(SE_M_SURF);
+    return NULL;
+}
+
+// What a step of the player does: the tide comes closer, or a sapling comes up under the helper. It is a step behind: it stands where the player was
 const u8 *RestorationTask_TakeStep(void)
 {
     struct ObjectEvent *helper = GetFollowerObject();
     struct Lot grove;
     s32 x, y, tile;
 
+    if (HasPools())
+        return RunTide();
     if (!HasGrove() || RestorationTask_GetHelper() == NULL || helper == NULL || helper->invisible)
         return NULL;
     grove = GetGrove();
@@ -3280,4 +3440,114 @@ void Grove_Grow(void)
 {
     DrawGrove();
     DrawWholeMapView();
+}
+
+// When the player comes to the map: who moves into the pools, which rocks still lie about. The tide starts over
+void Pools_SetPeople(void)
+{
+    u16 chosen[MAX_RINGS];
+    u32 i;
+
+    ChooseSwimmers(chosen, MAX_RINGS, FALSE, sTidePoolSettlers, ARRAY_COUNT(sTidePoolSettlers), SPECIES_STARYU);
+    for (i = 0; i < MAX_RINGS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (IsRing(i, FULL))
+            FlagClear(FLAG_HIDE_SETTLER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_SETTLER_1 + i);
+        if (IsRing(i, PLACED))
+            FlagSet(FLAG_HIDE_STONE_1 + i);
+        else
+            FlagClear(FLAG_HIDE_STONE_1 + i);
+    }
+    if (IsTaskStarted())
+        VarSet(VAR_TIDE_CLOCK, 0);
+}
+
+// When the map is loaded
+void Pools_OnLoad(void)
+{
+    VarSet(VAR_POOLS, POOLS_HERE);
+    DrawPools();
+}
+
+// VAR_0x800B: the way the player faced before the helper stepped up. It shoves the rock that way. VAR_RESULT: whether it moves, which it then does by itself
+void Pools_Shove(void)
+{
+    struct ObjectEvent *stone = GetStirrer();
+    u32 direction = gSpecialVar_0x800B, length = 0;
+    s16 x = stone->currentCoords.x, y = stone->currentCoords.y;
+
+    while (length < SHOVE && GapAt(x, y) == MAX_RINGS)
+    {
+        MoveCoords(direction, &x, &y);
+        if (!(GapAt(x, y) != MAX_RINGS || CanStoneLie(x, y)) || GetObjectEventIdByXY(x, y) != OBJECT_EVENTS_COUNT)
+            break;
+        length++;
+    }
+    gSpecialVar_Result = length != 0;
+    if (length != 0)
+    {
+        if (VarGet(VAR_TIDE_CLOCK) == 0)
+            VarSet(VAR_TIDE_CLOCK, 1);
+        ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &sSwims[direction][CHASE - length]);
+    }
+}
+
+// VAR_RESULT: whether the rock that was shoved is in a gap. The ring counts as closed then. VAR_0x8007: how many are still open
+void Pools_IsClosed(void)
+{
+    struct ObjectEvent *stone = GetStirrer();
+    u32 ring = GapAt(stone->currentCoords.x, stone->currentCoords.y);
+
+    gSpecialVar_Result = ring != MAX_RINGS;
+    if (gSpecialVar_Result)
+    {
+        u32 number = GetObjectEventFlagIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup) - FLAG_HIDE_STONE_1;
+
+        VarSet(VAR_RINGS_CLOSED, VarGet(VAR_RINGS_CLOSED) | (1 << ring) | (1 << (number + PLACED)));
+    }
+    gSpecialVar_0x8007 = CountOpenRings();
+}
+
+void Pools_Draw(void)
+{
+    DrawPools();
+    DrawWholeMapView();
+}
+
+// STR_VAR_2: how many steps are left before the tide comes. VAR_RESULT: whether it is on its way
+void Pools_CheckTide(void)
+{
+    u32 steps = VarGet(VAR_TIDE_CLOCK);
+
+    gSpecialVar_Result = steps != 0;
+    ConvertIntToDecimalStringN(gStringVar2, TIDE_STEPS + 1 - steps, STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+// The tide has been. VAR_0x8007: how many rings are still open. VAR_RESULT: how many have filled up now; VAR_0x800A and STR_VAR_2: the species in the first of them
+void Pools_FillRings(void)
+{
+    s32 left, top;
+    u32 ring;
+
+    gSpecialVar_Result = 0;
+    for (ring = 0; ring < MAX_RINGS; ring++)
+    {
+        if (!GetRing(ring, &left, &top) || !IsRing(ring, 0) || IsRing(ring, FULL))
+            continue;
+        if (gSpecialVar_Result++ == 0)
+            gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0 + ring) - OBJ_EVENT_MON;
+        VarSet(VAR_RINGS_CLOSED, VarGet(VAR_RINGS_CLOSED) | (1 << (ring + FULL)));
+        FlagClear(FLAG_HIDE_SETTLER_1 + ring);
+    }
+    if (gSpecialVar_Result != 0)
+        StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+    VarSet(VAR_TIDE_CLOCK, 0);
+    RollStonesBack();
+    TrySpawnObjectEvents(0, 0);
+    DrawPools();
+    DrawWholeMapView();
+    gSpecialVar_0x8007 = CountOpenRings();
 }
