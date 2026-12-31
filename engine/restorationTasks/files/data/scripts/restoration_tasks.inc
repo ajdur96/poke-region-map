@@ -1826,7 +1826,9 @@ Scrap_Text_HowTo:
 	.string "Stand behind a heap, and\n"
 	.string "{STR_VAR_1} will shove it straight\l"
 	.string "away from you.\p"
-	.string "Get all three into the iron pit!$"
+	.string "Get all three into the iron pit!\p"
+	.string "If they jam, go out and come back.\n"
+	.string "I'll put the loose ones back.$"
 
 Scrap_Text_Later:
 	.string "I'll be here, picking up screws.$"

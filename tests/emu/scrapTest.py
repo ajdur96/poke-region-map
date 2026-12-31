@@ -51,11 +51,23 @@ def gatherAll(s, n, helper, slot=2):
     there = lambda what, flag, k, value: f'flag|{what} {k} is {"there" if value else "not there"}|{s.c[flag] + k}|{int(not value)}|-|300'      # noqa: E731
     actions = [*s.catch(n), *(there('heap', 'FLAG_TEMP_1C', k, True) for k in range(3)), *(there('eater', 'FLAG_TEMP_19', k, False) for k in range(3)), *walker.goBeside(heaps[0]), 'shot|the heap|20', 'tap|A: too heavy|A|200',
                'shot|nobody to shove it|1', *['tap|read on|B|200'] * 2, *walker.goBeside(miner), 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 4, 'shot|the question|1', 'tap|yes|A|200', 'tap|who will help|A|300',
-               *['tap|down the party|DOWN|20'] * slot, 'shot|the party|1', f'tap|{helper}|A|400', 'tap|the miner answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 4]
+               *['tap|down the party|DOWN|20'] * slot, 'shot|the party|1', f'tap|{helper}|A|400', 'tap|the miner answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 5]
+    lies = {c for c in heaps[1:]}        # out and in again: a heap that was shoved is back where it lay, or the rest wouldn't work
+    way = next(way for way, (i, j) in WAYS.items() if shove(heaps[0], way, lie, pit, lies) not in pit | {heaps[0]} and walker.free(heaps[0][0] - i, heaps[0][1] - j))
+    actions += [*walker.goBeside(heaps[0], way=way), 'tap|a shove for nothing|A|60', 'tap|it stops|-|160', 'shot|it lies elsewhere|1']
+    walker.people = walker.people - {heaps[0]} | {shove(heaps[0], way, lie, pit, lies)}
+    floor = s.file['map']['id']
+    actions += s.warp()
+    actions += [*s.warp(next(n for n, w in enumerate(s.file['map']['warp_events']) if w['dest_map'] == floor)), 'shot|it is back|1']
+    walker = s.walker
+    walker.climbs = True
     done, left, stuck = 0, dict(enumerate(heaps)), False
     while left:
-        k = min(left, key=lambda k: abs(left[k][0] - walker.at[0]) + abs(left[k][1] - walker.at[1]))
-        others = {c for m, c in left.items() if m != k}
+        for k in sorted(left, key=lambda k: abs(left[k][0] - walker.at[0]) + abs(left[k][1] - walker.at[1])):     # the nearest that another one isn't in the way of
+            others = {c for m, c in left.items() if m != k}
+            ways = plan(left[k], lie, pit, others, lambda x, y, own=left[k]: (x, y) == own or walker.free(x, y))
+            if ways:
+                break
         if not stuck:           # once where it can't go: against the edge of its room
             for way, (i, j) in WAYS.items():
                 at = left[k]
@@ -63,7 +75,7 @@ def gatherAll(s, n, helper, slot=2):
                     actions += [*walker.goBeside(at, way=way), f'tap|A on heap {k}, no room|A|300', 'shot|no room|1', *['tap|read on|B|300'] * 2]
                     stuck = True
                     break
-        for turn, way in enumerate(plan(left[k], lie, pit, others, walker.free), 1):
+        for turn, way in enumerate(ways, 1):
             at = left[k]
             actions += [*walker.goBeside(at, way=way), s.follows(helper)]
             to = shove(at, way, lie, pit, others)
