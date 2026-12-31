@@ -1200,7 +1200,7 @@ def shadyTiles():
     """A deep forest of dark pines (overworld/solver/forest.js, engine/shadyForest), in the places Petalburg Woods' tiles have. shades: the same trees in blue and in green."""
     n = named('shadyForest')
     pair, colours = lambda k: [n[k.format(s)] for s in 'WE'], ('blue', 'green')          # noqa: E731
-    return {'secondary': 'shadyforest', 'grass': n['ground'], 'tall': n['fern'], 'path': pair('path {}'), 'low': pair('log {}'), 'gate': {s: pair(f'gate {s} {{}}') for s in 'NS'}, 'ledge': [n[f'ledge {s}'] for s in 'WME'],
+    return {'secondary': 'shadyforest', 'grass': n['ground'], 'tall': n['fern'], 'path': n['path'], 'low': pair('log {}'), 'gate': {s: n[f'gate {s}'] for s in 'NS'}, 'ledge': [n[f'ledge {s}'] for s in 'WME'],
             'border': [*pair('body blue {}'), *pair('foot blue {}, tip blue')], 'music': 'MUS_PETALBURG_WOODS',
             'tree': {'crown': pair('tip blue {}'), 'crownTall': pair('tip blue {}, fern'), 'top': pair('body blue {}'), 'topW': n['body blue W'], 'topE': n['body blue E'], 'body': pair('foot blue {}, tip blue'),
                      'foot': pair('foot blue {}'), 'footW': n['foot blue W'], 'footE': n['foot blue E']},
@@ -1210,8 +1210,8 @@ def shadyTiles():
 
 
 def shadyPairs(kb):
-    """What may stand beside what among the dark pines: whatever Emerald shows of the same parts of Petalburg Woods, wherever a tree's two halves and its three rows have one colour, a
-    path and a log their two halves; and bare ground of any kind, stumps and dead trees with ground all round. The generator is checked by it."""
+    """What may stand beside what among the dark pines: whatever Emerald shows of the same parts of Petalburg Woods, wherever a tree's two halves and its three rows have one colour, and a
+    log its two halves; and bare ground of any kind, stumps and dead trees with ground all round. The generator is checked by it."""
     n, look, wood = named('shadyForest'), shadyTiles(), woods(kb)
     plays = collections.defaultdict(set)          # Petalburg's tile -> the pines' that stand in its place
 
@@ -1235,7 +1235,7 @@ def shadyPairs(kb):
             of[i] = ('tip', None, words[2], words[1])
     alike = {name: name.replace('green', 'blue') for name in n}          # the same tile whatever its colours
     first = {i: [j for other, j in n.items() if alike[other] == alike[name]] for name, i in n.items() if i in of}
-    halves = {n[f'{k} {s}']: s for k in ('path', 'log', 'gate N', 'gate S') for s in 'WE'} | {i: t[2] for i, t in of.items()}
+    halves = {n[f'log {s}']: s for s in 'WE'} | {i: t[2] for i, t in of.items()}
     variants = lambda i: {k for j in plays[i] for k in first.get(j, [j])}          # noqa: E731
 
     def fits(d, a, b):
