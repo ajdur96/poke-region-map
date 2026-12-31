@@ -6,8 +6,9 @@
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const Deck = require(path.join(ROOT, 'overworld', 'solver', 'deck.js')), { kbIndex } = require(path.join(ROOT, 'overworld', 'solver', 'gates.js')), { loadKb } = require(path.join(ROOT, 'overworld', 'solver', 'loadKb.js')), FILE = path.join(ROOT, 'overworld', 'approvedPairs.json');
 const load = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const TREES = [198, 199, 22, 23];      // the same with the trunks of its lowest row
 const WOOD = [198, 199];        // Emerald's column of trees: it runs under the deck at the seam, in at the rail and out below the girder
-const RIVER = { f:161, w:184, e:186 };      // General's river and its two banks
+const RIVER = { f:161, w:184, e:186, n:177 }, LIP = 2;      // General's river and its banks, and the grass right below it
 const ids = new Map(load('engine/cyclingRoad/metatiles.json').metatiles.map(m => [m.name, m.id])), id = v => ids.get(v.name) ?? +v.name;
 
 function pairs(){
@@ -16,14 +17,19 @@ function pairs(){
     if (d === 'south' && WOOD.includes(i.id) && !j.walk) behind.push(j.id); }
   // over a river: whatever Emerald has above and below its water and its banks
   const wet = {}; for (const [l, m] of Object.entries(RIVER)){ const of = i => rules.states[i].id, all = rules.south.filter(([a, b, n]) => n && rules.states[a].cls === 'W' && rules.states[b].cls === 'W'); wet[l] = [all.filter(([, b]) => of(b) === m).map(([a]) => of(a)), all.filter(([a]) => of(a) === m).map(([, b]) => of(b))]; }
-  const set = { east:new Set(), south:new Set() }, { H } = Deck;
-  for (const d of Deck.samples()){ const t = Deck.tiles(d), W = d.wide, hedged = x => d.hedges.some(h => x >= h && x < h + 4), under = q => d.lies ? d.lies(q % W, (q/W) | 0) : null;
+  // and beside them, where the deck runs from north to south
+  const shore = {}; for (const [l, m] of [...Object.entries(RIVER), ['s', LIP]]){ const of = i => rules.states[i].id, all = rules.east.filter(([a, b, n]) => n || (rules.states[a].cls === 'W' && rules.states[b].cls === 'W')); shore[l] = [all.filter(([, b]) => of(b) === m).map(([a]) => of(a)), all.filter(([a]) => of(a) === m).map(([, b]) => of(b))].map(v => v.filter(i => i < 512)); }
+  const set = { east:new Set(), south:new Set() };
+  for (const d of Deck.samples()){ const t = Deck.tiles(d), W = d.wide, H = d.tall, hedged = x => !d.down && d.hedges.some(h => x >= h && x < h + 4), treed = y => d.down && d.hedges.some(h => y >= h && y < h + 4), under = q => d.lies ? d.lies(q % W, (q/W) | 0) : null;
     for (const [q, v] of t){ const x = q % W, y = (q/W) | 0, a = id(v);
       for (const [dir, dx, dy] of [['east', 1, 0], ['south', 0, 1]]){
         // beside the deck, and instead of its shadow, there may be trees
         const next = x + dx < W && y + dy < H ? t.get(q + dy*W + dx) : null, last = x >= dx && y >= dy ? t.get(q - dy*W - dx) : null, soft = o => !o || o.name === '28';
         if (dy && soft(next) && v.name !== '28' && hedged(x)) for (const b of behind) set[dir].add(a*1024 + b);
-        const l = under(q); if (l && dy){ if (!next) for (const b of wet[l][1]) set[dir].add(a*1024 + b); if (!last) for (const b of wet[l][0]) set[dir].add(b*1024 + a); }
+        // a row of trees runs under a road from north to south: its rails may stand on any half of a tree
+        if (dx && treed(y) && v.name !== '28'){ if (soft(next)) for (const b of TREES) set[dir].add(a*1024 + b); if (soft(last)) for (const b of TREES) set[dir].add(b*1024 + a); }
+        const l = under(q); if (l && dx && d.down){ if (!next) for (const b of shore[l][1]) set[dir].add(a*1024 + b); if (!last) for (const b of shore[l][0]) set[dir].add(b*1024 + a); }
+        if (l && dy && wet[l]){ if (!next) for (const b of wet[l][1]) set[dir].add(a*1024 + b); if (!last) for (const b of wet[l][0]) set[dir].add(b*1024 + a); }
         if (next) set[dir].add(a*1024 + id(next)); if (!l && soft(next)) for (const b of grass[dir][1]) set[dir].add(a*1024 + b); if (!l && soft(last)) for (const b of dy && /^754s?t/.test(v.name) ? WOOD : grass[dir][0]) set[dir].add(b*1024 + a); } } }
   const vanilla = kbIndex(loadKb(), 'cyclingroad').pairs, list = d => [...set[d]].filter(p => !vanilla[d].has(p)).sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }

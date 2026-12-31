@@ -19,7 +19,7 @@
 
 const node = typeof module !== 'undefined' && module.exports, { hash } = node ? require('./landmark.js') : root.OverworldLandmark, Open = node ? require('./open.js') : root.OverworldOpen;
 const N = 36, W = 2*N, H = N;
-const SEAM = 8, HIGH = 4, BOTH = 15, GROUND = 3, WATER = 1, BANK = /[we]/;
+const SEAM = 8, HIGH = 4, BOTH = 15, GROUND = 3, WATER = 1, BANK = /^[wens]$/;
 const LONGER = 1.5, AIM = 1.65;                  // the gate's least, and what the plan asks of itself: a few trees may still give way
 const TALL = 2;                                  // how many tiles higher than Route 110's the deck stands
 const HEDGE = [N - 2, N + 1];                    // the trees at the seam
@@ -38,48 +38,75 @@ const BENDS = {
 const WEST_END = [[848, 849], [856, 757], [864, 765], [872, 777], [880, 881]], EAST_END = [[850, 851], [759, 859], [767, 867], [779, 875], [882, 883]];
 const FLOOR = new Set([762, 770, 766, 741, 742, 709, 710, 718, 725, 726, 733, 757, 758, 759, 763, 765, 767]), LANDING = 724, FOOT = 873;      // 724: a ramp's own floor
 const FEET = { 784:'L', 788:'R', 840:'L', 841:'R', 842:'L', 843:'R', 872:'L', 875:'R' };      // the posts seen from the side, which end in these: on their left or right half
-const GIRDER = new Set([781, 786]), RAIL = 754, LOWER_RAIL = 778;
+const RAIL = 754, LOWER_RAIL = 778, SIDE_RAIL = new Set([808, 809]);
+const APIECE = 12;                               // rows from one pair of posts to the next down a long stretch from north to south
 
 // The deck's cells, for where its runs and bends lie: { cells: Map cell -> { m, coll, elev, .. }, dark: Set, poles: Map, .. }
 //   wide    tiles across all its squares     runs    the upper floor row of each of its three runs     bends   the first column of the two bends
 //   ramps   the left floor column of the ramp at each end     left, right   its outermost columns     phase   the column of six its posts stand in
 //   hedges  the first of the four columns of trees at each seam it crosses
-//   lies    what lies under a cell: null for land, 'f' for open water, 'w' or 'e' for water along its west or east bank (shapeAt)
+//   lies    what lies under a cell: null for land, 'f' for open water, 'w', 'e' or 'n' for water along its west, east or north bank,
+//           's' for the land right below water, which has the south bank at its top
+// A road from north to south (down) goes down in straight stretches and swings to the side between them, as Route 110 does:
+//   tall    tiles down all its squares     runs    the rows of its runs from side to side: the first and the last lead to the ramps, the others are its swings
+//   links   the first column of each straight stretch, five with its rails, one between every two runs     sides   which side of the road each ramp is on, W or E
+//   ends    the outermost column of the first and the last run on that side     the hedges are rows here
+const linkAt = ({ links, runs }, y) => links[Math.max(0, runs.slice(1, -1).filter(r => y >= r).length)];      // the column its straight stretch has in this row
 function build(p){
-  const { wide, runs, bends, ramps, left:x0, right:x1, phase = 2, hedges = [], lies = () => null } = p;
+  const { wide, tall = H, down = false, runs, bends = [], ramps, left:x0, right:x1, phase = 2, hedges = [], lies = () => null } = p;
   const at = new Map(), k = (x, y) => y*wide + x, put = (x, y, m) => { if (m !== null) at.set(k(x, y), { m }); }, row = (x, y, l) => l.forEach((m, i) => put(x + i, y, m));
   const bend = (b, x, y) => BENDS[b].cells.forEach((l, j) => row(x, y - BENDS[b].row + j, l));
-  const hedged = x => hedges.some(h => x >= h && x < h + 4);      // no post comes down in a row of trees
-  const run = (y, x0, x1) => { for (let x = x0; x <= x1; x++) [RAIL, 762, 770, LOWER_RAIL, x % 6 === phase && !hedged(x) ? 781 : 786].forEach((m, j) => put(x, y - 1 + j, m)); };
-  const link = (x, y0, y1) => { for (let y = y0; y <= y1; y++) row(x - 1, y, [808, 741, 766, 742, 809]); [[816, 817], [824, 825], [832, 833], [840, 841]].forEach(([l, r], j) => { put(x - 1, y0 + 1 + j, l); put(x + 3, y0 + 1 + j, r); }); };
+  const hedged = (x, y) => hedges.some(h => (down ? y : x) >= h && (down ? y : x) < h + 4);      // no post comes down in a row of trees
+  const run = (y, x0, x1) => { for (let x = x0; x <= x1; x++) [RAIL, 762, 770, LOWER_RAIL, x % 6 === phase && !hedged(x, y + 3) ? 781 : 786].forEach((m, j) => put(x, y - 1 + j, m)); };
+  const posts = (x, y) => [[816, 817], [824, 825], [832, 833], [840, 841]].forEach(([l, r], j) => { put(x - 1, y + j, l); put(x + 3, y + j, r); });
+  const link = (x, y0, y1) => { for (let y = y0; y <= y1; y++) row(x - 1, y, [808, 741, 766, 742, 809]); if (!down) posts(x, y0 + 1); };
   const ramp = (x, y) => { row(x - 1, y + 2, [820, 766, 766, 821]); row(x - 1, y + 3, [828, LANDING, LANDING, 831]); row(x - 1, y + 4, [873, LANDING, LANDING, 874]); for (let j = 0; j < 3 + TALL; j++) row(x - 1, y + 5 + j, [861, LANDING, LANDING, 862]); };
-  WEST_END.forEach((l, j) => row(x0, runs[0] - 1 + j, l));
+  const west = (x, y) => WEST_END.forEach((l, j) => row(x, y - 1 + j, l)), east = (x, y) => EAST_END.forEach((l, j) => row(x - 1, y - 1 + j, l));
   // spans: where the player passes beneath, the straight runs and the ends of the bends that belong to them: [row, from, to, rows from the upper rail]
-  let from = x0 + 2; const spans = [];
-  bends.forEach((x, i) => { const [y, z] = [runs[i], runs[i + 1]]; run(y, from, x - 1);
-    if (z > y){ bend('eastSouth', x, y - 1); bend('southEast', x, z - 1); link(x + 3, y + 5, z - 3); spans.push([y, from, x + 1, 5], [y, from, x + 4, 3]); from = x + 7; spans.push([z, x + 2, from, 5]); }
-    else { bend('eastNorth', x, y - 1); link(x + 1, z + 5, y - 3); bend('northEast', x - 2, z - 1); spans.push([y, from, x + 4, 5]); from = x + 5; spans.push([z, x, from, 3], [z, from, from, 5]); } });
-  const last = runs[bends.length]; run(last, from, x1 - 2); spans.push([last, from, x1 - 2, 5]); EAST_END.forEach((l, j) => row(x1 - 1, last - 1 + j, l));
-  const tops = [runs[0], last]; ramps.forEach((x, i) => ramp(x, tops[i]));
-  const beneath = (x, y) => !hedged(x) && spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b);
+  // free: the rows of a road's long stretch from north to south between its posts, where they pass beneath from side to side
+  const spans = [], free = new Set(); let tops;
+  if (down){
+    const { links } = p;
+    [runs[0], runs[runs.length - 1]].forEach((v, i) => { const e = p.ends[i], L = links[i ? links.length - 1 : 0];
+      if (p.sides[i] === 'W'){ west(e, v); run(v, e + 2, L - (i ? 1 : 3)); if (i){ bend('eastNorth', L, v - 1); spans.push([v, e + 2, L + 4, 5]); } else { bend('eastSouth', L - 2, v - 1); spans.push([v, e + 2, L - 1, 5], [v, e + 2, L + 2, 3]); } }
+      else { east(e, v); run(v, L + 5, e - 2); if (i){ bend('southEast', L - 2, v - 1); spans.push([v, L, e - 2, 5]); } else { bend('northEast', L - 2, v - 1); spans.push([v, L, L + 5, 3], [v, L + 5, e - 2, 5]); } } });
+    // a swing: out of one bend and into the other
+    runs.slice(1, -1).forEach((v, i) => { const [A, B] = [links[i], links[i + 1]];
+      if (B > A){ bend('southEast', A - 2, v - 1); run(v, A + 5, B - 3); bend('eastSouth', B - 2, v - 1); spans.push([v, A, B - 1, 5], [v, A, B + 2, 3]); }
+      else { bend('northEast', B - 2, v - 1); run(v, B + 5, A - 1); bend('eastNorth', A, v - 1); spans.push([v, B, B + 5, 3], [v, B + 5, A + 4, 5]); } });
+    links.forEach((L, i) => { const first = runs[i] + 5, last = runs[i + 1] - 3;
+    link(L + 1, first, last); for (let y = first + (i ? 2 : 0); y <= last; y++) if (!hedged(L, y) && !BANK.test(lies(L, y))) free.add(y);
+    for (let y = first + 1; y + 3 + TALL <= last; y++){ if (([0, 3 + TALL].some(j => hedged(L, y + j)) || Array.from({ length:4 + TALL }, (_, j) => lies(L, y + j)).some(l => BANK.test(l)))) continue; posts(L + 1, y); for (let j = -1; j <= 3 + TALL; j++) free.delete(y + j); y += APIECE - 1; } });
+    tops = [runs[0], runs[runs.length - 1]];
+  } else {
+    west(x0, runs[0]); let from = x0 + 2;
+    bends.forEach((x, i) => { const [y, z] = [runs[i], runs[i + 1]]; run(y, from, x - 1);
+      if (z > y){ bend('eastSouth', x, y - 1); bend('southEast', x, z - 1); link(x + 3, y + 5, z - 3); spans.push([y, from, x + 1, 5], [y, from, x + 4, 3]); from = x + 7; spans.push([z, x + 2, from, 5]); }
+      else { bend('eastNorth', x, y - 1); link(x + 1, z + 5, y - 3); bend('northEast', x - 2, z - 1); spans.push([y, from, x + 4, 5]); from = x + 5; spans.push([z, x, from, 3], [z, from, from, 5]); } });
+    const last = runs[bends.length]; run(last, from, x1 - 2); spans.push([last, from, x1 - 2, 5]); east(x1, last); tops = [runs[0], last];
+  }
+  // a swing brings posts of its own: no two within four columns
+  if (down) for (const v of runs){ let was = -9; for (let x = 0; x < wide; x++) if ((at.get(k(x, v + 3)) || {}).m === 781){ if (x - was < 5) at.set(k(x, v + 3), { m:786 }); else was = x; } }
+  ramps.forEach((x, i) => ramp(x, tops[i]));
+  const crossed = (x, y) => down && free.has(y) && x >= linkAt(p, y) && x < linkAt(p, y) + 5, beneath = (x, y) => !hedged(x, y) && (spans.some(([r, a, b, n]) => y >= r - 1 && y < r - 1 + n && x >= a && x <= b) || crossed(x, y));
   // the ramp's own floor has no height (0), as every stairway: whoever comes off it takes the height of the next tile, which therefore has to be the deck's
   const cells = new Map(), offRamp = (x, y) => ramps.some((r, i) => y === tops[i] + 2 && x >= r && x <= r + 1);
   for (const [q, { m }] of at){ const x = q % wide, y = (q/wide) | 0, under = lies(x, y), open = beneath(x, y) && !offRamp(x, y);
     if (m === LANDING) cells.set(q, { m, coll:0, elev:0 });
     // over a bank the floor is the deck's alone: at both heights a walker would go from the grass onto the water beneath it
     else if (FLOOR.has(m)) cells.set(q, { m, open:open && !BANK.test(under), top:offRamp(x, y), coll:0, elev:open && !BANK.test(under) ? BOTH : HIGH, ...(under === 'f' && open ? { under } : {}) });
-    else if (m === RAIL && hedged(x) && runs.some(r => y === r - 1)) cells.set(q, { m, woods:true, coll:1, elev:0 });      // the hedge runs on beneath
-    else cells.set(q, open && (m === RAIL || m === LOWER_RAIL || m === 786) ? { m, open:true, coll:0, elev:under ? WATER : GROUND, ...(under ? { under } : {}) } : { m, coll:1, elev:0, ...(under ? { under } : {}) }); }
+    else if (m === RAIL && !down && hedged(x, y) && runs.some(r => y === r - 1)) cells.set(q, { m, woods:true, coll:1, elev:0 });      // the hedge runs on beneath
+    else cells.set(q, open && (m === RAIL || m === LOWER_RAIL || m === 786 || (SIDE_RAIL.has(m) && crossed(x, y))) ? { m, open:true, coll:0, elev:under ? WATER : GROUND, ...(under ? { under } : {}) } : { m, coll:1, elev:0, ...(under ? { under } : {}) }); }
   // one sun: the floor's shadow falls up to 3 tiles east and 3 + TALL south, less down a ramp
-  const dark = new Set(), cast = (x, y, f) => { for (let j = 0; j <= Math.round((3 + TALL)*f); j++) for (let i = 0; i < (f < 1 ? 2 + Math.round(2*f) : 4); i++) if ((i || j) && y + j < H && x + i < wide) dark.add(k(x + i, y + j)); };
-  const slope = 5 + TALL, down = (x, y) => ramps.map((r, i) => x >= r && x <= r + 1 && y >= tops[i] + 2 ? 1 - (y - tops[i] - 1)/(slope + 1) : null).find(f => f !== null) ?? 1;
-  for (const [q, v] of cells) if (FLOOR.has(v.m) || v.m === LANDING) cast(q % wide, (q/wide) | 0, down(q % wide, (q/wide) | 0));
+  const dark = new Set(), cast = (x, y, f) => { for (let j = 0; j <= Math.round((3 + TALL)*f); j++) for (let i = 0; i < (f < 1 ? 2 + Math.round(2*f) : 4); i++) if ((i || j) && y + j < tall && x + i < wide) dark.add(k(x + i, y + j)); };
+  const slope = 5 + TALL, light = (x, y) => ramps.map((r, i) => x >= r && x <= r + 1 && y >= tops[i] + 2 ? 1 - (y - tops[i] - 1)/(slope + 1) : null).find(f => f !== null) ?? 1;
+  for (const [q, v] of cells) if (FLOOR.has(v.m) || v.m === LANDING) cast(q % wide, (q/wide) | 0, light(q % wide, (q/wide) | 0));
   // posts, down to the ground: under the girder, and on the side of the bends and ends
   const poles = new Map(), pole = (x, y, half, end) => { const q = k(x, y); poles.set(q, [...(poles.get(q) || []), half + (end ? 'e' : '')]); };
   for (const [q, v] of cells){ const x = q % wide, y = (q/wide) | 0;
     if (v.m === 781) for (let j = 1; j <= 1 + TALL; j++) if (!cells.has(k(x, y + j))) pole(x, y + j, j === 1 ? 'T' : j === 1 + TALL ? 'F' : 'M');
     if (FEET[v.m]) for (let j = 0; j <= TALL; j++) pole(x, y + j, FEET[v.m], j === TALL); }
-  return { ...p, cells, dark, poles, ramps:ramps.map((x, i) => { const y = tops[i] + 5 + 2 + TALL; return { foot:[x, y + 1], landing:[[x, y], [x + 1, y]], top:[[x, y - 1], [x + 1, y - 1]] }; }) };
+  return { ...p, tall, down, free, cells, dark, poles, ramps:ramps.map((x, i) => { const y = tops[i] + 5 + 2 + TALL; return { foot:[x, y + 1], landing:[[x, y], [x + 1, y]], top:[[x, y - 1], [x + 1, y - 1]] }; }) };
 }
 // The name of a tile: the metatile it comes from (28: shaded grass), s where the deck's shadow falls on it, u where the player passes beneath,
 // t where trees run on under it, r at the top of a ramp, the posts on it, and after a ~ the water under it (28~f: water in shade)
@@ -94,7 +121,7 @@ function tiles(d, shut = () => false){
   for (const [q, v] of d.cells) out.set(q, { name:tileName(v, d.dark.has(q), d.poles.get(q)), coll:v.coll, elev:v.elev });
   const under = q => (d.lies ? d.lies(q % d.wide, (q/d.wide) | 0) : null) || undefined;
   for (const [q, l] of d.poles) if (!out.has(q)) out.set(q, { name:tileName({ m:d.dark.has(q) ? 28 : 1, under:under(q) }, false, l), coll:1, elev:0 });
-  for (const q of d.dark) if (!out.has(q) && !shut(q)) out.set(q, { name:tileName({ m:28, under:under(q) }), coll:0, elev:under(q) ? WATER : GROUND });
+  for (const q of d.dark) if (!out.has(q) && !shut(q)) out.set(q, { name:tileName({ m:28, under:under(q) }), coll:0, elev:under(q) && under(q) !== 's' ? WATER : GROUND });
   return out;
 }
 // ---- a longer deck: over any number of squares, through towns and over a river ----
@@ -124,9 +151,36 @@ function* shapes(seed, view){
 }
 // A shape with the rows of trees of its open stretches (wind) running beneath it. ground: a stretch's cells, null elsewhere
 function wooded(d, stretches){
-  const at = build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...stretches.flatMap(s => s.hedges)] }), shut = q => stretches.some(s => q % d.wide >= s.from && q % d.wide <= s.to && s.ground[q] === Open.CLOSED);
+  const at = build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...stretches.flatMap(s => s.hedges)] }), along = q => d.down ? (q/d.wide) | 0 : q % d.wide, shut = q => stretches.some(s => along(q) >= s.from && along(q) <= s.to && s.ground[q] === Open.CLOSED);
   for (const q of at.poles.keys()) if (!at.cells.has(q) && shut(q)) at.poles.delete(q);
   return { d:at, tiles:tiles(at, shut) };
+}
+const SWINGS = [[[1, 2], 6], [[1], 40], [[0, 1], 6], [[0], 6]];      // how many swings each square between the ends may have, the most first, and the shapes given of each kind; none in a town
+const SWING = [8, 18], BETWEEN = 14, LEAST = 12;      // how far a swing goes to the side, the rows from one to the next, and from one to the next square
+// The shapes of a road from north to south over any number of squares, as shapes gives those from west to east: a run with a ramp in the first square, one
+// in the last, and the straight stretch between them. left, right: the columns its tiles may take; its shadow is
+// General's own grass and may fall further. towns: which squares are towns; at the ends of the road the ramp there stands by the way on, so the rest is free for houses
+function* shapesDown(seed, view){
+  const { count, top, foot, left, right, lies, shut, known, towns = [], most = 2 } = view, tall = count*N, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2), low = 7 + TALL + 2, last = tall - N;
+  // as many swings as fit come first
+  for (const [level, [options, each]] of SWINGS.entries()){ let found = 0; if (options[0] > most) continue;
+  for (let n = 0; n < 3*ONWARD && found < each; n++){
+    const pick = (i, a, b) => a + hash(seed, level, n, i, 0xD03) % (Math.max(a, b) - a + 1), sides = [pick(1, 0, 1), pick(2, 0, 1)].map(i => 'WE'[i]);
+    const near = N - 6 - low, swings = Array.from({ length:count - 2 }, (_, k) => { const m = towns[k + 1] ? 0 : options[pick(20 + k, 0, options.length - 1)], o = (k + 1)*N, a = pick(40 + 2*k, SEAM + 1, SEAM + (m > 1 ? 2 : 16)); return m > 1 ? [o + a, o + a + pick(41 + 2*k, BETWEEN, N - LEAST - a)] : m ? [o + a] : []; }).flat();
+    const runs = [towns[0] ? pick(4, near - 4, near) : pick(4, top + 1, near - APART), ...swings, last + (towns[count - 1] ? pick(5, SEAM + 2, SEAM + 6) : pick(5, SEAM + 2, foot - low))];
+    if (swings.some(r => Array.from({ length:11 + TALL }, (_, j) => lies(N >> 1, r - 2 + j)).some(l => l && l !== 'f'))) continue;      // over a bank only a straight stretch
+    const links = [pick(3, left, right - 4)]; for (let k = 0; k < swings.length; k++){ const c = links[k], to = Array.from({ length:right - 5 - left }, (_, x) => left + 2 + x).filter(x => Math.abs(x - c) >= SWING[0] && Math.abs(x - c) <= SWING[1]); if (!to.length) break; links.push(to[pick(60 + k, 0, to.length - 1)]); }
+    if (links.length <= swings.length) continue;
+    const at = i => links[i ? links.length - 1 : 0], ramps = [0, 1].map(i => sides[i] === 'W' ? at(i) - (i ? 6 : 8) - pick(6 + i, 0, 4) : at(i) + 7 + pick(6 + i, 0, 4)), ends = [0, 1].map(i => ramps[i] + (sides[i] === 'W' ? -pick(8 + i, 5, 8) : pick(8 + i, 7, 10)));
+    if ([0, 1].some(i => ends[i] < left || ends[i] > right || (sides[i] === 'W' ? at(i) + 6 : at(i) - 2) > right || (sides[i] === 'E' && at(i) - 2 < left))) continue;
+    const d = build({ down:true, wide:N, tall, links, runs, sides, ramps, ends, phase:pick(10, 0, 5), hedges, lies }); let ok = true;
+    for (const q of new Set([...d.cells.keys(), ...d.poles.keys(), ...d.dark])){ const x = q % N, y = (q/N) | 0; if (x < left || x > (d.cells.has(q) || d.poles.has(q) ? right : N - EDGE - 2) || y < top || y > last + foot || shut(x, y)) { ok = false; break; }
+      // over water only the stretches between the ramps, with every row the same from side to side; those over a bank are straight already
+      const l = lies(x, y); if (l && (l === '?' || /[we]/.test(l) || y < runs[0] + 13 || y > runs[runs.length - 1] - 5 || l !== lies(linkAt(d, y), y))) { ok = false; break; } }
+    if (!ok) continue;
+    for (const v of tiles(d).values()) if (!known(v.name)){ ok = false; break; }
+    if (ok){ found++; yield d; }
+  } }
 }
 // The ground below a stretch of open squares of a longer deck. d: a shape (shapes), first .. last: the squares; ports: per square of the row, the rows of
 // its openings W and E and the columns of N and S. Rows of trees from the deck's far side to the edge, each with a gap at one end, send the way below
@@ -135,47 +189,53 @@ function wooded(d, stretches){
 const ENOUGH = 1.55;                            // the way below against the ride: a little over LONGER
 const MIDDLE = [10, 21];                        // where the middle run goes over open land, so rows of trees fit on both sides of it
 const GAP = [4, 6], APART = 4, ROWS = 16;       // how wide a gap is, the tiles between two rows of trees, and the places tried for each
-// may a row of trees stand in columns x to x + 3? Off the ramps, the seams and the other rows, and right beside a bend or well off it
-const room = (d, x, rows) => !d.ramps.some(({ foot:[r] }) => x <= r + 4 + APART && x + 3 >= r - 3 - APART) && ![...d.hedges, ...rows].some(h => Math.abs(h - x) < 4 + APART) && x > APART + 1 && x < d.wide - 5 - APART
-  && !d.bends.some(b => { const off = Math.max(b - x - 4, x - b - 7); return off !== 0 && off < APART; });
+// may a row of trees stand in columns x to x + 3 (rows, below a road from north to south)? Off the ramps, the seams and the other rows, and right
+// beside a bend or well off it
+const POSTS = 4 + TALL;      // rows a pair of posts takes
+const room = (d, x, rows) => ![...d.hedges, ...rows].some(h => Math.abs(h - x) < 4 + APART) && x > APART + 1 && (d.down
+  ? x > d.runs[0] + 6 + POSTS && x + 3 < d.runs[d.runs.length - 1] - 3 - APART && d.runs.slice(1, -1).every(r => x + 3 < r - 3 || x > r + 6 + TALL)
+  : x < d.wide - 5 - APART && !d.ramps.some(({ foot:[r] }) => x <= r + 4 + APART && x + 3 >= r - 3 - APART) && !d.bends.some(b => { const off = Math.max(b - x - 4, x - b - 7); return off !== 0 && off < APART; }));
 function wind(d, seed, first, last, ports, shut = () => false, more = 0){
-  const W = d.wide, k = (x, y) => y*W + x, from = first*N, to = last*N + N - 1, [, b] = d.runs, rows = [], ramps = d.ramps.map(r => r.foot[0]), p = { ...d, ramps };
-  const has = [first === 0, (last + 1)*N === W];      // which ramps stand in it
-  const rim = []; for (let y = 0; y < H; y++) for (let x = from; x <= to; x++) if (shut(x, y)) rim.push([x, y]);
+  // along the road and across it: x and y, or y and x where it runs from north to south
+  const { wide:W, tall:T, down } = d, k = (x, y) => y*W + x, at = (a, c) => down ? k(c, a) : k(a, c), size = W*T, along = q => down ? (q/W) | 0 : q % W;
+  const from = first*N, to = last*N + N - 1, mid = a => down ? linkAt(d, a) + 1 : d.runs[1], rows = [], p = { ...d, ramps:d.ramps.map(r => r.foot[0]) };
+  const [BACK, ON, LOW, TOP] = down ? 'NSWE' : 'WENS', inside = q => along(q) >= from && along(q) <= to;
+  const has = [first === 0, (last + 1)*N === (down ? T : W)];      // which ramps stand in it
+  const rim = []; for (let a = from; a <= to; a++) for (let c = 0; c < N; c++) if (down ? shut(c, a) : shut(a, c)) rim.push([a, c]);
   const lay = rows => {
-    const at = build({ ...p, hedges:[...d.hedges, ...rows.map(r => r.x)] }), ground = new Uint8Array(W*H).fill(Open.OPEN), set = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = Math.max(from, x0); x <= Math.min(to, x1); x++) if (v === Open.OPEN || !at.cells.has(k(x, y))) ground[k(x, y)] = v; };
-    set(from, 0, to, EDGE - 1, Open.CLOSED); set(from, H - EDGE, to, H - 1, Open.CLOSED);
-    for (let n = first; n <= last + 1; n++) set(n*N - EDGE, 0, n*N + EDGE - 1, H - 1, Open.CLOSED);
-    for (const r of rows) set(r.x, r.y0, r.x + 3, r.y1, Open.CLOSED);
-    for (const [x, y] of rim) set(x, y, x, y, Open.CLOSED);
-    for (let n = first; n <= last; n++){ const o = ports[n], x = n*N; for (const y of o.W || []) set(x, y, x + EDGE - 1, y, Open.OPEN); for (const y of o.E || []) set(x + N - EDGE, y, x + N - 1, y, Open.OPEN);
-      for (const c of o.N || []) set(x + c, 0, x + c, EDGE - 1, Open.OPEN); for (const c of o.S || []) set(x + c, H - EDGE, x + c, H - 1, Open.OPEN); }
-    for (const q of at.poles.keys()) if (!at.cells.has(q) && ground[q] === Open.CLOSED) at.poles.delete(q);
-    return { at, ground, wall:tiles(at) };
+    const at0 = build({ ...p, hedges:[...d.hedges, ...rows.map(r => r.a)] }), ground = new Uint8Array(size).fill(Open.OPEN), set = (a0, c0, a1, c1, v) => { for (let c = c0; c <= c1; c++) for (let a = Math.max(from, a0); a <= Math.min(to, a1); a++) if (v === Open.OPEN || !at0.cells.has(at(a, c))) ground[at(a, c)] = v; };
+    set(from, 0, to, EDGE - 1, Open.CLOSED); set(from, N - EDGE, to, N - 1, Open.CLOSED);
+    for (let n = first; n <= last + 1; n++) set(n*N - EDGE, 0, n*N + EDGE - 1, N - 1, Open.CLOSED);
+    for (const r of rows) set(r.a, r.c0, r.a + 3, r.c1, Open.CLOSED);
+    for (const [a, c] of rim) set(a, c, a, c, Open.CLOSED);
+    for (let n = first; n <= last; n++){ const o = ports[n], a = n*N; for (const c of o[BACK] || []) set(a, c, a + EDGE - 1, c, Open.OPEN); for (const c of o[ON] || []) set(a + N - EDGE, c, a + N - 1, c, Open.OPEN);
+      for (const c of o[LOW] || []) set(a + c, 0, a + c, EDGE - 1, Open.OPEN); for (const c of o[TOP] || []) set(a + c, N - EDGE, a + c, N - 1, Open.OPEN); }
+    for (const q of at0.poles.keys()) if (!at0.cells.has(q) && ground[q] === Open.CLOSED) at0.poles.delete(q);
+    return { at:at0, ground, wall:tiles(at0) };
   };
-  const keep = new Set(), near = keeper(keep, W);
+  const keep = new Set(), near = keeper(keep, W), nearBy = (a0, c0, a1, c1) => down ? near(c0, a0, c1, a1) : near(a0, c0, a1, c1);
   d.ramps.forEach((r, i) => { if (has[i]) near(r.foot[0] - 2, r.foot[1] - 1, r.foot[0] + 3, r.foot[1] + 3); });
-  for (let n = first; n <= last; n++){ const o = ports[n], x = n*N; if (o.W) near(x, o.W[0], x + EDGE + 2, o.W[4]); if (o.E) near(x + N - EDGE - 3, o.E[0], x + N - 1, o.E[4]);
-    if (o.N) near(x + o.N[0], 0, x + o.N[4], EDGE + 2); if (o.S) near(x + o.S[0], H - EDGE - 3, x + o.S[4], H - 1); }
+  for (let n = first; n <= last; n++){ const o = ports[n], a = n*N; if (o[BACK]) nearBy(a, o[BACK][0], a + EDGE + 2, o[BACK][4]); if (o[ON]) nearBy(a + N - EDGE - 3, o[ON][0], a + N - 1, o[ON][4]);
+    if (o[LOW]) nearBy(a + o[LOW][0], 0, a + o[LOW][4], EDGE + 2); if (o[TOP]) nearBy(a + o[TOP][0], N - EDGE - 3, a + o[TOP][4], N - 1); }
   // the way to each ramp from the edge its road comes in by
-  if (has[0] && ports[first].W) near(0, ports[first].W[0], ramps[0] + 2, ports[first].W[4]);
-  if (has[1] && ports[last].E) near(ramps[1] - 1, ports[last].E[0], W - 1, ports[last].E[4]);
-  const start = has[0] ? k(...d.ramps[0].foot) : k(from, ports[first].W[2]), goal = has[1] ? k(...d.ramps[1].foot) : k(to, ports[last].E[2]);
-  const floor = steps([has[0] ? start : k(from, b)], q => q === goal || (q % W >= from && q % W <= to && onDeck(d, q)), W), ride = floor[has[1] ? goal : k(to, b)], least = AIM*ride + more;
-  const measure = l => { const under = beneathOf(l.at, l.wall, l.ground), own = q => q % W >= from && q % W <= to && under(q), far = steps([start], own, W); for (let q = 0; q < W*H; q++) if (far[q] < 0 && own(q)) return -1; return far[goal]; };
+  if (!down){ if (has[0] && ports[first].W) near(0, ports[first].W[0], p.ramps[0] + 2, ports[first].W[4]);
+    if (has[1] && ports[last].E) near(p.ramps[1] - 1, ports[last].E[0], W - 1, ports[last].E[4]); }
+  const start = has[0] ? k(...d.ramps[0].foot) : at(from, ports[first][BACK][2]), goal = has[1] ? k(...d.ramps[1].foot) : at(to, ports[last][ON][2]);
+  const floor = steps([has[0] ? start : at(from, mid(from))], q => q === goal || (inside(q) && onDeck(d, q)), W, T), ride = floor[has[1] ? goal : at(to, mid(to))], least = AIM*ride + more;
+  const measure = l => { const under = beneathOf(l.at, l.wall, l.ground), own = q => inside(q) && under(q), far = steps([start], own, W, T); for (let q = 0; q < size; q++) if (far[q] < 0 && own(q)) return -1; return far[goal]; };
   let laid = lay(rows), walk = measure(laid); if (walk < 0) return null;
   for (let turn = 0; walk < least && turn < 3*(last - first + 1); turn++){
     let best = null;
-    for (let n = 0; n < ROWS*(last - first + 1); n++){
-      const x = 2*(((from + hash(seed, turn, n, 1) % (to - from - 2))/2) | 0), north = hash(seed, turn, n, 2) % 2, gap = GAP[0] + hash(seed, turn, n, 3) % (GAP[1] - GAP[0] + 1), y0 = north ? EDGE + gap : 0, y1 = north ? H - 1 : H - 1 - EDGE - gap;
-      if (x < from || x + 3 > to || (north ? y0 > b - 1 : y1 < b + 3) || !room(d, x, rows.map(r => r.x))) continue;
-      let ok = true; for (let y = y0; y <= y1 && ok; y++) for (let i = 0; i < 4; i++) if (keep.has(k(x + i, y))) ok = false; if (!ok) continue;
-      const l = lay([...rows, { x, y0, y1 }]), w = measure(l); if (w > (best ? best.w : walk)) best = { w, l, row:{ x, y0, y1 } };
+    for (let n = 0; n < (down ? 3 : 1)*ROWS*(last - first + 1); n++){
+      const a = 2*(((from + hash(seed, turn, n, 1) % (to - from - 2))/2) | 0), low = hash(seed, turn, n, 2) % 2, wide = down ? GAP[0] : GAP[0] + hash(seed, turn, n, 3) % (GAP[1] - GAP[0] + 1), c0 = low ? EDGE + wide : 0, c1 = low ? N - 1 : N - 1 - EDGE - wide;
+      const b = mid(a); if (a < from || a + 3 > to || (low ? c0 > b - (down ? 3 : 1) : c1 < b + (down ? 5 : 3)) || !room(d, a, rows.map(r => r.a))) continue;
+      let ok = true; for (let c = c0; c <= c1 && ok; c++) for (let i = 0; i < 4; i++) if (keep.has(at(a + i, c))) ok = false; if (!ok) continue;
+      const l = lay([...rows, { a, c0, c1 }]), w = measure(l); if (w > (best ? best.w : walk)) best = { w, l, row:{ a, c0, c1 } };
     }
     if (!best) break; rows.push(best.row); laid = best.l; walk = best.w;
   }
   const grown = clumps({ d:laid.at, wall:laid.wall, ground:laid.ground, keep, seed, W, from, to, start, goal, least });
-  return { short:Math.max(0, ENOUGH*ride + more - grown.walk), from, to, hedges:rows.map(r => r.x), ground:laid.ground, walk:grown.walk, ride, taken:grown.taken };
+  return { short:Math.max(0, ENOUGH*ride + more - grown.walk), from, to, hedges:rows.map(r => r.a), ground:laid.ground, walk:grown.walk, ride, taken:grown.taken };
 }
 // all tiles any deck needs, by name: the tileset's metatiles
 function names(){
@@ -194,10 +254,17 @@ function* samples(){
   for (let n = 0; n < ROWED; n++) for (const d of shapes(hash(n, 0x3A), { count:3, top:3, foot:N - 4, lies:() => null, shut:() => false, known:() => true, middle:MIDDLE })){
     const rows = []; for (let k = 0; k < 60; k++){ const x = 2*(hash(n, k, 0x0A) % (d.wide/2)); if (room(d, x, rows)) rows.push(x); }
     yield build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...rows] }); break; }
+  // the same from north to south
+  for (let n = 0; n < ROWED; n++) for (const d of shapesDown(hash(n, 0x3B), { count:3, top:3, foot:N - 4, left:3, right:N - 4, lies:() => null, shut:() => false, known:() => true })){
+    const rows = []; for (let k = 0; k < 60; k++){ const y = 2*(hash(n, k, 0x0B) % (d.tall/2)); if (room(d, y, rows)) rows.push(y); }
+    yield build({ ...d, ramps:d.ramps.map(r => r.foot[0]), hedges:[...d.hedges, ...rows] }); break; }
+  // and over a river
+  for (let n = 0; n < ROWED; n++){ const broad = n % 2, from = N + 4 + (broad ? 0 : hash(n, 3) % 10), to = 2*N - 5 - (broad ? 0 : hash(n, 4) % 10), lies = (x, y) => y < from || y > to + 1 ? null : y === from ? 'n' : y > to ? 's' : 'f';
+    for (const d of shapesDown(hash(n, 0x5B), { count:3, top:3, foot:N - 4, left:3, right:N - 4, lies, shut:() => false, known:() => true, most:broad })){ yield d; break; } }
 }
 
 // Steps from a start over both squares. ride: on the deck, else on the ground, where the ramps are shut to walkers
-function steps(from, open, W = 2*N){
+function steps(from, open, W = 2*N, H = N){
   const far = new Int32Array(W*H).fill(-1), q = [...from]; for (const c of from) far[c] = 0;
   for (const c of q) for (const [dx, dy] of DIRS){ const x = c % W + dx, y = ((c/W) | 0) + dy, o = y*W + x; if (x < 0 || y < 0 || x >= W || y >= H || far[o] >= 0 || !open(o)) continue; far[o] = far[c] + 1; q.push(o); }
   return far;
@@ -225,17 +292,18 @@ const beneathOf = (d, wall, ground) => q => { const v = d.cells.get(q); return v
 // Trees grow in clumps in the columns from .. to, as long as all the open ground stays joined, two tiles wide at least. They change ground.
 // start, goal: the way below runs between them, and until it takes the least steps only clumps that make it longer are let in, then any
 function clumps({ d, wall, ground, keep, seed, W, from, to, start, goal, least }){
-  const k = (x, y) => y*W + x, under = beneathOf(d, wall, ground), span = to - from + 1, inside = q => q % W >= from && q % W <= to, own = q => inside(q) && under(q);
+  const { down, tall:H } = d, [x1, y1, x2, y2] = down ? [0, from, W - 1, to] : [from, 0, to, H - 1], [wideness, height] = [x2 - x1 + 1, y2 - y1 + 1];
+  const k = (x, y) => y*W + x, under = beneathOf(d, wall, ground), span = to - from + 1, inside = q => q % W >= x1 && q % W <= x2 && q >= y1*W && q < (y2 + 1)*W, own = q => inside(q) && under(q);
   const free = q => ground[q] === Open.OPEN && !wall.has(q) && !keep.has(q), all = Array.from({ length:W*H }, (_, q) => q).filter(q => inside(q) && free(q)).length; let taken = 0;
   const wide = q => { const x = q % W, y = (q/W) | 0; for (const [ox, oy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if ([0, 1].every(j => [0, 1].every(i => own(k(x + ox + i, y + oy + j))))) return true; return false; };
-  let walk = steps([start], own, W)[goal];
+  let walk = steps([start], own, W, H)[goal];
   for (let n = 0; n < CLUMPS*span/(2*N) && taken < WOODED*all; n++){
-    const long = 3 + hash(seed, n, 1) % 6, short = 3 + hash(seed, n, 2) % 2, flat = hash(seed, n, 3) % 2, w = flat ? long : short, h = flat ? short : long, x0 = from + EDGE + hash(seed, n, 4) % (span - 2*EDGE - w), y0 = EDGE + hash(seed, n, 5) % (H - 2*EDGE - h), add = [];
+    const long = 3 + hash(seed, n, 1) % 6, short = 3 + hash(seed, n, 2) % 2, flat = hash(seed, n, 3) % 2, w = flat ? long : short, h = flat ? short : long, x0 = x1 + EDGE + hash(seed, n, 4) % (wideness - 2*EDGE - w), y0 = y1 + EDGE + hash(seed, n, 5) % (height - 2*EDGE - h), add = [];
     let ok = true; for (let y = y0; y < y0 + h && ok; y++) for (let x = x0; x < x0 + w && ok; x++){ const q = k(x, y); if (ground[q] === Open.CLOSED && !d.cells.has(q)) continue; if (!free(q)) ok = false; else add.push(q); }
     if (!ok || add.length < 6) continue;
     for (const q of add) ground[q] = Open.CLOSED;
     // nothing is cut off, and no way pinches to a single tile beside the clump
-    const far = steps([start], own, W), round = []; for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (x >= from && y >= 0 && x <= to && y < H && ground[k(x, y)] === Open.OPEN && under(k(x, y))) round.push(k(x, y));
+    const far = steps([start], own, W, H), round = []; for (let y = y0 - 3; y < y0 + h + 3; y++) for (let x = x0 - 3; x < x0 + w + 3; x++) if (x >= x1 && y >= y1 && x <= x2 && y <= y2 && ground[k(x, y)] === Open.OPEN && under(k(x, y))) round.push(k(x, y));
     let lost = false; for (let q = 0; q < W*H && !lost; q++) if (far[q] < 0 && own(q)) lost = true;
     if (lost || (walk < least && far[goal] <= walk) || !round.every(wide)) for (const q of add) ground[q] = Open.OPEN; else { taken += add.length; walk = far[goal]; }
   }
@@ -261,22 +329,23 @@ function place(seed, ports){
 // see stays in their own square (the game knows a square's people only once the player is in it). They change lanes from one to the next
 const SIGHT = 3, ROOM = 2, RAMP = 3, OFFING = 8;      // OFFING: this far from a seam the player doesn't see them appear
 function riders(d, seed){
-  const { runs, bends, wide } = d, out = [], after = i => bends[i] + (runs[i + 1] > runs[i] ? 7 : 5);
-  const straight = runs.map((_, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2]), ramp = [d.ramps[0].foot[0], ...bends.slice(1).map(() => null), d.ramps[1].foot[0]];
-  for (let n = 0; n < wide/N; n++){
+  const { runs, bends, wide, down } = d, out = [], after = i => bends[i] + (runs[i + 1] > runs[i] ? 7 : 5), feet = d.ramps.map(r => r.foot[0]);
+  // each straight stretch: from, to, its first lane, and the ramp that leaves it
+  const straight = down ? [...d.links.map((L, i) => [runs[i] + 7, runs[i + 1] - 5, L + 1, null, true]), ...runs.slice(1, -1).map((y, i) => [Math.min(d.links[i], d.links[i + 1]) + 5, Math.max(d.links[i], d.links[i + 1]) - 1, y, null, false])] : runs.map((y, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2, y, i === 0 ? feet[0] : i === bends.length ? feet[1] : null]);
+  for (let n = 0; n < (down ? d.tall : wide)/N; n++){
     const all = [];
-    straight.forEach(([a, b], i) => { for (let x = Math.max(a, n*N); x <= Math.min(b, n*N + N - 1); x++) for (const [face, dx] of [['W', -1], ['E', 1]]){
-      const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < n*N || to > n*N + N - 1) continue;
-      if (ramp[i] !== null && to >= ramp[i] - RAMP && from <= ramp[i] + 1 + RAMP) continue;
-      all.push({ x, face, run:i, off:Math.min(OFFING, x - n*N, n*N + N - 1 - x) }); } });
+    straight.forEach(([a, b, lane, ramp, along = false]) => { const o = down && !along ? 0 : n*N; if (down && !along && ((lane/N) | 0) !== n) return; for (let x = Math.max(a, o); x <= Math.min(b, o + N - 1); x++) for (const [face, dx] of along ? [['N', -1], ['S', 1]] : [['W', -1], ['E', 1]]){
+      const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < o || to > o + N - 1) continue;
+      if (ramp !== null && to >= ramp - RAMP && from <= ramp + 1 + RAMP) continue;
+      const off = down && !along ? lane - n*N : x - o; all.push({ x, face, lane, along, off:Math.min(OFFING, off, N - 1 - off) }); } });
     if (!all.length) continue;
-    const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length];
-    out.push({ n, x:t.x - n*N, y:runs[t.run] + out.length % 2, face:t.face, sight:SIGHT });
+    const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length], lane = t.lane + (out.length % 2)*(t.along ? 2 : 1);      // from north to south there are three lanes: an outer one
+    out.push({ n, ...(t.along ? { x:lane, y:t.x - n*N } : down ? { x:t.x, y:lane - n*N } : { x:t.x - n*N, y:lane }), face:t.face, sight:SIGHT });
   }
   return out;
 }
 const riderOf = (all, n) => { const t = all.find(t => t.n === n); return t ? { rider:{ x:t.x, y:t.y, face:t.face, sight:t.sight } } : {}; };
-const seenBy = t => Array.from({ length:t.sight + 1 }, (_, k) => [t.x + (t.face === 'W' ? -k : k), t.y]);      // where a trainer stands, and what they see
+const seenBy = t => Array.from({ length:t.sight + 1 }, (_, k) => [t.x + (t.face === 'W' ? -k : t.face === 'E' ? k : 0), t.y + (t.face === 'N' ? -k : t.face === 'S' ? k : 0)]);      // where a trainer stands, and what they see
 // Who offers the timed ride beside a ramp's foot: { x, y, face } on open grass, off everybody's way; null: no room
 function host(blocks, n, foot){
   const open = (x, y) => x >= 0 && y >= 0 && x < n && y < n && !(blocks[y*n + x] >> 10 & 3) && [0, GROUND].includes(blocks[y*n + x] >> 12), RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
@@ -294,7 +363,7 @@ function rideOf(d){
   return far.get(b);
 }
 
-const api = { MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
+const api = { shapesDown, linkAt, MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
 if (node) module.exports = api; else root.OverworldDeck = api;
 if (node && require.main === module && process.argv.includes('--names')) console.log(JSON.stringify(names()));
 })(typeof self !== 'undefined' ? self : this);
