@@ -1,6 +1,6 @@
 {
   "format": "poke-region-map-map/1",
-  "scripts": "\tmap_script MAP_SCRIPT_ON_LOAD, Playtest_1_1_OnLoad\n\t.byte 0\n\nPlaytest_1_1_OnLoad:\n\tsetvar VAR_LOT_CORNER, 13 + 7 * 256\n\tsetvar VAR_LOT_SIZE, 13 + 11 * 256\n\tgoto Depaving_OnLoad\n",
+  "scripts": "\tmap_script MAP_SCRIPT_ON_LOAD, Playtest_1_1_OnLoad\n\t.byte 0\n\nPlaytest_1_1_OnLoad:\n\tsetvar VAR_LOT_CORNER, 13 + 7 * 256\n\tsetvar VAR_LOT_SIZE, 13 + 11 * 256\n\tsetvar VAR_JOB_LOT, MAP_PLAYTEST_JOBLOT\n\tgoto Depaving_OnLoad\n",
   "map": {
     "id": "MAP_PLAYTEST_1_1",
     "name": "Playtest_1_1",

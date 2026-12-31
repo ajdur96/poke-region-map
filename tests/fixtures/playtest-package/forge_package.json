@@ -101,6 +101,10 @@
     {
       "file": "maps/Playtest_2_3_B2F.json",
       "group": "gMapGroup_PlaytestInside"
+    },
+    {
+      "file": "maps/Playtest_JobLot.json",
+      "group": "gMapGroup_PlaytestInside"
     }
   ],
   "quickStart": {
@@ -847,6 +851,7 @@
       {
         "map": "MAP_PLAYTEST_5_4"
       }
-    ]
+    ],
+    "jobLot": "MAP_PLAYTEST_JOBLOT"
   }
 }

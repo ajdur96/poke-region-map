@@ -327,10 +327,26 @@ def diveMaps(solved, names):
 LOT_PATCHES = ['restorationTasks', 'regionBlock', 'projectConfig']      # in this order, after every set with a tileset: the task needs the wild tables the block brings
 
 
-def lotScripts(folder, lot):
+def jobLot(name, const):
+    """The map of the paid lot (engine/restorationTasks, the job lot): 16 squares of 4x4 tiles among trees, and a path that takes the player back to the town they came from."""
+    w, h, path, (x0, y0) = 22, 26, (10, 11), (3, 4)
+    ground = lambda x, y: 2 <= x < w - 2 and 2 <= y < h - 3 or x in path and y >= 2      # noqa: E731
+    blocks = [1 | 3 << 12 if ground(x, y) else (0xC6 + (x + y) % 2) | 1 << 10 for y in range(h) for x in range(w)]
+    folder, person = f'{name}_JobLot', gardener({'gardener': (13, 21)})
+    return {'format': mf.MAP_FORMAT,
+            'scripts': f'\tmap_script MAP_SCRIPT_ON_TRANSITION, Job_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {x0} + {y0} * 256\n\tsetvar VAR_LOT_SIZE, 16 + 16 * 256\n\tgoto Depaving_OnLoad\n',
+            'map': {'id': f'MAP_{const}', 'name': folder, 'layout': f'LAYOUT_{const}', 'music': 'MUS_ROUTE101', 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101', 'requires_flash': False,
+                    'weather': 'WEATHER_SUNNY', 'map_type': 'MAP_TYPE_ROUTE', 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False, 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None,
+                    'object_events': [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HIKER', 'script': 'Job_EventScript_Foreman'}], 'warp_events': [],
+                    'coord_events': [{'type': 'trigger', 'x': x, 'y': h - 2, 'elevation': 3, 'var': 'VAR_TEMP_1', 'var_value': '0', 'script': 'Job_EventScript_Leave'} for x in path], 'bg_events': []},
+            'layout': {'id': f'LAYOUT_{const}', 'name': f'{folder}_Layout', 'width': w, 'height': h, 'primary_tileset': 'gTileset_General', 'secondary_tileset': 'gTileset_Petalburg', 'layout_version': 'emerald'},
+            'blocks': splitBlocks(blocks, w, h), 'border': splitBlocks([0xC6, 0xC7, 0xC7, 0xC6], 2, 2)}
+
+
+def lotScripts(folder, lot, job):
     """The load script of a town with an abandoned parking lot (overworld/solver/lots.js), for engine/restorationTasks to pave its park over."""
     return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {lot["x"]} + {lot["y"]} * 256\n'
-            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tgoto Depaving_OnLoad\n')
+            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tsetvar VAR_JOB_LOT, {job}\n\tgoto Depaving_OnLoad\n')
 
 
 def gardener(lot):
@@ -506,6 +522,8 @@ def build(solved, name, start=None):
         s = squares[i]['sheer']
         lying[i] = itemBall(CLIFF_ITEMS[k % len(CLIFF_ITEMS)], s['reward'], taken + k, squares[i]['blocks'][s['reward'][1]*squares[i]['w'] + s['reward'][0]] >> 12)
     inside += below
+    job = jobLot(name, f'{name.upper()}_JOBLOT') if any(q.get('lot') for q in squares) else None
+    inside += [job] if job else []
     for i in diveOf:
         conns[i].append({'map': diveOf[i]['map'], 'offset': 0, 'direction': 'dive'})
     cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
@@ -514,7 +532,7 @@ def build(solved, name, start=None):
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
-            scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
+            scripts, people = lotScripts(folder, q['lot'], job['map']['id']), [gardener(q['lot'])]      # never on a square of the Cycling Road
         if q.get('logs'):
             scripts, people = logScripts(), logPeople(q['logs'])
         if q.get('meadow'):
@@ -567,7 +585,7 @@ def build(solved, name, start=None):
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'deck': q['deck']} if q.get('deck') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
-            **({'scenery': beyond} if beyond else {})},
+            **({'scenery': beyond} if beyond else {}), **({'jobLot': job['map']['id']} if job else {})},
     }
     return package, maps + inside
 

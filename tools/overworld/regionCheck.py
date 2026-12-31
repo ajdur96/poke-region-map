@@ -468,6 +468,7 @@ def loadPackage(packageDir):
         dive = s.get('landmark', {}).get('dive')                # nor is what lies under a dive spot
         for m in [r['map'] for r in ([dive, *([dive['passage'], *dive['rooms']] if 'passage' in dive else [])] if dive else [])]:
             del maps[m]
+    maps.pop(pkg['region'].get('jobLot'), None)              # the gardeners take the player there
     qs = pkg['quickStart']
     ports = [(s['map'], PORT_SIDE[side], [(i % maps[s['map']]['layout']['width'], i // maps[s['map']]['layout']['width']) for i in cells])
              for s in pkg['region']['squares'] for side, cells in s['openings'].items()]

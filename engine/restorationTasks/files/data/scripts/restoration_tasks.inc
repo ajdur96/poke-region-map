@@ -68,6 +68,14 @@ Depaving_EventScript_GardenerLater:
 
 Depaving_EventScript_GardenerDone:
 	msgbox Depaving_Text_Done, MSGBOX_DEFAULT
+	callnative Job_IsThere
+	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_GardenerBye
+	msgbox Job_Text_ComeAlong, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Depaving_EventScript_GardenerBye
+	closemessage
+	callnative Job_Go
+	waitstate
+Depaving_EventScript_GardenerBye:
 	release
 	end
 
@@ -174,6 +182,8 @@ Depaving_EventScript_Soil::
 	callnative Depaving_PlantSquare
 	waitse
 	goto_if_ne VAR_RESULT, 0, Depaving_EventScript_PavementEnd
+	callnative Job_IsHere
+	goto_if_eq VAR_RESULT, TRUE, Job_EventScript_Paid
 	callnative RestorationTask_RewardHelper
 	copyvar VAR_0x8009, VAR_RESULT
 	callnative RestorationTask_Finish
@@ -1464,3 +1474,131 @@ Reef_Text_LastSpot:
 Reef_Text_BusyElsewhere:
 	.string "I heard you're helping somebody else\n"
 	.string "right now. Come back when it's done!$"
+
+@ The job lot (T7): its map goes to Job_OnTransition and Job_OnLoad after setting VAR_LOT_CORNER and VAR_LOT_SIZE, has one person with
+@ Job_EventScript_Foreman, and Job_EventScript_Leave where its path ends. A lot is Depaving_EventScript_Pavement and _Soil, as in a town.
+@ The words are Claude's draft.
+Job_OnTransition::
+	callnative Job_NewShape
+	end
+
+Job_EventScript_Leave::
+	lockall
+	callnative Job_Leave
+	waitstate
+	releaseall
+	end
+
+Job_EventScript_Foreman::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Job_EventScript_Busy
+	goto_if_eq VAR_RESULT, TASK_DONE, Job_EventScript_Again
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Job_EventScript_Started
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Job_EventScript_NoHelper
+	msgbox Job_Text_WantAJob, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Job_EventScript_Later
+Job_EventScript_Pick:
+	msgbox Depaving_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Job_EventScript_Later
+	case HELPER_NOT_ABLE, Job_EventScript_NotAble
+	case HELPER_WRONG_KIND, Job_EventScript_WrongKind
+	case HELPER_NOT_LOCAL, Job_EventScript_NotLocal
+Job_EventScript_Started:
+	msgbox Depaving_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+@ The lot is paved over again out of sight
+Job_EventScript_Again:
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Job_EventScript_NoHelper
+	msgbox Job_Text_Another, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Job_EventScript_Later
+	closemessage
+	fadescreen FADE_TO_BLACK
+	callnative Job_NewShape
+	callnative Job_Redraw
+	delay 30
+	fadescreen FADE_FROM_BLACK
+	goto Job_EventScript_Pick
+
+Job_EventScript_NotAble:
+	msgbox Depaving_Text_NotAble, MSGBOX_DEFAULT
+	goto Job_EventScript_Pick
+
+Job_EventScript_WrongKind:
+	msgbox Depaving_Text_WrongKind, MSGBOX_DEFAULT
+	goto Job_EventScript_Pick
+
+Job_EventScript_NotLocal:
+	msgbox Depaving_Text_NotLocal, MSGBOX_DEFAULT
+	goto Job_EventScript_Pick
+
+Job_EventScript_NoHelper:
+	msgbox Job_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Job_EventScript_Busy:
+	msgbox Job_Text_Busy, MSGBOX_DEFAULT
+	release
+	end
+
+Job_EventScript_Later:
+	msgbox Job_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+@ From Depaving_EventScript_Soil, for the last square
+Job_EventScript_Paid:
+	callnative Job_Finish
+	msgbox Job_Text_Paid, MSGBOX_DEFAULT
+	giveitem VAR_0x800A
+	closemessage
+	callnative Job_RewardHelper
+	goto_if_eq VAR_RESULT, TRUE, RestorationTask_EventScript_MayFollow
+	releaseall
+	end
+
+Job_Text_ComeAlong:
+	.string "There's always another empty lot in\n"
+	.string "some city. They pay for those!\p"
+	.string "Would you like to see one?$"
+
+Job_Text_WantAJob:
+	.string "Welcome to the job! The city wants\n"
+	.string "this lot green again.\p"
+	.string "You keep whatever turns up under the\n"
+	.string "pavement. Want to start?$"
+
+Job_Text_Another:
+	.string "Good work! I have another one just\n"
+	.string "like it. Well, not just like it.\p"
+	.string "Want to do that one, too?$"
+
+Job_Text_NoHelper:
+	.string "This is work for a Pokémon that can\n"
+	.string "smash rock, and that was caught in\l"
+	.string "the city. Bring one along!$"
+
+Job_Text_Busy:
+	.string "You're helping somebody else right\n"
+	.string "now. Finish that first. The lots\l"
+	.string "aren't going anywhere!$"
+
+Job_Text_Later:
+	.string "Take your time. Follow the path when\n"
+	.string "you want to go back.$"
+
+Job_Text_Paid:
+	.string "The whole lot is planted!\n"
+	.string "Look what was under the pavement!$"

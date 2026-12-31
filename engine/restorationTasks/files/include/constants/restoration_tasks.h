@@ -25,6 +25,16 @@
 #define VAR_LOT_SIZE   VAR_TEMP_D // width + height * 256
 #define VAR_LOT_JUST_DONE VAR_TEMP_E // the lot was finished on this visit
 
+// The job lot: a parking lot on a map of its own that is paved over again in a new shape for every paid run. A town's load script sets VAR_JOB_LOT to that
+// map, and the map's own to JOB_WAITING. All of it is gone when the player leaves, so it can't get in the way of a task
+#define VAR_JOB_LOT     VAR_TEMP_6
+#define VAR_JOB_SMASHED VAR_TEMP_5 // a bit for each square
+#define VAR_JOB_PLANTED VAR_TEMP_0 // the same, and the squares outside the shape
+#define JOB_WAITING 0xFFFE
+#define JOB_STARTED 0xFFFF
+#define JOB_LOT_X 11 // where the player comes in
+#define JOB_LOT_Y 23
+
 // The hollow logs' load script sets this to how many fallen logs the map has. Each has a newcomer, a person with OBJ_EVENT_GFX_VAR_0 on
 // and the flags below, in the order of the logs: from the top, then from the left
 #define VAR_LOG_COUNT VAR_TEMP_F

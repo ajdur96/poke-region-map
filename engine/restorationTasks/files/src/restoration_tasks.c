@@ -15,9 +15,12 @@
 #include "event_object_movement.h"
 #include "field_camera.h"
 #include "field_player_avatar.h"
+#include "field_screen_effect.h"
 #include "fieldmap.h"
+#include "overworld.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
+#include "random.h"
 #include "restoration_tasks.h"
 #include "script_movement.h"
 #include "string_util.h"
@@ -26,6 +29,7 @@
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
 #include "constants/vars.h"
@@ -83,6 +87,11 @@ static bool32 IsParkingLot(void)
     return VarGet(VAR_LOT_SIZE) != 0;
 }
 
+static bool32 IsJobLot(void)
+{
+    return VarGet(VAR_JOB_LOT) >= JOB_WAITING;
+}
+
 static bool32 HasLogs(void)
 {
     return VarGet(VAR_LOG_COUNT) != 0;
@@ -111,6 +120,8 @@ static bool32 HasReef(void)
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
+    if (IsJobLot())
+        return VarGet(VAR_JOB_LOT) == JOB_STARTED;
     return VarGet(VAR_TASK_STARTED) == WildZone_GetSpot() + 1;
 }
 
@@ -251,6 +262,12 @@ static s32 SquareAt(const struct Lot *lot, s32 x, s32 y)
 
 static u32 SquareState(s32 square)
 {
+    if (IsJobLot() && square >= 0)
+    {
+        if ((VarGet(VAR_JOB_PLANTED) >> square) & 1)
+            return SQUARE_PLANTED;
+        return (VarGet(VAR_JOB_SMASHED) >> square) & 1 ? SQUARE_SOIL : SQUARE_PAVED;
+    }
     if (square >= 0 && WildZone_IsMapRestored())
         return SQUARE_PLANTED;
     if (square < 0 || !IsTaskStarted())
@@ -425,9 +442,16 @@ void RestorationTask_PickHelper(void)
         SetPickedHelper(mon);
         if (!IsTaskStarted())
         {
-            VarSet(VAR_TASK_STARTED, WildZone_GetSpot() + 1);
-            VarSet(VAR_DEPAVING_SMASHED, 0);
-            VarSet(VAR_DEPAVING_PLANTED, 0);
+            if (IsJobLot())
+            {
+                VarSet(VAR_JOB_LOT, JOB_STARTED);
+            }
+            else
+            {
+                VarSet(VAR_TASK_STARTED, WildZone_GetSpot() + 1);
+                VarSet(VAR_DEPAVING_SMASHED, 0);
+                VarSet(VAR_DEPAVING_PLANTED, 0);
+            }
         }
         UpdateFollowingPokemon();
     }
@@ -440,6 +464,8 @@ void RestorationTask_GetState(void)
         gSpecialVar_Result = TASK_DONE;
     else if (IsTaskStarted())
         gSpecialVar_Result = TASK_STARTED;
+    else if (IsJobLot() && VarGet(VAR_TASK_STARTED) == 0 && VarGet(VAR_JOB_PLANTED) == 0xFFFF)
+        gSpecialVar_Result = TASK_DONE;
     else
         gSpecialVar_Result = VarGet(VAR_TASK_STARTED) ? TASK_BUSY_ELSEWHERE : TASK_NEW;
 }
@@ -486,7 +512,9 @@ void RestorationTask_IsHelperBeside(void)
 
 void Depaving_SmashSquare(void)
 {
-    VarSet(VAR_DEPAVING_SMASHED, VarGet(VAR_DEPAVING_SMASHED) | (1 << gSpecialVar_0x8008));
+    u32 var = IsJobLot() ? VAR_JOB_SMASHED : VAR_DEPAVING_SMASHED;
+
+    VarSet(var, VarGet(var) | (1 << gSpecialVar_0x8008));
     DrawLot();
     DrawWholeMapView();
 }
@@ -494,9 +522,124 @@ void Depaving_SmashSquare(void)
 // VAR_RESULT: the squares left to plant
 void Depaving_PlantSquare(void)
 {
-    VarSet(VAR_DEPAVING_PLANTED, VarGet(VAR_DEPAVING_PLANTED) | (1 << gSpecialVar_0x8008));
+    u32 var = IsJobLot() ? VAR_JOB_PLANTED : VAR_DEPAVING_PLANTED;
+
+    VarSet(var, VarGet(var) | (1 << gSpecialVar_0x8008));
     gSpecialVar_Result = DrawLot();
     DrawWholeMapView();
+}
+
+// The job lot: the same work for pay, as often as the player likes, on a lot that has another shape every time
+#define JOB_SMALLEST 6 // squares
+#define JOB_LARGEST  9
+
+static const struct {u16 item, share;} sJobPay[] = // what turns up in a city lot, in percent
+{
+    {ITEM_FRESH_WATER, 20}, {ITEM_SODA_POP, 15}, {ITEM_LEMONADE, 10}, // from the vending machine that stood here
+    {ITEM_POKE_BALL, 15}, {ITEM_GREAT_BALL, 10},
+    {ITEM_HARD_STONE, 10}, {ITEM_MIRACLE_SEED, 10}, {ITEM_METAL_COAT, 6}, {ITEM_IRON, 4},
+};
+
+// The squares next to one of the shape, a bit each
+static u32 BesideShape(u32 shape)
+{
+    u32 column0 = 0x1111, column3 = 0x8888; // four by four
+
+    return ((shape << MAX_SIDE) | (shape >> MAX_SIDE) | ((shape & ~column3) << 1) | ((shape & ~column0) >> 1)) & ~shape & 0xFFFF;
+}
+
+// The scripts' own
+
+// A shape in one piece, all of it paved
+void Job_NewShape(void)
+{
+    u32 squares = RandomUniform(RNG_NONE, JOB_SMALLEST, JOB_LARGEST), shape = 1 << (Random() % 16);
+
+    while (--squares)
+    {
+        u32 beside = BesideShape(shape), square = Random() % 16;
+
+        while (!((beside >> square) & 1))
+            square = (square + 1) % 16;
+        shape |= 1 << square;
+    }
+    VarSet(VAR_JOB_LOT, JOB_WAITING);
+    VarSet(VAR_JOB_SMASHED, 0);
+    VarSet(VAR_JOB_PLANTED, ~shape & 0xFFFF);
+}
+
+void Job_Redraw(void)
+{
+    DrawLot();
+    DrawWholeMapView();
+}
+
+// VAR_RESULT: whether this is the job lot
+void Job_IsHere(void)
+{
+    gSpecialVar_Result = IsJobLot();
+}
+
+// VAR_RESULT: whether the gardener of a finished town lot knows of one
+void Job_IsThere(void)
+{
+    gSpecialVar_Result = VarGet(VAR_JOB_LOT) != 0 && !IsJobLot();
+}
+
+// From a town. The player comes back to a tile beside the gardener that can be walked on in the finished park
+void Job_Go(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    struct ObjectEvent *gardener = &gObjectEvents[gSelectedObjectEvent], *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    s16 x = player->currentCoords.x, y = player->currentCoords.y;
+    u32 direction, job = VarGet(VAR_JOB_LOT);
+
+    for (direction = DIR_SOUTH; direction <= DIR_EAST; direction++)
+    {
+        s16 atX = gardener->currentCoords.x, atY = gardener->currentCoords.y;
+        u32 block;
+
+        MoveCoords(direction, &atX, &atY);
+        block = layout->map[(atY - MAP_OFFSET) * layout->width + atX - MAP_OFFSET];
+        if ((block & ~MAPGRID_METATILE_ID_MASK) == GROUND)
+        {
+            x = atX;
+            y = atY;
+            break;
+        }
+    }
+    SetDynamicWarpWithCoords(0, gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum, WARP_ID_NONE, x - MAP_OFFSET, y - MAP_OFFSET);
+    SetWarpDestination(job >> 8, job & 0xFF, WARP_ID_NONE, JOB_LOT_X, JOB_LOT_Y);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+}
+
+void Job_Leave(void)
+{
+    SetWarpDestinationToDynamicWarp(0);
+    DoWarp();
+    ResetInitialPlayerAvatarState();
+}
+
+// The last square is planted. VAR_0x800A: the pay
+void Job_Finish(void)
+{
+    u32 i, roll = Random() % 100;
+
+    VarSet(VAR_JOB_LOT, JOB_WAITING);
+    for (i = 0; i < ARRAY_COUNT(sJobPay) - 1 && roll >= sJobPay[i].share; i++)
+        roll -= sJobPay[i].share;
+    gSpecialVar_0x800A = sJobPay[i].item;
+}
+
+// VAR_RESULT: whether the helper may follow only from now on, its nickname in STR_VAR_1
+void Job_RewardHelper(void)
+{
+    struct Pokemon *mon = RestorationTask_GetHelper();
+    bool32 isFirst = mon != NULL && !GetMonData(mon, MON_DATA_MAY_FOLLOW);
+
+    RestorationTask_RewardHelper();
+    gSpecialVar_Result = isFirst;
 }
 
 // Hollow logs (T2): fallen logs of three tiles in a forest map. The layout holds them hollow, and the map's load script draws the closed

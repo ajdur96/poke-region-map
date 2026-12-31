@@ -5,7 +5,7 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/pla
     python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
-overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town. Each restores its own portion only.
+overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
 A second playthrough goes from the forest to the lake south of the meadow, and past the cave to the reef in the sea (lakeTest.py): the party of the first one is full.
 Exit code 0 when every step held.
 """
@@ -16,7 +16,7 @@ from hollowLogsTest import carveAll
 from lakeTest import chaseAll
 from meadowTest import MEADOW, clearAll, sideAt
 from roostTest import smashAll
-from taskScene import REPO, Scene
+from taskScene import REPO, WAYS, Scene, Walker, walkTest
 
 PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'playtest-package')
 
@@ -58,7 +58,8 @@ def playFirst(s):
     actions += s.cross('right') + s.warp() + ['shot|the cave|60'] + smashAll(s, 3, 4)
     s.done.add(s.spot)
     actions += s.warp() + ['shot|out of the cave|60'] + s.cross('left')
-    actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60'] + depaveAll(s, 4, 5)
+    actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60']
+    actions += depaveAll(s, 4, 5) + workJob(s, 5)
     return s.play(actions)
 
 
@@ -79,6 +80,41 @@ def playLake(s):
     s.walker.people |= growth(s)
     actions += s.cross('right') + s.cross('right') + ['shot|the sea|60']
     return s.play(actions + chaseAll(s, 6, 'Krabby', 3, True), 'lake')
+
+
+JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left
+
+
+def workJob(s, slot):
+    """From the finished town lot to the job lot and back: one paid run, and the next one is offered in another shape."""
+    town, name = s.file['map']['id'], next(m for m in s.files if m.endswith('_JOBLOT'))
+    gardener, home = s.person('Depaving_EventScript_Gardener'), s.here
+    actions = [*s.walker.goBeside(gardener), 'tap|A: it blooms|A|300', *['tap|read on|B|300'] * 3, 'shot|come along|1', 'tap|yes|A|500']
+    s.file = s.files[name]
+    s.people, s.here = s.file['map']['object_events'], walkTest.mapId(s.engine, s.file['map']['name'])
+    s.walker = Walker(s.file['blocks'], {(p['x'], p['y']) for p in s.people}, (11, 23))
+    walker, foreman = s.walker, s.person('Job_EventScript_Foreman')
+    actions += [f'at|at the job lot|11|23|{s.here[0]}|{s.here[1]}|600', 'tap|settle|-|60', 'shot|the job lot|1', f'poke|lay a shape the test knows|{s.varAt("VAR_TEMP_0")}|{~JOB & 0xFFFF}', *s.save(), 'shot|the shape|1',
+                *walker.goBeside(foreman), 'tap|A: a job|A|300', 'tap|read on|B|300', 'shot|the offer|1', 'tap|yes|A|300', 'tap|who will help|A|300', *['tap|down the party|DOWN|20'] * slot, 'tap|Machop|A|400',
+                'tap|the foreman answers|-|120', *['tap|read on|B|300'] * 3]
+    left, smashed = {(k % 4, k // 4): [(3 + k % 4*4 + i, 4 + k // 4*4 + j) for j in range(4) for i in range(4)] for k in range(16) if JOB >> k & 1}, 0
+    while left:
+        actions += [*walker.goBeside(*(c for cells in left.values() for c in cells)), s.follows('Machop')]
+        i, j = WAYS[walker.way]
+        at = next(k for k, cells in left.items() if (walker.at[0] + i, walker.at[1] + j) in cells)
+        del left[at]
+        k = at[1]*4 + at[0]
+        smashed |= 1 << k
+        actions += [f'tap|A on pavement {k}|A|4', s.var(f'square {k} smashed', 'VAR_TEMP_5', smashed), 'tap|the helper steps back|-|160', f'tap|A on soil {k}|A|4',
+                    s.var(f'square {k} planted', 'VAR_TEMP_0', ~JOB & 0xFFFF | smashed), 'tap|settle|-|60', f'shot|square {k} done|1']
+    actions += [s.var('the run is over', 'VAR_TEMP_6', 0xFFFE), 'tap|settle|-|200', 'shot|planted|1', 'tap|read on|B|300', 'shot|the pay|1', *['tap|read on|B|300'] * 3, *walker.goBeside(foreman), 'tap|A: another one|A|300',
+                'tap|read on|B|300', 'shot|another one|1', 'tap|yes|A|300', s.var('all paved again', 'VAR_TEMP_5', 0), 'shot|a new shape|60', 'tap|who will help|A|300', 'tap|nobody|B|400', *['tap|read on|B|300'] * 3]
+    walker.people |= {(x, y) for y in range(4, 20) for x in range(3, 19)}
+    out = [(p['x'], p['y']) for p in s.file['map']['coord_events']]
+    actions += walker.goBeside(*out)
+    s.file, s.here = s.files[town], home
+    x, y = next((gardener[0] + i, gardener[1] + j) for i, j in ((0, 1), (0, -1), (-1, 0), (1, 0)) if s.file['blocks']['collision'][gardener[1] + j][gardener[0] + i] == 0 and s.file['blocks']['elevation'][gardener[1] + j][gardener[0] + i] == 3)
+    return actions + [f'go|back to the town|{walker.way}|{x}|{y}|{home[0]}|{home[1]}|600', 'tap|settle|-|60', 'shot|the park|1']
 
 
 def main():
