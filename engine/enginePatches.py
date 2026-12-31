@@ -333,20 +333,46 @@ def setConfig(engine, name):
 
 
 def surfSheets(engine):
-    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones when $SURF_ART names a copy of them. Needs Pillow."""
+    """Surf sprites (engine/surfMons/buildSurfSheets.py), with the drawn ones from surfArt.py unless $SURF_ART is "none". Needs Pillow and git."""
     sys.path.insert(0, os.path.join(HERE, 'surfMons'))
     try:
         import buildSurfSheets
     except ImportError as err:
         raise EnginePatchError(f'surfMons needs Pillow (Ubuntu: python3-pil): {err}')
     try:
-        report = buildSurfSheets.build(engine, os.environ.get('SURF_ART'))
-    except buildSurfSheets.SurfSheetError as err:
+        report = buildSurfSheets.build(engine, buildSurfSheets.surfArt.find(os.environ.get('SURF_ART')))
+    except (buildSurfSheets.SurfSheetError, buildSurfSheets.surfArt.SurfArtError) as err:
         raise EnginePatchError(f'surfMons: {err}')
     return f'{len(report["art"])} surf sprites from the art, {len(report["follower"])} made from followers'
 
 
+def gymLeaders(engine):
+    """Walking and battle sprites for the leaders the engine lacks (engine/gymLeaders/addGymLeaders.py), downloaded. Needs Pillow."""
+    sys.path.insert(0, os.path.join(HERE, 'gymLeaders'))
+    try:
+        import addGymLeaders
+    except ImportError as err:
+        raise EnginePatchError(f'gymLeaders needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        return f'{len(addGymLeaders.build(engine))} gym leaders added'
+    except (addGymLeaders.GymLeaderError, addGymLeaders.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'gymLeaders: {err}')
+
+
+def aquaTileset(engine, name):
+    """A tileset of Team Aqua's Asset Repo (engine/aquaTileset.py), downloaded. Needs Pillow."""
+    try:
+        import aquaTileset as aqua
+    except ImportError as err:
+        raise EnginePatchError(f'{name} needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        return aqua.write(engine, name)
+    except (aqua.AquaError, aqua.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'{name}: {err}')
+
+
 GENERATORS = {'surfMons': surfSheets,
+              'gymLeaders': gymLeaders,
               'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
               'bridgeEnds': lambda engine: addMetatiles(engine, 'bridgeEnds'),
               'skyPillarRoof': lambda engine: addMetatiles(engine, 'skyPillarRoof'),
@@ -366,6 +392,9 @@ GENERATORS = {'surfMons': surfSheets,
               'mansionHalls': lambda engine: newTileset(engine, 'mansionHalls'),
               'newMauville': lambda engine: newTileset(engine, 'newMauville'),
               'powerPlant': lambda engine: newTileset(engine, 'powerPlant'),
+              'coralReef': lambda engine: aquaTileset(engine, 'coralReef'),
+              'shadyForest': lambda engine: aquaTileset(engine, 'shadyForest'),
+              'brickSewer': lambda engine: aquaTileset(engine, 'brickSewer'),
               'sewer': lambda engine: newTileset(engine, 'sewer'),
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),

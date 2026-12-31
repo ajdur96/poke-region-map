@@ -66,7 +66,7 @@ function withAdded(kb, added){
       tiles[m.id] = { ...tiles[m.like] }; cells[m.id] = [[m.collision, m.elevation, 0]]; continue;
     }
     if (m.id - NUM_PRIMARY !== tiles.length) throw new Error(`${sec}: metatile ${m.id} does not follow the ${tiles.length} already there`);
-    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]), ...(m.behaviour ? { behaviour:m.behaviour } : {}) }); cells[m.id] = [[m.collision, m.elevation, 0]];
+    tiles.push({ ...(m.like < NUM_PRIMARY ? kb.tilesets.general[m.like] : tiles[m.like - NUM_PRIMARY]), ...(m.behaviour ? { behaviour:m.behaviour } : {}) }); cells[m.id] = [[m.collision, m.elevation, 0], ...(m.alsoShut ? [[1, 0, 0]] : [])];
   }
   return { ...kb, tilesets:{ ...kb.tilesets, [sec]:tiles }, cells:{ ...kb.cells, [sec]:cells } };
 }
@@ -245,8 +245,8 @@ function tricked(f, cells, K, bad){
 
 // What lies under the dive spots (diveSpot.js): the diver gets from the square's deep water along the seabed to the reward and back, comes up nowhere but
 // where there is water above, and nobody gets to the reward without a dive.
-function dives(kb, list, squares){
-  const rooms = list.flatMap(d => [d.seabed, ...(d.passage ? [d.passage, ...d.rooms] : [])].map(f => ({ ...f, sec:f.secondary, of:d }))), t = technical(kb, 'general', rooms, []), issues = t.issues.slice();
+function dives(kb, list, squares, approved = null){
+  const rooms = list.flatMap(d => [d.seabed, ...(d.passage ? [d.passage, ...d.rooms] : [])].map(f => ({ ...f, sec:f.secondary, of:d }))), t = technical(kb, 'general', rooms, [], approved), issues = t.issues.slice();
   const flood = (cells, w, from, pass) => { const seen = new Set(from); for (const c of seen) for (const n of [c - w, c + w, c % w ? c - 1 : -1, (c + 1) % w ? c + 1 : -1]) if (cells[n] && !seen.has(n) && pass(cells[n], cells[c])) seen.add(n); return seen; }, dry = v => !v.coll;
   for (const d of list){
     const q = squares[d.square], w = q.w || 36, top = q.blocks.map(unpack), T = kbIndex(kb, q.secondary || 'petalburg'), B = kbIndex(kb, d.seabed.secondary), bed = d.seabed.blocks.map(unpack), at = ([x, y], W = w) => y*W + x, bad = (rule, room = 'Seabed') => issues.push({ square:d.square, room, rule });

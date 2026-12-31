@@ -85,6 +85,77 @@ decompilation of Pokémon Emerald, are © Nintendo / GAME FREAK. They appear in:
   tests/fixtures/route101-package/   (tools/export/exportMap.py; Route 101's
                                       map header, events and block data)
 
+Surf sprites: a ROM built with the "surfMons" patch set draws the Pokémon you
+surf on with art from Team Aqua's Asset Repo
+(https://github.com/TeamAquasHideout/Team-Aquas-Asset-Repo, maintained by
+Pawkkie, PCG06 and Archie), whose readme makes its assets free to use and edit,
+with credit. The build downloads it (engine/teamAqua.py); none of it is
+kept in this repository. A ROM shared with these sprites should carry this list.
+  Avara: Tentacool, Tentacruel, Wartortle
+  EduarPokeN: Corphish, Crawdaunt, Whiscash; improved the raft that several
+    small Pokémon use
+  Hestia: Wailmer, with credit to Kyle-Dove
+  Nolo33LP: Pichu, Pikachu, Raichu (edited by Jordank), Clamperl, Huntail,
+    Gorebyss, Latias, Latios, Rayquaza
+  Surskitty: Kangaskhan, Nidoking, Nidoqueen, Quagsire, Swampert, Kyogre
+  ansh746: Kingler
+  emme97 (eMMe97): Squirtle, Blastoise
+  michelle soto: Dratini, Carvanha; made the raft
+  pokets: Snorlax (animation adjusted by Jordank), Sharpedo, Wailord, Barboach,
+    Feebas, Relicanth, Luvdisc, Surskit, Masquerain, Zangoose
+  wally-217: Lickitung
+  Various Artists (HGSS Edits): every other one, edited from the follower
+    sprites of Pokémon HeartGold and SoulSilver. The artists the repo could
+    verify: Ghoulslash, grunt-lucas, Slawter666, Surskitty, wally-217. Lugia's
+    flying sprite was adapted by Jordank.
+Who drew what is as given by that repo and by the project its sprites come from,
+https://github.com/Shiny-Miner/dynamic_surf_ows_masters-expansion (Shiny-Miner,
+Ansh and Jordank, after Ghoulslash and Slawter666).
+Surf sprites for all other Pokémon are made from pokeemerald-expansion's
+follower sprites.
+
+Gym leaders: a ROM built with the "gymLeaders" patch set draws Johto's and
+Sinnoh's leaders with art from the same repo, on the same terms. The build
+downloads it; none of it is kept in this repository.
+  Black Fragrant (Pokémon FireGold): Falkner, Bugsy, Whitney, Morty, Chuck,
+    Jasmine, Pryce, Clair
+  PurrfectDoodle (Eva): walking sprites of Roark, Gardenia, Candice
+  spilledpizza: the other walking sprites of Sinnoh's leaders and all their
+    battle sprites, with credit to TheWiggliestJiggliest, RichardPT,
+    robloxmaster376, The Spriters Resource and The Radiant Quartz/Prismatic
+    Platinum team
+
+Coral reef: a ROM built with the "coralReef" patch set draws some sea floors
+with "Underwater Reef Secondary" from the same repo, on the same terms, in
+deeper colours. The build downloads it; none of it is kept in this repository.
+  Ekat (https://www.deviantart.com/ekat99), Vurtax, Heartlessdragoon
+
+Brick sewer: a ROM built with the "brickSewer" patch set draws some sewers with
+"Sewer Secondary" from the same repo, on the same terms. The build downloads it;
+none of it is kept in this repository. The steps down and the light at the way
+out are this project's.
+  Magiscarf (the platform and the round drain), Kyle Dove (the barrel), Kane89
+    (the pipes), Aveontrainer (compiled them all:
+    https://www.deviantart.com/aveontrainer/art/Sewer-Tileset-850245031), Rahtak
+    (made them insertable)
+
+Shady forest: a ROM built with the "shadyForest" patch set draws some deep
+forests with "Shady Forest Secondary" from the same repo, on the same terms. The
+build downloads it; none of it is kept in this repository. The ponds in it are
+Pokémon Emerald's own in darker colours. Assembled by Yumekua, made insertable
+by Rahtak, from art by (as that repo names them):
+  Ekat99, Heartlessdragoon, Vurtax, Redblueyellow, Heartless Dragoon,
+    Morlockhater, Nemu, Ross Hawkins, Pokemon Dawn Team, Slimshady,
+    Thedeadheroalistar, The-Red-Ex, Zein, Fabnt, Idilio, Silverdeoxys563,
+    Puggsoy, Aveontrainer, Alistar, Shyinn, Dragoon, War8, SteamyJ,
+    Anonaplacca, Dasani, Zeo, Pokémon Rejuvenation Team, 125scratch, aj
+    nitro, Akiazurka, Aleclom, Anonalpacca, Bacon, Cuddlesthefatcat,
+    Dawnbronze, french orange, J-Treecko252, Labs, Lennybitao, Matheus123,
+    Mr. C, oceanside, ploaj, Pokemon Reborn Team, Random Talking Bush, Remy,
+    robbydude, RocketSeviperShadow, Seiyouh, snuffles5, spherical ice, taka
+    Digi and Joe Schmoe, The Purple Stuff, The Red-Ex, TheWildDeadHero,
+    Tonberry2k, XDinky, Skidmarc25
+
 ------------------------------------------------------------------------
 3. Other data credits
 ------------------------------------------------------------------------

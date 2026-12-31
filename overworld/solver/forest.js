@@ -10,6 +10,7 @@
 //   ledges    jumped off to the south, right across a passage where there is another way round, else in the open;
 //             from every tile every other can still be reached
 //   ponds     in clearings, with a tile of ground or more all round
+// The second look is Team Aqua's dark pines (engine/shadyForest), drawn the same way: some trees are green among the blue ones, and stumps and dead trees stand on open ground.
 (function (root){
 'use strict';
 
@@ -84,14 +85,15 @@ function draw(L, style, k, heading, r, legal){
 
   // tiles
   const id = new Uint16Array(w*h), T = L.tree, tile = (x, y) => y*w + x, soft = new Set(L.mud ? [...Object.values(L.mud), L.mudWet] : []), ground = c => id[c] === L.grass || id[c] === L.tall || id[c] === L.tallFoot || soft.has(id[c]);
+  const two = v => (Array.isArray(v) ? v : [v, v]);          // a tile, or its west and its east half
   const mid = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : id[y*w + x]);
   for (let j = 0; j < V; j++) for (let i = 0; i < U; i++){
     const v = unit[at(i, j)], up = j ? unit[at(i, j - 1)] : TREE, down = j < V - 1 ? unit[at(i, j + 1)] : TREE, left = free(i - 1, j), right = free(i + 1, j), x = 2*i, y = 2*j, put = (a, b, c, d) => { id[tile(x, y)] = a; id[tile(x + 1, y)] = b; id[tile(x, y + 1)] = c; id[tile(x + 1, y + 1)] = d; };
-    if (v === PATH) put(L.path, L.path, L.path, L.path);
+    if (v === PATH) put(...two(L.path), ...two(L.path));
     else if (v === TREE) put(up === OPEN && left ? T.topW : T.top[0], up === OPEN && right ? T.topE : T.top[1], ...(down === OPEN ? [left ? T.footW : T.foot[0], right ? T.footE : T.foot[1]] : T.body));
     else put(L.grass, L.grass, ...(down === TREE ? T.crown : [L.grass, L.grass]));
   }
-  for (const { side, i, j } of gates){ const x = 2*i, y = 2*j; for (let a = -2; a < 4; a++) id[tile(x + a, y)] = a === 0 || a === 1 ? L.gate[side] : L.low; if (side === 'S') for (const a of [0, 1]) id[tile(x + a, y + 1)] = L.path; }
+  for (const { side, i, j } of gates){ const x = 2*i, y = 2*j; for (let a = -2; a < 4; a++) id[tile(x + a, y)] = a === 0 || a === 1 ? two(L.gate[side])[a] : two(L.low)[a & 1]; if (side === 'S') for (const a of [0, 1]) id[tile(x + a, y + 1)] = two(L.path)[a]; }
   const near = c => gates.some(({ side, i, j }) => { const x = c % w - 2*i, y = ((c/w) | 0) - 2*j; return x > -3 && x < 4 && (side === 'N' ? y >= 0 && y < 4 : y <= 1 && y > -4); });          // kept clear in front of a gate
 
   // a pond or two, in clearings big enough
@@ -133,7 +135,7 @@ function draw(L, style, k, heading, r, legal){
     for (let c = 0; c < w*h; c++) if ((id[c] === L.tall || id[c] === L.tallFoot) && (!fits(c % w, (c/w) | 0) || (id[c] === L.tallFoot && id[c - w] !== L.tall))){ id[c] = L.grass; again = true; } }
   for (let c = 0; c < w*h; c++) if (id[c] === L.tall && !fits(c % w, (c/w) | 0)) id[c] = L.grass;
 
-  const start = tile(2*gates[0].i, 2*gates[0].j), crown = c => (T.crown.includes(id[c]) || T.crownTall.includes(id[c])) && id[c - w] !== L.low, walks = c => ground(c) || crown(c) || id[c] === P.bank || id[c] === L.gate.N || id[c] === L.gate.S, isLedge = c => L.ledge.includes(id[c]);
+  const start = tile(2*gates[0].i, 2*gates[0].j), crown = c => (T.crown.includes(id[c]) || T.crownTall.includes(id[c])) && !two(L.low).includes(id[c - w]), ways4 = new Set([L.gate.N, L.gate.S].flatMap(two)), walks = c => ground(c) || crown(c) || id[c] === P.bank || ways4.has(id[c]), isLedge = c => L.ledge.includes(id[c]);
   const reach = (back = false) => { const dist = new Int32Array(w*h).fill(-1), todo = [start]; dist[start] = 0; for (const c of todo) for (const [dx, dy] of Object.values(STEP)){
     let n = c + dy*w + dx; if (isLedge(n)){ if (dy !== (back ? -1 : 1)) continue; n += dy*w; } if (n >= 0 && n < w*h && walks(n) && dist[n] < 0){ dist[n] = dist[c] + 1; todo.push(n); } } dist.count = todo.length; return dist; };
   const all = id.reduce((n, _, c) => n + walks(c), 0); let dist = reach(); if (dist.count !== all) return no('ground cut off');
@@ -158,9 +160,23 @@ function draw(L, style, k, heading, r, legal){
   if (leaves) ways[k === last ? 'exit' : 'on'] = tile(2*gates[1].i, 2*gates[1].j);
   else { let far = -1; for (let c = 0; c < w*h; c++) if (ground(c) && dist[c] > dist[far < 0 ? start : far]) far = c; ways.end = far; }
   const goal = ways.on ?? ways.exit ?? ways.end; if (dist[goal] < pick(style.gateSteps)) return no('its ends too close together');
-  const level = new Map([[P.bank, 3], ...L.ledge.map(i => [i, 0]), ...Object.values(L.gate).map(i => [i, 0])]);
+  const level = new Map([[P.bank, 3], ...L.ledge.map(i => [i, 0]), ...[...ways4].map(i => [i, 0])]);
   const cells = Array.from(id, (m, c) => (wet[c] ? [m, 0, 1] : walks(c) ? [m, 0, level.has(m) ? level.get(m) : 3] : [m, 1, 0]));
-  return { w, h, cells, ways, bridges:[], lakes, ledges, walked:all, steps:dist[goal], gates:Object.fromEntries(gates.map((g, n) => [Object.keys(ways)[n], g.side])) };
+  const less = L.shades ? shadeIn() : 0;
+  return { w, h, cells, ways, bridges:[], lakes, ledges, walked:all - less, steps:dist[goal], gates:Object.fromEntries(gates.map((g, n) => [Object.keys(ways)[n], g.side])) };
+
+  // some trees in the other colour, ground that varies, and what stands on it with open ground all round. -> how many tiles that takes
+  function shadeIn(){
+    const S = L.shades, green = Uint8Array.from(unit, v => v === TREE && r() < style.green), tint = (i, j) => (j < V && green[at(i, j)] ? 1 : 0), paint = (c, m) => { cells[c] = [m, cells[c][1], cells[c][2]]; }; let taken = 0;
+    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) for (const e of [0, 1]){ const own = tint(i, j), next = tint(i, j + 1), c = tile(2*i + e, 2*j), low = c + w;
+      if (unit[at(i, j)] === TREE){ paint(c, S.body[own][e]); paint(low, id[low] === T.body[e] ? S.footTip[own][next][e] : S.foot[own][e]); }
+      else if (id[low] === T.crown[e]) paint(low, S.tip[next][e]); else if (id[low] === T.crownTall[e]) paint(low, S.tipTall[next][e]); }
+    const bare = c => id[c] === L.grass && cells[c][0] === L.grass, clear = c => [-w - 1, -w, -w + 1, -1, 0, 1, w - 1, w, w + 1].every(d => ground(c + d) && !near(c + d)) && !Object.values(ways).includes(c);
+    for (let t = 0, left = Math.round(style.stands*w*h); t < 2000 && left > 0; t++){ const c = plain[Math.floor(r()*plain.length)], tall = r() < 0.5; if (!bare(c) || !clear(c) || (tall && (!bare(c - w) || !clear(c - w)))) continue;
+      cells[c] = [tall ? S.dead[1] : S.stump, 1, 0]; if (tall){ cells[c - w] = [S.dead[0], 0, 3]; id[c - w] = 0; } id[c] = 0; taken++; left--; }          // no longer ground, so nothing else stands beside it
+    for (let c = 0; c < w*h; c++) if (bare(c) && r() < style.varied) paint(c, S.ground[r() < 0.8 ? 0 : 1]);
+    return taken;
+  }
 }
 
 // The parts of one forest. heading: from its first door to its second, in tiles; without one the last part is a dead end

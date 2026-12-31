@@ -84,20 +84,42 @@ class Scene:
 
         forge = mf.readJson(os.path.join(package, 'forge_package.json'))
         self.start = start = forge['quickStart']
-        self.file = next(m for m in (mf.readJson(os.path.join(package, e['file'])) for e in forge['maps']) if m['map']['id'] == start['map'])
-        self.people = self.file['map']['object_events']
-        spots = tables['restoration']['spots']
-        spot = spots[next(forge for forge, solved in maps.items() if solved == start['map'])]
-        self.here, self.saveBlock = walkTest.mapId(engine, self.file['map']['name']), walkTest.symbolAddress(engine, 'gSaveBlock1Ptr')
+        self.files = {m['map']['id']: m for m in (mf.readJson(os.path.join(package, e['file'])) for e in forge['maps'])}
+        self.spots, self.maps = tables['restoration']['spots'], maps
+        self.saveBlock = walkTest.symbolAddress(engine, 'gSaveBlock1Ptr')
         self.vars, self.flags = walkTest.saveOffset(engine, 'vars'), walkTest.saveOffset(engine, 'flags')
+        self.done = set()       # the spots of tasks done before the one the player is at
         self.main, self.overworld = walkTest.symbolAddress(engine, 'gMain'), (walkTest.symbolAddress(engine, 'CB2_Overworld') | 1).to_bytes(4, 'little').hex()
         self.newGame()
-        flag = c['FLAG_RESTORED_SPOT_1'] - 1
-        self.unrestored = f'flag|not restored yet|{flag + spot}|0|-|10'
-        self.restored = [f'flag|the portion is restored|{flag + spot}|1|-|300', *[f'flag|portion {n} is not|{flag + n}|0|-|10' for n in sorted(set(spots.values()) - {spot})]]
 
     def newGame(self):
-        self.walker = Walker(self.file['blocks'], {(p['x'], p['y']) for p in self.people}, (self.start['x'], self.start['y']))
+        self.enter(self.start['map'], (self.start['x'], self.start['y']))
+        self.first = self.here
+
+    def enter(self, name, at):
+        """The player is on this map now: self.file, people, walker and what its restoration looks like."""
+        self.file = self.files[name]
+        self.people = self.file['map']['object_events']
+        self.here = walkTest.mapId(self.engine, self.file['map']['name'])
+        self.walker = Walker(self.file['blocks'], {(p['x'], p['y']) for p in self.people}, at)
+        spot, flag = self.spots[next(forge for forge, solved in self.maps.items() if solved == name)], self.c['FLAG_RESTORED_SPOT_1'] - 1
+        self.unrestored = f'flag|not restored yet|{flag + spot}|0|-|10'
+        self.restored = [f'flag|the portion is restored|{flag + spot}|1|-|300', *[f'flag|portion {n} is not|{flag + n}|0|-|10' for n in sorted(set(self.spots.values()) - {spot} - self.done)]]
+        self.spot = spot
+
+    def cross(self, direction):
+        """Off the map's edge onto the one there, where no tall grass is in the way."""
+        way = {'up': 'UP', 'down': 'DOWN'}[direction]
+        name = next(e['map'] for e in self.file['map']['connections'] if e['direction'] == direction and e['offset'] == 0)
+        there, here = self.files[name], self.file['blocks']
+        last, first = len(here['metatile']) - 1, len(there['blocks']['metatile']) - 1
+        fromY, toY = (0, first) if way == 'UP' else (last, 0)
+        beyond = Walker(there['blocks'], set(), None)
+        outside = [(x, fromY + WAYS[way][1]) for x in range(len(here['metatile'][0])) if self.walker.free(x, fromY) and beyond.free(x, toY)]
+        steps = self.walker.goBeside(*outside)
+        x = self.walker.at[0]
+        self.enter(name, (x, toY))
+        return [*steps, f'go|to {name}|{way}|{x}|{toY}|{self.here[0]}|{self.here[1]}|400']
 
     def person(self, script):
         return next((p['x'], p['y']) for p in self.people if p['script'] == script)
@@ -129,7 +151,7 @@ class Scene:
         with open(path, 'w', encoding='utf-8') as f:
             f.write('\n'.join(actions) + '\n')
         try:
-            subprocess.run([compileDriver('scriptDriver', out), self.rom, out, f'0x{self.saveBlock:08X}', str(self.flags), *map(str, self.here), str(self.start['x']), str(self.start['y']), path], timeout=self.timeout)
+            subprocess.run([compileDriver('scriptDriver', out), self.rom, out, f'0x{self.saveBlock:08X}', str(self.flags), *map(str, self.first), str(self.start['x']), str(self.start['y']), path], timeout=self.timeout)
         except subprocess.TimeoutExpired:
             print(f'driver stopped after {self.timeout}s')
         try:

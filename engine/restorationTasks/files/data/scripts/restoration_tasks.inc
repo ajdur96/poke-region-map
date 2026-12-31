@@ -76,8 +76,7 @@ Depaving_EventScript_Pavement::
 	lockall
 	callnative RestorationTask_FindHelper
 	goto_if_eq VAR_RESULT, FALSE, Depaving_EventScript_WontBudge
-	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
-	call EventScript_FollowerFieldMove
+	call RestorationTask_EventScript_HelperStepsUp
 	playse SE_M_ROCK_THROW
 	callnative Depaving_SmashSquare
 	copyvar VAR_0x8009, VAR_0x8006
@@ -87,8 +86,7 @@ Depaving_EventScript_Pavement::
 	setvar VAR_0x8007, 3
 	special ShakeCamera
 	waitstate
-	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
-	call Depaving_EventScript_SwapBack
+	call RestorationTask_EventScript_HelperStepsBack
 	switch VAR_0x8009
 	case DIR_NORTH, Depaving_EventScript_FaceUp
 	case DIR_SOUTH, Depaving_EventScript_FaceDown
@@ -98,13 +96,26 @@ Depaving_EventScript_PavementEnd:
 	releaseall
 	end
 
+@ The helper changes places with the player to do its work; VAR_0x8006 is the way the player faces. Right after it was picked it still
+@ stands where the player does, and then nobody moves: the swap would walk the player into what they are facing
+RestorationTask_EventScript_HelperStepsUp:
+	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
+	specialvar VAR_0x8006, GetPlayerFacingDirection
+	callnative RestorationTask_IsHelperBeside
+	call_if_eq VAR_RESULT, TRUE, EventScript_FollowerFieldMove
+	return
+
 @ The helper's jump leaves it held by the script, so it doesn't follow the player's step by itself
-Depaving_EventScript_SwapBack:
+RestorationTask_EventScript_HelperStepsBack:
+	callnative RestorationTask_IsHelperBeside
+	goto_if_eq VAR_RESULT, FALSE, RestorationTask_EventScript_NoStep
+	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
 	switch VAR_0x8005
 	case DIR_NORTH, Depaving_EventScript_HelperUp
 	case DIR_SOUTH, Depaving_EventScript_HelperDown
 	case DIR_WEST, Depaving_EventScript_HelperLeft
 	case DIR_EAST, Depaving_EventScript_HelperRight
+RestorationTask_EventScript_NoStep:
 	return
 
 Depaving_EventScript_HelperUp:
@@ -357,8 +368,7 @@ HollowLogs_EventScript_Log::
 	lockall
 	callnative RestorationTask_FindHelper
 	goto_if_eq VAR_RESULT, FALSE, HollowLogs_EventScript_JustALog
-	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
-	call EventScript_FollowerFieldMove
+	call RestorationTask_EventScript_HelperStepsUp
 	playse SE_M_CUT
 	delay 16
 	playse SE_M_CUT
@@ -368,8 +378,7 @@ HollowLogs_EventScript_Log::
 	callnative HollowLogs_CarveLog
 	copyvar VAR_0x8007, VAR_RESULT
 	waitse
-	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
-	call Depaving_EventScript_SwapBack
+	call RestorationTask_EventScript_HelperStepsBack
 	switch VAR_0x800B
 	case DIR_NORTH, HollowLogs_EventScript_FaceUp
 	case DIR_SOUTH, HollowLogs_EventScript_FaceDown
@@ -602,8 +611,7 @@ Meadow_EventScript_Growth::
 	lockall
 	callnative RestorationTask_FindHelper
 	goto_if_eq VAR_RESULT, FALSE, Meadow_EventScript_TooThick
-	setflag FLAG_SAFE_FOLLOWER_MOVEMENT
-	call EventScript_FollowerFieldMove
+	call RestorationTask_EventScript_HelperStepsUp
 	copyvar VAR_0x800B, VAR_0x8006
 	callnative Meadow_DoesHelperBurn
 	copyvar VAR_0x8007, VAR_RESULT
@@ -613,8 +621,7 @@ Meadow_EventScript_Growth::
 	callnative Meadow_ClearPatch
 	copyvar VAR_0x8007, VAR_RESULT
 	waitse
-	getdirectiontoface VAR_0x8005, OBJ_EVENT_ID_FOLLOWER, OBJ_EVENT_ID_PLAYER
-	call Depaving_EventScript_SwapBack
+	call RestorationTask_EventScript_HelperStepsBack
 	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
 	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
 	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft

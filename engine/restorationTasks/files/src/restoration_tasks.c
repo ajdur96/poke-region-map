@@ -13,6 +13,7 @@
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_camera.h"
+#include "field_player_avatar.h"
 #include "fieldmap.h"
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
@@ -446,6 +447,15 @@ void RestorationTask_RewardHelper(void)
     if (mon != NULL)
         SetMonData(mon, MON_DATA_MAY_FOLLOW, &yes);
     SetPickedHelper(NULL);
+}
+
+// VAR_RESULT: whether the helper stands beside the player, to change places with
+void RestorationTask_IsHelperBeside(void)
+{
+    struct ObjectEvent *helper = GetFollowerObject(), *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+
+    gSpecialVar_Result = helper != NULL && !helper->invisible
+                      && abs(helper->currentCoords.x - player->currentCoords.x) + abs(helper->currentCoords.y - player->currentCoords.y) == 1;
 }
 
 void Depaving_SmashSquare(void)

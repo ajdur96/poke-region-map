@@ -11,7 +11,7 @@ const { reached } = require('./lots.js'), { hash32 } = require('./solver.js');
 const SETS = new Set(['petalburg', 'rustboro']);  // the tilesets that have the logs (engine/restorationTasks/drawParkingLot.py)
 const LOG = [0x3DD, 0x3E0, 0x3DF];                // left end, hollow middle, right end
 const GRASS = [1, 4, 13];                         // plain, flowers, tall
-const EDGE = { x:3, y:3 };                        // tiles kept free along the map's edges
+const EDGE = { x:7, y:5 };                        // a neighbour's edge is drawn as laid, with hollow logs: they keep out of sight of it
 const MANY = 4, FEW = 2;                          // logs per map, and the least that will do
 const NEAR = 9;                                   // tiles from the first log to the others
 const id = b => b & 0x3FF, solid = b => (b >> 10) & 3;

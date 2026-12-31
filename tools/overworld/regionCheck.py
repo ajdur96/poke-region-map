@@ -128,6 +128,9 @@ class Region:
         mid, _, _, beh = self.cell(c)
         if mid == CROWN:
             return False
+        under = self.at(m, x, y + 1)
+        if mid in COLUMN_TOP and under and self.cell(under)[0] in COLUMN_MID | COLUMN_FOOT:      # a whole tree
+            return False
         if mid not in GROUND and not any(w in beh for w in WET) and any(X <= x < X + w and Y <= y < Y + h for X, Y, w, h in self.drawn.get(m, ())):
             return False
         sec = 'general' if mid < NUM_PRIMARY else self.maps[m]['layout']['secondary_tileset'].replace('gTileset_', '').lower()

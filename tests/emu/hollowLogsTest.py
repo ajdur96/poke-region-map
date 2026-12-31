@@ -19,8 +19,8 @@ from taskScene import REPO, Scene
 PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'hollow-logs-package')
 
 
-def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER'], 'hollow logs')
+def carveAll(s, n=1, slot=2):
+    """The whole task. n: which of the test build's Pokemon Scyther is; slot: its place in the party."""
     walker, save, c = s.walker, s.save, s.c
     catcher = s.person('HollowLogs_EventScript_Catcher')
     logs = [(p['x'], p['y']) for p in s.people if p['script'] == 'HollowLogs_EventScript_Newcomer']
@@ -28,9 +28,9 @@ def main():
     def hidden(log, value):
         return f'flag|log {log} is {"empty" if value else "lived in"}|{c["FLAG_TEMP_1C"] + log}|{value}|-|60'
 
-    actions = [*s.catch(), *[hidden(i, 1) for i in range(len(logs))],
+    actions = [*s.catch(n), *[hidden(i, 1) for i in range(len(logs))],
                *walker.goBeside(catcher), 'shot|the catcher|20', 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 2, 'shot|the question|1', 'tap|yes|A|200', 'tap|who will help|A|300',
-               *['tap|down the party|DOWN|20'] * 2, 'shot|the party|1', 'tap|Scyther|A|400', 'tap|the catcher answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 3]
+               *['tap|down the party|DOWN|20'] * slot, 'shot|the party|1', 'tap|Scyther|A|400', 'tap|the catcher answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 3]
     carved = 0
     for i, log in enumerate(logs):
         actions += [*walker.goBeside(log), s.follows('Scyther')]
@@ -45,7 +45,12 @@ def main():
                 'shot|restored|60', *['tap|read on|B|300'] * 5, *walker.goBeside(logs[0]), 'tap|A: at home|A|200', 'shot|at home|1', *['tap|close|B|200'] * 2,
                 *walker.goBeside(catcher), 'tap|A: happy|A|300', 'shot|the catcher is happy|1', *['tap|read on|B|300'] * 3, *save(), *[hidden(i, 0) for i in range(len(logs))], 'shot|the end|1']
 
-    sys.exit(0 if s.play(actions) else 1)
+    return actions
+
+
+def main():
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER'], 'hollow logs')
+    sys.exit(0 if s.play(carveAll(s)) else 1)
 
 
 if __name__ == '__main__':

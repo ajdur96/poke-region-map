@@ -69,6 +69,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
           python tools/overworld/regionCheck.py tests/fixtures/hollow-logs-package
           python tools/overworld/regionCheck.py tests/fixtures/meadow-package
+          python tools/overworld/regionCheck.py tests/fixtures/playtest-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
           python tools/overworld/regionCheck.py tests/fixtures/wide-river-package
           python tools/overworld/regionCheck.py tests/fixtures/landmarks-package
@@ -181,6 +182,10 @@ jobs:
         run: |
           python3 -m unittest -v tools/export/testSurfSheets.py
           python3 tests/emu/surfMonTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/surfMons"
+      - name: Gym leaders of Johto and Sinnoh, each met and challenged (rebuilds with a yard they stand in)
+        run: |
+          ENGINE_DIR="$RUNNER_TEMP/engine" python3 -m unittest -v tools/export/testGymLeaders.py tools/export/testAquaTilesets.py
+          python3 tests/emu/gymLeaderTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/gymLeaders"
       - name: Upload the walk screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -208,6 +213,8 @@ jobs:
             ${{ runner.temp }}/regionEncounters/regionEncounterResult.json
             ${{ runner.temp }}/surfMons/surfMonResult.json
             ${{ runner.temp }}/surfMons/*/*.ppm
+            ${{ runner.temp }}/gymLeaders/gymLeaderResult.json
+            ${{ runner.temp }}/gymLeaders/*/*.png
           if-no-files-found: ignore
       - name: Upload the build report
         if: always()
@@ -324,6 +331,10 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/meadow-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/meadow_report.json"
           python3 tests/emu/meadowTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/meadow"
+      - name: Do the tasks one after the other in one game, walking from map to map (C2)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/playtest-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/playtest_report.json"
+          python3 tests/emu/playtestTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/playtest"
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

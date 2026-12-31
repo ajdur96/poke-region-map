@@ -14,7 +14,7 @@ Usage (after tools/export/buildRom.py has built tests/fixtures/region-block-pack
      dive     under water and up again
      fly      away from the water: nothing is left behind
 The ride is read from memory: which template its sprite was made from. Works with or without the drawn art
-(buildRom.py --surf-art). Exit code 0 when every case held.
+(buildRom.py --surf-art none). Exit code 0 when every case held.
 """
 import argparse
 import json

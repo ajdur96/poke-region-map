@@ -3,6 +3,7 @@ own caves show between them, plus those the owner approved (overworld/approvedPa
 
 Usage: python3 tools/overworld/buildCaveRules.py      writes overworld/solver/rules-cave.json
 """
+import collections
 import json
 import os
 import sys
@@ -200,6 +201,97 @@ def gather(v):
 def seabed(kb):
     ids = set(gather(SEABED))
     return {**SEABED, **{d: sorted([a, b] for a, b in {tuple(p[:2]) for p in kb['adjacency']['underwater'][d]} if a in ids and b in ids) for d in ('east', 'south')}}
+
+
+# A coral reef (overworld/solver/seabed.js, engine/coralReef): the seabed's parts in Team Aqua's tiles, and what grows on its sand and its rock
+def reefTiles():
+    n = named('coralReef')
+    pieces = {}
+    for name, i in n.items():
+        base, *at = name.rsplit(' ', 2)
+        if len(at) == 2 and at[0].isdigit() and at[1].isdigit():
+            pieces.setdefault(base, {}).setdefault(int(at[0]), []).append(i)
+    whole = {k: [rows[j] for j in sorted(rows)] for k, rows in pieces.items()}
+    rise = [[n[f'rise {j} W'], *[n[f'rise {j} M']]*3, n[f'rise {j} E']] for j in range(4)]
+    rise[3][2] = n['cave mouth']
+    return {'secondary': 'coralreef', 'music': 'MUS_UNDERWATER', 'top': n['rock'], 'dark': n['sand'], 'light': n['light'], 'weed': n['seaweed'], 'clump': 45,
+            'shade': {s: n[f'sand, light {t}'] for s, t in (('N', 'S'), ('S', 'N'), ('W', 'E'), ('E', 'W'), ('NW', 'SE'), ('NE', 'SW'), ('SW', 'NE'), ('SE', 'NW'))},
+            'wall': {s: [n['wall ' + (f'in {s[2:]}' if s.startswith('in') else s)]] for s in ('S', 'SW', 'SE', 'E', 'W', 'N', 'NW', 'NE', 'inSE', 'inSW', 'inNE', 'inNW')},
+            'mouth': {'at': [2, 3], 'cells': rise}, 'sandPer': 7, 'rockPer': 35,
+            'onSand': [v for k, v in whole.items() if 'on rock' not in k], 'onRock': [v for k, v in whole.items() if 'on rock' in k]}
+
+
+def reefPairs(look):
+    """What may stand beside what on a reef, from the shape of the ground alone: rock at least two tiles thick each way beside sand, its patches of light, the rise over a cave mouth, and
+    whatever grows there wherever the ground it grows on may be. Written without a look at overworld/solver/seabed.js, which it is there to check."""
+    wall, sand, rock, out = look['wall'], look['dark'], look['top'], {'east': set(), 'south': set()}
+
+    def tile(g, x, y):          # g: which cells are rock, one more on every side
+        if not g[y][x]:
+            return sand
+        if not any(all(g[y + j][x + i] for j in (0, b) for i in (0, a)) for a in (-1, 1) for b in (-1, 1)):
+            return None
+        north, south, west, east = not g[y - 1][x], not g[y + 1][x], not g[y][x - 1], not g[y][x + 1]
+        if (north and south) or (west and east):
+            return None
+        side = ('N' if north else 'S' if south else '') + ('W' if west else 'E' if east else '')
+        inner = [d for d, a, b in (('SE', 1, 1), ('SW', -1, 1), ('NE', 1, -1), ('NW', -1, -1)) if not g[y + b][x + a]]
+        if side or not inner:
+            return wall[side][0] if side else rock
+        return wall['in' + inner[0]][0] if len(inner) == 1 else None
+
+    for bits in range(1 << 12):
+        cells = [bits >> k & 1 for k in range(12)]
+        for d, g, other in (('east', [cells[4*j:4*j + 4] for j in range(3)], (2, 1)), ('south', [cells[3*j:3*j + 3] for j in range(4)], (1, 2))):
+            a, b = tile(g, 1, 1), tile(g, *other)
+            if a is not None and b is not None:
+                out[d].add((a, b))
+
+    def scene(rows):
+        for y, row in enumerate(rows):
+            for x, v in enumerate(row):
+                if x + 1 < len(row):
+                    out['east'].add((v, row[x + 1]))
+                if y + 1 < len(rows):
+                    out['south'].add((v, rows[y + 1][x]))
+    s, light = look['shade'], look['light']
+    scene([[sand]*6, [sand, s['NW'], s['N'], s['N'], s['NE'], sand], *[[sand, s['W'], light, light, s['E'], sand]]*2, [sand, s['SW'], s['S'], s['S'], s['SE'], sand], [sand]*6])
+    face = wall['S'][0]
+    # a pool at the map's edge has its light right up to the rock
+    for v in (light, s['N'], s['S']):
+        out['east'] |= {(wall['E'][0], v), (v, wall['W'][0])}
+    for v in (light, s['W'], s['E']):
+        out['south'] |= {(face, v), (v, wall['N'][0])}
+    scene([[rock]*7, *[[rock, *r, rock] for r in look['mouth']['cells'][:3]], [face, *look['mouth']['cells'][3], face], [sand]*7])
+    # a piece: inside, its own neighbours; outside, whatever the bare ground may stand by
+    stands = {sand: [look['weed']], rock: []}
+    edges = {'east': (collections.defaultdict(set), collections.defaultdict(set)), 'south': (collections.defaultdict(set), collections.defaultdict(set))}
+    for ground, pieces in ((sand, look['onSand'] + [[[look['weed']]]]), (rock, look['onRock'])):
+        for p in pieces:
+            scene(p)
+            for y, row in enumerate(p):
+                for x, v in enumerate(row):
+                    if x == 0:
+                        edges['east'][1][ground].add(v)
+                    if x == len(row) - 1:
+                        edges['east'][0][ground].add(v)
+                    if y == 0:
+                        edges['south'][1][ground].add(v)
+                    if y == len(p) - 1:
+                        edges['south'][0][ground].add(v)
+    for t in s:          # sand at a patch of light is bare sand on the sides away from it
+        for side in t:
+            edges['east' if side in 'WE' else 'south'][side in 'WN'][sand].add(s[t])
+    for d, (first, second) in edges.items():
+        out[d] |= {(a, b) for g, h in list(out[d]) if {g, h} & set(stands) for a in {g, *first.get(g, ())} for b in {h, *second.get(h, ())}}
+    return {d: sorted(list(p) for p in v) for d, v in out.items()}
+
+
+def reef():
+    look = reefTiles()
+    with open(os.path.join(OVERWORLD, '..', 'engine', 'coralReef', 'metatiles.json'), encoding='utf-8') as f:
+        solid = [m['id'] for m in json.load(f)['metatiles'] if m['collision']]
+    return {**look, 'solid': solid, **reefPairs(look)}
 
 
 # A trick house (overworld/solver/trick.js), as the eight rooms of Emerald's: low walls by the sides they go on to (1 east, 2 south, 4 west, 8 north), its
@@ -532,6 +624,78 @@ def sewer():
                       'side': n['wall side'], 'top': n['wall top'], 'topShade': n['wall top, in shadow'], 'joint': n['wall joint'], 'end': n['wall end'], 'endWet': n['water, wall end'], 'endWest': n['water, wall end, ground W'], 'endEast': n['water, wall end, ground E'], 'face': n['wall face'],
                       'faceBelow': n['wall face below'], 'post': n['wall post'], 'postBelow': n['wall post below'], 'postOn': n['wall post, wall goes on']},
             'water': {**water, **{k: {s: n[f'water, wall top{shade}' + (f', ground {s}' if s else '')] for s in ('', 'W', 'E')} for k, shade in (('top', ''), ('topShade', ', in shadow'))}}, 'stairs': {k: [n[f'stairs {k} {i}'] for i in range(6)] for k in ('up', 'down')}}
+
+
+def brickTiles():
+    """A sewer of brick (overworld/solver/sewer.js, engine/brickSewer), its tiles by name; things: how often each stands along a wall, against the others."""
+    n = named('brickSewer')
+    return {'look': 'brick', 'secondary': 'bricksewer', 'black': n['black'], 'music': 'MUS_AQUA_MAGMA_HIDEOUT', 'names': n, 'drains': 0.2, 'grates': 0.12, 'gap': [2, 6],
+            'things': {'arch': 4, 'pipes': 3, 'upright': 2, 'outlet': 3, 'lamp': 3, 'valve': 1, 'barrel': 1, 'can': 1, 'bag': 1}}
+
+
+def brickPairs():
+    """What may stand beside what in the brick sewer: a face of three rows with black over it and something open under it; things on the face stand whole, with bare brick, black or an
+    opening beside them. Written without a look at overworld/solver/sewer.js, which it is there to check."""
+    n, east, south = named('brickSewer'), set(), set()
+    plain = ['brick a', 'brick b']
+    dry, wet = ['floor a', 'floor b', 'grate'], ['water']
+    dryTop, wetTop = ['floor, in shadow a', 'floor, in shadow b'], ['water, in shadow']
+    ledge = [f'water, ledge {k}' for k in ('W', 'a', 'b', 'E', 'drain')]
+    props = {'barrel, top': 'barrel', 'trash can, top': 'trash can'}
+    # things on the face: columns of what may stand in rows one to three, and what each needs under it
+    one = [[plain, ['lamp', 'valve'], ['brick, foot'], None], [plain, plain, ['brick, foot'], ['trash bag']], [['pipe, top'], ['pipe, upright'], ['pipe, upright'], ['pipe, foot', 'pipe, foot in water']],
+           [['ladder 0'], ['ladder 1'], ['ladder 2'], dryTop], *[[plain, plain, [top], [low]] for top, low in props.items()]]
+    bare, across = [plain, plain, ['brick, foot'], None], [plain, plain, ['pipe, across', 'pipe, across, ring'], None]
+    down = lambda k: [['pipe, top'], ['pipe, upright'], [f'pipe, {k}'], None]          # noqa: E731
+    arch = lambda mid, low, under: [[plain, ['arch 1 0'], ['arch 2 0'], None], *[[[f'arch 0 {i}'], [mid if i == 2 else f'arch 1 {i}'], [low if i == 2 else f'arch 2 {i}'], under if i == 2 else None] for i in (1, 2, 3)],          # noqa: E731
+                                    [plain, ['arch 1 4'], ['arch 2 4'], None]]
+    outlet = lambda flows, under: [[[f'outlet {j} {i}' + (flows if i == 1 and j else '')] for j in range(3)] + [under if i == 1 else None] for i in range(3)]          # noqa: E731
+    way = arch('arch 1 2', 'steps down', dryTop)
+    walls = [[bare], *[[c] for c in one], [down('corner W'), across, across, down('corner E')], [down('corner W'), across, down('T'), across, down('corner E')], arch('arch lamp', 'arch 2 2', None), way, way[1:4], way[:4], way[1:],
+             outlet('', dryTop), outlet(', flowing', ['splash'])]
+    join = lambda out, a, b: out.update((n[x], n[y]) for x in a for y in b)          # noqa: E731
+    ends = [([], []) for _ in range(3)]
+    for wall in walls:
+        for col in wall:
+            join(south, ['black'], col[0])
+            join(south, col[0], col[1])
+            join(south, col[1], col[2])
+            join(south, col[2], col[3] or dryTop + wetTop)
+        for a, b in zip(wall, wall[1:]):
+            for j in range(3):
+                join(east, a[j], b[j])
+        for j in range(3):
+            ends[j][0].extend(wall[-1][j])
+            ends[j][1].extend(wall[0][j])
+    opened = dry + wet + ledge
+    for j in range(3):
+        join(east, ends[j][0], ends[j][1] + ['black'] + dry + wet)
+        join(east, ['black'] + dry + wet, ends[j][1])
+    # the open ground: a row right under a wall, a ledge from ground to water, and black round it all
+    blocks = ['barrel', 'trash can', 'trash bag', 'pipe, foot']
+    top = dryTop + wetTop + blocks + ['pipe, foot in water', 'splash']
+    join(east, top, top + ['black'] + dry + wet)
+    join(east, ['black'] + dry + wet, top)
+    join(east, dry + wet, dry + wet + ['black'])
+    join(east, ['black'], dry + wet + ['black'])
+    join(east, ledge, ['black'] + dry + wetTop + ['splash', 'pipe, foot in water', 'water'] + dryTop + blocks)
+    join(east, ['black'] + dry + wetTop + ['splash', 'pipe, foot in water', 'water'] + dryTop + blocks, ledge)
+    east |= {(n[a], n[b]) for a in ledge for b in ledge if a != 'water, ledge E' and b != 'water, ledge W'}
+    join(south, dryTop + blocks, dry)
+    join(south, wetTop + ['splash', 'pipe, foot in water'], wet)
+    join(south, dry, dry + ledge + ['black'])
+    join(south, ledge, wetTop)
+    join(south, wet, wet + dry + ['black'])
+    join(south, ['black'], ['black'])
+    # daylight at the way out
+    join(east, dry, ['way out'])
+    join(east, ['way out'], dry)
+    join(east, ['black'], ['way out, light'])
+    join(east, ['way out, light'], ['black'])
+    join(south, dry, ['way out'])
+    join(south, ['way out'], ['way out, light'])
+    join(south, ['way out, light'], ['black'])
+    return {'east': sorted(map(list, east)), 'south': sorted(map(list, south))}
 
 
 # A power plant as FireRed's (overworld/solver/halls.js, engine/powerPlant), by FireRed's numbers. Tops of walls by the sides they go on to; what the outer walls have of their own after a space
@@ -1032,6 +1196,78 @@ def woods(kb):
     return {**WOODS, **{d: sorted({(a, b) for ctx in ('general', WOODS['secondary']) for a, b, *_ in kb['adjacency'][ctx][d] if a in ids and b in ids}) for d in ('east', 'south')}}
 
 
+def shadyTiles():
+    """A deep forest of dark pines (overworld/solver/forest.js, engine/shadyForest), in the places Petalburg Woods' tiles have. shades: the same trees in blue and in green."""
+    n = named('shadyForest')
+    pair, colours = lambda k: [n[k.format(s)] for s in 'WE'], ('blue', 'green')          # noqa: E731
+    return {'secondary': 'shadyforest', 'grass': n['ground'], 'tall': n['fern'], 'path': pair('path {}'), 'low': pair('log {}'), 'gate': {s: pair(f'gate {s} {{}}') for s in 'NS'}, 'ledge': [n[f'ledge {s}'] for s in 'WME'],
+            'border': [*pair('body blue {}'), *pair('foot blue {}, tip blue')], 'music': 'MUS_PETALBURG_WOODS',
+            'tree': {'crown': pair('tip blue {}'), 'crownTall': pair('tip blue {}, fern'), 'top': pair('body blue {}'), 'topW': n['body blue W'], 'topE': n['body blue E'], 'body': pair('foot blue {}, tip blue'),
+                     'foot': pair('foot blue {}'), 'footW': n['foot blue W'], 'footE': n['foot blue E']},
+            'pond': {k: n[f'pond {k}'] for k in WOODS['pond']},
+            'shades': {'body': [pair(f'body {c} {{}}') for c in colours], 'foot': [pair(f'foot {c} {{}}') for c in colours], 'footTip': [[pair(f'foot {c} {{}}, tip {t}') for t in colours] for c in colours],
+                       'tip': [pair(f'tip {c} {{}}') for c in colours], 'tipTall': [pair(f'tip {c} {{}}, fern') for c in colours], 'ground': [n['ground, tufts'], n['ground, thick']], 'stump': n['stump'], 'dead': [n['dead tree, top'], n['dead tree']]}}
+
+
+def shadyPairs(kb):
+    """What may stand beside what among the dark pines: whatever Emerald shows of the same parts of Petalburg Woods, wherever a tree's two halves and its three rows have one colour, a
+    path and a log their two halves; and bare ground of any kind, stumps and dead trees with ground all round. The generator is checked by it."""
+    n, look, wood = named('shadyForest'), shadyTiles(), woods(kb)
+    plays = collections.defaultdict(set)          # Petalburg's tile -> the pines' that stand in its place
+
+    def match(theirs, ours):
+        if isinstance(theirs, dict):
+            for k in theirs:
+                match(theirs[k], ours[k])
+        elif isinstance(theirs, list):
+            for a, b in zip(theirs, ours):
+                match(a, b)
+        else:
+            plays[theirs] |= set(ours if isinstance(ours, list) else [ours])
+    match({k: WOODS[k] for k in ('grass', 'tall', 'path', 'low', 'gate', 'ledge', 'tree', 'pond')}, look)
+    # a tree's tiles: (row, colour of the tree, half, colour of the tree south of it)
+    of = {}
+    for name, i in n.items():
+        words = name.replace(',', '').split()
+        if words[0] in ('body', 'foot'):
+            of[i] = (words[0], words[1], words[2], words[4] if 'tip' in words else None)
+        elif words[0] == 'tip':
+            of[i] = ('tip', None, words[2], words[1])
+    alike = {name: name.replace('green', 'blue') for name in n}          # the same tile whatever its colours
+    first = {i: [j for other, j in n.items() if alike[other] == alike[name]] for name, i in n.items() if i in of}
+    halves = {n[f'{k} {s}']: s for k in ('path', 'log', 'gate N', 'gate S') for s in 'WE'} | {i: t[2] for i, t in of.items()}
+    variants = lambda i: {k for j in plays[i] for k in first.get(j, [j])}          # noqa: E731
+
+    def fits(d, a, b):
+        p, q = of.get(a), of.get(b)
+        if d == 'east':
+            if halves.get(a) == 'W' or halves.get(b) == 'E':          # two halves of one thing, or grass where only one tile of a tree's row is a tip: never
+                if halves.get(a) != 'W' or halves.get(b) != 'E' or (p is None) != (q is None):
+                    return False
+                return p is None or (p[0], p[1], p[3]) == (q[0], q[1], q[3])
+            return True
+        if (a in halves and b in halves) and halves[a] != halves[b]:
+            return False
+        if q and q[0] == 'body':
+            return p is not None and p[3] == q[1]
+        if q and q[0] == 'foot':
+            return p is not None and p[0] == 'body' and p[1] == q[1]
+        return not (p and (p[0] == 'body' or p[3]))
+    out = {d: {(p, q) for a, b in wood[d] for p in variants(a) for q in variants(b) if fits(d, p, q)} for d in ('east', 'south')}
+    kinds = {look['grass'], *look['shades']['ground']}
+    for d in out:
+        out[d] |= {(p, q) for a, b in out[d] for p in (kinds if a == look['grass'] else [a]) for q in (kinds if b == look['grass'] else [b])}
+    ground, top, dead, stump = kinds | {look['tall']}, n['dead tree, top'], n['dead tree'], n['stump']
+    for i in (top, dead, stump):
+        out['east'] |= {(g, i) for g in ground} | {(i, g) for g in ground}
+    out['south'] |= {(g, i) for g in ground for i in (top, stump)} | {(i, g) for g in ground for i in (dead, stump)} | {(top, dead)}
+    return {d: sorted(map(list, v)) for d, v in out.items()}
+
+
+def shady(kb):
+    return {**shadyTiles(), **shadyPairs(kb)}
+
+
 # Which corners of a mud tile are mud: north-west, north-east, south-west, south-east
 MUD = {'': (1, 1, 1, 1), 'N': (0, 0, 1, 1), 'S': (1, 1, 0, 0), 'W': (0, 1, 0, 1), 'E': (1, 0, 1, 0), 'NW': (0, 0, 0, 1), 'NE': (0, 0, 1, 0), 'SW': (0, 1, 0, 0), 'SE': (1, 0, 0, 0),
        'inNW': (0, 1, 1, 1), 'inNE': (1, 0, 1, 1), 'inSW': (1, 1, 0, 1), 'inSE': (1, 1, 1, 0)}
@@ -1173,7 +1409,7 @@ def build(kb):
         shown = {d: [p[:2] for ctx in ('general', COPY_OF.get(look['secondary'], look['secondary'])) for p in kb['adjacency'].get(ctx, {}).get(d, [])] + [p for s in approvedPairs(look['secondary']) if s['id'] in look.get('sets', []) for p in s[d]] for d in ('east', 'south')}
         pairs = {d: sorted([a, b] for a, b in shown[d] if a in ids and b in ids) for d in shown}
         looks[name] = {**look, **pairs}
-    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
+    return {'format': 'poke-region-map-cave-rules/1', 'engine': kb['engine'], 'looks': looks, 'peak': peak(kb), 'seabed': seabed(kb), 'reef': reef(), 'sealed': sealed(), 'trick': trick(kb), 'landfill': {'pit': landfill(kb), 'hall': wasteHall(kb)}, 'woods': woods(kb), 'shady': shady(kb), 'swamp': swamp(kb), 'graves': graves(kb), 'chambers': chambers(), 'sewer': sewer(), 'brickSewer': brickTiles(), 'halls': halls(), 'mansion': mansion(), 'mauville': mauville(), 'pillar': pillar(kb), 'wreck': wreck(kb), 'inFog': IN_FOG}
 
 
 def main():

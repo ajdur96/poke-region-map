@@ -36,9 +36,9 @@ function interiors(squares, rules, styles, seed){
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
-    if (l.kind === 'deep-forest' || l.kind === 'swamp'){          // no floors but three parts, each at the end of the one before
-      const wet = l.kind === 'swamp', L = wet ? rules.swamp : rules.woods, parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its ${l.kind} hold together`);
-      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look:wet ? 'swamp' : 'woods', secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, ...(wet ? {} : { weather:'shade' }) })) });
+    if (l.kind === 'deep-forest' || l.kind === 'swamp'){          // no floors but three parts, each at the end of the one before; Petalburg Woods' trees and dark pines take turns, the region's seed says which first
+      const wet = l.kind === 'swamp', look = wet ? 'swamp' : kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDD) % kind.looks.length - 1) + 1) % kind.looks.length], L = rules[look], parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its ${l.kind} hold together`);
+      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look, secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, ...(look === 'woods' ? { weather:'shade' } : {}) })) });
       continue;
     }
     if (l.kind === 'cemetery'){          // up stairs set in the walls; black beyond its edges
@@ -46,9 +46,9 @@ function interiors(squares, rules, styles, seed){
       out.push({ square:i, kind:l.kind, look:'graves', secondary:L.secondary, goes:'up', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:`${k + 1}F`, ...packed(f), shrines:f.shrines, stairs:true, ...(k ? {} : { gates:{ out:'S' } }) })) });
       continue;
     }
-    if (l.kind === 'sewer'){          // down stairs set in the walls; black beyond its edges
-      const L = rules.sewer, floors = Sewer.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its sewer hold together`);
-      out.push({ square:i, kind:l.kind, look:'hideout', secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true })) });
+    if (l.kind === 'sewer'){          // Aqua Hideout's walls and brick take turns, the region's seed says which first; down stairs set in the walls; black beyond its edges
+      const look = kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDC) % kind.looks.length - 1) + 1) % kind.looks.length], L = look === 'brick' ? rules.brickSewer : rules.sewer, floors = Sewer.floors(L, style, hash(seed, q.x, q.y, 0xD4)); if (!floors) throw new Error(`square (${q.x}, ${q.y}): no floors for its sewer hold together`);
+      out.push({ square:i, kind:l.kind, look, secondary:L.secondary, goes:'down', music:L.music, border:L.black, floors:floors.map((f, k) => ({ name:names('down')[k], ...packed(f), stairs:true })) });
       continue;
     }
     if (l.kind === 'power-plant'){          // FireRed's halls with thin walls and Emerald's rooms in the dark take turns, the region's seed says which first, both with bars that floor buttons open; up stairs set in the walls; black beyond their edges

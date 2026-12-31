@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""A game to try a restoration task in (docs/specs/restoration-tasks.md): builds the task's solved test map and gives it wild Pokemon.
+"""A game to try the restoration tasks in (docs/specs/restoration-tasks.md): builds a small region that has them all and gives it wild Pokemon.
 
-    python3 tools/export/playTask.py [hollow-logs|meadow] [--engine DIR] [--out FILE.gba]
+    python3 tools/export/playTask.py [playtest|hollow-logs|meadow] [--engine DIR] [--out FILE.gba]
 
-New Game starts beside the task with a Mudkip and 30 Master Balls, and the tall grass there has Pokemon that can help. The engine is cloned the
+New Game starts in the forest with a Mudkip and 30 Master Balls. In the playtest region the fallen logs are on that map, the overgrown meadow is on the
+next one to the south, and the town with the parking lot is to the north; the tall grass of each has Pokemon that can help there. The engine is cloned the
 first time, as buildRom.py does; --engine defaults to buildRom.py's own copy. Needs what buildRom.py needs. The ROM is for you alone: it holds
-Nintendo's code and art. Depaving has its own: playDepaving.py.
+Nintendo's code and art.
 """
 import argparse
 import os
@@ -23,7 +24,7 @@ import quickStart  # noqa: E402
 import regionBlock  # noqa: E402
 import regionWild  # noqa: E402
 
-TASKS = ['hollow-logs', 'meadow']       # tests/fixtures/<name>-package
+TASKS = ['playtest', 'hollow-logs', 'meadow']       # tests/fixtures/<name>-package
 
 
 def main():

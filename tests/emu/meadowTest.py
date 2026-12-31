@@ -27,8 +27,8 @@ def sideAt(at, length):
     return max(k for k in range(count) if k*length//count <= at), count
 
 
-def playWith(s, n, helper, burns):
-    s.newGame()
+def clearAll(s, n, helper, burns, slot=2):
+    """The whole task, with the nth of the test build's Pokemon; slot: its place in the party."""
     walker, tiles = s.walker, s.file['blocks']['metatile']
     cells = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t in MEADOW]
     left, top = min(x for x, _ in cells), min(y for _, y in cells)
@@ -41,7 +41,7 @@ def playWith(s, n, helper, burns):
     picnicker = s.person('Meadow_EventScript_Picnicker')
     actions = [*s.catch(n), *walker.goBeside(*cells), 'tap|A: too thick|A|300', 'shot|too thick|1', *['tap|close|B|200'] * 2,
                *walker.goBeside(picnicker), 'tap|A: will you help|A|300', *['tap|read on|B|300'] * 2, 'shot|the question|1', 'tap|yes|A|200', 'tap|who will help|A|300',
-               *['tap|down the party|DOWN|20'] * 2, 'shot|the party|1', f'tap|{helper}|A|400', 'tap|the picnicker answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 3]
+               *['tap|down the party|DOWN|20'] * slot, 'shot|the party|1', f'tap|{helper}|A|400', 'tap|the picnicker answers|-|120', 'shot|the task starts|1', *['tap|read on|B|300'] * 3]
     done = 0
     while patches:
         actions += [*walker.goBeside(*(c for p in patches.values() for c in p)), s.follows(helper)]
@@ -59,7 +59,12 @@ def playWith(s, n, helper, burns):
     middle = sorted(cells, key=lambda c: abs(c[0] - left - wide/2) + abs(c[1] - top - high/2))
     actions += [*s.restored, 'shot|restored|60', *['tap|read on|B|300'] * 6, *walker.goBeside(*middle[:4]), 'shot|in the meadow|20',
                 *walker.goBeside(picnicker), 'tap|A: happy|A|300', 'shot|the picnicker is happy|1', *['tap|read on|B|300'] * 3, *s.save(), 'shot|the end|1']
-    return s.play(actions, helper)
+    return actions
+
+
+def playWith(s, n, helper, burns):
+    s.newGame()
+    return s.play(clearAll(s, n, helper, burns), helper)
 
 
 def main():
