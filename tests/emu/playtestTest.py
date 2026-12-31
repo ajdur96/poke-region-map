@@ -2,7 +2,7 @@
 """The restoration tasks one after the other in one game (engine/restorationTasks), in the region of tools/export/playTask.py.
 
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/playtest-package into ENGINE):
-    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore|river|ocean|deep|shrub|marsh|flat]
+    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake|sewer|shore|river|ocean|deep|shrub|marsh|flat|grove]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town, and on to a paid run at the job lot. Each restores its own portion only.
@@ -15,11 +15,13 @@ A seventh goes the same way and dives there, to the lost traps on the sea floor 
 An eighth goes west from the forest to the shrubland's buried seeds (heathTest.py).
 A ninth goes on south from there to the drained marsh (marshTest.py).
 A tenth goes one map further, to the tidal marsh eaten bare (mudflatTest.py).
+An eleventh goes north from the shrubland to the bare clearing in the tropical forest (groveTest.py).
 Exit code 0 when every step held.
 """
 import os
 import sys
 
+import groveTest
 import heathTest
 import marshTest
 import mudflatTest
@@ -176,6 +178,13 @@ def playFlat(s):
     return s.play(actions + mudflatTest.flushAll(s, 6, 'Krabby'), 'flat')
 
 
+def playGrove(s):
+    s.done = set()
+    s.newGame()
+    actions = s.cross('left') + s.cross('up') + ['shot|the tropical forest|60']
+    return s.play(actions + groveTest.plantAll(s, 13, 'Oddish'), 'grove')
+
+
 JOB = 0b0000_0110_0111_0010         # the shape the test lays: six squares of the four by four, a bit each from the top left
 
 
@@ -212,8 +221,8 @@ def workJob(s, slot):
 
 
 def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW', 'SPECIES_BUIZEL', 'SPECIES_WAILMER', 'SPECIES_HORSEA'], 'playtest')
-    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore), ('river', playRiver), ('ocean', playOcean), ('deep', playDeep), ('shrub', playShrub), ('marsh', playMarsh), ('flat', playFlat)) if s.only in (None, name)]
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK', 'SPECIES_KRABBY', 'SPECIES_ARON', 'SPECIES_GRIMER', 'SPECIES_SANDSHREW', 'SPECIES_BUIZEL', 'SPECIES_WAILMER', 'SPECIES_HORSEA', 'SPECIES_ODDISH'], 'playtest')
+    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake), ('sewer', playSewer), ('shore', playShore), ('river', playRiver), ('ocean', playOcean), ('deep', playDeep), ('shrub', playShrub), ('marsh', playMarsh), ('flat', playFlat), ('grove', playGrove)) if s.only in (None, name)]
     sys.exit(0 if all(ok) else 1)
 
 

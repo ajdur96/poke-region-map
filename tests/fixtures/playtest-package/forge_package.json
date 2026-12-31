@@ -82,6 +82,10 @@
       "group": "gMapGroup_Playtest"
     },
     {
+      "file": "maps/Playtest_0_1.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
       "file": "maps/Playtest_2_0.json",
       "group": "gMapGroup_Playtest"
     },
@@ -2936,6 +2940,13 @@
             1277,
             1278,
             1279
+          ],
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
           ]
         },
         "hill": {
@@ -3045,6 +3056,38 @@
             11
           ]
         }
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_PLAYTEST_0_1",
+        "openings": {
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ]
+        },
+        "hill": {
+          "stairs": [
+            16,
+            17
+          ],
+          "top": [
+            16,
+            16
+          ],
+          "tiers": 1
+        },
+        "ledges": [
+          {
+            "x": 9,
+            "y": 21,
+            "w": 7
+          }
+        ]
       }
     ],
     "seams": [
@@ -3131,6 +3174,16 @@
       {
         "a": 15,
         "b": 8,
+        "side": "E"
+      },
+      {
+        "a": 16,
+        "b": 13,
+        "side": "S"
+      },
+      {
+        "a": 16,
+        "b": 0,
         "side": "E"
       }
     ],

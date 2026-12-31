@@ -3929,3 +3929,186 @@ Flat_Text_SpotsLeft:
 Flat_Text_LastSpot:
 	.string "That was the last one. Every tidal\n"
 	.string "marsh in the region is green!$"
+
+@ The bare clearing (T1)
+Grove_EventScript_OnLoad::
+	callnative Grove_OnLoad
+	end
+
+Grove_EventScript_Botanist::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Grove_EventScript_BotanistDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Grove_EventScript_BotanistBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Grove_EventScript_BotanistStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Grove_EventScript_BotanistNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Grove_EventScript_BotanistHelperGone
+	msgbox Grove_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Grove_EventScript_BotanistLater
+Grove_EventScript_BotanistPick:
+	msgbox Grove_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Grove_EventScript_BotanistLater
+	case HELPER_NOT_ABLE, Grove_EventScript_BotanistNotAble
+	case HELPER_WRONG_KIND, Grove_EventScript_BotanistWrongKind
+	case HELPER_NOT_LOCAL, Grove_EventScript_BotanistNotLocal
+Grove_EventScript_BotanistStarted:
+	msgbox Grove_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Grove_EventScript_BotanistHelperGone:
+	msgbox Grove_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Grove_EventScript_BotanistLater
+	goto Grove_EventScript_BotanistPick
+
+Grove_EventScript_BotanistNotAble:
+	msgbox Grove_Text_NotAble, MSGBOX_DEFAULT
+	goto Grove_EventScript_BotanistPick
+
+Grove_EventScript_BotanistWrongKind:
+	msgbox Grove_Text_WrongKind, MSGBOX_DEFAULT
+	goto Grove_EventScript_BotanistPick
+
+Grove_EventScript_BotanistNotLocal:
+	msgbox Grove_Text_NotLocal, MSGBOX_DEFAULT
+	goto Grove_EventScript_BotanistPick
+
+Grove_EventScript_BotanistNoHelper:
+	msgbox Grove_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Grove_EventScript_BotanistBusy:
+	msgbox Grove_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Grove_EventScript_BotanistLater:
+	msgbox Grove_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Grove_EventScript_BotanistDone:
+	msgbox Grove_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+Grove_EventScript_AskHelper::
+	lockall
+	callnative RestorationTask_FindHelper
+	callnative Grove_CountBare
+	msgbox Grove_Text_StillBare, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ After the step on which the last sapling comes up
+Grove_EventScript_AllGrown::
+	lockall
+	delay 20
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	callnative Grove_Grow
+	message Grove_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Grove_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Grove_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Grove_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Grove_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Grove_EventScript_LastSpot:
+	message Grove_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Grove_EventScript_SpotsLeft:
+	message Grove_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Grove_Text_NoHelper:
+	.string "All the trees in this clearing were\n"
+	.string "cut down, and nothing came back.\p"
+	.string "But some Grass Pokémon of this jungle\n"
+	.string "make saplings sprout wherever they\l"
+	.string "walk! If only you had one.$"
+
+Grove_Text_WillYouHelp:
+	.string "All the trees in this clearing were\n"
+	.string "cut down, and nothing came back.\p"
+	.string "But I see you have a Pokémon that\n"
+	.string "makes saplings sprout as it walks!\l"
+	.string "Would you help me?$"
+
+Grove_Text_WhoWillHelp:
+	.string "Who will go for a walk?$"
+
+Grove_Text_Later:
+	.string "The clearing will still be here.\n"
+	.string "Sadly, so will all that dirt.$"
+
+Grove_Text_NotAble:
+	.string "That one can't walk right now.\n"
+	.string "Pick another one?$"
+
+Grove_Text_WrongKind:
+	.string "Nothing sprouts where {STR_VAR_1}\n"
+	.string "walks, I'm afraid.$"
+
+Grove_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't carry seeds of\n"
+	.string "this jungle. It has to be one that\l"
+	.string "was caught in a tropical forest.$"
+
+Grove_Text_HowTo:
+	.string "Walk all over the clearing with\n"
+	.string "{STR_VAR_1} right behind you.\p"
+	.string "Something sprouts wherever it steps.\n"
+	.string "Leave no spot bare!$"
+
+Grove_Text_HelperGone:
+	.string "Your helper isn't with you!\n"
+	.string "Will another one go for a walk?$"
+
+Grove_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first.$"
+
+Grove_Text_Done:
+	.string "In a hundred years these will be\n"
+	.string "giants. I can hardly wait!$"
+
+Grove_Text_StillBare:
+	.string "{STR_VAR_1} can't wait to go on!\n"
+	.string "Bare spots left: {STR_VAR_2}$"
+
+Grove_Text_Restored:
+	.string "Saplings have come up all over the\n"
+	.string "clearing!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the jungle.$"
+
+Grove_Text_SpotsLeft:
+	.string "Clearings in this region's tropical\n"
+	.string "forests that are still bare: {STR_VAR_2}$"
+
+Grove_Text_LastSpot:
+	.string "That was the last one. The whole\n"
+	.string "jungle is growing back together!$"

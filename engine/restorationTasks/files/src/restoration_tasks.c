@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, the lost traps (M3), for the deep sea floor, the buried seeds (T3), for shrublands, the drained marsh (TF1), for swamps and marshes, and the bare mudflat (MFT1), for tidal marshes: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, the lost traps (M3), for the deep sea floor, the buried seeds (T3), for shrublands, the drained marsh (TF1), for swamps and marshes, the bare mudflat (MFT1), for tidal marshes, and the bare clearing (T1), for tropical forests: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -26,6 +26,7 @@
 #include "random.h"
 #include "restoration_tasks.h"
 #include "script_movement.h"
+#include "sound.h"
 #include "script_pokemon_util.h"
 #include "string_util.h"
 #if __has_include("surf_mons.h")
@@ -41,6 +42,7 @@
 #include "constants/map_types.h"
 #include "constants/metatile_labels.h"
 #include "constants/restoration_tasks.h"
+#include "constants/songs.h"
 #include "constants/vars.h"
 #include "data/restoration_helpers.h"
 
@@ -93,6 +95,8 @@ extern const u8 Ocean_EventScript_Net[];
 extern const u8 SeaFloor_EventScript_AskHelper[];
 extern const u8 Heath_EventScript_AskHelper[];
 extern const u8 Heath_EventScript_BareGround[];
+extern const u8 Grove_EventScript_AskHelper[];
+extern const u8 Grove_EventScript_AllGrown[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -128,7 +132,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < FLAT_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < GROVE_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -181,6 +185,11 @@ static bool32 HasMudflat(void)
     return VarGet(VAR_FLAT) == FLAT_HERE;
 }
 
+static bool32 HasGrove(void)
+{
+    return VarGet(VAR_GROVE) == GROVE_HERE;
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -231,6 +240,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_TF1, sLogPushers, ARRAY_COUNT(sLogPushers));
     if (HasMudflat())
         return CheckHelper(mon, BIOME_MFT1, sMarshWaterers, ARRAY_COUNT(sMarshWaterers));
+    if (HasGrove())
+        return CheckHelper(mon, BIOME_T1, sSaplingPlanters, ARRAY_COUNT(sSaplingPlanters));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -285,7 +296,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath() || HasMarsh() || HasMudflat() || HasGrove()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -2722,8 +2733,10 @@ static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
 
 const u8 *RestorationTask_GetFollowerScript(const u8 *script)
 {
-    if (!(HasLostTraps() || HasHeath()) || RestorationTask_GetHelper() == NULL)
+    if (!(HasLostTraps() || HasHeath() || HasGrove()) || RestorationTask_GetHelper() == NULL)
         return script;
+    if (HasGrove())
+        return Grove_EventScript_AskHelper;
     return HasHeath() ? Heath_EventScript_AskHelper : SeaFloor_EventScript_AskHelper;
 }
 
@@ -2807,7 +2820,8 @@ void SeaFloor_StaySettled(void)
 #define HEATH_FIRST 0x39E
 #define HEATH_COUNT 2
 
-static struct Lot GetHeath(void)
+// The box round some metatiles of the layout
+static struct Lot GetBoxOf(u32 first, u32 count)
 {
     const struct MapLayout *layout = gMapHeader.mapLayout;
     s32 x, y, left = layout->width, top = layout->height, right = -1, bottom = -1;
@@ -2818,7 +2832,7 @@ static struct Lot GetHeath(void)
         {
             u32 tile = layout->map[x + layout->width * y] & MAPGRID_METATILE_ID_MASK;
 
-            if (tile < HEATH_FIRST || tile >= HEATH_FIRST + HEATH_COUNT)
+            if (tile < first || tile >= first + count)
                 continue;
             left = min(left, x);
             top = min(top, y);
@@ -2827,6 +2841,11 @@ static struct Lot GetHeath(void)
         }
     }
     return (struct Lot) {left, top, right - left + 1, bottom - top + 1};
+}
+
+static struct Lot GetHeath(void)
+{
+    return GetBoxOf(HEATH_FIRST, HEATH_COUNT);
 }
 
 static bool32 IsBedPlanted(u32 bed)
@@ -3160,4 +3179,105 @@ void Flat_AfterBattle(void)
         Flat_TurnGreen();
     else
         ChangePile(gSpecialVar_0x8008, OBJ_EVENT_GFX_MARSH_HOLE);
+}
+
+// The bare clearing (T1), for tropical forests: a sapling comes up on every tile the helper steps on while it walks behind the player, so the player leads it all over the
+// clearing. The layout holds the young trees on grass, and the map's load script draws the marsh's dirt over them until every tile has its sapling.
+#define YOUNG_FIRST   0x399 // on grass
+#define YOUNG_COUNT   2
+#define SAPLING_FIRST 0x397 // the same on dirt
+#define MAX_SAPLINGS  32
+
+static struct Lot GetGrove(void)
+{
+    return GetBoxOf(YOUNG_FIRST, YOUNG_COUNT);
+}
+
+static bool32 HasSapling(u32 tile)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(tile < 16 ? VAR_SAPLINGS_1 : VAR_SAPLINGS_2) >> tile % 16) & 1);
+}
+
+static u32 CountBareTiles(const struct Lot *grove)
+{
+    u32 i, left = 0;
+
+    for (i = 0; i < grove->width * grove->height && i < MAX_SAPLINGS; i++)
+        left += !HasSapling(i);
+    return left;
+}
+
+// What a tile in or beside the clearing looks like before it is all grown
+static u32 GroveTile(const struct Lot *grove, s32 x, s32 y)
+{
+    static const u16 sDirt[3][3] = {{259, 260, 261}, {267, DRY_DIRT, 269}, {275, 276, 277}}; // General's
+    s32 across = x < grove->left ? 0 : x < grove->left + grove->width ? 1 : 2, down = y < grove->top ? 0 : y < grove->top + grove->height ? 1 : 2;
+
+    if (IsInLot(grove, x, y) && HasSapling((y - grove->top) * grove->width + x - grove->left))
+        return SAPLING_FIRST + (gMapHeader.mapLayout->map[x + gMapHeader.mapLayout->width * y] & MAPGRID_METATILE_ID_MASK) - YOUNG_FIRST;
+    return sDirt[down][across];
+}
+
+static void DrawGrove(void)
+{
+    struct Lot grove = GetGrove();
+    s32 x, y;
+
+    for (y = grove.top - 1; y <= grove.top + grove.height; y++)
+    {
+        for (x = grove.left - 1; x <= grove.left + grove.width; x++)
+        {
+            u32 tile = WildZone_IsMapRestored() ? gMapHeader.mapLayout->map[x + gMapHeader.mapLayout->width * y] & MAPGRID_METATILE_ID_MASK : GroveTile(&grove, x, y);
+
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | GROUND);
+        }
+    }
+}
+
+// The helper is a step behind: it stands where the player was
+const u8 *RestorationTask_TakeStep(void)
+{
+    struct ObjectEvent *helper = GetFollowerObject();
+    struct Lot grove;
+    s32 x, y, tile;
+
+    if (!HasGrove() || RestorationTask_GetHelper() == NULL || helper == NULL || helper->invisible)
+        return NULL;
+    grove = GetGrove();
+    x = helper->currentCoords.x - MAP_OFFSET;
+    y = helper->currentCoords.y - MAP_OFFSET;
+    if (!IsInLot(&grove, x, y))
+        return NULL;
+    tile = (y - grove.top) * grove.width + x - grove.left;
+    if (tile >= MAX_SAPLINGS || HasSapling(tile))
+        return NULL;
+    VarSet(tile < 16 ? VAR_SAPLINGS_1 : VAR_SAPLINGS_2, VarGet(tile < 16 ? VAR_SAPLINGS_1 : VAR_SAPLINGS_2) | (1 << tile % 16));
+    MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, GroveTile(&grove, x, y) | GROUND);
+    CurrentMapDrawMetatileAt(x + MAP_OFFSET, y + MAP_OFFSET);
+    PlaySE(SE_M_ABSORB_2);
+    return CountBareTiles(&grove) == 0 ? Grove_EventScript_AllGrown : NULL;
+}
+
+// The scripts' own
+
+// When the map is loaded
+void Grove_OnLoad(void)
+{
+    VarSet(VAR_GROVE, GROVE_HERE);
+    DrawGrove();
+}
+
+// STR_VAR_2: how many tiles are still bare
+void Grove_CountBare(void)
+{
+    struct Lot grove = GetGrove();
+
+    ConvertIntToDecimalStringN(gStringVar2, CountBareTiles(&grove), STR_CONV_MODE_LEFT_ALIGN, 2);
+}
+
+// The young trees stand in grass from now on
+void Grove_Grow(void)
+{
+    DrawGrove();
+    DrawWholeMapView();
 }

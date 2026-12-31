@@ -544,6 +544,7 @@ The generator answers four separate questions per table (zone × method × time 
   - **The buried seeds in the game (T3; built, `engine/restorationTasks`, `overworld/solver/heaths.js`):** how it plays is in the same section. Also for other regions: Arlington has no shrubland portion.
   - **The drained marsh in the game (TF1; built, `engine/restorationTasks`, `overworld/solver/marshes.js`):** how it plays is in the same section. Also for other regions: Arlington has no marsh portion.
   - **The bare mudflat in the game (MFT1; built, `engine/restorationTasks`, `overworld/solver/marshes.js`):** how it plays is in the same section. Also for other regions: Arlington has no tidal marsh portion.
+  - **The bare clearing in the game (T1; built, `engine/restorationTasks`, `overworld/solver/groves.js`):** how it plays is in the same section. Also for other regions: Arlington has no tropical forest.
   - **Water maps and dungeons (2026-12-27; built; full rules in `docs/handoffs/2026-12-27-water-dungeon-habitats.md`):**
     - **Decided (owner):** mansions, power plants, trick houses and landfills are Urban (T7), even outside a town. Cemeteries, ruins and towers take the biome of the map they stand on. "Only town squares are urban" is about outdoor maps.
     - **Decided (owner):** sheltered salt water, such as Puget Sound, is Coastal sea (M1), although GET lists deepwater inlets under estuaries.

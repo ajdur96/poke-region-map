@@ -9380,6 +9380,282 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_JUNGLE",
+     "base_label": "gJungle_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_JUNGLE",
+     "base_label": "gJungle_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_JUNGLE",
+     "base_label": "gJungle_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_JUNGLE",
+     "base_label": "gJungle_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EXEGGCUTE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_BELLSPROUT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ODDISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_AIPOM"
+       }
+      ]
+     }
     }
    ]
   }
@@ -9526,6 +9802,11 @@
    "evolutions": []
   },
   "MAP_TIDAL_MARSH": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_JUNGLE": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -9760,6 +10041,13 @@
     0,
     4
    ]
+  },
+  "MAP_JUNGLE": {
+   "kind": "route",
+   "square": [
+    0,
+    1
+   ]
   }
  },
  "restoration": {
@@ -9792,7 +10080,8 @@
    "MAP_SEA_FLOOR": "M3",
    "MAP_SHRUBLAND": "T3",
    "MAP_MARSH": "TF1",
-   "MAP_TIDAL_MARSH": "MFT1"
+   "MAP_TIDAL_MARSH": "MFT1",
+   "MAP_JUNGLE": "T1"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -9823,7 +10112,8 @@
    "MAP_SEA_FLOOR": 15,
    "MAP_SHRUBLAND": 16,
    "MAP_MARSH": 17,
-   "MAP_TIDAL_MARSH": 18
+   "MAP_TIDAL_MARSH": 18,
+   "MAP_JUNGLE": 19
   },
   "encounters": [
    {
@@ -19129,6 +19419,282 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_JUNGLE",
+    "base_label": "gJungle_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_JUNGLE",
+    "base_label": "gJungle_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_JUNGLE",
+    "base_label": "gJungle_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_JUNGLE",
+    "base_label": "gJungle_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TROPIUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HERACROSS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TREECKO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ODDISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_AIPOM"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -19273,6 +19839,11 @@
     "evolutions": []
    },
    "MAP_TIDAL_MARSH": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_JUNGLE": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

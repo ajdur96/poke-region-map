@@ -8,4 +8,4 @@
 2. **For Hub**
     - `VAR_TEMP_7` is 0xF9 on such a map, `FLAG_TEMP_19` to `1C` and `VAR_OBJ_GFX_ID_0` to `3` are taken, and palette tag 0x1138.
 3. **Checked:** made-up maps (`testMarshes.js`); played in the emulator with a save in the middle, one escape from the last fight and one win; the playtest region's other tasks again on their new maps. Not tried: catching the biggest or losing to it, a tidal marsh from a real region.
-4. **Next:** tropical forests (T1), then the biomes that need a look of their own.
+4. **Next:** tropical forests (T1, built the same day), then the biomes that need a look of their own.

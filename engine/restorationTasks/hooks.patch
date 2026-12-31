@@ -101,7 +101,7 @@ index 04c7234..0b80de0 100644
              || MetatileBehavior_IsSurfableWaterOrUnderwater(gObjectEvents[gPlayerAvatar.objectEventId].previousMetatileBehavior)
              || MetatileBehavior_IsForcedMovementTile(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior));
 diff --git a/src/field_control_avatar.c b/src/field_control_avatar.c
-index 0ca2993..ce41f06 100644
+index 0ca2993..8d23107 100644
 --- a/src/field_control_avatar.c
 +++ b/src/field_control_avatar.c
 @@ -27,6 +27,7 @@
@@ -132,7 +132,21 @@ index 0ca2993..ce41f06 100644
  
      if (MetatileBehavior_IsPlayerFacingTVScreen(metatileBehavior, direction) == TRUE)
      {
-@@ -913,6 +918,8 @@ static bool8 CheckStandardWildEncounter(u16 metatileBehavior)
+@@ -685,6 +690,13 @@ static bool32 TrySetupDiveEmergeScript(void)
+ 
+ bool8 TryStartStepBasedScript(struct MapPosition *position, u16 metatileBehavior, enum Direction direction)
+ {
++    const u8 *script = RestorationTask_TakeStep();
++
++    if (script != NULL)
++    {
++        ScriptContext_SetupScript(script);
++        return TRUE;
++    }
+     if (TryStartCoordEventScript(position) == TRUE)
+         return TRUE;
+     if (TryStartWarpEventScript(position, metatileBehavior) == TRUE)
+@@ -913,6 +925,8 @@ static bool8 CheckStandardWildEncounter(u16 metatileBehavior)
  {
      if (ShouldDisableRandomEncounters())
          return FALSE;

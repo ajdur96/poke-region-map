@@ -2,6 +2,7 @@
 #define GUARD_CONSTANTS_RESTORATION_TASKS_H
 
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
+#define BIOME_T1 (FLAG_RESTORED_T1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T3 (FLAG_RESTORED_T3 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
@@ -41,6 +42,8 @@
 #define VAR_BEDS_PLANTED     VAR_UNUSED_0x40FA // a bit for each bed of the bare ground
 #define VAR_DITCHES_PLUGGED  VAR_UNUSED_0x40F9 // a bit for each drainage ditch
 #define VAR_HOLES_FLUSHED    VAR_UNUSED_0x40F9 // a bit for each muncher's hole
+#define VAR_SAPLINGS_1       VAR_UNUSED_0x40F9 // a bit for each tile of the clearing
+#define VAR_SAPLINGS_2       VAR_UNUSED_0x40FA // from the seventeenth on
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -143,6 +146,10 @@
 #define VAR_FLAT  VAR_TEMP_7
 #define FLAT_HERE 0xF9
 #define MAX_HOLES 4 // to FLAG_TEMP_1C
+
+// The bare clearing's load script says so in the same var
+#define VAR_GROVE  VAR_TEMP_7
+#define GROVE_HERE 0xF8
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

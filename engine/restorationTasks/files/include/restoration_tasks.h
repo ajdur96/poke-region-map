@@ -25,4 +25,7 @@ bool32 RestorationTask_IsChasing(void);
 bool32 RestorationTask_SwimsAlong(void);
 const u8 *RestorationTask_GetFollowerScript(const u8 *script);
 
+// After every step of the player: what the helper leaves behind. Returns the script that follows from it, or NULL
+const u8 *RestorationTask_TakeStep(void);
+
 #endif // GUARD_RESTORATION_TASKS_H
