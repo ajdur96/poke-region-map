@@ -41,7 +41,10 @@ def joinMaps(package, places):
         q = squares.get(tuple(place['square']))
         if q and 'dungeon' in place:
             landmark = q.get('landmark', {})
-            floors = landmark.get('floors', [])
+            dive = landmark.get('dive')         # under a dive spot: the sea floor, then the hidden chamber's rooms; a cove has none, so the Forge's deeper floors go unused
+            floors = [dive, *dive.get('rooms', [])] if dive else landmark.get('floors', [])
+            if dive and landmark.get('kind') == place['dungeon'] and place['floor'] >= len(floors):
+                continue
             if landmark.get('kind') == place['dungeon'] and place['floor'] < len(floors):
                 maps[name] = floors[place['floor']]['map']
         elif q:
@@ -93,11 +96,35 @@ def fillTowns(game):
             'restoration': {**rest, 'encounters': tables(rest['encounters']), 'zone_progression': zones(rest['zone_progression'])}}
 
 
+def fillHolds(package, game):
+    """The Forge's file with a map for the hold under every wreck that has one (overworld/solver/holds.js): the last deck's Pokemon, zone and restoration spot."""
+    places, rest, group = game['places'], game['restoration'], game['wild_encounter_groups'][0]
+    holds = {(q['x'], q['y']): k for q in package['region']['squares'] for k, f in enumerate(q.get('landmark', {}).get('floors', [])) if 'hold' in f}
+    decks = {}
+    for name, place in places.items():
+        at = tuple(place['square'])
+        if at in holds and 'dungeon' in place and place['floor'] < holds[at] and (at not in decks or place['floor'] > places[decks[at]]['floor']):
+            decks[at] = name
+    under = {name: f'{name}_HOLD' for name in decks.values()}
+    if not under:
+        return game
+
+    def tables(encounters):
+        return encounters + [{**e, 'map': under[e['map']], 'base_label': f'{e["base_label"].rsplit("_", 1)[0]}Hold_{e["base_label"].rsplit("_", 1)[1]}'} for e in encounters if e['map'] in under]
+
+    def copied(byMap):
+        return {**byMap, **{new: byMap[old] for old, new in under.items() if old in byMap}}
+    return {**game, 'places': {**places, **{under[n]: {**places[n], 'floor': holds[at]} for at, n in decks.items()}},
+            'wild_encounter_groups': [{**group, 'encounters': tables(group['encounters'])}, *game['wild_encounter_groups'][1:]], 'zone_progression': copied(game['zone_progression']),
+            'restoration': {**rest, **{k: copied(rest[k]) for k in ('biomes', 'spots', 'zone_progression') if k in rest}, 'encounters': tables(rest['encounters'])}}
+
+
 def join(packageDir, game):
     """(the region file's "maps", the Forge's file with its spots joined)"""
     if 'places' not in game:
         raise RegionWildError('no "places" in the wild encounters: export them from the Forge again')
-    package, game = mf.readJson(os.path.join(packageDir, 'forge_package.json')), fillTowns(game)
+    package = mf.readJson(os.path.join(packageDir, 'forge_package.json'))
+    game = fillHolds(package, fillTowns(game))
     maps, rest = joinMaps(package, game['places']), game['restoration']
     spots = lotSpots(rest['spots'], rest['biomes'], game['places'], maps, lotMaps(packageDir, package))
     have = {e['map'] for e in game['wild_encounter_groups'][0]['encounters']}

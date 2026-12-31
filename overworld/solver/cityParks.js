@@ -343,4 +343,4 @@ function placeParks({ M, N, at, by, middle, used, rnd, city = 0 }){
     const { p, x, y } = best; used.add(p.name); out.push({ name:p.name, x, y, w:p.w, h:p.h, way:p.way, cells:new Map(p.cells.map((t, i) => [(y + ((i/p.w) | 0))*M + x + i % p.w, t])) }); }
   return out;
 }
-module.exports = { PARKS, DRAWN, YARDS, DIRT, PATTERNS, WALKED, TALL, drawn, plantBlocks, placeParks };
+module.exports = { PARKS, DRAWN, YARDS, DIRT, ROUND, PATTERNS, WALKED, TALL, drawn, plantBlocks, placeParks };

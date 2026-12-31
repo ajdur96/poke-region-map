@@ -4,8 +4,9 @@
  "note": "The abandoned parking lot of the urban restoration task: asphalt with a curb towards the grass, and the soil under it (src/restoration_tasks.c steps from one to the next). The build puts them in every tileset a town is drawn in, under the same numbers. An entry's 8x8 tile from 512 on counts in \"tiles\" here; each tileset gives them numbers it has free, but for those its animations write to. Every pixel is this project's own drawing; the colours come from the engine's palettes.",
  "folders": {"data/tilesets/secondary/petalburg": [], "data/tilesets/secondary/rustboro": [[128, 160], [448, 452]], "data/tilesets/secondary/lilycove": [], "data/tilesets/secondary/slateport": [[224, 228]]},
  "palette": 12,
+ "logs": {"folders": ["data/tilesets/secondary/petalburg", "data/tilesets/secondary/rustboro"], "tiles": 65, "metatiles": 29},
  "sources": ["primary/general", "secondary/mauville", "secondary/slateport", "secondary/rustboro", "secondary/facility"],
- "colours": ["1:11:5", "2:8:6", "0:0:5", "2:10:5", "3:10:3", "0:0:2", "1:6:3", "1:6:4", "4:10:3", "4:7:8", "2:9:4", "3:9:4", "3:9:3"],
+ "colours": ["1:11:5", "2:8:6", "0:0:5", "2:10:5", "3:10:3", "0:0:2", "1:6:3", "1:6:4", "4:10:3", "4:7:8", "2:9:4", "3:9:4", "3:9:3", "4:7:9", "3:9:1"],
  "drawnTiles": [
   ["33333333", "33333333", "33233333", "33333333", "33333333", "33333433", "34333333", "23333333"],
   ["33323333", "33333333", "33333333", "33333333", "33333333", "34333333", "33333333", "33433333"],
@@ -71,7 +72,26 @@
   ["31cbaaaa", "31cdbbba", "31bbbbbb", "31bbbbbb", "31bbbbbb", "31bbbbbb", "31111111", "31333333"],
   ["bbbbaaaa", "abbbbbab", "bbbbbbbb", "bbbbbbbb", "bbbbbbbd", "bbbbbbbb", "11111111", "33333333"],
   ["bbcbaaaa", "bbcdbbba", "cbbbbbbb", "bbbbbbbb", "bbbbbbbb", "abbbbbbb", "11111111", "33333333"],
-  ["bbbbaa13", "abbbbb13", "bbbbbb13", "bbbbbb13", "bbbbbb13", "bbbbbb13", "11111111", "33333313"]
+  ["bbbbaa13", "abbbbb13", "bbbbbb13", "bbbbbb13", "bbbbbb13", "bbbbbb13", "11111111", "33333313"],
+  ["0000aaaa", "000aaaad", "00affffa", "00ffddff", "0afdffdf", "0fdffffd", "0fdfccff", "0fffcccf"],
+  ["aaaa8777", "ddddd88d", "dddbb88b", "accccbaa", "fccccccc", "fccccccc", "faaaabaa", "fabbbbbb"],
+  ["0fffcccf", "0fdfccff", "0fdffffd", "0afdffdf", "00ffddff", "00affffa", "000aaaaa", "0000aaaa"],
+  ["faaaabab", "fabbbbbb", "fbbbbbbb", "fbbbaaab", "abbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["8aaaaaaa", "8ddddddd", "bbbbdddd", "cccccccc", "baaacccb", "cccccccc", "aabaaaaa", "bbbbbbbb"],
+  ["aaaaaaa8", "dddddddd", "dddddddd", "cccccccc", "aaaccccc", "cccccccc", "baacbbaa", "bbbbbbbb"],
+  ["aaababbb", "bbbbbbbb", "baaabaab", "bbbbbbbb", "bbbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["bbbbbbba", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbaaaba", "aaaaabbb", "aaaaaaaa", "aaaaaaaa"],
+  ["77778aaa", "88888d87", "88ddddd8", "cccbaaa8", "cccccccc", "cccccccc", "abaaaaba", "bbbbbbbb"],
+  ["aaaa0000", "778daa00", "8d8ddda0", "8cccccc0", "ccccccca", "cccccccc", "accccccc", "bbbbbbbb"],
+  ["aabaaabb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["bbbbbbbb", "bbbbbbbb", "aaabbbbb", "bbbbbbba", "bbbbbbb0", "aaaaaaa0", "aaaaaa00", "aaaa0000"],
+  ["8aaaaaad", "8ddddddd", "bbddeeee", "ccdeeeee", "bdeeeeee", "cdeeeeee", "ffeeeeee", "ffeeeeee"],
+  ["daaaaaa8", "dddddddd", "eeeedddd", "eeeeedcc", "eeeeeedc", "eeeeeedc", "eeeeeeff", "eeeeeeff"],
+  ["afeeeeee", "bfeeeeee", "bdffffff", "bbbbbbab", "bbbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["eeeeeefa", "eeeeeefb", "ffffffda", "bbbbbbbb", "abbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["00000000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000"],
+  ["00000000", "00000000", "bdffffff", "bbbbbbab", "bbbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"],
+  ["00000000", "00000000", "ffffffda", "bbbbbbbb", "abbbbbbb", "aaaaaaaa", "aaaaaaaa", "aaaaaaaa"]
  ],
  "metatiles": [
   {"id": 960, "name": "asphalt", "like": 1, "entries": [49664, 49665, 49666, 49667, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3},
@@ -102,6 +122,10 @@
   {"id": 985, "name": "soil, E", "like": 1, "entries": [49723, 49724, 49718, 49720, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3},
   {"id": 986, "name": "soil, SW", "like": 1, "entries": [49721, 49722, 49725, 49726, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3},
   {"id": 987, "name": "soil, S", "like": 1, "entries": [49723, 49722, 49727, 49726, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3},
-  {"id": 988, "name": "soil, SE", "like": 1, "entries": [49723, 49724, 49727, 49728, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3}
+  {"id": 988, "name": "soil, SE", "like": 1, "entries": [49723, 49724, 49727, 49728, 0, 0, 0, 0], "attributes": 4096, "collision": 0, "elevation": 3},
+  {"id": 989, "name": "log, left end", "like": 1, "entries": [8194, 8195, 8195, 8194, 49729, 49730, 49731, 49732], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 990, "name": "log, middle", "like": 1, "entries": [8194, 8195, 8195, 8194, 49733, 49734, 49735, 49736], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 991, "name": "log, right end", "like": 1, "entries": [8194, 8195, 8195, 8194, 49737, 49738, 49739, 49740], "attributes": 4096, "collision": 1, "elevation": 0},
+  {"id": 992, "name": "log, middle, hollow", "like": 1, "entries": [49741, 49742, 49743, 49744, 49745, 49745, 49746, 49747], "attributes": 8192, "collision": 1, "elevation": 0}
  ]
 }

@@ -15,7 +15,17 @@ struct Pokemon *RestorationTask_GetFollower(void);
 bool32 RestorationTask_IsPickingHelper(void);
 bool32 RestorationTask_CanHelp(struct Pokemon *mon);
 
-// T7, depaving: the script for what stands at these coordinates, or NULL
-const u8 *Depaving_GetScriptAt(s32 x, s32 y);
+// The script for a task's own ground at these coordinates, or NULL
+const u8 *RestorationTask_GetScriptAt(s32 x, s32 y);
+
+// Whether the player rides the helper after the ones who muddy a lake or eat a reef: nobody else in the water gets in the way
+bool32 RestorationTask_IsChasing(void);
+
+// Whether the Pokemon that follows the player does so under water too, and what it says there: script, unless a task has something else
+bool32 RestorationTask_SwimsAlong(void);
+const u8 *RestorationTask_GetFollowerScript(const u8 *script);
+
+// After every step of the player: what the helper leaves behind. Returns the script that follows from it, or NULL
+const u8 *RestorationTask_TakeStep(void);
 
 #endif // GUARD_RESTORATION_TASKS_H

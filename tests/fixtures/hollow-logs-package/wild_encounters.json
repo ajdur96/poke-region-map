@@ -1,0 +1,1239 @@
+{
+ "note": "Made up for the test, not a Forge export: who lives in two woods before and after they are restored. The second is a portion of its own, so the logs restore only the first.",
+ "wild_encounter_groups": [
+  {
+   "label": "gWildMonHeaders",
+   "for_maps": true,
+   "fields": [
+    {
+     "type": "land_mons",
+     "encounter_rates": [
+      20,
+      20,
+      10,
+      10,
+      10,
+      10,
+      5,
+      5,
+      4,
+      4,
+      1,
+      1
+     ]
+    },
+    {
+     "type": "water_mons",
+     "encounter_rates": [
+      60,
+      30,
+      5,
+      4,
+      1
+     ]
+    },
+    {
+     "type": "rock_smash_mons",
+     "encounter_rates": [
+      60,
+      30,
+      5,
+      4,
+      1
+     ]
+    },
+    {
+     "type": "fishing_mons",
+     "encounter_rates": [
+      70,
+      30,
+      60,
+      20,
+      20,
+      40,
+      40,
+      15,
+      4,
+      1
+     ],
+     "groups": {
+      "old_rod": [
+       0,
+       1
+      ],
+      "good_rod": [
+       2,
+       3,
+       4
+      ],
+      "super_rod": [
+       5,
+       6,
+       7,
+       8,
+       9
+      ]
+     }
+    }
+   ],
+   "encounters": [
+    {
+     "map": "MAP_WOODS_1",
+     "base_label": "gWoods1_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_1",
+     "base_label": "gWoods1_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_1",
+     "base_label": "gWoods1_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_1",
+     "base_label": "gWoods1_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_2",
+     "base_label": "gWoods2_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_2",
+     "base_label": "gWoods2_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_2",
+     "base_label": "gWoods2_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_WOODS_2",
+     "base_label": "gWoods2_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SCYTHER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SHROOMISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_PARAS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SENTRET"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_WURMPLE"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TAILLOW"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "zone_progression": {
+  "MAP_WOODS_1": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_WOODS_2": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  }
+ },
+ "places": {
+  "MAP_WOODS_1": {
+   "kind": "route",
+   "square": [
+    1,
+    1
+   ]
+  },
+  "MAP_WOODS_2": {
+   "kind": "route",
+   "square": [
+    2,
+    1
+   ]
+  }
+ },
+ "restoration": {
+  "biomes": {
+   "MAP_WOODS_1": "T2",
+   "MAP_WOODS_2": "T2"
+  },
+  "spots": {
+   "MAP_WOODS_1": 1,
+   "MAP_WOODS_2": 2
+  },
+  "encounters": [
+   {
+    "map": "MAP_WOODS_1",
+    "base_label": "gWoods1_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_1",
+    "base_label": "gWoods1_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_1",
+    "base_label": "gWoods1_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_1",
+    "base_label": "gWoods1_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_2",
+    "base_label": "gWoods2_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_2",
+    "base_label": "gWoods2_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_2",
+    "base_label": "gWoods2_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_WOODS_2",
+    "base_label": "gWoods2_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SCYTHER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SENTRET"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PARAS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOMALA"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_HOOTHOOT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SHROOMISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_NATU"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_FOONGUS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WURMPLE"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TAILLOW"
+      }
+     ]
+    }
+   }
+  ],
+  "zone_progression": {
+   "MAP_WOODS_1": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_WOODS_2": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   }
+  }
+ }
+}

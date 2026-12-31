@@ -199,6 +199,16 @@ def insideMaps(solved, names, name):
                 f['thinIce']['below'] = under
             if f.get('locked'):                     # doors that say they are locked (overworld/solver/wreck.js)
                 fall = {'scripts': f'\t.byte 0\n\n{folder}_EventScript_LockedDoor::\n\tmsgbox {folder}_Text_LockedDoor, MSGBOX_SIGN\n\tend\n\n{folder}_Text_LockedDoor:\n\t.string "The door is locked.$"\n'}
+            if f.get('drain'):
+                fall = {'scripts': MURK_SCRIPTS}
+            if f.get('tide'):
+                fall = {'scripts': tideScripts(folder, f['tide'])}
+            if f.get('scrap'):
+                fall = {'scripts': SCRAP_SCRIPTS}
+            if f.get('hold'):
+                fall = {'scripts': HOLD_SCRIPTS}
+            if f.get('roost'):                      # never on a floor with scripts of its own
+                fall = {'scripts': ROOST_SCRIPTS}
             signs, triggers, balls = [], [], []
             if 'puzzle' in f:
                 scripts, signs, triggers = trickScripts(folder, f, house, k)
@@ -214,7 +224,7 @@ def insideMaps(solved, names, name):
                     'requires_flash': False, 'weather': 'WEATHER_SUNNY' if f.get('outdoor') else 'WEATHER_FOG_HORIZONTAL' if f.get('fog') else 'WEATHER_SHADE' if f.get('weather') == 'shade' else 'WEATHER_NONE',
                     'map_type': 'MAP_TYPE_ROUTE' if f.get('outdoor') or inside['goes'] == 'level' else 'MAP_TYPE_UNDERGROUND',
                     'allow_cycling': True, 'allow_escaping': True, 'allow_running': True, 'show_map_name': False,
-                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls,
+                    'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None, 'object_events': objectEvents(f.get('objects', [])) + balls + (roostPeople(f['roost']) if f.get('roost') else []) + (scrapPeople(f['scrap']) if f.get('scrap') else []) + (murkPeople(f['drain']) if f.get('drain') else []) + (tidePeople(f['tide']) if f.get('tide') else []) + (holdPeople(f['hold']) if f.get('hold') else []),
                     'warp_events': [{'x': f['ways'][w][0], 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
                                     for w, to, n in ways] + [           # a gate is two tiles wide; whoever comes in stands on the first
                                         {'x': f['ways'][w][0] + 1, 'y': f['ways'][w][1], 'elevation': 0, 'dest_map': to, 'dest_warp_id': str(n)}
@@ -254,7 +264,7 @@ def insideMaps(solved, names, name):
                 'border': {'metatile': [[b['border']]*2]*2, 'collision': [[1, 1], [1, 1]], 'elevation': [[0, 0], [0, 0]]},
             })
             inside['floors'][b['floor']]['dive']['map'] = f'MAP_{c}'
-        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward') if k in f}} for c, f in zip(const, inside['floors'])]
+        floorsOf[inside['square']] = [{'map': f'MAP_{c}', 'name': f['name'], 'ways': f['ways'], **{k: f[k] for k in ('bridges', 'lakes', 'ledges', 'surfWay', 'outdoor', 'snow', 'fog', 'mood', 'objects', 'nooks', 'dive', 'rinks', 'thinIce', 'cracks', 'doors', 'locked', 'gates', 'sides', 'switches', 'stairs', 'stairsOut', 'shrines', 'puzzle', 'scroll', 'buttons', 'pads', 'reward', 'roost', 'scrap', 'drain', 'tide', 'hold') if k in f}} for c, f in zip(const, inside['floors'])]
         doors[inside['square']] = {'x': door[0], 'y': door[1], 'elevation': 0, 'dest_map': f'MAP_{const[0]}', 'dest_warp_id': '0'}
     return maps, floorsOf, doors
 
@@ -305,15 +315,15 @@ def diveMaps(solved, names):
         sea = ('WEATHER_UNDERWATER_BUBBLES', 'MAP_TYPE_UNDERWATER')
         bed, item = f'{folder}_{d["seabed"]["name"]}', itemBall(d['item'], d.get('reward') or d['rooms'][-1]['reward'], n)
         about = {'look': d['look'], 'map': f'MAP_{bed.upper()}'}
-        up = [{'map': own, 'offset': 0, 'direction': 'emerge'}]
+        up, task = [{'map': own, 'offset': 0, 'direction': 'emerge'}], {'scripts': SEA_FLOOR_SCRIPTS, 'objects': trapPeople(d['traps'])} if d.get('traps') else {}
         if d['look'] == 'cove':
-            add(bed, d['seabed'], *sea, connections=up)
+            add(bed, d['seabed'], *sea, connections=up, **task)
             lying[d['square']] = item
             diveOf[d['square']] = {**about, 'reward': d['reward']}
             continue
         way, (outer, inner) = d['passage'], d['rooms']
         under, first, last = (f'{folder}_{r["name"]}' for r in (way, outer, inner))
-        add(bed, d['seabed'], *sea, connections=up, warps=[(d['seabed']['mouth'], f'MAP_{under.upper()}')])
+        add(bed, d['seabed'], *sea, connections=up, warps=[(d['seabed']['mouth'], f'MAP_{under.upper()}')], **task)
         add(under, way, *sea, warps=[(way['back'], f'MAP_{bed.upper()}')], scripts=surfacing(under, f'MAP_{first.upper()}', outer['up']))
         add(first, outer, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(outer['ways']['on'], f'MAP_{last.upper()}')], scripts=surfacing(first, f'MAP_{under.upper()}', way['up']))
         add(last, inner, 'WEATHER_NONE', 'MAP_TYPE_UNDERGROUND', warps=[(inner['ways']['back'], f'MAP_{first.upper()}')], objects=[item])
@@ -325,16 +335,246 @@ def diveMaps(solved, names):
 LOT_PATCHES = ['restorationTasks', 'regionBlock', 'projectConfig']      # in this order, after every set with a tileset: the task needs the wild tables the block brings
 
 
-def lotScripts(folder, lot):
+def jobLot(name, const):
+    """The map of the paid lot (engine/restorationTasks, the job lot): 16 squares of 4x4 tiles among trees, and a path that takes the player back to the town they came from."""
+    w, h, path, (x0, y0) = 22, 26, (10, 11), (3, 4)
+    ground = lambda x, y: 2 <= x < w - 2 and 2 <= y < h - 3 or x in path and y >= 2      # noqa: E731
+    blocks = [1 | 3 << 12 if ground(x, y) else (0xC6 + (x + y) % 2) | 1 << 10 for y in range(h) for x in range(w)]
+    folder, person = f'{name}_JobLot', gardener({'gardener': (13, 21)})
+    return {'format': mf.MAP_FORMAT,
+            'scripts': f'\tmap_script MAP_SCRIPT_ON_TRANSITION, Job_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {x0} + {y0} * 256\n\tsetvar VAR_LOT_SIZE, 16 + 16 * 256\n\tgoto Depaving_OnLoad\n',
+            'map': {'id': f'MAP_{const}', 'name': folder, 'layout': f'LAYOUT_{const}', 'music': 'MUS_ROUTE101', 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101', 'requires_flash': False,
+                    'weather': 'WEATHER_SUNNY', 'map_type': 'MAP_TYPE_ROUTE', 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False, 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None,
+                    'object_events': [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HIKER', 'script': 'Job_EventScript_Foreman'}], 'warp_events': [],
+                    'coord_events': [{'type': 'trigger', 'x': x, 'y': h - 2, 'elevation': 3, 'var': 'VAR_TEMP_1', 'var_value': '0', 'script': 'Job_EventScript_Leave'} for x in path], 'bg_events': []},
+            'layout': {'id': f'LAYOUT_{const}', 'name': f'{folder}_Layout', 'width': w, 'height': h, 'primary_tileset': 'gTileset_General', 'secondary_tileset': 'gTileset_Petalburg', 'layout_version': 'emerald'},
+            'blocks': splitBlocks(blocks, w, h), 'border': splitBlocks([0xC6, 0xC7, 0xC7, 0xC6], 2, 2)}
+
+
+def lotScripts(folder, lot, job):
     """The load script of a town with an abandoned parking lot (overworld/solver/lots.js), for engine/restorationTasks to pave its park over."""
     return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_LOT_CORNER, {lot["x"]} + {lot["y"]} * 256\n'
-            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tgoto Depaving_OnLoad\n')
+            f'\tsetvar VAR_LOT_SIZE, {lot["w"]} + {lot["h"]} * 256\n\tsetvar VAR_JOB_LOT, {job}\n\tgoto Depaving_OnLoad\n')
 
 
 def gardener(lot):
     x, y = lot['gardener']
     return {'graphics_id': 'OBJ_EVENT_GFX_EXPERT_F', 'x': x, 'y': y, 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 0, 'movement_range_y': 0,
             'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': 'Depaving_EventScript_Gardener', 'flag': '0'}
+
+
+def logScripts():
+    """The scripts of a forest map with fallen logs (overworld/solver/logs.js), for engine/restorationTasks to close the ones that aren't carved yet."""
+    return '\tmap_script MAP_SCRIPT_ON_TRANSITION, HollowLogs_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, HollowLogs_OnLoad\n\t.byte 0\n'
+
+
+def logPeople(logs):
+    """Whoever asks for help, and a newcomer in the middle of every log: who it is, and whether it has moved in, the game decides."""
+    person = lambda gfx, x, y, movement, script, flag: {
+        'graphics_id': gfx, 'x': x, 'y': y, 'elevation': 3, 'movement_type': movement, 'movement_range_x': 0, 'movement_range_y': 0,
+        'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': script, 'flag': flag}
+    return [person('OBJ_EVENT_GFX_BUG_CATCHER', *logs['catcher'], 'MOVEMENT_TYPE_LOOK_AROUND', 'HollowLogs_EventScript_Catcher', '0')] + \
+           [person(f'OBJ_EVENT_GFX_VAR_{i}', x + 1, y, 'MOVEMENT_TYPE_FACE_DOWN', 'HollowLogs_EventScript_Newcomer', f'FLAG_TEMP_{0x1C + i:X}') for i, (x, y) in enumerate(logs['at'])]
+
+
+def meadowScripts(folder, meadow):
+    """The load script of a map with an overgrown meadow (overworld/solver/meadows.js), for engine/restorationTasks to draw the growth over it."""
+    return (f'\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_MEADOW_CORNER, {meadow["x"]} + {meadow["y"]} * 256\n'
+            f'\tsetvar VAR_MEADOW_SIZE, {meadow["w"]} + {meadow["h"]} * 256\n\tgoto Meadow_EventScript_OnLoad\n')
+
+
+def picnicker(meadow):
+    x, y = meadow['asker']
+    return {**gardener({'gardener': (x, y)}), 'graphics_id': 'OBJ_EVENT_GFX_PICNICKER', 'script': 'Meadow_EventScript_Picnicker'}
+
+
+LAKE_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Lake_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Lake_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def lakePeople(lake):
+    """Whoever asks for help at a muddy lake (overworld/solver/lakes.js), and the Pokemon that stir it up: who they are, and whether they still do, the game decides."""
+    person = gardener({'gardener': lake['angler']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_FISHERMAN', 'script': 'Lake_EventScript_Fisher'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{i}', 'x': x, 'y': y, 'elevation': 1, 'script': 'Lake_EventScript_Stirrer', 'flag': f'FLAG_TEMP_{0x1C + i:X}'} for i, (x, y) in enumerate(lake['stirrers'])]
+
+
+REEF_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Reef_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Reef_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def reefPeople(reef):
+    """Whoever asks for help at a bitten reef (overworld/solver/reefs.js), its raiders, and in the same places the builders that come after them."""
+    person = gardener({'gardener': reef['asker']})
+    swimmer = lambda i, k, flag, script: {**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k + i}', 'x': reef['raiders'][i][0], 'y': reef['raiders'][i][1], 'elevation': 1, 'script': script, 'flag': f'FLAG_TEMP_{flag + i:X}'}      # noqa: E731
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAILOR', 'script': 'Reef_EventScript_Sailor'}] + \
+           [swimmer(i, 0, 0x1C, 'Reef_EventScript_Raider') for i in range(len(reef['raiders']))] + [swimmer(i, 3, 0x19, 'HollowLogs_EventScript_Newcomer') for i in range(len(reef['raiders']))]
+
+
+SCRAP_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Scrap_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Scrap_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def scrapPeople(scrap):
+    """Whoever asks for help in a mine full of scrap (overworld/solver/scraps.js), the heaps, and the scrap eaters, who end up where the pit was: who they are, and whether they are there, the game decides."""
+    person, (x, y) = gardener({'gardener': scrap['miner']}), scrap['pit']
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HIKER', 'script': 'Scrap_EventScript_Miner'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SCRAP_HEAP', 'x': i, 'y': j, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Scrap_EventScript_Heap', 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k, (i, j) in enumerate(scrap['heaps'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x + i, 'y': y + j, 'script': 'HollowLogs_EventScript_Newcomer', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (i, j) in enumerate(((0, 0), (2, 0), (1, 1)))]
+
+
+MURK_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Murk_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Murk_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def murkPeople(drain):
+    """Whoever asks for help at a sewer's clogged corridor (overworld/solver/drains.js), and the junk in it. The game counts on its order."""
+    person = gardener({'gardener': drain['worker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_WORKER_M', 'script': 'Murk_EventScript_Worker'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_JUNK_{("TYRE", "CAN", "BOOT")[k % 3]}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Murk_EventScript_Junk', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(drain['junk'])]
+
+
+SHORE_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Shore_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Shore_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def shorePeople(shore):
+    """Whoever asks for help at a littered bank (overworld/solver/shores.js), and the heaps of trash: what is left of each, and who is under it, the game decides."""
+    person = gardener({'gardener': shore['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_TUBER_F', 'script': 'Shore_EventScript_Tuber'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Shore_EventScript_Heap', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(shore['heaps'])]
+
+
+RIVER_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, River_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, River_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def riverPeople(river):
+    """Whoever asks for help at a river full of trash (overworld/solver/rivers.js), and the piles, two objects each: the first can be who hides in it, the game decides."""
+    person, kinds = gardener({'gardener': river['asker']}), ('POT', 'CRATE', 'BOX')
+    piece = lambda k, x, y, graphics: {**person, 'graphics_id': f'OBJ_EVENT_GFX_{graphics}', 'x': x, 'y': y, 'elevation': 1, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'River_EventScript_Pile', 'flag': f'FLAG_TEMP_{0x19 + k:X}'}      # noqa: E731
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_CAMPER', 'script': 'River_EventScript_Camper'}] + \
+           [piece(k, x, y, f'FLOATING_{kinds[(k + 1) % 3]}' if n else f'VAR_{k}') for k, pile in enumerate(river['piles']) for n, (x, y) in enumerate(pile)]
+
+
+OCEAN_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Ocean_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Ocean_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def oceanPeople(net):
+    """Whoever asks for help at a lost net in the open ocean (overworld/solver/oceans.js), on the water too, and the Pokemon caught in it: who that is, the game decides."""
+    person, (x, y) = {**gardener({'gardener': net['asker']}), 'elevation': 1}, net['middle']
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SWIMMER_M', 'script': 'Ocean_EventScript_Swimmer'},
+            {**person, 'graphics_id': 'OBJ_EVENT_GFX_VAR_0', 'x': x, 'y': y, 'script': '0x0', 'flag': 'FLAG_TEMP_1C'}]
+
+
+SEA_FLOOR_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, SeaFloor_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, SeaFloor_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def trapPeople(traps):
+    """The lost traps on the deep sea floor (overworld/solver/lostTraps.js), two objects each: the trap, in front of who is in it. Who that is, the game decides."""
+    piece = lambda k, graphics: {**gardener({'gardener': traps[k]}), 'graphics_id': f'OBJ_EVENT_GFX_{graphics}', 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'SeaFloor_EventScript_Trap', 'flag': f'FLAG_TEMP_{0x19 + k:X}'}      # noqa: E731
+    return [piece(k, graphics) for k in range(len(traps)) for graphics in ('LOST_TRAP', f'VAR_{k}')]
+
+
+HEATH_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Heath_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Heath_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def heathPeople(heath):
+    """Whoever asks for help at the bare ground of a shrubland (overworld/solver/heaths.js), and the mounds over its seeds."""
+    person = gardener({'gardener': heath['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_OLD_WOMAN', 'script': 'Heath_EventScript_OldWoman'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SEED_MOUND', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Heath_EventScript_Mound', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(heath['mounds'])]
+
+
+MARSH_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Marsh_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Marsh_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def marshPeople(marsh):
+    """Whoever asks for help at a drained marsh (overworld/solver/marshes.js), and the logs above its ditches. The game finds the plots by them."""
+    person = gardener({'gardener': marsh['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_LITTLE_BOY', 'script': 'Marsh_EventScript_Boy'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_MARSH_LOG', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Marsh_EventScript_Log', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(marsh['logs'])]
+
+
+FLAT_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Flat_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Flat_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def flatPeople(flat):
+    """Whoever asks for help at a mudflat eaten bare (overworld/solver/marshes.js), and the holes in it, each of which can be who comes out. The game finds the plots by them."""
+    person = gardener({'gardener': flat['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_WOMAN_2', 'script': 'Flat_EventScript_Watcher'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_FACE_DOWN', 'script': 'Flat_EventScript_Hole', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(flat['holes'])]
+
+
+HOLD_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Hold_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Hold_EventScript_OnLoad\n\t.byte 0\n'
+ROOMS = [(1 + 8*(r % 3), 2 + 6*(r//3)) for r in range(6)]      # the top left corners of the hold's rooms (overworld/solver/holds.js)
+
+
+def holdPeople(hold):
+    """Whoever asks for help in the sunken hold of a wreck (overworld/solver/holds.js), its hatches, each with the side it opens from, and who moves into every room but the first."""
+    person = gardener({'gardener': hold['sailor']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAILOR', 'script': 'Hold_EventScript_Sailor'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HATCH', 'x': h['at'][0], 'y': h['at'][1], 'elevation': 1, 'movement_type': 'MOVEMENT_TYPE_NONE', 'trainer_sight_or_berry_tree_id': str(h['opens']),
+             'script': 'Hold_EventScript_Hatch', 'flag': f'FLAG_TEMP_{0x12 + k:X}'} for k, h in enumerate(hold['hatches'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x + 3, 'y': y + 2, 'elevation': 1, 'script': '0x0', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(ROOMS[1:])]
+
+
+NESTS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Nests_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Nests_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def nestsPeople(tracks):
+    """Whoever asks for help by the raided nests (overworld/solver/tracks.js), the nests on the rock, the birds behind them, who hides at the end of each trail, and the corners of
+    the trails, which nobody sees."""
+    person, (x, y) = gardener({'gardener': tracks['asker']}), tracks['rock']
+    still = {**person, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': '0x0'}
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_BLACK_BELT', 'script': 'Nests_EventScript_Ranger'}] + \
+           [{**still, 'graphics_id': 'OBJ_EVENT_GFX_VAR_6', 'x': x + 1 + k, 'y': y + 2, 'script': 'Nests_EventScript_Nest'} for k in range(3)] + \
+           [{**still, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{3 + k}', 'x': x + 1 + k, 'y': y + 1, 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k in range(3)] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': trail[-1][0], 'y': trail[-1][1], 'script': '0x0', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, trail in enumerate(tracks['trails'])] + \
+           [{**still, 'x': i, 'y': j, 'trainer_sight_or_berry_tree_id': str(k), 'flag': 'FLAG_TEMP_1F'} for k, trail in enumerate(tracks['trails']) for i, j in trail]
+
+
+DENS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Dens_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Dens_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def densPeople(dens):
+    """Whoever asks for help in a desert (overworld/solver/dens.js), its scrapes, those that become burrows first, and who moves into each of these."""
+    person = gardener({'gardener': dens['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_MANIAC', 'script': 'Dens_EventScript_Maniac'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{4 + k:X}', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Dens_EventScript_Scrape', 'flag': '0' if k < 4 else f'FLAG_TEMP_{0x15 + k:X}'} for k, (x, y) in enumerate(dens['burrows'] + dens['decoys'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': x, 'y': y + 1, 'script': '0x0', 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k, (x, y) in enumerate(dens['burrows'])]
+
+
+POOLS_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Pools_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Pools_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def poolsPeople(rings):
+    """Whoever asks for help at the rings of rocks (overworld/solver/rings.js), the rock each of them lacks, and who moves in. The game finds the rings by the last ones."""
+    person = gardener({'gardener': rings['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_POKEFAN_F', 'script': 'Pools_EventScript_Woman'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_PUSHABLE_BOULDER', 'x': r['stone'][0], 'y': r['stone'][1], 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Pools_EventScript_Stone', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, r in enumerate(rings['rings'])] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{k}', 'x': r['at'][0] + 1, 'y': r['at'][1] + 1, 'script': '0x0', 'flag': f'FLAG_TEMP_{0x1C + k:X}'} for k, r in enumerate(rings['rings'])]
+
+
+GROVE_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_LOAD, Grove_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def tideScripts(folder, tide):
+    """The scripts of a sea cave's floor with a silted channel (overworld/solver/tides.js), for engine/restorationTasks to dry out what the sea doesn't reach yet."""
+    (x, y), (toX, toY), (left, top, w, h) = tide['from'], tide['to'], tide['pool']
+    return (f'\tmap_script MAP_SCRIPT_ON_TRANSITION, Tide_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, {folder}_OnLoad\n\t.byte 0\n\n{folder}_OnLoad:\n\tsetvar VAR_TIDE_FROM, {x} + {y} * 256\n'
+            f'\tsetvar VAR_TIDE_TO, {toX} + {toY} * 256\n\tsetvar VAR_TIDE_POOL, {left} + {top} * 256\n\tsetvar VAR_TIDE_SIZE, {w} + {h} * 256\n\tgoto Tide_OnFloorLoad\n')
+
+
+def tidePeople(tide):
+    """Whoever asks for help at a silted channel, and the plugs of sand in it."""
+    person = gardener({'gardener': tide['worker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_EXPERT_M', 'script': 'Tide_EventScript_OldMan'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SAND_PLUG', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Tide_EventScript_Plug', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(tide['plugs'])]
+
+
+ROOST_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Roost_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Roost_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def roostPeople(roost):
+    """Whoever asks for help at a cave's collapsed roost (overworld/solver/roosts.js), and its flyers: who they are, and whether they are home, the game decides."""
+    person = gardener({'gardener': roost['hiker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_HIKER', 'script': 'Roost_EventScript_Hiker'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{i}', 'x': x, 'y': y, 'script': 'HollowLogs_EventScript_Newcomer', 'flag': f'FLAG_TEMP_{0x1C + i:X}'} for i, (x, y) in enumerate(roost['flyers'])]
 
 
 def startSpot(square, w):
@@ -448,6 +688,8 @@ def build(solved, name, start=None):
         s = squares[i]['sheer']
         lying[i] = itemBall(CLIFF_ITEMS[k % len(CLIFF_ITEMS)], s['reward'], taken + k, squares[i]['blocks'][s['reward'][1]*squares[i]['w'] + s['reward'][0]] >> 12)
     inside += below
+    job = jobLot(name, f'{name.upper()}_JOBLOT') if any(q.get('lot') for q in squares) else None
+    inside += [job] if job else []
     for i in diveOf:
         conns[i].append({'map': diveOf[i]['map'], 'offset': 0, 'direction': 'dive'})
     cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
@@ -456,7 +698,35 @@ def build(solved, name, start=None):
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
-            scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
+            scripts, people = lotScripts(folder, q['lot'], job['map']['id']), [gardener(q['lot'])]      # never on a square of the Cycling Road
+        if q.get('logs'):
+            scripts, people = logScripts(), logPeople(q['logs'])
+        if q.get('meadow'):
+            scripts, people = meadowScripts(folder, q['meadow']), [picnicker(q['meadow'])]
+        if q.get('lake'):
+            scripts, people = LAKE_SCRIPTS, lakePeople(q['lake'])
+        if q.get('reef'):
+            scripts, people = REEF_SCRIPTS, reefPeople(q['reef'])
+        if q.get('net'):
+            scripts, people = OCEAN_SCRIPTS, oceanPeople(q['net'])
+        if q.get('heath'):
+            scripts, people = HEATH_SCRIPTS, heathPeople(q['heath'])
+        if q.get('marsh'):
+            scripts, people = MARSH_SCRIPTS, marshPeople(q['marsh'])
+        if q.get('flat'):
+            scripts, people = FLAT_SCRIPTS, flatPeople(q['flat'])
+        if q.get('tracks'):
+            scripts, people = NESTS_SCRIPTS, nestsPeople(q['tracks'])
+        if q.get('dens'):
+            scripts, people = DENS_SCRIPTS, densPeople(q['dens'])
+        if q.get('rings'):
+            scripts, people = POOLS_SCRIPTS, poolsPeople(q['rings'])
+        if q.get('grove'):         # overworld/solver/groves.js
+            scripts, people = GROVE_SCRIPTS, [{**gardener({'gardener': q['grove']['asker']}), 'graphics_id': 'OBJ_EVENT_GFX_SCIENTIST_1', 'script': 'Grove_EventScript_Botanist'}]
+        if q.get('river'):
+            scripts, people = RIVER_SCRIPTS, riverPeople(q['river'])
+        if q.get('shore'):
+            scripts, people = SHORE_SCRIPTS, shorePeople(q['shore'])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -484,8 +754,10 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') for q in squares):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') or q.get('marsh') or q.get('flat') or q.get('grove') or q.get('rings') or q.get('dens') or q.get('tracks') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') or f.get('hold') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
+    if (any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) or any(f.get('hold') for d in solved.get('interiors', []) for f in d['floors'])) and 'surfMons' not in patches:
+        patches += ['surfMons']       # the helper that carries the player is drawn as itself
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
@@ -499,7 +771,7 @@ def build(solved, name, start=None):
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'deck': q['deck']} if q.get('deck') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
-            **({'scenery': beyond} if beyond else {})},
+            **({'scenery': beyond} if beyond else {}), **({'jobLot': job['map']['id']} if job else {})},
     }
     return package, maps + inside
 

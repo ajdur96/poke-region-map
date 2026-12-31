@@ -29,6 +29,8 @@ import encounters  # noqa: E402
 import mapFormat  # noqa: E402
 
 NUM_PRIMARY = 512  # metatiles in an Emerald primary tileset; secondary ids start here
+NUM_METATILES = 1024
+STAND_IN = 15                   # addScenery: no palette of a map, so an entry with it means the tileset's own free one
 FIRST_SECONDARY_TILE, NUM_SECONDARY_TILES, FIRST_SECONDARY_PALETTE = 512, 512, 6
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
 TILESET_TABLE = os.path.join('src', 'data', 'region_block_tilesets.h')
@@ -108,42 +110,181 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
+def palettes(folder, k):
+    return [tuple(c) for c in cutTileset.readPalettes(folder)[k]]
+
+
+def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sharers=()):
+    """Metatiles past a tileset's own, under their "id"s, with their 8x8 tiles where no metatile and no animation uses one, and a palette
+    the tileset has free if they need one. An entry's tile from 512 on counts in drawn. One with "copy" is a copy of that metatile of the
+    tileset, or of General, instead, but for its top layer if it has "over". sharers: folders of tilesets that draw with this one's 8x8 tiles."""
+    first = metas[0]['id'] - NUM_PRIMARY
+    with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
+        metatiles = f.read()
+    with open(os.path.join(folder, 'metatile_attributes.bin'), 'rb') as f:
+        attributes = f.read()
+    entries = struct.unpack(f'<{len(metatiles)//2}H', metatiles)
+    used = {(e & 1023) - FIRST_SECONDARY_TILE for e in entries} | {k for a, b in animated for k in range(a, b)}
+    for other in sharers:
+        with open(os.path.join(other, 'metatiles.bin'), 'rb') as f:
+            used |= {(e & 1023) - FIRST_SECONDARY_TILE for e, in struct.iter_unpack('<H', f.read())}
+    free = [k for k in range(1, NUM_SECONDARY_TILES) if k not in used]
+    if len(metatiles) > first*16 or len(free) < len(drawn) or first + len(metas) > NUM_METATILES - NUM_PRIMARY or (any(e >> 12 == palette for e in entries) and palettes(folder, palette) != list(colours)):
+        raise EnginePatchError(f'{what}: no room for its metatiles, tiles or palette (applied twice?)')
+    sheet, own = cutTileset.readPng(os.path.join(folder, 'tiles.png')), cutTileset.readPalettes(folder)
+    wide, at = len(sheet[0])//8, dict(enumerate(free[:len(drawn)]))
+    sheet += [[0]*8*wide for _ in range(max(0, (max(at.values())//wide + 1)*8 - len(sheet)))]
+    for k, to in at.items():
+        for y in range(8):
+            sheet[to//wide*8 + y][to % wide*8:to % wide*8 + 8] = drawn[k][y]
+    place = lambda e: e if e & 1023 < FIRST_SECONDARY_TILE else e & ~1023 | FIRST_SECONDARY_TILE + at[(e & 1023) - FIRST_SECONDARY_TILE]      # noqa: E731
+    general = [open(os.path.join(folder, '..', '..', 'primary', 'general', t), 'rb').read() for t in ('metatiles.bin', 'metatile_attributes.bin')] if any(m.get('copy', NUM_PRIMARY) < NUM_PRIMARY for m in metas) else [b'', b'']
+    source = lambda i: (i, *general) if i < NUM_PRIMARY else (i - NUM_PRIMARY, metatiles, attributes)      # noqa: E731
+
+    def copied(m):
+        i, table, _ = source(m['copy'])
+        return struct.unpack_from('<4H' if 'over' in m else '<8H', table, i*16)
+
+    def kindOf(m):
+        i, _, table = source(m['copy'])
+        return struct.unpack_from('<H', table, i*2)[0]
+    rows = [[*copied(m), *map(place, m.get('over', []))] if 'copy' in m else [*map(place, m['entries'])] for m in metas]
+    kinds = [m['attributes'] if 'attributes' in m else kindOf(m) for m in metas]
+    cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
+    if palette is not None:
+        writePalette(os.path.join(folder, 'palettes', f'{palette:02d}.pal'), list(colours) + [(0, 0, 0)]*(16 - len(colours)))
+    with open(os.path.join(folder, 'metatiles.bin'), 'wb') as f:
+        f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *row) for row in rows))
+    with open(os.path.join(folder, 'metatile_attributes.bin'), 'wb') as f:
+        f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', kind) for kind in kinds))
+
+
+def addScenery(engine, name, tiles):
+    """Put the metatiles of <name>/<tiles> in each of its "folders" that this engine has; their colours are the ones already there, or
+    "colours" in the palette each has free ("palettes"; an entry with STAND_IN gets it). "copies": the tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too. A "copy" can be another
+    metatile in each folder. "recolour": for a tileset with no palette free, its own colour for each of "colours", in the palette of "palettes"."""
+    with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
+        added = json.load(f)
+    drawn, out = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']], []
+    for path, animated in added['folders'].items():
+        folder = os.path.join(engine, path)
+        if os.path.isdir(folder):       # engine/kantoLandmarks brings its own
+            copies = {os.path.join(engine, k): v for k, v in added.get('copies', {}).get(path, {}).items() if os.path.exists(os.path.join(engine, k, 'metatiles.bin'))}
+            palette = added.get('palettes', {}).get(path)
+            own = lambda e: e & 0xFFF | palette << 12 if palette is not None and e >> 12 == STAND_IN else e      # noqa: E731
+            metas = [{**m, 'over': [own(e) for e in m['over']]} if 'over' in m else m for m in added['metatiles']]
+            metas = [{**m, 'copy': m['copy'][os.path.basename(path)]} if isinstance(m.get('copy'), dict) else m for m in metas]
+            swap = added.get('recolour', {}).get(path)
+            if swap:
+                layTiles(folder, [[[swap[v] for v in row] for row in t] for t in drawn], metas, animated, f'{name} in {path}', sharers=copies)
+            else:
+                layTiles(folder, drawn, metas, animated, f'{name} in {path}', palette, [tuple(c) for c in added.get('colours', ())], copies)
+            out.append(os.path.basename(path))
+            for copy in (k for k, wanted in copies.items() if wanted):
+                for table, size in (('metatiles.bin', 16), ('metatile_attributes.bin', 2)):
+                    first = (added['metatiles'][0]['id'] - NUM_PRIMARY)*size
+                    with open(os.path.join(folder, table), 'rb') as f:
+                        rows = f.read()[first:]
+                    with open(os.path.join(copy, table), 'rb') as f:
+                        own = f.read()
+                    if len(own) > first:
+                        raise EnginePatchError(f'{name}: no room for its metatiles in {copy}')
+                    with open(os.path.join(copy, table), 'wb') as f:
+                        f.write(own.ljust(first, b'\0') + rows)
+                out.append(os.path.basename(copy))
+    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out) or "no tileset here"}'
+
+
+def afloat(engine, added):
+    """The top layer of a metatile of the tileset "from", for each of "sprites", with "foam" for its last rows; and its palette."""
+    folder = os.path.join(engine, added['from'])
+    sheet = cutTileset.readPng(os.path.join(folder, 'tiles.png'))
+    wide, sprites, used = len(sheet[0])//8, {}, set()
+    with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
+        metatiles = f.read()
+    for key, i in added['sprites'].items():
+        rows = [[0]*16 for _ in range(16)]
+        for k, e in enumerate(struct.unpack_from('<4H', metatiles, (i - NUM_PRIMARY)*16 + 8)):
+            t = (e & 1023) - FIRST_SECONDARY_TILE
+            used.add(e >> 12)
+            for y in range(8):
+                for x in range(8):
+                    rows[k//2*8 + y][k % 2*8 + x] = sheet[t//wide*8 + (7 - y if e & 2048 else y)][t % wide*8 + (7 - x if e & 1024 else x)] & 15
+        sprites[key] = [''.join(f'{v:x}' for v in row) for row in rows[:16 - len(added['foam'])]] + [row.replace('.', '0') for row in added['foam']]
+    if len(used) != 1:
+        raise EnginePatchError(f'the sprites from {added["from"]} have {len(used)} palettes, expected one')
+    return {'sprites': sprites, 'colours': palettes(folder, used.pop())}
+
+
+def addObjects(engine, name, tiles, tag):
+    """The "sprites" of <name>/<tiles>, still objects of 16x16 or 32x32 in its "colours", or metatiles of the tileset "from" (afloat), as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
+    with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
+        added = json.load(f)
+    if 'from' in added:
+        added = afloat(engine, added)
+    objects, folder = 'src/data/object_events', 'graphics/object_events/pics/misc'
+    camel, sprites = lambda k: ''.join(w.title() for w in k.split('_')), added['sprites']      # noqa: E731
+    first = next(iter(sprites))
+    palette, pointers = f'OBJ_EVENT_PAL_TAG_{first}', f'{objects}/object_event_graphics_info_pointers.h'
+
+    def insert(rel, before, text):
+        path = os.path.join(engine, rel)
+        with open(path, encoding='utf-8') as f:
+            old = f.read()
+        found = [m.start() for m in re.finditer(before, old, re.M)]
+        if len(found) != 1 or text in old:
+            raise EnginePatchError(f'{name}: {rel}: "{before}" found {len(found)} times, expected once (applied twice?)')
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(old[:found[0]] + text + old[found[0]:])
+
+    insert('include/constants/event_objects.h', r'^#define OBJ_EVENT_PAL_TAG_NONE\s', f'#define {palette:<41} {tag:#x}\n')
+    insert('src/event_object_movement.c', r'^#ifdef BUGFIX\n    \{NULL,\s+OBJ_EVENT_PAL_TAG_NONE\},', f'    {{gObjectEventPal_{camel(first)}, {palette}}},\n')
+    insert(f'{objects}/object_event_graphics.h', r'\Z', f'\nconst u16 gObjectEventPal_{camel(first)}[] = INCGFX_U16("{folder}/{first.lower()}.png", ".gbapal");\n')
+    for key, rows in sprites.items():
+        own, png, side = camel(key), f'{folder}/{key.lower()}.png', len(rows)
+        cutTileset.writePng(os.path.join(engine, png), [[int(v, 16) for v in row] for row in rows], [tuple(c) for c in added['colours']])
+        insert('include/constants/event_objects.h', r'^    NUM_OBJ_EVENT_GFX,$', f'    OBJ_EVENT_GFX_{key},\n')
+        insert(f'{objects}/object_event_graphics.h', r'\Z', f'const u32 gObjectEventPic_{own}[] = INCGFX_U32("{png}", ".4bpp");\n')
+        insert(f'{objects}/object_event_pic_tables.h', r'\Z', f'\nstatic const struct SpriteFrameImage sPicTable_{own}[] = {{\n    obj_frame_tiles(gObjectEventPic_{own}),\n}};\n')
+        insert(f'{objects}/object_event_graphics_info.h', r'\Z', f"""
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_{own} = {{
+    .tileTag = TAG_NONE,
+    .paletteTag = {palette},
+    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
+    .size = {side*side//2},
+    .width = {side},
+    .height = {side},
+    .paletteSlot = PALSLOT_NPC_SPECIAL,
+    .shadowSize = SHADOW_SIZE_S,
+    .inanimate = TRUE,
+    .compressed = FALSE,
+    .tracks = TRACKS_NONE,
+    .oam = &gObjectEventBaseOam_{side}x{side},
+    .subspriteTables = sOamTables_{side}x{side},
+    .anims = sAnimTable_Inanimate,
+    .images = sPicTable_{own},
+}};
+""")
+        insert(pointers, r'^const struct ObjectEventGraphicsInfo \*const gObjectEventGraphicsInfoPointers\[', f'extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_{own};\n')
+        insert(pointers, r'^\};\n\nconst struct ObjectEventGraphicsInfo \*const gMauvilleOldManGraphicsInfoPointers', f'    [OBJ_EVENT_GFX_{key}] = &gObjectEventGraphicsInfo_{own},\n')
+    return f'{len(sprites)} objects'
+
+
 def addLots(engine, name):
     """Put <name>/lotTiles.json's metatiles in each of its "folders", tilesets that have the palette free: under the same metatile
-    numbers in all of them, past the tileset's own, and their 8x8 tiles where no metatile and no animation uses one."""
+    numbers in all of them, past the tileset's own (the forest's logs only in "logs"), and their 8x8 tiles where no metatile and no animation uses one."""
     with open(os.path.join(HERE, name, 'lotTiles.json'), encoding='utf-8') as f:
         added = json.load(f)
     drawn = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']]
-    first, out = added['metatiles'][0]['id'] - NUM_PRIMARY, []
+    out = []
     sources = [cutTileset.readPalettes(os.path.join(engine, 'data', 'tilesets', s)) for s in added['sources']]
     colours = [(0, 0, 0)] + [sources[s][p][i] for s, p, i in (map(int, r.split(':')) for r in added['colours'])]
+    whole, logs = (drawn, added['metatiles']), added['logs']
     for path, animated in added['folders'].items():
-        folder = os.path.join(engine, path)
-        with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
-            metatiles = f.read()
-        with open(os.path.join(folder, 'metatile_attributes.bin'), 'rb') as f:
-            attributes = f.read()
-        entries = struct.unpack(f'<{len(metatiles)//2}H', metatiles)
-        used = {(e & 1023) - FIRST_SECONDARY_TILE for e in entries} | {k for a, b in animated for k in range(a, b)}
-        free = [k for k in range(1, NUM_SECONDARY_TILES) if k not in used]
-        if len(metatiles) > first*16 or len(free) < len(drawn) or any(e >> 12 == added['palette'] for e in entries):
-            raise EnginePatchError(f'{name}: no room for its metatiles, tiles or palette in {path} (applied twice?)')
-        sheet = cutTileset.readPng(os.path.join(folder, 'tiles.png'))
-        wide, at = len(sheet[0])//8, dict(enumerate(free[:len(drawn)]))
-        sheet += [[0]*8*wide for _ in range(max(0, (max(at.values())//wide + 1)*8 - len(sheet)))]
-        for k, to in at.items():
-            for y in range(8):
-                sheet[to//wide*8 + y][to % wide*8:to % wide*8 + 8] = drawn[k][y]
-        place = lambda e: e if e & 1023 < FIRST_SECONDARY_TILE else e & ~1023 | FIRST_SECONDARY_TILE + at[(e & 1023) - FIRST_SECONDARY_TILE]      # noqa: E731
-        own = cutTileset.readPalettes(folder)
-        cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
-        writePalette(os.path.join(folder, 'palettes', f'{added["palette"]:02d}.pal'), colours + [(0, 0, 0)]*(16 - len(colours)))
-        with open(os.path.join(folder, 'metatiles.bin'), 'wb') as f:
-            f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *map(place, m['entries'])) for m in added['metatiles']))
-        with open(os.path.join(folder, 'metatile_attributes.bin'), 'wb') as f:
-            f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', m['attributes']) for m in added['metatiles']))
+        drawn, metas = whole if path in logs['folders'] else (whole[0][:logs['tiles']], whole[1][:logs['metatiles']])
+        layTiles(os.path.join(engine, path), drawn, metas, animated, f'{name} in {path}', added['palette'], colours)
         out.append(os.path.basename(path))
-    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
+    return f'{len(whole[0])} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
 
 
 def turned(png, ids):
@@ -362,7 +503,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: addLots(engine, 'restorationTasks'),
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'saplingTiles.json')}; {addScenery(engine, 'restorationTasks', 'ditchTiles.json')}; {addScenery(engine, 'restorationTasks', 'heathTiles.json')}; {addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addScenery(engine, 'restorationTasks', 'shoreTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}; {addObjects(engine, 'restorationTasks', 'plugTiles.json', 0x1132)}; {addObjects(engine, 'restorationTasks', 'shoreTiles.json', 0x1133)}; {addObjects(engine, 'restorationTasks', 'riverTiles.json', 0x1134)}; {addObjects(engine, 'restorationTasks', 'trapTiles.json', 0x1135)}; {addObjects(engine, 'restorationTasks', 'heathTiles.json', 0x1136)}; {addObjects(engine, 'restorationTasks', 'ditchTiles.json', 0x1137)}; {addObjects(engine, 'restorationTasks', 'holeTiles.json', 0x1138)}; {addObjects(engine, 'restorationTasks', 'burrowTiles.json', 0x1139)}; {addObjects(engine, 'restorationTasks', 'nestTiles.json', 0x113A)}; {addObjects(engine, 'restorationTasks', 'hatchTiles.json', 0x113B)}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

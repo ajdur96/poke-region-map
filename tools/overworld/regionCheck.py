@@ -128,6 +128,9 @@ class Region:
         mid, _, _, beh = self.cell(c)
         if mid == CROWN:
             return False
+        under = self.at(m, x, y + 1)
+        if mid in COLUMN_TOP and under and self.cell(under)[0] in COLUMN_MID | COLUMN_FOOT:      # a whole tree
+            return False
         if mid not in GROUND and not any(w in beh for w in WET) and any(X <= x < X + w and Y <= y < Y + h for X, Y, w, h in self.drawn.get(m, ())):
             return False
         sec = 'general' if mid < NUM_PRIMARY else self.maps[m]['layout']['secondary_tileset'].replace('gTileset_', '').lower()
@@ -465,6 +468,7 @@ def loadPackage(packageDir):
         dive = s.get('landmark', {}).get('dive')                # nor is what lies under a dive spot
         for m in [r['map'] for r in ([dive, *([dive['passage'], *dive['rooms']] if 'passage' in dive else [])] if dive else [])]:
             del maps[m]
+    maps.pop(pkg['region'].get('jobLot'), None)              # the gardeners take the player there
     qs = pkg['quickStart']
     ports = [(s['map'], PORT_SIDE[side], [(i % maps[s['map']]['layout']['width'], i // maps[s['map']]['layout']['width']) for i in cells])
              for s in pkg['region']['squares'] for side, cells in s['openings'].items()]
