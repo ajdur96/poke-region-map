@@ -18,4 +18,7 @@ bool32 RestorationTask_CanHelp(struct Pokemon *mon);
 // The script for a task's own ground at these coordinates, or NULL
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y);
 
+// Whether the player rides the helper after the ones who muddy a lake: nobody else in the water gets in the way
+bool32 RestorationTask_IsChasing(void);
+
 #endif // GUARD_RESTORATION_TASKS_H

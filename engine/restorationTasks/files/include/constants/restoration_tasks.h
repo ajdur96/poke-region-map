@@ -4,6 +4,7 @@
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
 #define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
+#define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
 #define BIOME_S1 (FLAG_RESTORED_S1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T7 (FLAG_RESTORED_T7 - FLAG_RESTORED_T1 + 1)
 
@@ -14,6 +15,7 @@
 #define VAR_LOGS_CARVED      VAR_UNUSED_0x40F9 // a bit for each log
 #define VAR_GROWTH_CLEARED   VAR_UNUSED_0x40F9 // a bit for each patch
 #define VAR_GROWTH_BURNT     VAR_UNUSED_0x40FA // the ones of them that were burnt
+#define VAR_STIRRERS_CAUGHT  VAR_UNUSED_0x40F9 // a bit for each of who stirs up the mud
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -36,6 +38,10 @@
 #define VAR_ROCK_COUNT VAR_TEMP_9
 #define MAX_ROCKS  6
 #define MAX_FLYERS 3
+
+// The muddy lake's load script sets this to how many Pokemon stir up its mud. They are people like the newcomers, each gone once it is in the net
+#define VAR_STIRRER_COUNT VAR_TEMP_8
+#define MAX_STIRRERS 3
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

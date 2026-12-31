@@ -24,27 +24,29 @@ WAYS = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
 
 
 class Walker:
-    """Where the player is on the map, and the steps that get them somewhere, clear of people."""
+    """Where the player is on the map, and the steps that get them somewhere, clear of people. on: the elevation they are at, 1 while they surf."""
+    on = 3
+
     def __init__(self, blocks, people, at):
         self.blocks, self.people, self.at, self.way = blocks, people, at, None
 
     def free(self, x, y):
         b = self.blocks
         return 0 <= y < len(b['metatile']) and 0 <= x < len(b['metatile'][0]) and (x, y) not in self.people \
-            and b['collision'][y][x] == 0 and b['elevation'][y][x] == 3
+            and b['collision'][y][x] == 0 and b['elevation'][y][x] == self.on
 
-    def goBeside(self, *places):
-        """To the nearest of them, facing it."""
+    def goBeside(self, *places, way=None):
+        """To the nearest of them, facing it; way: from that side only."""
         came, queue = {self.at: None}, collections.deque([self.at])
         while queue:
             at = queue.popleft()
-            place = next((p for p in places if abs(at[0] - p[0]) + abs(at[1] - p[1]) == 1), None)
+            place = next((p for p in places if abs(at[0] - p[0]) + abs(at[1] - p[1]) == 1 and way in (None, *(k for k, (i, j) in WAYS.items() if (at[0] + i, at[1] + j) == p))), None)
             if place:
                 break
-            for way, (i, j) in WAYS.items():
+            for step, (i, j) in WAYS.items():
                 to = at[0] + i, at[1] + j
                 if to not in came and self.free(*to):
-                    came[to] = at, way
+                    came[to] = at, step
                     queue.append(to)
         else:
             walkTest.fail(f'no way from {self.at} to {places[0]}')
@@ -68,8 +70,9 @@ class Scene:
         ap.add_argument('--jobs', type=int, default=os.cpu_count() or 2)
         ap.add_argument('--package', default=package)
         ap.add_argument('--encounters', default=None)
+        ap.add_argument('--only', default=None, help='one playthrough of a test with several')
         a = ap.parse_args()
-        self.name, self.timeout, self.engine, package = name, a.timeout, os.path.abspath(a.engine), os.path.abspath(a.package)
+        self.only, self.name, self.timeout, self.engine, package = a.only, name, a.timeout, os.path.abspath(a.engine), os.path.abspath(a.package)
         engine = self.engine
         self.out = out = os.path.abspath(a.out or os.path.join(engine, name.replace(' ', '-') + '-test'))
         shutil.rmtree(out, ignore_errors=True)

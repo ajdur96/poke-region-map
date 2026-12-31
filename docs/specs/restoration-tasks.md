@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4) and the collapsed roost (S1) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1) and the muddy lake (F2) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -32,6 +32,11 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
     - **One spot per cave (owner, 2026-12-29), whatever its floors.** The first floor with room gets it, most often the one the player comes in on. Nothing the player needs lies behind the rocks.
     - **Who comes home** is on the Cave flyer list and lives in that cave after it is restored. A cave whose tables have none gets the daylight only.
     - **Claude's choices, open to change:** a dead end inside the cave rather than a shut cave mouth, so that no cave is closed before its task; the daylight; the Hiker; and every line of dialogue.
+- **The muddy lake (F2, 2026-12-31):** on one map of every lake portion (`overworld/solver/lakes.js`), three Pokémon stir up brown splotches in the water, and a Fisherman with a net asks for help. A Lake ride caught at a lake carries the player out, whether it knows Surf or not. With A next to a stirrer it swims three tiles straight away from the player, so the player picks the side to come from. In the net it is caught, and its splotches clear at once. The third one restores the portion, and the lake stays blue.
+    - **With no water ahead** the stirrer dives under the player and comes up behind them, or turns aside where it can't. The solver plays every chase through, so none can get stuck where the net is out of reach.
+    - **Who stirs up the mud** is on the Mud stirrer list and lives in that lake before it is restored; Barboach where nobody on the list does. The Fisherman takes them to a mud pond of their own.
+    - **No random wild Pokémon** turns up while the player rides the helper there.
+    - **Claude's choices, open to change:** three stirrers, three tiles a chase, the dive, the net's look, the Fisherman, the mud pond, and every line of dialogue. The splotches follow the owner's pick of 2026-12-29.
 - **To play them (owner, 2026-12-31: "let's just keep making restoration tasks and I can play test a few at a time"):** `python3 tools/export/playTask.py` builds one small region with every task built so far (`tests/fixtures/playtest-package`). A new task gets a map there.
 - Where it fits, the Pokémon that comes home should be one that restoration adds, so the player can then catch it (Claude).
 

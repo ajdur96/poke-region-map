@@ -2,17 +2,19 @@
 """The restoration tasks one after the other in one game (engine/restorationTasks), in the region of tools/export/playTask.py.
 
 Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/playtest-package into ENGINE):
-    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300]
+    python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300] [--only first|lake]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
 overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town. Each restores its own portion only.
+A second playthrough goes from the forest to the lake south of the meadow (lakeTest.py): the party of the first one is full.
 Exit code 0 when every step held.
 """
 import os
 import sys
 
 from hollowLogsTest import carveAll
-from meadowTest import clearAll, sideAt
+from lakeTest import chaseAll
+from meadowTest import MEADOW, clearAll, sideAt
 from roostTest import smashAll
 from taskScene import REPO, Scene
 
@@ -48,8 +50,7 @@ def depaveAll(s, n, slot):
     return actions + [*s.restored, 'shot|restored|60', *['tap|read on|B|300'] * 6, 'shot|the lot is a meadow|20']
 
 
-def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP'], 'playtest')
+def playFirst(s):
     actions = carveAll(s, 1, 2)
     s.done.add(s.spot)
     actions += s.cross('down') + ['shot|the next map|60'] + clearAll(s, 2, 'Ponyta', True, 3)
@@ -58,7 +59,22 @@ def main():
     s.done.add(s.spot)
     actions += s.warp() + ['shot|out of the cave|60'] + s.cross('left')
     actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60'] + depaveAll(s, 4, 5)
-    sys.exit(0 if s.play(actions) else 1)
+    return s.play(actions)
+
+
+def playLake(s):
+    s.done = set()
+    s.newGame()
+    actions = s.cross('down')
+    s.walker.people |= {(x, y) for y, row in enumerate(s.file['blocks']['metatile']) for x, tile in enumerate(row) if tile in MEADOW}       # still overgrown
+    actions += s.cross('down') + ['shot|the lake|60']
+    return s.play(actions + chaseAll(s, 5, 'Psyduck'), 'lake')
+
+
+def main():
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP', 'SPECIES_PSYDUCK'], 'playtest')
+    ok = [play(s) for name, play in (('first', playFirst), ('lake', playLake)) if s.only in (None, name)]
+    sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == '__main__':

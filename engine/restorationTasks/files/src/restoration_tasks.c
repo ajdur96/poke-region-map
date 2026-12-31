@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
-// Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, and the collapsed roost (S1), for caves: at the end
-// of the file.
+// Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, and the muddy
+// lake (F2), for lakes: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -19,9 +19,11 @@
 #include "pokemon.h"
 #include "pokemon_storage_system.h"
 #include "restoration_tasks.h"
+#include "script_movement.h"
 #include "string_util.h"
 #include "wild_encounter.h"
 #include "wild_zone.h"
+#include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/metatile_labels.h"
@@ -72,6 +74,7 @@ extern const u8 Depaving_EventScript_Soil[];
 extern const u8 HollowLogs_EventScript_Log[];
 extern const u8 Meadow_EventScript_Growth[];
 extern const u8 Roost_EventScript_Rocks[];
+extern const u8 Lake_EventScript_Ride[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -93,6 +96,11 @@ static bool32 HasMeadow(void)
 static bool32 HasRoost(void)
 {
     return VarGet(VAR_ROCK_COUNT) != 0;
+}
+
+static bool32 HasMuddyLake(void)
+{
+    return VarGet(VAR_STIRRER_COUNT) != 0;
 }
 
 // The task of the current map is the one under way
@@ -129,6 +137,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     if (HasRoost())
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
+    if (HasMuddyLake())
+        return CheckHelper(mon, BIOME_F2, sLakeRides, ARRAY_COUNT(sLakeRides));
     if (HasMeadow())
     {
         u32 grazer = CheckHelper(mon, BIOME_T4, sGrazers, ARRAY_COUNT(sGrazers));
@@ -173,7 +183,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -540,6 +550,7 @@ static const u8 *GetLogScriptAt(s32 x, s32 y)
 
 static const u8 *GetMeadowScriptAt(s32 x, s32 y);
 static const u8 *GetRoostScriptAt(s32 x, s32 y);
+static const u8 *GetLakeScript(void);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -549,6 +560,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetMeadowScriptAt(x, y);
     if (HasRoost())
         return GetRoostScriptAt(x, y);
+    if (HasMuddyLake())
+        return GetLakeScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
 
@@ -947,4 +960,305 @@ void Roost_ComeHome(void)
     Roost_SetFlyers();
     TrySpawnObjectEvents(0, 0);
     gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
+}
+
+// The muddy lake (F2): a few Pokemon stir up the mud of a lake, each its own splotches of it. The layout holds clear water, with marks for where
+// the splotches and the net go, and the map's load script draws those over it. The player rides the helper up to a stirrer, which swims
+// straight away from them, and so into the net; its splotches go with it. overworld/solver/lakes.js plays the same chase, so that every
+// place one can be chased to has a way into the net: keep the two alike.
+#define STILL_WATER    161 // General's
+#define MURK_MARK      0x3EE // lakeTiles.json: one for each stirrer
+#define NET_MARK       (MURK_MARK + MAX_STIRRERS)
+#define MURK_FIRST     (NET_MARK + 1) // all murk, four sides, four corners, then clear water at one corner only
+#define NET_TILE       (MURK_FIRST + 13)
+#define LAKE_EDGE_X 7 // the solver's: nobody swims where a neighbour map's edge is drawn
+#define LAKE_EDGE_Y 5
+#define CHASE 3 // tiles
+#define ON_WATER (1 << MAPGRID_ELEVATION_SHIFT)
+
+enum { CHASE_NOWHERE, CHASE_SWIMS, CHASE_DIVES }; // data/scripts/restoration_tasks.inc
+
+static u32 LakeTileAt(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return 0;
+    return layout->map[y * layout->width + x] & MAPGRID_METATILE_ID_MASK;
+}
+
+static bool32 IsCaught(u32 stirrer)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_STIRRERS_CAUGHT) >> stirrer) & 1);
+}
+
+static bool32 IsMurky(s32 x, s32 y)
+{
+    u32 stirrer = LakeTileAt(x, y) - MURK_MARK;
+
+    return stirrer < MAX_STIRRERS && !IsCaught(stirrer);
+}
+
+static u32 MurkTile(s32 x, s32 y)
+{
+    u32 i, sides = 0;
+
+    if (!IsMurky(x, y - 1))
+        sides |= NORTH;
+    if (!IsMurky(x + 1, y))
+        sides |= EAST;
+    if (!IsMurky(x, y + 1))
+        sides |= SOUTH;
+    if (!IsMurky(x - 1, y))
+        sides |= WEST;
+    for (i = 0; i < ARRAY_COUNT(sEdges); i++)
+    {
+        if (sEdges[i] == sides)
+            return MURK_FIRST + 1 + i;
+    }
+    if (!IsMurky(x - 1, y - 1))
+        return MURK_FIRST + 9;
+    if (!IsMurky(x + 1, y - 1))
+        return MURK_FIRST + 10;
+    if (!IsMurky(x + 1, y + 1))
+        return MURK_FIRST + 11;
+    if (!IsMurky(x - 1, y + 1))
+        return MURK_FIRST + 12;
+    return MURK_FIRST;
+}
+
+// The lake as it stands. Returns how many stirrers it has, caught or not
+static u32 DrawLake(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+    u32 count = 0;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = LakeTileAt(x, y);
+
+            if (tile < MURK_MARK || tile > NET_MARK)
+                continue;
+            if (tile != NET_MARK)
+                count = max(count, tile - MURK_MARK + 1);
+            if (IsMurky(x, y))
+                tile = MurkTile(x, y);
+            else if (tile == NET_MARK && !WildZone_IsMapRestored())
+                tile = NET_TILE;
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | ON_WATER);
+        }
+    }
+    return count;
+}
+
+static const u8 *GetLakeScript(void)
+{
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) || RestorationTask_GetHelper() == NULL || !IsPlayerFacingSurfableFishableWater())
+        return NULL;
+    return Lake_EventScript_Ride;
+}
+
+bool32 RestorationTask_IsChasing(void)
+{
+    return HasMuddyLake() && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) && RestorationTask_GetHelper() != NULL;
+}
+
+// Whether a stirrer can swim on a tile, in the map grid's coordinates
+static bool32 IsOpenWater(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    u32 tile;
+
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    if (x < LAKE_EDGE_X || y < LAKE_EDGE_Y || x >= layout->width - LAKE_EDGE_X || y >= layout->height - LAKE_EDGE_Y)
+        return FALSE;
+    tile = LakeTileAt(x, y);
+    return (tile == STILL_WATER || (tile >= MURK_MARK && tile <= NET_MARK)) && !MapGridGetCollisionAt(x + MAP_OFFSET, y + MAP_OFFSET);
+}
+
+static bool32 IsNet(s32 x, s32 y)
+{
+    return LakeTileAt(x - MAP_OFFSET, y - MAP_OFFSET) == NET_MARK;
+}
+
+static struct ObjectEvent *GetStirrer(void)
+{
+    return &gObjectEvents[GetObjectEventIdByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup)];
+}
+
+// How far one gets from a tile, up to most tiles or into the net. The player is no obstacle: it dives under them
+static u32 SwimLength(const struct ObjectEvent *stirrer, u32 direction, u32 most)
+{
+    s16 x = stirrer->currentCoords.x, y = stirrer->currentCoords.y;
+    u32 length = 0, last = 0;
+
+    while (length < most && !IsNet(x, y))
+    {
+        u32 other;
+
+        MoveCoords(direction, &x, &y);
+        if (!IsOpenWater(x, y))
+            break;
+        length++;
+        other = GetObjectEventIdByXY(x, y);
+        if (other == OBJECT_EVENTS_COUNT || &gObjectEvents[other] == stirrer)
+            last = length; // it passes under others, but stops beside them
+    }
+    return last;
+}
+
+static const u8 sSwims[][CHASE + 1] =
+{
+    [DIR_SOUTH] = {MOVEMENT_ACTION_WALK_FAST_DOWN, MOVEMENT_ACTION_WALK_FAST_DOWN, MOVEMENT_ACTION_WALK_FAST_DOWN, MOVEMENT_ACTION_STEP_END},
+    [DIR_NORTH] = {MOVEMENT_ACTION_WALK_FAST_UP, MOVEMENT_ACTION_WALK_FAST_UP, MOVEMENT_ACTION_WALK_FAST_UP, MOVEMENT_ACTION_STEP_END},
+    [DIR_WEST] = {MOVEMENT_ACTION_WALK_FAST_LEFT, MOVEMENT_ACTION_WALK_FAST_LEFT, MOVEMENT_ACTION_WALK_FAST_LEFT, MOVEMENT_ACTION_STEP_END},
+    [DIR_EAST] = {MOVEMENT_ACTION_WALK_FAST_RIGHT, MOVEMENT_ACTION_WALK_FAST_RIGHT, MOVEMENT_ACTION_WALK_FAST_RIGHT, MOVEMENT_ACTION_STEP_END},
+};
+
+static const u8 sRightOf[] = {[DIR_SOUTH] = DIR_WEST, [DIR_NORTH] = DIR_EAST, [DIR_WEST] = DIR_NORTH, [DIR_EAST] = DIR_SOUTH};
+
+static void ChooseStirrers(u16 *chosen, u32 count)
+{
+    const struct WildPokemonHeader *header, *lake = NULL;
+    u32 time, slot, i, found = 0;
+
+    for (header = gWildMonHeaders; header->mapGroup != MAP_GROUP(MAP_UNDEFINED); header++)
+    {
+        if (header->mapGroup == gSaveBlock1Ptr->location.mapGroup && header->mapNum == gSaveBlock1Ptr->location.mapNum && (lake == NULL || !header->restored))
+            lake = header; // who is there now, before the lake is clear
+    }
+    for (time = 0; time < TIMES_OF_DAY_COUNT && lake != NULL; time++)
+    {
+        const struct WildPokemonInfo *infos[] = {lake->encounterTypes[time].waterMonsInfo, lake->encounterTypes[time].fishingMonsInfo};
+        static const u8 slots[] = {NUM_WATER_MONS_ENCOUNTER_SLOTS, NUM_FISHING_MONS_ENCOUNTER_SLOTS};
+        u32 kind;
+
+        for (kind = 0; kind < ARRAY_COUNT(infos); kind++)
+        {
+            for (slot = 0; infos[kind] != NULL && slot < slots[kind] && found < count; slot++)
+            {
+                u32 species = infos[kind]->wildPokemon[slot].species;
+
+                if (!IsInRole(species, sMudStirrers, ARRAY_COUNT(sMudStirrers)))
+                    continue;
+                for (i = 0; i < found && chosen[i] != species; i++)
+                    ;
+                if (i == found)
+                    chosen[found++] = species;
+            }
+        }
+    }
+    for (i = found; i < count; i++)
+        chosen[i] = found == 0 ? SPECIES_BARBOACH : chosen[i % found];
+}
+
+// The scripts' own
+
+// When the player comes to the map: who stirs up the mud, and who is still at it
+void Lake_SetStirrers(void)
+{
+    u16 chosen[MAX_STIRRERS];
+    u32 i;
+
+    ChooseStirrers(chosen, MAX_STIRRERS);
+    for (i = 0; i < MAX_STIRRERS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (IsCaught(i))
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+        else
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+    }
+}
+
+// When the map is loaded
+void Lake_OnLoad(void)
+{
+    VarSet(VAR_STIRRER_COUNT, DrawLake());
+}
+
+void Lake_Draw(void)
+{
+    DrawLake();
+    DrawWholeMapView();
+}
+
+// VAR_RESULT: the place of the helper in the party, for the surf effect
+void Lake_GetRide(void)
+{
+    gSpecialVar_Result = RestorationTask_GetHelper() - gParties[B_TRAINER_PLAYER];
+}
+
+// VAR_RESULT: whether the player rides the helper
+void Lake_IsChasing(void)
+{
+    gSpecialVar_Result = RestorationTask_IsChasing();
+}
+
+// The one the player faces is startled. VAR_RESULT: a CHASE_ value; it swims by itself, and after a dive Lake_ComeUp is next.
+// VAR_0x8009, VAR_0x800B: where it comes up
+void Lake_Startle(void)
+{
+    struct ObjectEvent *stirrer = GetStirrer();
+    u32 ahead = GetPlayerFacingDirection(), back = GetOppositeDirection(ahead), right = sRightOf[ahead], left = GetOppositeDirection(right);
+    u32 direction = ahead, length = SwimLength(stirrer, ahead, CHASE);
+    s16 x = stirrer->currentCoords.x, y = stirrer->currentCoords.y;
+
+    if (length == 0)
+    {
+        MoveCoords(back, &x, &y);
+        if (IsOpenWater(x, y) && !IsNet(x, y))
+        {
+            length = SwimLength(stirrer, back, CHASE + 1);
+            if (length > 1)
+            {
+                while (--length)
+                    MoveCoords(back, &x, &y);
+                gSpecialVar_0x8009 = x - MAP_OFFSET;
+                gSpecialVar_0x800B = y - MAP_OFFSET;
+                gSpecialVar_Result = CHASE_DIVES;
+                return;
+            }
+        }
+        direction = right;
+        length = SwimLength(stirrer, right, CHASE);
+        if (SwimLength(stirrer, left, CHASE) > length)
+        {
+            direction = left;
+            length = SwimLength(stirrer, left, CHASE);
+        }
+    }
+    gSpecialVar_Result = length == 0 ? CHASE_NOWHERE : CHASE_SWIMS;
+    if (length != 0)
+        ScriptMovement_StartObjectMovementScript(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &sSwims[direction][CHASE - length]);
+}
+
+// VAR_0x8009, VAR_0x800B: where the one that dived comes up
+void Lake_ComeUp(void)
+{
+    TryMoveObjectEventToMapCoords(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, gSpecialVar_0x8009, gSpecialVar_0x800B);
+}
+
+// VAR_RESULT: whether the one that was chased is in the net. It counts as caught then
+void Lake_IsInNet(void)
+{
+    struct ObjectEvent *stirrer = GetStirrer();
+
+    gSpecialVar_Result = IsNet(stirrer->currentCoords.x, stirrer->currentCoords.y);
+    if (gSpecialVar_Result)
+        VarSet(VAR_STIRRERS_CAUGHT, VarGet(VAR_STIRRERS_CAUGHT) | (1 << gSpecialVar_0x8008));
+}
+
+// VAR_RESULT: how many are left
+void Lake_CountStirrers(void)
+{
+    u32 i, count = VarGet(VAR_STIRRER_COUNT);
+
+    gSpecialVar_Result = 0;
+    for (i = 0; i < count; i++)
+        gSpecialVar_Result += !IsCaught(i);
 }

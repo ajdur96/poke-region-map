@@ -114,6 +114,15 @@ index 0ca2993..63798ac 100644
  
      if (MetatileBehavior_IsPlayerFacingTVScreen(metatileBehavior, direction) == TRUE)
      {
+@@ -913,6 +918,8 @@ static bool8 CheckStandardWildEncounter(u16 metatileBehavior)
+ {
+     if (ShouldDisableRandomEncounters())
+         return FALSE;
++    if (RestorationTask_IsChasing())
++        return FALSE;
+ 
+     if (sWildEncounterImmunitySteps < 4)
+     {
 diff --git a/src/party_menu.c b/src/party_menu.c
 --- a/src/party_menu.c
 +++ b/src/party_menu.c

@@ -10,7 +10,8 @@
     "bridgeEnds",
     "restorationTasks",
     "regionBlock",
-    "projectConfig"
+    "projectConfig",
+    "surfMons"
   ],
   "maps": [
     {
@@ -43,6 +44,10 @@
     },
     {
       "file": "maps/Playtest_4_3.json",
+      "group": "gMapGroup_Playtest"
+    },
+    {
+      "file": "maps/Playtest_1_4.json",
       "group": "gMapGroup_Playtest"
     },
     {
@@ -252,6 +257,30 @@
             1283
           ]
         },
+        "hill": {
+          "top": [
+            6,
+            34
+          ],
+          "tiers": 2
+        },
+        "over": {
+          "S": [
+            1263,
+            1264,
+            1265,
+            1266,
+            1267,
+            1268,
+            1269,
+            1270,
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        },
         "ledges": [
           {
             "x": 23,
@@ -278,18 +307,42 @@
             791,
             827,
             863
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
           ]
         },
         "hill": {
           "stairs": [
-            15,
-            17
+            10,
+            6
           ],
           "top": [
-            14,
-            11
+            6,
+            1
           ],
           "tiers": 2
+        },
+        "over": {
+          "N": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
         }
       },
       {
@@ -698,6 +751,27 @@
         "sea": [
           "W"
         ]
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "map": "MAP_PLAYTEST_1_4",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "ledges": [
+          {
+            "x": 21,
+            "y": 4,
+            "w": 8
+          }
+        ]
       }
     ],
     "seams": [
@@ -735,6 +809,11 @@
         "a": 6,
         "b": 7,
         "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 8,
+        "side": "S"
       }
     ],
     "scenery": [

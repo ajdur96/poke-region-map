@@ -30,6 +30,7 @@ import mapFormat  # noqa: E402
 
 NUM_PRIMARY = 512  # metatiles in an Emerald primary tileset; secondary ids start here
 NUM_METATILES = 1024
+STAND_IN = 15                   # addScenery: no palette of a map, so an entry with it means the tileset's own free one
 FIRST_SECONDARY_TILE, NUM_SECONDARY_TILES, FIRST_SECONDARY_PALETTE = 512, 512, 6
 TILESET_HEADERS = os.path.join('src', 'data', 'tilesets', 'headers.h')
 TILESET_TABLE = os.path.join('src', 'data', 'region_block_tilesets.h')
@@ -112,7 +113,7 @@ def addMetatiles(engine, name):
 def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sharers=()):
     """Metatiles past a tileset's own, under their "id"s, with their 8x8 tiles where no metatile and no animation uses one, and a palette
     the tileset has free if they need one. An entry's tile from 512 on counts in drawn. One with "copy" is a copy of that metatile of the
-    tileset instead, but for its top layer if it has "over". sharers: folders of tilesets that draw with this one's 8x8 tiles."""
+    tileset, or of General, instead, but for its top layer if it has "over". sharers: folders of tilesets that draw with this one's 8x8 tiles."""
     first = metas[0]['id'] - NUM_PRIMARY
     with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
         metatiles = f.read()
@@ -133,9 +134,18 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sha
         for y in range(8):
             sheet[to//wide*8 + y][to % wide*8:to % wide*8 + 8] = drawn[k][y]
     place = lambda e: e if e & 1023 < FIRST_SECONDARY_TILE else e & ~1023 | FIRST_SECONDARY_TILE + at[(e & 1023) - FIRST_SECONDARY_TILE]      # noqa: E731
-    copied = lambda m: entries[(m['copy'] - NUM_PRIMARY)*8:(m['copy'] - NUM_PRIMARY)*8 + (4 if 'over' in m else 8)]      # noqa: E731
+    general = [open(os.path.join(folder, '..', '..', 'primary', 'general', t), 'rb').read() for t in ('metatiles.bin', 'metatile_attributes.bin')] if any(m.get('copy', NUM_PRIMARY) < NUM_PRIMARY for m in metas) else [b'', b'']
+    source = lambda i: (i, *general) if i < NUM_PRIMARY else (i - NUM_PRIMARY, metatiles, attributes)      # noqa: E731
+
+    def copied(m):
+        i, table, _ = source(m['copy'])
+        return struct.unpack_from('<4H' if 'over' in m else '<8H', table, i*16)
+
+    def kindOf(m):
+        i, _, table = source(m['copy'])
+        return struct.unpack_from('<H', table, i*2)[0]
     rows = [[*copied(m), *map(place, m.get('over', []))] if 'copy' in m else [*map(place, m['entries'])] for m in metas]
-    kinds = [m['attributes'] if 'attributes' in m else struct.unpack_from('<H', attributes, (m['copy'] - NUM_PRIMARY)*2)[0] for m in metas]
+    kinds = [m['attributes'] if 'attributes' in m else kindOf(m) for m in metas]
     cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
     if palette is not None:
         writePalette(os.path.join(folder, 'palettes', f'{palette:02d}.pal'), list(colours) + [(0, 0, 0)]*(16 - len(colours)))
@@ -146,8 +156,8 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sha
 
 
 def addScenery(engine, name, tiles):
-    """Put the metatiles of <name>/<tiles> in each of its "folders" that this engine has; their colours are the ones already there. "copies": the
-    tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too."""
+    """Put the metatiles of <name>/<tiles> in each of its "folders" that this engine has; their colours are the ones already there, or
+    "colours" in the palette each has free ("palettes"; an entry with STAND_IN gets it). "copies": the tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too."""
     with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
     drawn, out = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']], []
@@ -155,7 +165,10 @@ def addScenery(engine, name, tiles):
         folder = os.path.join(engine, path)
         if os.path.isdir(folder):       # engine/kantoLandmarks brings its own
             copies = {os.path.join(engine, k): v for k, v in added.get('copies', {}).get(path, {}).items() if os.path.exists(os.path.join(engine, k, 'metatiles.bin'))}
-            layTiles(folder, drawn, added['metatiles'], animated, f'{name} in {path}', sharers=copies)
+            palette = added.get('palettes', {}).get(path)
+            own = lambda e: e & 0xFFF | palette << 12 if palette is not None and e >> 12 == STAND_IN else e      # noqa: E731
+            metas = [{**m, 'over': [own(e) for e in m['over']]} if 'over' in m else m for m in added['metatiles']]
+            layTiles(folder, drawn, metas, animated, f'{name} in {path}', palette, [tuple(c) for c in added.get('colours', ())], copies)
             out.append(os.path.basename(path))
             for copy in (k for k, wanted in copies.items() if wanted):
                 for table, size in (('metatiles.bin', 16), ('metatile_attributes.bin', 2)):
@@ -405,7 +418,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json'))}",
+              'restorationTasks': lambda engine: f"{addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json'))}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

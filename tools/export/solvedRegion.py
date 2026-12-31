@@ -364,6 +364,16 @@ def picnicker(meadow):
     return {**gardener({'gardener': (x, y)}), 'graphics_id': 'OBJ_EVENT_GFX_PICNICKER', 'script': 'Meadow_EventScript_Picnicker'}
 
 
+LAKE_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Lake_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Lake_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def lakePeople(lake):
+    """Whoever asks for help at a muddy lake (overworld/solver/lakes.js), and the Pokemon that stir it up: who they are, and whether they still do, the game decides."""
+    person = gardener({'gardener': lake['angler']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_FISHERMAN', 'script': 'Lake_EventScript_Fisher'}] + \
+           [{**person, 'graphics_id': f'OBJ_EVENT_GFX_VAR_{i}', 'x': x, 'y': y, 'elevation': 1, 'script': 'Lake_EventScript_Stirrer', 'flag': f'FLAG_TEMP_{0x1C + i:X}'} for i, (x, y) in enumerate(lake['stirrers'])]
+
+
 ROOST_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Roost_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Roost_EventScript_OnLoad\n\t.byte 0\n'
 
 
@@ -498,6 +508,8 @@ def build(solved, name, start=None):
             scripts, people = logScripts(), logPeople(q['logs'])
         if q.get('meadow'):
             scripts, people = meadowScripts(folder, q['meadow']), [picnicker(q['meadow'])]
+        if q.get('lake'):
+            scripts, people = LAKE_SCRIPTS, lakePeople(q['lake'])
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -525,8 +537,10 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') for q in squares) or any(f.get('roost') for d in solved.get('interiors', []) for f in d['floors']):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') for q in squares) or any(f.get('roost') for d in solved.get('interiors', []) for f in d['floors']):
         patches += LOT_PATCHES
+    if any(q.get('lake') for q in squares) and 'surfMons' not in patches:
+        patches += ['surfMons']       # the helper that carries the player is drawn as itself
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),

@@ -973,3 +973,267 @@ Roost_Text_LastSpot:
 Roost_Text_BusyElsewhere:
 	.string "I heard you're helping somebody else\n"
 	.string "right now. Come back when it's done!$"
+
+@ F2, the muddy lake. The map of a lake spot goes to Lake_OnTransition and Lake_EventScript_OnLoad, and has one person with
+@ Lake_EventScript_Fisher and one with Lake_EventScript_Stirrer for each Pokemon that stirs up its mud.
+@ The words are Claude's draft.
+Lake_OnTransition::
+	callnative Lake_SetStirrers
+	end
+
+Lake_EventScript_OnLoad::
+	callnative Lake_OnLoad
+	end
+
+Lake_EventScript_Fisher::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Lake_EventScript_FisherDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Lake_EventScript_FisherBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Lake_EventScript_FisherStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Lake_EventScript_FisherNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Lake_EventScript_FisherHelperGone
+	msgbox Lake_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Lake_EventScript_FisherLater
+Lake_EventScript_FisherPick:
+	msgbox Lake_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Lake_EventScript_FisherLater
+	case HELPER_NOT_ABLE, Lake_EventScript_FisherNotAble
+	case HELPER_WRONG_KIND, Lake_EventScript_FisherWrongKind
+	case HELPER_NOT_LOCAL, Lake_EventScript_FisherNotLocal
+Lake_EventScript_FisherStarted:
+	msgbox Lake_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Lake_EventScript_FisherHelperGone:
+	msgbox Lake_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Lake_EventScript_FisherLater
+	goto Lake_EventScript_FisherPick
+
+Lake_EventScript_FisherNotAble:
+	msgbox Lake_Text_NotAble, MSGBOX_DEFAULT
+	goto Lake_EventScript_FisherPick
+
+Lake_EventScript_FisherWrongKind:
+	msgbox Lake_Text_WrongKind, MSGBOX_DEFAULT
+	goto Lake_EventScript_FisherPick
+
+Lake_EventScript_FisherNotLocal:
+	msgbox Lake_Text_NotLocal, MSGBOX_DEFAULT
+	goto Lake_EventScript_FisherPick
+
+Lake_EventScript_FisherNoHelper:
+	msgbox Lake_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Lake_EventScript_FisherBusy:
+	msgbox Lake_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Lake_EventScript_FisherLater:
+	msgbox Lake_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Lake_EventScript_FisherDone:
+	msgbox Lake_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the water with the helper there: it carries the player, whether it knows Surf or not
+Lake_EventScript_Ride::
+	lockall
+	callnative RestorationTask_FindHelper
+	msgbox Lake_Text_Ride, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Lake_EventScript_End
+	callnative Lake_GetRide
+	setfieldeffectargument 0, VAR_RESULT
+	dofieldeffect FLDEFF_USE_SURF
+	releaseall
+	end
+
+@ A on one that stirs up the mud: it swims off, away from the player
+Lake_EventScript_Stirrer::
+	lockall
+	callnative HollowLogs_BufferSpokenTo
+	callnative Lake_IsChasing
+	goto_if_eq VAR_RESULT, FALSE, Lake_EventScript_Watch
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	callnative Lake_Startle
+	goto_if_eq VAR_RESULT, 0, Lake_EventScript_Cornered
+	goto_if_eq VAR_RESULT, 2, Lake_EventScript_Dives
+	playse SE_PUDDLE
+	waitmovement VAR_LAST_TALKED
+Lake_EventScript_Stopped:
+	copyobjectxytoperm VAR_LAST_TALKED
+	callnative Lake_IsInNet
+	goto_if_eq VAR_RESULT, FALSE, Lake_EventScript_End
+	playse SE_M_WATERFALL
+	delay 20
+	removeobject VAR_LAST_TALKED
+	callnative Lake_Draw
+	message Lake_Text_InNet
+	waitmessage
+	waitbuttonpress
+	callnative Lake_CountStirrers
+	goto_if_ne VAR_RESULT, 0, Lake_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	playse SE_M_MORNING_SUN
+	callnative Lake_Draw
+	message Lake_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_RESULT, 0, Lake_EventScript_LastSpot
+	call_if_ne VAR_RESULT, 0, Lake_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Lake_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Lake_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+@ No water ahead: it goes down, under the player, and comes up behind them
+Lake_EventScript_Dives:
+	playse SE_M_DIVE
+	applymovement VAR_LAST_TALKED, Lake_Movement_Dive
+	waitmovement 0
+	callnative Lake_ComeUp
+	playse SE_PUDDLE
+	applymovement VAR_LAST_TALKED, Lake_Movement_ComeUp
+	waitmovement 0
+	goto Lake_EventScript_Stopped
+
+Lake_Movement_Dive:
+	set_invisible
+	delay_16
+	delay_16
+	step_end
+
+Lake_Movement_ComeUp:
+	set_visible
+	delay_8
+	step_end
+
+Lake_EventScript_Cornered:
+	waitmoncry
+	msgbox Lake_Text_Cornered, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Lake_EventScript_Watch:
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Lake_Text_StirsMud
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	closemessage
+	releaseall
+	end
+
+Lake_EventScript_LastSpot:
+	message Lake_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Lake_EventScript_SpotsLeft:
+	message Lake_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Lake_Text_NoHelper:
+	.string "You used to see the bottom of this\n"
+	.string "lake. Now it's all mud and bubbles.\p"
+	.string "Somebody down there keeps digging.\n"
+	.string "I set up a net, but they stay clear\l"
+	.string "of the shore.\p"
+	.string "A Pokémon that can carry you over the\n"
+	.string "water could chase them in.\p"
+	.string "But it has to be one that was caught at\n"
+	.string "a lake. They know these waters.$"
+
+Lake_Text_WillYouHelp:
+	.string "You used to see the bottom of this\n"
+	.string "lake. Now it's all mud and bubbles.\p"
+	.string "You have a lake Pokémon that can carry\n"
+	.string "you over the water!\p"
+	.string "Will you help me clear the lake?$"
+
+Lake_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Lake_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Lake_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Lake_Text_WrongKind:
+	.string "{STR_VAR_1} can't carry you over the\n"
+	.string "water.$"
+
+Lake_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught at a lake.\n"
+	.string "It doesn't know these waters.$"
+
+Lake_Text_HowTo:
+	.string "Ride out on {STR_VAR_1} and startle\n"
+	.string "the ones in the mud. They swim straight\l"
+	.string "away from you.\p"
+	.string "Come at them from the far side, and\n"
+	.string "chase them into my net!\p"
+	.string "I'll take them to a mud pond, where\n"
+	.string "they can dig all day.$"
+
+Lake_Text_Later:
+	.string "I'll be here, not catching anything.$"
+
+Lake_Text_Done:
+	.string "Look, you can see right to the bottom!\p"
+	.string "And the diggers love their mud pond.\n"
+	.string "Everybody has a place.$"
+
+Lake_Text_Ride:
+	.string "Ride out on {STR_VAR_1}?$"
+
+Lake_Text_StirsMud:
+	.string "{STR_VAR_2} is stirring up the mud.$"
+
+Lake_Text_Cornered:
+	.string "{STR_VAR_2} has nowhere to go!\n"
+	.string "Try it from another side.$"
+
+Lake_Text_InNet:
+	.string "{STR_VAR_2} swam into the net!\n"
+	.string "Its part of the lake clears up.$"
+
+Lake_Text_Restored:
+	.string "The whole lake is clear again! More\n"
+	.string "wild Pokémon are coming back here.$"
+
+Lake_Text_SpotsLeft:
+	.string "Lakes still full of mud in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Lake_Text_LastSpot:
+	.string "That was the last one. Every lake in\n"
+	.string "the region is clear again!$"
+
+Lake_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
