@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, and the lost traps (M3), for the deep sea floor: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, the murk (SF2), for sewers, the silted channel (SM1), for sea caves, the littered bank (MT1), for shorelines, the river's floating trash (F1), the lost net (M2), for the open ocean, the lost traps (M3), for the deep sea floor, and the buried seeds (T3), for shrublands: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -91,6 +91,8 @@ extern const u8 Lake_EventScript_Ride[];
 extern const u8 Murk_EventScript_Murk[];
 extern const u8 Ocean_EventScript_Net[];
 extern const u8 SeaFloor_EventScript_AskHelper[];
+extern const u8 Heath_EventScript_AskHelper[];
+extern const u8 Heath_EventScript_BareGround[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -126,7 +128,7 @@ static bool32 HasMuddyLake(void)
 
 static bool32 HasReef(void)
 {
-    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < SEA_FLOOR_HERE;
+    return VarGet(VAR_RAIDER_COUNT) != 0 && VarGet(VAR_RAIDER_COUNT) < HEATH_HERE;
 }
 
 static bool32 HasScrap(void)
@@ -162,6 +164,11 @@ static bool32 HasOceanNet(void)
 static bool32 HasLostTraps(void)
 {
     return VarGet(VAR_SEA_FLOOR) == SEA_FLOOR_HERE;
+}
+
+static bool32 HasHeath(void)
+{
+    return VarGet(VAR_HEATH) == HEATH_HERE;
 }
 
 // The task of the current map is the one under way
@@ -208,6 +215,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_M2, sOceanRides, ARRAY_COUNT(sOceanRides));
     if (HasLostTraps())
         return CheckHelper(mon, BIOME_M3, sDivePartners, ARRAY_COUNT(sDivePartners));
+    if (HasHeath())
+        return CheckHelper(mon, BIOME_T3, sSeedDiggers, ARRAY_COUNT(sSeedDiggers));
     if (HasTide())
         return CheckHelper(mon, BIOME_SM1, sPlugDiggers, ARRAY_COUNT(sPlugDiggers));
     if (HasMurk())
@@ -262,7 +271,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk() || HasTide() || HasShore() || HasRiver() || HasOceanNet() || HasLostTraps() || HasHeath()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -764,6 +773,7 @@ static const u8 *GetRoostScriptAt(s32 x, s32 y);
 static const u8 *GetRideScript(void);
 static const u8 *GetMurkScriptAt(s32 x, s32 y);
 static const u8 *GetNetScriptAt(s32 x, s32 y);
+static const u8 *GetHeathScriptAt(s32 x, s32 y);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -773,6 +783,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetMeadowScriptAt(x, y);
     if (HasRoost())
         return GetRoostScriptAt(x, y);
+    if (HasHeath())
+        return GetHeathScriptAt(x, y);
     if (HasMurk())
         return GetMurkScriptAt(x, y);
     if (HasOceanNet() && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
@@ -2666,9 +2678,39 @@ bool32 RestorationTask_SwimsAlong(void)
     return mon != NULL && IsInRole(GetMonData(mon, MON_DATA_SPECIES), sDivePartners, ARRAY_COUNT(sDivePartners));
 }
 
+// STR_VAR_2: which way the nearest of some objects of the map is from the player
+static void PointToNearest(bool32 (*isLeft)(const struct ObjectEventTemplate *))
+{
+    static const u8 *const sWays[3][3] =
+    {
+        {COMPOUND_STRING("northwest"), COMPOUND_STRING("north"), COMPOUND_STRING("northeast")},
+        {COMPOUND_STRING("west"), COMPOUND_STRING("right here"), COMPOUND_STRING("east")},
+        {COMPOUND_STRING("southwest"), COMPOUND_STRING("south"), COMPOUND_STRING("southeast")},
+    };
+    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    s32 nearest = -1, x = 0, y = 0;
+    u32 i;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+        s32 dx = object->x + MAP_OFFSET - player->currentCoords.x, dy = object->y + MAP_OFFSET - player->currentCoords.y;
+
+        if (!isLeft(object) || (nearest >= 0 && dx * dx + dy * dy >= nearest))
+            continue;
+        nearest = dx * dx + dy * dy;
+        // straight one way unless it is at least half as far the other way too
+        x = 2 * abs(dx) < abs(dy) || dx == 0 ? 0 : dx < 0 ? -1 : 1;
+        y = 2 * abs(dy) < abs(dx) || dy == 0 ? 0 : dy < 0 ? -1 : 1;
+    }
+    StringCopy(gStringVar2, sWays[y + 1][x + 1]);
+}
+
 const u8 *RestorationTask_GetFollowerScript(const u8 *script)
 {
-    return HasLostTraps() && RestorationTask_GetHelper() != NULL ? SeaFloor_EventScript_AskHelper : script;
+    if (!(HasLostTraps() || HasHeath()) || RestorationTask_GetHelper() == NULL)
+        return script;
+    return HasHeath() ? Heath_EventScript_AskHelper : SeaFloor_EventScript_AskHelper;
 }
 
 // The scripts' own
@@ -2701,29 +2743,7 @@ void SeaFloor_OnLoad(void)
 // STR_VAR_2: which way the nearest shut trap is from the player
 void SeaFloor_FeelAround(void)
 {
-    static const u8 *const sWays[3][3] =
-    {
-        {COMPOUND_STRING("northwest"), COMPOUND_STRING("north"), COMPOUND_STRING("northeast")},
-        {COMPOUND_STRING("west"), COMPOUND_STRING("right here"), COMPOUND_STRING("east")},
-        {COMPOUND_STRING("southwest"), COMPOUND_STRING("south"), COMPOUND_STRING("southeast")},
-    };
-    const struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
-    s32 nearest = -1, x = 0, y = 0;
-    u32 i;
-
-    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
-    {
-        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
-        s32 dx = object->x + MAP_OFFSET - player->currentCoords.x, dy = object->y + MAP_OFFSET - player->currentCoords.y;
-
-        if (!IsShutTrap(object) || (nearest >= 0 && dx * dx + dy * dy >= nearest))
-            continue;
-        nearest = dx * dx + dy * dy;
-        // straight one way unless it is at least half as far the other way too
-        x = 2 * abs(dx) < abs(dy) || dx == 0 ? 0 : dx < 0 ? -1 : 1;
-        y = 2 * abs(dy) < abs(dx) || dy == 0 ? 0 : dy < 0 ? -1 : 1;
-    }
-    StringCopy(gStringVar2, sWays[y + 1][x + 1]);
+    PointToNearest(IsShutTrap);
 }
 
 // The trap the player looks at comes open. VAR_0x800A and STR_VAR_2: the species of who was in it; VAR_LAST_TALKED is its object. VAR_RESULT: whether it was the last
@@ -2765,4 +2785,143 @@ void SeaFloor_Settle(void)
 void SeaFloor_StaySettled(void)
 {
     SetFlashLevel(CountShutTraps());
+}
+
+// The buried seeds (T3), for shrublands and rocky ground: a patch where nothing grows any more, and the seeds that used to blow there lie buried here and there on the
+// map. The helper tells where the next mound is and digs it up, and each handful of seeds the player gets out of it plants one bed of the patch. The layout holds the
+// flowering heath, and the map's load script draws the parking lot's soil over every bed that isn't planted yet.
+#define HEATH_FIRST 0x39E
+#define HEATH_COUNT 2
+
+static struct Lot GetHeath(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y, left = layout->width, top = layout->height, right = -1, bottom = -1;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = layout->map[x + layout->width * y] & MAPGRID_METATILE_ID_MASK;
+
+            if (tile < HEATH_FIRST || tile >= HEATH_FIRST + HEATH_COUNT)
+                continue;
+            left = min(left, x);
+            top = min(top, y);
+            right = max(right, x);
+            bottom = max(bottom, y);
+        }
+    }
+    return (struct Lot) {left, top, right - left + 1, bottom - top + 1};
+}
+
+static bool32 IsBedPlanted(u32 bed)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_BEDS_PLANTED) >> bed) & 1);
+}
+
+static bool32 IsMoundDug(u32 mound)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_MOUNDS_DUG) >> mound) & 1);
+}
+
+static bool32 IsMound(const struct ObjectEventTemplate *object)
+{
+    return object->graphicsId == OBJ_EVENT_GFX_SEED_MOUND && !IsMoundDug(object->flagId - FLAG_HIDE_MOUND_1);
+}
+
+// Returns the beds that are still bare
+static u32 DrawHeath(void)
+{
+    struct Lot heath = GetHeath();
+    u32 bare = 0;
+    s32 x, y;
+
+    for (y = heath.top; y < heath.top + heath.height; y++)
+    {
+        for (x = heath.left; x < heath.left + heath.width; x++)
+        {
+            s32 bed = SquareAt(&heath, x, y);
+            u32 tile = gMapHeader.mapLayout->map[x + gMapHeader.mapLayout->width * y] & MAPGRID_METATILE_ID_MASK;
+
+            if (!IsBedPlanted(bed))
+            {
+                bare |= 1 << bed;
+                tile = LotTile(&heath, x, y, SQUARE_SOIL);
+            }
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | GROUND);
+        }
+    }
+    return bare;
+}
+
+static const u8 *GetHeathScriptAt(s32 x, s32 y)
+{
+    struct Lot heath = GetHeath();
+    s32 bed = SquareAt(&heath, x - MAP_OFFSET, y - MAP_OFFSET);
+
+    if (bed < 0 || IsBedPlanted(bed))
+        return NULL;
+    gSpecialVar_0x8008 = bed;
+    return Heath_EventScript_BareGround;
+}
+
+// The scripts' own
+
+// When the player comes to the map: which mounds are left
+void Heath_SetMounds(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_MOUNDS; i++)
+    {
+        if (IsMoundDug(i))
+            FlagSet(FLAG_HIDE_MOUND_1 + i);
+        else
+            FlagClear(FLAG_HIDE_MOUND_1 + i);
+    }
+}
+
+// When the map is loaded
+void Heath_OnLoad(void)
+{
+    VarSet(VAR_HEATH, HEATH_HERE);
+    DrawHeath();
+}
+
+// VAR_RESULT: whether any mound is left; STR_VAR_2: which way the nearest is from the player
+void Heath_SniffAround(void)
+{
+    u32 i;
+
+    gSpecialVar_Result = FALSE;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+        gSpecialVar_Result |= IsMound(&gMapHeader.events->objectEvents[i]);
+    PointToNearest(IsMound);
+}
+
+// The mound the player looks at is gone, and its seeds are the player's
+void Heath_DigUp(void)
+{
+    const struct ObjectEventTemplate *mound = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+
+    VarSet(VAR_MOUNDS_DUG, VarGet(VAR_MOUNDS_DUG) | (1 << (mound->flagId - FLAG_HIDE_MOUND_1)));
+}
+
+// VAR_RESULT: the handfuls of seeds the player has
+void Heath_CountSeeds(void)
+{
+    u32 i;
+
+    gSpecialVar_Result = 0;
+    for (i = 0; i < MAX_MOUNDS; i++)
+        gSpecialVar_Result += IsTaskStarted() ? IsMoundDug(i) - IsBedPlanted(i) : 0;
+}
+
+// VAR_0x8008: the bed. VAR_RESULT: the beds that are left
+void Heath_Plant(void)
+{
+    VarSet(VAR_BEDS_PLANTED, VarGet(VAR_BEDS_PLANTED) | (1 << gSpecialVar_0x8008));
+    gSpecialVar_Result = DrawHeath();
+    DrawWholeMapView();
 }

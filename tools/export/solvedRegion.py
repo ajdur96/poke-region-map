@@ -468,6 +468,16 @@ def trapPeople(traps):
     return [piece(k, graphics) for k in range(len(traps)) for graphics in ('LOST_TRAP', f'VAR_{k}')]
 
 
+HEATH_SCRIPTS = '\tmap_script MAP_SCRIPT_ON_TRANSITION, Heath_OnTransition\n\tmap_script MAP_SCRIPT_ON_LOAD, Heath_EventScript_OnLoad\n\t.byte 0\n'
+
+
+def heathPeople(heath):
+    """Whoever asks for help at the bare ground of a shrubland (overworld/solver/heaths.js), and the mounds over its seeds."""
+    person = gardener({'gardener': heath['asker']})
+    return [{**person, 'graphics_id': 'OBJ_EVENT_GFX_OLD_WOMAN', 'script': 'Heath_EventScript_OldWoman'}] + \
+           [{**person, 'graphics_id': 'OBJ_EVENT_GFX_SEED_MOUND', 'x': x, 'y': y, 'movement_type': 'MOVEMENT_TYPE_NONE', 'script': 'Heath_EventScript_Mound', 'flag': f'FLAG_TEMP_{0x19 + k:X}'} for k, (x, y) in enumerate(heath['mounds'])]
+
+
 def tideScripts(folder, tide):
     """The scripts of a sea cave's floor with a silted channel (overworld/solver/tides.js), for engine/restorationTasks to dry out what the sea doesn't reach yet."""
     (x, y), (toX, toY), (left, top, w, h) = tide['from'], tide['to'], tide['pool']
@@ -624,6 +634,8 @@ def build(solved, name, start=None):
             scripts, people = REEF_SCRIPTS, reefPeople(q['reef'])
         if q.get('net'):
             scripts, people = OCEAN_SCRIPTS, oceanPeople(q['net'])
+        if q.get('heath'):
+            scripts, people = HEATH_SCRIPTS, heathPeople(q['heath'])
         if q.get('river'):
             scripts, people = RIVER_SCRIPTS, riverPeople(q['river'])
         if q.get('shore'):
@@ -655,7 +667,7 @@ def build(solved, name, start=None):
     if real != list(range(len(real))):
         raise RegionError('squares past the edge must come after the region\'s own')
     patches = addedSets(solved)
-    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
+    if any(q.get('lot') or q.get('logs') or q.get('meadow') or q.get('lake') or q.get('reef') or q.get('shore') or q.get('river') or q.get('net') or q.get('heath') for q in squares) or any(f.get('roost') or f.get('scrap') or f.get('drain') or f.get('tide') for d in solved.get('interiors', []) for f in d['floors']) or any(d.get('traps') for d in solved.get('dives', [])):
         patches += LOT_PATCHES
     if any(q.get('lake') or q.get('reef') or q.get('river') or q.get('net') for q in squares) and 'surfMons' not in patches:
         patches += ['surfMons']       # the helper that carries the player is drawn as itself

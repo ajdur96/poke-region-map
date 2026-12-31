@@ -10,4 +10,4 @@
 3. **For Hub**
     - `VAR_TEMP_7` is 0xFC on such a sea floor, `FLAG_TEMP_19` to `1C` and `VAR_OBJ_GFX_ID_0` to `3` are taken, and palette tag 0x1135.
 4. **Checked:** 48 made-up sea floors (`testLostTraps.js`); both looks played in the emulator with a save in the middle. Not tried: a dive spot that leads to a hidden chamber, a sea floor from a real region.
-5. **Next:** the land biomes that need a look of their own first.
+5. **Next:** shrublands (T3, built the same day), then the land biomes that need a look of their own first.

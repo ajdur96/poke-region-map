@@ -3,6 +3,7 @@
 
 // A biome's number in the wild tables and on a caught Pokemon: its place among the FLAG_RESTORED_ flags, from 1; 0 is none
 #define BIOME_T2 (FLAG_RESTORED_T2 - FLAG_RESTORED_T1 + 1)
+#define BIOME_T3 (FLAG_RESTORED_T3 - FLAG_RESTORED_T1 + 1)
 #define BIOME_T4 (FLAG_RESTORED_T4 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F1 (FLAG_RESTORED_F1 - FLAG_RESTORED_T1 + 1)
 #define BIOME_F2 (FLAG_RESTORED_F2 - FLAG_RESTORED_T1 + 1)
@@ -34,6 +35,8 @@
 #define VAR_PILES_CLEARED    VAR_UNUSED_0x40F9 // a bit for each pile of floating trash
 #define VAR_NET_CUT          VAR_UNUSED_0x40F9 // a bit for each part of the net
 #define VAR_TRAPS_OPENED     VAR_UNUSED_0x40F9 // a bit for each lost trap
+#define VAR_MOUNDS_DUG       VAR_UNUSED_0x40F9 // a bit for each mound over buried seeds
+#define VAR_BEDS_PLANTED     VAR_UNUSED_0x40FA // a bit for each bed of the bare ground
 #define VAR_ROCKS_SMASHED    VAR_UNUSED_0x40F9 // a bit for each tile of fallen rocks
 
 // Set by the load script of a map with a parking lot, before Depaving_DrawLot, in tiles of its layout; no other script of the map may use them
@@ -119,6 +122,12 @@
 #define SEA_FLOOR_HERE 0xFC
 #define MAX_TRAPS 4
 #define FLAG_HIDE_TRAP_1 FLAG_TEMP_19 // to FLAG_TEMP_1C
+
+// The shrubland's load script says so in the same var. The mounds its seeds are buried under are objects with the flags below, as many as its bare ground has beds
+#define VAR_HEATH  VAR_TEMP_7
+#define HEATH_HERE 0xFB
+#define MAX_MOUNDS 4
+#define FLAG_HIDE_MOUND_1 FLAG_TEMP_19 // to FLAG_TEMP_1C
 
 // Whether a Pokemon can help with a task
 #define HELPER_FITS       0

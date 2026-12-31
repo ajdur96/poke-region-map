@@ -8552,6 +8552,282 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_SHRUBLAND",
+     "base_label": "gShrubland_Morning",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SHRUBLAND",
+     "base_label": "gShrubland_Day",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SHRUBLAND",
+     "base_label": "gShrubland_Evening",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SHRUBLAND",
+     "base_label": "gShrubland_Night",
+     "land_mons": {
+      "encounter_rate": 20,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_DIGLETT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_NIDORAN_F"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_EKANS"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SANDSHREW"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_SPEAROW"
+       }
+      ]
+     }
     }
    ]
   }
@@ -8683,6 +8959,11 @@
    "evolutions": []
   },
   "MAP_SEA_FLOOR": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_SHRUBLAND": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -8896,6 +9177,13 @@
     5,
     3
    ]
+  },
+  "MAP_SHRUBLAND": {
+   "kind": "route",
+   "square": [
+    0,
+    2
+   ]
   }
  },
  "restoration": {
@@ -8925,7 +9213,8 @@
    "MAP_RIVER": "F1",
    "MAP_OCEAN": "M2",
    "MAP_ISLAND": "M1",
-   "MAP_SEA_FLOOR": "M3"
+   "MAP_SEA_FLOOR": "M3",
+   "MAP_SHRUBLAND": "T3"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -8953,7 +9242,8 @@
    "MAP_RIVER": 13,
    "MAP_OCEAN": 14,
    "MAP_ISLAND": 9,
-   "MAP_SEA_FLOOR": 15
+   "MAP_SEA_FLOOR": 15,
+   "MAP_SHRUBLAND": 16
   },
   "encounters": [
    {
@@ -17431,6 +17721,282 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_SHRUBLAND",
+    "base_label": "gShrubland_Morning",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SHRUBLAND",
+    "base_label": "gShrubland_Day",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SHRUBLAND",
+    "base_label": "gShrubland_Evening",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SHRUBLAND",
+    "base_label": "gShrubland_Night",
+    "land_mons": {
+     "encounter_rate": 20,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_PHANPY"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SKIDDO"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_EKANS"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_SANDSHREW"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CUTIEFLY"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -17560,6 +18126,11 @@
     "evolutions": []
    },
    "MAP_SEA_FLOOR": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_SHRUBLAND": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

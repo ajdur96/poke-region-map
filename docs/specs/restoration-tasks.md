@@ -1,6 +1,6 @@
 # Habitat restoration tasks
 
-_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1), the lost net (M2) and the lost traps (M3) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
+_Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown meadow (T4), the collapsed roost (S1), the muddy lake (F2), the bitten reef (M1), the mine full of scrap (S2), the clogged sewer (SF2), the silted sea cave (SM1), the littered bank (MT1), the river full of trash (F1), the lost net (M2), the lost traps (M3) and the buried seeds (T3) are built in the game; the others are not. The lists and the region check are built in the Forge. Decisions are the owner's unless a line says otherwise; the flow around them is in [encounters.md](../decisions/encounters.md), Stage 7._
 
 - **Data:** `encounters/restorationData.js` holds the 25 tasks, the rule of every role, and the Pokémon that pass it.
 - **Check:** `encounters/restorationCheck.js` tells whether a region can host its tasks.
@@ -45,6 +45,9 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
     - **Who is stuck** is on the Tide pool settler list and lives on that map; Staryu where nobody does.
     - **A follower that can Dive** swims along on every sea floor from then on; the others stay in their balls, as in the game.
     - **Claude's choices, open to change:** four traps, the dark, the hint, no person who asks, the trap's look, and every line of dialogue.
+- **The buried seeds (T3, 2026-12-31):** on one map of every shrubland portion (`overworld/solver/heaths.js`) lies a patch of bare soil where a heath used to bloom, and an old woman beside it asks for help. The seeds are still there, under four little mounds spread over the map. The player's helper, a Seed digger caught in a shrubland, follows along: A on it tells which way the nearest mound is, and A on a mound has it dig up a handful of seeds. Each handful plants one of the patch's four beds, right away or later. Once all four are planted the heath blooms for good. It can be walked through, and wild Pokémon live in it as in tall grass.
+    - **No look of its own:** the solver draws shrubland and rocky ground as green meadow for now, and the heath is drawn to go with that.
+    - **Claude's choices, open to change:** four mounds and four beds, the hint, the old woman, the heath's round bushes with red flowers, and every line of dialogue.
 - **The job lot (T7, 2026-12-31; owner, 2026-12-29: "One per town, plus a job lot"):** once a town's lot is a park, its gardener offers to take the player to another empty lot, on a map of its own outside the region. It is paved in a new shape of six to nine squares on every visit and for every run. The work is the same, the helper is picked again for each run, and every finished run pays one item. Runs are unlimited (owner, 2026-12-28). The path out leads back to the gardener the player came with.
     - **It never touches a task:** its state is gone when the player leaves, so a half done run is lost, and nothing is restored there. While a task is under way elsewhere the foreman sends the player back to finish it.
     - **The pay is city themed (owner, 2026-12-28: biome themed items):** Fresh Water 20%, Soda Pop 15%, Poké Ball 15%, Lemonade 10%, Great Ball 10%, Hard Stone 10%, Miracle Seed 10%, Metal Coat 6%, Iron 4%. The items and shares are Claude's.
@@ -111,6 +114,7 @@ _Design spec, 2026-12-28. Depaving (T7), the hollow logs (T2), the overgrown mea
 | MT1 Shorelines | Washed-up trash. The Pokémon under it show only during the task | A clean beach |
 | M2 Open ocean | A big fishing net, cut loose piece by piece | The net is gone |
 | M3 Deep sea floor | Lost traps | Seaweed grows where they were |
+| T3 Shrublands and rocky ground | A patch of bare soil | A heath in bloom |
 
 Seven shared mechanics cover all 25, so a new biome mostly needs new scenery and dialogue:
 

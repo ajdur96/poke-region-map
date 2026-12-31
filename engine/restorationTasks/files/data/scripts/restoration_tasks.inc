@@ -3218,3 +3218,253 @@ SeaFloor_Text_SpotsLeft:
 SeaFloor_Text_LastSpot:
 	.string "That was the last one. The whole deep\n"
 	.string "sea floor is clear of traps!$"
+
+@ The buried seeds (T3)
+Heath_OnTransition::
+	callnative Heath_SetMounds
+	end
+
+Heath_EventScript_OnLoad::
+	callnative Heath_OnLoad
+	end
+
+Heath_EventScript_OldWoman::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Heath_EventScript_OldWomanDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Heath_EventScript_OldWomanBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Heath_EventScript_OldWomanStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Heath_EventScript_OldWomanNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Heath_EventScript_OldWomanHelperGone
+	msgbox Heath_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Heath_EventScript_OldWomanLater
+Heath_EventScript_OldWomanPick:
+	msgbox Heath_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Heath_EventScript_OldWomanLater
+	case HELPER_NOT_ABLE, Heath_EventScript_OldWomanNotAble
+	case HELPER_WRONG_KIND, Heath_EventScript_OldWomanWrongKind
+	case HELPER_NOT_LOCAL, Heath_EventScript_OldWomanNotLocal
+Heath_EventScript_OldWomanStarted:
+	msgbox Heath_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Heath_EventScript_OldWomanHelperGone:
+	msgbox Heath_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Heath_EventScript_OldWomanLater
+	goto Heath_EventScript_OldWomanPick
+
+Heath_EventScript_OldWomanNotAble:
+	msgbox Heath_Text_NotAble, MSGBOX_DEFAULT
+	goto Heath_EventScript_OldWomanPick
+
+Heath_EventScript_OldWomanWrongKind:
+	msgbox Heath_Text_WrongKind, MSGBOX_DEFAULT
+	goto Heath_EventScript_OldWomanPick
+
+Heath_EventScript_OldWomanNotLocal:
+	msgbox Heath_Text_NotLocal, MSGBOX_DEFAULT
+	goto Heath_EventScript_OldWomanPick
+
+Heath_EventScript_OldWomanNoHelper:
+	msgbox Heath_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Heath_EventScript_OldWomanBusy:
+	msgbox Heath_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Heath_EventScript_OldWomanLater:
+	msgbox Heath_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Heath_EventScript_OldWomanDone:
+	msgbox Heath_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the helper: it sniffs where the next seeds are
+Heath_EventScript_AskHelper::
+	lockall
+	callnative RestorationTask_FindHelper
+	callnative Heath_SniffAround
+	goto_if_eq VAR_RESULT, FALSE, Heath_EventScript_AllDug
+	msgbox Heath_Text_SmellsSeeds, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Heath_EventScript_AllDug:
+	msgbox Heath_Text_AllDug, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on a mound: the helper steps up beside the player's place, digs it up and steps back
+Heath_EventScript_Mound::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Heath_EventScript_TooDeep
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_DIG
+	delay 40
+	callnative Heath_DigUp
+	removeobject VAR_LAST_TALKED
+	waitse
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	callnative RestorationTask_FindHelper
+	msgbox Heath_Text_DugUp, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Heath_EventScript_TooDeep:
+	msgbox Heath_Text_TooDeep, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on the bare ground: the player plants a handful of seeds. The last bed restores this part of the shrubland
+Heath_EventScript_BareGround::
+	lockall
+	callnative Heath_CountSeeds
+	goto_if_eq VAR_RESULT, 0, Heath_EventScript_NoSeeds
+	playse SE_M_DIG
+	callnative Heath_Plant
+	waitse
+	goto_if_ne VAR_RESULT, 0, Heath_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Heath_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Heath_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Heath_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Heath_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Heath_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Heath_EventScript_NoSeeds:
+	msgbox Heath_Text_BareGround, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Heath_EventScript_LastSpot:
+	message Heath_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Heath_EventScript_SpotsLeft:
+	message Heath_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Heath_Text_NoHelper:
+	.string "This used to be the prettiest heath\n"
+	.string "around. Now nothing grows on it.\p"
+	.string "The seeds are still about, but the\n"
+	.string "wind buried them deep in the ground.\p"
+	.string "If only you had a good digger that\n"
+	.string "was caught in a shrubland like this!$"
+
+Heath_Text_WillYouHelp:
+	.string "This used to be the prettiest heath\n"
+	.string "around. Now nothing grows on it.\p"
+	.string "The seeds are still about, but the\n"
+	.string "wind buried them deep in the ground.\p"
+	.string "One of your Pokémon could dig them\n"
+	.string "up! Would you two help me?$"
+
+Heath_Text_WhoWillHelp:
+	.string "Which Pokémon will dig?$"
+
+Heath_Text_Later:
+	.string "The seeds have waited this long.\n"
+	.string "Come back any time!$"
+
+Heath_Text_NotAble:
+	.string "That one can't dig right now.\n"
+	.string "Pick another one?$"
+
+Heath_Text_WrongKind:
+	.string "{STR_VAR_1} would only scratch at\n"
+	.string "the ground. It takes a real digger!$"
+
+Heath_Text_NotLocal:
+	.string "{STR_VAR_1} doesn't know what our seeds\n"
+	.string "smell like. It has to be one that\l"
+	.string "was caught in a shrubland.$"
+
+Heath_Text_HowTo:
+	.string "Look for little mounds with a sprout\n"
+	.string "on them, and have {STR_VAR_1} dig\l"
+	.string "them up.\p"
+	.string "It can smell where the seeds are, so\n"
+	.string "turn around and ask it!\p"
+	.string "Then plant them here on the bare\n"
+	.string "ground, one handful at a time.$"
+
+Heath_Text_HelperGone:
+	.string "Oh, where did your digger go?\n"
+	.string "Will another one help us?$"
+
+Heath_Text_BusyElsewhere:
+	.string "You're in the middle of helping\n"
+	.string "somewhere else! Finish that first,\l"
+	.string "then come and see me.$"
+
+Heath_Text_Done:
+	.string "Look at it bloom! And all from seeds\n"
+	.string "that were here the whole time.$"
+
+Heath_Text_SmellsSeeds:
+	.string "{STR_VAR_1} sniffs about... It smells\n"
+	.string "seeds! The nearest ones: {STR_VAR_2}.$"
+
+Heath_Text_AllDug:
+	.string "{STR_VAR_1} sniffs about... No more\n"
+	.string "buried seeds. Time to plant them!$"
+
+Heath_Text_DugUp:
+	.string "{STR_VAR_1} dug up a handful of seeds!$"
+
+Heath_Text_TooDeep:
+	.string "A little mound with a sprout on it.\n"
+	.string "The seeds are buried deep.$"
+
+Heath_Text_BareGround:
+	.string "Bare ground. Nothing grows here.\n"
+	.string "It could use some seeds.$"
+
+Heath_Text_Restored:
+	.string "The heath is in bloom again!\p"
+	.string "More wild Pokémon are coming back\n"
+	.string "to the shrubland.$"
+
+Heath_Text_SpotsLeft:
+	.string "Shrublands in this region that are\n"
+	.string "still bare: {STR_VAR_2}$"
+
+Heath_Text_LastSpot:
+	.string "That was the last one. Every shrubland\n"
+	.string "in the region is in bloom!$"
