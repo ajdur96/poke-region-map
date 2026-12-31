@@ -4620,6 +4620,834 @@
        }
       ]
      }
+    },
+    {
+     "map": "MAP_SEWER_1",
+     "base_label": "gSewer1_Morning",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_1",
+     "base_label": "gSewer1_Day",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_1",
+     "base_label": "gSewer1_Evening",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_1",
+     "base_label": "gSewer1_Night",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_2",
+     "base_label": "gSewer2_Morning",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_2",
+     "base_label": "gSewer2_Day",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_2",
+     "base_label": "gSewer2_Evening",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_2",
+     "base_label": "gSewer2_Night",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_3",
+     "base_label": "gSewer3_Morning",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_3",
+     "base_label": "gSewer3_Day",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_3",
+     "base_label": "gSewer3_Evening",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
+    },
+    {
+     "map": "MAP_SEWER_3",
+     "base_label": "gSewer3_Night",
+     "land_mons": {
+      "encounter_rate": 10,
+      "mons": [
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GRIMER"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_KOFFING"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_RATTATA"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_ZUBAT"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_TRUBBISH"
+       },
+       {
+        "min_level": 5,
+        "max_level": 5,
+        "species": "SPECIES_GULPIN"
+       }
+      ]
+     }
     }
    ]
   }
@@ -4691,6 +5519,21 @@
    "evolutions": []
   },
   "MAP_MINE_3": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_SEWER_1": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_SEWER_2": {
+   "floor": 5,
+   "top_offset": -14,
+   "evolutions": []
+  },
+  "MAP_SEWER_3": {
    "floor": 5,
    "top_offset": -14,
    "evolutions": []
@@ -4806,6 +5649,33 @@
     1,
     3
    ]
+  },
+  "MAP_SEWER_1": {
+   "kind": "dungeon",
+   "dungeon": "sewer",
+   "floor": 0,
+   "square": [
+    3,
+    1
+   ]
+  },
+  "MAP_SEWER_2": {
+   "kind": "dungeon",
+   "dungeon": "sewer",
+   "floor": 1,
+   "square": [
+    3,
+    1
+   ]
+  },
+  "MAP_SEWER_3": {
+   "kind": "dungeon",
+   "dungeon": "sewer",
+   "floor": 2,
+   "square": [
+    3,
+    1
+   ]
   }
  },
  "restoration": {
@@ -4823,7 +5693,10 @@
    "MAP_REEF": "M1",
    "MAP_MINE_1": "S2",
    "MAP_MINE_2": "S2",
-   "MAP_MINE_3": "S2"
+   "MAP_MINE_3": "S2",
+   "MAP_SEWER_1": "SF2",
+   "MAP_SEWER_2": "SF2",
+   "MAP_SEWER_3": "SF2"
   },
   "spots": {
    "MAP_TOWN_WEST": 1,
@@ -4839,7 +5712,10 @@
    "MAP_REEF": 9,
    "MAP_MINE_1": 10,
    "MAP_MINE_2": 10,
-   "MAP_MINE_3": 10
+   "MAP_MINE_3": 10,
+   "MAP_SEWER_1": 11,
+   "MAP_SEWER_2": 11,
+   "MAP_SEWER_3": 11
   },
   "encounters": [
    {
@@ -9385,6 +10261,834 @@
       }
      ]
     }
+   },
+   {
+    "map": "MAP_SEWER_1",
+    "base_label": "gSewer1_Morning",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_1",
+    "base_label": "gSewer1_Day",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_1",
+    "base_label": "gSewer1_Evening",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_1",
+    "base_label": "gSewer1_Night",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_2",
+    "base_label": "gSewer2_Morning",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_2",
+    "base_label": "gSewer2_Day",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_2",
+    "base_label": "gSewer2_Evening",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_2",
+    "base_label": "gSewer2_Night",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_3",
+    "base_label": "gSewer3_Morning",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_3",
+    "base_label": "gSewer3_Day",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_3",
+    "base_label": "gSewer3_Evening",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
+   },
+   {
+    "map": "MAP_SEWER_3",
+    "base_label": "gSewer3_Night",
+    "land_mons": {
+     "encounter_rate": 10,
+     "mons": [
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GRIMER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_ZUBAT"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_TRUBBISH"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_POLIWAG"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_CROAGUNK"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_GULPIN"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_KOFFING"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_BUIZEL"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_WOOPER"
+      },
+      {
+       "min_level": 5,
+       "max_level": 5,
+       "species": "SPECIES_RATTATA"
+      }
+     ]
+    }
    }
   ],
   "zone_progression": {
@@ -9454,6 +11158,21 @@
     "evolutions": []
    },
    "MAP_MINE_3": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_SEWER_1": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_SEWER_2": {
+    "floor": 5,
+    "top_offset": -14,
+    "evolutions": []
+   },
+   "MAP_SEWER_3": {
     "floor": 5,
     "top_offset": -14,
     "evolutions": []

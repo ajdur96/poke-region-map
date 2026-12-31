@@ -1,7 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
 // Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, the collapsed roost (S1), for caves, the muddy
-// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, and the scrap (S2), for mines: at the end of the file.
+// lake (F2), for lakes, the bitten reef (M1), for the coastal sea, the scrap (S2), for mines, and the murk (SF2), for sewers: at the end of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -79,6 +79,7 @@ extern const u8 HollowLogs_EventScript_Log[];
 extern const u8 Meadow_EventScript_Growth[];
 extern const u8 Roost_EventScript_Rocks[];
 extern const u8 Lake_EventScript_Ride[];
+extern const u8 Murk_EventScript_Murk[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -122,6 +123,11 @@ static bool32 HasScrap(void)
     return VarGet(VAR_HEAP_COUNT) != 0 && !IsParkingLot(); // the job lot has another use for it
 }
 
+static bool32 HasMurk(void)
+{
+    return VarGet(VAR_JUNK_COUNT) != 0 && !IsParkingLot(); // the same
+}
+
 // The task of the current map is the one under way
 static bool32 IsTaskStarted(void)
 {
@@ -158,6 +164,8 @@ static u32 CheckForTask(struct Pokemon *mon)
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
     if (HasRoost())
         return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
+    if (HasMurk())
+        return CheckHelper(mon, BIOME_SF2, sMurkCleaners, ARRAY_COUNT(sMurkCleaners));
     if (HasScrap())
         return CheckHelper(mon, BIOME_S2, sScrapHaulers, ARRAY_COUNT(sScrapHaulers));
     if (HasMuddyLake())
@@ -208,7 +216,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost() || HasMuddyLake() || HasReef() || HasScrap() || HasMurk()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -708,6 +716,7 @@ static const u8 *GetLogScriptAt(s32 x, s32 y)
 static const u8 *GetMeadowScriptAt(s32 x, s32 y);
 static const u8 *GetRoostScriptAt(s32 x, s32 y);
 static const u8 *GetRideScript(void);
+static const u8 *GetMurkScriptAt(s32 x, s32 y);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -717,6 +726,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetMeadowScriptAt(x, y);
     if (HasRoost())
         return GetRoostScriptAt(x, y);
+    if (HasMurk())
+        return GetMurkScriptAt(x, y);
     if (HasMuddyLake() || HasReef())
         return GetRideScript();
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
@@ -1165,32 +1176,33 @@ static bool32 IsMurky(s32 x, s32 y)
     return stirrer < MAX_STIRRERS && !IsCaught(stirrer);
 }
 
-static u32 MurkTile(s32 x, s32 y)
+// The tile of a splotch at a place: all inside, four sides, four corners, then outside at one corner only
+static u32 SplotchTile(s32 x, s32 y, bool32 (*isInside)(s32, s32), u32 first)
 {
     u32 i, sides = 0;
 
-    if (!IsMurky(x, y - 1))
+    if (!isInside(x, y - 1))
         sides |= NORTH;
-    if (!IsMurky(x + 1, y))
+    if (!isInside(x + 1, y))
         sides |= EAST;
-    if (!IsMurky(x, y + 1))
+    if (!isInside(x, y + 1))
         sides |= SOUTH;
-    if (!IsMurky(x - 1, y))
+    if (!isInside(x - 1, y))
         sides |= WEST;
     for (i = 0; i < ARRAY_COUNT(sEdges); i++)
     {
         if (sEdges[i] == sides)
-            return MURK_FIRST + 1 + i;
+            return first + 1 + i;
     }
-    if (!IsMurky(x - 1, y - 1))
-        return MURK_FIRST + 9;
-    if (!IsMurky(x + 1, y - 1))
-        return MURK_FIRST + 10;
-    if (!IsMurky(x + 1, y + 1))
-        return MURK_FIRST + 11;
-    if (!IsMurky(x - 1, y + 1))
-        return MURK_FIRST + 12;
-    return MURK_FIRST;
+    if (!isInside(x - 1, y - 1))
+        return first + 9;
+    if (!isInside(x + 1, y - 1))
+        return first + 10;
+    if (!isInside(x + 1, y + 1))
+        return first + 11;
+    if (!isInside(x - 1, y + 1))
+        return first + 12;
+    return first;
 }
 
 // The lake as it stands. Returns how many stirrers it has, caught or not
@@ -1211,7 +1223,7 @@ static u32 DrawLake(void)
             if (tile != NET_MARK)
                 count = max(count, tile - MURK_MARK + 1);
             if (IsMurky(x, y))
-                tile = MurkTile(x, y);
+                tile = SplotchTile(x, y, IsMurky, MURK_FIRST);
             else if (tile == NET_MARK && !WildZone_IsMapRestored())
                 tile = NET_TILE;
             MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | ON_WATER);
@@ -1707,4 +1719,151 @@ void Scrap_EatersCome(void)
     TrySpawnObjectEvents(0, 0);
     gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
     StringCopy(gStringVar2, GetSpeciesName(gSpecialVar_0x800A));
+}
+
+// The murk (SF2): a corridor of a sewer is full of it, with junk stuck in it. The layout holds the corridor dry, on ground of its own numbers, and the map's
+// load script draws the murk over that. Each tile belongs to the nearest piece of junk (overworld/solver/drains.js has the same rule); the helper soaks up
+// a piece's patch, and the player pulls the piece out.
+#define DRAIN_MARK  0x3D0 // murkTiles.json: the ground, plain and in shadow
+#define DRAIN_COUNT 4
+#define SLUDGE_FIRST (DRAIN_MARK + DRAIN_COUNT)
+
+static bool32 IsSoakedUp(u32 patch)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_MURK_SOAKED_UP) >> patch) & 1);
+}
+
+static bool32 IsPulledOut(u32 junk)
+{
+    return WildZone_IsMapRestored() || (IsTaskStarted() && (VarGet(VAR_JUNK_PULLED_OUT) >> junk) & 1);
+}
+
+static bool32 IsJunk(const struct ObjectEventTemplate *object)
+{
+    return object->graphicsId >= OBJ_EVENT_GFX_JUNK_TYRE && object->graphicsId <= OBJ_EVENT_GFX_JUNK_BOOT;
+}
+
+static u32 CountJunk(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+        count += IsJunk(&gMapHeader.events->objectEvents[i]);
+    return count;
+}
+
+// The patch a tile of the layout belongs to, or -1
+static s32 SludgePatchAt(s32 x, s32 y)
+{
+    s32 nearest = -1, least = 0, junk = 0;
+    u32 i;
+
+    if (LakeTileAt(x, y) - DRAIN_MARK >= DRAIN_COUNT)
+        return -1;
+    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
+    {
+        const struct ObjectEventTemplate *object = &gMapHeader.events->objectEvents[i];
+
+        if (IsJunk(object))
+        {
+            s32 away = abs(object->x - x) + abs(object->y - y);
+
+            if (nearest < 0 || away < least)
+            {
+                nearest = junk;
+                least = away;
+            }
+            junk++;
+        }
+    }
+    return nearest;
+}
+
+static bool32 IsSludge(s32 x, s32 y)
+{
+    s32 patch = SludgePatchAt(x, y);
+
+    return patch >= 0 && !IsSoakedUp(patch);
+}
+
+// The same, or a wall it reaches up to
+static bool32 IsSludgeOrWall(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height || layout->map[y * layout->width + x] & MAPGRID_COLLISION_MASK)
+        return TRUE;
+    return IsSludge(x, y);
+}
+
+static void DrawSludge(void)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = LakeTileAt(x, y);
+
+            if (tile - DRAIN_MARK >= DRAIN_COUNT)
+                continue;
+            if (IsSludge(x, y))
+                tile = SplotchTile(x, y, IsSludgeOrWall, SLUDGE_FIRST) | SOLID_FLOOR;
+            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, tile | GROUND);
+        }
+    }
+}
+
+static const u8 *GetMurkScriptAt(s32 x, s32 y)
+{
+    if (!IsSludge(x - MAP_OFFSET, y - MAP_OFFSET))
+        return NULL;
+    gSpecialVar_0x8008 = SludgePatchAt(x - MAP_OFFSET, y - MAP_OFFSET);
+    return Murk_EventScript_Murk;
+}
+
+// The scripts' own
+
+// When the player comes to the map: the junk that is still there
+void Murk_SetJunk(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_JUNK; i++)
+    {
+        if (IsPulledOut(i))
+            FlagSet(FLAG_HIDE_JUNK_1 + i);
+        else
+            FlagClear(FLAG_HIDE_JUNK_1 + i);
+    }
+}
+
+// When the map is loaded
+void Murk_OnLoad(void)
+{
+    VarSet(VAR_JUNK_COUNT, CountJunk());
+    DrawSludge();
+}
+
+// VAR_0x8008: the patch
+void Murk_SoakUp(void)
+{
+    VarSet(VAR_MURK_SOAKED_UP, VarGet(VAR_MURK_SOAKED_UP) | (1 << gSpecialVar_0x8008));
+    DrawSludge();
+    DrawWholeMapView();
+}
+
+// The junk the player talks to is out. VAR_0x8009: which kind it is; VAR_RESULT: how many pieces are left
+void Murk_PullOut(void)
+{
+    const struct ObjectEventTemplate *object = GetObjectEventTemplateByLocalIdAndMap(gSpecialVar_LastTalked, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    u32 i, count = VarGet(VAR_JUNK_COUNT);
+
+    gSpecialVar_0x8009 = object->graphicsId - OBJ_EVENT_GFX_JUNK_TYRE;
+    VarSet(VAR_JUNK_PULLED_OUT, VarGet(VAR_JUNK_PULLED_OUT) | (1 << (object->flagId - FLAG_HIDE_JUNK_1)));
+    gSpecialVar_Result = 0;
+    for (i = 0; i < count; i++)
+        gSpecialVar_Result += !IsPulledOut(i);
 }

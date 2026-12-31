@@ -9,4 +9,4 @@
     - `VAR_TEMP_5` is taken on a floor with scrap, and `FLAG_TEMP_19` to `1E`, so such a floor keeps at most 8 breakable rocks.
     - The Cave tileset has no metatile left after `0x3FE`. A sea cave's task needs its room elsewhere.
 3. **Checked:** eight generated mines (`testScraps.js`) and Arlington's have room. Arlington's was not played in the emulator.
-4. **Next**, so that every biome on Arlington's map has its task: sewers (SF2), sea caves (SM1), the shoreline (MT1).
+4. **Next**, so that every biome on Arlington's map has its task: sewers (SF2, built the same day), sea caves (SM1), the shoreline (MT1).

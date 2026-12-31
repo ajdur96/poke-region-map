@@ -113,8 +113,8 @@ if __name__ == '__main__':
         metas.append({'id': FIRST + len(metas), 'name': name, 'copy': FLOOR, 'over': cut(sheet), 'attributes': ENCOUNTERS | COVERED, 'collision': solid, 'elevation': 0 if solid else 3})
     cave = 'data/tilesets/secondary/cave'
     doc = {'format': 'poke-region-map-added-metatiles/1', 'status': 'drawn by Claude 2026-12-31',
-           'note': 'The mine restoration task: litter on the ground, the scrap pit, and "sprite", the heap the helper shoves into it (src/restoration_tasks.c). "copy" is the metatile of the tileset it is a copy of, "over" a top layer of its own in the colours engine/caveTiles brings; "colours" are for the sprite; 8x8 tiles from 512 on count in "drawnTiles" here.',
-           'folders': {cave: []}, 'colours': COLOURS, 'sprite': [r for r in Sheet().stamp(0, 0, HEAP).rows()],
+           'note': 'The mine restoration task: litter on the ground, the scrap pit, and "sprites", the heap the helper shoves into it (src/restoration_tasks.c). "copy" is the metatile of the tileset it is a copy of, "over" a top layer of its own in the colours engine/caveTiles brings; "colours" are for the sprite; 8x8 tiles from 512 on count in "drawnTiles" here.',
+           'folders': {cave: []}, 'colours': COLOURS, 'sprites': {'SCRAP_HEAP': Sheet().stamp(0, 0, HEAP).rows()},
            'copies': {cave: {f'data/tilesets/secondary/{k}': False for k in ('volcano_cave', 'ice_cave')}}}
     lines = [f' {json.dumps(k)}: {json.dumps(v)}' for k, v in doc.items()] + [f' "{k}": [\n' + ',\n'.join('  ' + json.dumps(x) for x in v) + '\n ]' for k, v in (('drawnTiles', tiles), ('metatiles', metas))]
     with open(os.path.join(HERE, 'scrapTiles.json'), 'w', encoding='utf-8') as f:

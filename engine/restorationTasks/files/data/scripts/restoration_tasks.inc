@@ -1871,3 +1871,230 @@ Scrap_Text_SpotsLeft:
 Scrap_Text_LastSpot:
 	.string "That was the last one. Every mine in\n"
 	.string "the region is clean again!$"
+
+@ SF2, the murk. The floor of a sewer's spot goes to Murk_OnTransition and Murk_EventScript_OnLoad, and has one person with Murk_EventScript_Worker and
+@ junk with Murk_EventScript_Junk. The words are Claude's draft.
+Murk_OnTransition::
+	callnative Murk_SetJunk
+	end
+
+Murk_EventScript_OnLoad::
+	callnative Murk_OnLoad
+	end
+
+Murk_EventScript_Worker::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Murk_EventScript_WorkerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Murk_EventScript_WorkerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Murk_EventScript_WorkerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Murk_EventScript_WorkerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Murk_EventScript_WorkerHelperGone
+	msgbox Murk_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Murk_EventScript_WorkerLater
+Murk_EventScript_WorkerPick:
+	msgbox Murk_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Murk_EventScript_WorkerLater
+	case HELPER_NOT_ABLE, Murk_EventScript_WorkerNotAble
+	case HELPER_WRONG_KIND, Murk_EventScript_WorkerWrongKind
+	case HELPER_NOT_LOCAL, Murk_EventScript_WorkerNotLocal
+Murk_EventScript_WorkerStarted:
+	msgbox Murk_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Murk_EventScript_WorkerHelperGone:
+	msgbox Murk_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Murk_EventScript_WorkerLater
+	goto Murk_EventScript_WorkerPick
+
+Murk_EventScript_WorkerNotAble:
+	msgbox Murk_Text_NotAble, MSGBOX_DEFAULT
+	goto Murk_EventScript_WorkerPick
+
+Murk_EventScript_WorkerWrongKind:
+	msgbox Murk_Text_WrongKind, MSGBOX_DEFAULT
+	goto Murk_EventScript_WorkerPick
+
+Murk_EventScript_WorkerNotLocal:
+	msgbox Murk_Text_NotLocal, MSGBOX_DEFAULT
+	goto Murk_EventScript_WorkerPick
+
+Murk_EventScript_WorkerNoHelper:
+	msgbox Murk_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Murk_EventScript_WorkerBusy:
+	msgbox Murk_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Murk_EventScript_WorkerLater:
+	msgbox Murk_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Murk_EventScript_WorkerDone:
+	msgbox Murk_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the murk: the helper steps up beside the player's place, soaks up the patch in front and steps back
+Murk_EventScript_Murk::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Murk_EventScript_TooDeep
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_WHIRLPOOL
+	delay 30
+	callnative Murk_SoakUp
+	waitse
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+Murk_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Murk_EventScript_TooDeep:
+	msgbox Murk_Text_TooDeep, MSGBOX_DEFAULT
+	releaseall
+	end
+
+@ A on junk that is stuck no more: the player pulls it out
+Murk_EventScript_Junk::
+	lockall
+	callnative Murk_PullOut
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_STRENGTH
+	removeobject VAR_LAST_TALKED
+	switch VAR_0x8009
+	case 0, Murk_EventScript_Tyre
+	case 1, Murk_EventScript_Can
+	message Murk_Text_Boot
+	goto Murk_EventScript_Pulled
+Murk_EventScript_Tyre:
+	message Murk_Text_Tyre
+	goto Murk_EventScript_Pulled
+Murk_EventScript_Can:
+	message Murk_Text_Can
+Murk_EventScript_Pulled:
+	waitmessage
+	waitbuttonpress
+	goto_if_ne VAR_0x8007, 0, Murk_EventScript_End
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_MORNING_SUN
+	message Murk_Text_Restored
+	waitmessage
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Murk_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Murk_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Murk_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+
+Murk_EventScript_LastSpot:
+	message Murk_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Murk_EventScript_SpotsLeft:
+	message Murk_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Murk_Text_NoHelper:
+	.string "This corridor has been clogged for\n"
+	.string "years. You can smell why.\p"
+	.string "I can't get to the junk through all\n"
+	.string "that murk.\p"
+	.string "A WATER or POISON Pokémon could soak\n"
+	.string "it right up.\p"
+	.string "But it has to be one that was caught\n"
+	.string "down here. It takes a strong stomach.$"
+
+Murk_Text_WillYouHelp:
+	.string "This corridor has been clogged for\n"
+	.string "years. You can smell why.\p"
+	.string "You have a sewer Pokémon that could\n"
+	.string "soak up the murk!\p"
+	.string "Will you help me clean it out?$"
+
+Murk_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Murk_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Murk_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Murk_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to soak\n"
+	.string "up murk.$"
+
+Murk_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in a sewer.\n"
+	.string "It won't touch that stuff.$"
+
+Murk_Text_HowTo:
+	.string "{STR_VAR_1} soaks up the murk, and\n"
+	.string "you pull out the junk.\p"
+	.string "Leave nothing behind, or it all\n"
+	.string "clogs up again!$"
+
+Murk_Text_Later:
+	.string "I'll be here, breathing through my\n"
+	.string "mouth.$"
+
+Murk_Text_Done:
+	.string "You can walk right through! And it\n"
+	.string "smells of nothing at all.\p"
+	.string "I never thought I'd miss nothing.$"
+
+Murk_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
+
+Murk_Text_TooDeep:
+	.string "It's thick, green murk. Something is\n"
+	.string "stuck in it.$"
+
+Murk_Text_Tyre:
+	.string "You pulled out an old tire!$"
+
+Murk_Text_Can:
+	.string "You pulled out a leaky paint can!$"
+
+Murk_Text_Boot:
+	.string "You pulled out a boot. Just the one.$"
+
+Murk_Text_Restored:
+	.string "The corridor is clear! More wild\n"
+	.string "Pokémon are coming back here.$"
+
+Murk_Text_SpotsLeft:
+	.string "Sewers still clogged up in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Murk_Text_LastSpot:
+	.string "That was the last one. Every sewer in\n"
+	.string "the region is clear again!$"

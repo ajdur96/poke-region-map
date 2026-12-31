@@ -1,18 +1,18 @@
-// The region to try the restoration tasks in (tools/export/playTask.py): harbor.json solved with a mine in its field, a cave east of it and a lake south of it, and a task on each of seven maps. Run:
+// The region to try the restoration tasks in (tools/export/playTask.py): harbor.json solved with a mine in its field, a cave east of it, a lake south of it and a sewer under its eastern town, and a task on each of eight maps. Run:
 //   node overworld/solver/testPlaytest.js [--write OUT.json]
 // --write saves it for tools/export/solvedRegion.py: tests/fixtures/playtest-package, --name Playtest --start 1,2
 'use strict';
 const fs = require('fs'), path = require('path');
-const { runPair } = require('./runPair.js'), { chooseLots } = require('./lots.js'), { chooseLogs } = require('./logs.js'), { chooseMeadows } = require('./meadows.js'), { chooseRoosts } = require('./roosts.js'), { chooseLakes } = require('./lakes.js'), { chooseReefs } = require('./reefs.js'), { chooseScraps } = require('./scraps.js');
+const { runPair } = require('./runPair.js'), { chooseLots } = require('./lots.js'), { chooseLogs } = require('./logs.js'), { chooseMeadows } = require('./meadows.js'), { chooseRoosts } = require('./roosts.js'), { chooseLakes } = require('./lakes.js'), { chooseReefs } = require('./reefs.js'), { chooseScraps } = require('./scraps.js'), { chooseDrains } = require('./drains.js');
 let bad = 0; const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad++; };
 
-const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'harbor.json'))); plan.squares.find(q => q.x === 2 && q.y === 3).landmark = { kind:'cave', look:'mound' }; plan.squares.find(q => q.x === 1 && q.y === 3).landmark = { kind:'mine', look:'mound' };
+const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'harbor.json'))); plan.squares.find(q => q.x === 2 && q.y === 3).landmark = { kind:'cave', look:'mound' }; plan.squares.find(q => q.x === 1 && q.y === 3).landmark = { kind:'mine', look:'mound' }; plan.squares.find(q => q.x === 3 && q.y === 1).landmark = { kind:'sewer', look:'mound' };
 const water = ['000000000', '000000000', '000000000', '001111110', '011111110', '011111110', '011111110', '001111100', '000000000'].join(''), field = plan.squares.find(q => q.x === 1 && q.y === 3);
 field.ports.S = 3; field.trail = [5, 14, 23, 32, 41, 50, 51, 52, 53, 49, 48, 57, 66, 75];
 const at = plan.squares.findIndex(q => q.role === 'beyond'); for (const s of [...plan.seams, ...plan.diagonals]) for (const k of ['a', 'b']) if (s[k] >= at) s[k]++;      // the squares past the region's edge come last
 plan.squares.splice(at, 0, { x:1, y:4, role:'wild', ports:{ N:3 }, mass:water.replace(/1/g, '4'), water, path:[], trail:[3, 12, 11, 10, 19, 28, 13, 14, 15], junction:null, crossings:[] });
 const find = (x, y) => plan.squares.findIndex(q => q.x === x && q.y === y); plan.seams.push({ a:find(1, 3), b:at, side:'S' }, { a:at, b:find(2, 4), side:'E' }); plan.diagonals.push({ a:find(2, 3), b:at, side:'SW' });
-const s = runPair(plan), on = (x, y) => s.squares.find(q => q.x === x && q.y === y), only = (x, y) => [{ at:{ x, y }, squares:[{ x, y }] }], cave = s.ok && s.interiors.find(d => d.kind === 'cave'), mine = s.ok && s.interiors.find(d => d.kind === 'mine');
+const s = runPair(plan), on = (x, y) => s.squares.find(q => q.x === x && q.y === y), only = (x, y) => [{ at:{ x, y }, squares:[{ x, y }] }], cave = s.ok && s.interiors.find(d => d.kind === 'cave'), mine = s.ok && s.interiors.find(d => d.kind === 'mine'), sewer = s.ok && s.interiors.find(d => d.kind === 'sewer');
 check(s.ok && !chooseLots(s).length && on(1, 1).lot, 'a parking lot in the town');
 check(!chooseLogs(s, only(1, 2)).length, 'fallen logs in the forest south of it');
 check(!chooseMeadows(s, only(1, 3)).length, 'an overgrown meadow south of that');
@@ -20,7 +20,8 @@ check(!chooseRoosts(s).length && cave.floors[0].roost, 'a collapsed roost in the
 check(!chooseLakes(s, only(1, 4)).length, 'a muddy lake south of the meadow');
 check(!chooseReefs(s, only(3, 3)).length, 'a bitten reef in the sea east of the cave');
 check(!chooseScraps(s).length && mine.floors.some(f => f.scrap), 'heaps of scrap in the mine beside the meadow');
+check(!chooseDrains(s).length && sewer.floors.some(f => f.drain), 'a clogged corridor in the sewer under the eastern town');
 if (process.argv[2] === '--write') fs.writeFileSync(process.argv[3], JSON.stringify(s));
 else for (const q of s.squares.filter(q => !q.look)) { const m = JSON.parse(fs.readFileSync(path.join(__dirname, `../../tests/fixtures/playtest-package/maps/Playtest_${q.x}_${q.y}.json`))); check(m.blocks.metatile.flat().every((t, c) => t === (q.blocks[c] & 0x3FF)), `tests/fixtures/playtest-package holds ${q.x},${q.y}`); }
-if (process.argv[2] !== '--write') for (const [d, at] of [[cave, '2_3'], [mine, '1_3']]) for (const f of d.floors) { const m = JSON.parse(fs.readFileSync(path.join(__dirname, `../../tests/fixtures/playtest-package/maps/Playtest_${at}_${f.name}.json`))); check(m.blocks.metatile.flat().every((t, c) => t === (f.blocks[c] & 0x3FF)), `and the ${d.kind}'s ${f.name}`); }
+if (process.argv[2] !== '--write') for (const [d, at] of [[cave, '2_3'], [mine, '1_3'], [sewer, '3_1']]) for (const f of d.floors) { const m = JSON.parse(fs.readFileSync(path.join(__dirname, `../../tests/fixtures/playtest-package/maps/Playtest_${at}_${f.name}.json`))); check(m.blocks.metatile.flat().every((t, c) => t === (f.blocks[c] & 0x3FF)), `and the ${d.kind}'s ${f.name}`); }
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

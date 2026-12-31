@@ -161,7 +161,8 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sha
 
 def addScenery(engine, name, tiles):
     """Put the metatiles of <name>/<tiles> in each of its "folders" that this engine has; their colours are the ones already there, or
-    "colours" in the palette each has free ("palettes"; an entry with STAND_IN gets it). "copies": the tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too."""
+    "colours" in the palette each has free ("palettes"; an entry with STAND_IN gets it). "copies": the tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too. A "copy" can be another
+    metatile in each folder. "recolour": for a tileset with no palette free, its own colour for each of "colours", in the palette of "palettes"."""
     with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
     drawn, out = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']], []
@@ -172,7 +173,12 @@ def addScenery(engine, name, tiles):
             palette = added.get('palettes', {}).get(path)
             own = lambda e: e & 0xFFF | palette << 12 if palette is not None and e >> 12 == STAND_IN else e      # noqa: E731
             metas = [{**m, 'over': [own(e) for e in m['over']]} if 'over' in m else m for m in added['metatiles']]
-            layTiles(folder, drawn, metas, animated, f'{name} in {path}', palette, [tuple(c) for c in added.get('colours', ())], copies)
+            metas = [{**m, 'copy': m['copy'][os.path.basename(path)]} if isinstance(m.get('copy'), dict) else m for m in metas]
+            swap = added.get('recolour', {}).get(path)
+            if swap:
+                layTiles(folder, [[[swap[v] for v in row] for row in t] for t in drawn], metas, animated, f'{name} in {path}', sharers=copies)
+            else:
+                layTiles(folder, drawn, metas, animated, f'{name} in {path}', palette, [tuple(c) for c in added.get('colours', ())], copies)
             out.append(os.path.basename(path))
             for copy in (k for k, wanted in copies.items() if wanted):
                 for table, size in (('metatiles.bin', 16), ('metatile_attributes.bin', 2)):
@@ -186,25 +192,41 @@ def addScenery(engine, name, tiles):
                     with open(os.path.join(copy, table), 'wb') as f:
                         f.write(own.ljust(first, b'\0') + rows)
                 out.append(os.path.basename(copy))
-    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
+    return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out) or "no tileset here"}'
 
 
-def addHeap(engine, name, tiles):
-    """The "sprite" of <name>/<tiles>, the heap of scrap a mine's helper shoves about, as an object of 16x16 in its "colours"."""
+def addObjects(engine, name, tiles, tag):
+    """The "sprites" of <name>/<tiles>, still objects of 16x16 in its "colours", as OBJ_EVENT_GFX_<sprite>; tag: the number of their palette."""
     with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
-    objects, png = 'src/data/object_events', 'graphics/object_events/pics/misc/scrap_heap.png'
-    cutTileset.writePng(os.path.join(engine, png), [[int(v, 16) for v in row] for row in added['sprite']], [tuple(c) for c in added['colours']])
-    info = 'gObjectEventGraphicsInfo_ScrapHeap'
-    for rel, before, text in (
-            ('include/constants/event_objects.h', r'^    NUM_OBJ_EVENT_GFX,$', '    OBJ_EVENT_GFX_SCRAP_HEAP,\n'),
-            ('include/constants/event_objects.h', r'^#define OBJ_EVENT_PAL_TAG_NONE\s', '#define OBJ_EVENT_PAL_TAG_SCRAP_HEAP              0x1130\n'),
-            (f'{objects}/object_event_graphics.h', r'\Z', f'\nconst u32 gObjectEventPic_ScrapHeap[] = INCGFX_U32("{png}", ".4bpp");\nconst u16 gObjectEventPal_ScrapHeap[] = INCGFX_U16("{png}", ".gbapal");\n'),
-            (f'{objects}/object_event_pic_tables.h', r'\Z', '\nstatic const struct SpriteFrameImage sPicTable_ScrapHeap[] = {\n    obj_frame_tiles(gObjectEventPic_ScrapHeap),\n};\n'),
-            (f'{objects}/object_event_graphics_info.h', r'\Z', f"""
-const struct ObjectEventGraphicsInfo {info} = {{
+    objects, folder = 'src/data/object_events', 'graphics/object_events/pics/misc'
+    camel, sprites = lambda k: ''.join(w.title() for w in k.split('_')), added['sprites']      # noqa: E731
+    first = next(iter(sprites))
+    palette, pointers = f'OBJ_EVENT_PAL_TAG_{first}', f'{objects}/object_event_graphics_info_pointers.h'
+
+    def insert(rel, before, text):
+        path = os.path.join(engine, rel)
+        with open(path, encoding='utf-8') as f:
+            old = f.read()
+        found = [m.start() for m in re.finditer(before, old, re.M)]
+        if len(found) != 1 or text in old:
+            raise EnginePatchError(f'{name}: {rel}: "{before}" found {len(found)} times, expected once (applied twice?)')
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(old[:found[0]] + text + old[found[0]:])
+
+    insert('include/constants/event_objects.h', r'^#define OBJ_EVENT_PAL_TAG_NONE\s', f'#define {palette:<41} {tag:#x}\n')
+    insert('src/event_object_movement.c', r'^#ifdef BUGFIX\n    \{NULL,\s+OBJ_EVENT_PAL_TAG_NONE\},', f'    {{gObjectEventPal_{camel(first)}, {palette}}},\n')
+    insert(f'{objects}/object_event_graphics.h', r'\Z', f'\nconst u16 gObjectEventPal_{camel(first)}[] = INCGFX_U16("{folder}/{first.lower()}.png", ".gbapal");\n')
+    for key, rows in sprites.items():
+        own, png = camel(key), f'{folder}/{key.lower()}.png'
+        cutTileset.writePng(os.path.join(engine, png), [[int(v, 16) for v in row] for row in rows], [tuple(c) for c in added['colours']])
+        insert('include/constants/event_objects.h', r'^    NUM_OBJ_EVENT_GFX,$', f'    OBJ_EVENT_GFX_{key},\n')
+        insert(f'{objects}/object_event_graphics.h', r'\Z', f'const u32 gObjectEventPic_{own}[] = INCGFX_U32("{png}", ".4bpp");\n')
+        insert(f'{objects}/object_event_pic_tables.h', r'\Z', f'\nstatic const struct SpriteFrameImage sPicTable_{own}[] = {{\n    obj_frame_tiles(gObjectEventPic_{own}),\n}};\n')
+        insert(f'{objects}/object_event_graphics_info.h', r'\Z', f"""
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_{own} = {{
     .tileTag = TAG_NONE,
-    .paletteTag = OBJ_EVENT_PAL_TAG_SCRAP_HEAP,
+    .paletteTag = {palette},
     .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
     .size = 128,
     .width = 16,
@@ -217,21 +239,12 @@ const struct ObjectEventGraphicsInfo {info} = {{
     .oam = &gObjectEventBaseOam_16x16,
     .subspriteTables = sOamTables_16x16,
     .anims = sAnimTable_Inanimate,
-    .images = sPicTable_ScrapHeap,
+    .images = sPicTable_{own},
 }};
-"""),
-            (f'{objects}/object_event_graphics_info_pointers.h', r'^const struct ObjectEventGraphicsInfo \*const gObjectEventGraphicsInfoPointers\[', f'extern const struct ObjectEventGraphicsInfo {info};\n\n'),
-            (f'{objects}/object_event_graphics_info_pointers.h', r'^\};\n\nconst struct ObjectEventGraphicsInfo \*const gMauvilleOldManGraphicsInfoPointers', f'    [OBJ_EVENT_GFX_SCRAP_HEAP] = &{info},\n'),
-            ('src/event_object_movement.c', r'^#ifdef BUGFIX\n    \{NULL,\s+OBJ_EVENT_PAL_TAG_NONE\},', '    {gObjectEventPal_ScrapHeap, OBJ_EVENT_PAL_TAG_SCRAP_HEAP},\n')):
-        path = os.path.join(engine, rel)
-        with open(path, encoding='utf-8') as f:
-            old = f.read()
-        found = [m.start() for m in re.finditer(before, old, re.M)]
-        if len(found) != 1 or 'ScrapHeap' in text and text in old:
-            raise EnginePatchError(f'{name}: {rel}: "{before}" found {len(found)} times, expected once')
-        with open(path, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(old[:found[0]] + text + old[found[0]:])
-    return 'the heap of scrap'
+""")
+        insert(pointers, r'^const struct ObjectEventGraphicsInfo \*const gObjectEventGraphicsInfoPointers\[', f'extern const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_{own};\n')
+        insert(pointers, r'^\};\n\nconst struct ObjectEventGraphicsInfo \*const gMauvilleOldManGraphicsInfoPointers', f'    [OBJ_EVENT_GFX_{key}] = &gObjectEventGraphicsInfo_{own},\n')
+    return f'{len(sprites)} objects'
 
 
 def addLots(engine, name):
@@ -467,7 +480,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json'))}; {addHeap(engine, 'restorationTasks', 'scrapTiles.json')}",
+              'restorationTasks': lambda engine: f"{addScenery(engine, 'restorationTasks', 'reefTiles.json')}; {addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json', 'lakeTiles.json', 'scrapTiles.json', 'murkTiles.json'))}; {addObjects(engine, 'restorationTasks', 'scrapTiles.json', 0x1130)}; {addObjects(engine, 'restorationTasks', 'murkTiles.json', 0x1131)}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

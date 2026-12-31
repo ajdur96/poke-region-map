@@ -1,10 +1,10 @@
 {
  "format": "poke-region-map-added-metatiles/1",
  "status": "drawn by Claude 2026-12-31",
- "note": "The mine restoration task: litter on the ground, the scrap pit, and \"sprite\", the heap the helper shoves into it (src/restoration_tasks.c). \"copy\" is the metatile of the tileset it is a copy of, \"over\" a top layer of its own in the colours engine/caveTiles brings; \"colours\" are for the sprite; 8x8 tiles from 512 on count in \"drawnTiles\" here.",
+ "note": "The mine restoration task: litter on the ground, the scrap pit, and \"sprites\", the heap the helper shoves into it (src/restoration_tasks.c). \"copy\" is the metatile of the tileset it is a copy of, \"over\" a top layer of its own in the colours engine/caveTiles brings; \"colours\" are for the sprite; 8x8 tiles from 512 on count in \"drawnTiles\" here.",
  "folders": {"data/tilesets/secondary/cave": []},
  "colours": [[0, 0, 0], [41, 41, 57], [74, 82, 98], [115, 123, 139], [164, 172, 189], [222, 230, 238], [90, 41, 33], [148, 74, 41], [205, 115, 57], [238, 172, 98], [74, 65, 65], [106, 90, 82], [139, 115, 98], [238, 197, 65], [172, 57, 49], [106, 65, 65]],
- "sprite": ["0000000000000000", "0000001110000000", "0000014431011000", "0011014313115410", "0198114313411431", "1898711443219801", "1877611111198761", "0166115555417760", "1431143333321661", "15431111111114d1", "1331e1899871ddd1", "11e1ee1777761331", "14311e1166611431", "1333311431333321", "0111111111111110", "00ffffffffffff00"],
+ "sprites": {"SCRAP_HEAP": ["0000000000000000", "0000001110000000", "0000014431011000", "0011014313115410", "0198114313411431", "1898711443219801", "1877611111198761", "0166115555417760", "1431143333321661", "15431111111114d1", "1331e1899871ddd1", "11e1ee1777761331", "14311e1166611431", "1333311431333321", "0111111111111110", "00ffffffffffff00"]},
  "copies": {"data/tilesets/secondary/cave": {"data/tilesets/secondary/volcano_cave": false, "data/tilesets/secondary/ice_cave": false}},
  "drawnTiles": [
   ["00000000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000"],

@@ -6,15 +6,15 @@
 //                        the park in its blocks where the town has none there yet. Returns the towns without room.
 'use strict';
 
-const { DRAWN, WALKED, DIRT } = require('./cityParks.js');
+const { DRAWN, WALKED, DIRT, ROUND } = require('./cityParks.js');
 
 const GRASS = 1, OPEN = [GRASS, ...WALKED], LOOSE = [224];       // what may lie round a lot; it may be laid over that and boulders of one tile, but not over a street
 const SEEN = { x:7, y:5 };                        // a neighbour's edge is drawn as laid, not paved: a lot keeps out of sight of it
 const SIDE = { min:5, max:18 };                   // of a lot: one to four squares of pavement
 const RING = 1, LIKE = [12, 11];                  // open ground all round; the size of the one the owner played
 const AGAIN = 100;                                // a park the region has already, only where no other fits
-const id = b => b & 0x3FF, solid = b => (b >> 10) & 3, block = t => t | (WALKED.includes(t) || t === GRASS || CROWN.includes(t) || t === BANK ? 3 << 12 : 1 << 10);
-const CROWN = [462, 463], BANK = 2;               // a round tree's top and the ground below a pond can be walked on
+const id = b => b & 0x3FF, solid = b => (b >> 10) & 3, block = t => t | (WALKED.includes(t) || t === GRASS || CROWN.includes(t) || ROUND.includes(t) || t === BANK ? 3 << 12 : 1 << 10);
+const CROWN = [462, 463], BANK = 2;               // a round tree's top, the ground below a pond and a round-edged pond, which is a puddle, can be walked on
 
 // the squares of each town: those with buildings or parks, side by side in one tileset
 function towns(solved){
