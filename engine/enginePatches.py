@@ -109,9 +109,10 @@ def addMetatiles(engine, name):
     return f'{len(added["metatiles"])} metatiles added to {added["tileset"]}'
 
 
-def layTiles(folder, drawn, metas, animated, what, palette=None, colours=()):
+def layTiles(folder, drawn, metas, animated, what, palette=None, colours=(), sharers=()):
     """Metatiles past a tileset's own, under their "id"s, with their 8x8 tiles where no metatile and no animation uses one, and a palette
-    the tileset has free if they need one. An entry's tile from 512 on counts in drawn."""
+    the tileset has free if they need one. An entry's tile from 512 on counts in drawn. One with "copy" is a copy of that metatile of the
+    tileset instead, but for its top layer if it has "over". sharers: folders of tilesets that draw with this one's 8x8 tiles."""
     first = metas[0]['id'] - NUM_PRIMARY
     with open(os.path.join(folder, 'metatiles.bin'), 'rb') as f:
         metatiles = f.read()
@@ -119,6 +120,9 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=()):
         attributes = f.read()
     entries = struct.unpack(f'<{len(metatiles)//2}H', metatiles)
     used = {(e & 1023) - FIRST_SECONDARY_TILE for e in entries} | {k for a, b in animated for k in range(a, b)}
+    for other in sharers:
+        with open(os.path.join(other, 'metatiles.bin'), 'rb') as f:
+            used |= {(e & 1023) - FIRST_SECONDARY_TILE for e, in struct.iter_unpack('<H', f.read())}
     free = [k for k in range(1, NUM_SECONDARY_TILES) if k not in used]
     if len(metatiles) > first*16 or len(free) < len(drawn) or first + len(metas) > NUM_METATILES - NUM_PRIMARY or any(e >> 12 == palette for e in entries):
         raise EnginePatchError(f'{what}: no room for its metatiles, tiles or palette (applied twice?)')
@@ -129,24 +133,42 @@ def layTiles(folder, drawn, metas, animated, what, palette=None, colours=()):
         for y in range(8):
             sheet[to//wide*8 + y][to % wide*8:to % wide*8 + 8] = drawn[k][y]
     place = lambda e: e if e & 1023 < FIRST_SECONDARY_TILE else e & ~1023 | FIRST_SECONDARY_TILE + at[(e & 1023) - FIRST_SECONDARY_TILE]      # noqa: E731
+    copied = lambda m: entries[(m['copy'] - NUM_PRIMARY)*8:(m['copy'] - NUM_PRIMARY)*8 + (4 if 'over' in m else 8)]      # noqa: E731
+    rows = [[*copied(m), *map(place, m.get('over', []))] if 'copy' in m else [*map(place, m['entries'])] for m in metas]
+    kinds = [m['attributes'] if 'attributes' in m else struct.unpack_from('<H', attributes, (m['copy'] - NUM_PRIMARY)*2)[0] for m in metas]
     cutTileset.writePng(os.path.join(folder, 'tiles.png'), sheet, own[FIRST_SECONDARY_PALETTE])
     if palette is not None:
         writePalette(os.path.join(folder, 'palettes', f'{palette:02d}.pal'), list(colours) + [(0, 0, 0)]*(16 - len(colours)))
     with open(os.path.join(folder, 'metatiles.bin'), 'wb') as f:
-        f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *map(place, m['entries'])) for m in metas))
+        f.write(metatiles.ljust(first*16, b'\0') + b''.join(struct.pack('<8H', *row) for row in rows))
     with open(os.path.join(folder, 'metatile_attributes.bin'), 'wb') as f:
-        f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', m['attributes']) for m in metas))
+        f.write(attributes.ljust(first*2, b'\0') + b''.join(struct.pack('<H', kind) for kind in kinds))
 
 
-def addMeadow(engine, name):
-    """Put <name>/meadowTiles.json's metatiles in each of its "folders" that this engine has; their colours are General's."""
-    with open(os.path.join(HERE, name, 'meadowTiles.json'), encoding='utf-8') as f:
+def addScenery(engine, name, tiles):
+    """Put the metatiles of <name>/<tiles> in each of its "folders" that this engine has; their colours are the ones already there. "copies": the
+    tilesets made of one of them with its own 8x8 tiles (copyTileset), and whether they get the metatiles too."""
+    with open(os.path.join(HERE, name, tiles), encoding='utf-8') as f:
         added = json.load(f)
     drawn, out = [[[int(v, 16) for v in row] for row in t] for t in added['drawnTiles']], []
     for path, animated in added['folders'].items():
-        if os.path.isdir(os.path.join(engine, path)):       # engine/kantoLandmarks brings its own
-            layTiles(os.path.join(engine, path), drawn, added['metatiles'], animated, f'{name} in {path}')
+        folder = os.path.join(engine, path)
+        if os.path.isdir(folder):       # engine/kantoLandmarks brings its own
+            copies = {os.path.join(engine, k): v for k, v in added.get('copies', {}).get(path, {}).items() if os.path.exists(os.path.join(engine, k, 'metatiles.bin'))}
+            layTiles(folder, drawn, added['metatiles'], animated, f'{name} in {path}', sharers=copies)
             out.append(os.path.basename(path))
+            for copy in (k for k, wanted in copies.items() if wanted):
+                for table, size in (('metatiles.bin', 16), ('metatile_attributes.bin', 2)):
+                    first = (added['metatiles'][0]['id'] - NUM_PRIMARY)*size
+                    with open(os.path.join(folder, table), 'rb') as f:
+                        rows = f.read()[first:]
+                    with open(os.path.join(copy, table), 'rb') as f:
+                        own = f.read()
+                    if len(own) > first:
+                        raise EnginePatchError(f'{name}: no room for its metatiles in {copy}')
+                    with open(os.path.join(copy, table), 'wb') as f:
+                        f.write(own.ljust(first, b'\0') + rows)
+                out.append(os.path.basename(copy))
     return f'{len(drawn)} tiles and {len(added["metatiles"])} metatiles added to {", ".join(out)}'
 
 
@@ -383,7 +405,7 @@ GENERATORS = {'surfMons': surfSheets,
               'iceCave': lambda engine: copyTileset(engine, 'iceCave'),
               'volcanoCave': lambda engine: copyTileset(engine, 'volcanoCave'),
               'tanobyChambers': lambda engine: newTileset(engine, 'tanobyChambers'),
-              'restorationTasks': lambda engine: f"{addLots(engine, 'restorationTasks')}; {addMeadow(engine, 'restorationTasks')}",
+              'restorationTasks': lambda engine: f"{addLots(engine, 'restorationTasks')}; {'; '.join(addScenery(engine, 'restorationTasks', t) for t in ('meadowTiles.json', 'roostTiles.json'))}",
               'sheerCliffs': lambda engine: newTileset(engine, 'sheerCliffs'),
               'cyclingRoad': lambda engine: newTileset(engine, 'cyclingRoad'),
               'swamp': lambda engine: newTileset(engine, 'swamp'),

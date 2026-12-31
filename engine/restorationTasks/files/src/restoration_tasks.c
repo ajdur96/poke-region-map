@@ -1,6 +1,7 @@
 // The tasks that restore a biome, one spot at a time. A map has one task at most, and one is under way at a time.
 //
-// Hollow logs (T2), for temperate forests, and the overgrown meadow (T4), for grasslands: at the end of the file.
+// Hollow logs (T2), for temperate forests, the overgrown meadow (T4), for grasslands, and the collapsed roost (S1), for caves: at the end
+// of the file.
 //
 // Depaving, for the urban biome (T7): the helper smashes the pavement of an abandoned parking lot and
 // the player plants the soil underneath, one square of about 4x4 tiles at a time, until all of it is grass and flowers.
@@ -70,6 +71,7 @@ extern const u8 Depaving_EventScript_Pavement[];
 extern const u8 Depaving_EventScript_Soil[];
 extern const u8 HollowLogs_EventScript_Log[];
 extern const u8 Meadow_EventScript_Growth[];
+extern const u8 Roost_EventScript_Rocks[];
 
 static EWRAM_DATA bool8 sPickingHelper = FALSE; // the party screen is open to pick one
 
@@ -86,6 +88,11 @@ static bool32 HasLogs(void)
 static bool32 HasMeadow(void)
 {
     return VarGet(VAR_MEADOW_SIZE) != 0;
+}
+
+static bool32 HasRoost(void)
+{
+    return VarGet(VAR_ROCK_COUNT) != 0;
 }
 
 // The task of the current map is the one under way
@@ -120,6 +127,8 @@ static u32 CheckForTask(struct Pokemon *mon)
 {
     if (HasLogs())
         return CheckHelper(mon, BIOME_T2, sLogCarvers, ARRAY_COUNT(sLogCarvers));
+    if (HasRoost())
+        return CheckHelper(mon, BIOME_S1, sEntranceSmashers, ARRAY_COUNT(sEntranceSmashers));
     if (HasMeadow())
     {
         u32 grazer = CheckHelper(mon, BIOME_T4, sGrazers, ARRAY_COUNT(sGrazers));
@@ -164,7 +173,7 @@ static void SetPickedHelper(struct Pokemon *picked)
 
 struct Pokemon *RestorationTask_GetHelper(void)
 {
-    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow()) || !IsTaskStarted() || WildZone_IsMapRestored())
+    if (gMapHeader.mapLayout == NULL || !(IsParkingLot() || HasLogs() || HasMeadow() || HasRoost()) || !IsTaskStarted() || WildZone_IsMapRestored())
         return NULL;
     return FindPickedHelper();
 }
@@ -530,6 +539,7 @@ static const u8 *GetLogScriptAt(s32 x, s32 y)
 }
 
 static const u8 *GetMeadowScriptAt(s32 x, s32 y);
+static const u8 *GetRoostScriptAt(s32 x, s32 y);
 
 const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
 {
@@ -537,6 +547,8 @@ const u8 *RestorationTask_GetScriptAt(s32 x, s32 y)
         return GetLotScriptAt(x, y);
     if (HasMeadow())
         return GetMeadowScriptAt(x, y);
+    if (HasRoost())
+        return GetRoostScriptAt(x, y);
     return HasLogs() ? GetLogScriptAt(x, y) : NULL;
 }
 
@@ -557,18 +569,18 @@ static bool32 LivesHere(const struct WildPokemonHeader *header, u32 species)
     return FALSE;
 }
 
-static bool32 IsNewcomer(u32 species)
+static bool32 IsInRole(u32 species, const u16 *role, u32 size)
 {
     u32 i;
 
-    for (i = 0; i < ARRAY_COUNT(sNewcomers) && sNewcomers[i] != species; i++)
+    for (i = 0; i < size && role[i] != species; i++)
         ;
-    return i < ARRAY_COUNT(sNewcomers);
+    return i < size;
 }
 
-// Who moves into the logs, from the map's wild tables: first the ones restoration adds that are small enough for a log, then its other
-// small ones, then anybody. Fewer than there are logs, and they start over
-static void ChooseNewcomers(u16 *chosen, u32 count)
+// Who moves in, from the map's wild tables: first the ones restoration adds that are in the role, then others in it, then anybody
+// if strangers may. Fewer than count, and they start over. Returns how many different ones there are
+static u32 ChooseNewcomers(u16 *chosen, u32 count, const u16 *role, u32 size, bool32 strangers)
 {
     const struct WildPokemonHeader *header, *before = NULL, *after = NULL;
     u32 round, time, slot, i, found = 0;
@@ -583,7 +595,7 @@ static void ChooseNewcomers(u16 *chosen, u32 count)
                 before = header;
         }
     }
-    for (round = 0; round < 3 && after != NULL; round++)
+    for (round = 0; round < (strangers ? 3 : 2) && after != NULL; round++)
     {
         for (time = 0; time < TIMES_OF_DAY_COUNT; time++)
         {
@@ -593,7 +605,7 @@ static void ChooseNewcomers(u16 *chosen, u32 count)
             {
                 u32 species = land->wildPokemon[slot].species;
 
-                if ((round < 2 && !IsNewcomer(species)) || (round == 0 && before != NULL && LivesHere(before, species)))
+                if ((round < 2 && !IsInRole(species, role, size)) || (round == 0 && before != NULL && LivesHere(before, species)))
                     continue;
                 for (i = 0; i < found && chosen[i] != species; i++)
                     ;
@@ -604,6 +616,7 @@ static void ChooseNewcomers(u16 *chosen, u32 count)
     }
     for (i = found; i < count; i++)
         chosen[i] = found == 0 ? SPECIES_HOOTHOOT : chosen[i % found];
+    return found;
 }
 
 // The scripts' own
@@ -615,7 +628,7 @@ void HollowLogs_SetNewcomers(void)
     u32 i, count = CountLogs();
 
     VarSet(VAR_LOG_COUNT, count);
-    ChooseNewcomers(chosen, count);
+    ChooseNewcomers(chosen, count, sNewcomers, ARRAY_COUNT(sNewcomers), TRUE);
     for (i = 0; i < count; i++)
     {
         VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
@@ -804,4 +817,134 @@ void Meadow_ClearPatch(void)
     VarSet(VAR_GROWTH_CLEARED, VarGet(VAR_GROWTH_CLEARED) | (1 << gSpecialVar_0x8008));
     gSpecialVar_Result = DrawMeadow(NO_PATCH);
     DrawWholeMapView();
+}
+
+// The collapsed roost (S1): a dead end of a cave where its flyers used to sleep. The layout holds it open, with daylight on the ground from
+// a hole in the roof, and the map's load script draws the fallen rocks over the way in and takes the daylight away until the helper has
+// smashed the last of them. Then the flyers come home. Each tile of rocks goes by itself.
+#define ROOST_WAY_IN    0x3EE // roostTiles.json
+#define ROOST_ROCKS     (ROOST_WAY_IN + 1)
+#define ROOST_ROCKS_TOP (ROOST_WAY_IN + 2) // with more of them in front
+#define ROOST_LIGHT     (ROOST_WAY_IN + 3) // two by two
+#define LIGHT_COUNT 4
+
+static u32 RoostTileAt(s32 x, s32 y)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+
+    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
+        return 0;
+    return layout->map[y * layout->width + x] & MAPGRID_METATILE_ID_MASK;
+}
+
+// The number of the rocks on a tile of the layout, counted from the top, then from the left, or -1 where none fell
+static s32 RocksAt(s32 x, s32 y)
+{
+    s32 i, before = 0, at = y * gMapHeader.mapLayout->width + x;
+
+    if (RoostTileAt(x, y) != ROOST_WAY_IN)
+        return -1;
+    for (i = 0; i < at; i++)
+        before += (gMapHeader.mapLayout->map[i] & MAPGRID_METATILE_ID_MASK) == ROOST_WAY_IN;
+    return before;
+}
+
+static bool32 IsBlocked(s32 rocks)
+{
+    return rocks >= 0 && !WildZone_IsMapRestored() && !(IsTaskStarted() && (VarGet(VAR_ROCKS_SMASHED) >> rocks) & 1);
+}
+
+// The roost as it stands. Returns the rocks left, and in total how many there were
+static u32 DrawRoost(u32 *total)
+{
+    const struct MapLayout *layout = gMapHeader.mapLayout;
+    s32 x, y;
+    u32 left = 0;
+
+    *total = 0;
+    for (y = 0; y < layout->height; y++)
+    {
+        for (x = 0; x < layout->width; x++)
+        {
+            u32 tile = RoostTileAt(x, y);
+
+            if (tile == ROOST_WAY_IN)
+            {
+                (*total)++;
+                if (IsBlocked(RocksAt(x, y)))
+                {
+                    left++;
+                    MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, (IsBlocked(RocksAt(x, y + 1)) ? ROOST_ROCKS_TOP : ROOST_ROCKS) | SOLID);
+                }
+                else
+                {
+                    MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, ROOST_WAY_IN | GROUND);
+                }
+            }
+            else if (tile - ROOST_LIGHT < LIGHT_COUNT)
+            {
+                MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, (WildZone_IsMapRestored() ? tile : ROOST_WAY_IN) | GROUND);
+            }
+        }
+    }
+    return left;
+}
+
+static const u8 *GetRoostScriptAt(s32 x, s32 y)
+{
+    s32 rocks = RocksAt(x - MAP_OFFSET, y - MAP_OFFSET);
+
+    if (!IsBlocked(rocks))
+        return NULL;
+    gSpecialVar_0x8008 = rocks;
+    return Roost_EventScript_Rocks;
+}
+
+// The scripts' own
+
+// When the player comes to the map: who sleeps in the roost, and whether they are home. A cave whose wild tables have no flyer stays without
+void Roost_SetFlyers(void)
+{
+    u16 chosen[MAX_FLYERS];
+    u32 i, found = ChooseNewcomers(chosen, MAX_FLYERS, sCaveFlyers, ARRAY_COUNT(sCaveFlyers), FALSE);
+
+    for (i = 0; i < MAX_FLYERS; i++)
+    {
+        VarSet(VAR_OBJ_GFX_ID_0 + i, OBJ_EVENT_MON + chosen[i]);
+        if (found != 0 && WildZone_IsMapRestored())
+            FlagClear(FLAG_HIDE_NEWCOMER_1 + i);
+        else
+            FlagSet(FLAG_HIDE_NEWCOMER_1 + i);
+    }
+}
+
+// When the map is loaded
+void Roost_OnLoad(void)
+{
+    u32 total;
+
+    DrawRoost(&total);
+    VarSet(VAR_ROCK_COUNT, total);
+}
+
+// VAR_0x8008: the rocks. VAR_RESULT: how many are left
+void Roost_SmashRocks(void)
+{
+    u32 total;
+
+    VarSet(VAR_ROCKS_SMASHED, VarGet(VAR_ROCKS_SMASHED) | (1 << gSpecialVar_0x8008));
+    gSpecialVar_Result = DrawRoost(&total);
+    DrawWholeMapView();
+}
+
+// After the task is finished: the daylight, and the flyers under it. VAR_0x800A: the species of the first one
+void Roost_ComeHome(void)
+{
+    u32 total;
+
+    DrawRoost(&total);
+    DrawWholeMapView();
+    Roost_SetFlyers();
+    TrySpawnObjectEvents(0, 0);
+    gSpecialVar_0x800A = VarGet(VAR_OBJ_GFX_ID_0) - OBJ_EVENT_MON;
 }

@@ -1,4 +1,4 @@
-"""What the playthroughs of the restoration tasks on solved maps share (hollowLogsTest.py, meadowTest.py): the test build, the region with its wild
+"""What the playthroughs of the restoration tasks on solved maps share (hollowLogsTest.py, meadowTest.py, roostTest.py): the test build, the region with its wild
 Pokemon, walking about, saving and running the actions."""
 import argparse
 import collections
@@ -21,18 +21,17 @@ from depavingTest import ASK_VAR, OBJ_EVENT_MON, testBuild  # noqa: E402
 from regionNewMapTest import compileDriver  # noqa: E402
 
 WAYS = {'UP': (0, -1), 'DOWN': (0, 1), 'LEFT': (-1, 0), 'RIGHT': (1, 0)}
-TALL_GRASS = 13, 0x3E3         # General, and a meadow's
 
 
 class Walker:
-    """Where the player is on the map, and the steps that get them somewhere, clear of tall grass and people."""
+    """Where the player is on the map, and the steps that get them somewhere, clear of people."""
     def __init__(self, blocks, people, at):
         self.blocks, self.people, self.at, self.way = blocks, people, at, None
 
     def free(self, x, y):
         b = self.blocks
         return 0 <= y < len(b['metatile']) and 0 <= x < len(b['metatile'][0]) and (x, y) not in self.people \
-            and b['collision'][y][x] == 0 and b['elevation'][y][x] == 3 and b['metatile'][y][x] not in TALL_GRASS
+            and b['collision'][y][x] == 0 and b['elevation'][y][x] == 3
 
     def goBeside(self, *places):
         """To the nearest of them, facing it."""
@@ -48,7 +47,7 @@ class Walker:
                     came[to] = at, way
                     queue.append(to)
         else:
-            walkTest.fail(f'no way from {self.at} to {places[0]} without tall grass')
+            walkTest.fail(f'no way from {self.at} to {places[0]}')
         steps, end = [], at
         while came[at]:
             steps.append((came[at][1], *at))
@@ -108,18 +107,34 @@ class Scene:
         self.spot = spot
 
     def cross(self, direction):
-        """Off the map's edge onto the one there, where no tall grass is in the way."""
-        way = {'up': 'UP', 'down': 'DOWN'}[direction]
+        """Off the map's edge onto the one there."""
+        way = {'up': 'UP', 'down': 'DOWN', 'left': 'LEFT', 'right': 'RIGHT'}[direction]
         name = next(e['map'] for e in self.file['map']['connections'] if e['direction'] == direction and e['offset'] == 0)
         there, here = self.files[name], self.file['blocks']
-        last, first = len(here['metatile']) - 1, len(there['blocks']['metatile']) - 1
-        fromY, toY = (0, first) if way == 'UP' else (last, 0)
+        i, j = WAYS[way]
+        w, h = len(here['metatile'][0]), len(here['metatile'])
+        edge = [(x, 0 if j < 0 else h - 1) for x in range(w)] if j else [(0 if i < 0 else w - 1, y) for y in range(h)]
+        landing = lambda x, y: ((x + i) % w, (y + j) % h)       # maps of a region are all of one size    # noqa: E731
         beyond = Walker(there['blocks'], set(), None)
-        outside = [(x, fromY + WAYS[way][1]) for x in range(len(here['metatile'][0])) if self.walker.free(x, fromY) and beyond.free(x, toY)]
-        steps = self.walker.goBeside(*outside)
-        x = self.walker.at[0]
-        self.enter(name, (x, toY))
-        return [*steps, f'go|to {name}|{way}|{x}|{toY}|{self.here[0]}|{self.here[1]}|400']
+        steps = self.walker.goBeside(*[(x + i, y + j) for x, y in edge if self.walker.free(x, y) and beyond.free(*landing(x, y))])
+        x, y = landing(*self.walker.at)
+        self.enter(name, (x, y))
+        return [*steps, f'go|to {name}|{way}|{x}|{y}|{self.here[0]}|{self.here[1]}|400']
+
+    def warp(self, n=0):
+        """Through the map's nth door or ladder."""
+        out = self.file['map']['warp_events'][n]
+        x, y = out['x'], out['y']
+        if self.file['map']['map_type'] == 'MAP_TYPE_UNDERGROUND' and self.file['blocks']['collision'][y + 1][x]:
+            y += 1                                  # the way out of a cave: stand on it and walk on south
+        steps, way = self.walker.goBeside((x, y)), self.walker.way
+        into = self.files[out['dest_map']]['map']['warp_events'][int(out['dest_warp_id'])]
+        at = into['x'], into['y']
+        self.enter(out['dest_map'], at)
+        if self.file['map']['map_type'] != 'MAP_TYPE_UNDERGROUND':       # out of a door, the player takes a step
+            at = at[0], at[1] + 1
+            self.walker.at = at
+        return [*steps, f'go|to {out["dest_map"]}|{way}|{at[0]}|{at[1]}|{self.here[0]}|{self.here[1]}|600', 'tap|settle|-|60']
 
     def person(self, script):
         return next((p['x'], p['y']) for p in self.people if p['script'] == script)

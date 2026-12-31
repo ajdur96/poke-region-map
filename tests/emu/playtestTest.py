@@ -5,7 +5,7 @@ Usage (after tools/export/buildRom.py --quick-start has built tests/fixtures/pla
     python3 tests/emu/playtestTest.py ENGINE [--out DIR] [--timeout 300]
 
 One playthrough in headless mGBA (scriptDriver.c), each task with a Pokemon caught where it is, saved on the way: the fallen logs of the forest, south to the
-overgrown meadow, then back north through the forest, whose logs are still lived in, to the parking lot in the town. Each restores its own portion only.
+overgrown meadow, east into the cave with the collapsed roost, then back and north through the forest, whose logs are still lived in, to the parking lot in the town. Each restores its own portion only.
 Exit code 0 when every step held.
 """
 import os
@@ -13,6 +13,7 @@ import sys
 
 from hollowLogsTest import carveAll
 from meadowTest import clearAll, sideAt
+from roostTest import smashAll
 from taskScene import REPO, Scene
 
 PACKAGE = os.path.join(REPO, 'tests', 'fixtures', 'playtest-package')
@@ -48,12 +49,15 @@ def depaveAll(s, n, slot):
 
 
 def main():
-    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_MACHOP'], 'playtest')
+    s = Scene(__doc__, PACKAGE, ['SPECIES_SCYTHER', 'SPECIES_PONYTA', 'SPECIES_GEODUDE', 'SPECIES_MACHOP'], 'playtest')
     actions = carveAll(s, 1, 2)
     s.done.add(s.spot)
     actions += s.cross('down') + ['shot|the next map|60'] + clearAll(s, 2, 'Ponyta', True, 3)
     s.done.add(s.spot)
-    actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60'] + depaveAll(s, 3, 4)
+    actions += s.cross('right') + s.warp() + ['shot|the cave|60'] + smashAll(s, 3, 4)
+    s.done.add(s.spot)
+    actions += s.warp() + ['shot|out of the cave|60'] + s.cross('left')
+    actions += s.cross('up') + ['shot|the forest again|60'] + s.cross('up') + ['shot|the town|60'] + depaveAll(s, 4, 5)
     sys.exit(0 if s.play(actions) else 1)
 
 

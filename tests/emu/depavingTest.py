@@ -48,7 +48,7 @@ ON_SCRIPT = os.path.join('data', 'scripts', 'restoration_tasks.inc')
 
 
 def testBuild(engine, jobs, package=playDepaving.PACKAGE, caught=('SPECIES_MACHOP',)):
-    """Also for hollowLogsTest.py and meadowTest.py. caught: who the player catches when the test asks for number 1, 2, ..."""
+    """Also for taskScene.py. No wild Pokemon turns up by itself. caught: who the player catches when the test asks for number 1, 2, ..."""
     give = f'        ScriptGiveMon({quickStart.STARTER}, {quickStart.STARTER_LEVEL}, ITEM_NONE);\n'
     if MARKER not in open(os.path.join(engine, 'src', 'new_game.c'), encoding='utf-8').read():
         walkTest.quickStart.apply(engine, [
@@ -57,7 +57,9 @@ def testBuild(engine, jobs, package=playDepaving.PACKAGE, caught=('SPECIES_MACHO
              f'        if (ask != 0 && ask <= ARRAY_COUNT(sCaught))\n        {{\n            VarSet({ASK_VAR}, 0);\n'
              '            do\n                CreateWildMon(sCaught[ask - 1], 20);\n            while (GetMonGender(&gParties[B_TRAINER_OPPONENT_A][0]) == MON_FEMALE);\n'
              '            GiveCapturedMonToPlayer(&gParties[B_TRAINER_OPPONENT_A][0]);\n        }\n    }\n' + CONTINUE),
-            ('src/overworld.c', '#include "wild_encounter.h"\n', '#include "wild_encounter.h"\n#include "pokemon.h" // depavingTest\n')],
+            ('src/overworld.c', '#include "wild_encounter.h"\n', '#include "wild_encounter.h"\n#include "pokemon.h" // depavingTest\n'),
+            ('src/wild_encounter.c', '    if (sWildEncountersDisabled == TRUE)\n        return FALSE;\n\n    headerId = GetCurrentMapWildMonHeaderId();\n    if (headerId == HEADER_NONE)\n    {\n        if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER',
+             '    return FALSE; // depavingTest: nobody jumps at the player on the way\n    headerId = GetCurrentMapWildMonHeaderId();\n    if (headerId == HEADER_NONE)\n    {\n        if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER')],
             start=mf.readJson(os.path.join(package, 'forge_package.json'))['quickStart'])
     r = subprocess.run(['make', f'-j{jobs}'], cwd=engine, capture_output=True, text=True)
     if r.returncode:

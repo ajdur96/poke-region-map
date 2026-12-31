@@ -765,3 +765,211 @@ Meadow_Text_LastSpot:
 Meadow_Text_BusyElsewhere:
 	.string "I heard you're helping somebody else\n"
 	.string "right now. Come back when it's done!$"
+
+@ S1, the collapsed roost. The floor of a cave with one goes to Roost_OnTransition and Roost_EventScript_OnLoad, and has one person with
+@ Roost_EventScript_Hiker and up to MAX_FLYERS with HollowLogs_EventScript_Newcomer.
+@ The words are Claude's draft.
+Roost_OnTransition::
+	callnative Roost_SetFlyers
+	end
+
+Roost_EventScript_OnLoad::
+	callnative Roost_OnLoad
+	end
+
+Roost_EventScript_Hiker::
+	lock
+	faceplayer
+	callnative RestorationTask_GetState
+	goto_if_eq VAR_RESULT, TASK_DONE, Roost_EventScript_HikerDone
+	goto_if_eq VAR_RESULT, TASK_BUSY_ELSEWHERE, Roost_EventScript_HikerBusy
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, TRUE, Roost_EventScript_HikerStarted
+	callnative RestorationTask_CanAnyoneHelp
+	goto_if_eq VAR_RESULT, FALSE, Roost_EventScript_HikerNoHelper
+	goto_if_ne VAR_TASK_STARTED, 0, Roost_EventScript_HikerHelperGone
+	msgbox Roost_Text_WillYouHelp, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Roost_EventScript_HikerLater
+Roost_EventScript_HikerPick:
+	msgbox Roost_Text_WhoWillHelp, MSGBOX_DEFAULT
+	callnative RestorationTask_StartPicking
+	special ChoosePartyMon
+	waitstate
+	callnative RestorationTask_PickHelper
+	switch VAR_RESULT
+	case HELPER_NOT_PICKED, Roost_EventScript_HikerLater
+	case HELPER_NOT_ABLE, Roost_EventScript_HikerNotAble
+	case HELPER_WRONG_KIND, Roost_EventScript_HikerWrongKind
+	case HELPER_NOT_LOCAL, Roost_EventScript_HikerNotLocal
+Roost_EventScript_HikerStarted:
+	msgbox Roost_Text_HowTo, MSGBOX_DEFAULT
+	release
+	end
+
+Roost_EventScript_HikerHelperGone:
+	msgbox Roost_Text_HelperGone, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Roost_EventScript_HikerLater
+	goto Roost_EventScript_HikerPick
+
+Roost_EventScript_HikerNotAble:
+	msgbox Roost_Text_NotAble, MSGBOX_DEFAULT
+	goto Roost_EventScript_HikerPick
+
+Roost_EventScript_HikerWrongKind:
+	msgbox Roost_Text_WrongKind, MSGBOX_DEFAULT
+	goto Roost_EventScript_HikerPick
+
+Roost_EventScript_HikerNotLocal:
+	msgbox Roost_Text_NotLocal, MSGBOX_DEFAULT
+	goto Roost_EventScript_HikerPick
+
+Roost_EventScript_HikerNoHelper:
+	msgbox Roost_Text_NoHelper, MSGBOX_DEFAULT
+	release
+	end
+
+Roost_EventScript_HikerBusy:
+	msgbox Roost_Text_BusyElsewhere, MSGBOX_DEFAULT
+	release
+	end
+
+Roost_EventScript_HikerLater:
+	msgbox Roost_Text_Later, MSGBOX_DEFAULT
+	release
+	end
+
+Roost_EventScript_HikerDone:
+	msgbox Roost_Text_Done, MSGBOX_DEFAULT
+	release
+	end
+
+@ A on the fallen rocks: the helper steps up beside the player's place, smashes the ones in front and steps back
+Roost_EventScript_Rocks::
+	lockall
+	callnative RestorationTask_FindHelper
+	goto_if_eq VAR_RESULT, FALSE, Roost_EventScript_WontBudge
+	call RestorationTask_EventScript_HelperStepsUp
+	copyvar VAR_0x800B, VAR_0x8006
+	playse SE_M_ROCK_THROW
+	callnative Roost_SmashRocks
+	copyvar VAR_0x8009, VAR_RESULT
+	setvar VAR_0x8004, 2
+	setvar VAR_0x8005, 0
+	setvar VAR_0x8006, 6
+	setvar VAR_0x8007, 3
+	special ShakeCamera
+	waitstate
+	call RestorationTask_EventScript_HelperStepsBack
+	call_if_eq VAR_0x800B, DIR_NORTH, Meadow_EventScript_FaceUp
+	call_if_eq VAR_0x800B, DIR_SOUTH, Meadow_EventScript_FaceDown
+	call_if_eq VAR_0x800B, DIR_WEST, Meadow_EventScript_FaceLeft
+	call_if_eq VAR_0x800B, DIR_EAST, Meadow_EventScript_FaceRight
+	goto_if_ne VAR_0x8009, 0, Roost_EventScript_End
+	delay 30
+	callnative RestorationTask_RewardHelper
+	copyvar VAR_0x8009, VAR_RESULT
+	callnative RestorationTask_Finish
+	copyvar VAR_0x8007, VAR_RESULT
+	playse SE_M_FLY
+	callnative Roost_ComeHome
+	waitse
+	delay 60
+	playmoncry VAR_0x800A, CRY_MODE_NORMAL
+	message Roost_Text_Restored
+	waitmessage
+	waitmoncry
+	waitbuttonpress
+	call_if_eq VAR_0x8007, 0, Roost_EventScript_LastSpot
+	call_if_ne VAR_0x8007, 0, Roost_EventScript_SpotsLeft
+	goto_if_eq VAR_0x8009, FALSE, Roost_EventScript_End
+	goto RestorationTask_EventScript_MayFollow
+Roost_EventScript_End:
+	closemessage
+	releaseall
+	end
+
+Roost_EventScript_LastSpot:
+	message Roost_Text_LastSpot
+	waitmessage
+	waitbuttonpress
+	return
+
+Roost_EventScript_SpotsLeft:
+	message Roost_Text_SpotsLeft
+	waitmessage
+	waitbuttonpress
+	return
+
+Roost_EventScript_WontBudge:
+	msgbox Roost_Text_WontBudge, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Roost_Text_NoHelper:
+	.string "Every dusk they used to pour out of\n"
+	.string "here, hundreds of wings at once.\p"
+	.string "Then the ceiling came down and shut\n"
+	.string "their roost.\p"
+	.string "A strong Pokémon could smash a way\n"
+	.string "through: ROCK, GROUND or FIGHTING.\p"
+	.string "But it has to be one that was caught in\n"
+	.string "a cave. They know which rock to hit.$"
+
+Roost_Text_WillYouHelp:
+	.string "Every dusk they used to pour out of\n"
+	.string "here, hundreds of wings at once.\p"
+	.string "Then the ceiling came down and shut\n"
+	.string "their roost.\p"
+	.string "You have a cave Pokémon that can\n"
+	.string "smash rocks!\p"
+	.string "Will you help me open it up again?$"
+
+Roost_Text_WhoWillHelp:
+	.string "Which Pokémon will help you?$"
+
+Roost_Text_HelperGone:
+	.string "Your helper isn't with you.\p"
+	.string "Would you like to pick another one?$"
+
+Roost_Text_NotAble:
+	.string "That one can't work right now.$"
+
+Roost_Text_WrongKind:
+	.string "{STR_VAR_1} isn't the kind to smash\n"
+	.string "rocks.$"
+
+Roost_Text_NotLocal:
+	.string "{STR_VAR_1} wasn't caught in a cave.\n"
+	.string "It doesn't know which rock to hit.$"
+
+Roost_Text_HowTo:
+	.string "Have {STR_VAR_1} smash the rocks, one\n"
+	.string "by one, until the way is clear!$"
+
+Roost_Text_Later:
+	.string "I'll be here, listening for wings.$"
+
+Roost_Text_Done:
+	.string "Did you see them under the light?\p"
+	.string "They're home. I'm staying for dusk,\n"
+	.string "and I brought a very wide hat.$"
+
+Roost_Text_WontBudge:
+	.string "The ceiling came down here.\n"
+	.string "There's a draft between the rocks.$"
+
+Roost_Text_Restored:
+	.string "Daylight falls into the old roost, and\n"
+	.string "the cave's flyers are coming home!$"
+
+Roost_Text_SpotsLeft:
+	.string "Caves with a roost still shut in this\n"
+	.string "region: {STR_VAR_2}$"
+
+Roost_Text_LastSpot:
+	.string "That was the last one. Every cave in\n"
+	.string "the region has its flyers back!$"
+
+Roost_Text_BusyElsewhere:
+	.string "I heard you're helping somebody else\n"
+	.string "right now. Come back when it's done!$"
