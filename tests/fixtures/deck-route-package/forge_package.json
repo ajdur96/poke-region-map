@@ -100,11 +100,11 @@
           },
           "host": {
             "x": 15,
-            "y": 17,
+            "y": 16,
             "face": "W"
           },
           "end": "W",
-          "ride": 150
+          "ride": 166
         }
       },
       {
@@ -136,14 +136,14 @@
         },
         "deck": {
           "seam": [
-            15,
-            16
+            5,
+            6
           ],
           "secondary": "cyclingroad",
           "rider": {
-            "x": 27,
+            "x": 14,
             "y": 16,
-            "face": "W",
+            "face": "E",
             "sight": 3
           }
         }
@@ -175,9 +175,9 @@
           ],
           "secondary": "cyclingroad",
           "rider": {
-            "x": 16,
-            "y": 15,
-            "face": "E",
+            "x": 19,
+            "y": 5,
+            "face": "W",
             "sight": 3
           }
         }
@@ -204,8 +204,8 @@
         },
         "deck": {
           "seam": [
-            15,
-            16
+            5,
+            6
           ],
           "secondary": "cyclingroad",
           "ramp": {
@@ -241,12 +241,12 @@
             "sight": 3
           },
           "host": {
-            "x": 17,
+            "x": 20,
             "y": 15,
-            "face": "E"
+            "face": "W"
           },
           "end": "E",
-          "ride": 150
+          "ride": 166
         }
       },
       {

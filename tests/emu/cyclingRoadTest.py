@@ -66,7 +66,7 @@ def main():
     overworld, battle = ((symbol[n] | 1).to_bytes(4, 'little').hex() for n in ('CB2_Overworld', 'BattleMainCB2'))
 
     seen = {cellOf[r] for r in rwt.ridersOf(squares.values())}
-    riders = sorted((s for s in squares.values() if s.get('deck', {}).get('rider')), key=lambda s: (s['x'], s['y']))          # an end in a crowded town may have none
+    riders = sorted((s for s in squares.values() if s.get('deck', {}).get('rider')), key=lambda s: (s['deck'].get('at', 0), s['x'], s['y']))          # an end in a crowded town may have none
     first, firstMap = riders[0]['deck']['rider'], riders[0]['map']
     trainer = cellOf[(firstMap, first['x'], first['y'])]
     ahead, back = {'W': ((-1, 0), 'RIGHT'), 'E': ((1, 0), 'LEFT'), 'N': ((0, -1), 'DOWN'), 'S': ((0, 1), 'UP')}[first['face']]
@@ -138,9 +138,8 @@ def main():
         flag(f'no prize for {n}', f, 0)
 
     # back into the first trainer's lane
-    sight = {inSight(k): (True, 4) for k in range(1, first['sight'] + 1)}
     for k in (2, 1):          # the last step straight at the trainer
-        route('towards the first trainer', road | sight, inSight(first['sight'] + k), 3 if k == 2 else 4)
+        route('towards the first trainer', road, inSight(first['sight'] + k), 3 if k == 2 else 4)
     do(f'tap|into sight|{back}|1', 'shot|seen|30')
     at = inSight(first['sight'])
     do(f'mem|the battle|{symbol["gMain"] + 4}|0|{battle}|A|3000', 'shot|the battle|300', *['tap|on|A|300'] * 4)

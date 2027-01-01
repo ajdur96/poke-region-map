@@ -3,7 +3,7 @@
 // Usage: node overworld/solver/testFromForge.js
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const { readForge, fromForge } = require('./fromForge.js'), { waysOver } = require('./cyclingPlan.js'), { runPair } = require('./runPair.js'), { loadKb } = require('./loadKb.js');
+const { readForge, fromForge } = require('./fromForge.js'), { waysOver, waysRound } = require('./cyclingPlan.js'), { runPair } = require('./runPair.js'), { loadKb } = require('./loadKb.js');
 let failures = 0; const check = (ok, name) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failures++; };
 const region = name => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '..', '..', 'tests', 'fixtures', 'forge', `${name}.json.gz`))));
 const deckOf = fx => fx.squares.filter(q => q.deck).map(q => `${q.x},${q.y}`).sort(), said = notes => notes.filter(n => n.startsWith('the Cycling Road: '));
@@ -27,7 +27,17 @@ const deckOf = fx => fx.squares.filter(q => q.deck).map(q => `${q.x},${q.y}`).so
   const out = region('cascade'), { fixture, notes } = fromForge(out, { near:1 }), next = out.cyclingRoad.next[0].squares.map(r => `${r.x},${r.y}`).sort();
   check(deckOf(fixture).length >= 3 && deckOf(fixture).every(s => next.includes(s)) && said(notes).length === 2, `Cascade: ${said(notes).join('; ')}`);
 }
+{ // round corners: the way below comes in outside the corner and goes out inside, a town's street stays on one side
+  const q = (x, y, deck, ports, turn, town) => ({ x, y, deck, ports, ...(turn ? { turn } : {}), ...(town ? { town:{} } : {}) }), road = town => [q(0, 0, true, { E:4 }), q(1, 0, true, { W:4, E:4 }), q(2, 0, true, { W:4, S:4 }, 'S', town), q(2, 1, 'down', { N:4 })];
+  check(waysRound(road(false), 9)[0][1] < 5 && waysRound(road(false), 9)[0][2] < 5, 'before a corner to the south the way runs north of the deck, and leaves west of it');
+  check(waysRound(road(true), 9).every(([, a, b]) => (a < 5) === (b > 4)), "a town's two ways lie both outside the corner or both inside");
+}
 const kb = loadKb();
+{ // Denver's I-70 west of the city, which a Forge from before the corners didn't offer: four corners, and a town in one of them
+  const out = region('denver'), squares = [[5, 4], [6, 4], [6, 5], [7, 5], [8, 5], [9, 5], [9, 4], [10, 4]].map(([x, y]) => ({ x, y })), { fixture, notes } = fromForge({ ...out, cyclingRoad:{ road:'I-70', squares } }, { near:1 });
+  check(deckOf(fixture).length === 8 && fixture.squares.filter(q => q.turn).length === 4, `Denver, round corners: ${said(notes).join('; ')}`);
+  const r = runPair(fixture, { kb }); check(r.ok, `the country round it is solved, all gates pass (${r.reject || r.step})`); if (r.ok) check(r.squares.filter(q => q.deck && q.deck.ramp).length === 2 && r.gates.gameplay.decks.length === 1, `one road, ${r.gates.gameplay.decks[0].ride} steps long`);
+}
 const bendsOf = fx => fx.bends || 0;
 for (const [name, squares, bends] of [['arlington', 6, 0], ['denver', 11, 2], ['phoenix', 3, 0]]){      // through two towns, which leave no room for a bend, and over a river; the longest; from north to south, where the road swings instead
   const { fixture, notes } = fromForge(region(name), { near:1 }); check(deckOf(fixture).length === squares && bendsOf(fixture) === bends, `${name}: ${said(notes).join('; ')}, ${bendsOf(fixture)} bends`);

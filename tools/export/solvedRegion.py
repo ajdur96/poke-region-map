@@ -433,7 +433,7 @@ def deckScripts(folder, deck, trainer, trainers):
 
 def cyclistsOf(squares, real):
     """The squares with a trainer on the deck and who it is, from one end to the other. A road with room for more than there are has them spread over its length."""
-    room = sorted((i for i in real if squares[i].get('deck', {}).get('rider')), key=lambda i: (squares[i]['x'], squares[i]['y']))
+    room = sorted((i for i in real if squares[i].get('deck', {}).get('rider')), key=lambda i: (squares[i]['deck'].get('at', 0), squares[i]['x'], squares[i]['y']))
     last = len(CYCLISTS) - 1
     if len(room) > len(CYCLISTS):
         room = [room[round(k*(len(room) - 1)/last)] for k in range(len(CYCLISTS))]
