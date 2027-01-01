@@ -28,10 +28,10 @@ function pick(squares, seams){
   const far = t => ramps.length ? Math.min(...t.flatMap(i => ramps.map(r => Math.abs(squares[i].x - squares[r].x) + Math.abs(squares[i].y - squares[r].y)))) : 0;
   return towns(squares).filter(t => t.some(i => squares[i].town.buildings.some(b => HOUSES.includes(b)))).sort((a, b) => far(a) - far(b) || (ramps.length ? 0 : gym(b) - gym(a)) || b.length - a.length || gym(b) - gym(a) || a[0] - b[0])[0] || null;
 }
-// the fixture with the shop among that town's buildings
+// the fixture with the shop among that town's buildings. bikeShop 'house': its own building has no room there (cyclingPlan.js)
 function plan(fx){
   if (!fx.bikeShop) return { fx, town:null };
-  const town = pick(fx.squares, fx.seams); if (!town || fx.squares[town[0]].town.city !== undefined) return { fx, town };
+  const town = pick(fx.squares, fx.seams); if (!town || fx.squares[town[0]].town.city !== undefined || fx.bikeShop === 'house') return { fx, town };
   const i = town[0], q = fx.squares[i], list = q.town.buildings.slice(), at = list.indexOf('house'), spare = list.filter(b => b === 'house').length > 1;
   if (!list.includes(SHOP)){ if (spare) list.splice(at, 1); list.splice(list.indexOf('gym') + 1, 0, SHOP); }          // laid early, for it is large and keeps off the edges
   return { town, fx:{ ...fx, squares:fx.squares.map((o, k) => k === i ? { ...o, town:{ ...o.town, buildings:list } } : o) } };

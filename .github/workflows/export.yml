@@ -84,6 +84,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/deck-towns-package
           python tools/overworld/regionCheck.py tests/fixtures/deck-route-package
           python tools/overworld/regionCheck.py tests/fixtures/deck-south-package
+          python tools/overworld/regionCheck.py tests/fixtures/forge-road-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -309,6 +310,11 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/deck-south-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckSouth_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-south-package --no-build --out "$RUNNER_TEMP/deckSouth"
           python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-south-package --out "$RUNNER_TEMP/timedRideSouth"
+      - name: Build the country round a road the Forge picked, eleven squares long, ride and time all of it and take a bike (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/forge-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/forgeRoad_report.json"
+          python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/forge-road-package --out "$RUNNER_TEMP/timedRideForge"
+          python3 tests/emu/bikeShopTest.py "$RUNNER_TEMP/engine" tests/fixtures/forge-road-package --out "$RUNNER_TEMP/bikeShopForge"
 
   build-tasks:
     # The tasks that restore a biome, each on a small map of its own, played from start to end.

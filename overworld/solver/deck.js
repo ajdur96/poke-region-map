@@ -43,6 +43,7 @@ const APIECE = 12;                               // rows from one pair of posts 
 
 // The deck's cells, for where its runs and bends lie: { cells: Map cell -> { m, coll, elev, .. }, dark: Set, poles: Map, .. }
 //   wide    tiles across all its squares     runs    the upper floor row of each of its three runs     bends   the first column of the two bends
+//   mid     which run goes over the seams: the second, but the first where the road has no bend at its west end (crowded)
 //   ramps   the left floor column of the ramp at each end     left, right   its outermost columns     phase   the column of six its posts stand in
 //   hedges  the first of the four columns of trees at each seam it crosses
 //   lies    what lies under a cell: null for land, 'f' for open water, 'w', 'e' or 'n' for water along its west, east or north bank,
@@ -51,6 +52,7 @@ const APIECE = 12;                               // rows from one pair of posts 
 //   tall    tiles down all its squares     runs    the rows of its runs from side to side: the first and the last lead to the ramps, the others are its swings
 //   links   the first column of each straight stretch, five with its rails, one between every two runs     sides   which side of the road each ramp is on, W or E
 //   ends    the outermost column of the first and the last run on that side     the hedges are rows here
+const midOf = ({ runs, mid = 1 }) => runs[mid];      // the run that goes over the seams
 const linkAt = ({ links, runs }, y) => links[Math.max(0, runs.slice(1, -1).filter(r => y >= r).length)];      // the column its straight stretch has in this row
 function build(p){
   const { wide, tall = H, down = false, runs, bends = [], ramps, left:x0, right:x1, phase = 2, hedges = [], lies = () => null } = p;
@@ -133,21 +135,47 @@ const ONWARD = 1500;                             // shapes looked at
 //   quay: how many rows further in the middle run stays (a river ends in a line of rocks), shut(x, y): held by something else, known(name): is there such a tile, middle: [from, to], the rows the middle run is wanted in }, all in tiles of the squares laid side by side. Yields shapes that fit
 function* shapes(seed, view){
   const { count, top, foot, quay = 0, lies, shut, known, middle } = view, wide = count*N, last = wide - N, low = 7 + TALL + 2, hedges = Array.from({ length:count - 1 }, (_, i) => (i + 1)*N - 2);
-  for (let n = 0; n < ONWARD; n++){
+  // does a deck with these measures stand clear of all that is there?
+  const fits = (p, b, from = 0, to = wide) => { const d = build(p), all = new Set([...d.cells.keys(), ...d.poles.keys(), ...d.dark]), [dry0, dry1] = p.dry || [p.bends[0] + 8, p.bends[1] - 3];
+    for (const q of all){ const x = q % wide, y = (q/wide) | 0; if (x < from || x >= to) continue; const v = d.cells.get(q), l = lies(x, y);
+      if (y < top || y > foot || shut(x, y) || (!l && lies(x, y - 1))) return null;      // land right below water has a bank of its own,
+      if (l && !lies(x, y + 1) && !all.has(q + wide)) return null;                            // also where the deck's shadow ends on that water
+      if (!l && ((lies(x + 1, y) && !all.has(q + 1)) || (lies(x - 1, y) && !all.has(q - 1)))) return null;      // and where it ends beside a bank
+      if (l && (l === '?' || y < b - 1 || x < dry0 || x > dry1 || (BANK.test(l) && (d.poles.has(q) || (v && v.m === 781))))) return null; }
+    return d; };
+  const named = d => { for (const v of tiles(d).values()) if (!known(v.name)) return false; return true; };
+  let found = 0;
+  if (!view.past) for (let n = 0; n < ONWARD; n++){
     const pick = (i, a, b) => a + hash(seed, n, i, 0x10D) % (b - a + 1), b = middle ? pick(1, ...middle) : pick(1, top + 1 + quay, foot - 6 - quay), ends = Array.from({ length:foot - low - top }, (_, i) => top + 1 + i).filter(y => Math.abs(y - b) >= FAR); if (!ends.length) continue;
     // each end close to its ramp, and the ramp close to its bend, so the rest of the square is free for houses
     const rows = [ends[pick(2, 0, ends.length - 1)], b, ends[pick(3, 0, ends.length - 1)]], bends = [pick(6, SEAM + 11, N - 11), pick(7, last + 6, last + 11)], ramps = [pick(8, Math.max(SEAM + 5, bends[0] - 9), bends[0] - 6), pick(9, bends[1] + 9, Math.min(bends[1] + 12, wide - 8 - SEAM))];
     const left = pick(4, Math.max(SEAM, ramps[0] - 8), ramps[0] - 5), right = pick(5, ramps[1] + 7, Math.min(ramps[1] + 10, wide - 1 - SEAM));
-    const p = { wide, left, right, runs:rows, bends, ramps, phase:pick(10, 0, 5), hedges, lies }, d = build(p), all = new Set([...d.cells.keys(), ...d.poles.keys(), ...d.dark]);
-    let ok = true;
-    for (const q of all){ const x = q % wide, y = (q/wide) | 0, v = d.cells.get(q), l = lies(x, y);
-      if (y < top || y > foot || shut(x, y) || (!l && lies(x, y - 1))) ok = false;      // land right below water has a bank of its own
-      else if (l && (l === '?' || y < b - 1 || x < bends[0] + 8 || x > bends[1] - 3 || (BANK.test(l) && (d.poles.has(q) || (v && v.m === 781))))) ok = false;
-      if (!ok) break; }
-    if (!ok) continue;
-    for (const v of tiles(d).values()) if (!known(v.name)){ ok = false; break; }
-    if (ok) yield d;
+    const d = fits({ wide, left, right, runs:rows, bends, ramps, phase:pick(10, 0, 5), hedges, lies }, b); if (d && named(d)){ found++; yield d; }
   }
+  // on crowded ground hardly any shape drawn at random fits: there the middle run is laid first, and then what fits at either end of it
+  if (!found) for (const d of crowded(seed, { ...view, wide, low, hedges, fits, named })) yield d;
+}
+// past: the road runs past a town between its ends, whose houses need the room: then the middle run keeps as far to one side as it can.
+// Where the ground is crowded with streets and water, an end may also go straight down its ramp, without a bend: that takes 13 rows, and a bend 20
+const CROWDED = { drawn:260, kept:4 };         // ends drawn for each side of a middle run, and how many of them are kept
+function* crowded(seed, { top, foot, least = 0, past = false, quay = 0, lies, shut, middle, wide, low, hedges, fits, named }){
+  const last = wide - N, [from, to] = [top + 1, foot - 6], off = y => (past ? -Math.abs(y - (from + to)/2) : middle ? Math.max(0, middle[0] - y, y - middle[1]) : Math.max(0, quay - (y - from), quay - (to - y))), rows = Array.from({ length:to - from + 1 }, (_, i) => from + i), bad = (x, y) => shut(x, y) || lies(x, y) === '?';
+  const free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (bad(x, y)) return false; return true; };      // the deck alone, a first look before all of it is built
+  const plan = (b, a, c, phase) => ({ wide, left:a.end, right:c.end, runs:[...(a.bend ? [a.y] : []), b, ...(c.bend ? [c.y] : [])], mid:a.bend ? 1 : 0, bends:[a.bend, c.bend].filter(Boolean), ramps:[a.ramp, c.ramp], dry:[(a.bend || a.ramp) + 8, (c.bend || c.ramp) - 3], phase, hedges, lies });
+  // the middle runs that have room, the best rows first, each with the ends that fit beside it
+  const found = rows.sort((p, q) => off(p) - off(q) || hash(seed, p, 0xC0D) - hash(seed, q, 0xC0D)).filter(b => free(N - 1, b - 1, last, b + 3)).map(b => {
+    const ys = Array.from({ length:N }, (_, y) => y).filter(y => Math.abs(y - b) >= FAR && y > top && y <= foot - low);
+    return { b, ends:[0, 1].map(side => [true, false].map(bent => { const out = []; if (bent ? !ys.length : b > foot - low) return out;
+      for (let n = 0; n < CROWDED.drawn && out.length < 8*CROWDED.kept; n++){ const pick = (i, a, c) => a + hash(seed, b, side, n, i, bent ? 0xC0E : 0xC0F) % (Math.max(a, c) - a + 1), y = bent ? ys[pick(0, 0, ys.length - 1)] : b, up = y < b;
+        const bend = !bent ? null : side ? pick(1, last + 6, last + 11) : pick(1, SEAM + 11, N - 11), ramp = !bent ? (side ? pick(2, last + 5, wide - 8 - SEAM) : pick(2, SEAM + 5, N - 7)) : side ? pick(2, bend + 9, Math.min(bend + 12, wide - 8 - SEAM)) : pick(2, Math.max(SEAM + 5, bend - 9), bend - 6);
+        const end = side ? pick(3, ramp + 7, Math.min(ramp + 10, wide - 1 - SEAM)) : pick(3, Math.max(SEAM, ramp - 8), ramp - 5), on = bent ? [bend, bend + 4] : side ? [last, last] : [N - 1, N - 1];
+        if (free(Math.min(end, on[0]), y - 1, Math.max(end, on[1]), y + 3) && free(ramp - 1, y, ramp + 2, y + low - 1) && (!bent || free(bend, up ? y : b, bend + 4, up ? b : y))) out.push({ y, bend, ramp, end }); }
+      return out; })) }; });
+  for (const [l, r] of [[0, 0], [0, 1], [1, 0], [1, 1]].filter(([l, r]) => 2 - l - r >= least)) for (const { b, ends:[west, east] } of found){ const A = west[l], C = east[r]; if (!A.length || !C.length) continue;
+    // each end on its own, over the first and the last square
+    for (let phase = 0; phase < 6; phase++){ if (!fits(plan(b, A[0], C[0], phase), b, N, last)) continue;
+      const own = [A.filter(a => fits(plan(b, a, C[0], phase), b, 0, N)).slice(0, CROWDED.kept), C.filter(c => fits(plan(b, A[0], c, phase), b, last, wide)).slice(0, CROWDED.kept)];
+      for (const a of own[0]) for (const c of own[1]){ const d = fits(plan(b, a, c, phase), b); if (d && named(d)) yield d; } } }
 }
 // A shape with the rows of trees of its open stretches (wind) running beneath it. ground: a stretch's cells, null elsewhere
 function wooded(d, stretches){
@@ -198,7 +226,7 @@ const room = (d, x, rows) => ![...d.hedges, ...rows].some(h => Math.abs(h - x) <
 function wind(d, seed, first, last, ports, shut = () => false, more = 0){
   // along the road and across it: x and y, or y and x where it runs from north to south
   const { wide:W, tall:T, down } = d, k = (x, y) => y*W + x, at = (a, c) => down ? k(c, a) : k(a, c), size = W*T, along = q => down ? (q/W) | 0 : q % W;
-  const from = first*N, to = last*N + N - 1, mid = a => down ? linkAt(d, a) + 1 : d.runs[1], rows = [], p = { ...d, ramps:d.ramps.map(r => r.foot[0]) };
+  const from = first*N, to = last*N + N - 1, mid = a => down ? linkAt(d, a) + 1 : midOf(d), rows = [], p = { ...d, ramps:d.ramps.map(r => r.foot[0]) };
   const [BACK, ON, LOW, TOP] = down ? 'NSWE' : 'WENS', inside = q => along(q) >= from && along(q) <= to;
   const has = [first === 0, (last + 1)*N === (down ? T : W)];      // which ramps stand in it
   const rim = []; for (let a = from; a <= to; a++) for (let c = 0; c < N; c++) if (down ? shut(c, a) : shut(a, c)) rim.push([a, c]);
@@ -331,12 +359,12 @@ const SIGHT = 3, ROOM = 2, RAMP = 3, OFFING = 8;      // OFFING: this far from a
 function riders(d, seed){
   const { runs, bends, wide, down } = d, out = [], after = i => bends[i] + (runs[i + 1] > runs[i] ? 7 : 5), feet = d.ramps.map(r => r.foot[0]);
   // each straight stretch: from, to, its first lane, and the ramp that leaves it
-  const straight = down ? [...d.links.map((L, i) => [runs[i] + 7, runs[i + 1] - 5, L + 1, null, true]), ...runs.slice(1, -1).map((y, i) => [Math.min(d.links[i], d.links[i + 1]) + 5, Math.max(d.links[i], d.links[i + 1]) - 1, y, null, false])] : runs.map((y, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2, y, i === 0 ? feet[0] : i === bends.length ? feet[1] : null]);
+  const straight = down ? [...d.links.map((L, i) => [runs[i] + 7, runs[i + 1] - 5, L + 1, null, true]), ...runs.slice(1, -1).map((y, i) => [Math.min(d.links[i], d.links[i + 1]) + 5, Math.max(d.links[i], d.links[i + 1]) - 1, y, null, false])] : runs.map((y, i) => [i ? after(i - 1) : d.left + 2, i < bends.length ? bends[i] - 1 : d.right - 2, y, [...(i === 0 ? [feet[0]] : []), ...(i === bends.length ? [feet[1]] : [])]]);
   for (let n = 0; n < (down ? d.tall : wide)/N; n++){
     const all = [];
     straight.forEach(([a, b, lane, ramp, along = false]) => { const o = down && !along ? 0 : n*N; if (down && !along && ((lane/N) | 0) !== n) return; for (let x = Math.max(a, o); x <= Math.min(b, o + N - 1); x++) for (const [face, dx] of along ? [['N', -1], ['S', 1]] : [['W', -1], ['E', 1]]){
       const eye = x + dx*SIGHT, from = Math.min(x, eye), to = Math.max(x, eye); if (from - ROOM < a || to + ROOM > b || from < o || to > o + N - 1) continue;
-      if (ramp !== null && to >= ramp - RAMP && from <= ramp + 1 + RAMP) continue;
+      if (ramp && ramp.some(r => to >= r - RAMP && from <= r + 1 + RAMP)) continue;
       const off = down && !along ? lane - n*N : x - o; all.push({ x, face, lane, along, off:Math.min(OFFING, off, N - 1 - off) }); } });
     if (!all.length) continue;
     const far = Math.max(...all.map(t => t.off)), best = all.filter(t => t.off === far), t = best[hash(seed, n, 0x71D) % best.length], lane = t.lane + (out.length % 2)*(t.along ? 2 : 1);      // from north to south there are three lanes: an outer one
@@ -363,7 +391,7 @@ function rideOf(d){
   return far.get(b);
 }
 
-const api = { shapesDown, linkAt, MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
+const api = { shapesDown, linkAt, midOf, MIDDLE, place, wind, wooded, riders, riderOf, seenBy, host, rideOf, shapes, samples, build, below, tiles, names, steps, params, RANGE, N, W, H, SEAM, HIGH, BOTH, GROUND, WATER, LONGER, HEDGE };
 if (node) module.exports = api; else root.OverworldDeck = api;
 if (node && require.main === module && process.argv.includes('--names')) console.log(JSON.stringify(names()));
 })(typeof self !== 'undefined' ? self : this);
