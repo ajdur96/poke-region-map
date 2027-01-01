@@ -43,7 +43,7 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     ms = maps(); ms[0].blocks[y*N + N - 1] = set(ms[0].blocks[y*N + N - 1], 1, 0); check(rules(ms).includes('a deck that stops at the seam'), 'a deck shut at the seam fails');
     ms = maps(); ms[0].blocks[(y - 1)*N + 31] = set(ms[0].blocks[(y - 1)*N + 31], 0, 0); check(rules(ms).includes('a deck the rider gets off beside a ramp'), 'a gap in the rail fails');
     ms = maps(); for (const [m, xs] of [[0, [34, 35]], [1, [0, 1]]]) for (const x of xs) for (const k of [y - 1, y, y + 1]) ms[m].blocks[k*N + x] = set(ms[m].blocks[k*N + x], 0, k === y - 1 ? 3 : 15); check(rules(ms).some(i => /too short|stops at the seam/.test(i)), 'a short cut under the deck fails');
-    ms = maps(); { const t = ms[0].deck.rider; for (const [x] of Deck.seenBy(t)) for (const r of ms[0].deck.seam) if (r !== t.y) ms[0].blocks[r*N + x] = set(ms[0].blocks[r*N + x], 1, 0); } check(rules(ms).includes('a trainer nobody can ride past'), 'a trainer in the only free lane fails');
+    ms = maps(); { const t = ms[0].deck.riders[0]; for (const [x] of Deck.seenBy(t)) for (const r of ms[0].deck.seam) if (r !== t.y) ms[0].blocks[r*N + x] = set(ms[0].blocks[r*N + x], 1, 0); } check(rules(ms).includes('a trainer nobody can ride past'), 'a trainer in the only free lane fails');
     ms = maps(); ms[1].deck = { ...ms[1].deck, host:null }; check(rules(ms).includes('no room for who offers the timed ride'), 'a ramp without its timekeeper fails');
     ms = maps(); ms[0].blocks[at([ms[0].deck.ramp.foot[0], ms[0].deck.ramp.foot[1] + 1])] = set(1, 1, 0); check(rules(ms).length > 0, 'an invisible wall before the ramp fails');
   }
@@ -59,11 +59,11 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
 }
 { // the trainers on a deck, and who offers the timed ride
   let n = 0, most = 0, past = true, straight = true, own = true, lanes = true;
-  for (const d of Deck.samples()){ const all = Deck.riders(d, 7), V = d.wide; n++; most = Math.max(most, all.length); own = own && new Set(all.map(t => t.n)).size === all.length;
-    all.forEach((t, i) => { const on = u => Deck.seenBy(u).map(([x, y]) => d.down ? (u.n*N + y)*V + x : y*V + u.n*N + x), seen = on(t), along = u => 'NS'.includes(u.face), inFirst = u => along(u) ? u.x === Deck.linkAt(d, u.n*N + u.y) + 1 : d.runs.includes(d.down ? u.n*N + u.y : u.y), first = inFirst(t), other = (along(t) ? 1 : V)*(first ? 1 : -1); if (Deck.seenBy(t).some(([x, y]) => x < 0 || x >= N || y < 0 || y >= N)) own = false;
+  for (const d of Deck.samples()){ const all = Deck.riders(d, 7), V = d.wide; n++; most = Math.max(most, all.length); own = own && new Set(all.map(t => t.n)).size === all.length || !!d.forks;
+    all.forEach((t, i) => { const on = u => Deck.seenBy(u).map(([x, y]) => d.down ? (u.n*N + y)*V + x : y*V + u.n*N + x), seen = on(t), along = u => 'NS'.includes(u.face), inFirst = u => along(u) ? u.x === Deck.linkAt(d, u.n*N + u.y) + 1 : d.down ? d.runs.includes(u.n*N + u.y) : Deck.runsAt(d, u.n*N + u.x).includes(u.y), first = inFirst(t), other = (along(t) ? 1 : V)*(first ? 1 : -1); if (Deck.seenBy(t).some(([x, y]) => x < 0 || x >= N || y < 0 || y >= N)) own = false;
       for (const q of seen){ if (![HIGH, BOTH].includes((d.cells.get(q) || {}).elev)) straight = false; const o = d.cells.get(q + other); if (!o || o.coll || all.some(u => u !== t && on(u).includes(q + other))) past = false; }
       if (d.ramps.some(r => seen.some(q => Math.abs(q % V - r.foot[0]) < 3 && Math.abs(((q/V) | 0) - r.top[0][1]) < 3))) straight = false;
-      if (i && first === inFirst(all[i - 1])) lanes = false; }); }
+      if (i && !d.forks && first === inFirst(all[i - 1])) lanes = false; }); }
   check(own, `on ${n} shapes no square has more than one trainer, who sees nothing beyond it (at most ${most} on three squares)`); check(straight, 'they stand on straight stretches, away from the ramps'); check(past, 'the other lane is free of them'); check(lanes, 'and they change lanes');
   const field = (...shut) => { const b = Array(N*N).fill(1 | 3 << 12); for (const [x, y] of shut) b[y*N + x] |= 1 << 10; return b; };
   check(JSON.stringify(Deck.host(field(), N, [14, 20])) === '{"x":16,"y":20,"face":"W"}', 'the timekeeper stands beside the ramp and faces who comes to it');
@@ -127,6 +127,23 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     for (const side of sides){ const ms = maps(), q = ms.find(m => m.deck.turn && m.deck.turn.side === side); for (const x of q.deck.turn.seam) q.blocks[(side === 'N' ? 0 : N - 1)*N + x] |= 1 << 10; check(rules(ms).includes('a deck that stops at the seam'), `a corner shut where it leaves ${side === 'N' ? 'north' : 'south'} fails`); } }
 }
 const set3 = () => 1 | 3 << 12;      // plain grass
+{ // where the road parts in two
+  const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', 'deckFork.json')), plans = [], wind = Deck.wind; Deck.wind = (...a) => { const w = wind(...a); if (w) plans.push([a[0], w]); return w; }; const r = runPair(fx, { kb }); Deck.wind = wind;
+  check(JSON.stringify(REGIONS.deckFork()) === JSON.stringify(fx), 'the fixture deckFork regenerates'); check(r.ok, `solved, all gates pass (${r.reject || r.step})`);
+  const [d, under] = plans.filter(([d, w]) => d.forks && !w.short).pop() || []; check(!!d, 'its road forks');
+  if (r.ok && d){ const [f] = d.forks, { ride, walk } = r.gates.gameplay.decks[0], maps = () => r.squares.map(q => ({ ...q, blocks:q.blocks.slice(), ports:q.openings, sec:q.secondary, planned:true })), rules = ms => G.gameplay(kb, fx.secondary, ms, fx.seams).issues.map(i => i.rule);
+    check(walk >= Deck.LONGER*ride, `ride ${ride} steps, walk ${walk}`); check(f.bends.length > 1 && d.bends.filter(b => b > f.L && b < f.R).length > 1, 'both ways have bends of their own');
+    // each way alone leads from ramp to ramp: shut in the middle, the other still does
+    const mid = (f.L + f.R) >> 1, [own, other] = Deck.runsAt(d, mid), shut = y => { const c = { ...d, cells:new Map(d.cells) }; for (const k of [0, 1]) c.cells.set((y + k)*d.wide + mid, { m:786, coll:1, elev:0 }); return c; }; check(Deck.rideOf(shut(own)) > 0 && Deck.rideOf(shut(other)) > 0, 'either way leads to the other ramp');
+    const forked = r.squares.flatMap((q, i) => (q.deck.riders || []).filter(t => t.fork).map(t => ({ ...t, n:i }))), lengths = [shut(other), shut(own)].map(Deck.rideOf), ways = [own, other].map((_, i) => forked.filter(t => { const at = t.n*N + t.x; return Math.abs(Deck.runsAt(d, at)[i] + 0.5 - t.y) < 1; }).length);
+    check(ways[0] + ways[1] === 3 && ways[lengths[0] <= lengths[1] ? 0 : 1] === 2, `two trainers on the shorter way, one on the longer (${ways.join(' and ')}; ${lengths.join(' and ')} steps)`);
+    check(r.squares.some(q => q.deck.seam.length === 4), 'both ways go over a seam'); const ms = maps(), m = ms.find(q => q.deck.seam.length === 4); m.blocks[m.deck.seam[3]*N + N - 1] |= 1 << 10; check(rules(ms).includes('a deck that stops at the seam'), 'one of them shut there fails'); }
+}
+{ // no tree has its top cut off by the deck: where trees stand right under it, they go on north of it
+  const TREE = [22, 23, 198, 199]; for (const name of ['deckFork', 'deckMixed', 'deckTowns']){ const r = runPair(load(path.join(__dirname, 'fixtures', `${name}.json`)), { kb:loadKb() }); let cut = 0;
+    for (const q of r.ok ? r.squares.filter(q => q.deck) : []) for (let c = N; c < N*N; c++) if (TREE.includes(q.blocks[c] & 0x3ff)){ let o = c - N; while (o >= 0 && (q.blocks[o] & 0x3ff) >= 512) o -= N; if (o >= 0 && o !== c - N && !TREE.includes(q.blocks[o] & 0x3ff)) cut++; }
+    check(r.ok && cut === 0, `${name}: no tree's top is cut off by the deck`); }
+}
 for (const [name, towns] of [['deckRoute', 0], ['deckMixed', 2]]){
   const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', `${name}.json`)), r = runPair(fx, { kb });
   check(JSON.stringify(REGIONS[name]()) === JSON.stringify(fx), `the fixture ${name} regenerates`); check(r.ok, `solved, all gates pass (${r.reject || r.step})`); if (!r.ok) continue;

@@ -119,7 +119,7 @@
           },
           "at": 0,
           "end": "W",
-          "ride": 391
+          "ride": 411
         }
       },
       {
@@ -148,13 +148,15 @@
             16
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 8,
-            "y": 15,
-            "face": "W",
-            "sight": 3
-          },
-          "at": 1
+          "at": 1,
+          "riders": [
+            {
+              "x": 8,
+              "y": 15,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -222,13 +224,15 @@
             8
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 14,
-            "y": 8,
-            "face": "N",
-            "sight": 3
-          },
-          "at": 3
+          "at": 3,
+          "riders": [
+            {
+              "x": 14,
+              "y": 8,
+              "face": "N",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -294,13 +298,15 @@
             15
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 25,
-            "y": 15,
-            "face": "E",
-            "sight": 3
-          },
-          "at": 5
+          "at": 5,
+          "riders": [
+            {
+              "x": 7,
+              "y": 15,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -368,13 +374,15 @@
             12
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 10,
-            "y": 25,
-            "face": "S",
-            "sight": 3
-          },
-          "at": 7
+          "at": 7,
+          "riders": [
+            {
+              "x": 10,
+              "y": 25,
+              "face": "S",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -466,12 +474,6 @@
               ]
             ]
           },
-          "rider": {
-            "x": 8,
-            "y": 18,
-            "face": "W",
-            "sight": 3
-          },
           "host": {
             "x": 22,
             "y": 14,
@@ -479,7 +481,15 @@
           },
           "at": 9,
           "end": "E",
-          "ride": 391
+          "ride": 411,
+          "riders": [
+            {
+              "x": 8,
+              "y": 18,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       }
     ],

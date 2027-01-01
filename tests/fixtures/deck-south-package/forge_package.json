@@ -112,19 +112,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 11,
-            "y": 27,
-            "face": "S",
-            "sight": 3
-          },
           "host": {
             "x": 19,
             "y": 27,
             "face": "W"
           },
           "end": "W",
-          "ride": 145
+          "ride": 145,
+          "riders": [
+            {
+              "x": 11,
+              "y": 27,
+              "face": "S",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -163,12 +165,14 @@
             21
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 21,
-            "y": 27,
-            "face": "S",
-            "sight": 3
-          }
+          "riders": [
+            {
+              "x": 21,
+              "y": 27,
+              "face": "S",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -199,12 +203,14 @@
             9
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 7,
-            "y": 27,
-            "face": "S",
-            "sight": 3
-          }
+          "riders": [
+            {
+              "x": 7,
+              "y": 27,
+              "face": "S",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -274,19 +280,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 9,
-            "y": 5,
-            "face": "N",
-            "sight": 3
-          },
           "host": {
             "x": 15,
             "y": 22,
             "face": "W"
           },
           "end": "E",
-          "ride": 145
+          "ride": 145,
+          "riders": [
+            {
+              "x": 9,
+              "y": 5,
+              "face": "N",
+              "sight": 3
+            }
+          ]
         }
       }
     ],
