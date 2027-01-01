@@ -79,7 +79,7 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 - **Repeat pop-up:** `OW_HIDE_REPEAT_MAP_POPUP` on (overworld log).
 - **Mud:** `MB_NO_RUNNING` on the mud metatiles, no setting and no C change. The tiles themselves are still to be drawn (OW-12).
 - **Mega Evolutions, Gigantamax forms and Primal Groudon and Kyogre (decided 2026-12-27, owner):** left out of version 1. `P_MEGA_EVOLUTIONS`, `P_GIGANTAMAX_FORMS` and `P_PRIMAL_REVERSIONS` off. Groudon and Kyogre themselves stay (ST-13). It frees 1.7 MiB (ROM size budget, below).
-- **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump.
+- **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump. The owner's card named Mystery Gift, the e-Reader, Trainer Hill and Frontier record mixing. Claude added Trainer Tower, Mystery Event, the Enigma Berry and the Pokédex filler without saying so; the owner agreed to them on 2027-01-01.
 
 | Measured with the engine's compiler (bytes) | SaveBlock1 (limit 15,872) | SaveBlock2 (limit 3,968) |
 |---|---|---|
