@@ -4,6 +4,9 @@
     "OW_ROCK_CLIMB_FIELD_MOVE": "TRUE",
     "OW_HIDE_REPEAT_MAP_POPUP": "TRUE"
   },
+  "include/config/pokemon.h": {
+    "P_CAN_FORGET_HIDDEN_MOVE": "TRUE"
+  },
   "include/config/species_enabled.h": {
     "P_MEGA_EVOLUTIONS": "FALSE",
     "P_PRIMAL_REVERSIONS": "FALSE",

@@ -863,8 +863,9 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Kept for now:** the team hideouts and the Space Center. The Cable Car is to be considered further.
 - **Contests and the Battle Frontier:** skipped if that saves enough ROM space, or kept if they find a purpose.
 - **Without a Cycling Road, the bike shop** goes to the second biggest city.
+- **The Day Care** stands near the smallest city (2027-01-01).
 
-**Open:** where the fossil lab, the hot spring shop and the Day Care go.
+**Open:** where fossils are found and where the lab stands; the hot spring and the herb shop.
 
 ### Dirt up to the bridges (built 2026-12-22)
 
