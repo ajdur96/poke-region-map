@@ -92,19 +92,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 28,
-            "y": 15,
-            "face": "E",
-            "sight": 3
-          },
           "host": {
             "x": 15,
             "y": 16,
             "face": "W"
           },
           "end": "W",
-          "ride": 166
+          "ride": 164,
+          "riders": [
+            {
+              "x": 28,
+              "y": 15,
+              "face": "E",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -136,16 +138,18 @@
         },
         "deck": {
           "seam": [
-            5,
-            6
+            6,
+            7
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 14,
-            "y": 16,
-            "face": "E",
-            "sight": 3
-          }
+          "riders": [
+            {
+              "x": 24,
+              "y": 7,
+              "face": "E",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -174,12 +178,14 @@
             16
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 19,
-            "y": 5,
-            "face": "W",
-            "sight": 3
-          }
+          "riders": [
+            {
+              "x": 10,
+              "y": 6,
+              "face": "E",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -234,19 +240,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 6,
-            "y": 16,
-            "face": "W",
-            "sight": 3
-          },
           "host": {
             "x": 20,
             "y": 15,
             "face": "W"
           },
           "end": "E",
-          "ride": 166
+          "ride": 164,
+          "riders": [
+            {
+              "x": 6,
+              "y": 16,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       },
       {
