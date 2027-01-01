@@ -19,6 +19,12 @@ ok(waits.length === 4 && ['lapras', 'onix', 'larvitar', 'hoothoot'].every(n => w
 ok(['grimer', 'trubbish', 'magikarp', 'corphish', 'toxel', 'miltank', 'ponyta', 'abra', 'drifloon'].every(n => RT.neverWaits(rep.get(n))) && !['gulpin', 'swinub', 'basculin', 'lapras'].some(n => RT.neverWaits(rep.get(n))), 'polluted places, farms, towns and mines keep their Pokémon from the start');
 ok([...RT.TOUGH, 'farfetchd', 'psyduck'].every(n => rep.has(n)), 'the lists of who never waits hold basic stages the tables can use');
 
+// competition with the residents: 1 - fullness x overlap
+const live = (s, niche, n = 'rattata') => ({ s, fam:{ niche, rep:rep.get(n) } }), near = (a, b) => Math.abs(a - b) < 1e-9, grass = { Grassland:1 }, wood = { Forest:1 };
+ok(near(EG.competition(live(1, grass), [live(1, wood), live(1, wood)], 2), 1) && near(EG.competition(live(1, grass), [], 3), 1), 'an open niche costs a new Pokémon nothing');
+ok(near(EG.competition(live(1, grass), [live(1, grass), live(1, grass)], 2), 0.5) && near(EG.competition(live(1, grass), [live(3, grass), live(1, wood)], 2), 1 - 0.5*0.75), 'the same niche costs it the residents\' part of the map, and common residents count more');
+ok(EG.competition(live(1, grass, 'hoothoot'), [live(1, grass)], 1) > EG.competition(live(1, grass), [live(1, grass)], 1), 'other active hours mean less competition');
+
 // the two regions in the repo; an export from before 2026-12-30 gets its climate, slope and one dungeon of each sort added here
 const env = read('tools/experiments/habitatTags/squareEnv.json').regions;
 function region(name, file){
@@ -69,7 +75,7 @@ for (const res of regions) for (const seed of [1, 2]){
   const off = mean(days.map(id => { const got = new Map(EG.tableShares(A.get(id).tables.grass.Day, 'grass')); return log(A, id).reduce((a, c) => a + Math.abs(c.share - got.get(c.name)), 0)/2; }));
   ok(off < 0.1, `the slots miss the shares by ${(100*off).toFixed(1)}% on average`);
   const lead = days.filter(id => r.info.added[id].includes(EG.tableShares(A.get(id).tables.grass.Day, 'grass')[0][0])).length;
-  ok(lead < 0.25*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
+  ok(lead < 0.2*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
 
   // tags
   const share = (s, id, tag) => { const z = s.get(id), out = Object.entries(z.tables.grass || {}).map(([t]) => z.log.tables['grass ' + t].chosen.filter(c => r.tagged[id][s === B ? 'before' : 'after'].includes(c.name) && (!tag || w(tag, c.name))).reduce((a, c) => a + c.share, 0)); return Math.max(0, ...out); };

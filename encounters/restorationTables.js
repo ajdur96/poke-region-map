@@ -4,7 +4,7 @@
  * before   what a map has until its biome is restored. The region's most mature families wait for restoration (heldBack). Pavement and crops leave the habitat score outside the urban biome (T7);
  *          suburbs, haunted and cliff Pokémon come only by tag, and farms only make herds commoner.
  * after    the same Pokémon plus 2 to 4 new ones, more on maps with more natural land. New ones favor types the region is short on.
- *          New and old are ranked together, but the old ones keep the repeat penalty they had, so a newcomer only leads where it fits better.
+ *          New and old are ranked together, but the old ones keep the repeat penalty they had, and a newcomer loses score to residents who live like it does (competition in encounterGen.js).
  *          Suburbs and farm tags fade, haunted and cliff ones stay. No family is on more than 35% of the outdoor maps.
  *
  * Two safeguards, in this order: every Pokémon of a before table keeps at least one of the maps it had, and no table (method and
@@ -27,7 +27,6 @@ const RULES = {
   rarePower:0.5, rareMax:3,                   // a rare type is at most 3 times likelier, a common one at most 3 times less
   repeatBefore:0.90, repeatAfter:0.65,        // Familiar to Diverse (owner, 2026-12-31)
   holdBack:0.35,                              // of the region's families, the most mature ones, wait for restoration (owner, 2026-12-31)
-  newRank:0.8,                                // share of its score a new Pokémon keeps when a restored table is ranked (Claude's, the owner hasn't decided)
   add:[2, 4], addFloor:2, addDungeon:4,       // new Pokémon per map; per dungeon floor and per whole dungeon (Claude's: a cave has no natural land to measure)
   keepAlpha:0.2,                              // flatter tables after, so everyone fits
   capShare:0.35,                              // of outdoor maps, only after
@@ -152,7 +151,7 @@ function build(profiles, res, opt = {}){
       keep[id] = Object.fromEntries(Object.entries(t).map(([m, byT]) => [m, new Set(Object.values(byT).flat().filter(n => !left(id, n) && nativeAt(id, m, n)))]));
       from[id] = new Set(Object.values(t.grass || {}).flat().filter(n => !left(id, n) && !nativeAt(id, 'grass', n)));
     }
-    after = run(rA, { tags:tagShares('after'), rare, newRare:rare, newRank:RULES.newRank, paid, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
+    after = run(rA, { tags:tagShares('after'), rare, newRare:rare, paid, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
     changed = false;
     const now = new Map(after.zones.map(z => [z.id, z.tables])), has = byZone(after), hold = (id, m, n) => { const h = held[id] = held[id] || {}; (h[m] = h[m] || []).push(n); changed = true; };
     const isHeld = (id, m, n) => !!(held[id] && held[id][m] && held[id][m].includes(n));
