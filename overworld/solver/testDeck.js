@@ -91,6 +91,16 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     check(d && [...d.tiles.values()].every(v => names.has(v.name)), 'its rows of trees use tiles the tileset has');
     const treed = x => d.d.hedges.some(h => x >= h && x < h + 4); check(d && [...d.d.cells].every(([q, v]) => v.m !== 781 || !treed(q % d.d.wide)), 'no post comes down in a row of trees'); }
 }
+{ // swings between the ends of a road from west to east
+  const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')), rows = p => Array.from({ length:5 }, (_, k) => p*4 - 1 + k), own = [[5, 7], [7, 6], [6, 2], [2, 7]].map(([w, e]) => ({ W:rows(w), E:rows(e) }));
+  const view = { count:4, top:3, foot:N - 4, lies:() => null, shut:() => false, known:k => names.has(k), middle:Deck.MIDDLE }, swung = snake => [...function*(){ let n = 0; for (const d of Deck.shapes(5, { ...view, snake })){ if (!d.snaking || ++n > 24) return; yield d; } }()];
+  const all = swung([true, true, true, true]), rail = new Set([808, 809, 816, 817, 824, 825, 832, 833, 840, 841]), x = b => b + 3;
+  check(all.length > 0 && all[0].bends.length > 4, `${all.length} shapes swing, the first with ${all[0] && all[0].bends.length} bends over four squares`);
+  check(all.every(d => [...Deck.tiles(d).values()].every(v => names.has(v.name)) && Deck.rideOf(d) > 130), 'each is ridden from end to end, on tiles the tileset has');
+  check(all.every(d => d.runs.every((r, i) => { for (let c = i ? x(d.bends[i-1]) + 4 : d.left + 4; c < (i < d.bends.length ? d.bends[i] - 2 : d.right - 4); c++) for (const y of [r, r + 1]) if (rail.has((d.cells.get(y*d.wide + c) || {}).m)) return false; return true; })), 'and no post of a bend stands on the run below it');
+  const some = swung([true, true, false, true]); check(some.length > 0 && some.every(d => !d.bends.some(b => b >= 2*N && b < 3*N)), 'none swings over a square that may not, a town or a river');
+  let w = null; for (const d of all){ w = Deck.wind(d, 5, 0, 3, own); if (w && !w.short) break; } check(w && w.walk >= Deck.LONGER*w.ride, `below one of them the way still winds: ride ${w && w.ride} steps, walk ${w && w.walk}`);
+}
 { // from north to south: over open land, and from a town over a river to another town
   const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')), own = Deck.samples(), downs = [...own].filter(d => d.down);
   check(downs.length > 0 && downs.every(d => [...Deck.tiles(d).values()].every(v => names.has(v.name))), `${downs.length} decks from north to south use tiles the tileset has`);

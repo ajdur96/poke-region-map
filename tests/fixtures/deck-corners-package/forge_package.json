@@ -119,7 +119,7 @@
           },
           "at": 0,
           "end": "W",
-          "ride": 373
+          "ride": 391
         }
       },
       {
@@ -149,7 +149,7 @@
           ],
           "secondary": "cyclingroad",
           "rider": {
-            "x": 12,
+            "x": 8,
             "y": 15,
             "face": "W",
             "sight": 3
@@ -436,8 +436,8 @@
         },
         "deck": {
           "seam": [
-            17,
-            18
+            4,
+            5
           ],
           "secondary": "cyclingroad",
           "ramp": {
@@ -479,7 +479,7 @@
           },
           "at": 9,
           "end": "E",
-          "ride": 373
+          "ride": 391
         }
       }
     ],

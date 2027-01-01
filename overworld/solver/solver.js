@@ -935,7 +935,7 @@ const DECKS = 58, QUICK = 14, ROOMY = 8, QUAY = 6, NEIGHBOUR = 4;               
 const laidOut = (N, count, down) => ({ wide:down ? N : count*N, tall:down ? count*N : N, cell:(n, c) => down ? n*N*N + c : ((c/N) | 0)*count*N + n*N + c % N, square:(x, y) => ((down ? y : x)/N) | 0, own:(x, y) => down ? [x, y % N] : [x % N, y], on:(n, x, y) => down ? [x, n*N + y] : [n*N + x, y] });
 const endOf = (n, count, d) => n === 0 && (count > 1 || d.ramps[0]) ? 0 : n + 1 === count ? 1 : -1;      // a leg of one square has its ramp at either end
 // what one square has of the deck itself: its ramp, where it goes over a seam, and its trainer
-const deckOf = (R, d, L, n, people, end) => { const spot = p => L.own(...p); return { ...(d.down ? { down:true, seam:[1, 2, 3].map(k => Deck.linkAt(d, n*L.wide + L.wide - 1) + k) } : { seam:[Deck.midOf(d), Deck.midOf(d) + 1] }), secondary:R.deck.secondary,
+const deckOf = (R, d, L, n, people, end) => { const spot = p => L.own(...p); return { ...(d.down ? { down:true, seam:[1, 2, 3].map(k => Deck.linkAt(d, n*L.wide + L.wide - 1) + k) } : { seam:[0, 1].map(k => Deck.runAt(d, (n + 1)*L.tall - 1) + k) }), secondary:R.deck.secondary,
   ...(d.turns && d.turns[end] ? { turn:{ side:d.turns[end].side, seam:[1, 2, 3].map(k => L.own(d.turns[end].col + k, 0)[0]) } } : {}), ...(end < 0 || !d.ramps[end] ? {} : { ramp:{ foot:spot(d.ramps[end].foot), landing:d.ramps[end].landing.map(spot), top:d.ramps[end].top.map(spot) } }), ...Deck.riderOf(people, n) }; };
 // does a square bring a tileset of its own: for its landmark, its city, a bridge or a cliff
 const ownTiles = (R, q) => !!((q.landmark && R.looks && (R.looks[q.landmark.look] || {}).secondary) || (q.town && q.town.city !== undefined) || q.raised || q.sheer || (q.crossings && q.crossings.length));
@@ -962,12 +962,12 @@ function longDeck(R, fx, row, water, edges, log, roomy, decks, least, leg = null
   // stretches of open land: [first, last]; and where the ways come into each square
   const open = row.map(i => openLand(fx, i)), lands = open.flatMap((o, n) => o && !open[n - 1] ? [[n, (open.indexOf(false, n) + 1 || count + 1) - 2]] : []), ports = plain.map(t => Object.fromEntries(Object.entries(t.openings).map(([s, l]) => [s, l.map(c => s === 'W' || s === 'E' ? (c/N) | 0 : c % N)])));
   const view = { count, least, top, foot, quay, lies, shut:(x, y) => held[y*wide + x] === 1 || (least > 0 && (y < room[0][L.square(x, y)] || y > N - 1 - room[1][L.square(x, y)])), known:k => R.deck.tiles[k] !== undefined, ...(down ? { left:margin(-1, 0), right:N - 1 - margin(1, 0), towns:sq.map(q => !!q.town) } : lands.length ? { middle:Deck.MIDDLE } : {}), ...(!down && sq.slice(1, -1).some(q => q.town) ? { past:true } : {}),
-    ...(!leg ? {} : down ? { through:leg.ends } : { turns:leg.ends, columns:[[margin(-1, 0) + 2, N - 6], [CLEAR, N - 1 - margin(1, 0)]] }) };
+    ...(!down && decks > QUICK ? { snake:sq.map((q, n) => open[n]) } : {}), ...(!leg ? {} : down ? { through:leg.ends } : { turns:leg.ends, columns:[[margin(-1, 0) + 2, N - 6], [CLEAR, N - 1 - margin(1, 0)]] }) };
   // shapes that are the same over a square leave it the same town
   const before = new Map(), round = (n, i, at) => { const { d, tiles, people } = at, key = JSON.stringify([n, Deck.riderOf(people, n), d.ramps[endOf(n, count, d)], d.turns, d.hedges, [...tiles].filter(([q]) => { const a = down ? (q/wide) | 0 : q % wide; return a >= n*N - 1 && a <= n*N + N; }).map(([q, v]) => [q, v.name, v.elev, v.coll])]);
     if (!before.has(key)) before.set(key, roundDeck(R, fx, sq[n], seeds[n], water[i], edges[i], at)); return before.get(key); };
   for (const shape of (down ? Deck.shapesDown : Deck.shapes)(shapes, view)){
-    if (tried++ >= (best ? roomy : decks) || (best && !down && shape.bends.length < best.d.bends.length)) break;      // bends before houses
+    if (tried++ >= (best ? roomy : decks) || (best && !down && (!shape.snaking === !best.d.snaking ? !shape.snaking && shape.bends.length < best.d.bends.length : !shape.snaking))) break;      // bends before houses
     // the towns and rivers first: the open land takes much longer, and is laid only under a shape they have room for
     if (lands.length){ const { d, tiles } = Deck.wooded(shape, []), under = (x, y) => tiles.has(y*wide + x), people = Deck.riders(d, shapes); let bad = null; for (const [n, i] of row.entries()) if (!open[n] && !bad) bad = round(n, i, { d, L, tiles, n, count, under, people }).why; if (bad){ why = bad; continue; } }
     const spare = SPARE*(count - open.filter(Boolean).length)/lands.length, wind = ([a, b], more) => Deck.wind(shape, shapes, a, b, ports, shut, more), wound = []; for (const l of lands){ const w = wind(l, spare); if (!w) break; wound.push(w); }
@@ -975,7 +975,7 @@ function longDeck(R, fx, row, water, edges, log, roomy, decks, least, leg = null
     const lacks = wound.reduce((n, w) => n + w.short, 0), long = lands.reduce((k, [a, b], n) => (b - a > lands[k][1] - lands[k][0] ? n : k), 0);
     if (lacks && lands.length > 1 && wound.length === lands.length && !wound[long].short){ const w = wind(lands[long], spare + lacks); if (w && !w.short){ wound[long] = w; for (const o of wound) o.short = 0; } }
     // a way that needs Surf is hard enough to come by; any other has to wind
-    if (wound.length < lands.length || (!leg && !sq.some(q => q.swim) && wound.some(w => w.short > 0))){ why = 'the way below stays too short'; continue; }
+    if (wound.length < lands.length || ((!leg || shape.snaking) && !sq.some(q => q.swim) && wound.some(w => w.short > 0))){ why = 'the way below stays too short'; continue; }
     const { d, tiles } = Deck.wooded(shape, wound), under = (x, y) => tiles.has(y*wide + x), people = Deck.riders(d, shapes), out = new Map(); why = null;
     for (const [n, i] of row.entries()){ const t = open[n] ? overLand(R, fx, sq[n], plain[n], { d, L, tiles, n, count, people, land:wound.find(w => n*N >= w.from && n*N < w.to), joined:[open[n - 1], open[n + 1]], beside:leg && leg.beside.map(b => fx.squares[b]) }) : round(n, i, { d, L, tiles, n, count, under, people }); if (t.why){ why = t.why; break; } out.set(i, t); }
     if (why) continue;
