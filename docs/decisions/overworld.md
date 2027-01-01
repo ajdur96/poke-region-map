@@ -1136,6 +1136,21 @@ In the game: [Denver's 11 squares](../cycling-road/from-the-forge-denver.png) we
 
 **Checked:** 25 of 25 seeds on the fixtures `deckRoute`, `deckMixed` and `deckCorners`. Seven roads of real regions: [Denver's I-70](../cycling-road/swings-denver.png) has 12 bends instead of 2 (ride 517 steps, walk 881), and [Arlington's I-95](../cycling-road/swings-arlington.png) swings on both sides of the river, where it had no bend. So do I-70 west of Denver and Arlington's I-495, which also turn corners. I-84 and I-5 in the Cascade region and Arlington's I-97 stay without swings: none fits there, or the way below would be too short. In the game Denver's eleven squares and the ten with four corners were walked, ridden and timed, and every step matched.
 
+### Forks (built 2027-01-01)
+
+**Decided (owner):** "Could we make it so the deck branches then comes back together?", without "such a long straight section". "Trainers on both forks, more on the shorter one though." Trees: "Can we get more creative with the tree clump shapes", and no "tree tops with no trees north of it".
+
+**Not decided, built by Claude:**
+
+- **Where:** a road from west to east parts in two once at most, over open land, and both ways are back together two or three squares later. Each way has at least two bends. Roads from north to south get no fork yet.
+- **How long a road it takes:** about five open squares in a row. On four the way below never came to 1.5 times the ride, so such a road keeps its swings.
+- **Trainers:** two on the shorter way, one on the longer, and none else in the squares of the fork. A Cycling Road still has five at most. All of them have to be beaten before the first timed ride, so both ways are ridden at least once. The timed ride itself may take either.
+- **Choice of shape:** first the ones with the most bends and no stretch of more than 40 tiles without one, where there is a choice. Then roads without a fork, as before.
+- **Trees:** twelve shapes (crescents, hooks, rings, diagonals and others), turned and mirrored, and small bumps along the edges of trees. They stand below every Cycling Road. None stands right under the deck unless the trees go on north of it.
+- **Tiles:** nine more, all pieces of Route 110's deck in other shade or with other posts.
+
+**Checked:** 20 of 20 seeds on the fixtures `deckFork` (six open squares), `deckRoute`, `deckMixed` and `deckCorners`, and seven roads of real regions. Only [Denver's I-70](../cycling-road/forks-denver.png) is long enough for a fork: ride 520 steps, walk 882. In the game it was walked, ridden past the trainers on both ways, and timed.
+
 ### The raised deck (designed 2026-12-29)
 
 **Decided (owner):**
