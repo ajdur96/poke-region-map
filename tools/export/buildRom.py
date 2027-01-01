@@ -19,6 +19,8 @@ Steps:
                   where "group" is needed only for a map the engine doesn't have yet; a new map also
                   gets an empty scripts.inc and its line in data/event_scripts.s (X4), and the name
                   banner then shows only when the name changes (OW_HIDE_REPEAT_MAP_POPUP)
+       "healLocations": where Fly lands and a blackout ends, in place of the engine's entries of the same
+                  name (tools/export/townRooms.py; fields as in tools/export/regionHealing.py)
        "encounters": a Forge wild-encounter export (tools/export/encounters.py): installs the tables,
                   switches on time-of-day encounters, and writes encounters_manifest.json next to
                   the report
@@ -56,6 +58,7 @@ import encounters  # noqa: E402
 import enginePatches  # noqa: E402
 import mapFormat as mf  # noqa: E402
 import quickStart  # noqa: E402
+import townRooms  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
 DEFAULT_ENGINE = os.path.join(os.path.expanduser('~'), '.cache', 'poke-region-map', 'pokeemerald-expansion')
@@ -158,6 +161,14 @@ def applyMaps(engine, packageDir, entries, log):
             f'the name banner shows only when the name changes')
 
 
+def applyHeals(engine, entries, log):
+    try:
+        townRooms.writeHeals(engine, entries)
+    except townRooms.TownRoomError as err:
+        raise HarnessError(f'healLocations: {err}')
+    log(f'{len(entries)} heal locations: where Fly lands and a blackout ends')
+
+
 def applyEncounters(engine, packageDir, spec, log):
     """Install the tables, then build the manifest (EN-03) from the package's Forge log."""
     try:
@@ -253,6 +264,8 @@ def main():
             step('townMap', lambda: applyTownMap(engine, packageDir, pkg['townMap'], log))
         if pkg.get('maps'):
             step('maps', lambda: applyMaps(engine, packageDir, pkg['maps'], log))
+        if pkg.get('healLocations'):
+            step('healLocations', lambda: applyHeals(engine, pkg['healLocations'], log))
         if pkg.get('encounters'):
             report['encounters'] = step('encounters', lambda: applyEncounters(engine, packageDir, pkg['encounters'], log))
             manifestPath = os.path.join(os.path.dirname(os.path.abspath(reportPath)), 'encounters_manifest.json')

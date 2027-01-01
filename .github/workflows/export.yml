@@ -147,6 +147,7 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/town3x3-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/town_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/town3x3-package --no-build --out "$RUNNER_TEMP/town"
+          python3 tests/emu/townRoomsTest.py "$RUNNER_TEMP/engine" tests/fixtures/town3x3-package --out "$RUNNER_TEMP/townRooms"
       - name: Upload the region walk screenshots
         if: always()
         uses: actions/upload-artifact@v4

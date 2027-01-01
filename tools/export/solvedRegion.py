@@ -28,6 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mapFormat as mf  # noqa: E402
+import townRooms  # noqa: E402
 from exportMap import ENGINE_PIN, PACKAGE_FORMAT  # noqa: E402
 
 ENGINE_SETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine')
@@ -479,6 +480,8 @@ def build(solved, name, start=None):
         inside.append(bikeShop(f'{folder}_BikeShop', outside, int(shop['square'] in doors)))
         shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
         shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
+    rooms, roomDoors, roomsTold, heals = townRooms.townRooms(squares, names, {i: (i in doors) + bool(shop and i == shop['square']) for i in real})
+    inside += rooms
     cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
@@ -495,7 +498,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people, 'warp_events': ([doors[i]] if i in doors else []) + ([shopDoor] if shop and i == shop['square'] else []), 'coord_events': triggers, 'bg_events': shopSign if shop and i == shop['square'] else [],
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people, 'warp_events': ([doors[i]] if i in doors else []) + ([shopDoor] if shop and i == shop['square'] else []) + roomDoors.get(i, []), 'coord_events': triggers, 'bg_events': shopSign if shop and i == shop['square'] else [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -517,12 +520,15 @@ def build(solved, name, start=None):
         patches += LOT_PATCHES
     if shop:
         patches = [*patches, 'bikeShop']
+    if rooms:
+        patches = [*patches, townRooms.PATCH]
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
         'maps': [{'file': f'maps/{n}.json', 'group': g} for n, g in
                  inGroups(group, [n[0] for n in names[:len(real)]], [n[0] for n in names[len(real):] + look]) +
                  inGroups(f'{group}Inside', [m['map']['name'] for m in inside])],
+        **({'healLocations': heals} if heals else {}),
         'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {}), **({'bike': True} if any(q.get('deck') for q in squares) else {})},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
@@ -530,7 +536,8 @@ def build(solved, name, start=None):
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'deck': q['deck']} if q.get('deck') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
-            **({'bikeShop': {'map': names[shop['square']][1], **{k: shop[k] for k in ('building', 'door', 'sign') if k in shop}, 'room': inside[-1]['map']['id'], 'mat': SHOP_MAT[0]}} if shop else {}),
+            **({'bikeShop': {'map': names[shop['square']][1], **{k: shop[k] for k in ('building', 'door', 'sign') if k in shop}, 'room': shopDoor['dest_map'], 'mat': SHOP_MAT[0]}} if shop else {}),
+            **({'rooms': roomsTold} if roomsTold else {}),
             **({'scenery': beyond} if beyond else {})},
     }
     return package, maps + inside
@@ -556,7 +563,7 @@ def main():
     solved = json.load(open(a.solved, encoding='utf-8'))
     try:
         package, maps = build(solved, a.name, start)
-    except RegionError as e:
+    except (RegionError, townRooms.TownRoomError) as e:
         sys.exit(f'ERROR: {e}')
     write(a.package, package, maps)
     print(f'wrote {len(maps)} maps to {a.package} (group gMapGroup_{a.name}); quick start {package["quickStart"]}')

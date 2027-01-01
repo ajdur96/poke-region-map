@@ -1,0 +1,12 @@
+diff --git a/data/event_scripts.s b/data/event_scripts.s
+index bc9688b6..fc781687 100644
+--- a/data/event_scripts.s
++++ b/data/event_scripts.s
+@@ -1703,6 +1703,7 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
+ 	.include "data/scripts/profile_man.inc"
+ 	.include "data/scripts/day_care.inc"
+ 	.include "data/scripts/flash.inc"
++	.include "data/scripts/town_rooms.inc"
+ 	.include "data/scripts/players_house.inc"
+ 	.include "data/scripts/berry_blender.inc"
+ 	.include "data/text/mauville_man.inc"
