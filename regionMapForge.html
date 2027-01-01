@@ -4509,11 +4509,12 @@ $('jsonBtn').onclick = async () => {
       return { id:t.id, name:t.name, mapsec:mapsecId(t.name), kind:t.kind, squares:footprint(t),
                lat:+ll.lat.toFixed(5), lng:+ll.lng.toFixed(5), start:t.id === state.startId }; }),
     routes: state.routes.map((r, i) => ({ name:r.name, mapsec:mapsecId(r.name || `Route ${r.num}`), order:r.num, customName:!!r.custom, from:r.a, to:r.b,
-      squares:paths[i].squares.length, corners:corners(paths[i].squares),
+      squares:paths[i].squares.length, path:paths[i].squares.map(({ x, y }) => ({ x, y })), corners:corners(paths[i].squares),
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
-  const cycling = cyclingRoads()[0];                // null = no road is straight enough
-  out.cyclingRoad = cycling ? { route:state.routes[cycling.routes[0]].name, routes:cycling.routes.map(i => state.routes[i].name), road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
+  // null = no road is straight enough. next: the roads that come after it, for the map solver where the first has no room on the ground (overworld/solver/cyclingPlan.js)
+  const [cycling, ...next] = cyclingRoads().slice(0, 5).map(r => ({ route:state.routes[r.routes[0]].name, routes:r.routes.map(i => state.routes[i].name), road:r.road, roadClass:r.cls, lanes:r.lanes, squares:r.squares }));
+  out.cyclingRoad = cycling ? { ...cycling, next } : null;
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
   // and how steep its land is, for sheer cliffs
   const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc, steep = await sheerSquares(); if (state.terrain !== region) return;
