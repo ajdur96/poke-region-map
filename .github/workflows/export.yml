@@ -293,6 +293,20 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/sheer-cliffs-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/sheerCliffs_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/sheer-cliffs-package --no-build --out "$RUNNER_TEMP/sheerCliffs"
+
+  build-cycling-road:
+    # The Cycling Road's regions, apart from build-city-landmarks since together they ran past 30 minutes (2027-01-01).
+    needs: round-trip
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the toolchain (engine docs/install/linux/UBUNTU.md) and the emulator library
+        # GitHub's Ubuntu mirror (azure) sometimes slows to a trickle without ever failing, so apt waits for hours.
+        # Downloads get a time limit, then a second try without that mirror; apt keeps what it already fetched.
+        # No recommended packages: they add 463 MB of C++ libraries for ARM, and the engine is C.
+        timeout-minutes: 15
+        run: bash tools/export/ciToolchain.sh
       - name: Build two squares under the Cycling Road, ride its deck over their seam and walk back below it (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/cycling-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/cyclingRoad_report.json"
