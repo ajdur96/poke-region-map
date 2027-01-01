@@ -34,6 +34,8 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `plan.js` | Readies the kept planner's routes for water: ports slide to dry ground, paths cross water only straight, bank to bank. |
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
 | `fromPlan.js` | A whole region's plan made into the solver's input: which routes are dirt, tidied water, sea routes, squares seen past the edge. |
+| `fromForge.js` | A region exported by the Forge made into the plan `fromPlan.js` reads: `node overworld/solver/fromForge.js regionMap.json OUT.json [--near N]`, then `runPair.js OUT.json`. |
+| `cyclingPlan.js` | Finds the longest stretch of the Forge's Cycling Road that has room on the solver's ground. |
 | `testHarbor.js` | Tests: a bay over square corners, a sea route, dirt from town to town (fixture `harbor`). |
 | `relief.js` | Rock terraces with stairs (one or two levels) and one-way ledges, highest real ground first. Tests: `testRelief.js` (fixture `hills3x3`). |
 | `mountain.js` | The mountain over a cave that goes up: cliff terraces running off the square's top edge, never seen to end. Tests: `testLandmarks.js` (fixture `caves`). |

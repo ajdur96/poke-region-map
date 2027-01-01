@@ -430,11 +430,22 @@ def deckScripts(folder, deck, trainer, trainers):
     return text or None, triggers, people
 
 
+def cyclistsOf(squares, real):
+    """The squares with a trainer on the deck and who it is, from one end to the other. A road with room for more than there are has them spread over its length."""
+    room = sorted((i for i in real if squares[i].get('deck', {}).get('rider')), key=lambda i: (squares[i]['x'], squares[i]['y']))
+    last = len(CYCLISTS) - 1
+    if len(room) > len(CYCLISTS):
+        room = [room[round(k*(len(room) - 1)/last)] for k in range(len(CYCLISTS))]
+    return dict(zip(room, CYCLISTS))
+
+
 def build(solved, name, start=None):
     if not solved.get('ok'):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
     squares = solved['squares']
     real = [i for i, q in enumerate(squares) if not q.get('look')]              # the others are only seen, past the edge
+    cyclists = cyclistsOf(squares, real)
+    squares = [{**q, 'deck': {k: v for k, v in q['deck'].items() if k != 'rider'}} if q.get('deck') and i not in cyclists else q for i, q in enumerate(squares)]
     tilesets = [q.get('secondary', solved['secondary']) for q in squares]       # O8a: a bridge square brings its own
     for sec in tilesets:
         if sec not in TILESETS:
@@ -479,7 +490,6 @@ def build(solved, name, start=None):
         inside.append(bikeShop(f'{folder}_BikeShop', outside, int(shop['square'] in doors)))
         shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
         shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
-    cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
