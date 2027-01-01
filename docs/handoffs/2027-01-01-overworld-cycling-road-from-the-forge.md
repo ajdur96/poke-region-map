@@ -6,5 +6,5 @@
 4. **Exports from before this** have no route squares and are refused. Load them in the Forge and export again.
 5. **Checked:** `testFromForge.js` (real exports in `tests/fixtures/forge/`), `testDeck.js`, and in `export.yml` the timed ride and the bike shop on `tests/fixtures/forge-road-package` (Denver's I-70, 11 squares).
 6. **Decisions logged:** overworld.md › Cycling Road › From the Forge.
-7. **Known limits:** whole regions often stop at a landmark or a gym without room, away from the road. No bends between the ends of a road from west to east.
+7. **Known limits:** whole regions often stop at a landmark or a gym without room, away from the road.
 8. **Next step, on the owner's go:** make whole regions solve in one go.

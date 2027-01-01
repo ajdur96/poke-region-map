@@ -2670,9 +2670,8 @@ function drawWeather(){
 function drawCyclingRoad(){                             // a pink line with a white edge along the squares it takes
   if (exportMode || !$('showCycling').checked) return;
   const run = cyclingRoads()[0]; if (!run) return;
-  const a = run.squares[0], b = run.squares[run.squares.length - 1];
-  const x = Math.min(a.x, b.x)*TILE + 3, y = Math.min(a.y, b.y)*TILE + 3, w = Math.abs(a.x - b.x)*TILE + 2, h = Math.abs(a.y - b.y)*TILE + 2;
-  px(x - 1, y - 1, w + 2, h + 2, '#ffffff'); px(x, y, w, h, '#e0218a');
+  for (const [edge, col] of [[1, '#ffffff'], [0, '#e0218a']]) for (const [i, b] of run.squares.entries()){ const a = run.squares[Math.max(0, i - 1)];      // square by square, for it may turn
+    px(Math.min(a.x, b.x)*TILE + 3 - edge, Math.min(a.y, b.y)*TILE + 3 - edge, Math.abs(a.x - b.x)*TILE + 2 + 2*edge, Math.abs(a.y - b.y)*TILE + 2 + 2*edge, col); }
 }
 function drawAnts(){                                   // marching ants along the selected route's centre line
   if (!state.sel || state.sel.type !== 'route' || !state.routes[state.sel.idx]) return;
