@@ -838,7 +838,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Checks for it:** `testMarketTown.js`, fixture `marketTown`. In game: Crystal City 431 of 431 steps and 3,054 of 3,054 tiles on screen, the balloons' four frames included; Seven Corners (2 squares, plain) 1,427 of 1,427 steps and 6,109 of 6,109 tiles.
 - **All of Arlington in one go (2026-12-26):** 138 squares to play and 142 of scenery, with its cities, landmarks and hills. It took four fixes (Claude): a causeway keeps out of a square's corners, a road that comes in along the line where a city's own tiles begin stays dirt until it is past it, a town whose ways in all lie along its top may run a street back up beside a house, and every garden is checked against its fence.
 - **More maps than a group holds:** a map group has room for 255 maps, and the player can only enter the first 127 (the save keeps the number in a signed byte). `solvedRegion.py` goes on into a second group, `gMapGroup_<name>2`, with the maps to enter first.
-- **Not yet:** rooms behind the doors other than the Center's and the Mart's, and the encounter tables of a city's wild ground. The solver takes `plan.cities`; the step from the Forge's export to that plan is still a script outside the repo.
+- **Not yet:** rooms behind the doors other than the Center's and the Mart's, and the encounter tables of a city's wild ground. The solver takes `plan.cities`, and since 2027-01-01 `overworld/solver/fromForge.js` makes that plan from the Forge's export.
 
 ### Pokémon Centers and Marts (built 2026-12-31)
 
@@ -937,7 +937,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30, the bike shop 2026-12-31)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30, the bike shop 2026-12-31, the Forge's own pick 2027-01-01)
 
 **Decided (owner):**
 
@@ -1067,7 +1067,44 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 **Checked:** 10 of 10 small towns on two layouts got Mauville's shop. Three cities, one in each city look, got a house and a sign. [In the game](../cycling-road/bike-shop-in-the-game.png) (`tests/emu/bikeShopTest.py`) the sign was read, the Mach Bike taken and the shop left again, in [the town by the river](../cycling-road/bike-shop-town.png) and in a paved city.
 
-**Waits for the owner:** Mauville's shop on plain grass with a dirt street in front (`bike-shop` in `approvedPairs.json`), which Emerald never shows.
+**Approved by the owner (2026-12-31, "Merge it"):** Mauville's shop on plain grass with a dirt street in front (`bike-shop` in `approvedPairs.json`), which Emerald never shows.
+
+### From the Forge (built 2027-01-01)
+
+**Decided (owner):** "Read the Forge's real pick" (from a card, 2027-01-01): the solver builds the road the Forge export chose, bike shop included, instead of test maps.
+
+**How it works** (Claude's design):
+
+- **The export** now says which squares every route runs through, and after the picked road the next four in the Forge's order (`cyclingRoad.next`). An older export is refused with the advice to load it in the Forge and export it again.
+- **Reading it (`overworld/solver/fromForge.js`):** land, towns, routes, landmarks and sea become the plan `fromPlan.js` takes. `--near N` keeps only the squares within N of the road, for a quick look.
+- **Fitting the road (`cyclingPlan.js`):** the Forge doesn't know about streets and rivers inside a square. So the deck alone is tried on the solver's own ground: the whole road first, then ever shorter stretches down to 3 squares, each with the way below on one side or the other. Where no stretch fits, the next road has its turn. The solver's notes say what was built.
+- **Bends at the ends come before houses, and length comes before bends.** With land above and below its squares, the deck used to keep 8 rows off both edges, and a bend needs every row that leaves. Now it keeps 4 rows off a neighbour that is drawn with General's tiles only, because such a neighbour can share the deck's tileset. Where towns still leave no room, the road goes straight down its ramp.
+- **Trainers:** Emerald has five. A road with room for more has them spread over its length. An end in a crowded town may have none.
+- **The bike shop:** where Mauville's building finds no place in a town on the road, one of the houses is the shop.
+- **Dirt** below the deck comes from next door or not at all, so no loose patch is left at a map's edge.
+
+**Checked:** the real Forge page made 11 regions, with real elevation and water and the bundled roads (OpenStreetMap's lanes can't be reached from the cloud box). The country round each road was solved with all gates passed.
+
+| Region | Road | Squares built | Bends |
+| --- | --- | --- | --- |
+| Arlington | I-95 | 6 of 6 | none, towns in the way |
+| Denver | I-70 | 11 of 11 | 2 |
+| Chicago | I-88 | 7 of 7 | 1 |
+| San Francisco | I-680 | 5 of 5 | swings, north to south |
+| Tampa Bay | I-4 | 5 of 5 | 2 |
+| Atlanta | I-285 | 4 of 5 | 2 |
+| Cascade | I-5, its second stretch | 4 of 4 | 2 |
+| Wasatch | I-15 | 4 of 5 | none, towns in the way |
+| Boston | I-90 | 3 of 4 | 1 |
+| Phoenix | SR-202 | 3 of 3 | swings, north to south |
+| Hampton Roads | I-264 | 3 of 3 | none, a town in the way |
+
+In the game: [Denver's 11 squares](../cycling-road/from-the-forge-denver.png) were walked, ridden and timed, and a bike taken in the shop. So were [Arlington's 6](../cycling-road/from-the-forge-arlington.png).
+
+**Not yet:**
+
+- **Whole regions in one go.** Phoenix solved whole (71 squares). Arlington (94) and Wasatch (87) stopped at squares away from the road: landmarks without room and, in Wasatch, a gym.
+- **Bends between the ends** of a road from west to east. Only roads from north to south swing there.
 
 ### The raised deck (designed 2026-12-29)
 

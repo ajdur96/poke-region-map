@@ -58,7 +58,7 @@ function drawPair(asked, opts){
   // the Cycling Road: who offers the timed ride at each ramp, on the ground as it was solved, and how long the ride is
   for (const m of maps) if (m.deck && m.deck.ramp) m.deck.host = Deck.host(m.blocks, m.w, m.deck.ramp.foot);
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery, fx.diagonals);
-  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
+  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).filter(i => !fx.squares[i].deck).length) : 0);
   for (const d of gameplay.decks || []) d.seam.split('|').forEach((i, k) => { if (maps[i].deck.ramp) Object.assign(maps[i].deck, { end:k ? 'E' : 'W', ride:d.ride }); });
   const visual = G.visual(atlas, fx.secondary, maps);
   const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));

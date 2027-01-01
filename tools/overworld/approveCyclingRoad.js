@@ -48,7 +48,7 @@ function shopPairs(){
     if (!y) for (const b of edge.south[0]) add('south', b, m); });
   const list = d => [...set[d]].sort((a, b) => a - b).map(p => [(p/1024) | 0, p % 1024]); return { east:list('east'), south:list('south') };
 }
-const shop = () => ({ id:'bike-shop', secondary:'cyclingroad', status:'waits for the owner to see it', why:"Mauville's bike shop in a small town, on plain grass with a dirt street along its front, where Mauville has its own paving and a trodden path. Written by tools/overworld/approveCyclingRoad.js", cells:[], ...shopPairs() });
+const shop = () => ({ id:'bike-shop', secondary:'cyclingroad', status:'approved by the owner, 2026-12-31', why:"Mauville's bike shop in a small town, on plain grass with a dirt street along its front, where Mauville has its own paving and a trodden path. Written by tools/overworld/approveCyclingRoad.js", cells:[], ...shopPairs() });
 module.exports = { make, shop };
 if (require.main === module){
   let same = true, lines = fs.readFileSync(FILE, 'utf8').split('\n');

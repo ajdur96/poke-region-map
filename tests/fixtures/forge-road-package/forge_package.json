@@ -1,0 +1,832 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "cyclingRoad",
+    "bikeShop"
+  ],
+  "maps": [
+    {
+      "file": "maps/LongRoad_14_5.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_15_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_16_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_17_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_18_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_19_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_20_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_21_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_22_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_23_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_24_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_15_5.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_25_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_22_3.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_13_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_14_4.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_13_5.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_13_6.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_14_6.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_15_6.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_16_5.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_16_6.json",
+      "group": "gMapGroup_LongRoad"
+    },
+    {
+      "file": "maps/LongRoad_25_4_BikeShop.json",
+      "group": "gMapGroup_LongRoadInside"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_LONGROAD_14_5",
+    "x": 17,
+    "y": 18,
+    "bike": true
+  },
+  "region": {
+    "name": "LongRoad",
+    "source": "",
+    "squares": [
+      {
+        "x": 14,
+        "y": 5,
+        "map": "MAP_LONGROAD_14_5",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        },
+        "hill": {
+          "stairs": [
+            22,
+            28
+          ],
+          "top": [
+            22,
+            27
+          ],
+          "tiers": 1
+        },
+        "ledges": [
+          {
+            "x": 4,
+            "y": 15,
+            "w": 9
+          },
+          {
+            "x": 25,
+            "y": 15,
+            "w": 7
+          }
+        ]
+      },
+      {
+        "x": 15,
+        "y": 4,
+        "map": "MAP_LONGROAD_15_4",
+        "openings": {
+          "S": [
+            1275,
+            1276,
+            1277,
+            1278,
+            1279
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              13,
+              19
+            ],
+            "landing": [
+              [
+                13,
+                18
+              ],
+              [
+                14,
+                18
+              ]
+            ],
+            "top": [
+              [
+                13,
+                17
+              ],
+              [
+                14,
+                17
+              ]
+            ]
+          },
+          "rider": {
+            "x": 28,
+            "y": 22,
+            "face": "E",
+            "sight": 3
+          },
+          "host": {
+            "x": 15,
+            "y": 19,
+            "face": "W"
+          },
+          "end": "W",
+          "ride": 406
+        }
+      },
+      {
+        "x": 16,
+        "y": 4,
+        "map": "MAP_LONGROAD_16_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        }
+      },
+      {
+        "x": 17,
+        "y": 4,
+        "map": "MAP_LONGROAD_17_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 20,
+            "y": 22,
+            "face": "E",
+            "sight": 3
+          }
+        },
+        "ledges": [
+          {
+            "x": 21,
+            "y": 32,
+            "w": 4
+          }
+        ]
+      },
+      {
+        "x": 18,
+        "y": 4,
+        "map": "MAP_LONGROAD_18_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        },
+        "ledges": [
+          {
+            "x": 17,
+            "y": 32,
+            "w": 6
+          },
+          {
+            "x": 18,
+            "y": 19,
+            "w": 5
+          }
+        ]
+      },
+      {
+        "x": 19,
+        "y": 4,
+        "map": "MAP_LONGROAD_19_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        }
+      },
+      {
+        "x": 20,
+        "y": 4,
+        "map": "MAP_LONGROAD_20_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 9,
+            "y": 23,
+            "face": "E",
+            "sight": 3
+          }
+        },
+        "ledges": [
+          {
+            "x": 10,
+            "y": 15,
+            "w": 4
+          },
+          {
+            "x": 7,
+            "y": 30,
+            "w": 9
+          }
+        ]
+      },
+      {
+        "x": 21,
+        "y": 4,
+        "map": "MAP_LONGROAD_21_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        },
+        "ledges": [
+          {
+            "x": 9,
+            "y": 31,
+            "w": 7
+          },
+          {
+            "x": 3,
+            "y": 31,
+            "w": 4
+          }
+        ]
+      },
+      {
+        "x": 22,
+        "y": 4,
+        "map": "MAP_LONGROAD_22_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "N": [
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        }
+      },
+      {
+        "x": 23,
+        "y": 4,
+        "map": "MAP_LONGROAD_23_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad",
+          "rider": {
+            "x": 11,
+            "y": 22,
+            "face": "W",
+            "sight": 3
+          }
+        }
+      },
+      {
+        "x": 24,
+        "y": 4,
+        "map": "MAP_LONGROAD_24_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ],
+          "E": [
+            287,
+            323,
+            359,
+            395,
+            431
+          ]
+        },
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad"
+        },
+        "ledges": [
+          {
+            "x": 6,
+            "y": 31,
+            "w": 5
+          }
+        ]
+      },
+      {
+        "x": 15,
+        "y": 5,
+        "map": "MAP_LONGROAD_15_5",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "N": [
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "drawn": [
+          [
+            20,
+            5,
+            6,
+            5
+          ],
+          [
+            10,
+            12,
+            4,
+            4
+          ],
+          [
+            11,
+            4,
+            4,
+            4
+          ],
+          [
+            4,
+            6,
+            4,
+            4
+          ],
+          [
+            28,
+            8,
+            4,
+            4
+          ]
+        ]
+      },
+      {
+        "x": 25,
+        "y": 4,
+        "map": "MAP_LONGROAD_25_4",
+        "openings": {
+          "W": [
+            252,
+            288,
+            324,
+            360,
+            396
+          ]
+        },
+        "drawn": [
+          [
+            21,
+            4,
+            4,
+            4
+          ],
+          [
+            8,
+            4,
+            4,
+            4
+          ],
+          [
+            27,
+            4,
+            4,
+            4
+          ]
+        ],
+        "deck": {
+          "seam": [
+            22,
+            23
+          ],
+          "secondary": "cyclingroad",
+          "ramp": {
+            "foot": [
+              19,
+              23
+            ],
+            "landing": [
+              [
+                19,
+                22
+              ],
+              [
+                20,
+                22
+              ]
+            ],
+            "top": [
+              [
+                19,
+                21
+              ],
+              [
+                20,
+                21
+              ]
+            ]
+          },
+          "rider": {
+            "x": 7,
+            "y": 22,
+            "face": "W",
+            "sight": 3
+          },
+          "host": {
+            "x": 21,
+            "y": 23,
+            "face": "W"
+          },
+          "end": "E",
+          "ride": 406
+        }
+      },
+      {
+        "x": 22,
+        "y": 3,
+        "map": "MAP_LONGROAD_22_3",
+        "openings": {
+          "S": [
+            1283,
+            1284,
+            1285,
+            1286,
+            1287
+          ]
+        },
+        "drawn": [
+          [
+            18,
+            17,
+            4,
+            4
+          ],
+          [
+            28,
+            19,
+            4,
+            4
+          ],
+          [
+            11,
+            16,
+            4,
+            4
+          ],
+          [
+            25,
+            11,
+            4,
+            4
+          ]
+        ]
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 11,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 11,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "side": "E"
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "side": "E"
+      },
+      {
+        "a": 5,
+        "b": 6,
+        "side": "E"
+      },
+      {
+        "a": 6,
+        "b": 7,
+        "side": "E"
+      },
+      {
+        "a": 7,
+        "b": 8,
+        "side": "E"
+      },
+      {
+        "a": 8,
+        "b": 9,
+        "side": "E"
+      },
+      {
+        "a": 9,
+        "b": 10,
+        "side": "E"
+      },
+      {
+        "a": 10,
+        "b": 12,
+        "side": "E"
+      },
+      {
+        "a": 13,
+        "b": 8,
+        "side": "S"
+      }
+    ],
+    "bikeShop": {
+      "map": "MAP_LONGROAD_25_4",
+      "building": "house",
+      "door": [
+        28,
+        7
+      ],
+      "sign": [
+        26,
+        7
+      ],
+      "room": "MAP_LONGROAD_25_4_BIKESHOP",
+      "mat": [
+        3,
+        8
+      ]
+    },
+    "scenery": [
+      {
+        "map": "MAP_LONGROAD_13_4"
+      },
+      {
+        "map": "MAP_LONGROAD_14_4"
+      },
+      {
+        "map": "MAP_LONGROAD_13_5"
+      },
+      {
+        "map": "MAP_LONGROAD_13_6"
+      },
+      {
+        "map": "MAP_LONGROAD_14_6"
+      },
+      {
+        "map": "MAP_LONGROAD_15_6"
+      },
+      {
+        "map": "MAP_LONGROAD_16_5"
+      },
+      {
+        "map": "MAP_LONGROAD_16_6"
+      }
+    ]
+  }
+}
