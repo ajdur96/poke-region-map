@@ -434,7 +434,7 @@ The generator answers four separate questions per table (zone × method × time 
 - Time-of-day tables and multiple slots count as one appearance.
 - Regional forms may share tables. No penalty between a dungeon and its containing map.
 - Most constrained zones are filled first.
-- Region-wide repeat factor: Familiar ↔ Diverse slider ×0.5–×1.0, default ×0.75. (The slider was removed 2026-12-29: 0.85 before restoration, 0.75 after; Stage 7.) Why: the user chooses consistency vs variety; halving was too harsh.
+- Region-wide repeat factor: Familiar ↔ Diverse slider ×0.5–×1.0, default ×0.75. (The slider was removed 2026-12-29: 0.90 before restoration, 0.65 after since 2026-12-31; Stage 7.) Why: the user chooses consistency vs variety; halving was too harsh.
 - **Opportunity-adjusted repeat penalty (decided 2026-11-24).** The penalty depends on how many zones a species is suitable for: R_i = r^(appearances_i ÷ expected_i), where r is the Familiar ↔ Diverse slider value and expected_i grows with the share of zones the species is suitable for. Widespread species stay widespread; specialists are penalized after a few appearances. The slider remains the overall control. Test against the flat factor on Arlington.
   - Earlier version (changed): flat factor, same penalty per repeat for every species.
 
@@ -494,13 +494,21 @@ The generator answers four separate questions per table (zone × method × time 
       - A town map is restored too: it keeps its Pokémon and gains 2 to 4, scored with its pavement because towns are urban.
       - Each dungeon floor gains up to 2 new Pokémon and the whole dungeon up to 4, because a cave has no natural land to measure.
       - "Nobody disappears" means every Pokémon keeps one of the maps it had before. That way it also holds while only some biomes are restored.
-      - The two sets use a repeat factor of 0.85 and 0.75.
+      - The two sets use a repeat factor of 0.90 and 0.65 (0.85 and 0.75 until 2026-12-31).
       - Until the livestock map is in the Forge, livestock Pokémon get the farm boost on every farm square.
       - Farm herds are 1.5 times likelier to be picked and twice as common once picked.
+    - **Mature Pokémon wait for restoration (owner, 2026-12-31; built):** the most mature 35% of the region's families, by the pioneer to mature score, are on no map until its biome is restored. Nor is anybody as mature as they are. The repeat factor is 0.90 before and 0.65 after (was 0.85 and 0.75).
+      - Why (owner): the regions have "too many Pokemon to start out with in the unrestored Dex", and the jump should be "higher, more noticeable".
+      - Species, before then after: Cascade 319 and 553 (was 466 and 568), Wasatch 338 and 583 (was 499 and 564). The longest list to catch falls from 83 to 56.
+      - **Who never waits:** families that don't come back because a habitat got better. *Polluted places:* a Pokédex entry says the family lives in, feeds on or was born from pollution, dirty water or waste (Grimer, Alolan Grimer, Trubbish, Magikarp, Corphish). *Towns and mines:* at least half its habitat is Town, Urban or Mine. *Farms:* the farm list below, without Swinub, which lives in caves. The owner called this "a good plan"; the rules are Claude's.
+      - The Pokédex search covered every English entry of the mature families, and Claude read each match. Hardy alone doesn't count, so Basculin waits.
+      - A family that waited and finds no map after restoration gets a better chance, a few times. 79 of Cascade's 92 and 94 of Wasatch's 97 find one.
+      - **Cost:** a newcomer leads by day on 44 of Cascade's 133 maps and 17 of Wasatch's 110. The test now allows under 40% (Claude's number). Cascade's one built shoreline map (MT3) has 2 of the 3 helpers its task needs; it had 3.
+      - Rejected: the same 35% idea at 25% with 0.95 and 0.65 (Foongus on 76% of Cascade's maps), at 45% with 0.85 and 0.5, and only widening the repeat factors (at 1.0 before, Natu is on 93% of Cascade's maps).
     - **Fair ranking on restored maps (owner, 2026-12-28, picked on a card; built):** new and old Pokémon are ranked together, but the old ones keep the repeat penalty they had before. Each slot, biggest first, goes to whoever is furthest below its share.
       - Before this, restoration marked residents down a second time at 0.75, and the leftover big slot could lift second place over first. A newcomer led by day on 45 of Arlington's 133 maps with grass; now on 18. The slots missed the scores by 16% of encounters; now by 7%.
       - Newcomers get 23% of Arlington's daytime encounters. Species counts don't change.
-      - On the regions exported again 2026-12-31, a newcomer leads by day on 28 of Cascade's 133 maps and 21 of Wasatch's 110. The test now allows under 25% (Claude's number; it was 20%).
+      - On the regions exported again 2026-12-31, a newcomer led by day on 28 of Cascade's 133 maps and 21 of Wasatch's 110. See the item above for the numbers since.
       - Rejected: residents always first (newcomers get 11%), fair slots only (newcomers still lead on 45 maps). Also tested: a fixed third for newcomers (they lead on 27).
       - The tables before restoration, and the game's today, still use the old way of filling slots.
   - **In game (built 2026-12-29):** the Forge's ENCOUNTER TABLES button now writes both sets, and the region block holds two entries for every map: before and after. One flag per biome, `FLAG_RESTORED_T1` to `FLAG_RESTORED_SM1`, tells the game which entry counts. A task ends with `setflag FLAG_RESTORED_T2`, and every map of that biome switches from the next encounter on. Other biomes keep their tables, and the save keeps the flag.
@@ -543,7 +551,7 @@ The generator answers four separate questions per table (zone × method × time 
       - Longest list, every family then locals: Arlington 100 and 65, Chesapeake 84 and 60, Cascade 94 and 55, Wasatch 90 and 63, Page 72 and 61, Vatnajökull 103 and 79. Every family is a local in at least one biome. Any member of a family counts.
       - Rejected: moving the repeat factor toward familiar in large biomes ("too bland, too many squares the same"), and moving it until no list passes 80. Also not taken: skipping families found on one map, and a flat limit of 50.
       - A new region could still pass 80. The game has to show who is a local and who is a visitor.
-      - Wasatch exported again 2026-12-31 passes it: 83 locals in its forests (44 maps), 73 in towns. The test now allows 85 (Claude's reading of "about 80").
+      - Wasatch exported again 2026-12-31 passed it with 83 locals in its forests, until mature Pokémon started to wait for restoration. Now the longest list is 56.
       - The Dex that opens a biome's minigame uses the same rule on the after tables (Claude's reading).
   - **Caught, not seen**; any member of the evolution family counts.
   - **A catch counts in every habitat the species lives in.** Why (owner): the point is learning about the habitat, not a monotonous catching exercise.

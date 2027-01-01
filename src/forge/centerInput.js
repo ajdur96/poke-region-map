@@ -16,7 +16,8 @@ function parse(text){
   if (Math.abs(lng) > 180) return { error:'Longitude must be between -180 and 180.' };
   return { lat, lng };
 }
-const format = c => `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+const wrap = lng => lng >= -180 && lng <= 180 ? lng : ((lng + 180)%360 + 360)%360 - 180;      // the map can be panned past the date line
+const format = c => `${c.lat.toFixed(5)}, ${wrap(c.lng).toFixed(5)}`;
 
 const api = { parse, format };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CenterInput = api;

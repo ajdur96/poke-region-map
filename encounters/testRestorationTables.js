@@ -13,6 +13,12 @@ ok(w('cliff', 'onix') && w('cliff', 'skiddo') && w('cliff', 'numel') && !w('clif
 ok(w('haunted', 'gastly') && !w('haunted', 'pidgey') && w('suburbs', 'pidove') && !w('suburbs', 'miltank'), 'haunted places bring ghosts, suburbs bring town Pokémon');
 ok([...RT.HERD].every(n => rep.has(n)), 'every farm Pokémon is a basic stage the tables can use: ' + [...RT.HERD].filter(n => !rep.has(n)));
 
+// who waits for restoration
+const fam = n => ({ rep:rep.get(n) }), waits = RT.heldBack(['lapras', 'onix', 'larvitar', 'hoothoot', 'pidgey', 'rattata', 'caterpie', 'zigzagoon', 'wurmple', 'hoppip'].map(fam)).map(f => f.rep.name);
+ok(waits.length === 4 && ['lapras', 'onix', 'larvitar', 'hoothoot'].every(n => waits.includes(n)), 'the most mature third waits: ' + waits);
+ok(['grimer', 'trubbish', 'magikarp', 'corphish', 'miltank', 'ponyta', 'abra', 'drifloon'].every(n => RT.neverWaits(rep.get(n))) && !['gulpin', 'swinub', 'basculin', 'lapras'].some(n => RT.neverWaits(rep.get(n))), 'polluted places, farms, towns and mines keep their Pokémon from the start');
+ok([...RT.TOUGH, 'farfetchd', 'psyduck'].every(n => rep.has(n)), 'the lists of who never waits hold basic stages the tables can use');
+
 // the two regions in the repo; an export from before 2026-12-30 gets its climate, slope and one dungeon of each sort added here
 const env = read('tools/experiments/habitatTags/squareEnv.json').regions;
 function region(name, file){
@@ -41,6 +47,9 @@ for (const res of regions) for (const seed of [1, 2]){
   const on = s => { const c = {}; for (const z of s) if (kind.get(z.id) !== 'dungeon') names(z).forEach(n => { c[n] = (c[n] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
   const top = on(r.after.zones); ok(top[1] <= Math.floor(0.35*open.length), `no family on more than 35% of the outdoor maps: ${on(r.before.zones).join(' ')} before, ${top.join(' ')} after, of ${open.length}`);
 
+  const early = r.waited.filter(w => [...B.values()].some(z => names(z).has(w.name))), back = r.waited.filter(w => w.back).length;
+  ok(r.waited.length > 20 && !early.length, `${r.waited.length} families wait for restoration, none is there before it ` + early.map(w => w.name));
+  ok(back >= 0.85*r.waited.length, `${back} of them find a map after it`);
   const strayed = [], reason = (id, n) => (r.info.moved[id] || []).includes(n) || r.tagged[id].before.includes(n);
   for (const [id, b] of B) for (const n of names(b)) if (!names(A.get(id)).has(n) && !reason(id, n)) strayed.push(`${n} at ${b.name}`);
   ok(!strayed.length, 'a Pokémon only leaves a map because of the cap or a faded tag ' + strayed.slice(0, 4));
@@ -57,7 +66,7 @@ for (const res of regions) for (const seed of [1, 2]){
   const off = mean(days.map(id => { const got = new Map(EG.tableShares(A.get(id).tables.grass.Day, 'grass')); return log(A, id).reduce((a, c) => a + Math.abs(c.share - got.get(c.name)), 0)/2; }));
   ok(off < 0.1, `the slots miss the shares by ${(100*off).toFixed(1)}% on average`);
   const lead = days.filter(id => r.info.added[id].includes(EG.tableShares(A.get(id).tables.grass.Day, 'grass')[0][0])).length;
-  ok(lead < 0.25*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
+  ok(lead < 0.4*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
 
   // tags
   const share = (s, id, tag) => { const z = s.get(id), out = Object.entries(z.tables.grass || {}).map(([t]) => z.log.tables['grass ' + t].chosen.filter(c => r.tagged[id][s === B ? 'before' : 'after'].includes(c.name) && (!tag || w(tag, c.name))).reduce((a, c) => a + c.share, 0)); return Math.max(0, ...out); };
@@ -72,7 +81,7 @@ for (const res of regions) for (const seed of [1, 2]){
   for (const [s, gen] of [['before', r.before], ['after', r.after]]){
     const all = new Set(Object.values(r.dex).flatMap(d => d[s])), need = new Set(Object.values(r.locals).flatMap(d => d[s])), most = Math.max(...Object.values(r.locals).map(d => d[s].length));
     ok(all.size === need.size && Object.entries(r.locals).every(([b, d]) => d[s].length && d[s].every(n => r.dex[b][s].includes(n))), `everybody is a local somewhere ${s} restoration: ${need.size} families`);
-    if (s === 'before') ok(most <= 85, `the longest list to catch is ${most} (about 80, at most 85)`);
+    if (s === 'before') ok(most <= 80, `the longest list to catch is ${most} (at most 80)`);
     const lone = Object.keys(r.locals).find(b => gen.zones.filter(z => r.biome.get(z.id).biome === b).length === 1);
     if (lone) ok(r.locals[lone][s].length === r.dex[lone][s].length, 'on a biome\'s only map, everybody is a local');
   }
