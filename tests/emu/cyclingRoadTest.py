@@ -66,8 +66,8 @@ def main():
     overworld, battle = ((symbol[n] | 1).to_bytes(4, 'little').hex() for n in ('CB2_Overworld', 'BattleMainCB2'))
 
     seen = {cellOf[r] for r in rwt.ridersOf(squares.values())}
-    riders = sorted((s for s in squares.values() if s.get('deck', {}).get('rider')), key=lambda s: (s['deck'].get('at', 0), s['x'], s['y']))          # an end in a crowded town may have none
-    first, firstMap = riders[0]['deck']['rider'], riders[0]['map']
+    riders = [(r, s['map']) for s in sorted((s for s in squares.values() if s.get('deck')), key=lambda s: (s['deck'].get('at', 0), s['x'], s['y'])) for r in s['deck'].get('riders', [])]          # an end in a crowded town may have none
+    first, firstMap = riders[0]
     trainer = cellOf[(firstMap, first['x'], first['y'])]
     ahead, back = {'W': ((-1, 0), 'RIGHT'), 'E': ((1, 0), 'LEFT'), 'N': ((0, -1), 'DOWN'), 'S': ((0, 1), 'UP')}[first['face']]
     inSight = lambda k: (trainer[0] + ahead[0]*k, trainer[1] + ahead[1]*k)          # noqa: E731
@@ -132,7 +132,14 @@ def main():
     refused()
     do('tap|on the bike|SELECT|60')
     route('to the west ramp', grid, west['foot'])
-    route('over, untimed', road, east['foot'])
+    # where the road forks both ways are ridden: past each of their trainers, in the lane beside them
+    height = 3
+    for r, m in riders:
+        if r.get('fork'):
+            x, y = cellOf[(m, r['x'], r['y'])]
+            route('past a trainer where the road forks', road, next(c for c in ((x, y - 1), (x, y + 1)) if road.get(c, (False, 0))[0] and road[c][1] in (4, 15)), height)
+            height = 4
+    route('over, untimed', road, east['foot'], height)
     is_('nobody timed it', 'sRidingFrom', 0)
     for n, f in PRIZES.items():
         flag(f'no prize for {n}', f, 0)
