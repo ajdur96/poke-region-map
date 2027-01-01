@@ -6046,8 +6046,7 @@ const RULES = {
   rarePower:0.5, rareMax:3,                   // a rare type is at most 3 times likelier, a common one at most 3 times less
   repeatBefore:0.90, repeatAfter:0.65,        // Familiar to Diverse (owner, 2026-12-31)
   holdBack:0.35,                              // of the region's families, the most mature ones, wait for restoration (owner, 2026-12-31)
-  roomTries:4, roomFor:1.5,                   // a family that waited and found no map after is this much likelier to be picked on the next try
-  newRank:0.8,                                // share of its score a new Pokémon keeps when a restored table is ranked
+  newRank:0.8,                                // share of its score a new Pokémon keeps when a restored table is ranked (Claude's, the owner hasn't decided)
   add:[2, 4], addFloor:2, addDungeon:4,       // new Pokémon per map; per dungeon floor and per whole dungeon (Claude's: a cave has no natural land to measure)
   keepAlpha:0.2,                              // flatter tables after, so everyone fits
   capShare:0.35,                              // of outdoor maps, only after
@@ -6158,8 +6157,6 @@ function build(profiles, res, opt = {}){
   const rare = rareIn(before), capN = Math.floor(RULES.capShare*open.length + 1e-9), homes = {}, held = {}, mustStay = new Set(), saved = [];
   for (const z of open) for (const n of had[z.id] || []) (homes[n] = homes[n] || []).push(z.id);
   const paid = Object.fromEntries(before.zones.map(z => [z.id, Object.fromEntries(Object.values(z.log.tables).flatMap(l => l.chosen.map(c => [c.name, c.repeat])))]));
-  const roomless = new Map();                 // families that waited and have no map yet -> how much likelier they get
-  const newRare = p => rare(p)*(roomless.get(p.name) || 1);
   let after, gone, tries = 0, changed;
   do {
     // a family over the cap keeps the maps that fit it best, and leaves the others
@@ -6174,7 +6171,7 @@ function build(profiles, res, opt = {}){
       keep[id] = Object.fromEntries(Object.entries(t).map(([m, byT]) => [m, new Set(Object.values(byT).flat().filter(n => !left(id, n) && nativeAt(id, m, n)))]));
       from[id] = new Set(Object.values(t.grass || {}).flat().filter(n => !left(id, n) && !nativeAt(id, 'grass', n)));
     }
-    after = run(rA, { tags:tagShares('after'), rare, newRare, newRank:RULES.newRank, paid, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
+    after = run(rA, { tags:tagShares('after'), rare, newRare:rare, newRank:RULES.newRank, paid, keep, from, add, addDungeon:RULES.addDungeon, before:had, held, keepAlpha:RULES.keepAlpha, capN, claims });
     changed = false;
     const now = new Map(after.zones.map(z => [z.id, z.tables])), has = byZone(after), hold = (id, m, n) => { const h = held[id] = held[id] || {}; (h[m] = h[m] || []).push(n); changed = true; };
     const isHeld = (id, m, n) => !!(held[id] && held[id][m] && held[id][m].includes(n));
@@ -6194,8 +6191,6 @@ function build(profiles, res, opt = {}){
       if (free.length) hold(id, m, free.sort((a, b) => fitOf(G, id, b) - fitOf(G, id, a) || (homes[a] || []).length - (homes[b] || []).length)[0]);
       else { if (capped.length){ mustStay.add(id + '|' + capped[0]); changed = true; } break; }     // only a capped one can fill it: it leaves another map instead
     }
-    // 3. whoever waited and still has no map gets a better chance, a few times
-    if (!changed && tries < RULES.roomTries) for (const f of waits) if (!Object.values(has).some(s => s.has(f.rep.name))){ roomless.set(f.rep.name, (roomless.get(f.rep.name) || 1)*RULES.roomFor); changed = true; }
   } while (changed && ++tries < 12);
 
   // ----- who counts -----
