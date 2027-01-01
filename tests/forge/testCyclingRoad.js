@@ -1,7 +1,7 @@
 // Which road the Cycling Road follows (src/forge/cyclingRoad.js): straight enough or out, then road class, then lanes.
 // Usage: node tests/forge/testCyclingRoad.js
 'use strict';
-const { refsOf, lanesOf, numberOf, survey, addWay, pack, unpack, rank, goes, describe } = require('../../src/forge/cyclingRoad.js');
+const { refsOf, lanesOf, numberOf, survey, addWay, pack, unpack, rank, goes, describe, cornersOf } = require('../../src/forge/cyclingRoad.js');
 let failed = 0;
 const check = (cond, msg) => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + msg); };
 const id = s => s.y*28 + s.x, keyOf = (a, b) => Math.min(id(a), id(b))*1000 + Math.max(id(a), id(b));
@@ -51,5 +51,16 @@ check(numberOf('I-66') === numberOf('I 66') && numberOf('SR-28') === numberOf('V
   check([...info.keys()].every(k => !k.includes('I95')), 'roads the region does not have are left out');
   check(world(list, { info:survey([way(7, 2, 'motorway', 'I 66', '5')], wanted) })[0].lanes === 10, 'a road mapped one square over is still found');
   check(world(list, { info:new Map(JSON.parse(JSON.stringify([...info]))) })[0].lanes === 8, 'a saved survey ranks the same'); }
+
+{ const L = [...line(1, 1, 1, 0, 3), ...line(3, 2, 0, 1, 2)], stairs = [...L, { x:4, y:3 }, { x:4, y:4 }], got = world([[stairs, M('I 1', 6)]]);
+  check(got.length === 1 && got[0].squares.length === 7 && cornersOf(got[0]).join() === '2,4,5' && goes(got[0]) === 'round 3 corners', 'three straight squares, and the road goes on round every corner');
+  check(world([[stairs.slice().reverse(), M('I 1', 6)]])[0].squares[0].x === 1, 'it starts in the west, whichever way its route runs');
+  check(world([[L, M('I 1', 6)], [line(6, 1, 0, 1, 4), M('I 2', 6)]])[0].road === 'I 1', 'squares round a corner count for its length'); }
+{ const a = line(1, 1, 1, 0, 3), b = [a[2], ...line(3, 2, 0, 1, 3)], got = world([[a, M('I 1', 6)], [b, { highway:'primary', ref:'I 1', lanes:'2' }]]);
+  check(got[0].cls === 3 && got[0].squares.length === 3, 'it does not go on along a lower class'); }
+{ const ring = [...line(1, 1, 1, 0, 4), ...line(4, 2, 0, 1, 2), ...line(3, 3, -1, 0, 3), { x:1, y:2 }, { x:1, y:1 }], got = world([[ring, M('I 1', 6)]]), near = (p, q) => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) === 1;
+  check(got.length && got.every(r => r.squares.every((p, i) => r.squares.every((q, j) => Math.abs(i - j) < 2 || !near(p, q)))), 'a ring road never comes back beside itself'); }
+{ const L = [...line(1, 1, 1, 0, 3), ...line(3, 2, 0, 1, 3)];
+  check(world([[L, M('I 1', 6)]], { wet:s => s.y > 2 })[0].squares.length === 4, 'water at an end round the corner is cut off too'); }
 
 if (failed){ console.log(failed + ' failed'); process.exit(1); }

@@ -203,8 +203,8 @@
         ],
         "deck": {
           "seam": [
-            15,
-            16
+            5,
+            6
           ],
           "secondary": "cyclingroad",
           "ramp": {

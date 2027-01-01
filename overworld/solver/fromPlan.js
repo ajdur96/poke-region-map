@@ -28,7 +28,7 @@ const { crossWater, slidePorts } = require('./plan.js');
 const { bend, unloop, gorgeRoom } = require('./streams.js');
 const { cityPlan } = require('./cityPlan.js');
 const { secondExits } = require('./exits.js'), { HILLS } = require('./relief.js');
-const { MIN_SQUARES } = require('../../src/forge/cyclingRoad.js');
+const { MIN_SQUARES, straightOf } = require('../../src/forge/cyclingRoad.js');
 const Landmark = require('./landmark.js'), SEA = 368;             // General's plain sea
 const { kinds:LOOKS, looks:SHAPES } = require('../landmarks.json');
 const DOWN = ['pit', ...[LOOKS.cave].flat()];                    // the looks of a cave that goes down; one that goes up is a mountain
@@ -47,7 +47,7 @@ const key = (x, y) => `${x},${y}`;
 //         elev, terrain, sub: metres and terrain class (0 sea) per sub-cell, sub to a square's side,
 //         temp: yearly mean temperature of each square, °C, row by row (the Forge's CHELSA copy; NaN or null where unknown), kmPerSquare,
 //         sheer:[{ x, y }] the squares whose real ground is steep enough for a sheer cliff (src/forge/sheerGround.js),
-//         cyclingRoad:{ squares:[{ x, y }] } the squares of the region's Cycling Road, in a straight line from end to end, or null,
+//         cyclingRoad:{ squares:[{ x, y }] } the squares of the region's Cycling Road from end to end, each beside the one before, or null,
 //         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
 // src/forge/squareLand.js reads elev, sub, temp, kmPerSquare, builtUp and sheer from a region the Forge exported
 // opts: { keep(q) → bool, seed, secondary, border, bikeShop }
@@ -187,7 +187,7 @@ function fromPlan(plan, opts){
     for (const q of squares) q.mass = massOf(q.x, q.y, q.town);
     ports = slidePorts(squares, per);
     squares.forEach((q, i) => {
-      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}), ...(q.sheer ? { sheer:true } : {}), ...(q.flat ? { flat:true } : {}) };
+      const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.turn ? { turn:q.turn } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}), ...(q.sheer ? { sheer:true } : {}), ...(q.flat ? { flat:true } : {}) };
       if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings, ...(q.town.district ? { district:q.town.district, city:q.town.city, built:q.town.built, ...(q.town.look ? { look:q.town.look } : {}), ...(q.town.pond ? { pond:q.town.pond } : {}) } : {}) } }); return; }
       // a map has room for one tileset beside General, and the bridge is Rustboro's: a marker by it takes a look of General's, and by any other look the player surfs
       // under the Cycling Road, whose tiles are a set of their own, nobody crosses by bridge either
@@ -275,18 +275,19 @@ function steepness(plan, squares, per){
 }
 const hilly = (plan, squares, town, per) => steepness(plan, squares, per)(town);
 // How much of the Forge's pick is built: its longest stretch without a landmark, a town of several squares or open sea, which no deck
-// crosses yet, with land at both ends. ways: the coarse cell where the way below goes over each seam, for the deck needs room beside it (cyclingPlan.js). Its squares get the deck; less than MIN_SQUARES of them, and the region has no Cycling Road
+// crosses yet, with land at both ends and three straight squares somewhere in it. In a square it turns in, the deck from west to east leaves by the side turn says. ways: the coarse cell where the way below goes over each seam, for the deck needs room beside it (cyclingPlan.js). Its squares get the deck; less than MIN_SQUARES of them, and the region has no Cycling Road
 function cyclingStretch(squares, { squares:road, ways }, near, notes){
-  const at = new Map(squares.map(q => [key(q.x, q.y), q])), down = road[0].x === road[1].x, on = down ? 'S' : 'E', name = q => `(${q.x}, ${q.y})`, parts = [[]], stops = [];
+  const at = new Map(squares.map(q => [key(q.x, q.y), q])), towards = (p, q) => p.y === q.y ? (q.x > p.x ? 'E' : 'W') : q.y > p.y ? 'S' : 'N', name = q => `(${q.x}, ${q.y})`, parts = [[]], stops = [];
   const why = q => !q ? 'is not in the region' : q.landmark ? 'holds a landmark' : q.town && q.town.city !== undefined ? 'belongs to a city of several squares' : q.sea ? 'is open sea' : null;
   for (const p of road){
     const q = at.get(key(p.x, p.y)), no = why(q), part = parts[parts.length - 1], last = part[part.length - 1];
-    if (no){ stops.push(`${name(p)} ${no}`); parts.push([]); } else if (last && near(last, on) !== q){ stops.push(`no way leads from ${name(last)} to ${name(p)}`); parts.push([q]); } else part.push(q);
+    if (no){ stops.push(`${name(p)} ${no}`); parts.push([]); } else if (last && near(last, towards(last, q)) !== q){ stops.push(`no way leads from ${name(last)} to ${name(p)}`); parts.push([q]); } else part.push(q);
   }
   const wet = q => q.role === 'sea route'; for (const part of parts){ while (part.length && wet(part[0])) part.shift(); while (part.length && wet(part[part.length - 1])) part.pop(); }
-  const best = parts.reduce((a, b) => b.length > a.length ? b : a), ok = best.length >= MIN_SQUARES;
-  if (ok) for (const [n, q] of best.entries()){ q.deck = down ? 'down' : true; q.flat = true; if (ways && n < best.length - 1) q.ports[on] = best[n + 1].ports[MATE[on]] = ways[n]; }
-  notes.push(`the Cycling Road: ${ok ? `${best.length} of ${road.length} squares, from ${name(best[0])} to ${name(best[best.length - 1])}` : `not built, for none of its stretches has ${MIN_SQUARES} squares`}${stops.length ? `; ${stops.join(', ')}` : ''}`);
+  const best = parts.reduce((a, b) => b.length > a.length ? b : a), ok = best.length >= MIN_SQUARES && straightOf({ squares:best }) >= MIN_SQUARES;
+  if (ok) for (const [n, q] of best.entries()){ const sides = [best[n - 1], best[n + 1]].filter(Boolean).map(o => towards(q, o)), up = sides.find(s => 'NS'.includes(s)); q.deck = sides.some(s => 'WE'.includes(s)) ? true : 'down'; if (q.deck === true && up) q.turn = up;
+    q.flat = true; if (ways && n < best.length - 1){ const on = towards(q, best[n + 1]); q.ports[on] = best[n + 1].ports[MATE[on]] = ways[n]; } }
+  notes.push(`the Cycling Road: ${ok ? `${best.length} of ${road.length} squares, from ${name(best[0])} to ${name(best[best.length - 1])}` : `not built, for none of its stretches has ${MIN_SQUARES} straight squares`}${stops.length ? `; ${stops.join(', ')}` : ''}`);
 }
 // Squares with a sheer cliff, and the ones round them, which stay without hills
 function markSheer(plan, squares, notes){
