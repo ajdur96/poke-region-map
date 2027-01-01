@@ -77,7 +77,8 @@ Set by `engine/projectConfig/config.json`; list `projectConfig` in every package
 
 - **Rock Climb:** `OW_ROCK_CLIMB_FIELD_MOVE` on. The engine never locks it behind a badge; the gym unlock is C3's.
 - **Repeat pop-up:** `OW_HIDE_REPEAT_MAP_POPUP` on (overworld log).
-- **HM moves can be forgotten (decided 2027-01-01, owner):** "with our system they don't need to know the actual move". `P_CAN_FORGET_HIDDEN_MOVE` on. No Move Deleter, Move Relearner or Name Rater: the summary screen already renames a Pokémon of the player's own and teaches level-up moves again.
+- **HM moves can be forgotten (decided 2027-01-01, owner):** "with our system they don't need to know the actual move". `P_CAN_FORGET_HIDDEN_MOVE` on.
+- **No Move Deleter, Move Relearner or Name Rater** (Claude's suggestion after the owner asked what replaces them; agreed by the owner 2027-01-01): the summary screen already renames a Pokémon of the player's own and teaches level-up moves again.
 - **Mud:** `MB_NO_RUNNING` on the mud metatiles, no setting and no C change. The tiles themselves are still to be drawn (OW-12).
 - **Mega Evolutions, Gigantamax forms and Primal Groudon and Kyogre (decided 2026-12-27, owner):** left out of version 1. `P_MEGA_EVOLUTIONS`, `P_GIGANTAMAX_FORMS` and `P_PRIMAL_REVERSIONS` off. Groudon and Kyogre themselves stay (ST-13). It frees 1.7 MiB (ROM size budget, below).
 - **`FREE_*` (decided 2026-12-24, owner):** free the Pokédex filler, Trainer Hill, Trainer Tower, Mystery Event, Mystery Gift, Enigma Berry, Battle Tower e-Reader and Frontier record mixing data. Keep Match Call (ST-05), link battle records, Union Room chat and Pokémon Jump.

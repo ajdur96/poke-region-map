@@ -847,7 +847,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 **How it works** (Claude's design, `tools/export/townRooms.py`, for every town and city that `solvedRegion.py` exports):
 
 - **Rooms:** Emerald's own, its nurse, clerk and people included. All towns share Emerald's three layouts, so a town adds only its map headers and people. Five casts of people take turns; only those are used whose words name no place.
-- **Center:** the nurse heals, and entering it makes it the place where a blackout ends and Teleport leads. Each town takes one of Emerald's heal locations, 16 in all (PL-15). Upstairs are the Wireless Club's counters, without the Mystery Gift man, whose save space is freed.
+- **Center:** the nurse heals, and entering it makes it the place where a blackout ends and Teleport leads. Each town takes one of Emerald's heal locations, 16 in all (PL-15). Upstairs are the Wireless Club's counters, without the Mystery Gift man, whose save space is freed (Claude's choice, agreed by the owner 2027-01-01).
 - **Mart:** what it sells depends on the player's badges (`engine/townRooms`), because the region is open from the start and no town comes first. The steps follow Emerald's towns: Super Potions with 1 badge, Great Balls with 2, Revives with 4, Ultra Balls with 5, Full Heals with 6, Full Restores with 8. **Claude's values, open to change.**
 
 **Checked** in the game (`tests/emu/townRoomsTest.py`), in a small town and in a paved city: a hurt Pokémon healed, up and down the escalator, a Poké Ball bought with no badge and a Great Ball with two. The blackout point was read from the save; no blackout was played.
