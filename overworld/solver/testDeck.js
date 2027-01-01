@@ -103,6 +103,19 @@ const { W, H, N, SEAM, HIGH, BOTH } = Deck, PORTS = { W:[19, 20, 21, 22, 23], E:
     check(river ? walk === undefined && swim < Infinity : walk >= Deck.LONGER*ride, `ride ${ride} steps, the way below ${river ? `${swim} by Surf` : walk}`); check(r.squares.filter(q => q.deck).map(q => !!q.deck.ramp).join() === 'true,false,false,true', 'a ramp in the first square and in the last');
     const ms = maps(), n = ms.findIndex(m => m.deck && !m.deck.ramp); for (const x of ms[n].deck.seam) ms[n].blocks[(N - 1)*N + x] |= 1 << 10; check(rules(ms).length > 0, 'a deck shut at a seam fails'); }
 }
+{ // round all four kinds of corner
+  const names = new Set(load(path.join(__dirname, '..', '..', 'engine', 'cyclingRoad', 'metatiles.json')).metatiles.map(m => m.name).concat('28')), sides = ['N', 'S'];
+  for (const [a, b] of [[null, 'N'], [null, 'S'], ['N', null], ['S', null], ['N', 'S'], ['S', 'N']]){ const turns = [a, b].map(side => side && { side }); let n = 0, known = true, led = true;
+    for (const d of Deck.shapes(3, { count:3, top:3, foot:N - 4, lies:() => null, shut:() => false, known:k => names.has(k), turns, columns:[[5, 30], [8, 32]] })){ if (++n > 12) break;
+      if (![...Deck.tiles(d).values()].every(v => names.has(v.name))) known = false; if (!(Deck.rideOf(d) > 60)) led = false; }
+    check(n > 0 && known && led, `a leg that leaves by ${[a, b].map(s => s || 'a ramp').join(' and ')} is ridden from end to end, on tiles the tileset has (${Math.min(n, 12)} shapes)`); }
+  const squares = [[2, 0, true, 'S'], [1, 0, true], [0, 0, true], [2, 1, 'down'], [2, 2, true, 'N'], [1, 2, true]].map(([x, y, deck, turn]) => ({ x, y, deck, turn })), seams = [[2, 1, 'E'], [1, 0, 'E'], [0, 3, 'S'], [3, 4, 'S'], [5, 4, 'E']].map(([a, b, side]) => ({ a, b, side }));
+  check(Deck.roadsOf(squares, seams).join('|') === '2,1,0,3,4,5', 'its squares come in order, also where it turns back west'); check(!Deck.roadsOf(squares.map(q => ({ ...q, turn:undefined })), seams).some(r => r.length > 3), 'without the corners it falls apart');
+  const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', 'deckCorners.json')), r = runPair(fx, { kb }); check(JSON.stringify(REGIONS.deckCorners()) === JSON.stringify(fx), 'the fixture deckCorners regenerates'); check(r.ok, `solved, all gates pass (${r.reject || r.step})`);
+  if (r.ok){ const { ride, walk, seam } = r.gates.gameplay.decks[0], maps = () => r.squares.map(q => ({ ...q, deck:{ ...q.deck }, blocks:q.blocks.slice(), ports:q.openings, sec:q.secondary, planned:true })), rules = ms => G.gameplay(kb, fx.secondary, ms, fx.seams).issues.map(i => i.rule);
+    check(seam.split('|').length === 10 && walk >= Deck.LONGER*ride, `one road over ten squares: ride ${ride} steps, walk ${walk}`); check(r.squares.map(q => q.deck.turn ? q.deck.turn.side : '').join('') === 'SNNS' && r.squares.map(q => +!!q.deck.ramp).join('') === '1000000001', 'four corners, and a ramp at either end');
+    for (const side of sides){ const ms = maps(), q = ms.find(m => m.deck.turn && m.deck.turn.side === side); for (const x of q.deck.turn.seam) q.blocks[(side === 'N' ? 0 : N - 1)*N + x] |= 1 << 10; check(rules(ms).includes('a deck that stops at the seam'), `a corner shut where it leaves ${side === 'N' ? 'north' : 'south'} fails`); } }
+}
 const set3 = () => 1 | 3 << 12;      // plain grass
 for (const [name, towns] of [['deckRoute', 0], ['deckMixed', 2]]){
   const kb = loadKb(), fx = load(path.join(__dirname, 'fixtures', `${name}.json`)), r = runPair(fx, { kb });
