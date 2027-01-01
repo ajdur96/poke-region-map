@@ -1,7 +1,7 @@
 // Tests for encounters/restorationTables.js. Usage: node encounters/testRestorationTables.js [zone export to test instead]
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8'));
-const RT = require('./restorationTables.js'), RS = require('./restorationSpots.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js');
+const RT = require('./restorationTables.js'), RS = require('./restorationSpots.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js'), RC = require('./restorationCheck.js');
 let fails = 0;
 const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const rep = new Map(EG.buildFamilies(P).map(f => [f.rep.name, f.rep]));
@@ -16,7 +16,7 @@ ok([...RT.HERD].every(n => rep.has(n)), 'every farm Pokémon is a basic stage th
 // who waits for restoration
 const fam = n => ({ rep:rep.get(n) }), waits = RT.heldBack(['lapras', 'onix', 'larvitar', 'hoothoot', 'pidgey', 'rattata', 'caterpie', 'zigzagoon', 'wurmple', 'hoppip'].map(fam)).map(f => f.rep.name);
 ok(waits.length === 4 && ['lapras', 'onix', 'larvitar', 'hoothoot'].every(n => waits.includes(n)), 'the most mature third waits: ' + waits);
-ok(['grimer', 'trubbish', 'magikarp', 'corphish', 'miltank', 'ponyta', 'abra', 'drifloon'].every(n => RT.neverWaits(rep.get(n))) && !['gulpin', 'swinub', 'basculin', 'lapras'].some(n => RT.neverWaits(rep.get(n))), 'polluted places, farms, towns and mines keep their Pokémon from the start');
+ok(['grimer', 'trubbish', 'magikarp', 'corphish', 'toxel', 'miltank', 'ponyta', 'abra', 'drifloon'].every(n => RT.neverWaits(rep.get(n))) && !['gulpin', 'swinub', 'basculin', 'lapras'].some(n => RT.neverWaits(rep.get(n))), 'polluted places, farms, towns and mines keep their Pokémon from the start');
 ok([...RT.TOUGH, 'farfetchd', 'psyduck'].every(n => rep.has(n)), 'the lists of who never waits hold basic stages the tables can use');
 
 // the two regions in the repo; an export from before 2026-12-30 gets its climate, slope and one dungeon of each sort added here
@@ -50,6 +50,9 @@ for (const res of regions) for (const seed of [1, 2]){
   const early = r.waited.filter(w => [...B.values()].some(z => names(z).has(w.name))), back = r.waited.filter(w => w.back).length;
   ok(r.waited.length > 20 && !early.length, `${r.waited.length} families wait for restoration, none is there before it ` + early.map(w => w.name));
   ok(back >= 0.85*r.waited.length, `${back} of them find a map after it`);
+  const task = RC.check(P, r.before, id => r.biome.get(id).biome, RD).short.filter(q => q.need === RC.MIN_HELPERS);
+  ok(!task.length, `every task has its helpers; invited for it: ${r.guests.map(g => g.name).join(', ') || 'nobody'} ` + task.map(RC.say));
+  ok(r.guests.every(g => Object.values(B.get(g.zone).tables[g.method]).flat().includes(g.name) && !r.waited.some(w => w.name === g.name)), 'who was invited is there, and isn\'t a family that waits');
   const strayed = [], reason = (id, n) => (r.info.moved[id] || []).includes(n) || r.tagged[id].before.includes(n);
   for (const [id, b] of B) for (const n of names(b)) if (!names(A.get(id)).has(n) && !reason(id, n)) strayed.push(`${n} at ${b.name}`);
   ok(!strayed.length, 'a Pokémon only leaves a map because of the cap or a faded tag ' + strayed.slice(0, 4));
@@ -66,7 +69,7 @@ for (const res of regions) for (const seed of [1, 2]){
   const off = mean(days.map(id => { const got = new Map(EG.tableShares(A.get(id).tables.grass.Day, 'grass')); return log(A, id).reduce((a, c) => a + Math.abs(c.share - got.get(c.name)), 0)/2; }));
   ok(off < 0.1, `the slots miss the shares by ${(100*off).toFixed(1)}% on average`);
   const lead = days.filter(id => r.info.added[id].includes(EG.tableShares(A.get(id).tables.grass.Day, 'grass')[0][0])).length;
-  ok(lead < 0.4*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
+  ok(lead < 0.2*days.length, `a newcomer leads by day on ${lead} of ${days.length} maps`);
 
   // tags
   const share = (s, id, tag) => { const z = s.get(id), out = Object.entries(z.tables.grass || {}).map(([t]) => z.log.tables['grass ' + t].chosen.filter(c => r.tagged[id][s === B ? 'before' : 'after'].includes(c.name) && (!tag || w(tag, c.name))).reduce((a, c) => a + c.share, 0)); return Math.max(0, ...out); };

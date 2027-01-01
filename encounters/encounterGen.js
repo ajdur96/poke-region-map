@@ -454,6 +454,7 @@ function generate(profiles, zoneRes, opt = {}){
      rare       profile -> how much likelier a type the region is short on (tag slots); newRare: the same for Pokémon new to a restored map
      keep       zone id -> { method: Set of names } that stay, add: zone id -> how many new ones join; before: zone id -> Set of names it had
      paid       zone id -> { name: repeat penalty it had before }: who was there first isn't marked down again
+     newRank    how much of its score a new Pokémon keeps when the table is ranked (1 = all)
      from       zone id -> tagged names it had, drawn first when the tag still brings some; held: zone id -> { method: [names] } brought back
      capN       most outdoor maps a family may be on; claims: zone id -> Set of names that hold their place on that map */
   const RS = opt.restore || null, has = (o, id, n) => !!(o && o[id] && o[id].has(n));
@@ -557,7 +558,9 @@ function generate(profiles, zoneRes, opt = {}){
         if (stay){                                // restored map: everyone who stays, then a few new ones
           const old = cand.filter(c => stay.has(c.fam.rep.name)), room = Math.max(0, S_CAP[methodKey] - old.length - tagged.length);
           old.forEach(c => { const R = (RS.paid[z.id] || {})[c.fam.rep.name]; if (R != null){ c.s *= R/c.R; c.R = R; } c.adj = c.s; });
-          picked = [...old, ...greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1))];
+          const fresh = greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1));
+          fresh.forEach(c => { c.adj *= RS.newRank ?? 1; });      // picked as it fits, ranked a little lower
+          picked = [...old, ...fresh];
         }
         const held = (RS && RS.held && (RS.held[z.id] || {})[m] || []).map(n => famOfName.get(n));   // brought back so the table is no smaller than before
         let apexSeen = false;
