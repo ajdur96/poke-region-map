@@ -18,18 +18,18 @@ for (const name of ['arlington', 'cascade', 'denver', 'phoenix']){
   const { ZLC_FIELDS:F, NZ } = require('../../encounters/zoneProfiles.js'), b64 = a => Buffer.from(a.buffer).toString('base64');
   const made = file => {
     const { zones } = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')), W = 28, H = 15, sub = 4, terrain = new Uint8Array(W*H*sub*sub).fill(1), elev = new Float32Array(W*H*sub*sub), data = new Uint8Array(W*H*NZ), temp = Array(W*H).fill(null), towns = new Map();
-    for (const z of zones){
+    for (const z of zones.filter(z => z.kind !== 'dungeon')){      // a dungeon's floors lie in the square of the map they belong to
       const { x, y } = z.square, i = y*W + x, put = (f, v) => { data[i*NZ + F.indexOf(f)] = Math.round(255*v); }; for (const [f, v] of Object.entries(z.landcover)) put(f, v);
       put('seaWater', z.water.sea); put('lakeWater', z.water.lake); put('freshWater', z.water.fresh); put('riverside', z.shores.riverside); put('beach', z.shores.beach);
-      for (let c = 0; c < sub*sub; c++){ const at = (y*sub + ((c/sub) | 0))*W*sub + x*sub + c % sub; elev[at] = [z.elevationM.min, z.elevationM.max][c] ?? z.elevationM.mean; if (c >= sub*sub*(1 - z.terrain.sea)) terrain[at] = 0; }
+      for (let c = 0; c < sub*sub; c++){ const at = (y*sub + ((c/sub) | 0))*W*sub + x*sub + c % sub; const e = z.elevationM || { min:0, max:0, mean:0 }; elev[at] = [e.min, e.max][c] ?? e.mean; if (c >= sub*sub*(1 - z.terrain.sea)) terrain[at] = 0; }
       temp[i] = -z.climate.mix.filter(([k]) => 'DE'.includes(k[0])).reduce((a, [, v]) => a + v, 0);
       if (z.kind === 'town') towns.set(z.owner, [...(towns.get(z.owner) || []), { x, y }]);
     }
     return { emerald:{ width:W, height:H }, editorState:{ terrain:b64(terrain), elev:b64(elev), zoneLc:{ data:b64(data) } }, squareLand:{ temp }, towns:[...towns].map(([name, squares]) => ({ name, kind:'town', squares })), routes:[{ path:zones.filter(z => z.kind === 'route').map(z => z.square) }] };
   };
-  for (const [name, file, want] of [['Cascade', 'data/profiles/Cascade_zones.json', { Vashon:'sea', Seattle:'beach', Enumclaw:'grass', 'Mount Rainier':'cold' }], ['Wasatch', 'pyramid/data/wasatch_zones.json', { Elwood:'crops', Price:'dry', Coalville:'grass' }]]){
+  for (const [name, file, want] of [['Cascade', 'data/profiles/Cascade_zones.json', { Tacoma:'builtUp', 'Gig Harbor':'beach', Preston:'trees', Paradise:'cold' }], ['Wasatch', 'pyramid/data/wasatch_zones.json', { 'Salt Lake City':'builtUp', Elwood:'crops', 'Silver Summit':'height' }]]){
     const out = made(file), list = M.martShelves(out), is = M.scores(M.measures(out)), k = t => M.SHELVES.indexOf(t.shelf), high = list.filter((t, i) => is[i][k(t)] > -3 && is.filter(r => r[k(t)] > is[i][k(t)]).length < 3).length;
-    check(Object.entries(want).every(([n, s]) => list.find(t => t.name === n).shelf === s), `${name}, with its land cover: ${high} of ${list.length} towns are among the first three; ${list.map(t => `${t.name} ${t.shelf}`).join(', ')}`);
+    check(Object.entries(want).every(([n, s]) => (list.find(t => t.name === n) || {}).shelf === s), `${name}, with its land cover: ${high} of ${list.length} towns are among the first three; ${list.map(t => `${t.name} ${t.shelf}`).join(', ')}`);
   }
 }
 { // the solver's input carries them, and the engine and the export know the same shelves in the same order
