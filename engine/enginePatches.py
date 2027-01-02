@@ -4,7 +4,7 @@
 Each patch set is a folder under engine/:
   files/        copied into the engine tree as they are (new source files)
   hooks.patch   a git diff against the pinned commit for the engine files it changes (optional)
-  config.json   #define switches to set in the engine's config headers (projectConfig)
+  config.json   #define switches to set in the engine's config headers (projectConfig, townRooms)
 
 The harness applies them when a package lists them: "enginePatches": ["regionBlock"]
 (tools/export/buildRom.py). Usage by hand:
@@ -379,6 +379,7 @@ GENERATORS = {'surfMons': surfSheets,
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),
               'peakSnow': snowPalettes,
               'projectConfig': lambda engine: setConfig(engine, 'projectConfig'),
+              'townRooms': lambda engine: setConfig(engine, 'townRooms'),
               'boulders': lambda engine: replaceMetatiles(engine, 'boulders')}
 
 

@@ -1,0 +1,7 @@
+{
+  "note": "What the Marts sell has to be of use: the Escape Rope an ordinary item with a price (not a free Key Item), and held evolution items such as the King's Rock used from the Bag like a stone (ST-18). Reasons in docs/decisions/overworld.md, Pokémon Centers and Marts.",
+  "include/config/item.h": {
+    "I_KEY_ESCAPE_ROPE": "GEN_7",
+    "I_USE_EVO_HELD_ITEMS_FROM_BAG": "TRUE"
+  }
+}
