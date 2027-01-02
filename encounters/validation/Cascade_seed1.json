@@ -1,6 +1,6 @@
 {
  "region": "Cascade",
- "seed": 1,
+ "seed": "1",
  "generator": "encounters-v0",
  "zoneFile": "data/profiles/Cascade_zones.json",
  "targets": {
@@ -9,7 +9,7 @@
   "checks": [
    {
     "name": "Regional dex",
-    "value": 433,
+    "value": 439,
     "target": "150–500",
     "pass": true
    },
@@ -57,7 +57,7 @@
   "dungeonFloors": 0
  },
  "regionalDex": {
-  "species": 433,
+  "species": 439,
   "range": [
    150,
    500
@@ -65,7 +65,7 @@
   "ok": true
  },
  "placed": {
-  "families": 203,
+  "families": 207,
   "forms": 8,
   "formList": [
    {
@@ -108,10 +108,10 @@
    "min": 6,
    "median": 9,
    "mean": 10.333,
-   "max": 17
+   "max": 18
   },
-  "gamma": 203,
-  "whittakerBeta": 19.645
+  "gamma": 207,
+  "whittakerBeta": 20.032
  },
  "perMethod": {
   "grass": {
@@ -132,7 +132,7 @@
    },
    "pielouJ": {
     "n": 372,
-    "min": 0.698,
+    "min": 0.727,
     "median": 0.866,
     "mean": 0.869,
     "max": 0.995
@@ -144,21 +144,21 @@
     "n": 136,
     "min": 2,
     "median": 3,
-    "mean": 3.36,
+    "mean": 3.235,
     "max": 4
    },
    "topShare": {
     "n": 136,
     "min": 0.61,
     "median": 0.65,
-    "mean": 0.737,
+    "mean": 0.716,
     "max": 0.95
    },
    "pielouJ": {
     "n": 136,
     "min": 0.203,
-    "median": 0.589,
-    "mean": 0.532,
+    "median": 0.631,
+    "mean": 0.557,
     "max": 0.965
    }
   },
@@ -192,18 +192,18 @@
     "n": 136,
     "min": 1,
     "median": 2,
-    "mean": 1.971,
+    "mean": 1.963,
     "max": 2
    },
    "topShare": {
     "n": 136,
     "min": 0.7,
     "median": 0.7,
-    "mean": 0.709,
+    "mean": 0.711,
     "max": 1
    },
    "pielouJ": {
-    "n": 132,
+    "n": 131,
     "min": 0.881,
     "median": 0.881,
     "mean": 0.881,
@@ -214,23 +214,23 @@
    "tables": 136,
    "species": {
     "n": 136,
-    "min": 2,
+    "min": 1,
     "median": 2,
-    "mean": 2.36,
+    "mean": 2.309,
     "max": 3
    },
    "topShare": {
     "n": 136,
     "min": 0.6,
     "median": 0.8,
-    "mean": 0.728,
-    "max": 0.8
+    "mean": 0.738,
+    "max": 1
    },
    "pielouJ": {
-    "n": 136,
+    "n": 135,
     "min": 0.722,
     "median": 0.722,
-    "mean": 0.773,
+    "mean": 0.767,
     "max": 0.865
    }
   },
@@ -238,23 +238,23 @@
    "tables": 136,
    "species": {
     "n": 136,
-    "min": 2,
+    "min": 1,
     "median": 3,
-    "mean": 3.191,
+    "mean": 3.331,
     "max": 4
    },
    "topShare": {
     "n": 136,
     "min": 0.41,
     "median": 0.55,
-    "mean": 0.639,
-    "max": 0.99
+    "mean": 0.647,
+    "max": 1
    },
    "pielouJ": {
-    "n": 136,
+    "n": 135,
     "min": 0.081,
-    "median": 0.67,
-    "mean": 0.605,
+    "median": 0.634,
+    "mean": 0.594,
     "max": 0.99
    }
   }
@@ -262,27 +262,27 @@
  "medianSpeciesByTime": {
   "Morning": {
    "grass": 7,
-   "surf": 4,
+   "surf": 3,
    "rockSmash": 3,
    "oldRod": 2,
    "goodRod": 2,
-   "superRod": 3
+   "superRod": 4
   },
   "Day": {
    "grass": 7,
-   "surf": 3.5,
+   "surf": 3,
    "rockSmash": 2,
    "oldRod": 2,
    "goodRod": 2,
-   "superRod": 3
+   "superRod": 4
   },
   "Evening": {
    "grass": 7,
-   "surf": 3.5,
+   "surf": 3,
    "rockSmash": 3,
    "oldRod": 2,
    "goodRod": 2,
-   "superRod": 3
+   "superRod": 4
   },
   "Night": {
    "grass": 6,
@@ -300,10 +300,10 @@
  },
  "repeat": {
   "zoneShare": {
-   "n": 203,
+   "n": 207,
    "min": 0.011,
    "median": 0.043,
-   "mean": 0.051,
+   "mean": 0.05,
    "max": 0.247
   },
   "over25pct": 0,
@@ -399,7 +399,7 @@
      0,
      0.177
     ],
-    "families": 144,
+    "families": 146,
     "types": 18,
     "missing": []
    },
@@ -410,7 +410,7 @@
      0.177,
      0.403
     ],
-    "families": 149,
+    "families": 151,
     "types": 18,
     "missing": []
    },
@@ -421,7 +421,7 @@
      0.465,
      0.78
     ],
-    "families": 148,
+    "families": 155,
     "types": 18,
     "missing": []
    }
@@ -430,15 +430,15 @@
  },
  "pioneerMature": {
   "families": {
-   "pioneer": 95,
+   "pioneer": 98,
    "middle": 75,
-   "mature": 33
+   "mature": 34
   },
   "zoneWeighted": {
    "n": 961,
    "min": 0,
-   "median": 0.353,
-   "mean": 0.379,
+   "median": 0.344,
+   "mean": 0.378,
    "max": 0.95
   },
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
@@ -446,8 +446,8 @@
  "generalistSpecialist": {
   "habitat": {
    "families": {
-    "specialist": 80,
-    "middle": 72,
+    "specialist": 82,
+    "middle": 74,
     "generalist": 51,
     "none": 0
    },
@@ -455,7 +455,7 @@
     "n": 961,
     "min": 1,
     "median": 2,
-    "mean": 2.005,
+    "mean": 2.004,
     "max": 6
    },
    "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
@@ -463,39 +463,39 @@
   "climate": {
    "heatIqrC": {
     "families": {
-     "narrow": 46,
-     "middle": 59,
-     "wide": 43,
-     "none": 55
+     "narrow": 53,
+     "middle": 67,
+     "wide": 58,
+     "none": 29
     },
     "zoneWeighted": {
-     "n": 749,
+     "n": 864,
      "min": 0.8,
-     "median": 5.8,
-     "mean": 5.891,
+     "median": 5.5,
+     "mean": 5.699,
      "max": 18.1
     },
     "rosterTerciles": [
-     4.3,
-     7.8
+     4,
+     7.3
     ]
    },
    "rainIqrLog10": {
     "families": {
-     "narrow": 54,
-     "middle": 52,
-     "wide": 42,
-     "none": 55
+     "narrow": 70,
+     "middle": 59,
+     "wide": 49,
+     "none": 29
     },
     "zoneWeighted": {
-     "n": 749,
+     "n": 864,
      "min": 0.038,
      "median": 0.229,
-     "mean": 0.241,
+     "mean": 0.239,
      "max": 0.578
     },
     "rosterTerciles": [
-     0.206,
+     0.202,
      0.281
     ]
    },
@@ -506,22 +506,22 @@
   "dayNight": {
    "n": 238,
    "min": 0,
-   "median": 0.333,
-   "mean": 0.348,
+   "median": 0.5,
+   "mean": 0.398,
    "max": 1
   },
   "morningDay": {
    "n": 238,
    "min": 0,
    "median": 0,
-   "mean": 0.066,
+   "mean": 0.059,
    "max": 0.667
   },
   "dayEvening": {
    "n": 238,
    "min": 0,
    "median": 0,
-   "mean": 0.12,
+   "mean": 0.119,
    "max": 0.667
   }
  },

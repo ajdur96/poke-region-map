@@ -1,15 +1,15 @@
 {
  "region": "Synthetic tiny island",
- "seed": 1,
+ "seed": "1",
  "generator": "encounters-v0",
  "zoneFile": null,
  "targets": {
-  "climateSupportMedian": 0.148,
+  "climateSupportMedian": 0.106,
   "extremeClimate": false,
   "checks": [
    {
     "name": "Regional dex",
-    "value": 50,
+    "value": 45,
     "target": "150–500",
     "pass": false
    },
@@ -33,19 +33,19 @@
    },
    {
     "name": "Most widespread family",
-    "value": 1,
+    "value": 0.667,
     "target": "≤ 0.25",
     "pass": false
    },
    {
     "name": "Types as met",
-    "value": 14,
+    "value": 13,
     "target": "18",
     "pass": false
    },
    {
     "name": "Wetter than p90",
-    "value": 0.316,
+    "value": 0.333,
     "target": "≤ 0.1",
     "pass": false
    }
@@ -57,7 +57,7 @@
   "dungeonFloors": 0
  },
  "regionalDex": {
-  "species": 50,
+  "species": 45,
   "range": [
    150,
    500
@@ -65,7 +65,7 @@
   "ok": false
  },
  "placed": {
-  "families": 25,
+  "families": 24,
   "forms": 2,
   "formList": [
    {
@@ -81,37 +81,37 @@
  "diversity": {
   "alphaFamiliesPerZone": {
    "n": 3,
-   "min": 10,
+   "min": 9,
    "median": 10,
-   "mean": 10.667,
-   "max": 12
+   "mean": 10,
+   "max": 11
   },
-  "gamma": 25,
-  "whittakerBeta": 2.344
+  "gamma": 24,
+  "whittakerBeta": 2.4
  },
  "perMethod": {
   "grass": {
    "tables": 12,
    "species": {
     "n": 12,
-    "min": 4,
+    "min": 3,
     "median": 6,
-    "mean": 6.083,
-    "max": 7
+    "mean": 5.5,
+    "max": 6
    },
    "topShare": {
     "n": 12,
-    "min": 0.3,
+    "min": 0.25,
     "median": 0.35,
-    "mean": 0.337,
-    "max": 0.35
+    "mean": 0.369,
+    "max": 0.45
    },
    "pielouJ": {
     "n": 12,
-    "min": 0.84,
+    "min": 0.828,
     "median": 0.867,
-    "mean": 0.88,
-    "max": 0.971
+    "mean": 0.892,
+    "max": 0.988
    }
   },
   "surf": {
@@ -125,16 +125,16 @@
    },
    "topShare": {
     "n": 12,
-    "min": 0.65,
+    "min": 0.64,
     "median": 0.65,
-    "mean": 0.728,
-    "max": 0.95
+    "mean": 0.653,
+    "max": 0.69
    },
    "pielouJ": {
     "n": 12,
-    "min": 0.203,
-    "median": 0.631,
-    "mean": 0.568,
+    "min": 0.631,
+    "median": 0.636,
+    "mean": 0.682,
     "max": 0.893
    }
   },
@@ -222,16 +222,16 @@
    "topShare": {
     "n": 12,
     "min": 0.55,
-    "median": 0.57,
-    "mean": 0.72,
+    "median": 0.95,
+    "mean": 0.808,
     "max": 0.95
    },
    "pielouJ": {
     "n": 12,
     "min": 0.203,
-    "median": 0.67,
-    "mean": 0.501,
-    "max": 0.977
+    "median": 0.203,
+    "mean": 0.395,
+    "max": 0.67
    }
   }
  },
@@ -261,8 +261,8 @@
    "superRod": 3
   },
   "Night": {
-   "grass": 6,
-   "surf": 3,
+   "grass": 5,
+   "surf": 2,
    "rockSmash": null,
    "oldRod": 1,
    "goodRod": 2,
@@ -276,24 +276,19 @@
  },
  "repeat": {
   "zoneShare": {
-   "n": 25,
+   "n": 24,
    "min": 0.333,
    "median": 0.333,
-   "mean": 0.426,
-   "max": 1
+   "mean": 0.417,
+   "max": 0.667
   },
-  "over25pct": 25,
-  "over10pct": 25,
+  "over25pct": 24,
+  "over10pct": 24,
   "top": [
    {
-    "family": "poltchageist",
-    "zones": 3,
-    "share": 1
-   },
-   {
-    "family": "luvdisc",
-    "zones": 3,
-    "share": 1
+    "family": "natu",
+    "zones": 2,
+    "share": 0.667
    },
    {
     "family": "slakoth",
@@ -301,7 +296,17 @@
     "share": 0.667
    },
    {
-    "family": "natu",
+    "family": "luvdisc",
+    "zones": 2,
+    "share": 0.667
+   },
+   {
+    "family": "oshawott",
+    "zones": 2,
+    "share": 0.667
+   },
+   {
+    "family": "poltchageist",
     "zones": 2,
     "share": 0.667
    },
@@ -316,22 +321,27 @@
     "share": 0.333
    },
    {
-    "family": "klefki",
+    "family": "ditto",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "fidough",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "omanyte",
+    "zones": 1,
+    "share": 0.333
+   },
+   {
+    "family": "mareanie",
     "zones": 1,
     "share": 0.333
    },
    {
     "family": "meowth-alola",
-    "zones": 1,
-    "share": 0.333
-   },
-   {
-    "family": "lapras",
-    "zones": 1,
-    "share": 0.333
-   },
-   {
-    "family": "bruxish",
     "zones": 1,
     "share": 0.333
    },
@@ -349,29 +359,21 @@
     "family": "doduo",
     "zones": 1,
     "share": 0.333
-   },
-   {
-    "family": "tropius",
-    "zones": 1,
-    "share": 0.333
-   },
-   {
-    "family": "charcadet",
-    "zones": 1,
-    "share": 0.333
    }
   ]
  },
  "types": {
-  "basicStage": 14,
-  "wholeFamily": 15,
+  "basicStage": 13,
+  "wholeFamily": 14,
   "missingBasic": [
+   "Fire",
    "Electric",
    "Fighting",
    "Ground",
    "Dragon"
   ],
   "missingFamily": [
+   "Fire",
    "Fighting",
    "Ground",
    "Dragon"
@@ -385,15 +387,18 @@
      0
     ],
     "families": 10,
-    "types": 11,
+    "types": 8,
     "missing": [
      "Fire",
+     "Grass",
      "Electric",
+     "Ice",
      "Fighting",
      "Ground",
      "Bug",
-     "Rock",
-     "Dragon"
+     "Ghost",
+     "Dragon",
+     "Steel"
     ]
    },
    {
@@ -403,9 +408,10 @@
      0.004,
      0.004
     ],
-    "families": 12,
-    "types": 10,
+    "families": 9,
+    "types": 9,
     "missing": [
+     "Fire",
      "Electric",
      "Ice",
      "Fighting",
@@ -423,15 +429,15 @@
      0.3,
      0.3
     ],
-    "families": 10,
+    "families": 11,
     "types": 9,
     "missing": [
-     "Normal",
      "Fire",
      "Electric",
      "Fighting",
      "Poison",
      "Ground",
+     "Rock",
      "Dragon",
      "Dark",
      "Fairy"
@@ -442,15 +448,15 @@
  },
  "pioneerMature": {
   "families": {
-   "pioneer": 9,
-   "middle": 8,
-   "mature": 8
+   "pioneer": 11,
+   "middle": 6,
+   "mature": 7
   },
   "zoneWeighted": {
-   "n": 32,
-   "min": 0.026,
-   "median": 0.522,
-   "mean": 0.428,
+   "n": 30,
+   "min": 0.033,
+   "median": 0.368,
+   "mean": 0.422,
    "max": 0.862
   },
   "note": "pm 0 = pioneer, 1 = mature; bins at 1/3 and 2/3."
@@ -458,16 +464,16 @@
  "generalistSpecialist": {
   "habitat": {
    "families": {
-    "specialist": 12,
-    "middle": 9,
-    "generalist": 4,
+    "specialist": 10,
+    "middle": 11,
+    "generalist": 3,
     "none": 0
    },
    "zoneWeightedLabels": {
-    "n": 32,
+    "n": 30,
     "min": 1,
     "median": 2,
-    "mean": 1.719,
+    "mean": 1.767,
     "max": 3
    },
    "note": "Habitat labels weighted ≥ 0.1: 1 specialist, 2 middle, 3+ generalist."
@@ -475,39 +481,39 @@
   "climate": {
    "heatIqrC": {
     "families": {
-     "narrow": 6,
-     "middle": 3,
-     "wide": 5,
-     "none": 11
+     "narrow": 5,
+     "middle": 5,
+     "wide": 8,
+     "none": 6
     },
     "zoneWeighted": {
-     "n": 19,
+     "n": 24,
      "min": 0.8,
      "median": 6,
-     "mean": 5.526,
+     "mean": 6.479,
      "max": 13.4
     },
     "rosterTerciles": [
-     4.3,
-     7.8
+     4,
+     7.3
     ]
    },
    "rainIqrLog10": {
     "families": {
-     "narrow": 4,
-     "middle": 5,
-     "wide": 5,
-     "none": 11
+     "narrow": 3,
+     "middle": 7,
+     "wide": 8,
+     "none": 6
     },
     "zoneWeighted": {
-     "n": 19,
-     "min": 0.038,
-     "median": 0.264,
-     "mean": 0.261,
+     "n": 24,
+     "min": 0.087,
+     "median": 0.269,
+     "mean": 0.295,
      "max": 0.562
     },
     "rosterTerciles": [
-     0.206,
+     0.202,
      0.281
     ]
    },
@@ -519,33 +525,33 @@
    "n": 15,
    "min": 0,
    "median": 0,
-   "mean": 0.206,
-   "max": 1
+   "mean": 0.167,
+   "max": 0.667
   },
   "morningDay": {
    "n": 15,
    "min": 0,
    "median": 0,
-   "mean": 0.156,
-   "max": 1
+   "mean": 0,
+   "max": 0
   },
   "dayEvening": {
    "n": 15,
    "min": 0,
    "median": 0,
-   "mean": 0.156,
-   "max": 1
+   "mean": 0.011,
+   "max": 0.167
   }
  },
  "climateMismatch": {
   "zonesWithClimate": 3,
-  "pairs": 19,
-  "wetterThanP90": 0.316,
+  "pairs": 24,
+  "wetterThanP90": 0.333,
   "drierThanP10": 0,
-  "hotterThanP90": 0.474,
+  "hotterThanP90": 0.542,
   "colderThanP10": 0,
   "seaPairs": 6,
-  "seaWarmerThanP90": 0.333,
+  "seaWarmerThanP90": 0.167,
   "seaColderThanP10": 0,
   "note": null
  }
