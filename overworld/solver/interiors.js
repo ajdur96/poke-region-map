@@ -28,7 +28,7 @@ const packed = f => ({ w:f.w, h:f.h, blocks:f.cells.map(([m, c, e]) => m | (c <<
       ways:Object.fromEntries(Object.entries(f.ways).map(([way, c]) => [way, [c % f.w, Math.floor(c/f.w)]])), ...(f.bridges.length ? { bridges:f.bridges } : {}), ...(f.lakes.length ? { lakes:f.lakes } : {}), ...(f.ledges.length ? { ledges:f.ledges.map(({ dir, x, y }) => ({ dir, x, y })) } : {}), ...(f.surfWay ? { surfWay:true } : {}), ...Object.fromEntries(['mood', 'fog', 'objects', 'nooks', 'dive', 'rinks', 'thinIce'].filter(k => f[k]).map(k => [k, f[k]])) });
 
 // squares: a solved region's; rules: rules-cave.json, styles: dungeonStyles.json. -> [{ square, kind, look, secondary, goes, music, border, floors:[{ name, w, h, blocks, ways }] }], a floor with mood, fog, and the rocks, boulders and nooks of puzzles.js where it has them; an ice cave's floors list their rinks and thinIce (ice.js); a last floor with a pool to dive in (dive) has seabed:{ name, floor, w, h, blocks, from, to } beside the floors (seabed.js);
-// a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough (peakTemp from fromPlan.js, peaks.snowBelow)
+// a peak has its own secondary, music and border, outdoor:true, and snow:true where it is cold enough; a forest under snow has its square's level of it, snow:1 to 3 (snow.js) (peakTemp from fromPlan.js, peaks.snowBelow)
 function interiors(squares, rules, styles, seed){
   const out = [], turn = {};
   for (const [i, q] of squares.entries()){
@@ -36,9 +36,9 @@ function interiors(squares, rules, styles, seed){
     const exit = l.exit && squares.findIndex(o => o.x === l.exit[0] && o.y === l.exit[1]), far = l.exit && squares[exit].landmark.door;
     const own = kind.inside && kind.inside[l.look], style = own ? kind.byLook[own] : kind;          // ruins: the kind of ruin that goes with the entrance
     const heading = l.exit ? [0, 1].map(i => (l.exit[i] - [q.x, q.y][i])*(q.w || 36) + far[i] - l.door[i]) : null;          // from door to door, in tiles
-    if (l.kind === 'deep-forest' || l.kind === 'swamp'){          // no floors but three parts, each at the end of the one before; Petalburg Woods' trees and dark pines take turns, the region's seed says which first
-      const wet = l.kind === 'swamp', look = wet ? 'swamp' : kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDD) % kind.looks.length - 1) + 1) % kind.looks.length], L = rules[look], parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its ${l.kind} hold together`);
-      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look, secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, ...(look === 'woods' ? { weather:'shade' } : {}) })) });
+    if (l.kind === 'deep-forest' || l.kind === 'swamp'){          // no floors but three parts, each at the end of the one before; Petalburg Woods' trees and dark pines take turns, the region's seed says which first. Under snow it is always Petalburg Woods', whose colours snow can lie on
+      const wet = l.kind === 'swamp', look = wet ? 'swamp' : q.snow ? 'woods' : kind.looks[(turn[l.kind] = (turn[l.kind] ?? hash(seed, 0xDD) % kind.looks.length - 1) + 1) % kind.looks.length], L = rules[look], parts = Forest.parts(L, style, hash(seed, q.x, q.y, 0xD4), heading); if (!parts) throw new Error(`square (${q.x}, ${q.y}): no parts for its ${l.kind} hold together`);
+      out.push({ square:i, ...(l.exit ? { exit, heading } : {}), kind:l.kind, look, secondary:L.secondary, goes:'level', music:L.music, border:L.border, floors:parts.map((f, k) => ({ name:Forest.NAMES[k], ...packed(f), gates:f.gates, ...(look === 'woods' && !q.snow ? { weather:'shade' } : {}), ...(q.snow ? { snow:q.snow } : {}) })) });
       continue;
     }
     if (l.kind === 'cemetery'){          // up stairs set in the walls; black beyond its edges

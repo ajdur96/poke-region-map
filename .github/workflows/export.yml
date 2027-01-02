@@ -74,6 +74,7 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/ruins-package
           python tools/overworld/regionCheck.py tests/fixtures/caves-package
           python tools/overworld/regionCheck.py tests/fixtures/peak-package
+          python tools/overworld/regionCheck.py tests/fixtures/snow-package
           python tools/overworld/regionCheck.py tests/fixtures/range-package
           python tools/overworld/regionCheck.py tests/fixtures/city-landmarks-package
           python tools/overworld/regionCheck.py tests/fixtures/open-sea-package
@@ -323,7 +324,7 @@ jobs:
           python3 tests/emu/bikeShopTest.py "$RUNNER_TEMP/engine" tests/fixtures/forge-road-package --out "$RUNNER_TEMP/bikeShopForge"
 
   build-tasks:
-    # The tasks that restore a biome, each on a small map of its own, played from start to end.
+    # The tasks that restore a biome, each on a small map of its own, played from start to end; and a region under snow.
     needs: round-trip
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -339,12 +340,16 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/parking-lot-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/tasks_report.json"
           python3 tests/emu/depavingTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/depaving"
+      - name: Build the region that goes from green ground into deep snow, and walk it with the forest at its end (OW-12)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/snow-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/snow_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/snow-package --no-build --out "$RUNNER_TEMP/snow"
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.
     needs: round-trip
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45          # took 29 of 30 minutes, 2026-12-31
     steps:
       - uses: actions/checkout@v4
       - name: Install the toolchain (engine docs/install/linux/UBUNTU.md) and the emulator library

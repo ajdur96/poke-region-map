@@ -1,0 +1,400 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "peakSnow"
+  ],
+  "maps": [
+    {
+      "file": "maps/Snow_0_0.json",
+      "group": "gMapGroup_Snow"
+    },
+    {
+      "file": "maps/Snow_1_0.json",
+      "group": "gMapGroup_Snow"
+    },
+    {
+      "file": "maps/Snow_2_0.json",
+      "group": "gMapGroup_Snow"
+    },
+    {
+      "file": "maps/Snow_2_1.json",
+      "group": "gMapGroup_Snow"
+    },
+    {
+      "file": "maps/Snow_0_0_Edge.json",
+      "group": "gMapGroup_SnowInside"
+    },
+    {
+      "file": "maps/Snow_0_0_Interior.json",
+      "group": "gMapGroup_SnowInside"
+    },
+    {
+      "file": "maps/Snow_0_0_Heart.json",
+      "group": "gMapGroup_SnowInside"
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_SNOW_2_1",
+    "x": 20,
+    "y": 20
+  },
+  "region": {
+    "name": "Snow",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_SNOW_0_0",
+        "openings": {
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "drawn": [
+          [
+            15,
+            18,
+            8,
+            6
+          ]
+        ],
+        "landmark": {
+          "kind": "deep-forest",
+          "look": "woodsGate",
+          "door": [
+            18,
+            22
+          ],
+          "floors": [
+            {
+              "map": "MAP_SNOW_0_0_EDGE",
+              "name": "Edge",
+              "ways": {
+                "out": [
+                  34,
+                  42
+                ],
+                "on": [
+                  40,
+                  6
+                ]
+              },
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 16,
+                  "y": 14
+                },
+                {
+                  "dir": "S",
+                  "x": 15,
+                  "y": 25
+                },
+                {
+                  "dir": "S",
+                  "x": 21,
+                  "y": 13
+                },
+                {
+                  "dir": "S",
+                  "x": 12,
+                  "y": 32
+                },
+                {
+                  "dir": "S",
+                  "x": 25,
+                  "y": 34
+                },
+                {
+                  "dir": "S",
+                  "x": 36,
+                  "y": 16
+                },
+                {
+                  "dir": "S",
+                  "x": 36,
+                  "y": 23
+                }
+              ],
+              "snow": 3,
+              "gates": {
+                "out": "S",
+                "on": "N"
+              }
+            },
+            {
+              "map": "MAP_SNOW_0_0_INTERIOR",
+              "name": "Interior",
+              "ways": {
+                "back": [
+                  10,
+                  64
+                ],
+                "on": [
+                  52,
+                  6
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 18,
+                  "y": 53,
+                  "from": [
+                    18,
+                    54
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 43,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 47,
+                  "y": 19
+                },
+                {
+                  "dir": "S",
+                  "x": 8,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 9,
+                  "y": 48
+                },
+                {
+                  "dir": "S",
+                  "x": 14,
+                  "y": 33
+                },
+                {
+                  "dir": "S",
+                  "x": 15,
+                  "y": 56
+                },
+                {
+                  "dir": "S",
+                  "x": 18,
+                  "y": 43
+                },
+                {
+                  "dir": "S",
+                  "x": 6,
+                  "y": 54
+                },
+                {
+                  "dir": "S",
+                  "x": 30,
+                  "y": 57
+                },
+                {
+                  "dir": "S",
+                  "x": 52,
+                  "y": 35
+                },
+                {
+                  "dir": "S",
+                  "x": 16,
+                  "y": 18
+                }
+              ],
+              "snow": 3,
+              "gates": {
+                "back": "S",
+                "on": "N"
+              }
+            },
+            {
+              "map": "MAP_SNOW_0_0_HEART",
+              "name": "Heart",
+              "ways": {
+                "back": [
+                  24,
+                  48
+                ],
+                "end": [
+                  21,
+                  18
+                ]
+              },
+              "lakes": [
+                {
+                  "x": 49,
+                  "y": 33,
+                  "from": [
+                    49,
+                    34
+                  ]
+                }
+              ],
+              "ledges": [
+                {
+                  "dir": "S",
+                  "x": 10,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 52,
+                  "y": 28
+                },
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 19
+                },
+                {
+                  "dir": "S",
+                  "x": 5,
+                  "y": 24
+                },
+                {
+                  "dir": "S",
+                  "x": 22,
+                  "y": 9
+                },
+                {
+                  "dir": "S",
+                  "x": 30,
+                  "y": 19
+                },
+                {
+                  "dir": "S",
+                  "x": 40,
+                  "y": 24
+                },
+                {
+                  "dir": "S",
+                  "x": 8,
+                  "y": 29
+                },
+                {
+                  "dir": "S",
+                  "x": 20,
+                  "y": 15
+                }
+              ],
+              "snow": 3,
+              "gates": {
+                "back": "S"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_SNOW_1_0",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "E": [
+            863,
+            899,
+            935,
+            971,
+            1007
+          ]
+        },
+        "drawn": [
+          [
+            15,
+            20,
+            4,
+            4
+          ],
+          [
+            5,
+            20,
+            4,
+            4
+          ],
+          [
+            26,
+            17,
+            4,
+            4
+          ],
+          [
+            11,
+            13,
+            4,
+            4
+          ]
+        ]
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "map": "MAP_SNOW_2_0",
+        "openings": {
+          "W": [
+            828,
+            864,
+            900,
+            936,
+            972
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        }
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "map": "MAP_SNOW_2_1",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "side": "E"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "S"
+      }
+    ]
+  }
+}
