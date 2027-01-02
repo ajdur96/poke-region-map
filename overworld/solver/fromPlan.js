@@ -50,7 +50,7 @@ const key = (x, y) => `${x},${y}`;
 //         cyclingRoad:{ squares:[{ x, y }] } the squares of the region's Cycling Road from end to end, each beside the one before, or null,
 //         builtUp, trees: share of each square that is built up, or under trees, row by row (the Forge's WorldCover count) }
 // src/forge/squareLand.js reads elev, sub, temp, kmPerSquare, builtUp and sheer from a region the Forge exported
-// opts: { keep(q) → bool, seed, secondary, border, bikeShop }
+// opts: { keep(q) → bool, seed, secondary, border, bikeShop, dayCare }
 function fromPlan(plan, opts){
   const { per, cw, ch } = plan, cells = Uint8Array.from(plan.mass), notes = [], links = unloop(cells, cw);
   if (links) notes.push(`${links} cells of water between streams side by side are land`);
@@ -188,7 +188,7 @@ function fromPlan(plan, opts){
     ports = slidePorts(squares, per);
     squares.forEach((q, i) => {
       const base = { x:q.x, y:q.y, role:q.town ? 'town' : q.role, ports:ports[i], ...(q.quiet && q.quiet.length ? { quiet:q.quiet } : {}), mass:q.mass.join(''), water:q.mass.map(m => m === WATER ? 1 : 0).join(''), ...(q.sea ? { sea:q.sea } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.turn ? { turn:q.turn } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.rocky ? { rocky:true } : {}), ...(q.sheer ? { sheer:true } : {}), ...(q.flat ? { flat:true } : {}) };
-      if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings, ...(q.town.district ? { district:q.town.district, city:q.town.city, built:q.town.built, ...(q.town.look ? { look:q.town.look } : {}), ...(q.town.pond ? { pond:q.town.pond } : {}) } : {}) } }); return; }
+      if (q.town){ out.push({ ...base, path:[], trail:[], junction:null, crossings:[], town:{ buildings:q.town.buildings, ...(opts.dayCare && plan.builtUp ? { builtUp:plan.builtUp[q.y*(plan.cw/per) + q.x] } : {}), ...(q.town.district ? { district:q.town.district, city:q.town.city, built:q.town.built, ...(q.town.look ? { look:q.town.look } : {}), ...(q.town.pond ? { pond:q.town.pond } : {}) } : {}) } }); return; }
       // a map has room for one tileset beside General, and the bridge is Rustboro's: a marker by it takes a look of General's, and by any other look the player surfs
       // under the Cycling Road, whose tiles are a set of their own, nobody crosses by bridge either
       for (const swim of q.deck ? ['only'] : [false, true, 'only']) try {
@@ -210,7 +210,7 @@ function fromPlan(plan, opts){
     out.push({ x, y, role:'beyond', look:true, ...(past.has(k) ? { rocky:true } : {}), ports:{}, path:[], trail:[], junction:null, crossings:[], mass:m.join(''), water:m.map(v => v === WATER ? 1 : 0).join('') }); }
   markSea(out, per, plan.ocean || [], notes);
   const { seams, diagonals } = joins(out, per, wet);
-  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', ...(opts.bikeShop ? { bikeShop:true } : {}), N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
+  return { fixture:{ format:'poke-region-map-solver-fixture/1', source:opts.source || 'fromPlan', ...(opts.bikeShop ? { bikeShop:true } : {}), ...(opts.dayCare ? { dayCare:true } : {}), N:per*4, per, cell:4, seed:opts.seed, secondary:opts.secondary || 'rustboro', pathWidth:3, trailWidth:2,
     border:opts.border || [[198, 199], [199, 198]], relief:true, squares:out, seams, diagonals }, notes, bad };
 }
 // A trail without its dead ends: below the Cycling Road the openings move (cyclingPlan.js), and the stretch to an old one would run along the square's edge

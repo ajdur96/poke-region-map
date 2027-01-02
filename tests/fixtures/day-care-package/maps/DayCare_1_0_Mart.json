@@ -1,0 +1,453 @@
+{
+  "format": "poke-region-map-map/1",
+  "map": {
+    "id": "MAP_DAYCARE_1_0_MART",
+    "name": "DayCare_1_0_Mart",
+    "layout": "LAYOUT_MART",
+    "music": "MUS_POKE_MART",
+    "region": "REGION_HOENN",
+    "region_map_section": "MAPSEC_ROUTE_101",
+    "requires_flash": false,
+    "weather": "WEATHER_NONE",
+    "map_type": "MAP_TYPE_INDOOR",
+    "allow_cycling": false,
+    "allow_escaping": false,
+    "allow_running": false,
+    "show_map_name": false,
+    "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
+    "connections": null,
+    "object_events": [
+      {
+        "graphics_id": "OBJ_EVENT_GFX_MART_EMPLOYEE",
+        "x": 1,
+        "y": 3,
+        "elevation": 3,
+        "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NONE",
+        "trainer_sight_or_berry_tree_id": "0",
+        "script": "TownMart_EventScript_Clerk",
+        "flag": "0"
+      },
+      {
+        "graphics_id": "OBJ_EVENT_GFX_MAN_1",
+        "x": 9,
+        "y": 4,
+        "elevation": 3,
+        "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NONE",
+        "trainer_sight_or_berry_tree_id": "0",
+        "script": "PetalburgCity_Mart_EventScript_Man",
+        "flag": "0"
+      },
+      {
+        "graphics_id": "OBJ_EVENT_GFX_BOY_1",
+        "x": 6,
+        "y": 3,
+        "elevation": 3,
+        "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NONE",
+        "trainer_sight_or_berry_tree_id": "0",
+        "script": "PetalburgCity_Mart_EventScript_Boy",
+        "flag": "0"
+      },
+      {
+        "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+        "x": 5,
+        "y": 5,
+        "elevation": 3,
+        "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NONE",
+        "trainer_sight_or_berry_tree_id": "0",
+        "script": "PetalburgCity_Mart_EventScript_Woman",
+        "flag": "0"
+      }
+    ],
+    "warp_events": [
+      {
+        "x": 3,
+        "y": 7,
+        "elevation": 0,
+        "dest_map": "MAP_DAYCARE_1_0",
+        "dest_warp_id": "1"
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "elevation": 0,
+        "dest_map": "MAP_DAYCARE_1_0",
+        "dest_warp_id": "1"
+      }
+    ],
+    "coord_events": [],
+    "bg_events": []
+  },
+  "layout": {
+    "id": "LAYOUT_MART",
+    "name": "Mart_Layout",
+    "width": 11,
+    "height": 8,
+    "primary_tileset": "gTileset_Building",
+    "secondary_tileset": "gTileset_Shop",
+    "layout_version": "emerald"
+  },
+  "blocks": {
+    "metatile": [
+      [
+        528,
+        546,
+        530,
+        531,
+        531,
+        531,
+        547,
+        548,
+        547,
+        548,
+        533
+      ],
+      [
+        536,
+        580,
+        554,
+        539,
+        539,
+        539,
+        552,
+        553,
+        552,
+        553,
+        541
+      ],
+      [
+        544,
+        520,
+        562,
+        523,
+        520,
+        520,
+        560,
+        561,
+        545,
+        561,
+        549
+      ],
+      [
+        792,
+        569,
+        570,
+        518,
+        513,
+        513,
+        513,
+        513,
+        513,
+        513,
+        557
+      ],
+      [
+        800,
+        577,
+        578,
+        518,
+        513,
+        513,
+        555,
+        556,
+        516,
+        513,
+        555
+      ],
+      [
+        522,
+        520,
+        520,
+        514,
+        513,
+        513,
+        563,
+        564,
+        518,
+        513,
+        563
+      ],
+      [
+        522,
+        513,
+        513,
+        513,
+        513,
+        513,
+        571,
+        572,
+        518,
+        513,
+        571
+      ],
+      [
+        532,
+        513,
+        513,
+        534,
+        535,
+        513,
+        527,
+        520,
+        514,
+        513,
+        540
+      ]
+    ],
+    "collision": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "elevation": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        0,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    ]
+  },
+  "border": {
+    "metatile": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "collision": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "elevation": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}

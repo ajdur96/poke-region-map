@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
-const Relief = require('./relief.js'), Deck = require('./deck.js'), BikeShop = require('./bikeShop.js');
+const Relief = require('./relief.js'), Deck = require('./deck.js'), BikeShop = require('./bikeShop.js'), DayCare = require('./dayCare.js');
 const { interiors } = require('./interiors.js'), { dives } = require('./diveSpot.js');
 const { loadKb } = require('./loadKb.js');
 
@@ -28,8 +28,19 @@ function runPair(fx, opts = {}){
   for (let k = 1; !r.ok && k <= AGAIN && fx.squares.some(q => q.deck); k++){ r = drawPair({ ...fx, seed:S.hash32(fx.seed, 0xDEC, k) }, opts); log = [...log, `the Cycling Road is drawn anew (${k})`, ...r.log]; }
   return { ...r, log };
 }
+// the Day Care's town is the smallest one with room for it, and a region without any goes without. Each is tried with the whole region; where that fails for a
+// reason that doesn't name the town, the region is drawn without the Day Care first, for one that fails then too has nothing to gain from another town
 function drawPair(asked, opts){
-  const { fx, town } = BikeShop.plan(asked);
+  const shop = BikeShop.plan(asked), towns = asked.dayCare ? DayCare.candidates(shop.fx, shop.town || []) : [], log = []; let bare = null;
+  for (const t of towns){
+    const q = shop.fx.squares[t.i], r = drawOnce({ fx:DayCare.plan(shop.fx, t), town:shop.town }, opts, t.i);
+    if (r.ok && r.dayCare) return { ...r, log:[...log, ...r.log] };
+    const own = (r.reject || '').startsWith(`square (${q.x}, ${q.y}):`); log.push(own ? `no Day Care to the ${t.side}: ${r.reject}` : `square (${q.x}, ${q.y}): not solved with the Day Care to the ${t.side}: ${r.reject || r.step}`);
+    if (!own && !bare){ bare = drawOnce(shop, opts); if (!bare.ok) break; }
+  }
+  const r = bare || drawOnce(shop, opts); return { ...r, log:[...log, ...(asked.dayCare ? ['no town has the Day Care'] : []), ...r.log] };
+}
+function drawOnce({ fx, town }, opts, care = null){
   const kb = opts.kb;
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
@@ -72,7 +83,7 @@ function drawPair(asked, opts){
             ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}), ...(under.length ? { dives:{ ...dived, issues:dived.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.parks ? { parks:q.parks } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.raised ? { raised:q.raised } : {}), ...(q.sheer ? { sheer:q.sheer } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(shop ? { bikeShop:shop } : {}), ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(care !== null && DayCare.open(res.squares[care].buildings) ? { dayCare:{ square:care, ...DayCare.open(res.squares[care].buildings) } } : {}), ...(shop ? { bikeShop:shop } : {}), ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
   };
 }
 

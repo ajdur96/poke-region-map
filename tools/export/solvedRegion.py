@@ -495,6 +495,7 @@ def build(solved, name, start=None):
         inside.append(bikeShop(f'{folder}_BikeShop', outside, int(shop['square'] in doors)))
         shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
         shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
+    care = solved.get('dayCare')
     rooms, roomDoors, roomsTold, heals = townRooms.townRooms(squares, names, {i: (i in doors) + bool(shop and i == shop['square']) for i in real})
     inside += rooms
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
@@ -503,6 +504,13 @@ def build(solved, name, start=None):
         scripts, triggers, people = deckScripts(folder, q['deck'], [who for _, who in cyclists.get(i, [])], [who[0] for l in cyclists.values() for _, who in l]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
+        people = objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people
+        warps, signs = ([doors[i]] if i in doors else []) + ([shopDoor] if shop and i == shop['square'] else []) + roomDoors.get(i, []), shopSign if shop and i == shop['square'] else []
+        if care and i == care['square']:
+            room, door, sign, yard, table, own, told = townRooms.dayCare(care, folder, mapId, len(warps), len(people))
+            inside.append(room)
+            roomsTold.append(told)
+            scripts, people, warps, signs = f"{table}{scripts or chr(9) + '.byte 0' + chr(10)}\n{own}", people + yard, warps + [door], signs + [sign]
         maps.append({
             'format': mf.MAP_FORMAT, **({'scripts': scripts} if scripts else {}),
             'map': {
@@ -512,7 +520,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people, 'warp_events': ([doors[i]] if i in doors else []) + ([shopDoor] if shop and i == shop['square'] else []) + roomDoors.get(i, []), 'coord_events': triggers, 'bg_events': shopSign if shop and i == shop['square'] else [],
+                'object_events': people, 'warp_events': warps, 'coord_events': triggers, 'bg_events': signs,
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -543,7 +551,7 @@ def build(solved, name, start=None):
                  inGroups(group, [n[0] for n in names[:len(real)]], [n[0] for n in names[len(real):] + look]) +
                  inGroups(f'{group}Inside', [m['map']['name'] for m in inside])],
         **({'healLocations': heals} if heals else {}),
-        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {}), **({'bike': True} if any(q.get('deck') for q in squares) else {})},
+        'quickStart': {'map': names[si][1], 'x': sx, 'y': sy, **({'climb': True} if cliffs else {}), **({'bike': True} if any(q.get('deck') for q in squares) else {}), **({'breed': True} if care else {})},
         'region': {'name': name, 'source': solved.get('source', ''), 'squares': [
             {'x': q['x'], 'y': q['y'], 'map': n[1], 'openings': q['openings'], **({'sea': q['sea']} if q.get('sea') else {}), **drawnOf(q), **({'swim': q['swim']} if q.get('swim') else {}),
              **({'landmark': {**{k: q['landmark'][k] for k in ('kind', 'look', 'door', 'sea', 'exit', 'exitOf', 'oneWay', 'behind', 'foot', 'rocks', 'up') if k in q['landmark']}, **({'floors': floorsOf[i]} if i in floorsOf else {}), **({'dive': diveOf[i]} if i in diveOf else {})}} if q.get('landmark') else {}),

@@ -1,0 +1,480 @@
+{
+  "format": "poke-region-map-map/1",
+  "map": {
+    "id": "MAP_DAYCAREEAST_1_1_DAYCARE",
+    "name": "DayCareEast_1_1_DayCare",
+    "layout": "LAYOUT_ROUTE117_POKEMON_DAY_CARE",
+    "music": "MUS_RUSTBORO",
+    "region": "REGION_HOENN",
+    "region_map_section": "MAPSEC_ROUTE_101",
+    "requires_flash": false,
+    "weather": "WEATHER_NONE",
+    "map_type": "MAP_TYPE_INDOOR",
+    "allow_cycling": false,
+    "allow_escaping": false,
+    "allow_running": false,
+    "show_map_name": false,
+    "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
+    "connections": null,
+    "object_events": [
+      {
+        "graphics_id": "OBJ_EVENT_GFX_OLD_WOMAN",
+        "x": 2,
+        "y": 2,
+        "elevation": 3,
+        "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+        "movement_range_x": 0,
+        "movement_range_y": 0,
+        "trainer_type": "TRAINER_TYPE_NONE",
+        "trainer_sight_or_berry_tree_id": "0",
+        "script": "Route117_PokemonDayCare_EventScript_DaycareWoman",
+        "flag": "0"
+      }
+    ],
+    "warp_events": [
+      {
+        "x": 2,
+        "y": 8,
+        "elevation": 0,
+        "dest_map": "MAP_DAYCAREEAST_1_1",
+        "dest_warp_id": "2"
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "elevation": 0,
+        "dest_map": "MAP_DAYCAREEAST_1_1",
+        "dest_warp_id": "2"
+      }
+    ],
+    "coord_events": [],
+    "bg_events": []
+  },
+  "layout": {
+    "id": "LAYOUT_ROUTE117_POKEMON_DAY_CARE",
+    "name": "Route117_PokemonDayCare_Layout",
+    "width": 12,
+    "height": 9,
+    "primary_tileset": "gTileset_Building",
+    "secondary_tileset": "gTileset_PokemonDayCare",
+    "layout_version": "emerald"
+  },
+  "blocks": {
+    "metatile": [
+      [
+        520,
+        565,
+        566,
+        567,
+        521,
+        521,
+        524,
+        525,
+        521,
+        521,
+        522,
+        527
+      ],
+      [
+        528,
+        573,
+        574,
+        575,
+        531,
+        540,
+        548,
+        533,
+        529,
+        529,
+        4,
+        535
+      ],
+      [
+        536,
+        550,
+        537,
+        550,
+        539,
+        564,
+        564,
+        519,
+        518,
+        518,
+        523,
+        543
+      ],
+      [
+        544,
+        558,
+        545,
+        558,
+        547,
+        519,
+        518,
+        542,
+        513,
+        513,
+        513,
+        513
+      ],
+      [
+        519,
+        518,
+        552,
+        518,
+        518,
+        563,
+        513,
+        516,
+        516,
+        516,
+        557,
+        560
+      ],
+      [
+        541,
+        513,
+        513,
+        513,
+        513,
+        513,
+        513,
+        516,
+        516,
+        516,
+        553,
+        554
+      ],
+      [
+        549,
+        513,
+        513,
+        513,
+        513,
+        513,
+        513,
+        516,
+        568,
+        560,
+        561,
+        562
+      ],
+      [
+        541,
+        513,
+        513,
+        513,
+        513,
+        513,
+        579,
+        516,
+        516,
+        516,
+        569,
+        538
+      ],
+      [
+        549,
+        513,
+        571,
+        572,
+        513,
+        513,
+        576,
+        577,
+        577,
+        577,
+        577,
+        577
+      ]
+    ],
+    "collision": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "elevation": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "border": {
+    "metatile": [
+      [
+        515,
+        515
+      ],
+      [
+        515,
+        515
+      ]
+    ],
+    "collision": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "elevation": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}
