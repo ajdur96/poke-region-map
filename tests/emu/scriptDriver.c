@@ -249,6 +249,10 @@ int main(int argc, char** argv) {
                     frames(1, key);
                     now = readState();
                 }
+                if (now.group != before.group || now.num != before.num || abs(now.x - before.x) + abs(now.y - before.y) > 1) {
+                    frames(2, key);          // over a map edge the place and the map may change a frame apart
+                    now = readState();
+                }
                 waited += held;
                 ok = held < HOLD_MAX;
             }

@@ -99,7 +99,8 @@ def world(pkg, maps, kb):
 
 def ridersOf(squares):
     """Where the Cycling Road's trainers stand and what they see: (map, x, y)."""
-    return [(s['map'], r['x'] + k*(-1 if r['face'] == 'W' else 1), r['y']) for s in squares for r in [s.get('deck', {}).get('rider')] if r for k in range(r['sight'] + 1)]
+    way = {'W': (-1, 0), 'E': (1, 0), 'N': (0, -1), 'S': (0, 1)}
+    return [(s['map'], r['x'] + k*way[r['face']][0], r['y'] + k*way[r['face']][1]) for s in squares for r in s.get('deck', {}).get('riders', []) for k in range(r['sight'] + 1)]
 
 
 def tilesOf(maps, c):
@@ -280,8 +281,20 @@ def plan(pkg, maps, kb, doorsOnly=False):
             cur = then[1]
             moves.append((then[0].lower(), owner[cur], then[2]))
             elev = grid[cur][1]
+    # into the bike shop, up to its counter, and out again
+    shop = pkg['region'].get('bikeShop') if not doorsOnly else None
+    if shop:
+        front = at(sq[shop['map']], (shop['door'][0], shop['door'][1] + 1))
+        path, _, elev = way(grid, cur, elev, {front})
+        if path is None:
+            fail(f'no walk reaches the bike shop of {owner[front][0]}')
+        for d in path:
+            cur = (cur[0] + STEP[d.upper()][0], cur[1] + STEP[d.upper()][1])
+            moves.append((d, owner[cur]))
+        x, y = shop['mat']
+        moves += [('U', (shop['room'], x, y), 'warp'), ('U', (shop['room'], x, y - 1)), ('D', (shop['room'], x, y)), ('D', owner[front], 'warp')]
     # the Cycling Road: turned back on foot, then ridden from ramp to ramp over all its squares, where the bike can't be put away; down there it can.
-    # Back again below it, by Surf where there is no other way, and there from the south side of the deck to the north
+    # Back again below it, by Surf where there is no other way, and there from the south side of the deck to the north, or from its east side to its west
     decks = [s for s in sq.values() if s.get('deck', {}).get('ramp')] if not doorsOnly else []
     for s in decks[:1]:
         o = decks[1]
@@ -311,7 +324,11 @@ def plan(pkg, maps, kb, doorsOnly=False):
                 go(ride, other)
                 moves.append(('U', owner[other], 'bike'))
         wet = floats
-        for goals in ([{(x, max(y for X, y in wet if X == x) + 5) for x in {c[0] for c in wet}} & water, {(x, min(y for X, y in wet if X == x) - 3) for x in {c[0] for c in wet}} & water] if wet else []):
+        if s['deck'].get('down'):          # the long way: there from its east side to its west
+            sides = [{(max(x for x, Y in wet if Y == y) + 5, y) for y in {c[1] for c in wet}}, {(min(x for x, Y in wet if Y == y) - 3, y) for y in {c[1] for c in wet}}]
+        else:
+            sides = [{(x, max(y for X, y in wet if X == x) + 5) for x in {c[0] for c in wet}}, {(x, min(y for X, y in wet if X == x) - 3) for x in {c[0] for c in wet}}]
+        for goals in ([g & water for g in sides] if wet else []):
             go(grid, goals)
         go(grid, foot)
     # over the edge on top of every hill that runs on into the next square, and back

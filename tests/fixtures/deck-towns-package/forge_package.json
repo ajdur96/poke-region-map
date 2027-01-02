@@ -7,7 +7,8 @@
   },
   "enginePatches": [
     "boulders",
-    "cyclingRoad"
+    "cyclingRoad",
+    "bikeShop"
   ],
   "maps": [
     {
@@ -29,12 +30,16 @@
     {
       "file": "maps/DeckTowns_1_2.json",
       "group": "gMapGroup_DeckTowns"
+    },
+    {
+      "file": "maps/DeckTowns_0_1_BikeShop.json",
+      "group": "gMapGroup_DeckTownsInside"
     }
   ],
   "quickStart": {
     "map": "MAP_DECKTOWNS_0_1",
-    "x": 17,
-    "y": 28,
+    "x": 15,
+    "y": 25,
     "bike": true
   },
   "region": {
@@ -56,20 +61,20 @@
         },
         "drawn": [
           [
-            26,
+            13,
+            21,
+            5,
+            4
+          ],
+          [
+            25,
             24,
             4,
             4
           ],
           [
-            13,
-            23,
-            4,
-            4
-          ],
-          [
-            6,
-            18,
+            7,
+            16,
             4,
             4
           ]
@@ -106,19 +111,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 29,
-            "y": 15,
-            "face": "E",
-            "sight": 3
-          },
           "host": {
             "x": 16,
-            "y": 15,
+            "y": 14,
             "face": "W"
           },
           "end": "W",
-          "ride": 115
+          "ride": 115,
+          "riders": [
+            {
+              "x": 29,
+              "y": 15,
+              "face": "E",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -155,12 +162,14 @@
             16
           ],
           "secondary": "cyclingroad",
-          "rider": {
-            "x": 25,
-            "y": 16,
-            "face": "W",
-            "sight": 3
-          }
+          "riders": [
+            {
+              "x": 25,
+              "y": 16,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -198,8 +207,8 @@
         ],
         "deck": {
           "seam": [
-            15,
-            16
+            5,
+            6
           ],
           "secondary": "cyclingroad",
           "ramp": {
@@ -228,19 +237,21 @@
               ]
             ]
           },
-          "rider": {
-            "x": 7,
-            "y": 15,
-            "face": "W",
-            "sight": 3
-          },
           "host": {
             "x": 22,
-            "y": 16,
+            "y": 15,
             "face": "W"
           },
           "end": "E",
-          "ride": 115
+          "ride": 115,
+          "riders": [
+            {
+              "x": 7,
+              "y": 15,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       }
     ],
@@ -256,6 +267,23 @@
         "side": "E"
       }
     ],
+    "bikeShop": {
+      "map": "MAP_DECKTOWNS_0_1",
+      "building": "bikeShop",
+      "door": [
+        14,
+        24
+      ],
+      "sign": [
+        11,
+        24
+      ],
+      "room": "MAP_DECKTOWNS_0_1_BIKESHOP",
+      "mat": [
+        3,
+        8
+      ]
+    },
     "scenery": [
       {
         "map": "MAP_DECKTOWNS_1_0"

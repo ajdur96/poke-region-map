@@ -14,6 +14,7 @@
 'use strict';
 
 const WIDE = 3, EDGE = 4, GAP = 2, GRASSY = 6;              // street width; tiles kept clear at the square's edge, and between buildings
+const FAR = 9;                                  // the same for a building in a tileset of its own: the game draws the edge of a neighbouring map with the current map's tiles
 const JOG = 4;                                  // a step in a street's outline costs as much as this many points of a layout's score
 const TRIES = 24, MAX_STREET = 12;              // layouts tried; longest side street
 const DROPS = [0, 2, 3, 4, 5, 6];               // how far a side street runs down before its corner
@@ -52,6 +53,14 @@ function close(road, N){
   return road;
 }
 // no strip of grass one or two tiles wide between two streets, and every street three wide
+// a Set of tiles as a list of ones, which answers has() faster: layTown asks it thousands of times for each street it tries
+class Ground { constructor(road, N){ this.on = new Uint8Array(N*N); for (const c of road) this.on[c] = 1; } has(c){ return this.on[c] === 1; }
+  tidy(N){ const { on } = this; for (let y = 0, c = 0; y < N; y++) for (let x = 0; x < N; x++, c++){ if (!on[c]) continue;
+    if (!(x + 1 < N && on[c + 1]) && ((x + 2 < N && on[c + 2]) || (x + 3 < N && on[c + 3]))) return false; if (on[c + N] !== 1 && (on[c + 2*N] === 1 || on[c + 3*N] === 1)) return false; } return true; }
+  // steps of one or two tiles in the streets' outline, where two streets meet a little out of line
+  jogs(N){ const { on } = this, has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && on[y*N + x] === 1; let n = 0;
+    for (let y = 0, c = 0; y < N; y++) for (let x = 0; x < N; x++, c++){ if (!on[c]) continue; for (const [ox, oy, ax, ay] of SIDES){ if (has(x + ox, y + oy)) continue; const rim = k => has(x + ax*k, y + ay*k) && !has(x + ax*k + ox, y + ay*k + oy); if (!rim(-1) && !(rim(1) && rim(2))) n++; } } return n; } }
+const SIDES = [[0, -1, 1, 0], [0, 1, 1, 0], [-1, 0, 0, 1], [1, 0, 0, 1]];
 function tidy(road, N){
   const has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && road.has(y*N + x);
   for (const c of road){ const x = c % N, y = (c/N) | 0;
@@ -59,14 +68,6 @@ function tidy(road, N){
   return true;
 }
 
-// steps of one or two tiles in the streets' outline, where two streets meet a little out of line
-function jogs(road, N){
-  const has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && road.has(y*N + x); let n = 0;
-  for (const [ox, oy, ax, ay] of [[0, -1, 1, 0], [0, 1, 1, 0], [-1, 0, 0, 1], [1, 0, 0, 1]]) for (const c of road){
-    const x = c % N, y = (c/N) | 0, rim = k => has(x + ax*k, y + ay*k) && !has(x + ax*k + ox, y + ay*k + oy);
-    if (rim(0) && !rim(-1) && !(rim(1) && rim(2))) n++; }
-  return n;
-}
 // the tile a street's top edge shows, by whether the street goes on to the left and right
 const topEdge = (kit, left, right) => left ? right ? kit.top.mid : kit.top.right : right ? kit.top.left : null;
 // may this street touch the building's front? (every tile of it under the building fits the tile above)
@@ -92,6 +93,9 @@ function aprons(kit, id){
 function layTown(sq, N, C, kit, clear, seed){
   const main = close(cellsOf(mainStreet(sq, N, C), N), N), ports = Object.keys(sq.ports).length;
   let why = '', most = null;
+  // the same ground is asked for thousands of times: once a tile, and whole stretches by how many of their tiles are taken
+  const asked = new Int8Array(N*N), open = c => (asked[c] || (asked[c] = clear(c % N, (c/N) | 0) ? 1 : -1)) > 0;
+  const taken = road => { const t = new Int32Array((N + 1)*(N + 1)); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) t[(y + 1)*(N + 1) + x + 1] = t[y*(N + 1) + x + 1] + t[(y + 1)*(N + 1) + x] - t[y*(N + 1) + x] + (road.has(y*N + x) || !open(y*N + x) ? 1 : 0); return t; };
   const houses = sq.town.buildings.map((id, k) => id === 'house' ? k : -1).filter(k => k >= 0);
   const grassy = new Set(houses.sort((a, b) => hash(seed, a, 0x6A) - hash(seed, b, 0x6A)).slice(0, Math.round(sq.town.buildings.length/GRASSY)));
   // the second half, for a town with no house yet: there a street may also run back up beside its house to one above
@@ -99,27 +103,27 @@ function layTown(sq, N, C, kit, clear, seed){
     let road = new Set(main); const built = []; let ok = true;
     for (const [k, id] of sq.town.buildings.entries()){
       const b = kit[id]; if (!b) throw new Error(`town: no building "${id}" in the rule set`);
-      const [dx, dy] = b.door, gap = grassy.has(k) ? 1 : 0, was = jogs(road, N), fronts = gap ? [[dx - 1, WIDE]] : aprons(kit, id); let best = null;
-      const free = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (road.has(y*N + x) || !clear(x, y)) return false; return true; };
-      for (let y = EDGE; y + b.h + gap + WIDE <= N - EDGE + 1; y++) for (let x = EDGE; x + b.w <= N - EDGE; x++){
+      const [dx, dy] = b.door, gap = grassy.has(k) ? 1 : 0, here = new Ground(road, N), was = here.jogs(N), fronts = gap ? [[dx - 1, WIDE]] : aprons(kit, id); let best = null;
+      const margin = b.far ? FAR : EDGE, t0 = taken(road), free = (x0, y0, x1, y1) => t0[(y1 + 1)*(N + 1) + x1 + 1] - t0[y0*(N + 1) + x1 + 1] - t0[(y1 + 1)*(N + 1) + x0] + t0[y0*(N + 1) + x0] === 0;
+      for (let y = margin; y + b.h + gap + WIDE <= N - EDGE + 1 && y + b.h <= N - margin; y++) for (let x = margin; x + b.w <= N - margin; x++){
         if (!free(x - 1, y - 1, x + b.w, y + b.h - 1 + gap)) continue;
         if (built.some(o => x < o.x + o.w + GAP && o.x < x + b.w + GAP && y < o.y + o.h + GAP + 1 && o.y < y + b.h + GAP + 1)) continue;
         const sy = y + dy + 1 + gap, jitter = (hash(seed, t, k, x, y) % 1000)/1000;
-        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(road, N, x + from, sy, wide, t >= TRIES)){
+        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(here, N, x + from, sy, wide, t >= TRIES)){
           const add = cellsOf(strips, N), score = len*0.5 + jitter*9 + Math.abs(x + b.w/2 - N/2)*0.1 + Math.abs(y + b.h/2 - N/2)*0.1;
           if (best && score - JOG*was >= best.score) continue;
-          if ([...add].some(c => !road.has(c) && !clear(c % N, (c/N) | 0))) continue;
+          if ([...add].some(c => !road.has(c) && !open(c))) continue;
           if ([...built, { x, y, w:b.w, h:b.h + gap }].some(o => [...add].some(c => { const X = c % N, Y = (c/N) | 0; return X >= o.x - (o.h === b.h + gap && o.x === x && o.y === y ? 0 : 1) && X < o.x + o.w + 1 && Y >= o.y - 1 && Y < o.y + o.h; }))) continue;
-          const all = new Set([...road, ...add]); if (!tidy(all, N)) continue;
+          const all = new Ground([], N); all.on.set(here.on); for (const c of add) all.on[c] = 1; if (!all.tidy(N)) continue;
           const me = { id, x, y, w:b.w, h:b.h, door:[x + dx, y + dy], front:gap ? 'grass' : 'dirt' };
           if (![...built, me].every(o => o.front === 'grass' || touches(kit, o, all, N))) continue;
-          const total = score + JOG*(jogs(all, N) - was); if (best && total >= best.score) continue;
-          best = { score:total, road:all, b:me };
+          const total = score + JOG*(all.jogs(N) - was); if (best && total >= best.score) continue;
+          best = { score:total, add, b:me };
         }
       }
-      if (!best && id === 'house') continue;
+      if (!best && (id === 'house' || id === 'bikeShop')) continue;          // without room for it a house serves as the bike shop (bikeShop.js)
       if (!best){ ok = false; why = `no place for the ${id}`; break; }
-      road = best.road; built.push(best.b);
+      road = new Set([...road, ...best.add]); built.push(best.b);
     }
     if (!ok) continue;
     // a square with one opening: its main street must end at a door too

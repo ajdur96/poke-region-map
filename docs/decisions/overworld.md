@@ -11,6 +11,7 @@ A living record of how the explorable overworld maps (routes, towns, dungeons) a
 - **Where it runs:** in the browser, inside Region Map Forge (`ajdur96/poke-region-map`), so people can do it themselves.
 - **Tilesets:** vanilla only. **FRLG tilesets count as vanilla ("totally fair game").**
 - **New art approved (night):** side stairs, Rock Climb walls, wetland/mud, snowy trees. This relaxes "vanilla only" for this list.
+- **Team Aqua's Asset Repo (owner, 2026-12-30):** "I'd like to give a blanket yes to anything in this repo that would be useful to us and have permission to use." So its art needs no approval piece by piece. Its terms are checked for each piece, a build downloads it, and `NOTICE` credits the artists. The first is the coral reef (dungeons › Dive spots).
 - **Mud:** no running, but the player does not move very slowly (owner, 23:22: "maybe no running but not move very slowly"). Corrected from an earlier entry that read "move very slowly".
 - **One map per region-map square** (approved, night).
 - **Edge rule (approved, night):** within 7 metatiles of a connected edge, use only metatiles from the shared primary tileset (General). Biome-specific secondary tiles go in the square's interior.
@@ -837,7 +838,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Checks for it:** `testMarketTown.js`, fixture `marketTown`. In game: Crystal City 431 of 431 steps and 3,054 of 3,054 tiles on screen, the balloons' four frames included; Seven Corners (2 squares, plain) 1,427 of 1,427 steps and 6,109 of 6,109 tiles.
 - **All of Arlington in one go (2026-12-26):** 138 squares to play and 142 of scenery, with its cities, landmarks and hills. It took four fixes (Claude): a causeway keeps out of a square's corners, a road that comes in along the line where a city's own tiles begin stays dirt until it is past it, a town whose ways in all lie along its top may run a street back up beside a house, and every garden is checked against its fence.
 - **More maps than a group holds:** a map group has room for 255 maps, and the player can only enter the first 127 (the save keeps the number in a signed byte). `solvedRegion.py` goes on into a second group, `gMapGroup_<name>2`, with the maps to enter first.
-- **Not yet:** rooms behind the doors, and the encounter tables of a city's wild ground. The solver takes `plan.cities`; the step from the Forge's export to that plan is still a script outside the repo.
+- **Not yet:** rooms behind the doors, and the encounter tables of a city's wild ground. The solver takes `plan.cities`, and since 2027-01-01 `overworld/solver/fromForge.js` makes that plan from the Forge's export.
 
 ### Dirt up to the bridges (built 2026-12-22)
 
@@ -910,7 +911,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Nobody needs it (Claude, within the owner's rules):** no way leads over a cliff. Its top holds an item, and the gates check that walkway and top are out of reach without Rock Climb and in reach with it. The square's trails go round the cliff, and by Surf over the water beside it (`sheer.js`). In water the wall stands without a bank.
 - **From the Forge (2026-12-29):** EXPORT JSON measures every route and town square on 30 m elevation and writes `steepest` (degrees), `facingNorth` (share) and `sheer` (the squares) into `squareLand`; `squareLand.js` reads them back as `plan.sheer`. The top class of natural breaks, used at first, gave way to the steepest 5%: with 123 squares measured instead of 126, (11, 1) dropped out of the class at 22.4 degrees. The 5% also keeps cliffs few in the mountains, where each one clears the hills from nine squares.
 
-## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride built 2026-12-30)
+## Cycling Road (2026-12-27; the road is picked in the Forge; the deck is designed 2026-12-29, its first piece built the same day; town to town over a river, trainers and the timed ride, open land and roads from north to south built 2026-12-30, the bike shop 2026-12-31, the Forge's own pick, corners and swings from west to east 2027-01-01)
 
 **Decided (owner):**
 
@@ -928,7 +929,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Direction:** not scored, so an east to west road can win. Route 110's deck runs north to south; an east to west deck has all its art in Emerald (checked 2026-12-29: Route 110's deck has stretches both ways).
 - **No road meets the minimum:** no Cycling Road, and the Forge says so.
 - **Towns (owner, 2026-12-29):** "the bike route should be free to start, end, and simply pass through cities and towns." So a run is a straight line over the whole route network, from one route through a town into the next. Before that it stayed on one route, clear of towns. A road that never leaves its town doesn't count.
-- **No longest length (owner, 2026-12-29):** "there shouldn't be" a limit to how long it can be. The picker has none: a run goes on until the road turns, leaves the routes, or meets a landmark or the map's edge.
+- **No longest length (owner, 2026-12-29):** "there shouldn't be" a limit to how long it can be. The picker has none: a run goes on until the road leaves the routes, or meets a landmark or the map's edge. Until 2027-01-01 it also ended where the road turns; see Round corners.
 - **Clear ground:** no square of the run holds a landmark. Water squares count since 2026-12-29 (owner: "Yes, if both ends are on land", picked from options); water at either end of a run is cut off. Before that no square could be water.
 - **Checked with towns and water (2026-12-29, Chrome, real elevation, bundled roads, no lanes):** Arlington I-95 (6 squares, 1 of them water, by way of Alexandria and Temple Hills), ahead of SR-28 (6); Wasatch I-15 (5, by way of Elwood and Willard); Cascade I-5 (4, by way of Portland); San Francisco I-680 (5, by way of Concord); Tampa Bay I-4 (5); Hampton Roads I-264 (3). Live lanes can change them.
 - **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its routes' boxes and the region box name the winner, and the export carries it as `cyclingRoad`, with every route it lies on. A region saved before this has no road classes, so it must be forged again.
@@ -969,7 +970,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 **Decided (owner, in words 2026-12-30):** "Start it", to a road over three or more open squares in a row, with winding ground below.
 
-**Proposed by Claude, told to the owner earlier, no answer yet:** towns stay easy to walk, and only the open land winds. So the way below has to be 1.5 times the ride on open squares, and only as long as the ride in towns. A crossing that needs Surf stays exempt.
+**Proposed by Claude, accepted by the owner on the merge card (2026-12-30):** towns stay easy to walk, and only the open land winds. So the way below has to be 1.5 times the ride on open squares, and only as long as the ride in towns. A crossing that needs Surf stays exempt.
 
 **How it works:**
 
@@ -982,6 +983,23 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 **Checked:** 107 of 110 maps at the first try, over seven layouts from two to six squares, and the other three on a second drawing. Four open squares: ride 150 steps, walk 284. Town, two open squares, town: ride 149, walk 223. [Four squares](../cycling-road/built-four-open-squares.png), [between two towns](../cycling-road/built-town-open-open-town.png), [in the game](../cycling-road/open-land-in-the-game.png), where the walk test matched 970 of 970 steps.
 
 **Limits:** the ways between squares have to leave the deck room. Where one opening lies in the north of its seam, the next in the middle and another in the south, no straight middle run fits, and the solver says so. That matters once the map builder reads the Forge's own pick.
+
+### From north to south (built 2026-12-30)
+
+**Decided (owner, picked from a card 2026-12-30):** "North to south roads" as the next piece. On the first pictures, which had one straight stretch from end to end: "the north south aren't quite windy enough yet" (owner, in words 2026-12-30). Claude read that as the raised road itself.
+
+**How it works** (Claude's design after Route 110):
+
+- **The shape:** straight stretches down the squares, and swings of 8 to 18 tiles to the side between them, with the four bends the deck already had (`shapesDown` in `deck.js`). Each square between the two ends gets one swing or two, as many as leave the way below long enough. A town in the middle gets none. The ramps come down from a run to the side in the first square and in the last.
+- **Passing beneath:** walkers cross under the straight stretches and the swings, between the posts, but not under the bends. A pair of posts stands every 12 rows or a little more. None stands on a bank, or with its top or foot in a row of trees.
+- **Open land:** the rows of trees run from under the deck to the edge, so the way below winds as it does under a road from west to east, at least 1.5 times the ride.
+- **Rivers:** a straight stretch crosses a river that runs from west to east at each bank, and a swing may lie over the open water between them. The river's shade, its banks and the bends over water are new tiles, cut from Emerald's own. Swings, ramps and posts keep off the banks.
+- **Towns:** the ramp stands close to the way on to the next square, so the rest of the town is free for houses. In a town with one way in, the street runs on past the ramp to reach them.
+- **Trainers** look north or south there, one to a square, and change lanes from one to the next. The timed ride, the score and the prizes are the same.
+
+**Checked:** 22 of 22 maps over two layouts of four squares, and 12 of 12 over three, five and seven open squares. Four open squares: ride 161 steps, walk 257. Town, river, open land, town: ride 145, the way below 157 by Surf. In the game the walk test matched 609 of 609 steps, and the timed ride 190 of 190 actions. [Over a river](../cycling-road/north-south-river.png), [over open land](../cycling-road/north-south-open.png), [in the game](../cycling-road/north-south-in-the-game.png).
+
+**Limits:** a town at either end needs its way on in the west or the east part of its edge. With the street in the middle, neither side has room for the run and its ramp. Open land is freer, but a way that changes sides near the middle of the map leaves no room either. The solver says so in both cases. A river that runs from north to south can't lie under the road.
 
 ### Trainers and the timed ride (built 2026-12-30)
 
@@ -1006,7 +1024,105 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 - **Saving on the road** ends a ride under way once the game is loaded again. Fainting or leaving the road ends it too. The fastest ride is saved, in Emerald's own variables.
 - **Where people stand:** `deck.js` places the trainers with the deck (`riders`) and the timekeepers on the solved ground (`host`), where they block nobody's way. `gates.js` rides the whole road past the trainers unseen, and refuses a map where that can't be done.
 - **Checked:** 48 of 48 seeds on both fixtures. In 17 of the 48 rows of towns the first square has no straight stretch long enough for a trainer. [In the game](../cycling-road/timed-ride-in-the-game.png) (`tests/emu/cyclingRoadTest.py`): turned away, a battle, turned away again while others are unbeaten, then timed, turned back, 9 points and the first five prizes, a perfect score (the test sets the clock) and the last prize, and no prize twice. On the Acro Bike the whole road took 11.8 seconds without a bump, 9 points.
-- **Not built:** the bike shop, trainers of our own beyond Emerald's five, levels that fit when the player gets there.
+- **Not built:** trainers of our own beyond Emerald's five, levels that fit when the player gets there.
+
+### The bike shop (built 2026-12-31)
+
+**Decided (owner):** "Bike shop near the Cycling Road" (picked from options 2026-12-29): free, in the town closest to a ramp, or in the largest city where a region has no Cycling Road. Picked as the next piece from a card, 2026-12-31. **Changed (owner, 2027-01-01):** "let's move bike shop to second biggest city if no cycling road", because the biggest gets the Department Store.
+
+**How it works** (Claude's design, `overworld/solver/bikeShop.js`):
+
+- **Which town:** distance to a ramp counts in squares. Of two towns as close, the larger one has it. Without a Cycling Road, cities come before towns, then the one with more squares, and the second in that order has the shop. Where there is only one town, that one has it.
+- **The building:** a small town gets Mauville's own shop in place of one of its houses. It keeps 9 tiles off the square's edges, as every tileset of its own does. A city uses one of the houses it already has, because its tileset leaves no room for Mauville's. So does a town where the shop finds no place.
+- **The sign:** Emerald's signpost and its text stand by the door, on plain ground where nobody has to pass.
+- **Inside:** Emerald's room, with Rydel, the helper and both handbooks. The player picks a Mach Bike or an Acro Bike and can swap later. Littleroot and Hoenn are gone from the text (`engine/bikeShop`).
+- **The first door in a town that opens.** The Pokémon Center, the Mart and the houses still don't.
+- **Only on request:** a plan or fixture has a shop when it says `bikeShop`.
+
+**Checked:** 10 of 10 small towns on two layouts got Mauville's shop. Three cities, one in each city look, got a house and a sign. [In the game](../cycling-road/bike-shop-in-the-game.png) (`tests/emu/bikeShopTest.py`) the sign was read, the Mach Bike taken and the shop left again, in [the town by the river](../cycling-road/bike-shop-town.png) and in a paved city.
+
+**Approved by the owner (2026-12-31, "Merge it"):** Mauville's shop on plain grass with a dirt street in front (`bike-shop` in `approvedPairs.json`), which Emerald never shows.
+
+### From the Forge (built 2027-01-01)
+
+**Decided (owner):** "Read the Forge's real pick" (from a card, 2027-01-01): the solver builds the road the Forge export chose, bike shop included, instead of test maps.
+
+**How it works** (Claude's design):
+
+- **The export** now says which squares every route runs through, and after the picked road the next four in the Forge's order (`cyclingRoad.next`). An older export is refused with the advice to load it in the Forge and export it again.
+- **Reading it (`overworld/solver/fromForge.js`):** land, towns, routes, landmarks and sea become the plan `fromPlan.js` takes. `--near N` keeps only the squares within N of the road, for a quick look.
+- **Fitting the road (`cyclingPlan.js`):** the Forge doesn't know about streets and rivers inside a square. So the deck alone is tried on the solver's own ground: the whole road first, then ever shorter stretches down to 3 squares, each with the way below on one side or the other. Where no stretch fits, the next road has its turn. The solver's notes say what was built.
+- **Bends at the ends come before houses, and length comes before bends.** With land above and below its squares, the deck used to keep 8 rows off both edges, and a bend needs every row that leaves. Now it keeps 4 rows off a neighbour that is drawn with General's tiles only, because such a neighbour can share the deck's tileset. Where towns still leave no room, the road goes straight down its ramp.
+- **Trainers:** Emerald has five. A road with room for more has them spread over its length. An end in a crowded town may have none.
+- **The bike shop:** where Mauville's building finds no place in a town on the road, one of the houses is the shop.
+- **Dirt** below the deck comes from next door or not at all, so no loose patch is left at a map's edge.
+
+**Checked:** the real Forge page made 11 regions, with real elevation and water and the bundled roads (OpenStreetMap's lanes can't be reached from the cloud box). The country round each road was solved with all gates passed.
+
+| Region | Road | Squares built | Bends |
+| --- | --- | --- | --- |
+| Arlington | I-95 | 6 of 6 | none, towns in the way |
+| Denver | I-70 | 11 of 11 | 2, and swings since Swings from west to east |
+| Chicago | I-88 | 7 of 7 | 1 |
+| San Francisco | I-680 | 5 of 5 | swings, north to south |
+| Tampa Bay | I-4 | 5 of 5 | 2 |
+| Atlanta | I-285 | 4 of 5 | 2 |
+| Cascade | I-5, its second stretch | 4 of 4 | 2 |
+| Wasatch | I-15 | 4 of 5 | none, towns in the way |
+| Boston | I-90 | 3 of 4 | 1 |
+| Phoenix | SR-202 | 3 of 3 | swings, north to south |
+| Hampton Roads | I-264 | 3 of 3 | none, a town in the way |
+
+In the game: [Denver's 11 squares](../cycling-road/from-the-forge-denver.png) were walked, ridden and timed, and a bike taken in the shop. So were [Arlington's 6](../cycling-road/from-the-forge-arlington.png).
+
+**Not yet:**
+
+- **Whole regions in one go.** Phoenix solved whole (71 squares). Arlington (94) and Wasatch (87) stopped at squares away from the road: landmarks without room and, in Wasatch, a gym.
+
+### Round corners (built 2027-01-01)
+
+**Decided (owner):** "Why are we keeping cycling roads as straight paths through the squares? Should we have them able to turn?" and, from a card, "Yes, after 3 straight squares": a road still qualifies by 3 straight squares, then follows its real highway round corners as far as it goes.
+
+**How it works** (Claude's design):
+
+- **In the Forge (`src/forge/cyclingRoad.js`):** a straight run that is long enough goes on from both its ends along the same road. It takes the longest way, and of two as long the one with fewer corners. It never comes back beside itself, and it doesn't go on along a lower class, because the score counts a road by its lowest. All its squares count for the length, which only breaks ties.
+- **The corner** is one of Route 110's four bends, so no new tile was needed. From the bend the deck leaves over the square's upper or lower edge.
+- **In legs (`deck.js`, `solver.js`):** the road is laid leg by leg, as the straight roads were. A corner's square belongs to the leg from west to east. Each leg goes on in the column where the one before it left off. Where the next leg has no room from there, the leg before it is laid another way, four times at most.
+- **The way below** comes in outside a corner and goes out inside it, so it has to cross under the deck. Rows of trees run beneath the corner's way out, too. The rule of 1.5 times the ride holds for the whole road, so a short leg may be made up for by another.
+- **In a town** the deck turns as well. The street stays on one side of it.
+- **Stretches:** where not all of a road fits, a shorter stretch of it still needs 3 straight squares.
+
+**Checked:** 17 of 17 seeds on ten open squares with all four kinds of corner (fixture `deckCorners`), [ride 391 steps, walk 669](../cycling-road/corners-all-four.png). Four roads of real regions, one of them drawn a second time: [Denver's I-70 west of the city](../cycling-road/corners-denver.png) (8 squares, 4 corners, a town in one of them), Arlington's I-97 (5 of 6 squares) and I-495 (5), and I-84 in the Cascade region (5). In the game both the ten squares and Denver's eight were walked, ridden and timed, and every step matched.
+
+**Not yet:** a corner over water.
+
+### Swings from west to east (built 2027-01-01)
+
+**Decided (owner):** "Denver are Arlington look far too straight." So a road from west to east swings between its ends as one from north to south does.
+
+**How it works** (Claude's design):
+
+- **Where:** in squares of open land, once or twice in each. Over a town or a river the road stays straight, because nobody walks under a bend and houses need the room. It is back in its own row when it goes in.
+- **How far:** 9 to 18 rows up or down. The shapes with the most bends are tried first, and one is taken only if the way below still winds to 1.5 times the ride. Otherwise the next has its turn, and last a road without swings.
+- **Rows of trees** stand right beside a bend or well off it, and never under its curves, for which Emerald has no tile. Where one row alone makes the way below no longer, two in turn are tried, with their gaps at opposite ends.
+- **Posts:** a bend of fewer than 12 rows had its own pair of posts on the floor of the road below it. Such a bend now has none. The tileset is the same. Two pairs of its tiles are new.
+
+**Checked:** 25 of 25 seeds on the fixtures `deckRoute`, `deckMixed` and `deckCorners`. Seven roads of real regions: [Denver's I-70](../cycling-road/swings-denver.png) has 12 bends instead of 2 (ride 517 steps, walk 881), and [Arlington's I-95](../cycling-road/swings-arlington.png) swings on both sides of the river, where it had no bend. So do I-70 west of Denver and Arlington's I-495, which also turn corners. I-84 and I-5 in the Cascade region and Arlington's I-97 stay without swings: none fits there, or the way below would be too short. In the game Denver's eleven squares and the ten with four corners were walked, ridden and timed, and every step matched.
+
+### Forks (built 2027-01-01)
+
+**Decided (owner):** "Could we make it so the deck branches then comes back together?", without "such a long straight section". "Trainers on both forks, more on the shorter one though." Trees: "Can we get more creative with the tree clump shapes", and no "tree tops with no trees north of it".
+
+**Not decided, built by Claude:**
+
+- **Where:** a road from west to east parts in two once at most, over open land, and both ways are back together two or three squares later. Each way has at least two bends. Roads from north to south get no fork yet.
+- **How long a road it takes:** about five open squares in a row. On four the way below never came to 1.5 times the ride, so such a road keeps its swings.
+- **Trainers:** two on the shorter way, one on the longer, and none else in the squares of the fork. A Cycling Road still has five at most. All of them have to be beaten before the first timed ride, so both ways are ridden at least once. The timed ride itself may take either.
+- **Choice of shape:** first the ones with the most bends and no stretch of more than 40 tiles without one, where there is a choice. Then roads without a fork, as before.
+- **Trees:** twelve shapes (crescents, hooks, rings, diagonals and others), turned and mirrored, and small bumps along the edges of trees. They stand below every Cycling Road. None stands right under the deck unless the trees go on north of it.
+- **Tiles:** nine more, all pieces of Route 110's deck in other shade or with other posts.
+
+**Checked:** 20 of 20 seeds on the fixtures `deckFork` (six open squares), `deckRoute`, `deckMixed` and `deckCorners`, and seven roads of real regions. Only [Denver's I-70](../cycling-road/forks-denver.png) is long enough for a fork: ride 520 steps, walk 882. In the game it was walked, ridden past the trainers on both ways, and timed.
 
 ### The raised deck (designed 2026-12-29)
 
@@ -1014,7 +1130,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 
 - **Who rides:** "Bikes only" (picked from options). Walkers are turned back on the ramps, and the bike can't be put away on the deck.
 - **What is on it:** "Trainers and a timed ride" (picked from options).
-- **The bike:** "Bike shop near the Cycling Road" (picked from options). It is free, in the town closest to a ramp, or in the largest city where a region has no Cycling Road.
+- **The bike:** "Bike shop near the Cycling Road" (picked from options). It is free, in the town closest to a ramp, or in the second largest city where a region has no Cycling Road (the largest until 2027-01-01).
 - **Shape:** "some bends like route 110".
 - **Height:** higher than Emerald's. Why: "so that the player and large follow pokemon don't look strange going under."
 - **Sandy path:** it needs new tiles or "a rule so that no path like that goes under".

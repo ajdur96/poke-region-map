@@ -50,7 +50,7 @@ def withAdded(kb, added):
         tiles.append(dict(kb['tilesets']['general'][m['like']] if m['like'] < NUM_PRIMARY else tiles[m['like'] - NUM_PRIMARY]))
         if 'behaviour' in m:
             tiles[-1]['behaviour'] = m['behaviour']
-        cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]]
+        cells[str(m['id'])] = [[m['collision'], m['elevation'], 0]] + ([[1, 0, 0]] if m.get('alsoShut') else [])
     return kb
 
 
@@ -63,12 +63,16 @@ def loadKb():
 
 def addToRenderer(ns):
     """Teach the classifier's render() (measureForestSecondaries.loadClassifier) the added metatiles, on a clean engine."""
-    generalSets = []
-    for added in map(readJson, ADDED):
+    generalSets, drawnLater = [], {}
+    for path in ADDED:
+        added = readJson(path)
         if added.get('replaces'):
             generalSets.append(added)
             continue
         key = ('general', added['secondary'])
+        if added.get('art') == 'teamAqua':      # downloaded, and only when it is drawn
+            drawnLater[key] = os.path.basename(os.path.dirname(path))
+            continue
         if added.get('newTileset'):
             pal, tiles, prim, _, primAttr, _ = ns['tileset_pair']('general', 'petalburg')
             own, palettes = cutTileset.cut(ns['PE'], added)
@@ -95,6 +99,11 @@ def addToRenderer(ns):
 
     def withGeneral(primary, secondary):
         key = (primary, secondary)
+        if key in drawnLater and key not in ns['_cache']:
+            import aquaTileset
+            pal, tiles, prim, _, primAttr, _ = pairOf('general', 'petalburg')
+            own, palettes, sec, secAttr = aquaTileset.cut(ns['PE'], drawnLater[key])
+            ns['_cache'][key] = (pal[:cutTileset.FIRST_PALETTE] + palettes[cutTileset.FIRST_PALETTE:], tiles[:NUM_PRIMARY] + own, prim, sec, primAttr, secAttr)
         pair = pairOf(*key)
         if primary != 'general':
             return pair

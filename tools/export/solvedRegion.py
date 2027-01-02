@@ -41,7 +41,7 @@ TILESETS = {'petalburg': ('gTileset_General', 'gTileset_Petalburg'), 'rustboro':
             'cyclingroad': ('gTileset_General', 'gTileset_CyclingRoad'),       # engine/cyclingRoad
             'kantolandmarks': ('gTileset_General', 'gTileset_KantoLandmarks')}   # engine/kantoLandmarks
 # the sets behind the doors (tools/overworld/buildCaveRules.py)
-INSIDE = {'landfill': ('gTileset_General', 'gTileset_Landfill'), 'wastehall': ('gTileset_General', 'gTileset_WasteHall'), 'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater')}
+INSIDE = {'shadyforest': ('gTileset_General', 'gTileset_ShadyForest'), 'bricksewer': ('gTileset_General', 'gTileset_BrickSewer'), 'landfill': ('gTileset_General', 'gTileset_Landfill'), 'wastehall': ('gTileset_General', 'gTileset_WasteHall'), 'trickhousepuzzle': ('gTileset_Building', 'gTileset_TrickHousePuzzle'), 'insideship': ('gTileset_General', 'gTileset_InsideShip'), 'pacifidlog': TILESETS['pacifidlog'], 'cave': ('gTileset_General', 'gTileset_Cave'), 'icecave': ('gTileset_General', 'gTileset_IceCave'), 'volcanocave': ('gTileset_General', 'gTileset_VolcanoCave'), 'mirageruins': ('gTileset_General', 'gTileset_MirageRuins'), 'sewer': ('gTileset_General', 'gTileset_Sewer'), 'swamp': ('gTileset_General', 'gTileset_Swamp'), 'newmauvillehalls': ('gTileset_General', 'gTileset_NewMauvilleHalls'), 'mansionhalls': ('gTileset_General', 'gTileset_MansionHalls'), 'powerplanthalls': ('gTileset_General', 'gTileset_PowerPlantHalls'), 'dottedhole': ('gTileset_General', 'gTileset_DottedHole'), 'tanobychambers': ('gTileset_General', 'gTileset_TanobyChambers'), 'facility': TILESETS['facility'], 'rustboro': TILESETS['rustboro'], 'underwater': ('gTileset_General', 'gTileset_Underwater'), 'coralreef': ('gTileset_General', 'gTileset_CoralReef')}
 SNOW = 'gTileset_GeneralSnow'         # engine/peakSnow: General in other colours, for a peak with snow
 # Route 101's border (data/layouts/Route101/border.bin on the pinned engine): a 2x2 block of tree, General tiles
 BORDER = {'metatile': [[468, 469], [476, 477]], 'collision': [[0, 0], [0, 0]], 'elevation': [[0, 0], [0, 0]]}
@@ -63,7 +63,7 @@ def addedSets(solved):
         with open(path, encoding='utf-8') as f:
             added = json.load(f)
         ids = {m['id'] for m in added['metatiles']}
-        drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(f.get('secondary', i['secondary']), f['blocks']) for i in solved.get('interiors', []) for f in i['floors']]
+        drawn = [(q.get('secondary', solved['secondary']), q['blocks']) for q in solved['squares']] + [(f.get('secondary', i['secondary']), f['blocks']) for i in solved.get('interiors', []) for f in i['floors']] + [(d['seabed']['secondary'], d['seabed']['blocks']) for d in solved.get('dives', [])]
         # a tileset in colours of its own is needed even where only the tiles it copies are drawn
         if 'copyOf' in added and any(sec == added['secondary'] for sec, _ in drawn) or any(b & mf.METATILE_MASK in ids for sec, blocks in drawn if added['secondary'] in ('general', sec) for b in blocks):
             out += [name, *added.get('needs', [])]
@@ -322,6 +322,7 @@ def diveMaps(solved, names):
     return maps, diveOf, lying
 
 
+SHOP_MAT = [(3, 8), (4, 8)]          # the way out of the bike shop
 LOT_PATCHES = ['restorationTasks', 'regionBlock', 'projectConfig']      # in this order, after every set with a tileset: the task needs the wild tables the block brings
 
 
@@ -335,6 +336,28 @@ def gardener(lot):
     x, y = lot['gardener']
     return {'graphics_id': 'OBJ_EVENT_GFX_EXPERT_F', 'x': x, 'y': y, 'elevation': 3, 'movement_type': 'MOVEMENT_TYPE_LOOK_AROUND', 'movement_range_x': 0, 'movement_range_y': 0,
             'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': 'Depaving_EventScript_Gardener', 'flag': '0'}
+
+
+def bikeShop(folder, outside, n):
+    """The bike shop's room (overworld/solver/bikeShop.js), as Emerald has it, with Emerald's own owner, helper and handbooks: the bike is free. outside: the
+    map its door is on, n: the door's number there. engine/bikeShop takes the names of places out of what they say."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bikeShopRoom.json'), encoding='utf-8') as f:
+        room = json.load(f)
+    c, said = folder.upper(), 'MauvilleCity_BikeShop_EventScript_'
+    person = lambda look, x, y, move, reach, script: {'graphics_id': f'OBJ_EVENT_GFX_{look}', 'x': x, 'y': y, 'elevation': 3, 'movement_type': f'MOVEMENT_TYPE_{move}', 'movement_range_x': reach, 'movement_range_y': reach,   # noqa: E731
+                                                      'trainer_type': 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': '0', 'script': said + script, 'flag': '0'}
+    return {
+        'format': mf.MAP_FORMAT,
+        'map': {
+            'id': f'MAP_{c}', 'name': folder, 'layout': f'LAYOUT_{c}', 'music': 'MUS_RUSTBORO', 'region': 'REGION_HOENN', 'region_map_section': 'MAPSEC_ROUTE_101',
+            'requires_flash': False, 'weather': 'WEATHER_NONE', 'map_type': 'MAP_TYPE_INDOOR',
+            'allow_cycling': False, 'allow_escaping': False, 'allow_running': False, 'show_map_name': False, 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL', 'connections': None,
+            'object_events': [person('MAN_2', 2, 5, 'FACE_LEFT', 0, 'Rydel'), person('MAN_5', 7, 6, 'WANDER_AROUND', 1, 'Assistant')],
+            'warp_events': [{'x': x, 'y': y, 'elevation': 0, 'dest_map': outside, 'dest_warp_id': str(n)} for x, y in SHOP_MAT], 'coord_events': [],
+            'bg_events': [{'type': 'sign', 'x': x, 'y': 1, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': f'{said}{what}BikeHandbook'} for x, what in ((8, 'Mach'), (11, 'Acro'))],
+        },
+        'layout': {'id': f'LAYOUT_{c}', 'name': f'{folder}_Layout', **room['layout']}, 'blocks': room['blocks'], 'border': room['border'],
+    }
 
 
 def startSpot(square, w):
@@ -383,7 +406,7 @@ CYCLISTS = [('JACOB', 'M', 'You came all this way without a bump?\\nLet me fix t
             ('ANTHONY', 'M', 'My legs need a rest.\\nMy POKéMON do not!', 'Now we all need a rest!', 'The timekeepers want us all beaten\\nbefore they start a clock.'),
             ('BENJAMIN_1', 'M', 'I ride this road every single day.\\nToday I battle on it too!', 'I should have kept riding!', 'Whoever takes a bend slowly comes\\nout of it fast.'),
             ('ABIGAIL_1', 'F', 'Hey! Racers have to battle me!', 'Fine, you may pass!', 'You can turn round up here. It just\\ndoesn\'t count as a timed ride.')]
-FACING = {'W': 'LEFT', 'E': 'RIGHT'}
+FACING = {'W': 'LEFT', 'E': 'RIGHT', 'N': 'UP', 'S': 'DOWN'}
 
 
 def cyclist(sex, x, y, elevation, face, sight, script):
@@ -391,20 +414,33 @@ def cyclist(sex, x, y, elevation, face, sight, script):
             'movement_range_x': 0, 'movement_range_y': 0, 'trainer_type': 'TRAINER_TYPE_NORMAL' if sight else 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': str(sight), 'script': script, 'flag': '0'}
 
 
-def deckScripts(folder, deck, trainer, trainers):
-    """What the Cycling Road brings to one square: scripts, triggers and people. trainer: the square's own of CYCLISTS, None once all of them stand on it; trainers: the names of all on the road."""
+def deckScripts(folder, deck, own, trainers):
+    """What the Cycling Road brings to one square: scripts, triggers and people. own: of CYCLISTS, one for each of the square's riders; trainers: the names of all on the road."""
     text, triggers, people = '', [], []
     if deck.get('ramp'):
         side = 1 if deck['end'] == 'W' else 2
         text, triggers = rampScripts(folder, deck['ramp'], side, deck['ride'], trainers)
         people.append(cyclist('MF'[side - 1], deck['host']['x'], deck['host']['y'], 3, deck['host']['face'], 0, f'{folder}_EventScript_Timekeeper'))
-    if deck.get('rider') and trainer:
-        name, sex, *said = trainer
-        text += ('\n' if text else '\t.byte 0\n\n') + f'{folder}_EventScript_Cyclist::\n\ttrainerbattle_single TRAINER_{name}, {folder}_Text_CyclistIntro, {folder}_Text_CyclistDefeat\n\tmsgbox {folder}_Text_CyclistAfter, MSGBOX_AUTOCLOSE\n\tend\n' \
-            + ''.join(f'\n{folder}_Text_Cyclist{when}:\n\t.string "{words}$"\n' for when, words in zip(('Intro', 'Defeat', 'After'), said))
-        r = deck['rider']
-        people.append(cyclist(sex, r['x'], r['y'], 4, r['face'], r['sight'], f'{folder}_EventScript_Cyclist'))
+    for n, (r, (name, sex, *said)) in enumerate(zip(deck.get('riders', []), own)):
+        who = f'Cyclist{n + 1 if n else ""}'
+        text += ('\n' if text else '\t.byte 0\n\n') + f'{folder}_EventScript_{who}::\n\ttrainerbattle_single TRAINER_{name}, {folder}_Text_{who}Intro, {folder}_Text_{who}Defeat\n\tmsgbox {folder}_Text_{who}After, MSGBOX_AUTOCLOSE\n\tend\n' \
+            + ''.join(f'\n{folder}_Text_{who}{when}:\n\t.string "{words}$"\n' for when, words in zip(('Intro', 'Defeat', 'After'), said))
+        people.append(cyclist(sex, r['x'], r['y'], 4, r['face'], r['sight'], f'{folder}_EventScript_{who}'))
     return text or None, triggers, people
+
+
+def cyclistsOf(squares, real):
+    """Who stands on the deck: {square: [(rider, trainer)]}, from one end to the other. A road with room for more than there are has them spread over its length, but for those where it forks: they all stay."""
+    room = sorted(((i, r) for i in real for r in squares[i].get('deck', {}).get('riders', [])), key=lambda o: (squares[o[0]]['deck'].get('at', 0), squares[o[0]]['x'], squares[o[0]]['y'], o[1]['x']))
+    if len(room) > len(CYCLISTS):
+        forked = [o for o in room if o[1].get('fork')]
+        others, left = [o for o in room if not o[1].get('fork')], len(CYCLISTS) - len(forked)
+        keep = forked + ([others[round(k*(len(others) - 1)/(left - 1))] for k in range(left)] if left > 1 else [others[len(others)//2]][:left])
+        room = [o for o in room if any(o is k for k in keep)]
+    out = {}
+    for (i, r), who in zip(room, CYCLISTS):
+        out.setdefault(i, []).append((r, who))
+    return out
 
 
 def build(solved, name, start=None):
@@ -412,6 +448,8 @@ def build(solved, name, start=None):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
     squares = solved['squares']
     real = [i for i, q in enumerate(squares) if not q.get('look')]              # the others are only seen, past the edge
+    cyclists = cyclistsOf(squares, real)
+    squares = [{**q, 'deck': {**{k: v for k, v in q['deck'].items() if k != 'riders'}, **({'riders': [r for r, _ in cyclists[i]]} if i in cyclists else {})}} if q.get('deck') else q for i, q in enumerate(squares)]
     tilesets = [q.get('secondary', solved['secondary']) for q in squares]       # O8a: a bridge square brings its own
     for sec in tilesets:
         if sec not in TILESETS:
@@ -450,11 +488,16 @@ def build(solved, name, start=None):
     inside += below
     for i in diveOf:
         conns[i].append({'map': diveOf[i]['map'], 'offset': 0, 'direction': 'dive'})
-    cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
+    shop, shopDoor, shopSign = solved.get('bikeShop'), None, []
+    if shop:
+        folder, outside, _ = names[shop['square']]
+        inside.append(bikeShop(f'{folder}_BikeShop', outside, int(shop['square'] in doors)))
+        shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
+        shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
-        scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
+        scripts, triggers, people = deckScripts(folder, q['deck'], [who for _, who in cyclists.get(i, [])], [who[0] for l in cyclists.values() for _, who in l]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
         maps.append({
@@ -466,7 +509,7 @@ def build(solved, name, start=None):
                 'allow_cycling': True, 'allow_escaping': False, 'allow_running': True, 'show_map_name': False,
                 'battle_scene': 'MAP_BATTLE_SCENE_NORMAL',
                 'connections': sorted(c, key=lambda e: (['up', 'down', 'left', 'right', 'dive'].index(e['direction']), abs(e['offset']))),
-                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people, 'warp_events': [doors[i]] if i in doors else [], 'coord_events': triggers, 'bg_events': [],
+                'object_events': objectEvents([{'kind': 'rock', 'x': x, 'y': y} for x, y in (q.get('landmark') or {}).get('rocks', [])]) + ([lying[i]] if i in lying else []) + people, 'warp_events': ([doors[i]] if i in doors else []) + ([shopDoor] if shop and i == shop['square'] else []), 'coord_events': triggers, 'bg_events': shopSign if shop and i == shop['square'] else [],
             },
             'layout': {'id': layoutId, 'name': f'{folder}_Layout', 'width': w, 'height': h,
                        'primary_tileset': primary, 'secondary_tileset': secondary, 'layout_version': 'emerald'},
@@ -486,6 +529,8 @@ def build(solved, name, start=None):
     patches = addedSets(solved)
     if any(q.get('lot') for q in squares):
         patches += LOT_PATCHES
+    if shop:
+        patches = [*patches, 'bikeShop']
     package = {
         'format': PACKAGE_FORMAT, 'engine': ENGINE_PIN,
         **({'enginePatches': patches} if patches else {}),
@@ -499,6 +544,7 @@ def build(solved, name, start=None):
              **({'hill': {k: q['hill'][k] for k in ('stairs', 'top', 'tiers') if k in q['hill']}} if q.get('hill') else {}), **({'raised': q['raised']} if q.get('raised') else {}), **({'sheer': {k: q['sheer'][k] for k in ('foot', 'ledge', 'up', 'reward')}} if q.get('sheer') else {}), **({'deck': q['deck']} if q.get('deck') else {}), **({'over': q['over']} if q.get('over') else {}), **({'ledges': q['ledges']} if q.get('ledges') else {})}
             for i, (q, n) in enumerate(zip(squares, names)) if not q.get('look')],
             'seams': [s for s in solved['seams'] if s['a'] in real and s['b'] in real],
+            **({'bikeShop': {'map': names[shop['square']][1], **{k: shop[k] for k in ('building', 'door', 'sign') if k in shop}, 'room': inside[-1]['map']['id'], 'mat': SHOP_MAT[0]}} if shop else {}),
             **({'scenery': beyond} if beyond else {})},
     }
     return package, maps + inside

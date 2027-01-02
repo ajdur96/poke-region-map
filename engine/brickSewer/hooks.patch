@@ -1,0 +1,140 @@
+diff --git a/include/tileset_anims.h b/include/tileset_anims.h
+index f826c2e4..edea50a7 100755
+--- a/include/tileset_anims.h
++++ b/include/tileset_anims.h
+@@ -12,6 +12,7 @@ void InitTilesetAnim_Rustboro(void);
+ void InitTilesetAnim_Dewford(void);
+ void InitTilesetAnim_Slateport(void);
+ void InitTilesetAnim_Mauville(void);
++void InitTilesetAnim_BrickSewer(void);
+ void InitTilesetAnim_Lavaridge(void);
+ void InitTilesetAnim_Fallarbor(void);
+ void InitTilesetAnim_Fortree(void);
+diff --git a/src/data/tilesets/graphics.h b/src/data/tilesets/graphics.h
+index e1a44dca..252a7a88 100644
+--- a/src/data/tilesets/graphics.h
++++ b/src/data/tilesets/graphics.h
+@@ -1339,6 +1339,28 @@ const u16 gTilesetPalettes_BattleDome[][16] =
+     INCGFX_U16("data/tilesets/secondary/battle_dome/palettes/15.pal", ".gbapal"),
+ };
+ 
++const u32 gTilesetTiles_BrickSewer[] = INCGFX_U32("data/tilesets/secondary/brick_sewer/tiles.png", ".4bpp.fastSmol");
++
++const u16 gTilesetPalettes_BrickSewer[][16] =
++{
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/00.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/01.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/02.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/03.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/04.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/05.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/06.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/07.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/08.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/09.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/10.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/11.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/12.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/13.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/14.pal", ".gbapal"),
++    INCGFX_U16("data/tilesets/secondary/brick_sewer/palettes/15.pal", ".gbapal"),
++};
++
+ const u32 gTilesetTiles_BattleFactory[] = INCGFX_U32("data/tilesets/secondary/battle_factory/tiles.png", ".4bpp.fastSmol", "-num_tiles 424 -Wnum_tiles");
+ 
+ const u16 gTilesetPalettes_BattleFactory[][16] =
+diff --git a/src/data/tilesets/headers.h b/src/data/tilesets/headers.h
+index c7702c23..b07324ec 100644
+--- a/src/data/tilesets/headers.h
++++ b/src/data/tilesets/headers.h
+@@ -690,6 +690,17 @@ const struct Tileset gTileset_BattleDome =
+     .callback = InitTilesetAnim_BattleDome,
+ };
+ 
++const struct Tileset gTileset_BrickSewer =
++{
++    .isCompressed = TRUE,
++    .isSecondary = TRUE,
++    .tiles = gTilesetTiles_BrickSewer,
++    .palettes = gTilesetPalettes_BrickSewer,
++    .metatiles = gMetatiles_BrickSewer,
++    .metatileAttributes = gMetatileAttributes_BrickSewer,
++    .callback = InitTilesetAnim_BrickSewer,
++};
++
+ const struct Tileset gTileset_BattleFactory =
+ {
+     .isCompressed = TRUE,
+diff --git a/src/data/tilesets/metatiles.h b/src/data/tilesets/metatiles.h
+index f82ea00f..6786bce3 100644
+--- a/src/data/tilesets/metatiles.h
++++ b/src/data/tilesets/metatiles.h
+@@ -171,6 +171,9 @@ const u16 gMetatileAttributes_BattlePalace[] = INCBIN_U16("data/tilesets/seconda
+ const u16 gMetatiles_BattleDome[] = INCBIN_U16("data/tilesets/secondary/battle_dome/metatiles.bin");
+ const u16 gMetatileAttributes_BattleDome[] = INCBIN_U16("data/tilesets/secondary/battle_dome/metatile_attributes.bin");
+ 
++const u16 gMetatiles_BrickSewer[] = INCBIN_U16("data/tilesets/secondary/brick_sewer/metatiles.bin");
++const u16 gMetatileAttributes_BrickSewer[] = INCBIN_U16("data/tilesets/secondary/brick_sewer/metatile_attributes.bin");
++
+ const u16 gMetatiles_BattleFactory[] = INCBIN_U16("data/tilesets/secondary/battle_factory/metatiles.bin");
+ const u16 gMetatileAttributes_BattleFactory[] = INCBIN_U16("data/tilesets/secondary/battle_factory/metatile_attributes.bin");
+ 
+diff --git a/src/tileset_anims.c b/src/tileset_anims.c
+index bee91512..7aa8f9ad 100644
+--- a/src/tileset_anims.c
++++ b/src/tileset_anims.c
+@@ -40,6 +40,7 @@ static void TilesetAnim_SootopolisGym(u16);
+ static void TilesetAnim_Cave(u16);
+ static void TilesetAnim_EliteFour(u16);
+ static void TilesetAnim_MauvilleGym(u16);
++static void TilesetAnim_BrickSewer(u16);
+ static void TilesetAnim_BikeShop(u16);
+ static void TilesetAnim_BattlePyramid(u16);
+ static void TilesetAnim_BattleDome(u16);
+@@ -466,6 +467,18 @@ const u16 *const gTilesetAnims_EliteFour_FloorLight[] = {
+     gTilesetAnims_EliteFour_FloorLight_Frame1
+ };
+ 
++const u16 gTilesetAnims_BrickSewer_Water_Frame0[] = INCGFX_U16("data/tilesets/secondary/brick_sewer/anim/water/0.png", ".4bpp");
++const u16 gTilesetAnims_BrickSewer_Water_Frame1[] = INCGFX_U16("data/tilesets/secondary/brick_sewer/anim/water/1.png", ".4bpp");
++const u16 gTilesetAnims_BrickSewer_Water_Frame2[] = INCGFX_U16("data/tilesets/secondary/brick_sewer/anim/water/2.png", ".4bpp");
++const u16 gTilesetAnims_BrickSewer_Water_Frame3[] = INCGFX_U16("data/tilesets/secondary/brick_sewer/anim/water/3.png", ".4bpp");
++
++const u16 *const gTilesetAnims_BrickSewer_Water[] = {
++    gTilesetAnims_BrickSewer_Water_Frame0,
++    gTilesetAnims_BrickSewer_Water_Frame1,
++    gTilesetAnims_BrickSewer_Water_Frame2,
++    gTilesetAnims_BrickSewer_Water_Frame3
++};
++
+ const u16 gTilesetAnims_MauvilleGym_ElectricGates_Frame0[] = INCGFX_U16("data/tilesets/secondary/mauville_gym/anim/electric_gates/0.png", ".4bpp");
+ const u16 gTilesetAnims_MauvilleGym_ElectricGates_Frame1[] = INCGFX_U16("data/tilesets/secondary/mauville_gym/anim/electric_gates/1.png", ".4bpp");
+ const u16 tileset_anims_space_6[16] = {};
+@@ -806,6 +819,13 @@ void InitTilesetAnim_EliteFour(void)
+     sSecondaryTilesetAnimCallback = TilesetAnim_EliteFour;
+ }
+ 
++void InitTilesetAnim_BrickSewer(void)
++{
++    sSecondaryTilesetAnimCounter = 0;
++    sSecondaryTilesetAnimCounterMax = 128;
++    sSecondaryTilesetAnimCallback = TilesetAnim_BrickSewer;
++}
++
+ void InitTilesetAnim_MauvilleGym(void)
+ {
+     sSecondaryTilesetAnimCounter = 0;
+@@ -1063,6 +1083,13 @@ static void QueueAnimTiles_Slateport_Balloons(u16 timer)
+     AppendTilesetAnimToBuffer(gTilesetAnims_Slateport_Balloons[i], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(NUM_TILES_IN_PRIMARY + 224)), 4 * TILE_SIZE_4BPP);
+ }
+ 
++// the water's four tiles are the tileset's twelfth to fifteenth (engine/brickSewer)
++static void TilesetAnim_BrickSewer(u16 timer)
++{
++    if (timer % 16 == 0)
++        AppendTilesetAnimToBuffer(gTilesetAnims_BrickSewer_Water[(timer / 16) % ARRAY_COUNT(gTilesetAnims_BrickSewer_Water)], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(NUM_TILES_IN_PRIMARY + 11)), 4 * TILE_SIZE_4BPP);
++}
++
+ static void TilesetAnim_MauvilleGym(u16 timer)
+ {
+     if (timer % 2 == 0)

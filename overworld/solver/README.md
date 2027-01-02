@@ -34,6 +34,8 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `plan.js` | Readies the kept planner's routes for water: ports slide to dry ground, paths cross water only straight, bank to bank. |
 | `water.js` | Lays rivers, lakes and bridges as tiles on the region grid. Browser-loadable (`OverworldWater`). |
 | `fromPlan.js` | A whole region's plan made into the solver's input: which routes are dirt, tidied water, sea routes, squares seen past the edge. |
+| `fromForge.js` | A region exported by the Forge made into the plan `fromPlan.js` reads: `node overworld/solver/fromForge.js regionMap.json OUT.json [--near N]`, then `runPair.js OUT.json`. |
+| `cyclingPlan.js` | Finds the longest stretch of the Forge's Cycling Road that has room on the solver's ground. |
 | `testHarbor.js` | Tests: a bay over square corners, a sea route, dirt from town to town (fixture `harbor`). |
 | `relief.js` | Rock terraces with stairs (one or two levels) and one-way ledges, highest real ground first. Tests: `testRelief.js` (fixture `hills3x3`). |
 | `mountain.js` | The mountain over a cave that goes up: cliff terraces running off the square's top edge, never seen to end. Tests: `testLandmarks.js` (fixture `caves`). |
@@ -41,7 +43,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `cave.js`, `interiors.js` | D4: the three floors behind the door of a cave, sea cave, mine, ice cave or volcano, in one of Emerald's own cave looks (`rules-cave.json`, from `tools/overworld/buildCaveRules.py`), and which door gets which. Each kind's sizes, rooms, bridges and the rest are settings in `overworld/dungeonStyles.json`. Browser-loadable. Tests: `testCaves.js`. |
 | `puzzles.js` | D4: breakable rocks and boulders on a finished cave floor: dead ends shut off by Rock Smash or Strength, and loose rocks. Each boulder puzzle is solved before it is kept. `cave.js` calls it. Browser-loadable, before `cave.js`. Tests: `testCaves.js`. |
 | `ice.js` | D4: an ice cave's ice on a finished floor: rinks of slick ice, each played through before it is kept, and a dead end of ice that breaks, with the fall. `cave.js` calls it. Browser-loadable, before `cave.js`. Tests: `testIce.js`. |
-| `forest.js` | D4: the three parts of a deep forest, drawn as Petalburg Woods is: a maze of passages between blocks of trees, tall grass, ledges, ponds, and gates that lead from part to part. `testForest.js` runs the gates over many of them. |
+| `forest.js` | D4: the three parts of a deep forest, drawn as Petalburg Woods is or in Team Aqua's dark pines, turn by turn: a maze of passages between blocks of trees, tall grass, ledges, ponds, and gates that lead from part to part. `testForest.js` runs the gates over many of them. |
 | `graves.js` | D4: the three floors of a cemetery, drawn as the inside of Mt. Pyre is: a maze one tile wide between gravestones, a wall across each floor with one flight of steps, and pale graves in nooks of their own. Browser-loadable. Tests: `testGraves.js`. |
 | `pillar.js` | D4: the three floors of a tower, drawn as the inside of Sky Pillar is: a pit, rubble and cracked ground a floor, always over open ground |
 | `trick.js` | D4: the three rooms of a trick house: buttons and holes, warp pads, a slippery floor; each is played through before it is taken |
@@ -49,7 +51,7 @@ O8a (2026-12-22), forest, rivers and bridges, on `rules-rustboro.json`:
 | `dump.js` | D4: the three floors of a landfill: one room each, a pit or a hall, rubbish in rows that make a maze, mud |
 | `wreck.js` | D4: the three decks of a shipwreck, drawn as the inside of the Abandoned Ship is: sections that only cabins with two doors join, all on one map |
 | `chambers.js` | D4: the three floors of ruins drawn as FireRed's Tanoby chambers are: walls one tile thick on a grid, square rooms, a maze of passages, and a room of slabs that collapse. The other two kinds of ruin, Dotted Hole and Mirage Tower, are drawn by `cave.js`. Browser-loadable |
-| `sewer.js` | D4: the three floors of a sewer: a maze of corridors three tiles wide with no rooms, dry or under water, in the walls of Emerald's Aqua Hideout. Browser-loadable. Tests: `testSewer.js`. |
+| `sewer.js` | D4: the three floors of a sewer: a maze of corridors three tiles wide with no rooms, dry or under water, in the walls of Emerald's Aqua Hideout or in Team Aqua's brick, turn by turn. Browser-loadable. Tests: `testSewer.js`. |
 | `halls.js` | D4: the three floors of a power plant, drawn as FireRed's is: rooms between walls one tile thick, rubble, barrels, generators and consoles. Browser-loadable. Tests: `testHalls.js`. |
 | `testSwamp.js` | D4: tests of a swamp's three parts, which `forest.js` draws too, with open ground, very tall grass and mud. |
 | `landmark.js` | Finds a landmark's look its place, plans the route round it and a trail to its door. Browser-loadable (`OverworldLandmark`). Tests: `testLandmarks.js` (fixtures `landmarks`, `moreLandmarks`). |

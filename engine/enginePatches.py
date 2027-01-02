@@ -338,6 +338,18 @@ def gymLeaders(engine):
         raise EnginePatchError(f'gymLeaders: {err}')
 
 
+def aquaTileset(engine, name):
+    """A tileset of Team Aqua's Asset Repo (engine/aquaTileset.py), downloaded. Needs Pillow."""
+    try:
+        import aquaTileset as aqua
+    except ImportError as err:
+        raise EnginePatchError(f'{name} needs Pillow (Ubuntu: python3-pil): {err}')
+    try:
+        return aqua.write(engine, name)
+    except (aqua.AquaError, aqua.teamAqua.DownloadError) as err:
+        raise EnginePatchError(f'{name}: {err}')
+
+
 GENERATORS = {'surfMons': surfSheets,
               'gymLeaders': gymLeaders,
               'regionBlock': lambda engine: f'{prepareRegionBlock(engine)} tilesets in the table',
@@ -359,6 +371,9 @@ GENERATORS = {'surfMons': surfSheets,
               'mansionHalls': lambda engine: newTileset(engine, 'mansionHalls'),
               'newMauville': lambda engine: newTileset(engine, 'newMauville'),
               'powerPlant': lambda engine: newTileset(engine, 'powerPlant'),
+              'coralReef': lambda engine: aquaTileset(engine, 'coralReef'),
+              'shadyForest': lambda engine: aquaTileset(engine, 'shadyForest'),
+              'brickSewer': lambda engine: aquaTileset(engine, 'brickSewer'),
               'sewer': lambda engine: newTileset(engine, 'sewer'),
               'dottedHole': lambda engine: newTileset(engine, 'dottedHole'),
               'mirageRuins': lambda engine: newTileset(engine, 'mirageRuins'),

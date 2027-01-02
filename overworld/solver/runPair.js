@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const S = require('./solver.js'), G = require('./gates.js');
-const Relief = require('./relief.js'), Deck = require('./deck.js');
+const Relief = require('./relief.js'), Deck = require('./deck.js'), BikeShop = require('./bikeShop.js');
 const { interiors } = require('./interiors.js'), { dives } = require('./diveSpot.js');
 const { loadKb } = require('./loadKb.js');
 
@@ -28,7 +28,8 @@ function runPair(fx, opts = {}){
   for (let k = 1; !r.ok && k <= AGAIN && fx.squares.some(q => q.deck); k++){ r = drawPair({ ...fx, seed:S.hash32(fx.seed, 0xDEC, k) }, opts); log = [...log, `the Cycling Road is drawn anew (${k})`, ...r.log]; }
   return { ...r, log };
 }
-function drawPair(fx, opts){
+function drawPair(asked, opts){
+  const { fx, town } = BikeShop.plan(asked);
   const kb = opts.kb;
   const atlas = opts.atlas || load(path.join(ROOT, 'overworld', 'featureAtlas.json'));
   const R = opts.rules || S.loadRules(load(path.join(__dirname, `rules-${fx.secondary}.json`)));
@@ -50,17 +51,20 @@ function drawPair(fx, opts){
     if (own[m] !== 'petalburg' && maps[m].blocks.some((b, c) => { const k = s.side === 'E' ? c % N : (c/N) | 0; return (b & 0x3ff) >= 512 && (far ? k >= N - B : k < B); })) maps[o].sec = own[m];
   // the same over a corner, where the game draws the square diagonally across
   for (const s of fx.diagonals || []) for (const [m, o] of [[s.a, s.b], [s.b, s.a]]) if (maps[o].sec === 'petalburg' && own[m] !== 'petalburg' && G.corner(maps[m], m === s.a ? s.side : { SE:'NW', SW:'NE' }[s.side]).some(c => (maps[m].blocks[c] & 0x3ff) >= 512)) maps[o].sec = own[m];
+  // the bike shop's sign goes up before the gates look
+  const shop = BikeShop.open(town, maps.map((m, i) => ({ blocks:m.blocks, w:m.w, x:m.x, y:m.y, buildings:res.squares[i].buildings, pairs:() => G.kbIndex(kb, m.sec, approved).pairs })));
   // scenery maps: every tile blocks, so the river can't be surfed out of the region
   const scenery = res.scenery.map(s => ({ square:s.square, side:s.side, w:s.w, h:s.h, blocks:sceneryBlocks(S.blocks(R, s.cells)) }));
   // the Cycling Road: who offers the timed ride at each ramp, on the ground as it was solved, and how long the ride is
   for (const m of maps) if (m.deck && m.deck.ramp) m.deck.host = Deck.host(m.blocks, m.w, m.deck.ramp.foot);
   const technical = G.technical(kb, fx.secondary, maps, fx.seams, approved, scenery, fx.diagonals);
-  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).length) : 0);
-  for (const d of gameplay.decks || []) d.seam.split('|').forEach((i, k) => { if (maps[i].deck.ramp) Object.assign(maps[i].deck, { end:k ? 'E' : 'W', ride:d.ride }); });
+  const gameplay = G.gameplay(kb, fx.secondary, maps, fx.seams, fx.relief ? Relief.least(Relief.order(fx, 0).filter(i => !fx.squares[i].deck).length) : 0);
+  // round corners the squares' places don't tell which comes after which
+  for (const d of gameplay.decks || []) d.seam.split('|').forEach((i, k, row) => { if (row.some(j => maps[j].deck.turn)) maps[i].deck.at = k; if (maps[i].deck.ramp) Object.assign(maps[i].deck, { end:k ? 'E' : 'W', ride:d.ride }); });
   const visual = G.visual(atlas, fx.secondary, maps);
   const placed = res.squares.map((q, i) => ({ ...q, x:fx.squares[i].x, y:fx.squares[i].y })), caveRules = load(path.join(__dirname, 'rules-cave.json')), styles = load(path.join(ROOT, 'overworld', 'dungeonStyles.json'));
   const inside = interiors(placed, caveRules, styles, fx.seed), indoors = G.inside(kb, inside, approved);
-  const under = dives(placed, caveRules, styles, fx.seed), dived = G.dives(kb, under, res.squares.map((q, i) => ({ ...q, w:fx.N, blocks:maps[i].blocks, secondary:maps[i].sec })));
+  const under = dives(placed, caveRules, styles, fx.seed), dived = G.dives(kb, under, res.squares.map((q, i) => ({ ...q, w:fx.N, blocks:maps[i].blocks, secondary:maps[i].sec })), approved);
   return {
     ok:technical.pass && gameplay.pass && indoors.pass && dived.pass, ms, step:res.step, log:res.log,
     gates:{ technical:{ pass:technical.pass, pairsChecked:technical.pairsChecked, issues:technical.issues.slice(0, 50), approvedPairsUsed:technical.approvedPairsUsed },
@@ -68,7 +72,7 @@ function drawPair(fx, opts){
             ...(inside.length ? { inside:{ ...indoors, issues:indoors.issues.slice(0, 50) } } : {}), ...(under.length ? { dives:{ ...dived, issues:dived.issues.slice(0, 50) } } : {}) },
     squares:res.squares.map((q, i) => ({ x:fx.squares[i].x, y:fx.squares[i].y, w:fx.N, h:fx.N, blocks:maps[i].blocks,
       secondary:maps[i].sec, ...(maps[i].look ? { look:true } : {}), ...(maps[i].sea ? { sea:maps[i].sea } : {}), ...(maps[i].swim ? { swim:maps[i].swim } : {}), openings:q.openings, stamps:q.placed, reserved:Array.from(q.reserved), ...(q.buildings ? { buildings:q.buildings } : {}), ...(q.parks ? { parks:q.parks } : {}), ...(q.landmark ? { landmark:q.landmark } : {}), ...(q.raised ? { raised:q.raised } : {}), ...(q.sheer ? { sheer:q.sheer } : {}), ...(q.deck ? { deck:q.deck } : {}), ...(q.hill ? { hill:q.hill } : {}), ...(q.over ? { over:q.over } : {}), ...(q.ledges ? { ledges:q.ledges } : {}), backtracks:q.backtracks })),
-    secondary:fx.secondary, seams:fx.seams, ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
+    secondary:fx.secondary, seams:fx.seams, ...(shop ? { bikeShop:shop } : {}), ...(fx.border ? { border:fx.border } : {}), ...(scenery.length ? { scenery } : {}), ...(fx.diagonals && fx.diagonals.length ? { diagonals:fx.diagonals } : {}), ...(inside.length ? { interiors:inside } : {}), ...(under.length ? { dives:under } : {}),
   };
 }
 

@@ -174,10 +174,10 @@
       "floors": [[14, 14], [14, 14], [14, 14]], "pits": [1, 1, 1], "pitWidth": [3, 7], "pitHeight": [4, 6], "rubble": [18, 14, 12], "cracked": [0, 22, 20], "ladderSteps": [18, 20, 18]
     },
     "sewer": {
-      "floors": [[14, 9], [13, 9], [12, 8]], "straight": 0.3, "loops": 0.06, "water": 0.4, "stretch": [2, 6], "surfWays": [0, 0.5, 0.5], "corridorSteps": [18, 18, 14]
+      "looks": ["hideout", "brick"], "floors": [[14, 9], [13, 9], [12, 8]], "straight": 0.3, "loops": 0.06, "water": 0.4, "stretch": [2, 6], "surfWays": [0, 0.5, 0.5], "corridorSteps": [18, 18, 14]
     },
     "deep-forest": {
-      "looks": ["woods"], "floors": [[56, 50], [62, 72], [64, 56]], "pitch": [5, 5], "loops": 0.3, "passages": [6, 3, 1], "clearings": 0.35, "clearingWidth": [3, 6], "clearingHeight": [3, 5],
+      "looks": ["woods", "shady"], "green": 0.2, "stands": 0.006, "varied": 0.12, "floors": [[56, 50], [62, 72], [64, 56]], "pitch": [5, 5], "loops": 0.3, "passages": [6, 3, 1], "clearings": 0.35, "clearingWidth": [3, 6], "clearingHeight": [3, 5],
       "ponds": [0.6, 1.5, 1], "tallGrass": 0.65, "ledges": [7, 11, 9], "gateSteps": [70, 100, 70]
     }
   }

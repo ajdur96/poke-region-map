@@ -83,6 +83,9 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/cycling-road-package
           python tools/overworld/regionCheck.py tests/fixtures/deck-towns-package
           python tools/overworld/regionCheck.py tests/fixtures/deck-route-package
+          python tools/overworld/regionCheck.py tests/fixtures/deck-south-package
+          python tools/overworld/regionCheck.py tests/fixtures/forge-road-package
+          python tools/overworld/regionCheck.py tests/fixtures/deck-corners-package
       - name: Budget check on the clean engine
         run: python tools/export/budget.py "$RUNNER_TEMP/engine"
       - name: Applying the Route 101 fixture changes no engine file
@@ -181,7 +184,7 @@ jobs:
           python3 tests/emu/surfMonTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/surfMons"
       - name: Gym leaders of Johto and Sinnoh, each met and challenged (rebuilds with a yard they stand in)
         run: |
-          python3 -m unittest -v tools/export/testGymLeaders.py
+          ENGINE_DIR="$RUNNER_TEMP/engine" python3 -m unittest -v tools/export/testGymLeaders.py tools/export/testAquaTilesets.py
           python3 tests/emu/gymLeaderTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/gymLeaders"
       - name: Upload the walk screenshots
         if: always()
@@ -298,10 +301,26 @@ jobs:
           python3 tools/export/buildRom.py tests/fixtures/deck-towns-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckTowns_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --no-build --out "$RUNNER_TEMP/deckTowns"
           python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --out "$RUNNER_TEMP/timedRide"
+          python3 tests/emu/bikeShopTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-towns-package --out "$RUNNER_TEMP/bikeShop"
       - name: Build four squares of open land under the Cycling Road, ride over all of them and walk the winding way back below (O8a)
         run: |
           python3 tools/export/buildRom.py tests/fixtures/deck-route-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckRoute_report.json"
           python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-route-package --no-build --out "$RUNNER_TEMP/deckRoute"
+      - name: Build the Cycling Road from north to south, town to town over a river and open land, ride it, time the ride and surf back under the deck (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/deck-south-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckSouth_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-south-package --no-build --out "$RUNNER_TEMP/deckSouth"
+          python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-south-package --out "$RUNNER_TEMP/timedRideSouth"
+      - name: Build the Cycling Road round all four kinds of corner, walk, ride and time it (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/deck-corners-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/deckCorners_report.json"
+          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-corners-package --no-build --out "$RUNNER_TEMP/deckCorners"
+          python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/deck-corners-package --out "$RUNNER_TEMP/timedRideCorners"
+      - name: Build the country round a road the Forge picked, eleven squares long, ride and time all of it and take a bike (O8a)
+        run: |
+          python3 tools/export/buildRom.py tests/fixtures/forge-road-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/forgeRoad_report.json"
+          python3 tests/emu/cyclingRoadTest.py "$RUNNER_TEMP/engine" tests/fixtures/forge-road-package --out "$RUNNER_TEMP/timedRideForge"
+          python3 tests/emu/bikeShopTest.py "$RUNNER_TEMP/engine" tests/fixtures/forge-road-package --out "$RUNNER_TEMP/bikeShopForge"
 
   build-tasks:
     # The tasks that restore a biome, each on a small map of its own, played from start to end.
