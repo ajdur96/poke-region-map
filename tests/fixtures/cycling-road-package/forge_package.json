@@ -20,7 +20,7 @@
   ],
   "quickStart": {
     "map": "MAP_CYCLINGROAD_0_0",
-    "x": 11,
+    "x": 10,
     "y": 20,
     "bike": true
   },
@@ -56,44 +56,46 @@
           ],
           "ramp": {
             "foot": [
-              14,
-              20
+              13,
+              19
             ],
             "landing": [
               [
-                14,
-                19
+                13,
+                18
               ],
               [
-                15,
-                19
+                14,
+                18
               ]
             ],
             "top": [
               [
-                14,
-                18
+                13,
+                17
               ],
               [
-                15,
-                18
+                14,
+                17
               ]
             ]
           },
-          "rider": {
-            "x": 32,
-            "y": 20,
-            "face": "E",
-            "sight": 3
-          },
           "secondary": "cyclingroad",
           "host": {
-            "x": 16,
-            "y": 20,
+            "x": 15,
+            "y": 19,
             "face": "W"
           },
           "end": "W",
-          "ride": 78
+          "ride": 79,
+          "riders": [
+            {
+              "x": 31,
+              "y": 20,
+              "face": "E",
+              "sight": 3
+            }
+          ]
         }
       },
       {
@@ -125,43 +127,45 @@
           "ramp": {
             "foot": [
               20,
-              20
+              21
             ],
             "landing": [
               [
                 20,
-                19
+                20
               ],
               [
                 21,
-                19
+                20
               ]
             ],
             "top": [
               [
                 20,
-                18
+                19
               ],
               [
                 21,
-                18
+                19
               ]
             ]
-          },
-          "rider": {
-            "x": 6,
-            "y": 21,
-            "face": "W",
-            "sight": 3
           },
           "secondary": "cyclingroad",
           "host": {
             "x": 22,
-            "y": 20,
+            "y": 21,
             "face": "W"
           },
           "end": "E",
-          "ride": 78
+          "ride": 79,
+          "riders": [
+            {
+              "x": 6,
+              "y": 21,
+              "face": "W",
+              "sight": 3
+            }
+          ]
         }
       }
     ],

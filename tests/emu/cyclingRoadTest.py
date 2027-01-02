@@ -66,8 +66,9 @@ def main():
     overworld, battle = ((symbol[n] | 1).to_bytes(4, 'little').hex() for n in ('CB2_Overworld', 'BattleMainCB2'))
 
     seen = {cellOf[r] for r in rwt.ridersOf(squares.values())}
-    first = ends[0]['deck']['rider']
-    trainer = cellOf[(west['map'], first['x'], first['y'])]
+    riders = [(r, s['map']) for s in sorted((s for s in squares.values() if s.get('deck')), key=lambda s: (s['deck'].get('at', 0), s['x'], s['y'])) for r in s['deck'].get('riders', [])]          # an end in a crowded town may have none
+    first, firstMap = riders[0]
+    trainer = cellOf[(firstMap, first['x'], first['y'])]
     ahead, back = {'W': ((-1, 0), 'RIGHT'), 'E': ((1, 0), 'LEFT'), 'N': ((0, -1), 'DOWN'), 'S': ((0, 1), 'UP')}[first['face']]
     inSight = lambda k: (trainer[0] + ahead[0]*k, trainer[1] + ahead[1]*k)          # noqa: E731
     road = {}
@@ -131,23 +132,30 @@ def main():
     refused()
     do('tap|on the bike|SELECT|60')
     route('to the west ramp', grid, west['foot'])
-    route('over, untimed', road, east['foot'])
+    # where the road forks both ways are ridden: past each of their trainers, in the lane beside them
+    height = 3
+    for r, m in riders:
+        if r.get('fork'):
+            x, y = cellOf[(m, r['x'], r['y'])]
+            route('past a trainer where the road forks', road, next(c for c in ((x, y - 1), (x, y + 1)) if road.get(c, (False, 0))[0] and road[c][1] in (4, 15)), height)
+            height = 4
+    route('over, untimed', road, east['foot'], height)
     is_('nobody timed it', 'sRidingFrom', 0)
     for n, f in PRIZES.items():
         flag(f'no prize for {n}', f, 0)
 
     # back into the first trainer's lane
-    sight = {inSight(k): (True, 4) for k in range(1, first['sight'] + 1)}
     for k in (2, 1):          # the last step straight at the trainer
-        route('towards the first trainer', road | sight, inSight(first['sight'] + k))
+        route('towards the first trainer', road, inSight(first['sight'] + k), 3 if k == 2 else 4)
     do(f'tap|into sight|{back}|1', 'shot|seen|30')
     at = inSight(first['sight'])
     do(f'mem|the battle|{symbol["gMain"] + 4}|0|{battle}|A|3000', 'shot|the battle|300', *['tap|on|A|300'] * 4)
     do(f'write|a stronger Mudkip|{symbol["gBattleMons"] + 2}|{"e703" * 5}')          # its attack, defense, speed and both special stats
     do(f'mem|the battle is over|{symbol["gMain"] + 4}|0|{overworld}|A|30000')
     closed('the trainer is done')
-    beaten = [constants['TRAINER_FLAGS_START'] + constants[t] for t in re.findall(r'goto_if_not_defeated (\w+)', maps[west['map']]['scripts'])]
-    assert len(beaten) == sum('rider' in s.get('deck', {}) for s in squares.values()) > 1
+    own = re.search(r'trainerbattle_single (\w+)', maps[firstMap]['scripts'])[1]
+    beaten = [constants['TRAINER_FLAGS_START'] + constants[t] for t in sorted(re.findall(r'goto_if_not_defeated (\w+)', maps[west['map']]['scripts']), key=lambda t: t != own)]
+    assert len(beaten) == len(riders) > 1
     do(f'flag|the first trainer is beaten|{beaten[0]}|1|-|5')
     route('down the west ramp', road | {at: (True, 4)}, west['foot'], 4)          # past it by the other lane
     refused()

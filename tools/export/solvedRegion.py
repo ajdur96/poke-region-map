@@ -419,20 +419,33 @@ def cyclist(sex, x, y, elevation, face, sight, script):
             'movement_range_x': 0, 'movement_range_y': 0, 'trainer_type': 'TRAINER_TYPE_NORMAL' if sight else 'TRAINER_TYPE_NONE', 'trainer_sight_or_berry_tree_id': str(sight), 'script': script, 'flag': '0'}
 
 
-def deckScripts(folder, deck, trainer, trainers):
-    """What the Cycling Road brings to one square: scripts, triggers and people. trainer: the square's own of CYCLISTS, None once all of them stand on it; trainers: the names of all on the road."""
+def deckScripts(folder, deck, own, trainers):
+    """What the Cycling Road brings to one square: scripts, triggers and people. own: of CYCLISTS, one for each of the square's riders; trainers: the names of all on the road."""
     text, triggers, people = '', [], []
     if deck.get('ramp'):
         side = 1 if deck['end'] == 'W' else 2
         text, triggers = rampScripts(folder, deck['ramp'], side, deck['ride'], trainers)
         people.append(cyclist('MF'[side - 1], deck['host']['x'], deck['host']['y'], 3, deck['host']['face'], 0, f'{folder}_EventScript_Timekeeper'))
-    if deck.get('rider') and trainer:
-        name, sex, *said = trainer
-        text += ('\n' if text else '\t.byte 0\n\n') + f'{folder}_EventScript_Cyclist::\n\ttrainerbattle_single TRAINER_{name}, {folder}_Text_CyclistIntro, {folder}_Text_CyclistDefeat\n\tmsgbox {folder}_Text_CyclistAfter, MSGBOX_AUTOCLOSE\n\tend\n' \
-            + ''.join(f'\n{folder}_Text_Cyclist{when}:\n\t.string "{words}$"\n' for when, words in zip(('Intro', 'Defeat', 'After'), said))
-        r = deck['rider']
-        people.append(cyclist(sex, r['x'], r['y'], 4, r['face'], r['sight'], f'{folder}_EventScript_Cyclist'))
+    for n, (r, (name, sex, *said)) in enumerate(zip(deck.get('riders', []), own)):
+        who = f'Cyclist{n + 1 if n else ""}'
+        text += ('\n' if text else '\t.byte 0\n\n') + f'{folder}_EventScript_{who}::\n\ttrainerbattle_single TRAINER_{name}, {folder}_Text_{who}Intro, {folder}_Text_{who}Defeat\n\tmsgbox {folder}_Text_{who}After, MSGBOX_AUTOCLOSE\n\tend\n' \
+            + ''.join(f'\n{folder}_Text_{who}{when}:\n\t.string "{words}$"\n' for when, words in zip(('Intro', 'Defeat', 'After'), said))
+        people.append(cyclist(sex, r['x'], r['y'], 4, r['face'], r['sight'], f'{folder}_EventScript_{who}'))
     return text or None, triggers, people
+
+
+def cyclistsOf(squares, real):
+    """Who stands on the deck: {square: [(rider, trainer)]}, from one end to the other. A road with room for more than there are has them spread over its length, but for those where it forks: they all stay."""
+    room = sorted(((i, r) for i in real for r in squares[i].get('deck', {}).get('riders', [])), key=lambda o: (squares[o[0]]['deck'].get('at', 0), squares[o[0]]['x'], squares[o[0]]['y'], o[1]['x']))
+    if len(room) > len(CYCLISTS):
+        forked = [o for o in room if o[1].get('fork')]
+        others, left = [o for o in room if not o[1].get('fork')], len(CYCLISTS) - len(forked)
+        keep = forked + ([others[round(k*(len(others) - 1)/(left - 1))] for k in range(left)] if left > 1 else [others[len(others)//2]][:left])
+        room = [o for o in room if any(o is k for k in keep)]
+    out = {}
+    for (i, r), who in zip(room, CYCLISTS):
+        out.setdefault(i, []).append((r, who))
+    return out
 
 
 def build(solved, name, start=None):
@@ -440,6 +453,8 @@ def build(solved, name, start=None):
         raise RegionError('the solver output did not pass its gates; only a passing region is exported')
     squares = solved['squares']
     real = [i for i, q in enumerate(squares) if not q.get('look')]              # the others are only seen, past the edge
+    cyclists = cyclistsOf(squares, real)
+    squares = [{**q, 'deck': {**{k: v for k, v in q['deck'].items() if k != 'riders'}, **({'riders': [r for r, _ in cyclists[i]]} if i in cyclists else {})}} if q.get('deck') else q for i, q in enumerate(squares)]
     tilesets = [q.get('secondary', solved['secondary']) for q in squares]       # O8a: a bridge square brings its own
     for sec in tilesets:
         if sec not in TILESETS:
@@ -484,12 +499,11 @@ def build(solved, name, start=None):
         inside.append(bikeShop(f'{folder}_BikeShop', outside, int(shop['square'] in doors)))
         shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
         shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
-    cyclists = dict(zip([i for i in real if squares[i].get('deck', {}).get('rider')], CYCLISTS))
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']
         primary, secondary = TILESETS[q.get('secondary', solved['secondary'])]
         primary = underSnow(primary, q.get('snow'))
-        scripts, triggers, people = deckScripts(folder, q['deck'], cyclists.get(i), [c[0] for c in cyclists.values()]) if q.get('deck') else (None, [], [])
+        scripts, triggers, people = deckScripts(folder, q['deck'], [who for _, who in cyclists.get(i, [])], [who[0] for l in cyclists.values() for _, who in l]) if q.get('deck') else (None, [], [])
         if q.get('lot'):
             scripts, people = lotScripts(folder, q['lot']), [gardener(q['lot'])]      # never on a square of the Cycling Road
         maps.append({

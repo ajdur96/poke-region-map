@@ -1,13 +1,14 @@
 // The bike shop (owner, 2026-12-29: free, near the Cycling Road). Which town has it, and where its door and its sign are.
 //
 //   which town   the one closest to a ramp, counted in squares; of two as close the larger one, then the first. Without a Cycling Road the
-//                largest: a city before a town, then by its squares
+//                second largest (owner, 2027-01-01), for the largest has the Department Store: a city before a town, then by its squares
 //   the building a town whose houses are General's has Mauville's own shop in place of a house (town.js, engine/cyclingRoad), a city one of the houses
 //                of its own look, the one closest to its middle; so has a town without room for the shop
 //   the sign     Emerald's signpost on plain ground by the door, where nobody has to pass
 // Only a region that asks for it ("bikeShop":true) has one.
 'use strict';
 
+const { roadsOf } = require('./deck.js');
 const SHOP = 'bikeShop', HOUSES = ['tanShop', 'house', 'blueHouse', 'purpleHouse', 'grayHouse', 'tanHouse', 'blueWide', 'tanWide'];       // the first kind there is
 const GROUND = [1 | 3 << 12, 699 | 3 << 12], SIGN = 3 | 1 << 10, REACH = 3;          // blocks: grass, a city's paving, General's signpost; how far from the shop's front it may stand
 const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
@@ -18,20 +19,18 @@ function towns(squares){
   return [...by.values()];
 }
 // the squares its ramps come down in: a stretch's first and last
-function rampSquares(squares, seams){
-  const joined = (i, side) => seams.some(s => s[side] === i && [s.a, s.b].every(k => squares[k].deck === (s.side === 'E' ? true : 'down')));
-  return squares.flatMap((q, i) => q.deck && !(joined(i, 'a') && joined(i, 'b')) ? [i] : []);
-}
-// the town that has it, as a list of its squares; null where there is none
+const rampSquares = (squares, seams) => roadsOf(squares, seams).flatMap(row => [row[0], row[row.length - 1]]);
+// the town that has it, or the only one there is, as a list of its squares; null where there is none
 function pick(squares, seams){
   const ramps = rampSquares(squares, seams), gym = t => t.some(i => squares[i].town.buildings.includes('gym')) ? 1 : 0;
   const far = t => ramps.length ? Math.min(...t.flatMap(i => ramps.map(r => Math.abs(squares[i].x - squares[r].x) + Math.abs(squares[i].y - squares[r].y)))) : 0;
-  return towns(squares).filter(t => t.some(i => squares[i].town.buildings.some(b => HOUSES.includes(b)))).sort((a, b) => far(a) - far(b) || (ramps.length ? 0 : gym(b) - gym(a)) || b.length - a.length || gym(b) - gym(a) || a[0] - b[0])[0] || null;
+  const all = towns(squares).filter(t => t.some(i => squares[i].town.buildings.some(b => HOUSES.includes(b)))).sort((a, b) => far(a) - far(b) || (ramps.length ? 0 : gym(b) - gym(a)) || b.length - a.length || gym(b) - gym(a) || a[0] - b[0]);
+  return all[ramps.length ? 0 : Math.min(1, all.length - 1)] || null;
 }
-// the fixture with the shop among that town's buildings
+// the fixture with the shop among that town's buildings. bikeShop 'house': its own building has no room there (cyclingPlan.js)
 function plan(fx){
   if (!fx.bikeShop) return { fx, town:null };
-  const town = pick(fx.squares, fx.seams); if (!town || fx.squares[town[0]].town.city !== undefined) return { fx, town };
+  const town = pick(fx.squares, fx.seams); if (!town || fx.squares[town[0]].town.city !== undefined || fx.bikeShop === 'house') return { fx, town };
   const i = town[0], q = fx.squares[i], list = q.town.buildings.slice(), at = list.indexOf('house'), spare = list.filter(b => b === 'house').length > 1;
   if (!list.includes(SHOP)){ if (spare) list.splice(at, 1); list.splice(list.indexOf('gym') + 1, 0, SHOP); }          // laid early, for it is large and keeps off the edges
   return { town, fx:{ ...fx, squares:fx.squares.map((o, k) => k === i ? { ...o, town:{ ...o.town, buildings:list } } : o) } };

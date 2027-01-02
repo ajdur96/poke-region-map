@@ -100,7 +100,7 @@ def world(pkg, maps, kb):
 def ridersOf(squares):
     """Where the Cycling Road's trainers stand and what they see: (map, x, y)."""
     way = {'W': (-1, 0), 'E': (1, 0), 'N': (0, -1), 'S': (0, 1)}
-    return [(s['map'], r['x'] + k*way[r['face']][0], r['y'] + k*way[r['face']][1]) for s in squares for r in [s.get('deck', {}).get('rider')] if r for k in range(r['sight'] + 1)]
+    return [(s['map'], r['x'] + k*way[r['face']][0], r['y'] + k*way[r['face']][1]) for s in squares for r in s.get('deck', {}).get('riders', []) for k in range(r['sight'] + 1)]
 
 
 def tilesOf(maps, c):
