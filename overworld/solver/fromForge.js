@@ -6,6 +6,7 @@
 //   landmarks dungeons and trailheads by their kind; a lake is the water itself
 //   routes    each with its squares and how much of it follows real roads, which decides where dirt roads run
 //   cycling   the Cycling Road the Forge picked. A region always has a bike shop (owner, 2026-12-29)
+//   day care  in the smallest town it fits in (dayCare.js). Not with --near: a part of a region doesn't tell which town that is, or what lies to its north
 //
 // Usage: node overworld/solver/fromForge.js regionMap.json OUT.json [--near N]
 //   --near N: only the squares within N of the Cycling Road, for a quick look at it
@@ -47,7 +48,7 @@ function lakeOf(out, sub){ const w = out.emerald.width*sub, lake = new Uint8Arra
 function fromForge(out, opts = {}){
   const { plan, seed } = readForge(out);
   if (opts.near !== undefined && !plan.cyclingRoad) throw new Error('this region has no Cycling Road');
-  return cyclingPlan(plan, { seed, border:BORDER, bikeShop:true, source:`overworld/solver/fromForge.js ${out.regionName} (seed ${seed})`, ...opts });
+  return cyclingPlan(plan, { seed, border:BORDER, bikeShop:true, dayCare:opts.near === undefined, source:`overworld/solver/fromForge.js ${out.regionName} (seed ${seed})`, ...opts });
 }
 module.exports = { readForge, fromForge };
 

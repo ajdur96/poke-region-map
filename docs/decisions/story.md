@@ -63,6 +63,7 @@ A living record of story decisions for this project. "Why" lines record only rea
 
 - The "What is ecology?" mission serves as the tutorial for the game.
 - Based on Emerald's beginning: save Birch from a Poochyena, then go fight the rival. *(Birch becomes the region's professor slot, ST-14.)*
+- **The rescue (owner, 2027-01-02; nothing built):** "the professor will be visiting from the other town to see the player. They get attacked by a Pokemon like birch and the player rescues them. They then go back to the start town and the tutorial continues." The other town is the one with the lab. It settles how the tutorial meets ST-16 with the lab out of town. Not said: which exit opens for the rescue and how far; that only this one opens, and shuts again afterwards, is Claude's reading.
 - The player must complete it before starting to wander.
 - What it teaches (approved): time of day (clock), first battle, starter choice, type matchups (rival battle), Pokédex / field research intro, catching, Pokémon Center, Poké Mart, Old Rod, gym rules, open world / local history signs.
 - Running Shoes: removed from the tutorial — the player has them from the beginning.
@@ -186,6 +187,14 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 
 - At least some of the ecology learning is explicitly in dialogue.
 - Two layers of dialogue: a short plain version (for kids) plus an optional "tell me more" layer with the real terms and more depth (for adults).
+
+### The professor's lab (owner, 2027-01-01; nothing built)
+
+- **The hub for real science:** "I like the idea of THAT being the hub for learning about the real science." "Not all lessons need to be at the lab."
+- **Rooms:** geology and fossils was the owner's; Claude proposed the others, ecology, and maps and climate, off an entrance hall, and the owner agreed: "Those rooms are good." Their subjects "can be different for each region".
+- **Place:** "a town adjacent to the start town that has nothing else noteworthy there". Noteworthy are a gym, the bike shop, the Day Care and (2027-01-02) the Department Store: "Add department store to the list of gyms, bike shop, and day care."
+- **Genetics and evolution** are learned at the Day Care, with the breeding desk (carryover.md).
+- **Claude's suggestions, not decided by the owner:** a look by region (region 1 a glass lab outside and FireRed's white lab inside); homes for other subjects (statistics at the Game Corner, money at the Marts, space at the Space Center, urban ecology in the largest city, water on the shore).
 
 ## Field research
 

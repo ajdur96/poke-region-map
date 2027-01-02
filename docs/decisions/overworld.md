@@ -863,9 +863,22 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Kept for now:** the team hideouts and the Space Center. The Cable Car is to be considered further.
 - **Contests and the Battle Frontier:** skipped if that saves enough ROM space, or kept if they find a purpose.
 - **Without a Cycling Road, the bike shop** goes to the second biggest city.
-- **The Day Care** (2027-01-01) stands in the smallest town with no square to its north, or else none on some other side, so its fenced yard can run on toward the edge as on Route 117. Smallest (Claude's measure): fewest squares, then the least built-up land, because the Forge knows no population for most small towns. Players can breed from the start. Not built.
+- **The Day Care** (2027-01-01) is "actually IN the smallest town (how you measure it) that has no north neighbor squares, that way it can have the fence and look expansive like in emerald. Or as long as it doesn't have neighbors in SOME direction and has that fence." "Players can breed from the start." On which side (2027-01-02): "a free north east or west side should count." Built, see below.
 
-**Open:** where fossils are found, where the lab stands and whose look it has (Claude recommends the fossil room of FireRed's Cinnabar Lab); the hot spring and the herb shop.
+**The professor's lab (owner, 2027-01-01; nothing built):** the lab is the hub for learning the real science, story.md › The professor's lab. It stands in "a town adjacent to the start town that has nothing else noteworthy there". Noteworthy (2027-01-02): "Add department store to the list of gyms, bike shop, and day care." Fossils are revived in its geology room, so there is no lab of their own. The owner asked for a look that changes, and that the rooms' subjects "can be different for each region"; which look is open.
+
+**Open:** where fossils are found; the lab's look; the hot spring and the herb shop.
+
+### The Day Care (built 2027-01-02)
+
+The owner's ruling is above; everything here is how Claude built it, not decided by the owner.
+
+- **Which town (`overworld/solver/dayCare.js`):** of the towns of one square with no square to their north, west or east, the one with the least built-up land; where the Forge's export doesn't know, the first. The Forge knows no population for most small towns. If it has no room on any free side, the next one has it. Never the bike shop's town (a map has room for one tileset beside General), nor one with a dungeon's door or the Cycling Road.
+- **Which side:** north first, as in Emerald, then west, then east. The south doesn't count: the owner named three sides, and the fence and the house's door face south. To the west and east it fits fewer towns (17 and 15 of 40 test plans, 34 to the north), most often for want of room between a street and the woods round the yard. Where no small town has room the region has no Day Care, and the solver's log says so.
+- **The yard:** house, pond, flowers, sign, fence and the gap in it from Route 117. To the north 16 by 6 tiles cut whole and hung from the map's top edge; to the west and east 18 by 6, the same columns with the pond closed at its top and a few flowers and tufts of tall grass left out where trees stand against them. The fence always faces south and runs into woods at both ends. Those woods also keep the player from where the yard would be seen to end; a gate checks that, and that nobody gets past the man at the gap.
+- **Inside (`tools/export/townRooms.py`):** Emerald's room, couple, prices and words, open from the start. Two Pokémon left there stand in the yard. With an Egg the man waits outside the fence, as on Route 117.
+- **Checked:** in the game (`tests/emu/dayCareTest.py`) a Pikachu and a Ditto are left there and seen in the yard, and the Egg is taken. The test writes the Egg in rather than walking for it.
+- **Later:** the breeding desk comes here, carryover.md.
 
 ### Dirt up to the bridges (built 2026-12-22)
 

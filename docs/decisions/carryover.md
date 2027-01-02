@@ -51,6 +51,7 @@ The owner's write-up of 2026-12-20 started in the Claude Project as `claude/carr
 ## Leaning (owner, 2026-12-20)
 
 - **Breeding program is a simple breeding desk** (an NPC gives an egg of a missing species), maybe with some of the reintroduction idea. New species unlock as the regional Dex fills up.
+- **Where it stands (owner, 2027-01-01):** "Let's eventually put the breeding desk at the day care. They can learn about genetics and evolution." This replaces the Safari Zone as its place. Not built; whether it still opens only after region 3 is open.
 
 ## Proposed (Hub review 2026-12-20; the spec assumes these)
 

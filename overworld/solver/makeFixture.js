@@ -109,6 +109,13 @@ function makeTownFixture(name, seed){
   const q = fx.squares[4]; q.town = { buildings:TOWN }; q.mass = q.mass.replace(/1/g, '0');       // a town's ground is cleared
   return fx;
 }
+// the Day Care (dayCare.js): four squares with two towns, the first of which is the smaller and has it
+function makeDayCareFixture(name, seed, towns){
+  const missing = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (x > 1 || y > 1) missing.push([x, y]);
+  const fx = makeWoodsFixture(name, seed, { links:[[0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 1]], water:false, missing });
+  for (const [x, y, builtUp] of towns.map((t, i) => [...t, [0.1, 0.3][i]])){ const q = fx.squares.find(q => q.x === x && q.y === y); q.town = { buildings:['pokemonCenter', 'mart', 'house', 'house'], builtUp }; q.mass = q.mass.replace(/1/g, '0'); }
+  return { ...fx, gridW:2, gridH:2, dayCare:true };
+}
 // O8a rivers3x3: the same forest and meadow with one river in from the north and out to the east, and one in from the
 // west and out to the south (scenery maps)
 const RIVERS = [[2, 0, 2, 2], [2, 2, 6, 2], [6, 2, 6, 5], [6, 5, 11, 5], [0, 9, 5, 9], [5, 9, 5, 11]];
@@ -248,6 +255,9 @@ const REGIONS = {
   hills3x3:() => makeReliefFixture('hills3x3', 7708),
   woods3x3:() => makeWoodsFixture('woods3x3', 5101),
   town3x3:() => makeTownFixture('town3x3', 6101),
+  dayCare:() => makeDayCareFixture('dayCare', 6401, [[1, 0], [0, 1]]),
+  dayCareWest:() => makeDayCareFixture('dayCareWest', 6402, [[0, 1], [1, 0]]),
+  dayCareEast:() => makeDayCareFixture('dayCareEast', 6403, [[1, 1], [0, 0]]),
   cities:() => makeCityFixture('cities', 6102).fixture,
   capital:() => makeCityFixture('capital', 6202, CAPITAL).fixture,
   marketTown:() => makeCityFixture('marketTown', 6302, MARKET_TOWN).fixture,

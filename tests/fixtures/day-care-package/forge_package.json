@@ -1,0 +1,330 @@
+{
+  "format": "poke-region-map-package/1",
+  "engine": {
+    "repo": "https://github.com/rh-hideout/pokeemerald-expansion",
+    "tag": "expansion/1.17.2",
+    "commit": "79dd436920845ebc145577649de624f65298c209"
+  },
+  "enginePatches": [
+    "townRooms"
+  ],
+  "maps": [
+    {
+      "file": "maps/DayCare_0_0.json",
+      "group": "gMapGroup_DayCare"
+    },
+    {
+      "file": "maps/DayCare_1_0.json",
+      "group": "gMapGroup_DayCare"
+    },
+    {
+      "file": "maps/DayCare_0_1.json",
+      "group": "gMapGroup_DayCare"
+    },
+    {
+      "file": "maps/DayCare_1_1.json",
+      "group": "gMapGroup_DayCare"
+    },
+    {
+      "file": "maps/DayCare_1_0_PokemonCenter_1F.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_1_0_PokemonCenter_2F.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_1_0_Mart.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_0_1_PokemonCenter_1F.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_0_1_PokemonCenter_2F.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_0_1_Mart.json",
+      "group": "gMapGroup_DayCareInside"
+    },
+    {
+      "file": "maps/DayCare_1_0_DayCare.json",
+      "group": "gMapGroup_DayCareInside"
+    }
+  ],
+  "healLocations": [
+    {
+      "id": "HEAL_LOCATION_OLDALE_TOWN",
+      "map": "MAP_DAYCARE_1_0",
+      "x": 14,
+      "y": 16,
+      "respawn_map": "MAP_DAYCARE_1_0_POKEMONCENTER_1F",
+      "respawn_npc": 1
+    },
+    {
+      "id": "HEAL_LOCATION_PETALBURG_CITY",
+      "map": "MAP_DAYCARE_0_1",
+      "x": 18,
+      "y": 16,
+      "respawn_map": "MAP_DAYCARE_0_1_POKEMONCENTER_1F",
+      "respawn_npc": 1
+    }
+  ],
+  "quickStart": {
+    "map": "MAP_DAYCARE_0_0",
+    "x": 17,
+    "y": 18,
+    "breed": true
+  },
+  "region": {
+    "name": "DayCare",
+    "source": "",
+    "squares": [
+      {
+        "x": 0,
+        "y": 0,
+        "map": "MAP_DAYCARE_0_0",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        }
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "map": "MAP_DAYCARE_1_0",
+        "openings": {
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ],
+          "S": [
+            1271,
+            1272,
+            1273,
+            1274,
+            1275
+          ]
+        },
+        "drawn": [
+          [
+            9,
+            0,
+            16,
+            6
+          ],
+          [
+            13,
+            12,
+            4,
+            4
+          ],
+          [
+            7,
+            26,
+            4,
+            4
+          ],
+          [
+            4,
+            11,
+            4,
+            4
+          ]
+        ]
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "map": "MAP_DAYCARE_0_1",
+        "openings": {
+          "E": [
+            575,
+            611,
+            647,
+            683,
+            719
+          ]
+        },
+        "drawn": [
+          [
+            17,
+            12,
+            4,
+            4
+          ],
+          [
+            23,
+            12,
+            4,
+            4
+          ],
+          [
+            11,
+            11,
+            4,
+            4
+          ],
+          [
+            5,
+            6,
+            4,
+            4
+          ]
+        ]
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "map": "MAP_DAYCARE_1_1",
+        "openings": {
+          "N": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "W": [
+            540,
+            576,
+            612,
+            648,
+            684
+          ]
+        }
+      }
+    ],
+    "seams": [
+      {
+        "a": 0,
+        "b": 1,
+        "side": "E"
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "side": "S"
+      },
+      {
+        "a": 1,
+        "b": 3,
+        "side": "S"
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "side": "E"
+      }
+    ],
+    "rooms": [
+      {
+        "kind": "pokemonCenter",
+        "map": "MAP_DAYCARE_1_0",
+        "door": [
+          14,
+          15
+        ],
+        "room": "MAP_DAYCARE_1_0_POKEMONCENTER_1F",
+        "mat": [
+          7,
+          8
+        ],
+        "upstairs": "MAP_DAYCARE_1_0_POKEMONCENTER_2F",
+        "heal": "HEAL_LOCATION_OLDALE_TOWN"
+      },
+      {
+        "kind": "mart",
+        "map": "MAP_DAYCARE_1_0",
+        "door": [
+          8,
+          29
+        ],
+        "room": "MAP_DAYCARE_1_0_MART",
+        "mat": [
+          3,
+          7
+        ]
+      },
+      {
+        "kind": "pokemonCenter",
+        "map": "MAP_DAYCARE_0_1",
+        "door": [
+          18,
+          15
+        ],
+        "room": "MAP_DAYCARE_0_1_POKEMONCENTER_1F",
+        "mat": [
+          7,
+          8
+        ],
+        "upstairs": "MAP_DAYCARE_0_1_POKEMONCENTER_2F",
+        "heal": "HEAL_LOCATION_PETALBURG_CITY"
+      },
+      {
+        "kind": "mart",
+        "map": "MAP_DAYCARE_0_1",
+        "door": [
+          24,
+          15
+        ],
+        "room": "MAP_DAYCARE_0_1_MART",
+        "mat": [
+          3,
+          7
+        ]
+      },
+      {
+        "kind": "dayCare",
+        "map": "MAP_DAYCARE_1_0",
+        "room": "MAP_DAYCARE_1_0_DAYCARE",
+        "mat": [
+          2,
+          8
+        ],
+        "door": [
+          20,
+          5
+        ],
+        "man": [
+          16,
+          4
+        ],
+        "egg": [
+          16,
+          6
+        ],
+        "sign": [
+          18,
+          5
+        ],
+        "yard": [
+          [
+            16,
+            2
+          ],
+          [
+            18,
+            2
+          ]
+        ],
+        "fence": [
+          9,
+          0,
+          16,
+          6
+        ]
+      }
+    ]
+  }
+}

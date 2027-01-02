@@ -56,5 +56,18 @@ class TestTownRooms(unittest.TestCase):
             self.rooms(17)
 
 
+class TestDayCare(unittest.TestCase):
+    def testPeopleAreNumberedAfterThoseAlreadyThere(self):
+        spot = {'door': [20, 5], 'man': [16, 4], 'egg': [16, 6], 'sign': [18, 5], 'yard': [[16, 2], [18, 2]], 'x': 9, 'y': 0, 'w': 16, 'h': 6}
+        room, door, sign, people, table, scripts, told = townRooms.dayCare(spot, 'T_0', 'MAP_T_0', 3, 2)
+        self.assertEqual([(w['dest_map'], w['dest_warp_id']) for w in room['map']['warp_events']], [('MAP_T_0', '3')]*2)
+        self.assertEqual(door['dest_map'], room['map']['id'])
+        self.assertEqual([(p['x'], p['y'], p['flag']) for p in people], [(16, 4, '0'), (16, 2, 'FLAG_TEMP_1'), (18, 2, 'FLAG_TEMP_2')])
+        self.assertIn('setobjectxyperm 3, 16, 6', scripts)          # two people stand on the map before the man
+        self.assertEqual({line.split()[1].strip(',') for line in scripts.splitlines() if 'setobjectmovementtype' in line}, {'4', '5'})
+        self.assertIn(table.split()[-1] + ':', scripts)
+        self.assertEqual((told['room'], told['fence']), (room['map']['id'], [9, 0, 16, 6]))
+
+
 if __name__ == '__main__':
     unittest.main()
