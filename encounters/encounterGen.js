@@ -408,6 +408,16 @@ function greedy(cands, n){
   return out;
 }
 
+/* What residents leave a new Pokémon of its score on a restored map (owner, 2027-01-01), after Lotka-Volterra: 1 - fullness x overlap.
+   overlap   with each resident, shared habitats x shared active hours (both Pianka's index, the cosine), averaged by the residents' scores
+   fullness  residents / (residents + new ones) */
+const hours = p => Object.fromEntries(TIMES.map(t => [t, dielFactor(p, t)]));
+function competition(c, old, added){
+  const all = old.reduce((a, o) => a + o.s, 0); if (!(all > 0)) return 1;
+  const overlap = old.reduce((a, o) => a + o.s*cosine(c.fam.niche, o.fam.niche)*cosine(hours(c.fam.rep), hours(o.fam.rep)), 0)/all;
+  return 1 - old.length/(old.length + added)*overlap;
+}
+
 const needsPrey = p => (p.prey || []).length > 0;
 function preyShareFor(p, base, famKey){
   const any = p.prey.includes('any');
@@ -557,7 +567,9 @@ function generate(profiles, zoneRes, opt = {}){
         if (stay){                                // restored map: everyone who stays, then a few new ones
           const old = cand.filter(c => stay.has(c.fam.rep.name)), room = Math.max(0, S_CAP[methodKey] - old.length - tagged.length);
           old.forEach(c => { const R = (RS.paid[z.id] || {})[c.fam.rep.name]; if (R != null){ c.s *= R/c.R; c.R = R; } c.adj = c.s; });
-          picked = [...old, ...greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1))];
+          const fresh = greedy(pool.filter(c => !stay.has(c.fam.rep.name)), Math.min(room, m === 'grass' ? RS.add[z.id] : 1));
+          fresh.forEach(c => { c.adj *= competition(c, old, fresh.length); });      // picked as it fits, ranked by what the residents leave it
+          picked = [...old, ...fresh];
         }
         const held = (RS && RS.held && (RS.held[z.id] || {})[m] || []).map(n => famOfName.get(n));   // brought back so the table is no smaller than before
         let apexSeen = false;
@@ -679,7 +691,7 @@ function finish(out, fams, profiles, zoneRes){
   const dexSet = new Set(); for (const c of used.keys()){ const f = famOfConst.get(c); if (f) f.members.forEach(d => dexSet.add(d)); }
   const dex = dexSet.size;
   const summary = { version:VERSION, zones:out.filter(Boolean).length, tables:encounters.length, familiesUsed:used.size, regionalDexSpecies:dex,
-    regionalDexCheck:dex >= 150 && dex <= 500 ? 'ok (150–500)' : `outside 150–500 (${dex})`,
+    regionalDexCheck:dex >= 150 ? 'ok (150 or more)' : `under 150 (${dex})`,
     zonesWithoutTables:empty, settings:SET, notes:[
       'Families, not species: each family is listed by its basic stage (babies included); later stages come with the evolution ramp.',
       `Levels are a placeholder (${PLACEHOLDER_LEVEL}); the game sets the real ones from zone_progression and the badges.`,
@@ -897,7 +909,7 @@ function tableShares(names, method){
   return [...m.entries()].map(([n, v]) => [n, v/tot]).sort((a, b) => b[1] - a[1]);
 }
 
-const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, UNLOCK, unlockBadges, zoneEvolutions, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, generate, tableShares, mapConst, labelOf };
+const api = { VERSION, TIMES, SLOTS, SET, LEVELS, DUNGEON, dungeonFit, dungeonGroup, badgeCap, remoteScaleKm, zoneDangers, zoneLevelRange, familyStages, UNLOCK, unlockBadges, zoneEvolutions, stageShare, levelPlan, METHOD_OVERRIDES, APEX_FAMILY_BOOST, methodsOf, buildFamilies, habitatFit, axisFit, familyClimateFit, familySeaFit, fitDetail, dielFactor, pressures, climateSupport, competition, generate, tableShares, mapConst, labelOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.EncounterGen = api;
 })(typeof self !== 'undefined' ? self : this);

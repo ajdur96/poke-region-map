@@ -539,7 +539,7 @@ function updateScaleReadout(){
 }
 function updateCenterReadout(){
   const box = document.getElementById('centerBox');
-  if (document.activeElement !== box && viewOk()) box.value = CenterInput.format(map.getCenter().wrap());
+  if (document.activeElement !== box && viewOk()) box.value = CenterInput.format(map.getCenter());
 }
 function setCenter(text){                                 // moving the frame keeps the chosen km per square
   const c = CenterInput.parse(text), k = currentKps();
@@ -721,6 +721,16 @@ const wcItem = (lat0, lon0) => `ESA_WorldCover_10m_2021_v200_${lat0 < 0 ? 'S' : 
 // one picture of the 3°×3° WorldCover tile whose south-west corner is la, lo
 const wcUrl = (la, lo, w, s, e, n, wpx, hpx) => `${WC_API}/${w.toFixed(5)},${s.toFixed(5)},${e.toFixed(5)},${n.toFixed(5)}/${wpx}x${hpx}.png`
   + `?collection=esa-worldcover&item=${wcItem(la, lo)}&assets=map&colormap_name=esa-worldcover&dst_crs=epsg:3857`;
+// A failed picture gets two more tries: without one, the whole region has no land cover. (Open ocean has no pictures and fails all three.)
+async function loadCoverImg(url){
+  for (const wait of [700, 1500]) try { return await loadImg(url); } catch (e) { await new Promise(r => setTimeout(r, wait)); }
+  return loadImg(url);
+}
+const NO_COVER = 'Land cover unavailable';                // starts the forge's note; it is saved with the region
+const coverMissing = () => {
+  if (!(state.notes || []).some(n => n.startsWith(NO_COVER) || n.startsWith('Land cover and climate unavailable'))) return false;
+  setStatus('Not exported: the land cover didn\'t load for this region, so its land maps would be guesses from climate. Press FORGE REGION again, then export.'); return true;
+};
 async function fetchLandcover(b, tracker){
   const nw = L.latLng(b.n, b.w), se = L.latLng(b.s, b.e);
   let z = 18; while (z > 1 && map.project(se, z).x - map.project(nw, z).x > 900) z--;
@@ -736,7 +746,7 @@ async function fetchLandcover(b, tracker){
     const a = map.project(L.latLng(n, w), z), c = map.project(L.latLng(s, e), z);
     const x = Math.round(a.x - p1.x), y = Math.round(a.y - p1.y), wpx = Math.max(1, Math.round(c.x - a.x)), hpx = Math.max(1, Math.round(c.y - a.y));
     if (tracker) tracker.total++;
-    try { const img = await loadImg(wcUrl(la, lo, w, s, e, n, wpx, hpx)); octx.drawImage(img, x, y, wpx, hpx); got++; }
+    try { const img = await loadCoverImg(wcUrl(la, lo, w, s, e, n, wpx, hpx)); octx.drawImage(img, x, y, wpx, hpx); got++; }
     catch (e) {}                                      // open-ocean tiles don't exist: that's fine
     finally { if (tracker){ tracker.done++; tracker.onTick(); } }
   }));
@@ -3215,7 +3225,7 @@ async function forge(opts = {}){
     const lcSource = await buildCover(lc, b);
     if (!buildNdvi(nd)) state.notes.push('Vegetation greenness (NDVI) unavailable — overworld tall grass estimated from land cover.');
     if (lcSource === 'bundle') state.notes.push(lc.tooBig ? 'Large frame — land cover from the offline bundle.' : 'Live land cover unavailable — used the offline bundle.');
-    if (lcSource === 'none') state.notes.push(state.climate ? 'Land cover unavailable — terrain types from climate only.' : 'Land cover and climate unavailable.');
+    if (lcSource === 'none') state.notes.push(state.climate ? NO_COVER + ' — terrain types from climate only.' : 'Land cover and climate unavailable.');
 
     render(); startReveal('terrain');              // show the new terrain (sweeping in) while towns load
 
@@ -4467,6 +4477,7 @@ async function zoneRocky(zones, toPx, p, elev){
 }
 $('zonesBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
+  if (coverMissing()) return;
   if (state.zoneLc && state.zoneLc.source === 'cover') setStatus('This region was forged before land cover shares were saved, so they are estimated from the map\'s cover classes. Forge again for full WorldCover shares.');
   // each square's centre and a 3×3 sample grid (lat/lng), so tools/zones/add_climate.py can read WorldClim locally
   const g = state.gen, ll = (u, v) => { const q = map.unproject(gridToPx(g, u, v), g.z); return [+q.lat.toFixed(5), +q.lng.toFixed(5)]; };
@@ -4477,14 +4488,15 @@ $('zonesBtn').onclick = async () => {
   // can each biome's restoration task be cast from the Pokémon living here before it? (docs/specs/restoration-tasks.md)
   const restoration = RestorationCheck.check(PokemonProfiles, both.before, id => habitat.has(id) ? habitat.get(id).biome : null, RestorationData, both.after);
   const tablesOf = g => Object.fromEntries(g.zones.map(z => [z.id, z.tables]));
-  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals, spots:both.spots.list };
+  const restorationTablesOut = { before:tablesOf(both.before), after:tablesOf(both.after), tags:both.tags, tagged:both.tagged, dex:both.dex, locals:both.locals, waited:both.waited, guests:both.guests, spots:both.spots.list };
   const out = { format:'regionMapForge-zones/1', regionName:state.regionName || 'Region', exportedAt:new Date().toISOString(), seed:state.seed, ...res, restoration, restorationTables:restorationTablesOut,
-    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families that live in each biome, locals = the ones to catch there (at least as common as in the whole region), tagged = the ones a tag brought, which don\'t count; habitatMatch 0–1 per crosswalk label' };
+    fields:'landcover = ESA WorldCover 2021 shares of the square; water/shores shares of the square; terrain land shares exclude sea; slope.mean in degrees and slope.steep = share of the square at least that many degrees steep, measured on pixels of slopePixelM metres (null = not measured); rocky.share = bare ground on slopes of 10° or more that the state geology maps don\'t call shale or loose sediment (null = under 10% bare); habitat = the IUCN GET biome the zone belongs to; restorationTables = each zone\'s wild Pokémon by method and time of day before and after its biome is restored, dex = the families that live in each biome, locals = the ones to catch there (at least as common as in the whole region), tagged = the ones a tag brought, which don\'t count, waited = the mature families held back until restoration and if they found a map after it, guests = the helpers added for a biome\'s task; habitatMatch 0–1 per crosswalk label' };
   download(`${(state.regionName || 'region').replace(/[^\w-]+/g, '_')}_zones.json`, new Blob([JSON.stringify(out, null, 1)], { type:'application/json' }));
   setStatus(`${res.zones.length} encounter zones exported${noSlope ? ` · ${noSlope} without slope (elevation tiles didn't load; export again)` : ''}${noRock ? ` · ${noRock} without a check for exposed rock (export again)` : ''}${restoration && restoration.short.length ? ' · too few Pokémon for a restoration task: ' + restoration.short.map(RestorationCheck.say).join('; ') : ''}${res.notes.length ? ' · ' + res.notes[0] : ''}`);
 };
 $('encBtn').onclick = async () => {
   if (!state.terrain){ setStatus('Forge a region first.'); return; }
+  if (coverMissing()) return;
   const m = await measureZones(); if (!m) return;     // the tables after restoration need the steepness and exposed rock of every map
   const both = restorationTables(), { before, after } = both, { noSlope, noRock } = m;
   const base = (state.regionName || 'region').replace(/[^\w-]+/g, '_');

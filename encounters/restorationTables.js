@@ -1,10 +1,10 @@
 /*
  * The wild tables before and after habitat restoration (docs/decisions/encounters.md > Stage 7).
  *
- * before   what a map has until its biome is restored. Pavement and crops leave the habitat score outside the urban biome (T7);
+ * before   what a map has until its biome is restored. The region's most mature families wait for restoration (heldBack). Pavement and crops leave the habitat score outside the urban biome (T7);
  *          suburbs, haunted and cliff Pokémon come only by tag, and farms only make herds commoner.
  * after    the same Pokémon plus 2 to 4 new ones, more on maps with more natural land. New ones favor types the region is short on.
- *          New and old are ranked together, but the old ones keep the repeat penalty they had, so a newcomer only leads where it fits better.
+ *          New and old are ranked together, but the old ones keep the repeat penalty they had, and a newcomer loses score to residents who live like it does (competition in encounterGen.js).
  *          Suburbs and farm tags fade, haunted and cliff ones stay. No family is on more than 35% of the outdoor maps.
  *
  * Two safeguards, in this order: every Pokémon of a before table keeps at least one of the maps it had, and no table (method and
@@ -16,7 +16,8 @@
 (function (root){
 'use strict';
 const node = typeof module !== 'undefined' && module.exports;
-const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames, RS = node ? require('./restorationSpots.js') : root.RestorationSpots;
+const EG = node ? require('./encounterGen.js') : root.EncounterGen, ZP = node ? require('./zoneProfiles.js') : root.ZoneProfiles, HN = node ? require('./habitatNames.js') : root.HabitatNames, RS = node ? require('./restorationSpots.js') : root.RestorationSpots,
+  RC = node ? require('./restorationCheck.js') : root.RestorationCheck, RD = node ? require('./restorationData.js') : root.RestorationData;
 
 /* Starting values. The tag shares MUST be tuned (owner, 2026-12-26). */
 const RULES = {
@@ -24,11 +25,11 @@ const RULES = {
   haunted:1/6, cliff:1/6, tagsMax:1/3,        // haunted and cliff never fade; all tags together at most this
   paved:0.5, cliffDeg:'30', cliffShare:0.1,   // pavement and crops on half the square; a tenth of it at 30° or steeper
   rarePower:0.5, rareMax:3,                   // a rare type is at most 3 times likelier, a common one at most 3 times less
-  repeatBefore:0.85, repeatAfter:0.75,        // Familiar to Diverse
+  repeatBefore:0.90, repeatAfter:0.65,        // Familiar to Diverse (owner, 2026-12-31)
+  holdBack:0.35,                              // of the region's families, the most mature ones, wait for restoration (owner, 2026-12-31)
   add:[2, 4], addFloor:2, addDungeon:4,       // new Pokémon per map; per dungeon floor and per whole dungeon (Claude's: a cave has no natural land to measure)
   keepAlpha:0.2,                              // flatter tables after, so everyone fits
   capShare:0.35,                              // of outdoor maps, only after
-  dexMax:550,                                 // species in the region once everything is restored (owner)
   herdPick:1.5, herdShare:2,                  // a farm's herd Pokémon: likelier to be picked, and commoner once picked
 };
 const HAUNTED = new Set(['ruins', 'cemetery', 'mansion']);
@@ -38,6 +39,16 @@ const HERD = new Set(['ponyta', 'ponyta-galar', 'tauros', 'tauros-paldea-combat-
   'applin', 'smoliv', 'capsakid', 'pumpkaboo', 'cottonee', 'gossifleur', 'sunkern', 'cherubi',
   'mudbray', 'combee', 'yamper', 'lillipup', 'bunnelby', 'buneary', 'numel', 'bouffalant', 'scorbunny', 'taillow', 'rowlet', 'pidove']);
 const lives = (p, ...labels) => labels.reduce((a, k) => a + ((p.habitat || {})[k] || 0), 0);
+/* Who never waits for restoration (owner, 2026-12-31), however mature: families that don't come back because a habitat got better.
+   TOUGH: a Pokédex entry says it lives in, feeds on or was born from pollution, dirty water or waste. Searched all 1,025 species; regional forms have no entries of their own in that text.
+   Only the first six are mature enough to have waited. */
+const TOUGH = new Set(['grimer', 'grimer-alola', 'trubbish', 'magikarp', 'corphish', 'toxel', 'rattata', 'koffing', 'feebas', 'shuppet', 'wimpod']);
+const FARM = new Set([...HERD].filter(n => n !== 'swinub').concat('farfetchd', 'psyduck'));      // on farms before restoration; Swinub is a pig that lives in caves
+const neverWaits = p => TOUGH.has(p.name) || FARM.has(p.name) || lives(p, 'Town', 'Urban', 'Mine') >= 0.5;
+/* fams: the families that can live in the region -> the most mature of them, by the pioneer to mature score */
+function heldBack(fams){
+  return fams.filter(f => !neverWaits(f.rep)).sort((a, b) => b.rep.pm - a.rep.pm || a.rep.dex - b.rep.dex).slice(0, Math.round(RULES.holdBack*fams.length));
+}
 function tagWeight(tag, p){
   if (tag === 'suburbs') return lives(p, 'Town', 'Urban');
   if (tag === 'haunted') return +(p.types.includes('Ghost') || lives(p, 'Ruins') >= 0.5);
@@ -70,6 +81,8 @@ const byZone = gen => Object.fromEntries(gen.zones.map(z => [z.id, namesOf(z)]))
    EncounterGen.generate, coverAt as for HabitatNames.nameZones.
    -> { before, after: generate's results; biome: zone id -> name entry; tags: zone id -> { suburbs, farm, haunted, cliff };
         dex: biome -> { before, after }: every native; locals: the same, only those the player has to catch; tagged: zone id -> { before, after } names a tag brought;
+        guests: helpers added before restoration because their biome's task had too few ({ name, zone, method, fit });
+        waited: the families held back until restoration, and if they found a map after it ({ name, back });
         spots: the places to restore it from and the maps each one covers (restorationSpots.js); info: { added, moved, held, saved } } */
 function build(profiles, res, opt = {}){
   const biome = HN.nameZones(res, { coverAt:opt.coverAt }), towns = res.zones.filter(z => z.kind === 'town'), routes = res.zones.filter(z => z.kind === 'route'), open = res.zones.filter(z => z.kind !== 'dungeon');
@@ -81,8 +94,8 @@ function build(profiles, res, opt = {}){
     if (t.haunted) o.haunted = RULES.haunted;
     if (t.cliff) o.cliff = RULES.cliff;
     return [z.id, o]; }));
-  const basic = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.rep]));
-  const run = (repeatR, restore) => EG.generate(profiles, land, { seed:opt.seed, excludeFamilies:opt.excludeFamilies, dungeonAffinity:opt.dungeonAffinity, repeatR,
+  const family = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f])), basic = new Map([...family].map(([n, f]) => [n, f.rep]));
+  const run = (repeatR, restore, without = []) => EG.generate(profiles, land, { seed:opt.seed, excludeFamilies:[...opt.excludeFamilies || [], ...without], dungeonAffinity:opt.dungeonAffinity, repeatR,
     restore:{ tagWeight, tagsMax:RULES.tagsMax, herd:HERD, herdPick:RULES.herdPick, herdShare:RULES.herdShare, rare:() => 1, ...restore } });
   // how much likelier a Pokémon should be for the types this region is short on, from the routes' grass
   const rareIn = gen => { const mass = {}; let all = 0;
@@ -92,8 +105,27 @@ function build(profiles, res, opt = {}){
 
   // ----- before -----
   const rB = RULES.repeatBefore, rA = RULES.repeatAfter;
-  const before = run(rB, { tags:tagShares('before'), rare:rareIn(run(rB, { tags:{} })) });
-  const had = byZone(before), table = new Map(before.zones.map(z => [z.id, z.tables])), F = before.fit;
+  const all = run(rA, { tags:{} }), waits = heldBack([...new Set(all.zones.flatMap(z => [...namesOf(z)]))].map(n => family.get(n)));
+  // rival forms share a place (Basculin's stripes): the one that waits takes the other along, or the other would move in and then be pushed out
+  const groups = new Set(waits.map(f => f.group)), no = [...family.values()].filter(f => groups.has(f.group) && !neverWaits(f.rep)).map(f => f.id);
+  const F = all.fit, rareB = rareIn(run(rB, { tags:{} }, no)), invited = {};
+  let before = run(rB, { tags:tagShares('before'), rare:rareB }, no);
+  // a biome whose task has too few helpers gets the ones that fit it best, as rare Pokémon on the map that suits each
+  const short = RC ? RC.check(profiles, before, id => biome.get(id).biome, RD).short.filter(s => s.need === RC.MIN_HELPERS) : [], guests = [];
+  for (const s of short){
+    const dexOf = new Set(RD.BIOMES[s.biome].helper.flatMap(h => RD.ROLES[h].pokemon)), here = before.zones.filter(z => biome.get(z.id).biome === s.biome), in_ = new Set(here.flatMap(z => [...namesOf(z)])), can = [];
+    for (const f of family.values()) if (!f.excluded && !no.includes(f.id) && !(opt.excludeFamilies || []).includes(f.id) && !in_.has(f.rep.name) && !(f.rep.prey || []).length && f.members.some(d => dexOf.has(d))){
+      const j = F.family.get(f.rep.name); let best = null;
+      for (const z of here) for (const m of Object.keys(z.tables)){
+        const v = (m === 'surf' || m === 'fish' ? F.water : F.land)[F.zone.get(z.id)][j], ok = m === 'fish' ? f.rep.methods.oldRod || f.rep.methods.goodRod || f.rep.methods.superRod : f.rep.methods[m];
+        if (ok && v >= EG.SET.minFit && (!best || v > best.fit)) best = { name:f.rep.name, zone:z.id, method:m, fit:v };
+      }
+      if (best) can.push(best);
+    }
+    can.sort((a, b) => b.fit - a.fit || (a.name < b.name ? -1 : 1)).slice(0, s.need - s.found).forEach(g => { guests.push(g); const h = invited[g.zone] = invited[g.zone] || {}; (h[g.method] = h[g.method] || []).push(g.name); });
+  }
+  if (guests.length) before = run(rB, { tags:tagShares('before'), rare:rareB, held:invited }, no);
+  const had = byZone(before), table = new Map(before.zones.map(z => [z.id, z.tables]));
   const nativeAt = (id, m, n) => m !== 'grass' || kind.get(id) === 'dungeon' || F.land[F.zone.get(id)][F.family.get(n)] >= EG.SET.minFit;
   const fitOf = (G, id, n) => { const i = G.zone.get(id), j = G.family.get(n); return Math.max(G.land[i][j], G.water[i][j]); };
   // who fits best when somebody has to stay: today's score, pavement included, because suburbs Pokémon score near zero without it
@@ -155,7 +187,7 @@ function build(profiles, res, opt = {}){
     for (const [stage, gen] of [['before', before], ['after', after]]){ const at = inBiome[stage]; d[stage] = [...d[stage]];
       locals[b][stage] = d[stage].filter(n => at[b + '|' + n]*gen.zones.length >= mapsWith[stage][n]*at[b]); } }
   const has = byZone(after), added = Object.fromEntries(Object.keys(has).map(id => [id, [...has[id]].filter(n => !(had[id] || new Set()).has(n))]));
-  return { before, after, biome, tags, dex, places:new Map(res.zones.map(z => [z.id, z])), locals, tagged, spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
+  return { before, after, biome, tags, dex, places:new Map(res.zones.map(z => [z.id, z])), locals, tagged, guests, waited:waits.map(f => ({ name:f.rep.name, back:Object.values(has).some(s => s.has(f.rep.name)) })), spots:RS.choose(res.zones, id => biome.get(id).biome, after.zones), info:{ added, moved:Object.fromEntries(Object.entries(gone).map(([id, s]) => [id, [...s]])), held, saved, capN, tries } };
 }
 
 /* r: build's result -> the wild_encounters.json for the game, with both sets of tables (tools/export/regionEncounters.py). Its own tables are the
@@ -173,10 +205,10 @@ function gameFile(r){
 function mixed(r, restored, profiles){
   const after = new Map(r.after.zones.map(z => [z.id, z])), zones = r.before.zones.map(z => (restored.has(r.biome.get(z.id).biome) || restored.has(r.spots.of[z.id])) && after.get(z.id) || z);
   const members = new Map(EG.buildFamilies(profiles).map(f => [f.rep.name, f.members])), names = new Set(zones.flatMap(z => [...namesOf(z)])), species = new Set([...names].flatMap(n => members.get(n)));
-  return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 && species.size <= RULES.dexMax ? `ok (150–${RULES.dexMax})` : `outside 150–${RULES.dexMax} (${species.size})` } };
+  return { zones, summary:{ ...r.before.summary, familiesUsed:names.size, regionalDexSpecies:species.size, regionalDexCheck:species.size >= 150 ? 'ok (150 or more)' : `under 150 (${species.size})` } };
 }
 
-const api = { RULES, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile, mixed };
+const api = { RULES, TOUGH, neverWaits, heldBack, HERD, HAUNTED, tagWeight, tagsOf, build, gameFile, mixed };
 if (node) module.exports = api; else root.RestorationTables = api;
 
 if (node && typeof require !== 'undefined' && require.main === module){

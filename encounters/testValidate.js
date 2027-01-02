@@ -41,13 +41,14 @@ assert.strictEqual(lists.superRod.length, 5);
 const cascade = require('../data/profiles/Cascade_zones.json');
 const R1 = V.validateRegion(PR, cascade, { seed:1 }), R2 = V.validateRegion(PR, cascade, { seed:1 });
 assert.deepStrictEqual(R1, R2, 'same seed, same report');
-assert.strictEqual(R1.zones.outdoor, cascade.zones.length);
+assert.strictEqual(R1.zones.outdoor, cascade.zones.filter(z => z.kind !== 'dungeon').length);
 assert.ok(R1.regionalDex.species > 0 && R1.placed.families > 0);
 assert.ok(R1.perMethod.grass.species.max <= 12, 'grass S never above the cap of 12');
 assert.ok(R1.perMethod.surf.species.max <= 5);
 for (const m of V.METHODS){ const j = R1.perMethod[m].pielouJ; if (j.n) assert.ok(j.min >= 0 && j.max <= 1 + 1e-9, `${m} J in [0, 1]`); }
 assert.ok(R1.repeat.top[0].share <= 1 && R1.types.basicStage <= 18);
-assert.ok(R1.climateMismatch.note, 'Cascade_zones.json has no climate: mismatch left blank with a note');
+assert.ok(R1.climateMismatch.zonesWithClimate > 0, 'Cascade_zones.json: climate read');
+assert.ok(V.validateRegion(PR, { ...cascade, zones:cascade.zones.map(({ climateWC, ...z }) => z) }, { seed:1 }).climateMismatch.note, 'no climate: mismatch left blank with a note');
 const G = R1.generalistSpecialist, nH = Object.values(G.habitat.families).reduce((a, b) => a + b, 0);
 assert.strictEqual(nH, R1.placed.families, 'every placed family has a habitat class or none');
 assert.strictEqual(Object.values(G.climate.heatIqrC.families).reduce((a, b) => a + b, 0), R1.placed.families);

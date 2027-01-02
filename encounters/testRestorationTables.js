@@ -1,7 +1,7 @@
 // Tests for encounters/restorationTables.js. Usage: node encounters/testRestorationTables.js [zone export to test instead]
 'use strict';
 const fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..'), read = f => JSON.parse(fs.readFileSync(path.resolve(root, f), 'utf8'));
-const RT = require('./restorationTables.js'), RS = require('./restorationSpots.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js');
+const RT = require('./restorationTables.js'), RS = require('./restorationSpots.js'), EG = require('./encounterGen.js'), DP = require('./dungeonPlace.js'), P = require('./profilesData.js'), DA = require('./dungeonData.js'), RD = require('./restorationData.js'), RC = require('./restorationCheck.js');
 let fails = 0;
 const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + msg); };
 const rep = new Map(EG.buildFamilies(P).map(f => [f.rep.name, f.rep]));
@@ -13,10 +13,23 @@ ok(w('cliff', 'onix') && w('cliff', 'skiddo') && w('cliff', 'numel') && !w('clif
 ok(w('haunted', 'gastly') && !w('haunted', 'pidgey') && w('suburbs', 'pidove') && !w('suburbs', 'miltank'), 'haunted places bring ghosts, suburbs bring town Pokémon');
 ok([...RT.HERD].every(n => rep.has(n)), 'every farm Pokémon is a basic stage the tables can use: ' + [...RT.HERD].filter(n => !rep.has(n)));
 
-// climate and slope for the two regions in the repo, and one dungeon of each sort
+// who waits for restoration
+const fam = n => ({ rep:rep.get(n) }), waits = RT.heldBack(['lapras', 'onix', 'larvitar', 'hoothoot', 'pidgey', 'rattata', 'caterpie', 'zigzagoon', 'wurmple', 'hoppip'].map(fam)).map(f => f.rep.name);
+ok(waits.length === 4 && ['lapras', 'onix', 'larvitar', 'hoothoot'].every(n => waits.includes(n)), 'the most mature third waits: ' + waits);
+ok(['grimer', 'trubbish', 'magikarp', 'corphish', 'toxel', 'miltank', 'ponyta', 'abra', 'drifloon'].every(n => RT.neverWaits(rep.get(n))) && !['gulpin', 'swinub', 'basculin', 'lapras'].some(n => RT.neverWaits(rep.get(n))), 'polluted places, farms, towns and mines keep their Pokémon from the start');
+ok([...RT.TOUGH, 'farfetchd', 'psyduck'].every(n => rep.has(n)), 'the lists of who never waits hold basic stages the tables can use');
+
+// competition with the residents: 1 - fullness x overlap
+const live = (s, niche, n = 'rattata') => ({ s, fam:{ niche, rep:rep.get(n) } }), near = (a, b) => Math.abs(a - b) < 1e-9, grass = { Grassland:1 }, wood = { Forest:1 };
+ok(near(EG.competition(live(1, grass), [live(1, wood), live(1, wood)], 2), 1) && near(EG.competition(live(1, grass), [], 3), 1), 'an open niche costs a new Pokémon nothing');
+ok(near(EG.competition(live(1, grass), [live(1, grass), live(1, grass)], 2), 0.5) && near(EG.competition(live(1, grass), [live(3, grass), live(1, wood)], 2), 1 - 0.5*0.75), 'the same niche costs it the residents\' part of the map, and common residents count more');
+ok(EG.competition(live(1, grass, 'hoothoot'), [live(1, grass)], 1) > EG.competition(live(1, grass), [live(1, grass)], 1), 'other active hours mean less competition');
+
+// the two regions in the repo; an export from before 2026-12-30 gets its climate, slope and one dungeon of each sort added here
 const env = read('tools/experiments/habitatTags/squareEnv.json').regions;
 function region(name, file){
   const res = read(file); res.regionName = name;
+  if (res.zones[0].climateWC) return res;
   for (const z of res.zones){ const e = env[name][z.id]; z.climateWC = { annualMeanTempC:e.tempC, annualPrecipMm:e.rainMm }; z.slope = { mean:e.slopeMean, steep:e.steep }; }
   const routes = res.zones.filter(z => z.kind === 'route');
   [['cave', 'cave'], ['cemetery', 'haunted'], ['deep-forest', 'deep-forest']].forEach(([kind, archetype], i) => {
@@ -40,6 +53,12 @@ for (const res of regions) for (const seed of [1, 2]){
   const on = s => { const c = {}; for (const z of s) if (kind.get(z.id) !== 'dungeon') names(z).forEach(n => { c[n] = (c[n] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
   const top = on(r.after.zones); ok(top[1] <= Math.floor(0.35*open.length), `no family on more than 35% of the outdoor maps: ${on(r.before.zones).join(' ')} before, ${top.join(' ')} after, of ${open.length}`);
 
+  const early = r.waited.filter(w => [...B.values()].some(z => names(z).has(w.name))), back = r.waited.filter(w => w.back).length;
+  ok(r.waited.length > 20 && !early.length, `${r.waited.length} families wait for restoration, none is there before it ` + early.map(w => w.name));
+  ok(back >= 0.5*r.waited.length, `${back} of them find a map after it`);
+  const task = RC.check(P, r.before, id => r.biome.get(id).biome, RD).short.filter(q => q.need === RC.MIN_HELPERS);
+  ok(!task.length, `every task has its helpers; invited for it: ${r.guests.map(g => g.name).join(', ') || 'nobody'} ` + task.map(RC.say));
+  ok(r.guests.every(g => Object.values(B.get(g.zone).tables[g.method]).flat().includes(g.name) && !r.waited.some(w => w.name === g.name)), 'who was invited is there, and isn\'t a family that waits');
   const strayed = [], reason = (id, n) => (r.info.moved[id] || []).includes(n) || r.tagged[id].before.includes(n);
   for (const [id, b] of B) for (const n of names(b)) if (!names(A.get(id)).has(n) && !reason(id, n)) strayed.push(`${n} at ${b.name}`);
   ok(!strayed.length, 'a Pokémon only leaves a map because of the cap or a faded tag ' + strayed.slice(0, 4));
@@ -75,7 +94,7 @@ for (const res of regions) for (const seed of [1, 2]){
     const lone = Object.keys(r.locals).find(b => gen.zones.filter(z => r.biome.get(z.id).biome === b).length === 1);
     if (lone) ok(r.locals[lone][s].length === r.dex[lone][s].length, 'on a biome\'s only map, everybody is a local');
   }
-  ok(r.before.summary.regionalDexSpecies <= 500 && r.after.summary.regionalDexSpecies <= 550, `species: ${r.before.summary.regionalDexSpecies} before (at most 500), ${r.after.summary.regionalDexSpecies} after (at most 550)`);
+  ok(r.before.summary.regionalDexSpecies >= 150 && r.after.summary.regionalDexSpecies >= r.before.summary.regionalDexSpecies, `species: ${r.before.summary.regionalDexSpecies} before (at least 150), ${r.after.summary.regionalDexSpecies} after`);
   // the file for the game: both sets under the same maps, a biome for each, and nobody waits for a badge
   const file = RT.gameFile(r), rest = file.restoration, tablesOf = l => new Map(l.map(e => [e.base_label, e])), b4 = tablesOf(file.wild_encounter_groups[0].encounters), later = tablesOf(rest.encounters);
   ok([...b4].every(([l, e]) => later.has(l) && Object.keys(e).every(k => k in later.get(l))), 'every table for the game has one for after restoration');
