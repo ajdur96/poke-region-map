@@ -38,7 +38,22 @@
       }
     ],
     "object_events": [],
-    "warp_events": [],
+    "warp_events": [
+      {
+        "x": 16,
+        "y": 9,
+        "elevation": 0,
+        "dest_map": "MAP_TOWN3X3_1_1_POKEMONCENTER_1F",
+        "dest_warp_id": "0"
+      },
+      {
+        "x": 25,
+        "y": 20,
+        "elevation": 0,
+        "dest_map": "MAP_TOWN3X3_1_1_MART",
+        "dest_warp_id": "0"
+      }
+    ],
     "coord_events": [],
     "bg_events": []
   },

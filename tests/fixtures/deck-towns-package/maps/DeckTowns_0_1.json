@@ -68,6 +68,13 @@
         "elevation": 0,
         "dest_map": "MAP_DECKTOWNS_0_1_BIKESHOP",
         "dest_warp_id": "0"
+      },
+      {
+        "x": 26,
+        "y": 27,
+        "elevation": 0,
+        "dest_map": "MAP_DECKTOWNS_0_1_POKEMONCENTER_1F",
+        "dest_warp_id": "0"
       }
     ],
     "coord_events": [

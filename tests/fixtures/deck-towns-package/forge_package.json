@@ -8,7 +8,8 @@
   "enginePatches": [
     "boulders",
     "cyclingRoad",
-    "bikeShop"
+    "bikeShop",
+    "townRooms"
   ],
   "maps": [
     {
@@ -34,6 +35,28 @@
     {
       "file": "maps/DeckTowns_0_1_BikeShop.json",
       "group": "gMapGroup_DeckTownsInside"
+    },
+    {
+      "file": "maps/DeckTowns_0_1_PokemonCenter_1F.json",
+      "group": "gMapGroup_DeckTownsInside"
+    },
+    {
+      "file": "maps/DeckTowns_0_1_PokemonCenter_2F.json",
+      "group": "gMapGroup_DeckTownsInside"
+    },
+    {
+      "file": "maps/DeckTowns_2_1_Mart.json",
+      "group": "gMapGroup_DeckTownsInside"
+    }
+  ],
+  "healLocations": [
+    {
+      "id": "HEAL_LOCATION_OLDALE_TOWN",
+      "map": "MAP_DECKTOWNS_0_1",
+      "x": 26,
+      "y": 28,
+      "respawn_map": "MAP_DECKTOWNS_0_1_POKEMONCENTER_1F",
+      "respawn_npc": 1
     }
   ],
   "quickStart": {
@@ -284,6 +307,36 @@
         8
       ]
     },
+    "rooms": [
+      {
+        "kind": "pokemonCenter",
+        "map": "MAP_DECKTOWNS_0_1",
+        "door": [
+          26,
+          27
+        ],
+        "room": "MAP_DECKTOWNS_0_1_POKEMONCENTER_1F",
+        "mat": [
+          7,
+          8
+        ],
+        "upstairs": "MAP_DECKTOWNS_0_1_POKEMONCENTER_2F",
+        "heal": "HEAL_LOCATION_OLDALE_TOWN"
+      },
+      {
+        "kind": "mart",
+        "map": "MAP_DECKTOWNS_2_1",
+        "door": [
+          11,
+          27
+        ],
+        "room": "MAP_DECKTOWNS_2_1_MART",
+        "mat": [
+          3,
+          7
+        ]
+      }
+    ],
     "scenery": [
       {
         "map": "MAP_DECKTOWNS_1_0"
