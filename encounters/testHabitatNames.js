@@ -6,7 +6,7 @@ const ok = (c, msg) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + 
 const LC = { tree:0, shrub:0, grass:0, crop:0, builtUp:0, bare:0, snowIce:0, water:0, wetland:0, mangrove:0, mossLichen:0 };
 const map = (lc, o = {}) => { const w = { sea:0, lake:0, fresh:0, depthM:null, ...o.water }; id++;
   return { id:'z' + id, kind:o.kind || 'route', square:o.at || { x:id*3, y:0 }, landcover:{ ...LC, ...lc }, water:{ ...w, total:w.sea + w.lake + w.fresh },
-    shores:{ beach:0, ...o.shores }, climate:{ koppen:o.koppen || 'Cfb' }, ...(o.rocky != null ? { rocky:{ share:o.rocky } } : {}), ...(o.dungeon ? { dungeon:{ kind:o.dungeon } } : {}) }; };
+    shores:{ beach:0, ...o.shores }, climate:{ koppen:o.koppen || 'Cfb' }, ...(o.wc ? { climateWC:{ annualMeanTempC:o.wc[0], annualPrecipMm:o.wc[1], annualPetMm:o.wc[2] } } : {}), ...(o.rocky != null ? { rocky:{ share:o.rocky } } : {}), ...(o.dungeon ? { dungeon:{ kind:o.dungeon } } : {}) }; };
 const name = (zones, opt) => { const m = HN.nameZones({ zones }, opt); return zones.map(z => m.get(z.id)); };
 const one = (z, ...rest) => name([z, ...rest])[0].biome;
 const forest = () => map({ tree:.9, grass:.05 });
@@ -24,6 +24,12 @@ ok(one(map({ tree:.9 }, { kind:'town' })) === 'T7', 'a town square is urban, wha
   ok(name([bald, near], { coverAt:() => ({ ...LC, shrub:.7 }) })[0].biome === 'T3', 'squares without a map count too when they are known'); }
 ok(one(map({ tree:.9 }, { koppen:'Af' })) === 'T1', 'tropical forest');
 ok(one(map({ shrub:.5 })) === 'T3' && one(map({ shrub:.5 }, { koppen:'BSk' })) === 'T5', 'dry shrub is semi-desert');
+{ const shrub = (koppen, ...wc) => one(map({ shrub:.5 }, { koppen, wc }));
+  ok(shrub('Dfb', 7, 490, 1000) === 'T5' && shrub('Dfb', 7, 500, 1000) === 'T3', 'dry is an aridity index under 0.5, whatever Köppen says');
+  ok(shrub('BSk', 9, 600, 1000) === 'T3', 'nor does Köppen B make a map dry');
+  ok(shrub('Csa', 16.5, 300, 1000) === 'T3' && shrub('Csb', 13, 300, 1000) === 'T3', 'warm chaparral with dry summers stays shrubland');
+  ok(shrub('Csa', 11, 280, 1000) === 'T5' && shrub('BSh', 18, 280, 1000) === 'T5', 'cold sagebrush with dry summers does not, nor does a hot steppe');
+  ok(one(map({ bare:.5 }, { wc:[10, 900, 1000] })) === 'T5', 'bare ground is desert in any climate'); }
 ok(one(map({ bare:.5 })) === 'T5' && one(map({ bare:.5 }, { rocky:.5 })) === 'T3', 'bare ground is desert, unless it is rocky');
 ok(name([map({ bare:.3 }, { rocky:.2 }), map({ bare:.3 })])[0].cover === 'rocky', 'rocky ground is taken out of bare ground');
 ok(one(map({ snowIce:.4 })) === 'T6' && one(map({ wetland:.4 })) === 'TF1' && one(map({ wetland:.4 }, { shores:{ beach:.05 } })) === 'MFT1', 'snow, marsh and tidal marsh');

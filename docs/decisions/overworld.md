@@ -1018,7 +1018,7 @@ The owner's ruling is above; everything here is how Claude built it, not decided
 - **Clear ground:** no square of the run holds a landmark. Water squares count since 2026-12-29 (owner: "Yes, if both ends are on land", picked from options); water at either end of a run is cut off. Before that no square could be water.
 - **Checked with towns and water (2026-12-29, Chrome, real elevation, bundled roads, no lanes):** Arlington I-95 (6 squares, 1 of them water, by way of Alexandria and Temple Hills), ahead of SR-28 (6); Wasatch I-15 (5, by way of Elwood and Willard); Cascade I-5 (4, by way of Portland); San Francisco I-680 (5, by way of Concord); Tampa Bay I-4 (5); Hampton Roads I-264 (3). Live lanes can change them.
 - **In the Forge:** a pink line marks the squares on the map (the Cycling Road tick box hides it), its routes' boxes and the region box name the winner, and the export carries it as `cyclingRoad`, with every route it lies on. A region saved before this has no road classes, so it must be forged again.
-- **One per region.**
+- **One per region** (Claude's choice at first, not asked at the time; decided by the owner, 2027-01-02: "Keep one cycling road").
 
 **Checked (2026-12-27), in Chrome with the bundled roads only, so by class without lanes:** Arlington SR-28 (4 squares, north to south), ahead of I-97, I-495 and I-95; Wasatch I-15 (3); Cascade SR-16 (3, east to west). All three winners are motorways, so live lanes can change them. **Live (owner's Arlington, 2026-12-29):** I-66, 6 lanes, with OpenStreetMap's classes and lanes.
 
@@ -1106,7 +1106,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 **How it works:**
 
 - **The clock (`engine/cyclingRoad`, `src/cycling_road.c`)** counts the frames in which the player is free to move. Text and menus lock the player, so they cost no time. Emerald's own clock counts everything, and the engine forgets Emerald's ride on every new map, so ours keeps its own time and bumps over the seams.
-- **Saving on the road** ends a ride under way once the game is loaded again. Fainting or leaving the road ends it too. The fastest ride is saved, in Emerald's own variables.
+- **Saving on the road** ends a ride under way once the game is loaded again. Fainting or leaving the road ends it too. (Claude's rules, not told at the time; the owner agreed on 2027-01-01.) The fastest ride is saved, in Emerald's own variables.
 - **Where people stand:** `deck.js` places the trainers with the deck (`riders`) and the timekeepers on the solved ground (`host`), where they block nobody's way. `gates.js` rides the whole road past the trainers unseen, and refuses a map where that can't be done.
 - **Checked:** 48 of 48 seeds on both fixtures. In 17 of the 48 rows of towns the first square has no straight stretch long enough for a trainer. [In the game](../cycling-road/timed-ride-in-the-game.png) (`tests/emu/cyclingRoadTest.py`): turned away, a battle, turned away again while others are unbeaten, then timed, turned back, 9 points and the first five prizes, a perfect score (the test sets the clock) and the last prize, and no prize twice. On the Acro Bike the whole road took 11.8 seconds without a bump, 9 points.
 - **Not built:** trainers of our own beyond Emerald's five, levels that fit when the player gets there.

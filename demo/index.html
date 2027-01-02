@@ -4010,7 +4010,16 @@ const DEEP_M = 200;                          // sea deeper than this is open oce
 const NATURAL = ['tree', 'shrub', 'grass', 'bare', 'snowIce', 'wetland', 'mangrove', 'mossLichen'];
 const COVERS = [...NATURAL, 'rocky'];        // rocky = bare ground on slopes of hard rock (src/forge/rockyGround.js), taken out of bare
 
-const arid = z => /^B/.test(z.climate.koppen || ''), tropical = z => /^A/.test(z.climate.koppen || '');
+// Dry by the UN's aridity index (owner, 2027-01-02): a year's rain over a year's potential evapotranspiration, under 0.5 (semi-arid or drier).
+// Warm places with dry summers (Köppen Cs) keep their shrub as shrubland: that is chaparral, not sagebrush (owner; the 13 °C is Claude's).
+// Saved regions from before the Forge had evapotranspiration are judged by Köppen B.
+const ARID_INDEX = 0.5, CHAPARRAL_C = 13;
+function arid(z){
+  const k = z.climate.koppen || '', c = z.climateWC;
+  if (!c || !(c.annualPetMm > 0)) return /^B/.test(k);
+  return c.annualPrecipMm/c.annualPetMm < ARID_INDEX && !(/^Cs/.test(k) && c.annualMeanTempC >= CHAPARRAL_C);
+}
+const tropical = z => /^A/.test(z.climate.koppen || '');
 const touchesSea = z => z.shores.beach > 0 || z.water.sea > 0;
 
 function coversOf(z){
@@ -4086,7 +4095,7 @@ function nameZones(res, opt = {}){
   }
 }
 
-const api = { BIOMES, MIN_COVER, MIN_OF_TOP, WATER_MAP, SHORE_MAP, DEEP_M, DUNGEON, nameZones };
+const api = { BIOMES, MIN_COVER, MIN_OF_TOP, WATER_MAP, SHORE_MAP, DEEP_M, ARID_INDEX, CHAPARRAL_C, DUNGEON, nameZones };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.HabitatNames = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -4283,6 +4292,8 @@ if (typeof window !== 'undefined') window.CityShapes = CityShapes;
 //   roads   every step between two squares keeps the real roads that cross it: their class and their lanes, both directions together
 //   runs    squares in one straight line along one road, clear of landmarks. A run may start, end and pass through in towns, and may cross
 //           water, but both ends stand on land (owner, 2026-12-29), so water squares at either end are cut off
+//   corners a run with enough straight squares follows its road on from both ends, round corners, as far as it goes (owner, 2026-12-31). It never
+//           comes back beside itself, and doesn't go on along a lower class, which would count against the whole road
 //   survey  the bundled roads know neither lanes nor OpenStreetMap's class, so those are asked for on their own, without shapes, and
 //           matched to a run by road number and square
 //   winner  the highest road class, then the most lanes, then the longest run, then the region's seed
@@ -4317,33 +4328,52 @@ function addWay(steps, key, tags){
 const pack = steps => [...steps].map(([k, list]) => [k, list.map(e => [e.road, e.cls, e.lanes === null ? null : +e.lanes.toFixed(2)])]);
 const unpack = list => new Map((list || []).map(([k, l]) => [k, l.map(([road, cls, lanes]) => ({ road, cls, lanes, n:lanes === null ? 0 : 1 }))]));
 
-// The straight runs of the region: every step the routes take, and every step inside a town, joined into lines of squares along one road
-// -> [{ road, squares, routes, cls, lanes }], each as long as it goes, west to east or north to south. A run may start, end and pass through
+const LOOKED = 4000;                                         // ways on from one end that are looked at, for where a road lies on every square of a city
+// The runs of the region: every step the routes take, and every step inside a town, joined into lines of squares along one road
+// -> [{ road, squares, routes, cls, lanes }], each as long as it goes, its first square the one furthest west, or north of the other. A run may start, end and pass through
 // in towns, so it can lie on several routes: routes has their indexes, the one with most of it first.
 // A run counts by its weakest step's class, and by its mean lanes over the steps that have them
-function runsOf({ routes, towns = [], steps, free, keyOf, wet = () => false }){
+function runsOf({ routes, towns = [], steps, free, keyOf, wet = () => false, min = MIN_SQUARES }){
   const out = [], links = new Map(), id = s => s.x + ',' + s.y;                 // "x,y|E" or "x,y|S" -> the step from there: { a, b, route, on }
+  const named = (p, q) => { const a = p.x < q.x || p.y < q.y ? p : q; return id(a) + (p.y === q.y ? '|E' : '|S'); };
   const link = (p, q, route) => {
-    const [a, b] = p.x < q.x || p.y < q.y ? [p, q] : [q, p], k = id(a) + (a.y === b.y ? '|E' : '|S'); if (links.has(k) || !free(a) || !free(b)) return;
+    const [a, b] = p.x < q.x || p.y < q.y ? [p, q] : [q, p], k = named(a, b); if (links.has(k) || !free(a) || !free(b)) return;
     const on = steps.get(keyOf(a, b)); if (on) links.set(k, { a, b, route, on });
   };
   routes.forEach((sq, r) => { for (let i = 1; i < sq.length; i++) link(sq[i-1], sq[i], r); });
   for (const sq of towns) for (const p of sq) for (const q of sq) if (q.x - p.x + q.y - p.y === 1 && (q.x === p.x || q.y === p.y)) link(p, q, null);
-  const via = (x, y, d, road) => { const l = links.get(`${x},${y}|${d}`), e = l && l.on.find(o => o.road === road); return e ? { ...l, e } : null; };
+  const via = (p, q, road) => { const l = links.get(named(p, q)), e = l && l.on.find(o => o.road === road); return e ? { ...l, e } : null; };
+  const to = ({ x, y }, [dx, dy]) => ({ x:x + dx, y:y + dy }), next = p => [[1, 0], [0, 1], [-1, 0], [0, -1]].map(d => to(p, d));
+  // the longest way on from the end of a line of squares, the one with the fewest corners among those as long
+  const onward = (line, road, cls) => {
+    const taken = new Set(line.map(id)), way = []; let best = { way:[], corners:0 }, looked = 0;
+    const walk = (was, at, corners) => {
+      if (way.length > best.way.length || (way.length === best.way.length && corners < best.corners)) best = { way:way.slice(), corners };
+      for (const q of next(at)){ if (taken.has(id(q)) || looked >= LOOKED) continue; const s = via(at, q, road); if (!s || s.e.cls < cls || next(q).some(o => id(o) !== id(at) && taken.has(id(o)))) continue;
+        looked++; taken.add(id(q)); way.push(q); walk(at, q, corners + (q.x - at.x !== at.x - was.x ? 1 : 0)); way.pop(); taken.delete(id(q)); }
+    };
+    walk(line[line.length - 2], line[line.length - 1], 0); return best.way;
+  };
+  const seen = new Set();
   for (const [k, l] of links) for (const { road } of l.on){
-    const d = k.slice(-1), dx = d === 'E' ? 1 : 0, dy = 1 - dx;
-    if (via(l.a.x - dx, l.a.y - dy, d, road)) continue;                          // already inside a run
-    const run = []; for (let x = l.a.x, y = l.a.y, s; (s = via(x, y, d, road)); x += dx, y += dy) run.push(s);
-    while (run.length && wet(run[0].a)) run.shift();
-    while (run.length && wet(run[run.length - 1].b)) run.pop();
-    const count = new Map(); for (const s of run) if (s.route !== null) count.set(s.route, (count.get(s.route) || 0) + 1);
-    if (!count.size) continue;                                                   // nothing left, or all of it inside one town
+    const d = k.slice(-1) === 'E' ? [1, 0] : [0, 1]; if (via(to(l.a, [-d[0], -d[1]]), l.a, road)) continue;      // already inside a run
+    let line = [{ x:l.a.x, y:l.a.y }]; for (let q; via(line[line.length - 1], q = to(line[line.length - 1], d), road);) line.push(q);
+    const dry = sq => { const on = sq.slice(); while (on.length && wet(on[0])) on.shift(); while (on.length && wet(on[on.length - 1])) on.pop(); return on; };
+    if (dry(line).length >= min){ const cls = Math.min(...line.slice(1).map((q, i) => via(line[i], q, road).e.cls)); line = [...line, ...onward(line, road, cls)]; line = [...onward(line.slice().reverse(), road, cls).reverse(), ...line]; }
+    line = dry(line); if (line.length < 2) continue;
+    const [a, b] = [line[0], line[line.length - 1]]; if (b.x < a.x || (b.x === a.x && b.y < a.y)) line.reverse();
+    const key = road + '|' + line.map(id).join(';'); if (seen.has(key)) continue; seen.add(key);      // two straight runs of one road, joined by a corner
+    const run = line.slice(1).map((q, i) => via(line[i], q, road)), count = new Map(); for (const s of run) if (s.route !== null) count.set(s.route, (count.get(s.route) || 0) + 1);
+    if (!count.size) continue;                                                   // all of it inside one town
     const ln = run.filter(s => s.e.lanes !== null).map(s => s.e.lanes);
-    out.push({ road, squares:[run[0].a, ...run.map(s => s.b)].map(({ x, y }) => ({ x, y })), routes:[...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(c => c[0]),
+    out.push({ road, squares:line, routes:[...count].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(c => c[0]),
       cls:Math.min(...run.map(s => s.e.cls)), lanes:ln.length ? ln.reduce((a, b) => a + b, 0)/ln.length : null });
   }
   return out;
 }
+// the most squares a run has in one straight line, and its corners: the indexes of the squares it turns in
+const cornersOf = ({ squares:sq }) => sq.map((_, i) => i).filter(i => i && i < sq.length - 1 && (sq[i].x - sq[i-1].x !== sq[i+1].x - sq[i].x));
+const straightOf = run => [0, ...cornersOf(run), run.squares.length - 1].reduce((n, c, i, l) => Math.max(n, i ? c - l[i-1] + 1 : 1), 1);
 
 // One key for a road number however it is written: "I-66" and "I 66"; "SR-28", "VA 28" and "Hwy 28" (a state's or province's road)
 function numberOf(ref){
@@ -4387,15 +4417,15 @@ function surveyed(run, info){
 // -> every run that is long enough, best first
 function rank(g){
   const min = g.min || MIN_SQUARES;
-  return runsOf(g).filter(r => r.squares.length >= min).map(r => surveyed(r, g.info))
+  return runsOf({ ...g, min }).filter(r => straightOf(r) >= min).map(r => surveyed(r, g.info))
     .map(r => ({ r, t:g.rand(r) }))
     .sort((a, b) => b.r.cls - a.r.cls || (b.r.lanes || 0) - (a.r.lanes || 0) || b.r.squares.length - a.r.squares.length || a.t - b.t).map(o => o.r);
 }
 
-const goes = run => run.squares[0].x === run.squares[1].x ? 'north to south' : 'east to west';
+const goes = run => { const n = cornersOf(run).length; return n ? `round ${n} corner${n > 1 ? 's' : ''}` : run.squares[0].x === run.squares[1].x ? 'north to south' : 'east to west'; };
 const describe = run => `${run.road || 'an unnamed road'} (${WORD[run.cls]}${run.lanes === null ? ', lanes unknown' : `, about ${Math.round(run.lanes)} lanes`}), ${run.squares.length} squares ${goes(run)}`;
 
-const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, numberOf, survey, surveyed, runsOf, rank, goes, describe };
+const api = { MIN_SQUARES, refsOf, lanesOf, addWay, pack, unpack, numberOf, survey, surveyed, runsOf, cornersOf, straightOf, rank, goes, describe };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.CyclingRoad = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -7167,8 +7197,9 @@ async function buildClimate(b){
   state.climate = cl;
 }
 // ---- continuous climate (decided 2026-12-10): coarse CHELSA v2.1 copy, CC0, bundled in data/chelsa/ ----
-// (tools/build_chelsa_data.py). Two 8-bit tile sets: bio1 (annual mean temperature, v → (v−1)/2 − 55 °C) and
-// bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm); 0 = no data. Each square gets the mean of its land
+// (tools/build_chelsa_data.py). Three 8-bit tile sets: bio1 (annual mean temperature, v → (v−1)/2 − 55 °C) and
+// bio12 (annual precipitation, v → 10^((v−1)/254 × 4.2) − 1 mm) and pet (annual potential evapotranspiration,
+// v → (v−1) × 12 mm; for the aridity index in encounters/habitatNames.js); 0 = no data. Each square gets the mean of its land
 // sub-cells; squares with none borrow the nearest square that has values. Fills zone.climateWC like add_climate.py.
 const CHELSA_VER = 'chelsa-bundle-1';
 const CLIMATE_WAIT = 8000;                                   // ms an export waits for the climate to load
@@ -7177,25 +7208,32 @@ async function buildChelsa(){
   state.chelsa = null; if (!state.gen || !state.terrain) return;
   const c = [toLatLng(-.5, -.5), toLatLng(MW - .5, -.5), toLatLng(-.5, MH - .5), toLatLng(MW - .5, MH - .5)];
   const b = { s:Math.min(...c.map(q => q.lat)), n:Math.max(...c.map(q => q.lat)), w:Math.min(...c.map(q => q.lng)), e:Math.max(...c.map(q => q.lng)) };
-  const [tT, tP] = await Promise.all([loadBundleTiles('chelsa/bio1', b), loadBundleTiles('chelsa/bio12', b)]);
+  const [tT, tP, tE] = await Promise.all([loadBundleTiles('chelsa/bio1', b), loadBundleTiles('chelsa/bio12', b), loadBundleTiles('chelsa/pet', b).catch(() => null)]);
   if (!tT || !tP) return;
-  const tA = new Float32Array(MW*MH).fill(NaN), pA = new Float32Array(MW*MH).fill(NaN);
+  const tA = new Float32Array(MW*MH).fill(NaN), pA = new Float32Array(MW*MH).fill(NaN), eA = new Float32Array(MW*MH).fill(NaN);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
-    let st = 0, sp = 0, n = 0;
+    let st = 0, sp = 0, n = 0, se = 0, ne = 0;
     for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++){
       const sx = x*SUB + i, sy = y*SUB + j; if (state.terrain[sy*SW + sx] === T.SEA) continue;
       const vt = bundleAt(tT, sx, sy), vp = bundleAt(tP, sx, sy); if (!vt || !vp) continue;
       st += (vt - 1)/2 - 55; sp += Math.pow(10, (vp - 1)/254*4.2) - 1; n++;
+      const ve = tE ? bundleAt(tE, sx, sy) : 0; if (ve){ se += (ve - 1)*12; ne++; }
     }
-    if (n){ tA[y*MW + x] = st/n; pA[y*MW + x] = sp/n; }
+    if (n){ tA[y*MW + x] = st/n; pA[y*MW + x] = sp/n; if (ne) eA[y*MW + x] = se/ne; }
   }
   for (let pass = 0; pass < 3; pass++){                    // coasts the ~5 km grid calls ocean: borrow a neighbour
-    const t0 = tA.slice(), p0 = pA.slice();
+    const t0 = tA.slice(), p0 = pA.slice(), e0 = eA.slice();
     for (let i = 0; i < MW*MH; i++) if (isNaN(t0[i])){
       const x = i % MW, y = (i/MW) | 0;
       for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
         const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(t0[v*MW + u])) continue;
         tA[i] = t0[v*MW + u]; pA[i] = p0[v*MW + u]; break; }
+    }
+    for (let i = 0; i < MW*MH; i++) if (isNaN(e0[i])){       // evapotranspiration is land only, so its coast gaps are wider
+      const x = i % MW, y = (i/MW) | 0;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+        const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(e0[v*MW + u])) continue;
+        eA[i] = e0[v*MW + u]; break; }
     }
   }
   // sea surface temperature (2026-12-14): WOA 2023 annual mean, bundled in data/sst/ (v → (v−1)/7 − 3 °C; 0 = land);
@@ -7217,8 +7255,9 @@ async function buildChelsa(){
           const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= MW || v >= MH || isNaN(s0[v*MW + u])) continue;
           SA[i] = s0[v*MW + u]; break; } } }
   }
-  state.chelsa = { T:tA, P:pA, S:SA };
+  state.chelsa = { T:tA, P:pA, E:eA, S:SA };
 }
+const climateWC = (ch, i) => ({ annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), ...(isNaN(ch.E[i]) ? {} : { annualPetMm:+ch.E[i].toFixed(1) }), source:CHELSA_VER });
 function chelsaSync(){                                     // (re)load for the current region, then refresh what uses it
   if (!state.terrain || state.forging) return;
   const key = idOf(state.terrain); if (chelsaJob && chelsaJob.key === key) return;
@@ -8969,9 +9008,8 @@ function drawWeather(){
 function drawCyclingRoad(){                             // a pink line with a white edge along the squares it takes
   if (exportMode || !$('showCycling').checked) return;
   const run = cyclingRoads()[0]; if (!run) return;
-  const a = run.squares[0], b = run.squares[run.squares.length - 1];
-  const x = Math.min(a.x, b.x)*TILE + 3, y = Math.min(a.y, b.y)*TILE + 3, w = Math.abs(a.x - b.x)*TILE + 2, h = Math.abs(a.y - b.y)*TILE + 2;
-  px(x - 1, y - 1, w + 2, h + 2, '#ffffff'); px(x, y, w, h, '#e0218a');
+  for (const [edge, col] of [[1, '#ffffff'], [0, '#e0218a']]) for (const [i, b] of run.squares.entries()){ const a = run.squares[Math.max(0, i - 1)];      // square by square, for it may turn
+    px(Math.min(a.x, b.x)*TILE + 3 - edge, Math.min(a.y, b.y)*TILE + 3 - edge, Math.abs(a.x - b.x)*TILE + 2 + 2*edge, Math.abs(a.y - b.y)*TILE + 2 + 2*edge, col); }
 }
 function drawAnts(){                                   // marching ants along the selected route's centre line
   if (!state.sel || state.sel.type !== 'route' || !state.routes[state.sel.idx]) return;
@@ -10555,7 +10593,7 @@ function zoneProfiles(){
   if (!zoneCache || zoneCache.key !== key){
     const res = ZoneProfiles.buildZoneProfiles(zoneInput()), ch = state.chelsa;
     if (ch) for (const z of res.zones){ const i = z.square.y*MW + z.square.x;
-      if (!isNaN(ch.T[i])) z.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER };
+      if (!isNaN(ch.T[i])) z.climateWC = climateWC(ch, i);
       if (ch.S && !isNaN(ch.S[i])) z.seaTempC = +ch.S[i].toFixed(2); }
     // every dungeon adds three zones, one per floor, built on its square's profile (dungeon decisions log, 2026-12-12)
     if (typeof DungeonPlace !== 'undefined'){
@@ -10564,7 +10602,7 @@ function zoneProfiles(){
       for (const t of dgs){
         const base = res.zones.find(z => z.square.x === t.x && z.square.y === t.y) || prof.get(t.y*MW + t.x); if (!base) continue;
         const surf = { ...base }, i = t.y*MW + t.x;
-        if (!surf.climateWC && ch && !isNaN(ch.T[i])) surf.climateWC = { annualMeanTempC:+ch.T[i].toFixed(2), annualPrecipMm:+ch.P[i].toFixed(1), source:CHELSA_VER };
+        if (!surf.climateWC && ch && !isNaN(ch.T[i])) surf.climateWC = climateWC(ch, i);
         DungeonPlace.dungeonZones(surf, t.dungeon, { id:t.id, name:t.name }).forEach(z => { z.index = res.zones.length; res.zones.push(z); });
       }
     }
@@ -10808,11 +10846,12 @@ $('jsonBtn').onclick = async () => {
       return { id:t.id, name:t.name, mapsec:mapsecId(t.name), kind:t.kind, squares:footprint(t),
                lat:+ll.lat.toFixed(5), lng:+ll.lng.toFixed(5), start:t.id === state.startId }; }),
     routes: state.routes.map((r, i) => ({ name:r.name, mapsec:mapsecId(r.name || `Route ${r.num}`), order:r.num, customName:!!r.custom, from:r.a, to:r.b,
-      squares:paths[i].squares.length, corners:corners(paths[i].squares),
+      squares:paths[i].squares.length, path:paths[i].squares.map(({ x, y }) => ({ x, y })), corners:corners(paths[i].squares),
       roadFollowPct:Math.round(paths[i].roadFrac*100), seaRoute:paths[i].waterFrac > 0.5 }))
   };
-  const cycling = cyclingRoads()[0];                // null = no road is straight enough
-  out.cyclingRoad = cycling ? { route:state.routes[cycling.routes[0]].name, routes:cycling.routes.map(i => state.routes[i].name), road:cycling.road, roadClass:cycling.cls, lanes:cycling.lanes, squares:cycling.squares } : null;
+  // null = no road is straight enough. next: the roads that come after it, for the map solver where the first has no room on the ground (overworld/solver/cyclingPlan.js)
+  const [cycling, ...next] = cyclingRoads().slice(0, 5).map(r => ({ route:state.routes[r.routes[0]].name, routes:r.routes.map(i => state.routes[i].name), road:r.road, roadClass:r.cls, lanes:r.lanes, squares:r.squares }));
+  out.cyclingRoad = cycling ? { ...cycling, next } : null;
   // each square's temperature and built-up share, for snow on peaks and bridges outside cities (overworld/solver)
   // and how steep its land is, for sheer cliffs
   const { NZ, ZLC_FIELDS } = ZoneProfiles, zlc = zoneInput().zoneLc, steep = await sheerSquares(); if (state.terrain !== region) return;
