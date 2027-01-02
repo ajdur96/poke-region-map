@@ -812,7 +812,7 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Dirt up to the doors (owner, 2026-12-22):** "as often as emerald does." Petalburg City, the model, has dirt at 5 of its 6 doors, so one house in six keeps a tile of grass. Emerald's other dirt-street towns do it less (Oldale 2 of 4, Lavaridge 2 of 5). Which stretch of street may touch which building is read off vanilla's own pairs, so this adds none of ours.
 - **Approved by the owner from a picture, 2026-12-22 (OA-03):** the gym's roof and side walls beside plain grass (`gym-on-grass` in `approvedPairs.json`); vanilla gyms stand between hedges or other tiles.
 - **Results:** fixture `town3x3` passes both gates and walks in game, 377 of 377 steps, 16 seam crossings, 4,736 of 4,736 tiles in 31 pictures. 199 of 200 seeded town plans lay out.
-- **Not yet:** doors don't open (interiors and warps), town signs, people, water in town, floating towns.
+- **Not yet:** houses and gyms don't open (the Pokémon Center and Mart do, below), town signs, people, water in town, floating towns.
 
 ### Cities of several squares (built 2026-12-24)
 
@@ -838,7 +838,34 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 - **Checks for it:** `testMarketTown.js`, fixture `marketTown`. In game: Crystal City 431 of 431 steps and 3,054 of 3,054 tiles on screen, the balloons' four frames included; Seven Corners (2 squares, plain) 1,427 of 1,427 steps and 6,109 of 6,109 tiles.
 - **All of Arlington in one go (2026-12-26):** 138 squares to play and 142 of scenery, with its cities, landmarks and hills. It took four fixes (Claude): a causeway keeps out of a square's corners, a road that comes in along the line where a city's own tiles begin stays dirt until it is past it, a town whose ways in all lie along its top may run a street back up beside a house, and every garden is checked against its fence.
 - **More maps than a group holds:** a map group has room for 255 maps, and the player can only enter the first 127 (the save keeps the number in a signed byte). `solvedRegion.py` goes on into a second group, `gMapGroup_<name>2`, with the maps to enter first.
-- **Not yet:** rooms behind the doors, and the encounter tables of a city's wild ground. The solver takes `plan.cities`, and since 2027-01-01 `overworld/solver/fromForge.js` makes that plan from the Forge's export.
+- **Not yet:** rooms behind the doors other than the Center's and the Mart's, and the encounter tables of a city's wild ground. The solver takes `plan.cities`, and since 2027-01-01 `overworld/solver/fromForge.js` makes that plan from the Forge's export.
+
+### Pokémon Centers and Marts (built 2026-12-31)
+
+**Decided (owner, 2026-12-31):** "Let's open poke-centers and marts."
+
+**How it works** (Claude's design, `tools/export/townRooms.py`, for every town and city that `solvedRegion.py` exports):
+
+- **Rooms:** Emerald's own, its nurse, clerk and people included. All towns share Emerald's three layouts, so a town adds only its map headers and people. Five casts of people take turns; only those are used whose words name no place.
+- **Center:** the nurse heals, and entering it makes it the place where a blackout ends and Teleport leads. Each town takes one of Emerald's heal locations, 16 in all (PL-15). Upstairs are the Wireless Club's counters, without the Mystery Gift man, whose save space is freed (Claude's choice, agreed by the owner 2027-01-01).
+- **Mart:** what it sells depends on the player's badges (`engine/townRooms`), because the region is open from the start and no town comes first. The steps follow Emerald's towns: Super Potions with 1 badge, Great Balls with 2, Revives with 4, Ultra Balls with 5, Full Heals with 6, Full Restores with 8. **Claude's values, open to change.**
+
+**Checked** in the game (`tests/emu/townRoomsTest.py`), in a small town and in a paved city: a hurt Pokémon healed, up and down the escalator, a Poké Ball bought with no badge and a Great Ball with two. The blackout point was read from the save; no blackout was played.
+
+**Not yet:** the single-use HM items and the start town's pool floaty on the shelves, and Fly's flags, which wait for the towns' own map names (X5).
+
+### Emerald's other places (talked through 2026-12-31; nothing built)
+
+**Decided (owner, 2026-12-31):**
+
+- **In:** the Game Corner; the Department Store, in the largest city.
+- **Out:** the Weather Institute, the museum and the shipyard.
+- **Kept for now:** the team hideouts and the Space Center. The Cable Car is to be considered further.
+- **Contests and the Battle Frontier:** skipped if that saves enough ROM space, or kept if they find a purpose.
+- **Without a Cycling Road, the bike shop** goes to the second biggest city.
+- **The Day Care** (2027-01-01) stands in the smallest town with no square to its north, or else none on some other side, so its fenced yard can run on toward the edge as on Route 117. Smallest (Claude's measure): fewest squares, then the least built-up land, because the Forge knows no population for most small towns. Players can breed from the start. Not built.
+
+**Open:** where fossils are found, where the lab stands and whose look it has (Claude recommends the fossil room of FireRed's Cinnabar Lab); the hot spring and the herb shop.
 
 ### Dirt up to the bridges (built 2026-12-22)
 
@@ -1036,7 +1063,7 @@ The owner chose "Build it" for three squares: a town, a river and a town, as in 
 - **The building:** a small town gets Mauville's own shop in place of one of its houses. It keeps 9 tiles off the square's edges, as every tileset of its own does. A city uses one of the houses it already has, because its tileset leaves no room for Mauville's. So does a town where the shop finds no place.
 - **The sign:** Emerald's signpost and its text stand by the door, on plain ground where nobody has to pass.
 - **Inside:** Emerald's room, with Rydel, the helper and both handbooks. The player picks a Mach Bike or an Acro Bike and can swap later. Littleroot and Hoenn are gone from the text (`engine/bikeShop`).
-- **The first door in a town that opens.** The Pokémon Center, the Mart and the houses still don't.
+- **The first door in a town that opens.** The Pokémon Center and the Mart followed the same day; the houses still don't.
 - **Only on request:** a plan or fixture has a shop when it says `bikeShop`.
 
 **Checked:** 10 of 10 small towns on two layouts got Mauville's shop. Three cities, one in each city look, got a house and a sign. [In the game](../cycling-road/bike-shop-in-the-game.png) (`tests/emu/bikeShopTest.py`) the sign was read, the Mach Bike taken and the shop left again, in [the town by the river](../cycling-road/bike-shop-town.png) and in a paved city.
