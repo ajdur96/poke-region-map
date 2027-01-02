@@ -1,5 +1,6 @@
 {
   "format": "poke-region-map-map/1",
+  "scripts": "\t.byte 0\n\nDeckTowns_2_1_Mart_EventScript_Clerk::\n\tsetvar VAR_0x8004, 0 @ the local shelf: sea\n\tgoto TownMart_EventScript_Clerk\n",
   "map": {
     "id": "MAP_DECKTOWNS_2_1_MART",
     "name": "DeckTowns_2_1_Mart",
@@ -27,7 +28,7 @@
         "movement_range_y": 0,
         "trainer_type": "TRAINER_TYPE_NONE",
         "trainer_sight_or_berry_tree_id": "0",
-        "script": "TownMart_EventScript_Clerk",
+        "script": "DeckTowns_2_1_Mart_EventScript_Clerk",
         "flag": "0"
       },
       {
