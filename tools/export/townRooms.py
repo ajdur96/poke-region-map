@@ -6,7 +6,9 @@ from town to town; only those are used whose words name no place.
 
 - Center: the nurse heals, the PC works, and entering it sets where a blackout ends: one of Emerald's heal locations per town ("healLocations" in the package,
   in the fields of tools/export/regionHealing.py; buildRom.py writes them). Upstairs are Emerald's counters for the Wireless Club, without the Mystery Gift man.
-- Mart: what it sells grows with the player's badges, the same in every town (engine/townRooms).
+- Mart: the basics are the same in every town and grow with the player's badges; on top of them each town has a local shelf of its own ("marts" in the solver's
+  output, from overworld/solver/martShelves.js). A region made without the Forge says nothing of its land, so its towns take the shelves in turn. What is on
+  the shelves: engine/townRooms, src/town_mart.c.
 - Day Care (owner, 2027-01-01), in one town (overworld/solver/dayCare.js): Emerald's couple, room and rules, open from the start. The man stands at the gap in
   the yard's fence, outside it while an Egg waits, and the Pokémon left there walk about in the yard as the following Pokémon of the engine do.
 """
@@ -19,6 +21,7 @@ PATCH = 'townRooms'
 CENTER, MART = 'pokemonCenter', 'mart'          # the buildings' names in the solver's output
 CENTER_MAT, MART_MAT, STAIRS = [(7, 8), (6, 8)], [(3, 7), (4, 7)], (1, 6)
 NURSE, CLERK = (7, 2), (1, 3)
+SHELVES = ['sea', 'beach', 'lake', 'riverbank', 'trees', 'grass', 'crops', 'dry', 'builtUp', 'height', 'relief', 'flat', 'mixed', 'cold', 'junction', 'remote']      # the engine's order
 # Emerald's heal locations by town; its 16th, for a region of 16 towns (PL-15), is one no script of a region uses
 HEALS = ['HEAL_LOCATION_' + n for n in ('OLDALE_TOWN', 'PETALBURG_CITY', 'RUSTBORO_CITY', 'DEWFORD_TOWN', 'SLATEPORT_CITY', 'MAUVILLE_CITY', 'VERDANTURF_TOWN', 'FALLARBOR_TOWN', 'LAVARIDGE_TOWN',
                                         'FORTREE_CITY', 'LILYCOVE_CITY', 'MOSSDEEP_CITY', 'SOOTOPOLIS_CITY', 'PACIFIDLOG_TOWN', 'EVER_GRANDE_CITY', 'SOUTHERN_ISLAND_EXTERIOR')]
@@ -57,12 +60,31 @@ def roomMap(rooms, kind, folder, music, people, warps, **own):
         'layout': room['layout'], 'blocks': room['blocks'], 'border': room['border']}
 
 
-def townRooms(squares, names, taken):
-    """squares: the solver's, names: their (folder, map, layout), taken: {square: how many doors its map already has}. Returns the rooms' maps, {square: its new
+def shelfOf(squares, marts):
+    """{square with a Mart: its local shelf}: the one "marts" gives its town, for any other the next no town has."""
+    at = {tuple(xy): t['shelf'] for t in marts for xy in t['squares']}
+    for shelf in at.values():
+        if shelf not in SHELVES:
+            raise TownRoomError(f'no local shelf {shelf!r}')
+    having = [i for i, q in enumerate(squares) if not q.get('look') and any(b['id'] == MART and b.get('door') for b in q.get('buildings') or [])]
+    out = {i: at[xy] for i in having if (xy := (squares[i].get('x'), squares[i].get('y'))) in at}
+    free = iter([s for s in SHELVES if s not in at.values()])
+    for i in having:
+        if i not in out:
+            out[i] = next(free, None)
+            if out[i] is None:
+                raise TownRoomError(f'more Marts than the {len(SHELVES)} local shelves')
+    if len(set(out.values())) < len(out):
+        raise TownRoomError('two Marts with the same local shelf')
+    return out
+
+
+def townRooms(squares, names, taken, marts=()):
+    """squares: the solver's, marts: its local shelves by town, names: their (folder, map, layout), taken: {square: how many doors its map already has}. Returns the rooms' maps, {square: its new
     warps}, what the package says of them (region.rooms) and its heal locations."""
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'townRooms.json'), encoding='utf-8') as f:
         rooms = json.load(f)
-    maps, doors, told, heals, turn = [], {}, [], [], {CENTER: 0, MART: 0}
+    maps, doors, told, heals, turn, shelves = [], {}, [], [], {CENTER: 0, MART: 0}, shelfOf(squares, marts)
     for i, q in enumerate(squares):
         for b in q.get('buildings') or []:
             if q.get('look') or b['id'] not in turn or not b.get('door'):
@@ -86,9 +108,10 @@ def townRooms(squares, names, taken):
                 room = one
             else:
                 room = f'{folder}_Mart'
+                clerk = f'\t.byte 0\n\n{room}_EventScript_Clerk::\n\tsetvar VAR_0x8004, {SHELVES.index(shelves[i])} @ the local shelf: {shelves[i]}\n\tgoto TownMart_EventScript_Clerk\n'
                 cast = [person(*p[:5], f'{p[5]}_Mart_EventScript_{p[6]}') for p in MART_PEOPLE[k % len(MART_PEOPLE)]]
-                maps.append(roomMap(rooms, 'mart', room, 'MUS_POKE_MART', [person('MART_EMPLOYEE', *CLERK, 'FACE_RIGHT', 0, 'TownMart_EventScript_Clerk'), *cast], [warp(*at, outside, n) for at in MART_MAT]))
-                told.append({'kind': MART, 'map': outside, 'door': [x, y], 'room': f'MAP_{room.upper()}', 'mat': list(MART_MAT[0])})
+                maps.append(roomMap(rooms, 'mart', room, 'MUS_POKE_MART', [person('MART_EMPLOYEE', *CLERK, 'FACE_RIGHT', 0, f'{room}_EventScript_Clerk'), *cast], [warp(*at, outside, n) for at in MART_MAT], scripts=clerk))
+                told.append({'kind': MART, 'map': outside, 'door': [x, y], 'room': f'MAP_{room.upper()}', 'mat': list(MART_MAT[0]), 'shelf': shelves[i]})
             doors.setdefault(i, []).append(warp(x, y, f'MAP_{room.upper()}', 0))
     return maps, doors, told, heals
 

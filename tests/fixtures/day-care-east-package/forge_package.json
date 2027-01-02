@@ -254,7 +254,8 @@
         "mat": [
           3,
           7
-        ]
+        ],
+        "shelf": "sea"
       },
       {
         "kind": "pokemonCenter",
@@ -282,7 +283,8 @@
         "mat": [
           3,
           7
-        ]
+        ],
+        "shelf": "beach"
       },
       {
         "kind": "dayCare",

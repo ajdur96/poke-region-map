@@ -3,6 +3,7 @@
     python3 tools/export/testSolvedRegion.py
 """
 import os
+import re
 import sys
 import unittest
 
@@ -54,6 +55,17 @@ class TestTownRooms(unittest.TestCase):
         self.assertEqual(len({h['id'] for h in self.rooms(16)[3]}), 16)
         with self.assertRaises(townRooms.TownRoomError):
             self.rooms(17)
+
+    def testEveryMartHasItsOwnShelf(self):
+        mart = {'buildings': [{'id': 'mart', 'door': [9, 6]}]}
+        squares = [{'x': x, 'y': 0, **(mart if x != 1 else {})} for x in range(4)]
+        land = [{'name': 'A', 'squares': [[1, 0], [2, 0]], 'shelf': 'sea'}, {'name': 'B', 'squares': [[3, 0]], 'shelf': 'cold'}]
+        self.assertEqual(townRooms.shelfOf(squares, land), {0: 'beach', 2: 'sea', 3: 'cold'})          # a town of two squares has one Mart; the first town's land is not known
+        clerks = [m for m in self.rooms(3)[0] if m['map']['name'].endswith('_Mart')]
+        self.assertEqual([re.search(r'VAR_0x8004, (\d+)', m['scripts'])[1] for m in clerks], ['0', '1', '2'])
+        for bad in ([{'name': 'A', 'squares': [[0, 0]], 'shelf': 'moon'}], [{'name': c, 'squares': [[x, 0]], 'shelf': 'sea'} for c, x in (('A', 0), ('B', 2))]):
+            with self.assertRaises(townRooms.TownRoomError):
+                townRooms.shelfOf(squares, bad)
 
 
 class TestDayCare(unittest.TestCase):
