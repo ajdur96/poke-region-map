@@ -441,6 +441,11 @@ Decided by the owner except where marked; not built.
   - **Competition:** Tailwind, Icy Wind, Electroweb, Fake Out, Taunt, Encore, Quash, Trick, Switcheroo, Disable, Torment, Imprison, Roar, Whirlwind, Heal Block, Embargo, Sticky Web.
   - **Parasitism:** Leech Seed, Absorb, Mega Drain, Giga Drain, Drain Punch, Leech Life, Horn Leech, Draining Kiss, Dream Eater, Bitter Blade, Strength Sap, Parabolic Charge, Matcha Gotcha, Infestation, Thief, Covet, Bug Bite, Pluck, Snatch, Pain Split, Psycho Shift.
   - With all of these, 35 Pokémon in Cascade and 33 in Wasatch have no natural match before taught moves (was 54 and 58). The other counts here are from the first, shorter lists.
+  - **Abilities count too (owner, 2027-01-02, picked on a card; the list is Claude's):** a fitting ability counts as one match, like a move, and the team is built so that Pokémon has it. Hidden abilities count.
+    - Mutualism: Symbiosis, Friend Guard, Healer, Hospitality, Commander, Lightning Rod, Storm Drain, Flower Gift, Victory Star, Battery, Power Spot, Steely Spirit, Costar, Curious Medicine, Flower Veil, Aroma Veil, Sweet Veil, Pastel Veil, Queenly Majesty, Dazzling, Armor Tail.
+    - Competition: Intimidate, Pressure, Unnerve, Competitive, Defiant, Rivalry, Cursed Body, Guard Dog, Opportunist, Neutralizing Gas.
+    - Parasitism: Pickpocket, Magician, Mummy, Lingering Aroma, Wandering Spirit, Effect Spore.
+    - 27 Pokémon in each region are left without a natural match. After taught moves, 4 sit out in Cascade (Ditto, Unown, Smeargle, Gigalith) and 6 in Wasatch (also Dubwool and Sandaconda).
   - **Left out (Claude's, told to the owner):** Scary Face, String Shot, Cotton Spore and first-strike moves, which are too common to mean much; Healing Wish and Lunar Dance, where the user faints, which is altruism.
   - **Smogon was looked at for the specialties and not used:** over half its sets invest in both Speed and attack, and it plays most of the bulkiest Pokémon as attackers. Percentiles stay.
 - **Tested on the after tables of PR 102 (2027-01-02), before taught moves were added:** 33 to 67 families a member, average specialty percentile 80 to 84%, 1.0 to 2.2 of 6 families back in the next draw. About 4% of picks are below the region's average for their specialty.
