@@ -457,7 +457,8 @@ def loadPackage(packageDir):
             return json.load(f)
     pkg = read('forge_package.json')
     maps = {d['map']['id']: d for d in (read(e['file']) for e in pkg['maps'])}
-    maps.pop(pkg['region'].get('bikeShop', {}).get('room'), None)
+    for m in [pkg['region'].get('bikeShop', {}).get('room'), *(r.get(k) for r in pkg['region'].get('rooms', []) for k in ('room', 'upstairs'))]:
+        maps.pop(m, None)
     for s in pkg['region']['squares']:                      # the floors behind the doors aren't part of the open region
         for f in s.get('landmark', {}).get('floors', []):
             del maps[f['map']]

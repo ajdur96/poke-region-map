@@ -5,6 +5,9 @@
     "tag": "expansion/1.17.2",
     "commit": "79dd436920845ebc145577649de624f65298c209"
   },
+  "enginePatches": [
+    "townRooms"
+  ],
   "maps": [
     {
       "file": "maps/Town3x3_0_0.json",
@@ -41,6 +44,28 @@
     {
       "file": "maps/Town3x3_2_2.json",
       "group": "gMapGroup_Town3x3"
+    },
+    {
+      "file": "maps/Town3x3_1_1_PokemonCenter_1F.json",
+      "group": "gMapGroup_Town3x3Inside"
+    },
+    {
+      "file": "maps/Town3x3_1_1_PokemonCenter_2F.json",
+      "group": "gMapGroup_Town3x3Inside"
+    },
+    {
+      "file": "maps/Town3x3_1_1_Mart.json",
+      "group": "gMapGroup_Town3x3Inside"
+    }
+  ],
+  "healLocations": [
+    {
+      "id": "HEAL_LOCATION_OLDALE_TOWN",
+      "map": "MAP_TOWN3X3_1_1",
+      "x": 16,
+      "y": 10,
+      "respawn_map": "MAP_TOWN3X3_1_1_POKEMONCENTER_1F",
+      "respawn_npc": 1
     }
   ],
   "quickStart": {
@@ -326,6 +351,36 @@
         "a": 7,
         "b": 8,
         "side": "E"
+      }
+    ],
+    "rooms": [
+      {
+        "kind": "pokemonCenter",
+        "map": "MAP_TOWN3X3_1_1",
+        "door": [
+          16,
+          9
+        ],
+        "room": "MAP_TOWN3X3_1_1_POKEMONCENTER_1F",
+        "mat": [
+          7,
+          8
+        ],
+        "upstairs": "MAP_TOWN3X3_1_1_POKEMONCENTER_2F",
+        "heal": "HEAL_LOCATION_OLDALE_TOWN"
+      },
+      {
+        "kind": "mart",
+        "map": "MAP_TOWN3X3_1_1",
+        "door": [
+          25,
+          20
+        ],
+        "room": "MAP_TOWN3X3_1_1_MART",
+        "mat": [
+          3,
+          7
+        ]
       }
     ]
   }

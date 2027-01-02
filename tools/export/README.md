@@ -18,6 +18,7 @@ Python 3 standard library only.
 | `regionHealing.py` | Where Fly lands and a blackout ends, for the block: `"healLocations"` in the region file, in the fields of the engine's `heal_locations.json`. |
 | `engineManifest.py` | After a build: every constant name's number and every event script's address, saved with the ROM's SHA-1. `regionBlock.py` needs it for region files and new maps. |
 | `solvedRegion.py` | X4: solver output (`overworld/solver/runPair.js`) → a package of new maps, one per square, `<Name>_<x>_<y>` in their own map group, joined by connections across every seam, with a `quickStart` spot on the road. New maps get an empty `scripts.inc` and their include line from `buildRom.py`, which also makes the name banner show only when the name changes. |
+| `townRooms.py` | The rooms behind every town's Pokémon Center and Mart, for `solvedRegion.py`, and its heal locations, which `buildRom.py` writes (`"healLocations"` in the package). `tests/emu/townRoomsTest.py` plays them. |
 | `quickStart.py` | Patches a build so New Game starts on Route 101 with one Pokémon (Mudkip Lv 10 unless `--starter`): `buildRom.py --quick-start`, and the emulator tests. The wall clock is never set, so the game's hour is the cartridge clock's. |
 | `makeTownMapFixture.js` | Makes the slice fixture's Town Map with the Forge's own export code (needs Playwright). |
 | `testEncounters.py` | Installer unit tests on a stand-in engine; with `ENGINE_DIR` set, the encounter-slice fixture on the real files. |
