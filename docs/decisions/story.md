@@ -485,7 +485,7 @@ Decided by the owner except where marked; not built. The League's relationship l
   - 69% (Cascade) and 68% (Wasatch) of predators know one by level 58, and 98% and 97% can with TMs and tutors. Roserade, Accelgor and Hatterene can't.
 - **Gym leaders' attacks have a power limit that rises with badges** (owner, picked on a card; the numbers are Claude's, to tune in game): about 60 for gyms 1 and 2, 80 for gyms 3 to 5, then none.
 
-**Not decided, proposed by Claude (told to the owner 2027-01-02, no answer yet):**
+**Proposed by Claude, agreed by the owner 2027-01-02** ("Agreed with your proposals"):
 
 - Gauntlet trainers use their best level-up moves, so the leader stands out.
 - No one in a gym uses one-hit knockout moves, or moves where the user faints.
