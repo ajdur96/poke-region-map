@@ -132,6 +132,9 @@ MARKET_PIECES = {
 RAILING = {'left': 702, 'mid': 679, 'right': 703}
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
+# the Day Care (owner, 2027-01-01) as Route 117 has it, house, fence and yard in one piece: map, x, width, height, door. It hangs from the top of a square
+# with nothing to its north, where the yard seems to go on, and its fence runs into woods at both ends
+DAY_CARE, DAY_CARE_SECONDARY = ('Route117', 40, 16, 6, 11, 5), 'mauville'
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
 JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
 
@@ -210,6 +213,16 @@ def bikeShop():
     of, (_, _, _, w, h, dx, dy) = {m['name']: m for m in added['metatiles']}, BIKE_SHOP
     cells = [(f'{added["secondary"]}:{m["id"]}', m['collision'], m['elevation']) for m in (of[f'shop{k}'] for k in range(w*h))]
     return {'w': w, 'h': h, 'door': [dx, dy], 'far': True, 'cells': cells}          # far: keeps off the square's edges, as every tileset of its own
+
+
+def dayCare(engine):
+    """The Day Care with its yard, its cells as states."""
+    town, x0, w, h, dx, dy = DAY_CARE
+    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{town}_Layout')
+    data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
+    blocks = struct.unpack(f'<{len(data)//2}H', data)
+    key = lambda m: m if m < NUM_PRIMARY else f'{DAY_CARE_SECONDARY}:{m}'   # noqa: E731
+    return {'w': w, 'h': h, 'door': [dx, dy], 'far': True, 'top': True, 'cells': [(key(v & 0x3FF), v >> 10 & 3, v >> 12) for y in range(h) for v in blocks[y*lay['width'] + x0:][:w]]}
 
 
 def pavedCity(engine, kb, sec):
@@ -418,6 +431,9 @@ def build(engine, sec):
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
                                                                            *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside'], *sheer.values(), *deck.values()} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
+    yard = dayCare(engine) if wet else None
+    fence = [c for c in dict.fromkeys(yard['cells']) if c not in set(keys)] if yard else []       # last, so that every other state keeps its number
+    keys += fence
     index = {c: i for i, c in enumerate(keys)}
 
     states = []
@@ -426,7 +442,7 @@ def build(engine, sec):
         own = secOf(c) or sec
         beh = behaviourOf(kb, own, mid)
         walk, jump = walkInfo(beh, c[1])
-        k = 'M' if c in walls else wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else 'M' if c in marks else '?'
+        k = 'M' if c in walls else wet[c] if c in wet else cls[c].most_common(1)[0][0] if c in cls else 'M' if c in marks or c in fence else '?'
         free = c in count and c not in wet and c not in walls and k in FREE_CLASSES and (c[1], c[2]) == level[k]
         states.append({'id': mid, 'coll': c[1], 'elev': c[2], 'cls': k, 'behaviour': beh, 'count': count.get(c, 0),
                        'walk': walk, 'jump': jump, 'free': free, **({'sec': own} if own != sec else {})})
@@ -474,7 +490,7 @@ def build(engine, sec):
     out['micro'] = []
     for m in atlas['micro']:
         q = [(c[0], c[1], c[2]) for c in m['cells']]
-        if all(c in index for c in q):
+        if all(c in index and c not in fence for c in q):
             out['micro'].append([index[c] for c in q] + [m['count']])
     # the road piece: Emerald's dirt-path edge set (General fills 1 = grass and ROAD_FILL = dirt, O4 KB edgeSets).
     # Vanilla draws it corner-based (16-tile scheme) with the 4 straight edges and 4 outer corners only: no inner
@@ -497,7 +513,7 @@ def build(engine, sec):
                                   'boulder': {k: {shape: index[(m, 1, 0, 'landmark')] for shape, m in b.items()} for k, b in BOULDERS.items()}}}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
-        out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in kit.items()}
+        out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in [*kit.items(), ('dayCare', yard)]}
     if paved:
         out['paved'] = {**{g: {'fill': index[paved[g]['fill']], 'corners': {k: index[c] for k, c in paved[g]['corners'].items()}} for g in ('paving', 'stone')},
                         'pieces': {n: {**p, 'cells': [index[c] for c in p['cells']]} for n, p in paved['pieces'].items()}, 'railing': {k: index[c] for k, c in paved['railing'].items()}}

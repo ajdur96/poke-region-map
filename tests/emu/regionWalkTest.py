@@ -94,6 +94,11 @@ def world(pkg, maps, kb):
     for s in sq:                            # who offers the timed ride stands beside each ramp
         if s.get('deck', {}).get('host'):
             grid[(s['x'] - x0)*N + s['deck']['host']['x'], (s['y'] - y0)*H + s['deck']['host']['y']] = (False, 0)
+    at = {s['map']: s for s in sq}
+    for r in pkg['region'].get('rooms', []):          # the Day Care's man stands at the gap in the yard's fence
+        if r['kind'] == 'dayCare':
+            s = at[r['map']]
+            grid[(s['x'] - x0)*N + r['man'][0], (s['y'] - y0)*H + r['man'][1]] = (False, 0)
     return grid, owner, bridges, water, N, H
 
 

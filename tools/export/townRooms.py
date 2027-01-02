@@ -7,6 +7,8 @@ from town to town; only those are used whose words name no place.
 - Center: the nurse heals, the PC works, and entering it sets where a blackout ends: one of Emerald's heal locations per town ("healLocations" in the package,
   in the fields of tools/export/regionHealing.py; buildRom.py writes them). Upstairs are Emerald's counters for the Wireless Club, without the Mystery Gift man.
 - Mart: what it sells grows with the player's badges, the same in every town (engine/townRooms).
+- Day Care (owner, 2027-01-01), in one town (overworld/solver/dayCare.js): Emerald's couple, room and rules, open from the start. The man stands at the gap in
+  the yard's fence, outside it while an Egg waits, and the Pokémon left there walk about in the yard as the following Pokémon of the engine do.
 """
 import json
 import os
@@ -89,6 +91,65 @@ def townRooms(squares, names, taken):
                 told.append({'kind': MART, 'map': outside, 'door': [x, y], 'room': f'MAP_{room.upper()}', 'mat': list(MART_MAT[0])})
             doors.setdefault(i, []).append(warp(x, y, f'MAP_{room.upper()}', 0))
     return maps, doors, told, heals
+
+
+DAY_CARE = 'dayCare'
+DAY_CARE_MAT, LADY = [(2, 8), (3, 8)], (2, 2)
+DAY_CARE_SAYS = 'Route117_PokemonDayCare_EventScript_'
+
+
+def dayCare(spot, folder, outside, n, before):
+    """The Day Care: its room, and what the town's own map gets. spot: the solver's dayCare, n: the door's number on the map, before: how many people the map
+    has already (a person's number in a script is their place in the list). Returns the room's map, the door, the sign, the people, the line for the map's
+    script table, the scripts it names (Route 117's own, with this town's numbers) and what the package says of it (region.rooms)."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'townRooms.json'), encoding='utf-8') as f:
+        rooms = json.load(f)
+    room = f'{folder}_DayCare'
+    lady = person('OLD_WOMAN', *LADY, 'FACE_DOWN', 0, DAY_CARE_SAYS + 'DaycareWoman')          # first in her room, as LOCALID_DAYCARE_LADY has it
+    inside = roomMap(rooms, DAY_CARE, room, 'MUS_RUSTBORO', [lady], [warp(*at, outside, n) for at in DAY_CARE_MAT])
+    man, one, two = before + 1, before + 2, before + 3
+    yard = [{**person(f'VAR_{k}', x, y, 'LOOK_AROUND', 0, 'NULL'), 'trainer_sight_or_berry_tree_id': f'VAR_TEMP_{k}', 'flag': f'FLAG_TEMP_{k + 1}'} for k, (x, y) in enumerate(spot['yard'])]
+    people = [person('OLD_MAN', *spot['man'], 'FACE_DOWN', 0, 'Route117_EventScript_DaycareMan'), *yard]
+    sign = {'type': 'sign', 'x': spot['sign'][0], 'y': spot['sign'][1], 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'Route117_EventScript_DayCareSign'}
+    at, move = f'{folder}_DayCare', 'setobjectmovementtype'
+    scripts = f"""{at}_OnTransition:
+\tgoto_if_unset FLAG_PENDING_DAYCARE_EGG, {at}_Yard
+\tsetobjectxyperm {man}, {spot['egg'][0]}, {spot['egg'][1]}
+{at}_Yard:
+\tsetflag FLAG_TEMP_1
+\tsetflag FLAG_TEMP_2
+\tgetdaycaregfx VAR_OBJ_GFX_ID_0, VAR_OBJ_GFX_ID_1, VAR_TEMP_0, VAR_TEMP_1
+\tgoto_if_eq VAR_RESULT, 2, {at}_Two
+\tgoto_if_eq VAR_RESULT, 1, {at}_One
+\tend
+
+{at}_Two:
+\tspecial SetDaycareCompatibilityString
+\tcall_if_eq VAR_RESULT, PARENTS_INCOMPATIBLE, {at}_Apart
+\tcall_if_eq VAR_RESULT, PARENTS_MED_COMPATIBILITY, {at}_Closer
+\tcall_if_eq VAR_RESULT, PARENTS_MAX_COMPATIBILITY, {at}_Close
+\tclearflag FLAG_TEMP_2
+{at}_One:
+\tclearflag FLAG_TEMP_1
+\tend
+
+{at}_Apart:
+\t{move} {one}, MOVEMENT_TYPE_FACE_DOWN_UP_AND_LEFT
+\t{move} {two}, MOVEMENT_TYPE_FACE_DOWN_UP_AND_RIGHT
+\treturn
+
+{at}_Closer:
+\t{move} {one}, MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT
+\t{move} {two}, MOVEMENT_TYPE_FACE_DOWN_AND_LEFT
+\treturn
+
+{at}_Close:
+\t{move} {one}, MOVEMENT_TYPE_FACE_RIGHT
+\t{move} {two}, MOVEMENT_TYPE_FACE_LEFT
+\treturn
+"""
+    return inside, warp(*spot['door'], f'MAP_{room.upper()}', 0), sign, people, f'\tmap_script MAP_SCRIPT_ON_TRANSITION, {at}_OnTransition\n', scripts, \
+        {'kind': DAY_CARE, 'map': outside, 'room': f'MAP_{room.upper()}', 'mat': list(DAY_CARE_MAT[0]), **{k: spot[k] for k in ('door', 'man', 'egg', 'sign', 'yard')}, 'fence': [spot[k] for k in 'xywh']}
 
 
 def writeHeals(engine, entries):

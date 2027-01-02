@@ -9,6 +9,8 @@
 //   doors      dirt runs right up to the door, except at one house in every GRASSY buildings, which keeps a tile of grass in
 //              front: Petalburg City has dirt at 5 of its 6 doors. Which stretch of street may touch a building is read off the
 //              pair rules (aprons): a gym takes a street three wide, a Pokémon Center one that runs past both its corners.
+//   the top    the Day Care hangs from the square's top edge (top in the rules), its fenced yard running off it. Woods close the ground at its sides
+//              (beside), so nobody gets to where the yard is seen to end
 // Houses that don't fit are left out (at least one must); a square that can't hold the rest is refused with the reason.
 (function (root){
 'use strict';
@@ -16,8 +18,9 @@
 const WIDE = 3, EDGE = 4, GAP = 2, GRASSY = 6;              // street width; tiles kept clear at the square's edge, and between buildings
 const FAR = 9;                                  // the same for a building in a tileset of its own: the game draws the edge of a neighbouring map with the current map's tiles
 const JOG = 4;                                  // a step in a street's outline costs as much as this many points of a layout's score
-const TRIES = 24, MAX_STREET = 12;              // layouts tried; longest side street
+const TRIES = 24, MAX_STREET = 12, FROM_TOP = 24;              // layouts tried; longest side street, and the longest from a building at the square's top edge
 const DROPS = [0, 2, 3, 4, 5, 6];               // how far a side street runs down before its corner
+const LONG_DROPS = [...DROPS, 8, 10, 12, 14, 16, 18];
 
 function hash(...vals){
   let h = 0x811c9dc5;
@@ -100,19 +103,21 @@ function layTown(sq, N, C, kit, clear, seed){
   const grassy = new Set(houses.sort((a, b) => hash(seed, a, 0x6A) - hash(seed, b, 0x6A)).slice(0, Math.round(sq.town.buildings.length/GRASSY)));
   // the second half, for a town with no house yet: there a street may also run back up beside its house to one above
   for (let t = 0; t < (most ? TRIES : 2*TRIES); t++){
-    let road = new Set(main); const built = []; let ok = true;
+    let road = new Set(main); const built = []; let ok = true, roof = null;             // roof: the building at the top edge
     for (const [k, id] of sq.town.buildings.entries()){
       const b = kit[id]; if (!b) throw new Error(`town: no building "${id}" in the rule set`);
       const [dx, dy] = b.door, gap = grassy.has(k) ? 1 : 0, here = new Ground(road, N), was = here.jogs(N), fronts = gap ? [[dx - 1, WIDE]] : aprons(kit, id); let best = null;
       const margin = b.far ? FAR : EDGE, t0 = taken(road), free = (x0, y0, x1, y1) => t0[(y1 + 1)*(N + 1) + x1 + 1] - t0[y0*(N + 1) + x1 + 1] - t0[(y1 + 1)*(N + 1) + x0] + t0[y0*(N + 1) + x0] === 0;
-      for (let y = margin; y + b.h + gap + WIDE <= N - EDGE + 1 && y + b.h <= N - margin; y++) for (let x = margin; x + b.w <= N - margin; x++){
-        if (!free(x - 1, y - 1, x + b.w, y + b.h - 1 + gap)) continue;
+      for (let y = b.top ? 0 : margin; y + b.h + gap + WIDE <= N - EDGE + 1 && y + b.h <= N - margin && !(b.top && y); y++) for (let x = margin; x + b.w <= N - margin; x++){
+        if (!free(x - 1, Math.max(y - 1, b.top ? 1 : 0), x + b.w, y + b.h - 1 + gap)) continue;
+        if (b.top ? [...road].some(c => beside({ x, w:b.w, h:b.h }, c % N, (c/N) | 0)) : roof && y <= roof.h + 2) continue;
         if (built.some(o => x < o.x + o.w + GAP && o.x < x + b.w + GAP && y < o.y + o.h + GAP + 1 && o.y < y + b.h + GAP + 1)) continue;
         const sy = y + dy + 1 + gap, jitter = (hash(seed, t, k, x, y) % 1000)/1000;
-        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(here, N, x + from, sy, wide, t >= TRIES)){
+        for (const [from, wide] of fronts) for (const [strips, len] of frontStreets(here, N, x + from, sy, wide, t >= TRIES, b.top ? FROM_TOP : MAX_STREET)){
           const add = cellsOf(strips, N), score = len*0.5 + jitter*9 + Math.abs(x + b.w/2 - N/2)*0.1 + Math.abs(y + b.h/2 - N/2)*0.1;
           if (best && score - JOG*was >= best.score) continue;
           if ([...add].some(c => !road.has(c) && !open(c))) continue;
+          const top = b.top ? { x, w:b.w, h:b.h } : roof; if (top && [...add].some(c => beside(top, c % N, (c/N) | 0))) continue;
           if ([...built, { x, y, w:b.w, h:b.h + gap }].some(o => [...add].some(c => { const X = c % N, Y = (c/N) | 0; return X >= o.x - (o.h === b.h + gap && o.x === x && o.y === y ? 0 : 1) && X < o.x + o.w + 1 && Y >= o.y - 1 && Y < o.y + o.h; }))) continue;
           const all = new Ground([], N); all.on.set(here.on); for (const c of add) all.on[c] = 1; if (!all.tidy(N)) continue;
           const me = { id, x, y, w:b.w, h:b.h, door:[x + dx, y + dy], front:gap ? 'grass' : 'dirt' };
@@ -123,7 +128,7 @@ function layTown(sq, N, C, kit, clear, seed){
       }
       if (!best && (id === 'house' || id === 'bikeShop')) continue;          // without room for it a house serves as the bike shop (bikeShop.js)
       if (!best){ ok = false; why = `no place for the ${id}`; break; }
-      road = new Set([...road, ...best.add]); built.push(best.b);
+      road = new Set([...road, ...best.add]); built.push(best.b); if (b.top) roof = best.b;
     }
     if (!ok) continue;
     // a square with one opening: its main street must end at a door too
@@ -147,8 +152,8 @@ function next(built, x, y, b){
   return near;
 }
 // ways from the stretch of street in front of a building (wide tiles from sx) to a street
-function frontStreets(road, N, sx, sy, wide, up = false){
-  if (wide === WIDE) return sideStreets(road, N, sx, sy, up);
+function frontStreets(road, N, sx, sy, wide, up = false, far = MAX_STREET){
+  if (wide === WIDE) return sideStreets(road, N, sx, sy, up, far);
   const has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && road.has(y*N + x), out = [];
   const row = y => Array.from({ length:wide }, (_, i) => has(sx + i, y));
   // straight down onto a street that runs under all of it
@@ -159,13 +164,15 @@ function frontStreets(road, N, sx, sy, wide, up = false){
   for (const x of [sx, sx + wide - WIDE]) for (const [strips, len] of sideStreets(road, N, x, sy)) if (len) out.push([[front, ...strips], len]);
   return out;
 }
+// is this tile beside a building that hangs from the top edge, where only woods stand? By its corners they come a tree's height lower
+const beside = (b, x, y) => (x < b.x && (y < b.h || (y <= b.h + 1 && x >= b.x - 2))) || (x >= b.x + b.w && (y < b.h || (y <= b.h + 1 && x < b.x + b.w + 2)));
 // ways from a door's street end (three wide, top-left sx, sy) to a street: straight down, or down and across; with up, also
 // across and back up beside the building
-function sideStreets(road, N, sx, sy, up = false){
+function sideStreets(road, N, sx, sy, up = false, far = MAX_STREET){
   const out = [], full = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!road.has((y + j)*N + x + i)) return false; return true; };
   const any = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (road.has((y + j)*N + x + i)) return true; return false; };
-  for (let d = 0; d <= MAX_STREET && sy + d < N - 1; d++) if (any(sx, sy + d, WIDE, 1)){ if (full(sx, sy + d, WIDE, 1)) out.push([d ? [[sx, sy, sx + WIDE - 1, sy + d - 1]] : [], d]); break; }
-  for (const d of DROPS){
+  for (let d = 0; d <= far && sy + d < N - 1; d++) if (any(sx, sy + d, WIDE, 1)){ if (full(sx, sy + d, WIDE, 1)) out.push([d ? [[sx, sy, sx + WIDE - 1, sy + d - 1]] : [], d]); break; }
+  for (const d of far > MAX_STREET ? LONG_DROPS : DROPS){
     if (sy + d + WIDE > N - EDGE || any(sx, sy, WIDE, d + WIDE)) break;
     for (const dir of [-1, 1]) for (let k = 1; k <= MAX_STREET; k++){
       const x = dir > 0 ? sx + WIDE - 1 + k : sx - k; if (x < 1 || x > N - 2) break;
@@ -224,7 +231,7 @@ function trimEdge(road, built, N, t, side, C){
   }
 }
 
-const api = { layTown, mainStreet, close, tidy, touches, aprons, next, trimStubs, hash, WIDE, GAP, GRASSY };
+const api = { layTown, beside, mainStreet, close, tidy, touches, aprons, next, trimStubs, hash, WIDE, GAP, GRASSY };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.OverworldTown = api;
 })(typeof self !== 'undefined' ? self : this);

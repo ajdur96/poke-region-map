@@ -187,6 +187,14 @@ Each event walks down its ladder until something fits: ① ideal real feature �
 - At least some of the ecology learning is explicitly in dialogue.
 - Two layers of dialogue: a short plain version (for kids) plus an optional "tell me more" layer with the real terms and more depth (for adults).
 
+### The professor's lab (owner, 2027-01-01; nothing built)
+
+- **The hub for real science:** "I like the idea of THAT being the hub for learning about the real science." "Not all lessons need to be at the lab."
+- **Rooms:** geology and fossils was the owner's; Claude proposed the others, ecology, and maps and climate, off an entrance hall, and the owner agreed: "Those rooms are good." Their subjects "can be different for each region".
+- **Place:** "a town adjacent to the start town that has nothing else noteworthy there".
+- **Genetics and evolution** are learned at the Day Care, with the breeding desk (carryover.md).
+- **Claude's suggestions, not decided by the owner:** a look by region (region 1 a glass lab outside and FireRed's white lab inside); only the road to the lab open during the tutorial, with the professor rescued on it, which would change ST-16; homes for other subjects (statistics at the Game Corner, money at the Marts, space at the Space Center, urban ecology in the largest city, water on the shore).
+
 ## Field research
 
 - Should be central — there isn't much of it in Emerald.
