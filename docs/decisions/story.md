@@ -486,6 +486,42 @@ Each pair has 22 to 39 families, and no team of six had to repeat a type.
 - Near ties: Lance and Bruno could swap, Lucian and Aaron could swap, and Caitlin and Shauntal are even.
 - Generation 8 has no Elite Four. Koga, Hala, Olivia and Larry are also gym leaders, so a region that uses them as leaders skips them here (ST-14).
 
+### Movesets for gyms and the League (2027-01-02)
+
+Decided by the owner except where marked; not built. The League's relationship lists are in PR 108's part of the section above.
+
+- **Four jobs for each Elite Four and Champion Pokémon** (owner: "I think your 4 moves are great!"):
+  1. an attack of its own type
+  2. a covering attack, for what resists the first
+  3. a move that shows its relationship
+  4. a move for its specialty, such as a speed boost, a defense boost, a stronger attack or a status move
+- **Any move it can learn:** "All gym leaders, elite four and champ's Pokemon can have access to any move it can learn, no matter how it is acquired."
+- **Guide: Pokémon Showdown's random battle sets** (owner, picked on a card) for the two attacks and the specialty move. The relationship move comes from our own lists. The data is in `data/random-battles/` of [smogon/pokemon-showdown](https://github.com/smogon/pokemon-showdown), under the MIT license, so its notice goes into `NOTICE` when the data comes in. All its generations together cover every fully evolved Pokémon tested (256 in Cascade, 261 in Wasatch). Passed over: Emerald's Battle Frontier sets (43%), and our own rules with no guide.
+- **The hunting list** (owner: "a hunting list is a great idea"; then all five groups, picked on a card; the list is Claude's) is the relationship move for Power. It only picks the move: who joins Power is still decided by the food chain.
+  - **Chase:** Pursuit, Aqua Jet, Extreme Speed, Lunge, Pounce.
+  - **Ambush:** Sucker Punch, First Impression, Feint Attack, Phantom Force, Shadow Force, Dig, Dive.
+  - **Strike from above:** Sky Attack, Brave Bird, Sky Drop.
+  - **Trap:** Mean Look, Block, Spider Web, Bind, Wrap, Clamp, Whirlpool, Sand Tomb, Fire Spin, Snap Trap, Magma Storm, Jaw Lock, Thunder Cage, Anchor Shot, Spirit Shackle, Octolock.
+  - **Bite:** Bite, Crunch, Hyper Fang, Super Fang, Fire Fang, Ice Fang, Thunder Fang, Poison Fang, Psychic Fangs, Fishious Rend, Fell Stinger.
+  - 69% (Cascade) and 68% (Wasatch) of predators know one by level 58, and 98% and 97% can with TMs and tutors. Roserade, Accelgor and Hatterene can't.
+- **Gym leaders' attacks have a power limit that rises with badges** (owner, picked on a card; the numbers are Claude's, to tune in game): about 60 for gyms 1 and 2, 80 for gyms 3 to 5, then none.
+
+**Proposed by Claude, agreed by the owner 2027-01-02** ("Agreed with your proposals"):
+
+- Gauntlet trainers use their best level-up moves, so the leader stands out.
+- No one in a gym uses one-hit knockout moves, or moves where the user faints.
+
+**Why not the engine's default:** a trainer's Pokémon with no moves written gets the last four it learned by level. At level 58 that gives Nidoking Leer, Poison Sting, Peck and Focus Energy. Of the fully evolved Pokémon in Cascade / Wasatch, 46 / 49% know a relationship move but lose all of them, and 12 / 15% have no attack of their own type with 60 power or more.
+
+**Tested (rough):** how often a typical Pokémon, one level below the ace and at full health, beats it. Cascade's dex, simplified damage, no items or status moves, aces drawn from the predators and apexes of every gym habitat.
+
+| Ace's level | 50 power | 65 | 80 | 95 | 120 |
+|---|---|---|---|---|---|
+| 15 | 29% | 22% | 18% | 13% | 9% |
+| 24 | 40% | 30% | 25% | 20% | 14% |
+| 31 | 43% | 33% | 26% | 20% | 14% |
+| 46 | 60% | 48% | 36% | 28% | 21% |
+
 # Missions (approved for now)
 
 27 concepts merged into 17 missions. Missions unlock by badge count (any badges, since gyms are in any order). Names are placeholders.
