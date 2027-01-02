@@ -430,6 +430,27 @@ Decided by the owner except where marked; not built.
 | Power | Predation | Both focus one target | Hunting costs energy, so it has to pay off |
 | Trickery | Parasitism | Leech Seed, Giga Drain, status | Living off a host without killing it at once |
 
+**Who can be on each team, and the odds (decided 2027-01-02, owner, picked on a card after comparing other ways; not built):**
+
+- **Everyone who fits, no cutoff.** Each fully evolved Pokémon joins one member: the one whose specialty it is best at, among the members whose relationship it has. Best is its percentile in the region. This replaces the top third used in the test below. (Claude had told the owner "top fifth" and then tested with the top third without saying so.)
+- **Both weighted.** The stronger its specialty and its relationship, the likelier it is drawn. **The formula is Claude's, shown to the owner as test results:** base stat total × specialty percentile squared × relationship strength. Strength runs from 1 to 3: the number of matching moves it knows by level 58 (3 at most), or for predation mesopredator 1, predator 2, apex 3.
+- **Who sits out without the taught moves below:** Pokémon with none of the four relationships, such as Aggron, Steelix and Chandelure: 54 of 260 in Cascade and 58 of 267 in Wasatch.
+- **Taught moves (decided 2027-01-02, owner, picked on a card; shrinking the group that sits out was the owner's idea, the rule is Claude's).** A Pokémon with no matching relationship may use a TM or tutor move it can learn in an official game, and joins the member it is best at among those it has or can learn a move for. One that fits but is below the region's average in its member's specialty moves the same way, if that puts it at average or above. A taught relationship counts as strength 1. No move teaches predation, so Power gains nobody. Tested: sitting out drops from 54 of 260 to 5 in Cascade and from 58 of 267 to 9 in Wasatch; 27 and 28 switch members. Golem, Gigalith, Ditto, Unown and Smeargle sit out in both.
+- **Which moves count for each relationship (owner, 2027-01-02, agreed to Claude's lists, then picked 14 more on a card):**
+  - **Mutualism:** Helping Hand, Follow Me, Rage Powder, Ally Switch, Wide Guard, Quick Guard, Light Screen, Reflect, Aurora Veil, Safeguard, Heal Pulse, Life Dew, Pollen Puff, Floral Healing, Jungle Healing, Coaching, Decorate, Aromatic Mist, Howl, Heal Bell, Aromatherapy, Instruct, Gear Up, Magnetic Flux, Flower Shield, Crafty Shield, Mat Block, Dragon Cheer, Mist, Wish, After You, Spotlight, Acupressure, Lucky Chant, Revival Blessing.
+  - **Competition:** Tailwind, Icy Wind, Electroweb, Fake Out, Taunt, Encore, Quash, Trick, Switcheroo, Disable, Torment, Imprison, Roar, Whirlwind, Heal Block, Embargo, Sticky Web.
+  - **Parasitism:** Leech Seed, Absorb, Mega Drain, Giga Drain, Drain Punch, Leech Life, Horn Leech, Draining Kiss, Dream Eater, Bitter Blade, Strength Sap, Parabolic Charge, Matcha Gotcha, Infestation, Thief, Covet, Bug Bite, Pluck, Snatch, Pain Split, Psycho Shift.
+  - With all of these, 35 Pokémon in Cascade and 33 in Wasatch have no natural match before taught moves (was 54 and 58). The other counts here are from the first, shorter lists.
+  - **Abilities count too (owner, 2027-01-02, picked on a card; the list is Claude's):** a fitting ability counts as one match, like a move, and the team is built so that Pokémon has it. Hidden abilities count.
+    - Mutualism: Symbiosis, Friend Guard, Healer, Hospitality, Commander, Lightning Rod, Storm Drain, Flower Gift, Victory Star, Battery, Power Spot, Steely Spirit, Costar, Curious Medicine, Flower Veil, Aroma Veil, Sweet Veil, Pastel Veil, Queenly Majesty, Dazzling, Armor Tail.
+    - Competition: Intimidate, Pressure, Unnerve, Competitive, Defiant, Rivalry, Cursed Body, Guard Dog, Opportunist, Neutralizing Gas.
+    - Parasitism: Pickpocket, Magician, Mummy, Lingering Aroma, Wandering Spirit, Effect Spore.
+    - 27 Pokémon in each region are left without a natural match. After taught moves, 4 sit out in Cascade (Ditto, Unown, Smeargle, Gigalith) and 6 in Wasatch (also Dubwool and Sandaconda).
+  - **Left out (Claude's, told to the owner):** Scary Face, String Shot, Cotton Spore and first-strike moves, which are too common to mean much; Healing Wish and Lunar Dance, where the user faints, which is altruism.
+  - **Smogon was looked at for the specialties and not used:** over half its sets invest in both Speed and attack, and it plays most of the bulkiest Pokémon as attackers. Percentiles stay.
+- **Tested on the after tables of PR 102 (2027-01-02), before taught moves were added:** 33 to 67 families a member, average specialty percentile 80 to 84%, 1.0 to 2.2 of 6 families back in the next draw. About 4% of picks are below the region's average for their specialty.
+- Passed over: a percentage cutoff, a fixed or least number of families (24), a draw without weights, and weighting the specialty alone.
+
 **Tested (Cascade and Wasatch, final stages at level 58):** a specialist is in the top third of the region for its score (Speed; HP + Defense + Special Defense; the higher attack; number of status and disruption moves). The table is how much more often specialists have each relationship than the whole region does, Cascade / Wasatch. Predation means a predator, mesopredator or apex in the profiles; the others mean a matching move learned by level 58.
 
 | | Competition | Mutualism | Predation | Parasitism |
