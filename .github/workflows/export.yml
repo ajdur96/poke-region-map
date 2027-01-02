@@ -66,6 +66,8 @@ jobs:
           python tools/overworld/regionCheck.py tests/fixtures/hills3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/town3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/day-care-package
+          python tools/overworld/regionCheck.py tests/fixtures/day-care-west-package
+          python tools/overworld/regionCheck.py tests/fixtures/day-care-east-package
           python tools/overworld/regionCheck.py tests/fixtures/rivers3x3-package
           python tools/overworld/regionCheck.py tests/fixtures/winding-package
           python tools/overworld/regionCheck.py tests/fixtures/harbor-package
@@ -355,11 +357,13 @@ jobs:
         run: |
           python3 tools/export/buildRom.py tests/fixtures/parking-lot-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/tasks_report.json"
           python3 tests/emu/depavingTest.py "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/depaving"
-      - name: Build the region with a Day Care, walk it, leave two Pokémon there and take their Egg (O8a)
+      - name: Build the regions with a Day Care to the north, west and east, walk them, leave two Pokémon there and take their Egg (O8a)
         run: |
-          python3 tools/export/buildRom.py tests/fixtures/day-care-package --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/dayCare_report.json"
-          python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" tests/fixtures/day-care-package --no-build --out "$RUNNER_TEMP/dayCareWalk"
-          python3 tests/emu/dayCareTest.py "$RUNNER_TEMP/engine" tests/fixtures/day-care-package --out "$RUNNER_TEMP/dayCare"
+          for side in "" -west -east; do
+            python3 tools/export/buildRom.py "tests/fixtures/day-care$side-package" --engine "$RUNNER_TEMP/engine" --jobs "$(nproc)" --quick-start --report "$RUNNER_TEMP/dayCare${side}_report.json"
+            python3 tests/emu/regionWalkTest.py "$RUNNER_TEMP/engine" "tests/fixtures/day-care$side-package" --no-build --out "$RUNNER_TEMP/dayCareWalk$side"
+            python3 tests/emu/dayCareTest.py "$RUNNER_TEMP/engine" "tests/fixtures/day-care$side-package" --out "$RUNNER_TEMP/dayCare$side"
+          done
 
   build-caves:
     # The last third of the region builds: a river to surf over, caves with their floors, mountains and open sea.

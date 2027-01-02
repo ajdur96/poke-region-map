@@ -32,10 +32,10 @@ function runPair(fx, opts = {}){
 // reason that doesn't name the town, the region is drawn without the Day Care first, for one that fails then too has nothing to gain from another town
 function drawPair(asked, opts){
   const shop = BikeShop.plan(asked), towns = asked.dayCare ? DayCare.candidates(shop.fx, shop.town || []) : [], log = []; let bare = null;
-  for (const i of towns){
-    const q = shop.fx.squares[i], r = drawOnce({ fx:DayCare.plan(shop.fx, i), town:shop.town }, opts, i);
+  for (const t of towns){
+    const q = shop.fx.squares[t.i], r = drawOnce({ fx:DayCare.plan(shop.fx, t), town:shop.town }, opts, t.i);
     if (r.ok && r.dayCare) return { ...r, log:[...log, ...r.log] };
-    const own = (r.reject || '').startsWith(`square (${q.x}, ${q.y}):`); log.push(own ? `no Day Care: ${r.reject}` : `square (${q.x}, ${q.y}): not solved with the Day Care: ${r.reject || r.step}`);
+    const own = (r.reject || '').startsWith(`square (${q.x}, ${q.y}):`); log.push(own ? `no Day Care to the ${t.side}: ${r.reject}` : `square (${q.x}, ${q.y}): not solved with the Day Care to the ${t.side}: ${r.reject || r.step}`);
     if (!own && !bare){ bare = drawOnce(shop, opts); if (!bare.ok) break; }
   }
   const r = bare || drawOnce(shop, opts); return { ...r, log:[...log, ...(asked.dayCare ? ['no town has the Day Care'] : []), ...r.log] };

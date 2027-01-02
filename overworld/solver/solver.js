@@ -387,7 +387,7 @@ function squareDomains(R, fx, sq, topo, step, seed, edge = { facing:[], patch:ne
     for (let w = 0; w < nW; w++){
       let v = below ? R.landBelow[w] : base[w];
       if (topo.reserved[c] || openAt.has(c)) v &= below ? R.walkable[w] : R.freeWalk[w];   // an opening is walkable across its whole width
-      else if (ring && !look && !openAt.has(c) && !(edge.loose && edge.loose.has(c)) && !(below && (topo.reserved[c + N] || openAt.has(c + N)))) v &= R.blocking[w];      // no trunk fits between a bank and an opening
+      else if (ring && !look && !openAt.has(c) && !(edge.loose && edge.loose.has(c)) && !(topo.beside && topo.beside.get(c) === false) && !(below && (topo.reserved[c + N] || openAt.has(c + N)))) v &= R.blocking[w];      // no trunk fits between a bank and an opening
       if ((edge.solid && edge.solid.has(c)) || (topo.beside && topo.beside.get(c))) v &= R.blocking[w];
       if (!ring && !look) v &= ~R.edgeOnly[w];
       if (look) v &= R.primary[w];                              // any neighbour's tileset may draw it
@@ -737,7 +737,7 @@ function townTopo(R, fx, sq, seed, water, edge, free = () => true, tries = TOWN_
   if (t.why) return t;
   // room for the town's parking lot (lots.js): of the first plans with every building the first plan has, one that leaves some
   const spare = (t, cave) => { const near = (b, x, y, d) => x >= b.x - d && y >= b.y - d && x < b.x + b.w + d && y < b.y + b.h + d + 1;
-    const roof = t.buildings.find(b => R.buildings[b.id].top), beside = (x, y) => clear(x, y) && !(roof && Town.beside(roof, x, y)) && !t.buildings.some(b => near(b, x, y, 1)) && !(cave && near({ x:cave.x, y:cave.y, w:cave.look.w, h:cave.look.h }, x, y, 1));
+    const yard = t.buildings.find(b => b.edge), beside = (x, y) => clear(x, y) && !(yard && Town.beside(yard, x, y)) && !t.buildings.some(b => near(b, x, y, 1)) && !(cave && near({ x:cave.x, y:cave.y, w:cave.look.w, h:cave.look.h }, x, y, 1));
     return Lots.room(N, (x, y) => beside(x, y) && !topo.reserved[y*N + x] && !t.road.has(y*N + x) && !(t.grass && t.grass.has(y*N + x)), (hash32(seed, 0x107) % 1000)/1000, beside); };
   let lot = spare(t, cave);
   for (let k = 1; !lot && !cave && k <= LOT_PLANS; k++){ const n = lay(clear, k, k + 1); if (n.why || n.buildings.length < t.buildings.length) continue; lot = spare(n, null); if (lot) t = n; }
@@ -747,10 +747,10 @@ function townTopo(R, fx, sq, seed, water, edge, free = () => true, tries = TOWN_
   for (const b of t.buildings){
     const kit = R.buildings[b.id];
     for (let y = -1; y <= b.h; y++) for (let x = -1; x <= b.w; x++){ const c = (b.y + y)*N + b.x + x;
-      if (x >= 0 && y >= 0 && x < b.w && y < b.h) topo.walls.set(c, kit.cells[y*b.w + x]); else if (!topo.reserved[c]) topo.reserved[c] = 2; }
-    if (!kit.top) continue;                                   // woods at both sides of a yard that runs off the top
-    // the last tree by the fence stands a tile lower, its top beside it
-    topo.beside = new Map(); for (let y = 0; y <= b.h + 1; y++) for (let x = 0; x < N; x++) if (Town.beside(b, x, y)){ const c = y*N + x, rim = x === b.x - 1 || x === b.x + b.w; topo.reserved[c] = 0; topo.beside.set(c, rim ? y !== b.h - 1 && y <= b.h : y < b.h); }      // true: closed, else whatever the trees need
+      if (b.x + x < 0 || b.x + x >= N || b.y + y < 0) continue;
+      if (x >= 0 && y >= 0 && x < b.w && y < b.h){ if (kit.cells[y*b.w + x] !== null) topo.walls.set(c, kit.cells[y*b.w + x]); } else if (!topo.reserved[c]) topo.reserved[c] = 2; }
+    if (!kit.edge) continue;                                  // woods round a yard that runs off the square's edge
+    topo.beside = new Map(); for (let c = 0; c < N*N; c++){ const k = Town.beside(b, c % N, (c/N) | 0); if (k){ topo.reserved[c] = 0; topo.beside.set(c, k === 1); } }      // true: closed, else whatever the trees need
   }
   if (cave){
     const { look:l, x:x0, y:y0 } = cave, body = new Map(), ring = [];

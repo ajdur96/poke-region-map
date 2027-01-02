@@ -132,9 +132,14 @@ MARKET_PIECES = {
 RAILING = {'left': 702, 'mid': 679, 'right': 703}
 BUILDINGS = {'house': ('PetalburgCity', 9, 16, 4, 4, 1, 3), 'pokemonCenter': ('PetalburgCity', 19, 13, 4, 4, 1, 3),
              'mart': ('SlateportCity', 12, 23, 4, 4, 1, 3), 'gym': ('PetalburgCity', 12, 4, 6, 5, 3, 4)}
-# the Day Care (owner, 2027-01-01) as Route 117 has it, house, fence and yard in one piece: map, x, width, height, door. It hangs from the top of a square
-# with nothing to its north, where the yard seems to go on, and its fence runs into woods at both ends
-DAY_CARE, DAY_CARE_SECONDARY = ('Route117', 40, 16, 6, 11, 5), 'mauville'
+# the Day Care (owner, 2027-01-01) as Route 117 has it, house, fence and yard in one piece, for a yard that runs off the north, west or east edge of its map: the
+# side, Route 117's columns in their order, where the door is, and how many tiles of the fence at that side's end give way to trees. Towards the east the house
+# comes first. What differs from Route 117 (x, y: metatile, collision): beside an edge that isn't the map's top the pond ends, and to the east its water runs on
+DAY_CARE, DAY_CARE_ROWS, DAY_CARE_SECONDARY = 'Route117', 6, 'mauville'
+POND_END = lambda x, right: {(x, 0): (200, 0), (x + 1, 0): (201, 0), (x + 2, 0): (201, 0), (x + 3, 0): (right, 0)}   # noqa: E731
+DAY_CARES = {'dayCare': ('N', [*range(40, 56)], 11, 0, {}),
+             'dayCareWest': ('W', [*range(38, 56)], 13, 7, {**POND_END(5, 202), (13, 0): (1, 0)}),
+             'dayCareEast': ('E', [48, 49, 50, 51, 52, 53, 54, 55, 47, *range(38, 47)], 3, 7, {**POND_END(14, 201), (17, 1): (209, 0), (17, 2): (217, 0), (17, 3): (1, 0), (3, 0): (1, 0), (0, 4): (1, 0), (9, 1): (1, 0), (9, 2): (1, 0)})}
 WATER = ('WATER', 'POND', 'PUDDLE', 'WATERFALL', 'CURRENT', 'SURF', 'DIVE', 'SEAWEED')
 JUMP = {'JUMP_SOUTH': 's', 'JUMP_NORTH': 'n', 'JUMP_EAST': 'e', 'JUMP_WEST': 'w'}
 
@@ -215,14 +220,33 @@ def bikeShop():
     return {'w': w, 'h': h, 'door': [dx, dy], 'far': True, 'cells': cells}          # far: keeps off the square's edges, as every tileset of its own
 
 
-def dayCare(engine):
-    """The Day Care with its yard, its cells as states."""
-    town, x0, w, h, dx, dy = DAY_CARE
-    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{town}_Layout')
+def dayCares(engine, kb):
+    """The Day Care with its yard for each side, its cells as states; None where a tree of the town's own stands."""
+    lay = next(v for v in json.load(open(os.path.join(engine, 'data', 'layouts', 'layouts.json')))['layouts'] if v.get('name') == f'{DAY_CARE}_Layout')
     data = open(os.path.join(engine, lay['blockdata_filepath']), 'rb').read()
     blocks = struct.unpack(f'<{len(data)//2}H', data)
     key = lambda m: m if m < NUM_PRIMARY else f'{DAY_CARE_SECONDARY}:{m}'   # noqa: E731
-    return {'w': w, 'h': h, 'door': [dx, dy], 'far': True, 'top': True, 'cells': [(key(v & 0x3FF), v >> 10 & 3, v >> 12) for y in range(h) for v in blocks[y*lay['width'] + x0:][:w]]}
+    elev = {v & 0x3FF: v >> 12 for v in blocks}
+    legal, out = {d: legalPairs(kb, DAY_CARE_SECONDARY, d) for d in ('east', 'south')}, {}
+    for name, (edge, cols, door, trees, other) in DAY_CARES.items():
+        w, h = len(cols), DAY_CARE_ROWS
+        cells = [(key(v & 0x3FF), v >> 10 & 3, v >> 12) for y in range(h) for v in (blocks[y*lay['width'] + x] for x in cols)]
+        for (x, y), (m, coll) in other.items():
+            cells[y*w + x] = (m, coll, elev.get(m, elev[209]))
+        for x in range(w if edge != 'N' else 0):
+            if cells[x][0] in (key(525), key(13)):      # no tree of Emerald stands right above Mauville's flowers, few above tall grass
+                cells[x] = (1, 0, elev[209])
+        for k in range(trees):
+            cells[(h - 1)*w + (k if edge == 'W' else w - 1 - k)] = None
+        at = lambda x, y: cells[y*w + x]   # noqa: E731
+        for y in range(h):
+            for x in range(w):
+                for d, X, Y in (('east', x + 1, y), ('south', x, y + 1)):
+                    if X < w and Y < h and at(x, y) and at(X, Y):
+                        pair = tuple(numericId(keyOf(c)) for c in (at(x, y), at(X, Y)))
+                        assert pair in legal[d], f'{name}: no map of Emerald has {pair} {d} at {x}, {y}'
+        out[name] = {'w': w, 'h': h, 'door': [door, h - 1], 'far': True, 'edge': edge, 'cells': cells}
+    return out
 
 
 def pavedCity(engine, kb, sec):
@@ -431,8 +455,8 @@ def build(engine, sec):
                                                                            *red['cliff'].values(), *red['rock'].values(), *(c for row in red['crater'] for c in row),
                                                                            *(c for row in raised['deck'] for c in row), *raised['shadow'], raised['beside'], *sheer.values(), *deck.values()} if relief else set())
     keys = sorted(set(count) | stampCells | set(wet) | walls | marks, key=lambda c: (numericId(keyOf(c)), c[1], c[2], secOf(c), len(c)))
-    yard = dayCare(engine) if wet else None
-    fence = [c for c in dict.fromkeys(yard['cells']) if c not in set(keys)] if yard else []       # last, so that every other state keeps its number
+    yards = dayCares(engine, kb) if wet else {}
+    fence = [c for c in dict.fromkeys(c for y in yards.values() for c in y['cells'] if c) if c not in set(keys)]       # last, so that every other state keeps its number
     keys += fence
     index = {c: i for i, c in enumerate(keys)}
 
@@ -513,7 +537,7 @@ def build(engine, sec):
                                   'boulder': {k: {shape: index[(m, 1, 0, 'landmark')] for shape, m in b.items()} for k, b in BOULDERS.items()}}}
         out['bridge'] = {k: [at(m, 1 if k == 'ewShadow' else 3) for m in ids] for k, ids in BRIDGE_CELLS.items()}
     if kit:
-        out['buildings'] = {n: {**b, 'cells': [index[c] for c in b['cells']]} for n, b in [*kit.items(), ('dayCare', yard)]}
+        out['buildings'] = {n: {**b, 'cells': [None if c is None else index[c] for c in b['cells']]} for n, b in [*kit.items(), *yards.items()]}
     if paved:
         out['paved'] = {**{g: {'fill': index[paved[g]['fill']], 'corners': {k: index[c] for k, c in paved[g]['corners'].items()}} for g in ('paving', 'stone')},
                         'pieces': {n: {**p, 'cells': [index[c] for c in p['cells']]} for n, p in paved['pieces'].items()}, 'railing': {k: index[c] for k, c in paved['railing'].items()}}

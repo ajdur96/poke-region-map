@@ -303,9 +303,9 @@ function gameplay(kb, sec, maps, seams, hills = 0){
   const world = new Array(W*H).fill(null);
   maps.forEach((m, mi) => m.blocks.forEach((b, i) => { const u = unpack(b); world[cellOf(mi, i)] = { ...u, map:mi, beh:of(m.sec || sec).behaviour(u.id) }; }));
   // the Cycling Road's ramps (deck.js) turn walkers back, so for whoever is on foot they are shut
-  const yards = maps.map(m => DayCare.open(m.buildings));          // the Day Care: its man keeps everybody out of the yard, which is open to the map's top
+  const yards = maps.map(m => DayCare.open(m.buildings));          // the Day Care: its man keeps everybody out of the yard, which is open to the map's edge
   yards.forEach((d, mi) => { if (d) world[cellOf(mi, d.man[1]*maps[mi].w + d.man[0])] = { ...world[cellOf(mi, d.man[1]*maps[mi].w + d.man[0])], coll:1, man:true }; });
-  const inYard = (mi, c) => !!yards[mi] && c < yards[mi].h*maps[mi].w && c % maps[mi].w >= yards[mi].x && c % maps[mi].w < yards[mi].x + yards[mi].w;
+  const inYard = (mi, c) => { const d = yards[mi], x = c % maps[mi].w, y = (c/maps[mi].w) | 0; return !!d && x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h; };
   maps.forEach((m, mi) => { if (m.deck && m.deck.ramp) for (const [x, y] of m.deck.ramp.landing) world[cellOf(mi, y*m.w + x)].bikes = true; });
   // and its squares in order, and where it goes over from one to the next: in the first square's rows or columns (deck.js)
   const roads = roadsOf(maps, seams), inLine = s => roads.some(row => row.some((i, n) => (i === s.a && row[n + 1] === s.b) || (i === s.b && row[n + 1] === s.a))), seamOf = (deck, east) => east || deck.down ? deck.seam : deck.turn.seam;
@@ -393,7 +393,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (joined.has(`${mi}${side}`)) continue;
       for (let k = 0; k < (side === 'N' || side === 'S' ? m.w : m.h); k++){
         const i = side === 'N' ? k : side === 'S' ? (m.h - 1)*m.w + k : side === 'W' ? k*m.w : k*m.w + m.w - 1;
-        if (side === 'N' && inYard(mi, i)) continue;
+        if (inYard(mi, i)) continue;
         if (!portCells.has(i) && passable(world[cellOf(mi, i)]) && (!byWater(cellOf(mi, i)) || anywhere.has(cellOf(mi, i)))) issues.push({ rule:'edge open outside a port', map:mi, side, k });
       }
     }
@@ -428,7 +428,7 @@ function gameplay(kb, sec, maps, seams, hills = 0){
       if (high.some(c => walked.has(c))) issues.push({ rule:'a sheer cliff that needs no Rock Climb', map:mi });
       maps.forEach((o, k) => { if (m.x !== undefined && Math.abs(o.x - m.x) < 2 && Math.abs(o.y - m.y) < 2 && (o.hill || o.raised)) issues.push({ rule:'a hill beside a sheer cliff', map:k }); });
     }
-    if (yards[mi]) for (let c = 0; c < (yards[mi].h - 1)*m.w; c++) if (anywhere.has(cellOf(mi, c)) || onFoot.has(cellOf(mi, c))){ issues.push({ rule:'the end of the Day Care\'s yard is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
+    if (yards[mi]) for (let c = 0; c < m.w*m.h; c++) if (DayCare.seesEnd(yards[mi], c % m.w, (c/m.w) | 0, m.w) || (inYard(mi, c) && ((c/m.w) | 0) < yards[mi].y + yards[mi].h - 1)) if (anywhere.has(cellOf(mi, c)) || onFoot.has(cellOf(mi, c))){ issues.push({ rule:'the end of the Day Care\'s yard is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.offTop) for (let c = 0; c < 5*m.w; c++) if (onFoot.has(cellOf(mi, c)) || (sailed && sailed.has(cellOf(mi, c)))){ issues.push({ rule:'the top of a mountain is in sight', map:mi, x:c % m.w, y:(c/m.w) | 0 }); break; }
     if (m.landmark && m.landmark.oneWay){                    // a door that only lets the player out: never reached from town, and the town is reached from it, over the ledge
       const [x, y] = m.landmark.door, front = cellOf(mi, (y + 1)*m.w + x), out = reach(front);
