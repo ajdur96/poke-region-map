@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A town's Pokémon Center and Mart (tools/export/townRooms.py) in headless mGBA (scriptDriver.c): the nurse heals a hurt Pokémon, the escalator goes up and
-down, the Center is where a blackout ends, and the Mart sells, with no badge and with two.
+down, the Center is where a blackout ends, and the Mart sells: its local shelf and the basics with no badge, with two and with all eight, when all it ever sold
+is still there.
 
 Usage (after tools/export/buildRom.py --quick-start has built a package with a town into ENGINE):
     python3 tests/emu/townRoomsTest.py ENGINE PACKAGE [--out DIR] [--timeout 120]
@@ -9,6 +10,7 @@ Exit code 0 when every step held.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +24,19 @@ import walkTest  # noqa: E402
 from regionNewMapTest import compileDriver  # noqa: E402
 
 HP = 0x56          # struct Pokemon: the HP it has, then the most it can have
+
+
+def shelf(engine, name):
+    """All a Mart with this local shelf sells, in order, as [(item, badges)], read from the tables in src/town_mart.c."""
+    with open(os.path.join(engine, 'src', 'town_mart.c'), encoding='utf-8') as f:
+        c = f.read()
+    slots = re.search(r'enum LocalSlot \{ (.*?), NUM_SLOTS', c)[1].split(', ')
+    least = {k: int(v) for k, v in re.findall(r'\[(SLOT_\w+)\] = (\d)', c)}
+    basics = [(i, int(n)) for i, n in re.findall(r'\{(ITEM_\w+), (\d)\}', c)]
+    own = re.search(rf'\{{ // shelf {name}\n(.*?)\n    \}},', c, re.S)[1]
+    has = dict(re.findall(r'\[(SLOT_\w+)\] = (ITEM_\w+)', own))
+    balls = int(re.search(r'#define NUM_BASIC_BALLS (\d+)', c)[1])
+    return basics[:balls] + [(has[k], least[k]) for k in slots if k in has] + basics[balls:]
 
 
 def main():
@@ -80,15 +95,25 @@ def main():
     leave(c, front)
 
     m = rooms['mart']
-    buy = lambda name, want: [f'mem|the clerk listens|{locked}|0|01|A|300', 'shot|welcome|120', 'tap|read on|A|150', f'shot|the clerk {name}|1', 'tap|buy|A|200', *want, free.replace('|A|', '|B|')]          # noqa: E731
+    shop, opens = walkTest.symbolAddress(engine, 'sForSale'), 'the clerk listens'
     first = constants['FLAG_BADGE01_GET']
     badges = lambda n: f'poke|{n} badges|{flagsAt + first//8}|{(1 << first % 8) - 1 | ((1 << n) - 1) << first % 8}'          # the quick start has some; the flags before them stay set          # noqa: E731
+    goods = shelf(engine, m['shelf'])
+    def visit(n):          # noqa: E306
+        """With n badges: what is for sale, in order."""
+        actions.append(badges(n))
+        want = [i for i, least in goods if n >= least]
+        actions.extend([f'mem|{opens}|{locked}|0|01|A|300', 'shot|welcome|120', 'tap|read on|A|150',
+                        f'shot|the clerk with {n} badges|1', f'mem|for sale with {n} badges|{shop}|0|{"".join(map(item, want))}0000|-|60'])
+        return want
     (g, n), (x, y), front = enter(m, 'Mart')
     actions += [f'route|to the clerk|{"U"*(y - 3) + "L"*(x - 3)}|3|3|{g}|{n}', 'tap|face the clerk|LEFT|20']
-    actions.append(badges(0))
-    actions += buy('without a badge', [f'via|a Poké Ball is in the bag|{saveBlock}|{ballsAt}|{item("ITEM_POKE_BALL")}|A|1500'])
-    actions.append(badges(2))
-    actions += buy('with two badges', ['shot|the list|120', 'tap|down|DOWN|30', f'via|a Great Ball is in the bag|{saveBlock}|{ballsAt + 4}|{item("ITEM_GREAT_BALL")}|A|1500'])
+    for k, name in ((0, 'ITEM_POKE_BALL'), (2, 'ITEM_GREAT_BALL'), (8, None)):
+        want = visit(k)
+        actions += ['tap|buy|A|200', f'shot|the list with {k} badges|60']
+        if name:
+            actions += [*(f'tap|down|DOWN|30' for _ in range(want.index(name))), f'via|{name} is in the bag|{saveBlock}|{ballsAt + 4*(k//2)}|{item(name)}|A|1500']
+        actions.append(free.replace('|A|', '|B|'))
     actions.append(f'route|back to the mat|{"R"*(x - 3) + "D"*(y - 3)}|{x}|{y}|{g}|{n}')
     leave(m, front)
 

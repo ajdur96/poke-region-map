@@ -496,7 +496,7 @@ def build(solved, name, start=None):
         shopDoor = {'x': shop['door'][0], 'y': shop['door'][1], 'elevation': 0, 'dest_map': inside[-1]['map']['id'], 'dest_warp_id': '0'}
         shopSign = [{'type': 'sign', 'x': x, 'y': y, 'elevation': 0, 'player_facing_dir': 'BG_EVENT_PLAYER_FACING_ANY', 'script': 'MauvilleCity_EventScript_BikeShopSign'} for x, y in [shop[k] for k in ('sign',) if k in shop]]
     care = solved.get('dayCare')
-    rooms, roomDoors, roomsTold, heals = townRooms.townRooms(squares, names, {i: (i in doors) + bool(shop and i == shop['square']) for i in real})
+    rooms, roomDoors, roomsTold, heals = townRooms.townRooms(squares, names, {i: (i in doors) + bool(shop and i == shop['square']) for i in real}, solved.get('marts', []))
     inside += rooms
     for i, (q, (folder, mapId, layoutId), c) in enumerate(zip(drawn, names + look, conns + [[] for _ in scenery])):
         w, h = q['w'], q['h']

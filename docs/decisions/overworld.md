@@ -848,11 +848,56 @@ Built in `overworld/solver/` (`water.js`, `plan.js`, `solver.js`) and `tools/ove
 
 - **Rooms:** Emerald's own, its nurse, clerk and people included. All towns share Emerald's three layouts, so a town adds only its map headers and people. Five casts of people take turns; only those are used whose words name no place.
 - **Center:** the nurse heals, and entering it makes it the place where a blackout ends and Teleport leads. Each town takes one of Emerald's heal locations, 16 in all (PL-15). Upstairs are the Wireless Club's counters, without the Mystery Gift man, whose save space is freed (Claude's choice, agreed by the owner 2027-01-01).
-- **Mart:** what it sells depends on the player's badges (`engine/townRooms`), because the region is open from the start and no town comes first. The steps follow Emerald's towns: Super Potions with 1 badge, Great Balls with 2, Revives with 4, Ultra Balls with 5, Full Heals with 6, Full Restores with 8. **Claude's values, open to change.**
+- **Mart:** see *What the Marts sell* below (until 2027-01-02 every Mart had the same list, with Claude's steps).
 
 **Checked** in the game (`tests/emu/townRoomsTest.py`), in a small town and in a paved city: a hurt Pokémon healed, up and down the escalator, a Poké Ball bought with no badge and a Great Ball with two. The blackout point was read from the save; no blackout was played.
 
-**Not yet:** the single-use HM items and the start town's pool floaty on the shelves, and Fly's flags, which wait for the towns' own map names (X5).
+**Not yet:** Fly's flags, which wait for the towns' own map names (X5).
+
+### What the Marts sell (built 2027-01-02)
+
+**Decided (owner, 2027-01-01 and 2027-01-02):**
+
+- "Every badge should add something to every mart, and every towns mart should be different." Shared basics plus a local shelf in each town (picked on a card).
+- "Nothing (like potion) should ever leave the store."
+- The basics, by badges (approved on a card): 0 Poké Ball, Potion, Antidote, Paralyze Heal, Awakening, Burn Heal, Ice Heal, Repel, Escape Rope; 1 Super Potion; 2 Great Ball; 3 Revive, Super Repel; 4 Hyper Potion; 5 Ultra Ball; 6 Full Heal, Max Repel; 7 Max Potion; 8 Full Restore.
+- The local shelves below, drafted by Claude and approved as a whole ("Sounds good, start building"), with their badges: held item and food 0, berry 1, battle item 2, ball 3, TM 4, evolution item 5, vitamin 6, mint 7. Not every town has every kind.
+- Some towns buy goods that are scarce there ("I like the local buyer") for double the usual price.
+- The Escape Rope is no Key Item; it costs $1,000. The Love, Lure, Fast, Friend, Heavy, Moon and Level Balls cost $1,000 like the other special balls (the engine has them at $0). The King's Rock, Metal Coat and the like are used from the Bag as a stone is (ST-18), and still work by trade.
+- "The department store will sell pretty much everything." Not built.
+
+| Shelf: the town with the most | Held item | Ball | Evolution item | Also |
+|---|---|---|---|---|
+| `sea` | Mystic Water | Dive | Water Stone | Passho Berry, TM Water Pulse; buys Stardust, Star Pieces |
+| `beach` | Shell Bell | Love | Prism Scale | Big Malasada, TM Rest, Relaxed Mint |
+| `lake` water | Dragon Fang | Lure | Dragon Scale | Fresh Water, Haban Berry, TM Dragon Claw, HP Up |
+| `riverbank` | Damp Rock | Net | King's Rock | Wacan Berry, TM Rain Dance, Zinc, X Sp. Def |
+| `trees` | Silver Powder | Nest | Leaf Stone | Old Gateau, Tanga Berry, TM Giga Drain |
+| `grass` | Silk Scarf | Fast | Shiny Stone | Chilan Berry, TM Facade, Carbos, X Speed |
+| `crops` | Miracle Seed | Friend | Sun Stone | Moomoo Milk, Rindo Berry, TM Sunny Day; buys Rare Bones |
+| `dry`: shrub and bare ground | Soft Sand | Heavy | Fire Stone | Lava Cookie, Occa Berry, TM Sandstorm |
+| `builtUp` land | Black Glasses | Luxury | Upgrade | Lumiose Galette, TM Thief, Naughty Mint; buys mushrooms |
+| `height` | Sharp Beak | Moon | Moon Stone | Coba Berry, TM Aerial Ace; buys Pearls |
+| `relief` | Hard Stone | Dusk | Dusk Stone | Charti Berry, TM Rock Tomb, X Defense |
+| `flat` land | Magnet | Quick | Thunder Stone | TM Shock Wave, Calcium, X Sp. Atk |
+| `mixed` land cover | Scope Lens | Repeat | Linking Cord | TM Hidden Power, Protein, X Accuracy, Serious Mint |
+| `cold` | Never-Melt Ice | Timer | Ice Stone | Casteliacone, Yache Berry, TM Hail; buys Honey |
+| `junction`: routes meeting | Quick Claw | Level | Metal Coat | Iron, X Attack, Hasty Mint |
+| `remote`: distance from other towns | Spell Tag | Heal | Dawn Stone | Revival Herb, Kasib Berry, Quiet Mint; buys Nuggets |
+
+**How it works:** `engine/townRooms/files/src/town_mart.c` holds the lists. `overworld/solver/martShelves.js` measures each town's land from the Forge's export, scores it against the other towns of the region in standard deviations, and matches all towns at once, no shelf twice, for the best sum (Hungarian method).
+
+**Not decided, built by Claude:**
+
+- The order on the list: balls, the local shelf, then healing, cures and Repels. With the local shelf on top, a player who only pressed A spent all $3,000 on a Mystic Water.
+- The clerk's greeting says what the town pays double for.
+- "Cold" is the lowest yearly mean temperature. "Mixed" is Shannon's index over the land cover classes.
+- A region of 16 towns hands out all 16 shelves, so an inland one still has a `sea` and a `beach` shelf somewhere.
+- A region solved without a Forge export says nothing of its land: its towns take the shelves in the order above.
+
+**Checked** in the game: the whole list with 0, 2 and 8 badges, and a ball bought with 0 and with 2 (`tests/emu/townRoomsTest.py`). By hand, in a build with the items added to the Bag: Stardust sold for $3,000 instead of $1,500, and a King's Rock used from the Bag evolved a Poliwhirl. Only the `sea` shelf was opened in the game.
+
+**Not yet:** the single-use field items, each with its place on a shelf (`sea` air canister, `beach` pool floaty, `trees` hedge trimmer, `dry` pick axe, `height` hang glider, `relief` rope, `flat` big fan, `junction` pry bar), and the pool floaty where ST-16 wants it, in the start town and in towns reached only by water. The items don't exist in the game yet.
 
 ### Emerald's other places (talked through 2026-12-31; nothing built)
 

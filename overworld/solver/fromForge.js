@@ -7,6 +7,7 @@
 //   routes    each with its squares and how much of it follows real roads, which decides where dirt roads run
 //   cycling   the Cycling Road the Forge picked. A region always has a bike shop (owner, 2026-12-29)
 //   day care  in the smallest town it fits in (dayCare.js). Not with --near: a part of a region doesn't tell which town that is, or what lies to its north
+//   marts     each town's Poké Mart has a local shelf of its own (martShelves.js)
 //
 // Usage: node overworld/solver/fromForge.js regionMap.json OUT.json [--near N]
 //   --near N: only the squares within N of the Cycling Road, for a quick look at it
@@ -14,7 +15,7 @@
 const fs = require('fs'), path = require('path');
 const OG = require('../overworldGen.js'), SquareLand = require('../../src/forge/squareLand.js');
 const { cyclingPlan } = require('./cyclingPlan.js');
-const { ZLC_FIELDS, NZ } = require('../../encounters/zoneProfiles.js');
+const { martShelves } = require('./martShelves.js'), { ZLC_FIELDS, NZ } = require('../../encounters/zoneProfiles.js');
 
 const BORDER = [[198, 199], [199, 198]], LAKES = ['lake'], SEA_SHARE = 0.6;
 const bytes = s => (s ? Uint8Array.from(Buffer.from(s, 'base64')) : null);
@@ -48,7 +49,8 @@ function lakeOf(out, sub){ const w = out.emerald.width*sub, lake = new Uint8Arra
 function fromForge(out, opts = {}){
   const { plan, seed } = readForge(out);
   if (opts.near !== undefined && !plan.cyclingRoad) throw new Error('this region has no Cycling Road');
-  return cyclingPlan(plan, { seed, border:BORDER, bikeShop:true, dayCare:opts.near === undefined, source:`overworld/solver/fromForge.js ${out.regionName} (seed ${seed})`, ...opts });
+  const made = cyclingPlan(plan, { seed, border:BORDER, bikeShop:true, dayCare:opts.near === undefined, source:`overworld/solver/fromForge.js ${out.regionName} (seed ${seed})`, ...opts });
+  made.fixture.marts = martShelves(out); return made;
 }
 module.exports = { readForge, fromForge };
 
