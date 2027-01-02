@@ -1,6 +1,6 @@
 # Story — Decisions Log
 
-_Last updated: 2026-12-27_
+_Last updated: 2027-01-02_
 
 A living record of story decisions for this project. "Why" lines record only reasons the project owner gave; decisions without a stated reason have no "Why" line. Items marked **Proposed** or listed under **Open** are not final.
 
@@ -365,6 +365,51 @@ _Leader names are region 1's Emerald defaults; leaders are now drawn (ST-14). Ha
 | Rock Smash | Pick axe |
 | Defog | Big fan |
 | Strength | Pry bar |
+
+---
+
+## Trainers outside gyms (2027-01-02)
+
+Trainers met on routes and in caves. Nothing is built: the Forge plans about 1.2 trainers per route square, and the solver places none but on the Cycling Road, which keeps its own rules (overworld › Cycling Road). Towns have no trainers waiting to ambush anyone (overworld).
+
+**Decided (owner, 2027-01-02):**
+
+- **Teams from where they stand:** a trainer's Pokémon come from the encounter tables of their square and the neighboring squares, "always the restored encounter table", and fit their trainer class. The team is rolled when the battle starts, at levels set by the player's badges.
+- **About 3 trainers per route square,** mostly avoidable. This replaces the Forge's 1.2.
+- **No second ambush:** "Having them ambush you again in the wild after you beat them once can get boring and repetitive."
+- **Beaten trainers become residents** of the closest town. The player talks to them one on one to battle again, for no prize.
+- **About 6 residents per town square are out at a time, others each day** ("not different every visit, every day"). "When they aren't there they are back on the route and can be rebattled there."
+- **Habitat tournament:** opens once every restoration task of one habitat is done. It can be repeated, for a prize.
+  - "Everyone, including the player, must only use Pokemon from that habitat, and levels are all evened out like they are in pro battles."
+  - **Prizes:** "Just bottle caps and ability capsules and other excellent items." No Pokémon as a prize.
+
+**Proposed (Claude, not ruled on):**
+
+- On the route a beaten trainer only battles when talked to.
+- Everyone's level in a tournament is 50, as in official battles, for weaker and stronger Pokémon alike, and only during the tournament.
+- "From that habitat" means the species lives there after restoration, wherever this one was caught. That is the rule the habitat's Dex uses (encounters › Stage 7).
+- A tournament is held outdoors at one of the habitat's restored spots: three trainers in a row, singles or doubles, from those already beaten there. A habitat with fewer than three borrows from nearby.
+- Some pairs of trainers stand with crossing sightlines. The engine (1.17.2) already starts a double battle when two see the player at once.
+
+**Open:** how many Pokémon each trainer and the player bring, on routes and in tournaments; the full prize list; the list of trainer classes.
+
+**Tested (2027-01-02):** the restored tables of Cascade and Wasatch, 14 classes matched by type (Claude's list). A class fits a route map when at least 3 local families match.
+
+| Typical route map | Own square | With neighbors |
+|---|---|---|
+| Families to draw from | 13 to 14 | 45 to 47 |
+| Classes that fit, of 14 | 3 | 9 |
+
+With neighbors every route map fits at least 4 classes, so the Forge can pick each map's trainers from the classes that fit, with no fallback.
+
+**Residents (measured):** 3 trainers per route square, each sent to the closest town, gives 6 to 33 per town in Cascade and 3 to 24 in Wasatch. The engine keeps at most 16 people active near the screen, the player included.
+
+**For the build (checked in 1.17.2):**
+
+- Bottle Caps do nothing from the bag, and no script uses them yet. The engine has the command (`HyperTrain`), so the game needs a person who takes them.
+- The save has a seed that changes each day (`dailySeed`), which can pick who is in town.
+- The Vs. Seeker can't be used for rematches: it turns Match Call off, which the missions need (ST-05).
+- The save has room for 864 trainers, shared with gyms, the League and the story. Three per route square is about 230 in Cascade (76 squares) and 190 in Wasatch (63).
 
 ---
 

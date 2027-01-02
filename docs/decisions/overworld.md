@@ -403,7 +403,7 @@ Script: `/home/claude/work/emerald_analysis.py` (reads each route's block data: 
 - **Owner decisions (Dec 4, 12:20 pm):**
   - The owner will make the first generator changes himself from written instructions: tall-grass field count and size from the measured rates; detail budgets drawn per square (chance + range) instead of fixed caps; flowers anchored to tree edges and the square edge instead of path bends.
   - **First new detail family: berry soil** (Emerald soft soil, General metatile 268; patches of 1–3 tiles, median 2; anchored to rock and tree edges, not beside the path). Drawn on the berry-patch beats.
-  - **Trainer density:** leave the route mission counts as they are until trainers are actually built.
+  - **Trainer density:** leave the route mission counts as they are until trainers are actually built. **Count decided 2027-01-02: about 3 per route square (story › Trainers outside gyms).**
 
 ## Composition step 6 — relief in the composed maps (2026-12-04)
 
