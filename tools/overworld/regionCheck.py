@@ -103,9 +103,11 @@ def bikesOnly(maps):
 class Region:
     """Maps in the package format, joined by their connections. maps: {MAP_ID: package map}."""
 
-    def __init__(self, maps, kb, lookOnly=(), drawn=None):
+    def __init__(self, maps, kb, lookOnly=(), drawn=None, yards=()):
         self.maps, self.kb, self.lookOnly = maps, kb, set(lookOnly)     # lookOnly: scenery maps nobody can enter
         self.drawn = drawn or {}                    # {map: [(x, y, w, h), ..]}, its buildings and landmarks
+        self.men = {(d['map'], *d['man']) for d in yards}       # the Day Care's man, who keeps everybody out of the yard behind him
+        self.yards = {d['map']: d['fence'] for d in yards}
         self.open_ = {}
         self.bikesOnly = bikesOnly(maps)            # the Cycling Road's ramps, shut to whoever is on foot
         self.size = {m: (d['layout']['width'], d['layout']['height']) for m, d in maps.items()}
@@ -126,7 +128,7 @@ class Region:
         """Does the tile look like somewhere to go, though it may be blocked here?"""
         m, x, y = c
         mid, _, _, beh = self.cell(c)
-        if mid == CROWN:
+        if mid == CROWN or c in self.men:
             return False
         if mid not in GROUND and not any(w in beh for w in WET) and any(X <= x < X + w and Y <= y < Y + h for X, Y, w, h in self.drawn.get(m, ())):
             return False
@@ -181,9 +183,14 @@ class Region:
     def cell(self, c):
         return self.cells[c[0]][c[2]][c[1]]
 
+    def inYard(self, c):
+        """The Day Care's yard, seen over its fence and never entered, and the tree at each end of the fence."""
+        X, Y, w, h = self.yards.get(c[0], (0, 0, -2, 0))
+        return X - 1 <= c[1] <= X + w and Y <= c[2] < Y + h
+
     def walkable(self, c):
         _, coll, _, beh = self.cell(c)
-        return coll == 0 and c not in self.bikesOnly and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
+        return coll == 0 and c not in self.men and c not in self.bikesOnly and not beh.startswith(('JUMP_', 'IMPASSABLE')) and (beh == 'SHALLOW_WATER' or beh.startswith(BRIDGE) or not any(w in beh for w in WET))
 
     def deck(self, c):
         """The floor of the Cycling Road (overworld/solver/deck.js), which is only ridden on."""
@@ -305,7 +312,7 @@ def checkFinish(region, stand, seen, home, ports, climbed=()):
     for m in region.maps:
         shown = seenFrom(stand[m])
         w, h = region.size[m]
-        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and (m, x, y) not in climbed and region.walkable((m, x, y)) and not region.deck((m, x, y))}
+        rest = {(x, y) for y in range(h) for x in range(w) if (x, y) not in stand[m] and (m, x, y) not in climbed and region.walkable((m, x, y)) and not region.deck((m, x, y)) and not region.inYard((m, x, y))}
         for g in groups(rest):
             if any(c in shown for c in g):
                 out.append(flag('finish', 'flag', 'ground the player sees and never reaches', m, *box(g), cells=len(g)))
@@ -479,6 +486,11 @@ def drawnBoxes(packageDir):
         return {s['map']: [tuple(b) for b in s.get('drawn', [])] for s in json.load(f)['region']['squares']}
 
 
+def dayCares(packageDir):
+    with open(os.path.join(packageDir, 'forge_package.json'), encoding='utf-8') as f:
+        return [r for r in json.load(f)['region'].get('rooms', []) if r['kind'] == 'dayCare']
+
+
 def leadsInside(landmark, squares):
     """Whether a landmark's doorway takes the player to floors behind it: its own, or those of the dungeon it is the second way out of."""
     return 'floors' in landmark or any([s['x'], s['y']] == landmark.get('exitOf') and 'floors' in s.get('landmark', {}) for s in squares)
@@ -517,7 +529,7 @@ def main():
     maps, start, ports, lookOnly = loadPackage(a.package)
     with open(os.path.join(a.package, 'forge_package.json'), encoding='utf-8') as f:
         sea = overWater(json.load(f)['region'], start[0])
-    report = check(Region(maps, loadKb(), lookOnly, drawnBoxes(a.package)), start, ports, sea)
+    report = check(Region(maps, loadKb(), lookOnly, drawnBoxes(a.package), dayCares(a.package)), start, ports, sea)
     if a.out:
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(report, f, indent=1)
