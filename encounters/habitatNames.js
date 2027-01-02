@@ -31,7 +31,16 @@ const DEEP_M = 200;                          // sea deeper than this is open oce
 const NATURAL = ['tree', 'shrub', 'grass', 'bare', 'snowIce', 'wetland', 'mangrove', 'mossLichen'];
 const COVERS = [...NATURAL, 'rocky'];        // rocky = bare ground on slopes of hard rock (src/forge/rockyGround.js), taken out of bare
 
-const arid = z => /^B/.test(z.climate.koppen || ''), tropical = z => /^A/.test(z.climate.koppen || '');
+// Dry by the UN's aridity index (owner, 2027-01-02): a year's rain over a year's potential evapotranspiration, under 0.5 (semi-arid or drier).
+// Warm places with dry summers (Köppen Cs) keep their shrub as shrubland: that is chaparral, not sagebrush (owner; the 13 °C is Claude's).
+// Saved regions from before the Forge had evapotranspiration are judged by Köppen B.
+const ARID_INDEX = 0.5, CHAPARRAL_C = 13;
+function arid(z){
+  const k = z.climate.koppen || '', c = z.climateWC;
+  if (!c || !(c.annualPetMm > 0)) return /^B/.test(k);
+  return c.annualPrecipMm/c.annualPetMm < ARID_INDEX && !(/^Cs/.test(k) && c.annualMeanTempC >= CHAPARRAL_C);
+}
+const tropical = z => /^A/.test(z.climate.koppen || '');
 const touchesSea = z => z.shores.beach > 0 || z.water.sea > 0;
 
 function coversOf(z){
@@ -107,7 +116,7 @@ function nameZones(res, opt = {}){
   }
 }
 
-const api = { BIOMES, MIN_COVER, MIN_OF_TOP, WATER_MAP, SHORE_MAP, DEEP_M, DUNGEON, nameZones };
+const api = { BIOMES, MIN_COVER, MIN_OF_TOP, WATER_MAP, SHORE_MAP, DEEP_M, ARID_INDEX, CHAPARRAL_C, DUNGEON, nameZones };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.HabitatNames = api;
 })(typeof self !== 'undefined' ? self : this);
