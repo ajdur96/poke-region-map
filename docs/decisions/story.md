@@ -421,6 +421,14 @@ Decided by the owner except where marked; not built.
 | Power | Predation | Both focus one target | Hunting costs energy, so it has to pay off |
 | Trickery | Parasitism | Leech Seed, Giga Drain, status | Living off a host without killing it at once |
 
+**Who can be on each team, and the odds (decided 2027-01-02, owner, picked on a card after comparing other ways; not built):**
+
+- **Everyone who fits, no cutoff.** Each fully evolved Pokémon joins one member: the one whose specialty it is best at, among the members whose relationship it has. Best is its percentile in the region. This replaces the top third used in the test below. (Claude had told the owner "top fifth" and then tested with the top third without saying so.)
+- **Both weighted.** The stronger its specialty and its relationship, the likelier it is drawn. **The formula is Claude's, shown to the owner as test results:** base stat total × specialty percentile squared × relationship strength. Strength runs from 1 to 3: the number of matching moves it knows by level 58 (3 at most), or for predation mesopredator 1, predator 2, apex 3.
+- **Who sits out:** Pokémon with none of the four relationships, such as Aggron, Steelix and Chandelure: 54 of 260 in Cascade and 58 of 267 in Wasatch.
+- **Tested on the after tables of 2026-12-31:** 33 to 67 families a member, average specialty percentile 80 to 84%, 1.0 to 2.2 of 6 families back in the next draw. About 4% of picks are below the region's average for their specialty.
+- Passed over: a percentage cutoff, a fixed or least number of families (24), a draw without weights, and weighting the specialty alone.
+
 **Tested (Cascade and Wasatch, final stages at level 58):** a specialist is in the top third of the region for its score (Speed; HP + Defense + Special Defense; the higher attack; number of status and disruption moves). The table is how much more often specialists have each relationship than the whole region does, Cascade / Wasatch. Predation means a predator, mesopredator or apex in the profiles; the others mean a matching move learned by level 58.
 
 | | Competition | Mutualism | Predation | Parasitism |
